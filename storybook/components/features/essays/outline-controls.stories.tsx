@@ -3,18 +3,12 @@ import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { ADDRESS, CURRENT_ID, NODES } from "#storybook/shared/essays.ts";
 import type { NodeId, OutlineNode } from "@/domain/features/essays/outline.ts";
-import {
-  OutlineDock,
-  OutlineTotals,
-} from "@/web/features/essays/outline-controls.tsx";
+import { OutlineDock, OutlineTotals } from "@/web/features/essays/outline-controls.tsx";
 
 const SECTION_REF = createRef<HTMLButtonElement>();
 const addSection = fn();
 
-function dock(
-  nodes: readonly OutlineNode[],
-  after: NodeId | undefined,
-): JSX.Element {
+function dock(nodes: readonly OutlineNode[], after: NodeId | undefined): JSX.Element {
   return (
     <OutlineDock
       address={ADDRESS}

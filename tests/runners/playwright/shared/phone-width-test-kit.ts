@@ -1,9 +1,6 @@
 import { type BrowserContext, expect, type Page } from "@playwright/test";
 import { settled } from "#tests/runners/playwright/shared/stable/playwright.ts";
-import {
-  NARROWEST_VIEWPORT,
-  sidewaysScrolls,
-} from "#tests/shared/sideways-scroll-test-kit.ts";
+import { NARROWEST_VIEWPORT, sidewaysScrolls } from "#tests/shared/sideways-scroll-test-kit.ts";
 import { smallTargets } from "#tests/shared/touch-targets-test-kit.ts";
 
 async function sidewaysScrollsOf(page: Page): Promise<string[]> {
@@ -16,13 +13,8 @@ async function phoneFaultsOf(page: Page): Promise<string[]> {
   const wrappedTabs = await page.getByRole("tablist").evaluateAll((rows) =>
     rows
       .filter((row) => {
-        const [first, ...rest] = [...row.children].map((tab) =>
-          tab.getBoundingClientRect(),
-        );
-        return (
-          first !== undefined &&
-          rest.some((tab) => tab.top > first.top + first.height / 2)
-        );
+        const [first, ...rest] = [...row.children].map((tab) => tab.getBoundingClientRect());
+        return first !== undefined && rest.some((tab) => tab.top > first.top + first.height / 2);
       })
       .map((row) => `tabs wrap in ${row.getAttribute("aria-label")}`),
   );

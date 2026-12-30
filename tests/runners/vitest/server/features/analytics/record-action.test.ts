@@ -18,14 +18,9 @@ import { AppError } from "@/shared/app-error.ts";
 const SAVED = { kind: "saved" } as const;
 const PROBLEM = { kind: "problem" } as const;
 
-async function rowsOf(
-  user: UserId,
-): Promise<(typeof actionEvents.$inferSelect)[]> {
+async function rowsOf(user: UserId): Promise<(typeof actionEvents.$inferSelect)[]> {
   await afterTasksDone();
-  return await getDb()
-    .select()
-    .from(actionEvents)
-    .where(eq(actionEvents.userId, user));
+  return await getDb().select().from(actionEvents).where(eq(actionEvents.userId, user));
 }
 
 async function signedOutCounts(): Promise<Record<string, number>> {
@@ -33,12 +28,7 @@ async function signedOutCounts(): Promise<Record<string, number>> {
   const rows = await getDb()
     .select()
     .from(usageTotals)
-    .where(
-      and(
-        eq(usageTotals.kind, "signed-out"),
-        eq(usageTotals.name, "zotero.bury-reference"),
-      ),
-    );
+    .where(and(eq(usageTotals.kind, "signed-out"), eq(usageTotals.name, "zotero.bury-reference")));
   return Object.fromEntries(rows.map(({ period, count }) => [period, count]));
 }
 
@@ -81,10 +71,7 @@ describe(recordAction, () => {
     });
     const rows = await rowsOf(id);
 
-    expect(rows.map(({ outcome }) => outcome)).toStrictEqual([
-      "refused",
-      "refused",
-    ]);
+    expect(rows.map(({ outcome }) => outcome)).toStrictEqual(["refused", "refused"]);
     expect(new Set(rows.map(({ reason }) => reason))).toStrictEqual(
       new Set(["missing", "unspecified"]),
     );
@@ -140,10 +127,7 @@ describe(recordAction, () => {
 
   test("saves nothing when the account turned analytics off", async () => {
     const { id } = await testUser();
-    await getDb()
-      .update(users)
-      .set({ isAnalyticsOn: false })
-      .where(eq(users.id, id));
+    await getDb().update(users).set({ isAnalyticsOn: false }).where(eq(users.id, id));
     await recordAction("task.add", async (record) => {
       record.by(id);
       return await Promise.resolve(SAVED);
@@ -165,9 +149,7 @@ describe(recordAction, () => {
     }
 
     await expect(rowsOf(her.id)).resolves.toMatchObject([{ grimoireId }]);
-    await expect(rowsOf(other.id)).resolves.toMatchObject([
-      { grimoireId: null },
-    ]);
+    await expect(rowsOf(other.id)).resolves.toMatchObject([{ grimoireId: null }]);
   });
 
   test("adds repeats of a combined action to one row", async () => {
@@ -183,9 +165,10 @@ describe(recordAction, () => {
     }
     const rows = await rowsOf(id);
 
-    expect(
-      Object.fromEntries(rows.map(({ outcome, count }) => [outcome, count])),
-    ).toStrictEqual({ saved: 2, refused: 1 });
+    expect(Object.fromEntries(rows.map(({ outcome, count }) => [outcome, count]))).toStrictEqual({
+      saved: 2,
+      refused: 1,
+    });
   });
 
   test("saves the fight as the action left it", async () => {

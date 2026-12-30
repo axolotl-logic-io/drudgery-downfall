@@ -15,10 +15,7 @@ import { homePins } from "@/server/features/home/home-pins.ts";
 import { ONE_OFFS_COLUMN } from "@/server/features/inbox/one-off-reads.ts";
 import { snoozesColumn } from "@/server/features/inbox/snooze-reads.ts";
 import { usualPlacesColumn } from "@/server/features/inbox/usual-order-reads.ts";
-import {
-  movesColumn,
-  toMoveChoices,
-} from "@/server/features/passages/passage-move-reads.ts";
+import { movesColumn, toMoveChoices } from "@/server/features/passages/passage-move-reads.ts";
 import {
   lastAddedColumn,
   TASK_PASSAGES_COLUMN,
@@ -33,12 +30,7 @@ import {
 import { getDb } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { SOONEST_MIDNIGHT } from "@/server/shared/db/grimoire-read-cache.ts";
-import {
-  CLOCK,
-  clock,
-  OPEN_IDS,
-  openGrimoires,
-} from "@/server/shared/db/open-grimoires.ts";
+import { CLOCK, clock, OPEN_IDS, openGrimoires } from "@/server/shared/db/open-grimoires.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";

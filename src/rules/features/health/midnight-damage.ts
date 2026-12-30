@@ -9,11 +9,7 @@ import type {
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { shortfallDamage } from "@/rules/features/fights/monsters.ts";
-import {
-  addPeriods,
-  firstPeriod,
-  periodOf,
-} from "@/rules/features/streaks/streaks.ts";
+import { addPeriods, firstPeriod, periodOf } from "@/rules/features/streaks/streaks.ts";
 import { addDays, localDate, startOfDate } from "@/shared/local-date.ts";
 
 function activeTasks(tasks: readonly WatchedTask[]): readonly WatchedTask[] {
@@ -42,12 +38,8 @@ function missedPeriodEnds(
   until: Date,
 ): readonly Date[] {
   const { timeZone } = task;
-  const watchedFrom = new Date(
-    Math.max(task.watchedFrom.getTime(), since.getTime()),
-  );
-  const checkedPeriods = new Set(
-    task.checkOffDays.map((day) => periodOf(day, cadence)),
-  );
+  const watchedFrom = new Date(Math.max(task.watchedFrom.getTime(), since.getTime()));
+  const checkedPeriods = new Set(task.checkOffDays.map((day) => periodOf(day, cadence)));
   function periodAt(moment: Date): LocalDate {
     return periodOf(localDate(moment, timeZone), cadence);
   }

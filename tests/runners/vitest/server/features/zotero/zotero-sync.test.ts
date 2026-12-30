@@ -3,11 +3,7 @@ import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-tes
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { steerZotero } from "#tests/shared/zotero/fake-zotero-test-kit.ts";
-import {
-  bookBib,
-  zoteroGrimoire,
-  zoteroPassageOf,
-} from "#tests/shared/zotero/zotero-test-kit.ts";
+import { bookBib, zoteroGrimoire, zoteroPassageOf } from "#tests/shared/zotero/zotero-test-kit.ts";
 import { saveZoteroPassageSettings } from "@/server/features/zotero/zotero-settings-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
@@ -110,9 +106,7 @@ describe("syncing a Zotero List passage", () => {
     const essay = await readEssay();
     const refreshed = "Emma & Austen (ed.)";
 
-    expect(
-      essay?.collections.flatMap(({ references }) => references),
-    ).toContainEqual(
+    expect(essay?.collections.flatMap(({ references }) => references)).toContainEqual(
       expect.objectContaining({ id: emma.id, defaultText: refreshed }),
     );
     expect(essay?.current?.citations).toStrictEqual(
@@ -144,9 +138,7 @@ describe("syncing a Zotero List passage", () => {
       "Zola, Émile. Germinal. Example Press, 2020.",
     ]);
     expect(after.references[0]?.id).toBe(emma.id);
-    expect(new Set(after.references.map(({ id }) => id)).size).toBe(
-      after.references.length,
-    );
+    expect(new Set(after.references.map(({ id }) => id)).size).toBe(after.references.length);
     expect(after.passage.name).toBe("Reading list");
     expect(after.collectionName).toBe("Reading list");
     expect(after.lastSyncProblem).toBeNull();
@@ -175,9 +167,7 @@ describe("syncing a Zotero List passage", () => {
     const grimoire = await zoteroGrimoire(owner, { items: TWO_BOOKS });
     const [austen = ""] = grimoire.itemKeys;
     const emma = await referenceBy(grimoire, "Austen");
-    const readEssay = await citedParagraph(grimoire, [
-      { id: emma.id, ownText: null },
-    ]);
+    const readEssay = await citedParagraph(grimoire, [{ id: emma.id, ownText: null }]);
     await steerZotero(grimoire.username, {
       kind: "edit-item",
       itemKey: austen,
@@ -274,11 +264,7 @@ describe("syncing a Zotero List passage", () => {
 
     const after = await zoteroPassageOf(owner, grimoire);
 
-    expect(authorsOf(after.references)).toStrictEqual([
-      "Austen",
-      "Baldwin",
-      "Zola",
-    ]);
+    expect(authorsOf(after.references)).toStrictEqual(["Austen", "Baldwin", "Zola"]);
     expect(after.lastSyncProblem).toBeNull();
   });
 });

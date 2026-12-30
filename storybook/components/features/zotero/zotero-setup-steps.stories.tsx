@@ -10,9 +10,7 @@ import {
   SetupStep,
 } from "@/web/features/zotero/zotero-setup-steps.tsx";
 
-const HINT: JSX.Element = (
-  <FieldHint>{t("zotero.setup.collectionHint")}</FieldHint>
-);
+const HINT: JSX.Element = <FieldHint>{t("zotero.setup.collectionHint")}</FieldHint>;
 const CHECKMARKS_TITLE: JSX.Element = <CheckmarksTitle />;
 const USERNAME = "maren.ashford";
 
@@ -47,9 +45,7 @@ export const Connected = meta.story({
 export const ConfirmDisconnect = meta.story({
   render: () => <ConnectedStep username={USERNAME} />,
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
-    await userEvent.click(
-      canvas.getByRole("button", { name: t("zotero.setup.steps.disconnect") }),
-    );
+    await userEvent.click(canvas.getByRole("button", { name: t("zotero.setup.steps.disconnect") }));
     await screen.findByRole("alertdialog");
   },
 });

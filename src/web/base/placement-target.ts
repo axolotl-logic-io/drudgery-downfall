@@ -30,12 +30,7 @@ interface Drop {
   };
 }
 
-function tileAt(
-  list: HTMLUListElement,
-  dragged: string,
-  x: number,
-  y: number,
-): Drop | undefined {
+function tileAt(list: HTMLUListElement, dragged: string, x: number, y: number): Drop | undefined {
   let closest: { readonly target: string; readonly box: DOMRect } | undefined;
   let nearestDistance = Number.POSITIVE_INFINITY;
   for (const item of list.children) {
@@ -61,8 +56,7 @@ function tileAt(
     return undefined;
   }
   const { target, box } = closest;
-  const hasTwoColumns =
-    getComputedStyle(list).getPropertyValue("--tile-columns").trim() === "2";
+  const hasTwoColumns = getComputedStyle(list).getPropertyValue("--tile-columns").trim() === "2";
   let outer = MIDPOINT;
   if (hasTwoColumns) {
     outer = OUTER_DROP_FRACTION;
@@ -88,11 +82,7 @@ function tileAt(
   return { target, tile: "right" };
 }
 
-function rowAt(
-  list: HTMLUListElement,
-  dragged: string,
-  { x, y }: Point,
-): Drop | undefined {
+function rowAt(list: HTMLUListElement, dragged: string, { x, y }: Point): Drop | undefined {
   const bounds = list.getBoundingClientRect();
   if (x < bounds.left || x > bounds.right) {
     return undefined;
@@ -101,12 +91,7 @@ function rowAt(
     if (!(item instanceof HTMLElement)) {
       return [];
     }
-    const {
-      reorderItem: id,
-      reorderContainer,
-      reorderDepth,
-      reorderParent,
-    } = item.dataset;
+    const { reorderItem: id, reorderContainer, reorderDepth, reorderParent } = item.dataset;
     if (id === undefined) {
       return [];
     }
@@ -126,10 +111,7 @@ function rowAt(
   }
   const previous = rows[index - 1];
   let edge: RowEdge = "before";
-  if (
-    previous !== undefined &&
-    (index === rows.length || y <= previous.box.bottom)
-  ) {
+  if (previous !== undefined && (index === rows.length || y <= previous.box.bottom)) {
     index -= 1;
     edge = "after";
     if (y > previous.box.bottom) {
@@ -141,11 +123,7 @@ function rowAt(
     return undefined;
   }
   const fraction = (y - target.box.top) / target.box.height;
-  if (
-    target.container &&
-    fraction >= OUTER_DROP_FRACTION &&
-    fraction <= 1 - OUTER_DROP_FRACTION
-  ) {
+  if (target.container && fraction >= OUTER_DROP_FRACTION && fraction <= 1 - OUTER_DROP_FRACTION) {
     edge = "inside";
   }
   function afterBranch(start: number, depth: number): number {
@@ -156,10 +134,7 @@ function rowAt(
     return end;
   }
 
-  function siblingIdAt(
-    position: number,
-    parent: string | null,
-  ): string | undefined {
+  function siblingIdAt(position: number, parent: string | null): string | undefined {
     const row = rows[position];
     if (row?.parentId === parent) {
       return row.id;
@@ -201,8 +176,7 @@ function rowAt(
       marker: marker.id,
       parentId,
       indent:
-        Math.min(marker.depth, MAX_ROW_INDENT_DEPTH) -
-        Math.min(target.depth, MAX_ROW_INDENT_DEPTH),
+        Math.min(marker.depth, MAX_ROW_INDENT_DEPTH) - Math.min(target.depth, MAX_ROW_INDENT_DEPTH),
     },
   };
 }

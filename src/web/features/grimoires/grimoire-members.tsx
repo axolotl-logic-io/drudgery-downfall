@@ -3,10 +3,7 @@
 import { useTranslations } from "next-intl";
 import { type JSX, useId, useRef } from "react";
 import { removeFromGrimoireAction } from "@/actions/features/grimoires/membership-actions.ts";
-import type {
-  GrimoirePeople,
-  GrimoirePerson,
-} from "@/domain/features/grimoires/membership.ts";
+import type { GrimoirePeople, GrimoirePerson } from "@/domain/features/grimoires/membership.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
@@ -48,10 +45,8 @@ function GrimoireMembers({
     if (id === viewer) {
       reportAsyncEventFailure(
         request(() =>
-          announceOn(
-            GRIMOIRES_PATH,
-            t("grimoireMembers.left", { name: grimoire.name }),
-            () => removeFromGrimoireAction(removal),
+          announceOn(GRIMOIRES_PATH, t("grimoireMembers.left", { name: grimoire.name }), () =>
+            removeFromGrimoireAction(removal),
           ),
         ),
       );

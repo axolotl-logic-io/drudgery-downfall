@@ -2,10 +2,7 @@ import { cacheLife } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { User } from "@/domain/features/accounts/user.ts";
-import {
-  requestedDestination,
-  signInPath,
-} from "@/server/features/accounts/local-path.ts";
+import { requestedDestination, signInPath } from "@/server/features/accounts/local-path.ts";
 import { sessionUser } from "@/server/features/accounts/sessions.ts";
 import { tagUserRead } from "@/server/shared/db/read-cache.ts";
 

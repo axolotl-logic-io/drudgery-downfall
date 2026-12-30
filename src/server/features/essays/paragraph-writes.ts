@@ -29,10 +29,7 @@ import {
 } from "@/server/features/essays/essay-nodes.ts";
 import type { EssayWrite } from "@/server/features/essays/essay-scope.ts";
 import { wordWrites } from "@/server/features/essays/essay-word-writes.ts";
-import {
-  editChanges,
-  paragraphEdit,
-} from "@/server/features/essays/paragraph-edit.ts";
+import { editChanges, paragraphEdit } from "@/server/features/essays/paragraph-edit.ts";
 import { splitParagraphs } from "@/server/features/essays/split-paragraphs.ts";
 import { systemNow } from "@/shared/clock.ts";
 import { citationIds } from "@/shared/features/essays/citation-marker.ts";
@@ -90,10 +87,7 @@ function paragraphPlace(
 
 function savedAnswer(
   rows: readonly StoredNode[],
-  {
-    index,
-    section,
-  }: { readonly index: number; readonly section: string | null },
+  { index, section }: { readonly index: number; readonly section: string | null },
   { drafts: [primary], citations }: ArrangedCitations,
 ): ParagraphResult {
   const visible = activeOutline(rows);
@@ -109,9 +103,7 @@ function savedAnswer(
     before = visible.indexOf(node);
     after = before + 1;
   }
-  const previous = visible
-    .slice(0, before)
-    .findLast(({ kind }) => kind === "paragraph");
+  const previous = visible.slice(0, before).findLast(({ kind }) => kind === "paragraph");
   const next = visible.slice(after).find(({ kind }) => kind === "paragraph");
   return { kind: "saved", current, previous: previous?.id, next: next?.id };
 }
@@ -201,9 +193,7 @@ async function saveParagraph(
     {
       paragraph: "id" in change ? change.id : undefined,
       citations: citationIds(change.text),
-      references: (change.citations ?? []).flatMap(
-        ({ referenceId }) => referenceId ?? [],
-      ),
+      references: (change.citations ?? []).flatMap(({ referenceId }) => referenceId ?? []),
       join: "join" in change && change.join === true,
     },
   );

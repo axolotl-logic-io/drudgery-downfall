@@ -9,11 +9,7 @@ import { formatRemaining } from "@/web/features/timer/countdown.ts";
 import { usePanelSchedule } from "@/web/features/timer/use-panel-schedule.ts";
 import { useTimerNow } from "@/web/features/timer/use-timer-now.ts";
 
-function RunningTimeLeft({
-  schedule,
-}: {
-  readonly schedule: TimerSchedule;
-}): JSX.Element | null {
+function RunningTimeLeft({ schedule }: { readonly schedule: TimerSchedule }): JSX.Element | null {
   const t = useTranslations();
   const phase = useTimerNow(schedule)?.phase;
   function showTimer(): void {

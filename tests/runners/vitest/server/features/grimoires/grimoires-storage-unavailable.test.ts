@@ -1,11 +1,4 @@
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  test,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import { sessionCookies } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import {

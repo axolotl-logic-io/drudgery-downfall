@@ -3,14 +3,8 @@ import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { readFeedbackTotals } from "#tests/runners/vitest/browser/shared/experience-reads-test-kit.ts";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
-import {
-  boxOfNow,
-  setViewport,
-} from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import {
-  SIGNED_IN_USER,
-  signInAs,
-} from "#tests/runners/vitest/shared/current-user-test-kit.ts";
+import { boxOfNow, setViewport } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
+import { SIGNED_IN_USER, signInAs } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
 import { GLUTTON } from "#tests/shared/fight-view-test-kit.ts";
 import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
@@ -27,8 +21,7 @@ import { TrailBand } from "@/web/features/site/trail-band.tsx";
 
 vi.mock(
   import("@/server/features/experience/experience-reads.ts"),
-  () =>
-    import("#tests/runners/vitest/browser/shared/experience-reads-test-kit.ts"),
+  () => import("#tests/runners/vitest/browser/shared/experience-reads-test-kit.ts"),
 );
 const BEFORE = experienceOf(
   {

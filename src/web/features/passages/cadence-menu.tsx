@@ -4,11 +4,7 @@ import { useTranslations } from "next-intl";
 import { type JSX, type RefObject, useRef } from "react";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { CADENCES } from "@/shared/constants/streaks.ts";
-import {
-  ActionsMenu,
-  MenuAction,
-  MenuSeparator,
-} from "@/web/base/actions-menu.tsx";
+import { ActionsMenu, MenuAction, MenuSeparator } from "@/web/base/actions-menu.tsx";
 import { Button } from "@/web/base/button.tsx";
 import { Icon } from "@/web/base/icon.tsx";
 
@@ -65,8 +61,7 @@ function CadenceMenu({
     }
     return true;
   }
-  const label: string =
-    cadence === undefined ? t("cadence.oneOff") : t(`cadence.${cadence}.label`);
+  const label: string = cadence === undefined ? t("cadence.oneOff") : t(`cadence.${cadence}.label`);
   return (
     <ActionsMenu
       label={t("cadence.menu", { choice: label })}

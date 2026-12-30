@@ -3,9 +3,7 @@ import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 
 test.describe("the sign-in pages' response headers", () => {
-  test("keep the pages out of frames, and links out of referrers", async ({
-    request,
-  }) => {
+  test("keep the pages out of frames, and links out of referrers", async ({ request }) => {
     const [signIn, link] = await Promise.all([
       request.get(SIGN_IN_PATH),
       request.get("/login/link"),

@@ -1,13 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import {
-  type JSX,
-  type ReactNode,
-  type RefObject,
-  useRef,
-  useState,
-} from "react";
+import { type JSX, type ReactNode, type RefObject, useRef, useState } from "react";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
 import {
   type Drop,
@@ -24,18 +18,14 @@ import {
   type ReorderTile,
 } from "@/web/base/reorder-context.ts";
 import { useReorderFocus } from "@/web/base/use-reorder-focus.ts";
-import {
-  type Crossing,
-  type ReorderZone,
-  useReorderGroup,
-} from "@/web/base/use-reorder-group.ts";
+import { type Crossing, type ReorderZone, useReorderGroup } from "@/web/base/use-reorder-group.ts";
 
 const NO_TILES: readonly ReorderTile[] = [];
 
 function itemIds(list: HTMLUListElement | null): string[] {
-  return Array.from(list?.children ?? [], (row) =>
-    row.getAttribute("data-reorder-item"),
-  ).filter((id) => id !== null);
+  return Array.from(list?.children ?? [], (row) => row.getAttribute("data-reorder-item")).filter(
+    (id) => id !== null,
+  );
 }
 
 function ReorderableList({
@@ -57,18 +47,10 @@ function ReorderableList({
   readonly layout?: "rows" | "cards" | "tiles";
   readonly tiles?: readonly ReorderTile[];
   readonly onMove?:
-    | ((
-        id: string,
-        target: string | undefined,
-        edge?: TileEdge,
-      ) => Promise<boolean>)
+    | ((id: string, target: string | undefined, edge?: TileEdge) => Promise<boolean>)
     | undefined;
   readonly tree?: {
-    readonly place: (
-      id: string,
-      parentId: string | null,
-      before: string | undefined,
-    ) => void;
+    readonly place: (id: string, parentId: string | null, before: string | undefined) => void;
     readonly step: (id: string, direction: Direction) => void;
     readonly busy: boolean;
   };
@@ -131,10 +113,7 @@ function ReorderableList({
       setAnnouncement("");
       setSelected(undefined);
       focusRef.current = id;
-      report(
-        onMove(id, destination.target, destination.tile),
-        t("reorder.reordered"),
-      );
+      report(onMove(id, destination.target, destination.tile), t("reorder.reordered"));
     }
   }
   function crossing(id: string, point: Point): Crossing | undefined {
@@ -233,11 +212,7 @@ function ReorderableList({
   }
   return (
     <ReorderContext value={context}>
-      <ul
-        ref={listRef}
-        aria-label={label}
-        className={mergeClasses("relative", className)}
-      >
+      <ul ref={listRef} aria-label={label} className={mergeClasses("relative", className)}>
         {children}
       </ul>
       {onMove !== undefined && (

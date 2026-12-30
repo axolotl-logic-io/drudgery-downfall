@@ -17,18 +17,13 @@ test.describe("a widget's dialog on Home", () => {
     database,
     page,
   }) => {
-    await database
-      .update(users)
-      .set({ healthSince: LONG_AGO })
-      .where(eq(users.id, account.id));
+    await database.update(users).set({ healthSince: LONG_AGO }).where(eq(users.id, account.id));
     await database
       .insert(fightRecords)
       .values({ userId: account.id, monster: "gnome", startedAt: LONG_AGO });
     await logIn(page, account);
     await click(
-      page
-        .getByRole(...named("region", t("home.all")))
-        .getByRole(...named("button", FIGHT)),
+      page.getByRole(...named("region", t("home.all"))).getByRole(...named("button", FIGHT)),
     );
     const dialog = page.getByRole(...named("dialog", FIGHT));
     await click(dialog.getByRole(...named("link", t("fights.healAction"))));

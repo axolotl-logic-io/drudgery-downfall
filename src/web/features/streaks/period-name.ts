@@ -2,11 +2,7 @@ import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { dateMoment } from "@/shared/local-date.ts";
-import {
-  dayOfMonth,
-  monthOf,
-  weekdayOf,
-} from "@/web/shared/utils/calendar-days.ts";
+import { dayOfMonth, monthOf, weekdayOf } from "@/web/shared/utils/calendar-days.ts";
 
 const MONTH_AND_YEAR = new Intl.DateTimeFormat("en", {
   month: "long",

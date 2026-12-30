@@ -4,9 +4,7 @@ import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
 
 const WORDS = "Words written";
 const BOOKS = "Books read";
-const TALLY_PASSAGE_ID = PASSAGE_ID.parse(
-  "2f7d0c1e-5a3b-4c6d-8e9f-0a1b2c3d4e5f",
-);
+const TALLY_PASSAGE_ID = PASSAGE_ID.parse("2f7d0c1e-5a3b-4c6d-8e9f-0a1b2c3d4e5f");
 const WORDS_ID = TASK_ID.parse("9c1d2e3f-4a5b-4c6d-9e7f-8a9b0c1d2e3f");
 const BOOKS_ID = TASK_ID.parse("3e4f5a6b-7c8d-4e9f-8a0b-1c2d3e4f5a6b");
 

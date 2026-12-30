@@ -15,9 +15,7 @@ const FIELDS: readonly {
 }[] = [
   {
     name: "a text field",
-    field: (isDisabled: boolean) => (
-      <TextField disabled={isDisabled} label={LABEL} />
-    ),
+    field: (isDisabled: boolean) => <TextField disabled={isDisabled} label={LABEL} />,
   },
   {
     name: "a select",

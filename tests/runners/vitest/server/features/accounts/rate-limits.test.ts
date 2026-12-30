@@ -45,11 +45,7 @@ const FILLED: readonly LimitAnswer[] = [
   "limited",
 ];
 
-function fillPair(
-  address: string,
-  client: string,
-  now: Date,
-): Promise<LimitAnswer[]> {
+function fillPair(address: string, client: string, now: Date): Promise<LimitAnswer[]> {
   return askTimes(address, client, PER_ADDRESS_AND_CLIENT + 1, now);
 }
 
@@ -64,15 +60,9 @@ describe("rate limits", () => {
       const address = newAddress();
       const client = newClient();
 
-      await expect(fillPair(address, client, now)).resolves.toStrictEqual(
-        FILLED,
-      );
-      await expect(
-        countSignInLinkRequest(address, newClient(), now),
-      ).resolves.toBe("allowed");
-      await expect(
-        countSignInLinkRequest(newAddress(), client, now),
-      ).resolves.toBe("allowed");
+      await expect(fillPair(address, client, now)).resolves.toStrictEqual(FILLED);
+      await expect(countSignInLinkRequest(address, newClient(), now)).resolves.toBe("allowed");
+      await expect(countSignInLinkRequest(newAddress(), client, now)).resolves.toBe("allowed");
     });
 
     test("allows ten requests for an address from every client, not counting refused ones", async () => {
@@ -86,15 +76,9 @@ describe("rate limits", () => {
 
       const last = newClient();
 
-      await expect(countSignInLinkRequest(address, last, now)).resolves.toBe(
-        "allowed",
-      );
-      await expect(countSignInLinkRequest(address, last, now)).resolves.toBe(
-        "limited",
-      );
-      await expect(
-        countSignInLinkRequest(address, newClient(), now),
-      ).resolves.toBe("limited");
+      await expect(countSignInLinkRequest(address, last, now)).resolves.toBe("allowed");
+      await expect(countSignInLinkRequest(address, last, now)).resolves.toBe("limited");
+      await expect(countSignInLinkRequest(address, newClient(), now)).resolves.toBe("limited");
     });
 
     test("allows twenty requests from one client, whatever the addresses", async () => {
@@ -103,18 +87,10 @@ describe("rate limits", () => {
       const addresses = Array.from({ length: PER_CLIENT }, newAddress);
 
       await expect(
-        Promise.all(
-          addresses.map((address) =>
-            countSignInLinkRequest(address, client, now),
-          ),
-        ),
+        Promise.all(addresses.map((address) => countSignInLinkRequest(address, client, now))),
       ).resolves.toStrictEqual(addresses.map(() => "allowed"));
-      await expect(
-        countSignInLinkRequest(newAddress(), client, now),
-      ).resolves.toBe("limited");
-      await expect(
-        countSignInLinkRequest(newAddress(), newClient(), now),
-      ).resolves.toBe("allowed");
+      await expect(countSignInLinkRequest(newAddress(), client, now)).resolves.toBe("limited");
+      await expect(countSignInLinkRequest(newAddress(), newClient(), now)).resolves.toBe("allowed");
     });
   });
 
@@ -127,9 +103,7 @@ describe("rate limits", () => {
     ): Promise<number> {
       const now = new Date();
       const answers = await Promise.all(
-        requests.map(({ address, client }) =>
-          countSignInLinkRequest(address, client, now),
-        ),
+        requests.map(({ address, client }) => countSignInLinkRequest(address, client, now)),
       );
       return answers.filter((answer) => answer === "allowed").length;
     }
@@ -169,13 +143,9 @@ describe("rate limits", () => {
     test("sends the same statements, whatever it answers", async () => {
       const now = new Date();
       const [address, client] = [newAddress(), newClient()];
-      const allowed = await statementsOf(() =>
-        countSignInLinkRequest(address, client, now),
-      );
+      const allowed = await statementsOf(() => countSignInLinkRequest(address, client, now));
       await fillPair(address, client, now);
-      const limited = await statementsOf(() =>
-        countSignInLinkRequest(address, client, now),
-      );
+      const limited = await statementsOf(() => countSignInLinkRequest(address, client, now));
 
       expect(limited).toStrictEqual(allowed);
     });
@@ -214,9 +184,7 @@ describe("rate limits", () => {
       const address = newAddress();
       const client = newClient();
 
-      await expect(fillPair(address, client, now)).resolves.toStrictEqual(
-        FILLED,
-      );
+      await expect(fillPair(address, client, now)).resolves.toStrictEqual(FILLED);
 
       const busyClient = newClient();
       await Promise.all(
@@ -226,18 +194,14 @@ describe("rate limits", () => {
       );
       const afterAddressWait = minutesLater(now, ADDRESS_WINDOW_MINUTES);
 
-      await expect(
-        countSignInLinkRequest(address, client, afterAddressWait),
-      ).resolves.toBe("allowed");
+      await expect(countSignInLinkRequest(address, client, afterAddressWait)).resolves.toBe(
+        "allowed",
+      );
       await expect(
         countSignInLinkRequest(newAddress(), busyClient, afterAddressWait),
       ).resolves.toBe("limited");
       await expect(
-        countSignInLinkRequest(
-          newAddress(),
-          busyClient,
-          minutesLater(now, CLIENT_WINDOW_MINUTES),
-        ),
+        countSignInLinkRequest(newAddress(), busyClient, minutesLater(now, CLIENT_WINDOW_MINUTES)),
       ).resolves.toBe("allowed");
     });
 
@@ -247,9 +211,9 @@ describe("rate limits", () => {
       const client = newClient();
       await askTimes(address, client, PER_ADDRESS_AND_CLIENT, now);
 
-      await expect(
-        countSignInLinkRequest(` ${address.toUpperCase()} `, client, now),
-      ).resolves.toBe("limited");
+      await expect(countSignInLinkRequest(` ${address.toUpperCase()} `, client, now)).resolves.toBe(
+        "limited",
+      );
     });
 
     test("keeps no address in the table, only its HMAC keyed by SESSION_SECRET", async () => {
@@ -266,9 +230,7 @@ describe("rate limits", () => {
       expect(naming).toStrictEqual([]);
 
       await expect(
-        withOtherSessionSecret(() =>
-          countSignInLinkRequest(address, client, now),
-        ),
+        withOtherSessionSecret(() => countSignInLinkRequest(address, client, now)),
       ).resolves.toBe("allowed");
     });
   });

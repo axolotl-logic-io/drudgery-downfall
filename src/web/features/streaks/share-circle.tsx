@@ -12,10 +12,10 @@ const SHADES = [
   "border-primary bg-primary",
 ] as const;
 
-const EXAMPLES: readonly WeekdayShare[] = Array.from(
-  { length: SHADES.length + 1 },
-  (_, done) => ({ done, of: SHADES.length }),
-);
+const EXAMPLES: readonly WeekdayShare[] = Array.from({ length: SHADES.length + 1 }, (_, done) => ({
+  done,
+  of: SHADES.length,
+}));
 
 function shadeOf({ done, of }: WeekdayShare): string {
   if (of === 0) {
@@ -38,10 +38,7 @@ function ShareCircle({
   return (
     <span
       aria-label={label}
-      className={mergeClasses(
-        "aspect-square w-full max-w-6.5 rounded-full border",
-        shadeOf(share),
-      )}
+      className={mergeClasses("aspect-square w-full max-w-6.5 rounded-full border", shadeOf(share))}
       role="img"
     />
   );
@@ -52,10 +49,7 @@ function ShareKey(): JSX.Element {
     <span aria-hidden="true" className="flex gap-1">
       {EXAMPLES.map((share) => (
         <span
-          className={mergeClasses(
-            "size-3.5 rounded-full border",
-            shadeOf(share),
-          )}
+          className={mergeClasses("size-3.5 rounded-full border", shadeOf(share))}
           key={share.done}
         />
       ))}

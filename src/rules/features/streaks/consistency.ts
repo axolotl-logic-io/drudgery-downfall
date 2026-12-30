@@ -4,35 +4,17 @@ import type {
   WeekdayShare,
 } from "@/domain/features/streaks/consistency.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
-import type {
-  Cadence,
-  TaskHistory,
-  TrackedTask,
-} from "@/domain/features/streaks/streaks.ts";
+import type { Cadence, TaskHistory, TrackedTask } from "@/domain/features/streaks/streaks.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
-import {
-  addPeriods,
-  firstPeriod,
-  periodOf,
-} from "@/rules/features/streaks/streaks.ts";
+import { addPeriods, firstPeriod, periodOf } from "@/rules/features/streaks/streaks.ts";
 import { AVERAGES, YEAR_PERIODS } from "@/shared/constants/consistency.ts";
-import {
-  DAYS_PER_WEEK,
-  MONTHS_PER_YEAR,
-  MS_PER_DAY,
-} from "@/shared/constants/time.ts";
+import { DAYS_PER_WEEK, MONTHS_PER_YEAR, MS_PER_DAY } from "@/shared/constants/time.ts";
 import { addDays, dateMoment } from "@/shared/local-date.ts";
 
 const TENTHS = 10;
 
-function periodsBetween(
-  start: LocalDate,
-  end: LocalDate,
-  cadence: Cadence,
-): number {
-  const [from, to] = [start, end].map((date) =>
-    dateMoment(periodOf(date, cadence)),
-  );
+function periodsBetween(start: LocalDate, end: LocalDate, cadence: Cadence): number {
+  const [from, to] = [start, end].map((date) => dateMoment(periodOf(date, cadence)));
   if (from === undefined || to === undefined) {
     return 0;
   }
@@ -99,16 +81,11 @@ function consistencyOf(
   // The unfinished period counts only when it is done.
   const newest = done.has(0) ? 0 : 1;
   const first = firstPeriod({ createdAt, recurringSince }, cadence, timeZone);
-  const oldest = Math.max(
-    periodsBetween(first, today, cadence),
-    year.oldest ?? 0,
-  );
+  const oldest = Math.max(periodsBetween(first, today, cadence), year.oldest ?? 0);
   const count = Math.min(YEAR_PERIODS[cadence], oldest - newest + 1);
   const { over, smooth } = AVERAGES[cadence];
   const shown = Math.min(count, over + smooth - 1);
-  const marks = Array.from({ length: shown }, (_, place) =>
-    done.has(newest + shown - 1 - place),
-  );
+  const marks = Array.from({ length: shown }, (_, place) => done.has(newest + shown - 1 - place));
   return {
     weekdays: weekdayShares(year.weekdays, cadence, {
       last: addPeriods(today, cadence, -newest),
@@ -134,8 +111,7 @@ function tasksConsistency(
         history,
         task,
         years.find(
-          ({ grimoireId, number }) =>
-            grimoireId === grimoire.id && number === task.number,
+          ({ grimoireId, number }) => grimoireId === grimoire.id && number === task.number,
         ) ?? NOTHING_DONE,
       ),
     })),

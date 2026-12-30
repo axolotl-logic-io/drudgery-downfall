@@ -1,13 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import {
-  type ChangeEvent,
-  type JSX,
-  type KeyboardEvent,
-  type RefObject,
-  useRef,
-} from "react";
+import { type ChangeEvent, type JSX, type KeyboardEvent, type RefObject, useRef } from "react";
 import { Button } from "@/web/base/button.tsx";
 import { Icon } from "@/web/base/icon.tsx";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
@@ -60,13 +54,7 @@ function SearchField({
         value={value}
       />
       {value !== "" && (
-        <Button
-          variant="icon"
-          icon="close"
-          size="sm"
-          label={t("search.clear")}
-          onClick={clear}
-        />
+        <Button variant="icon" icon="close" size="sm" label={t("search.clear")} onClick={clear} />
       )}
     </search>
   );

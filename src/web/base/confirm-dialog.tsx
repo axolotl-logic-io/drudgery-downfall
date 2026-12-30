@@ -1,13 +1,7 @@
 "use client";
 
 import { AlertDialog } from "@base-ui/react/alert-dialog";
-import {
-  type JSX,
-  type ReactElement,
-  useCallback,
-  useRef,
-  useState,
-} from "react";
+import { type JSX, type ReactElement, useCallback, useRef, useState } from "react";
 import { Button } from "@/web/base/button.tsx";
 import { DialogActions } from "@/web/base/dialog-actions.tsx";
 import { DialogSurface } from "@/web/base/dialog-surface.tsx";
@@ -45,9 +39,7 @@ function ConfirmDialog({
   }
   const cancelRef = useRef<HTMLButtonElement>(null);
   const restoreFocus = useCallback((): boolean => {
-    const shouldRestoreFocus = !(
-      confirmedRef.current && focusHandledOnConfirm === true
-    );
+    const shouldRestoreFocus = !(confirmedRef.current && focusHandledOnConfirm === true);
     confirmedRef.current = false;
     return shouldRestoreFocus;
   }, [focusHandledOnConfirm]);

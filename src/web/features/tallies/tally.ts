@@ -9,15 +9,9 @@ import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { datesUpTo } from "@/shared/local-date.ts";
 import { fromMillionths, millionths } from "@/web/features/tallies/amount.ts";
 
-function changedTally(
-  tally: Tally,
-  today: LocalDate,
-  change: TallyChange,
-): Tally {
+function changedTally(tally: Tally, today: LocalDate, change: TallyChange): Tally {
   const date = change.kind === "increment" ? today : change.date;
-  const before = millionths(
-    tally.days.find((each) => each.date === date)?.total ?? "0",
-  );
+  const before = millionths(tally.days.find((each) => each.date === date)?.total ?? "0");
   let after: bigint;
   if (change.kind === "set") {
     after = millionths(change.total);
@@ -35,11 +29,7 @@ function changedTally(
   };
 }
 
-function withTallyChange(
-  entry: TallyGrimoire,
-  id: TaskId,
-  change: TallyChange,
-): TallyGrimoire {
+function withTallyChange(entry: TallyGrimoire, id: TaskId, change: TallyChange): TallyGrimoire {
   return {
     ...entry,
     tallies: entry.tallies.map((tally) => {

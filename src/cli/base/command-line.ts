@@ -27,10 +27,7 @@ function programParser(program: string): Argv {
 /** Adds help and completion, and refuses words that the program lacks. */
 function withHelp<Typed>(parser: Argv<Typed>): Argv<Typed> {
   return parser
-    .completion(
-      "completion",
-      "Print a script that completes commands in your shell",
-    )
+    .completion("completion", "Print a script that completes commands in your shell")
     .help("help", "Show this help")
     .alias("help", "h")
     .version(false)

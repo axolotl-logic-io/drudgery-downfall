@@ -63,24 +63,16 @@ describe("splitting and joining paragraphs", () => {
       id: split.next,
     });
 
-    expect(view?.current?.citations).toMatchObject([
-      { id: citation, text: "Lee" },
-    ]);
+    expect(view?.current?.citations).toMatchObject([{ id: citation, text: "Lee" }]);
     expect(view?.current?.text).toBe(`Roads were flooded. ${marker}`);
 
-    requireTestCondition(
-      view?.current !== undefined,
-      "Split paragraph could not be opened",
-    );
+    requireTestCondition(view?.current !== undefined, "Split paragraph could not be opened");
     const stale = await saveParagraph(owner.id, address, {
       id,
       version,
       text: `The rain stopped. ${marker}`,
     });
-    requireTestCondition(
-      stale.kind === "conflict",
-      "The split did not protect the stale draft",
-    );
+    requireTestCondition(stale.kind === "conflict", "The split did not protect the stale draft");
     const overwrite = await saveParagraph(owner.id, address, {
       id,
       version: stale.version,
@@ -91,16 +83,12 @@ describe("splitting and joining paragraphs", () => {
       "The stale draft could not be saved",
     );
     const copied = overwrite.current.citations.at(0);
-    requireTestCondition(
-      copied !== undefined,
-      "The overwritten draft lost its citation",
-    );
+    requireTestCondition(copied !== undefined, "The overwritten draft lost its citation");
 
     expect(copied.text).toBe("Lee");
     expect(copied.id).not.toBe(citation);
     expect(
-      (await readParagraphEditor(owner.id, address, { id: view.current.id }))
-        ?.current?.citations,
+      (await readParagraphEditor(owner.id, address, { id: view.current.id }))?.current?.citations,
     ).toMatchObject([{ id: citation, text: "Lee" }]);
 
     const joined = await saveParagraph(owner.id, address, {
@@ -236,11 +224,7 @@ describe("splitting and joining paragraphs", () => {
       .from(outlineNodes)
       .where(eq(outlineNodes.essayId, address.essayId));
 
-    expect(new Set(rows.map(({ position }) => position)).size).toBe(
-      nodes.length + 1,
-    );
-    await expect(countedWords(address)).resolves.toBe(
-      outlineSummary(nodes).words,
-    );
+    expect(new Set(rows.map(({ position }) => position)).size).toBe(nodes.length + 1);
+    await expect(countedWords(address)).resolves.toBe(outlineSummary(nodes).words);
   });
 });

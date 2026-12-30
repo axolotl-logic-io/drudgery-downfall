@@ -1,14 +1,8 @@
 import { cookies } from "next/headers";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { readAnalyticsSettings } from "@/server/features/analytics/analytics-settings-reads.ts";
-import {
-  type CliPermission,
-  canHavePermission,
-} from "@/server/features/cli/cli-permissions.ts";
-import {
-  CLI_APPROVAL_COOKIE,
-  CLI_PERMISSIONS,
-} from "@/shared/constants/cli.ts";
+import { type CliPermission, canHavePermission } from "@/server/features/cli/cli-permissions.ts";
+import { CLI_APPROVAL_COOKIE, CLI_PERMISSIONS } from "@/shared/constants/cli.ts";
 
 interface CliApproval {
   readonly signedQuery: string;
@@ -16,13 +10,9 @@ interface CliApproval {
 }
 
 /** The permissions that this account can give the CLI. */
-async function readCliPermissions(
-  user: UserId,
-): Promise<readonly CliPermission[]> {
+async function readCliPermissions(user: UserId): Promise<readonly CliPermission[]> {
   const { isAdmin } = await readAnalyticsSettings(user);
-  return CLI_PERMISSIONS.filter((permission) =>
-    canHavePermission(isAdmin, permission),
-  );
+  return CLI_PERMISSIONS.filter((permission) => canHavePermission(isAdmin, permission));
 }
 
 /** What the CLI asked for in this browser, if it still waits for an answer. */

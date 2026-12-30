@@ -12,11 +12,7 @@ import {
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
-import {
-  HOME_WIDGET,
-  type HomePin,
-  type HomeWidget,
-} from "@/domain/features/home/home-pins.ts";
+import { HOME_WIDGET, type HomePin, type HomeWidget } from "@/domain/features/home/home-pins.ts";
 import { HomePins } from "@/web/features/home/home-pins.tsx";
 import type { HomeWidgetView } from "@/web/features/home/home-widget-view.ts";
 import { STREAKS_ID } from "@/web/features/streaks/streaks-id.ts";
@@ -86,14 +82,10 @@ describe("the pinned widgets on Home", () => {
         ),
       )
       .toBeVisible();
-    await expect
-      .element(allWidgets().getByRole("row"))
-      .toHaveLength(TABLE_ROWS);
+    await expect.element(allWidgets().getByRole("row")).toHaveLength(TABLE_ROWS);
 
     await allWidgets()
-      .getByRole(
-        ...named("button", t("grimoireOverview.pin", { name: VITALS })),
-      )
+      .getByRole(...named("button", t("grimoireOverview.pin", { name: VITALS })))
       .click();
 
     await expect(pinVitals.called).resolves.toStrictEqual([
@@ -123,9 +115,7 @@ describe("the pinned widgets on Home", () => {
       .toBeVisible();
 
     await allWidgets()
-      .getByRole(
-        ...named("button", t("grimoireOverview.pin", { name: RECURRING })),
-      )
+      .getByRole(...named("button", t("grimoireOverview.pin", { name: RECURRING })))
       .click();
 
     await expect(pinRecurring.called).resolves.toStrictEqual([
@@ -160,9 +150,7 @@ describe("the pinned widgets on Home", () => {
 
   test("a link to Recurring tasks opens its card, or its row until it is pinned", async () => {
     const anchor = `id="${STREAKS_ID}"`;
-    const { rerender } = await render(
-      inPageFrame(<HomePins savedPins={[]} widgets={WIDGETS} />),
-    );
+    const { rerender } = await render(inPageFrame(<HomePins savedPins={[]} widgets={WIDGETS} />));
 
     await expect
       .element(allWidgets().getByRole("row").filter({ hasText: RECURRING }))
@@ -180,28 +168,18 @@ describe("the pinned widgets on Home", () => {
       ),
     );
 
-    await expect
-      .element(pinned().getByRole(...named("region", RECURRING)))
-      .toContainHTML(anchor);
+    await expect.element(pinned().getByRole(...named("region", RECURRING))).toContainHTML(anchor);
   });
 
   test("a pin that can't be saved says so and what to do next", async () => {
-    vi.mocked(changeHomePinAction).mockRejectedValueOnce(
-      new TypeError("Failed to fetch"),
-    );
-    await renderInSite(
-      inPageFrame(<HomePins savedPins={[]} widgets={WIDGETS} />),
-    );
+    vi.mocked(changeHomePinAction).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    await renderInSite(inPageFrame(<HomePins savedPins={[]} widgets={WIDGETS} />));
 
     await allWidgets()
-      .getByRole(
-        ...named("button", t("grimoireOverview.pin", { name: VITALS })),
-      )
+      .getByRole(...named("button", t("grimoireOverview.pin", { name: VITALS })))
       .click();
 
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(t("home.pinFailed"));
+    await expect.element(page.getByRole("alert")).toHaveTextContent(t("home.pinFailed"));
     await expect
       .element(
         pinned().getByText(
@@ -218,9 +196,7 @@ describe("the pinned widgets on Home", () => {
     await setViewport(PHONE_VIEWPORT);
     await renderPins([{ id: "recurring", row: null }]);
     const card = pinned().getByRole(...named("region", RECURRING));
-    const name = await card
-      .getByRole(...named("heading", RECURRING))
-      .findElement();
+    const name = await card.getByRole(...named("heading", RECURRING)).findElement();
     const detail = await card.getByText(DETAIL).findElement();
     await settled();
 

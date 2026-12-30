@@ -20,11 +20,7 @@ const UTC_CLOCK = new Intl.DateTimeFormat("en", {
   timeZone: "UTC",
 });
 
-function formatTime(
-  dateTime: Date,
-  detail: TimeDetail,
-  timeZone: "UTC" | undefined,
-): string {
+function formatTime(dateTime: Date, detail: TimeDetail, timeZone: "UTC" | undefined): string {
   let day = LOCAL_DAY;
   let clock = LOCAL_CLOCK;
   if (timeZone === "UTC") {

@@ -34,9 +34,7 @@ describe("ending the snoozes in the Inbox", () => {
 
     await expect.element(checkbox(FERN.text)).toBeVisible();
     await expect.element(sketch()).toHaveFocus();
-    await expect(unsnooze.called).resolves.toStrictEqual([
-      { kind: "unsnooze-all" },
-    ]);
+    await expect(unsnooze.called).resolves.toStrictEqual([{ kind: "unsnooze-all" }]);
 
     unsnooze.answer({ kind: "saved" });
 
@@ -55,9 +53,7 @@ describe("ending the snoozes in the Inbox", () => {
 
     await expect.element(sketch()).toHaveFocus();
     await expect.element(unsnoozeLink(0)).toBeDisabled();
-    await expect(unsnooze.called).resolves.toStrictEqual([
-      { kind: "unsnooze-all" },
-    ]);
+    await expect(unsnooze.called).resolves.toStrictEqual([{ kind: "unsnooze-all" }]);
 
     unsnooze.answer({ kind: "saved" });
 
@@ -67,15 +63,11 @@ describe("ending the snoozes in the Inbox", () => {
   });
 
   test("an Unsnooze that can't be saved says so and keeps the tasks snoozed", async () => {
-    vi.mocked(changeSnoozesAction).mockRejectedValueOnce(
-      new TypeError("Failed to fetch"),
-    );
+    vi.mocked(changeSnoozesAction).mockRejectedValueOnce(new TypeError("Failed to fetch"));
     await renderInSite(homeInbox(ONE_SNOOZED));
     await unsnoozeLink(1).click();
 
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(t("inbox.failed"));
+    await expect.element(page.getByRole("alert")).toHaveTextContent(t("inbox.failed"));
     await expect.element(unsnoozeLink(1)).toBeEnabled();
   });
 
@@ -101,8 +93,6 @@ describe("ending the snoozes in the Inbox", () => {
     await renderInSite(homeInbox([]));
 
     await expect.element(page.getByText(t("inbox.empty"))).toBeVisible();
-    await expect
-      .element(button(t("inbox.unsnoozeAll")))
-      .not.toBeInTheDocument();
+    await expect.element(button(t("inbox.unsnoozeAll"))).not.toBeInTheDocument();
   });
 });

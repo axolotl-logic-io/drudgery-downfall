@@ -11,8 +11,7 @@ import type { Breadcrumb } from "@/web/features/site/breadcrumb.ts";
 import { TrailBand } from "@/web/features/site/trail-band.tsx";
 
 const ESSAY_TITLE = "Chapter two draft";
-const LONG_TITLE =
-  "Chapter two: the argument for a longer, more careful account of the sources";
+const LONG_TITLE = "Chapter two: the argument for a longer, more careful account of the sources";
 const ESSAY_SETTINGS: JSX.Element = (
   <div className="ms-auto shrink-0">
     <PassageSettings essay={ADDRESS} title={ESSAY_TITLE} wordGoal={null} />

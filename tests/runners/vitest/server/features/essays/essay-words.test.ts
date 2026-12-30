@@ -1,8 +1,5 @@
 import { describe, expect, test } from "vitest";
-import {
-  savedParagraph,
-  testEssay,
-} from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
+import { savedParagraph, testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
@@ -76,8 +73,7 @@ function gained(high: number, gain: number): WordSave {
   return {
     gain,
     experience:
-      Math.floor((high + gain) / WORDS_PER_EXPERIENCE) -
-      Math.floor(high / WORDS_PER_EXPERIENCE),
+      Math.floor((high + gain) / WORDS_PER_EXPERIENCE) - Math.floor(high / WORDS_PER_EXPERIENCE),
   };
 }
 
@@ -204,10 +200,7 @@ describe("essay words", () => {
           ),
         ]);
 
-        expect(results.map(({ kind }) => kind)).toStrictEqual([
-          "saved",
-          "saved",
-        ]);
+        expect(results.map(({ kind }) => kind)).toStrictEqual(["saved", "saved"]);
       }),
     ).resolves.toBe(true);
 
@@ -228,14 +221,9 @@ describe("essay words", () => {
       }),
     ).resolves.toBe(true);
 
-    const writing = await Promise.all([
-      readExperience(owner.id),
-      readExperience(member.id),
-    ]);
+    const writing = await Promise.all([readExperience(owner.id), readExperience(member.id)]);
 
-    expect(writing.reduce((sum, { counts }) => sum + counts.writing, 0)).toBe(
-      TOTAL_EVENTS,
-    );
+    expect(writing.reduce((sum, { counts }) => sum + counts.writing, 0)).toBe(TOTAL_EVENTS);
 
     const tools = await readTools();
 
@@ -264,21 +252,14 @@ describe("essay words", () => {
       { user = owner.id, at = new Date() } = {},
     ): Promise<ReturnType<typeof savedParagraph>> {
       return savedParagraph(
-        await saveParagraph(
-          user,
-          address,
-          { place: { kind: "end" }, text: prose(words) },
-          at,
-        ),
+        await saveParagraph(user, address, { place: { kind: "end" }, text: prose(words) }, at),
       );
     }
     async function rewrite(
       { id, version }: ReturnType<typeof savedParagraph>,
       text: string,
     ): Promise<ReturnType<typeof savedParagraph>> {
-      return savedParagraph(
-        await saveParagraph(owner.id, address, { id, version, text }),
-      );
+      return savedParagraph(await saveParagraph(owner.id, address, { id, version, text }));
     }
 
     await save(WORDS.yesterday, { at: yesterday });
@@ -309,9 +290,7 @@ describe("essay words", () => {
       gained(HIGHS.longer, 10),
       gained(HIGHS.split, WORDS.last),
     ]);
-    await expect(wordSaves(member.id)).resolves.toStrictEqual([
-      gained(HIGHS.third, WORDS.member),
-    ]);
+    await expect(wordSaves(member.id)).resolves.toStrictEqual([gained(HIGHS.third, WORDS.member)]);
     expect((await readExperience(owner.id)).counts.writing).toBe(OWNER_EVENTS);
     expect((await readExperience(member.id)).counts.writing).toBe(1);
   });

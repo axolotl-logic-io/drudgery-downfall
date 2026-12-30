@@ -23,9 +23,7 @@ export const Essay = meta.story({});
 
 export const ConfirmEssay = meta.story({
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
-    await userEvent.click(
-      canvas.getByRole("button", { name: t("essay.removeEssay") }),
-    );
+    await userEvent.click(canvas.getByRole("button", { name: t("essay.removeEssay") }));
     await screen.findByRole("alertdialog");
   },
 });

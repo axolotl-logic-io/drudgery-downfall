@@ -7,9 +7,7 @@ function currentTimeZone(name: TimeZone): TimeZone {
 }
 
 function timeZoneChoices(): readonly TimeZone[] {
-  const names = new Set(
-    Intl.supportedValuesOf("timeZone").map(currentTimeZone),
-  );
+  const names = new Set(Intl.supportedValuesOf("timeZone").map(currentTimeZone));
   names.delete(DEFAULT_TIME_ZONE);
   return [
     DEFAULT_TIME_ZONE,

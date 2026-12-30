@@ -3,20 +3,14 @@ import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-ca
 import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
-import {
-  savedPassage,
-  testData,
-} from "#tests/shared/test-database/data-test-kit.ts";
+import { savedPassage, testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changePassagePinAction } from "@/actions/features/passages/passage-pin-actions.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
-import {
-  pinPassage,
-  placePinnedPassage,
-} from "@/server/features/passages/passage-pin-writes.ts";
+import { pinPassage, placePinnedPassage } from "@/server/features/passages/passage-pin-writes.ts";
 import { pinRows } from "@/shared/features/passages/passage-pin-layout.ts";
 import { readPins } from "./passage-pins-test-kit.ts";
 
@@ -46,52 +40,34 @@ async function pinnedNames(
   passages: readonly Passage[],
 ): Promise<string[]> {
   const pins = await readPins(user, grimoire.id);
-  return pins.map(
-    ({ id }) =>
-      passages.find((passage) => passage.id === id)?.name ?? "unknown",
-  );
+  return pins.map(({ id }) => passages.find((passage) => passage.id === id)?.name ?? "unknown");
 }
 
 describe("a grimoire's pinned passages", () => {
   test("only Tasks starts pinned, and other passages pin after it and can be unpinned", async () => {
     const owner = await testUser();
-    const { grimoire, tasks, ideas, quotes, counts } =
-      await grimoireOfFour(owner);
+    const { grimoire, tasks, ideas, quotes, counts } = await grimoireOfFour(owner);
     const all = [tasks, ideas, quotes, counts];
 
-    await expect(pinnedNames(owner, grimoire, all)).resolves.toStrictEqual([
-      tasks.name,
-    ]);
+    await expect(pinnedNames(owner, grimoire, all)).resolves.toStrictEqual([tasks.name]);
 
-    await expect(
-      pinPassage(owner.id, grimoire.id, counts.id, true),
-    ).resolves.toBe("saved");
-    await expect(
-      pinPassage(owner.id, grimoire.id, quotes.id, true),
-    ).resolves.toBe("saved");
+    await expect(pinPassage(owner.id, grimoire.id, counts.id, true)).resolves.toBe("saved");
+    await expect(pinPassage(owner.id, grimoire.id, quotes.id, true)).resolves.toBe("saved");
     await expect(pinnedNames(owner, grimoire, all)).resolves.toStrictEqual([
       tasks.name,
       counts.name,
       quotes.name,
     ]);
 
-    await expect(
-      pinPassage(owner.id, grimoire.id, counts.id, true),
-    ).resolves.toBe("unchanged");
-    await expect(
-      pinPassage(owner.id, grimoire.id, tasks.id, false),
-    ).resolves.toBe("saved");
-    await expect(
-      pinPassage(owner.id, grimoire.id, ideas.id, false),
-    ).resolves.toBe("unchanged");
+    await expect(pinPassage(owner.id, grimoire.id, counts.id, true)).resolves.toBe("unchanged");
+    await expect(pinPassage(owner.id, grimoire.id, tasks.id, false)).resolves.toBe("saved");
+    await expect(pinPassage(owner.id, grimoire.id, ideas.id, false)).resolves.toBe("unchanged");
     await expect(pinnedNames(owner, grimoire, all)).resolves.toStrictEqual([
       counts.name,
       quotes.name,
     ]);
 
-    await expect(
-      pinPassage(owner.id, grimoire.id, tasks.id, true),
-    ).resolves.toBe("saved");
+    await expect(pinPassage(owner.id, grimoire.id, tasks.id, true)).resolves.toBe("saved");
     await expect(pinnedNames(owner, grimoire, all)).resolves.toStrictEqual([
       counts.name,
       quotes.name,
@@ -101,8 +77,7 @@ describe("a grimoire's pinned passages", () => {
 
   test("moves a pinned passage before another, or last", async () => {
     const owner = await testUser();
-    const { grimoire, tasks, ideas, quotes, counts } =
-      await grimoireOfFour(owner);
+    const { grimoire, tasks, ideas, quotes, counts } = await grimoireOfFour(owner);
     const all = [tasks, ideas, quotes, counts];
     await pinPassage(owner.id, grimoire.id, ideas.id, true);
     await pinPassage(owner.id, grimoire.id, quotes.id, true);
@@ -161,16 +136,12 @@ describe("a grimoire's pinned passages", () => {
 
     await pinPassage(member.id, grimoire.id, ideas.id, false);
 
-    expect(pinRows(await readPins(owner, grimoire.id))).toStrictEqual([
-      [tasks.id],
-      [quotes.id],
-    ]);
+    expect(pinRows(await readPins(owner, grimoire.id))).toStrictEqual([[tasks.id], [quotes.id]]);
   });
 
   test("won't move a passage that isn't pinned, or before one that isn't", async () => {
     const owner = await testUser();
-    const { grimoire, tasks, ideas, quotes, counts } =
-      await grimoireOfFour(owner);
+    const { grimoire, tasks, ideas, quotes, counts } = await grimoireOfFour(owner);
     const all = [tasks, ideas, quotes, counts];
     await pinPassage(owner.id, grimoire.id, quotes.id, true);
 
@@ -195,8 +166,7 @@ describe("a grimoire's pinned passages", () => {
   test("a member's pins are the grimoire's, and expire what its owner reads", async () => {
     const owner = await testUser();
     const member = await testUser();
-    const { grimoire, tasks, ideas, quotes, counts } =
-      await grimoireOfFour(owner);
+    const { grimoire, tasks, ideas, quotes, counts } = await grimoireOfFour(owner);
     await addMember(owner, grimoire.id, member);
 
     await expect(
@@ -247,8 +217,6 @@ describe("a grimoire's pinned passages", () => {
       kind: "problem",
       text: t("passages.unavailable"),
     });
-    await expect(readPins(other, foreign.id)).resolves.toStrictEqual([
-      { id: tasks.id, row: null },
-    ]);
+    await expect(readPins(other, foreign.id)).resolves.toStrictEqual([{ id: tasks.id, row: null }]);
   });
 });

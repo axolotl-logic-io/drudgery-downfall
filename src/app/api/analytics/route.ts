@@ -1,12 +1,6 @@
-import {
-  USAGE_REPORT,
-  type UsageAnswer,
-} from "@/domain/features/analytics/usage-report.ts";
+import { USAGE_REPORT, type UsageAnswer } from "@/domain/features/analytics/usage-report.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
-import {
-  isFromThisSite,
-  readSmallJson,
-} from "@/server/features/analytics/small-json.ts";
+import { isFromThisSite, readSmallJson } from "@/server/features/analytics/small-json.ts";
 import { admitUsage } from "@/server/features/analytics/usage-admission.ts";
 import { saveUsageLater } from "@/server/features/analytics/usage-report-writes.ts";
 import { systemNow } from "@/shared/clock.ts";
@@ -48,9 +42,7 @@ export async function POST(request: Request): Promise<Response> {
   if (body.kind === "too-large") {
     return refused(HTTP_STATUS.contentTooLarge);
   }
-  const report = USAGE_REPORT.safeParse(
-    body.kind === "read" ? body.value : undefined,
-  );
+  const report = USAGE_REPORT.safeParse(body.kind === "read" ? body.value : undefined);
   if (!report.success) {
     return refused(HTTP_STATUS.badRequest);
   }

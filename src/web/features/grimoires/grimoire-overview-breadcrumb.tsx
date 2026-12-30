@@ -8,10 +8,7 @@ import { GrimoireMarks } from "@/web/features/grimoires/grimoire-marks.tsx";
 import { GrimoireSettings } from "@/web/features/grimoires/grimoire-settings.tsx";
 import type { Breadcrumb } from "@/web/features/site/breadcrumb.ts";
 
-function grimoireOverviewBreadcrumb(
-  t: Translate,
-  grimoire: Grimoire,
-): Breadcrumb {
+function grimoireOverviewBreadcrumb(t: Translate, grimoire: Grimoire): Breadcrumb {
   const details: Breadcrumb["details"] =
     grimoire.status === "deleted" || grimoire.sharing.kind !== "private" ? (
       <p className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted">

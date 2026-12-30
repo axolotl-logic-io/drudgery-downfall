@@ -13,10 +13,7 @@ async function redirectOf(action: () => unknown): Promise<string> {
   throw new Error("Expected a redirect, but the action resolved");
 }
 
-async function expectRedirect(
-  action: () => unknown,
-  path: string,
-): Promise<void> {
+async function expectRedirect(action: () => unknown, path: string): Promise<void> {
   const url = await redirectOf(action);
   if (url !== path) {
     throw new Error(`Expected a redirect to ${path}, not to ${url}`);

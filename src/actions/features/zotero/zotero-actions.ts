@@ -9,10 +9,7 @@ import {
   requestedAction,
   requestedPlace,
 } from "@/actions/shared/requested-action.ts";
-import type {
-  ActionName,
-  ActionReason,
-} from "@/domain/features/analytics/usage-event.ts";
+import type { ActionName, ActionReason } from "@/domain/features/analytics/usage-event.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import {
   REFERENCE_CHANGE,
@@ -42,12 +39,11 @@ const REFERENCE_CHANGE_ARGUMENTS = PASSAGE_ARGUMENTS.extend({
   change: REFERENCE_CHANGE,
 });
 
-const REFERENCE_ACTIONS: Readonly<Record<ReferenceChange["kind"], ActionName>> =
-  {
-    mark: "zotero.mark-reference",
-    bury: "zotero.bury-reference",
-    move: "zotero.move-reference",
-  };
+const REFERENCE_ACTIONS: Readonly<Record<ReferenceChange["kind"], ActionName>> = {
+  mark: "zotero.mark-reference",
+  bury: "zotero.bury-reference",
+  move: "zotero.move-reference",
+};
 
 interface ZoteroWrite<Input, Refusal extends ActionReason> {
   readonly action: ActionName;
@@ -98,11 +94,7 @@ async function syncZoteroPassageAction(
         user: UserId,
         where: PassageArguments,
       ): Promise<SyncProblem | "already-syncing" | "missing" | "saved"> => {
-        const outcome = await syncZoteroPassage(
-          user,
-          where.grimoireId,
-          where.passageId,
-        );
+        const outcome = await syncZoteroPassage(user, where.grimoireId, where.passageId);
         return outcome === "synced" ? "saved" : outcome;
       },
       messages: {
@@ -131,11 +123,7 @@ async function changeZoteroReferenceAction(
   const t = await getTranslations();
   const request = { grimoireId, passageId, change };
   return await zoteroResult(request, {
-    action: requestedAction(
-      request,
-      REFERENCE_ACTIONS,
-      "zotero.mark-reference",
-    ),
+    action: requestedAction(request, REFERENCE_ACTIONS, "zotero.mark-reference"),
     schema: REFERENCE_CHANGE_ARGUMENTS,
     run: async (
       user: UserId,
@@ -174,15 +162,8 @@ async function removeZoteroPassageAction(
     {
       action: "zotero.remove-list",
       schema: PASSAGE_ARGUMENTS,
-      run: async (
-        user: UserId,
-        where: PassageArguments,
-      ): Promise<"missing" | "saved"> => {
-        const outcome = await removeZoteroPassage(
-          user,
-          where.grimoireId,
-          where.passageId,
-        );
+      run: async (user: UserId, where: PassageArguments): Promise<"missing" | "saved"> => {
+        const outcome = await removeZoteroPassage(user, where.grimoireId, where.passageId);
         return outcome === "removed" ? "saved" : outcome;
       },
       messages: { missing: t("zotero.settings.unavailable") },
@@ -195,8 +176,4 @@ async function removeZoteroPassageAction(
   return redirect(grimoirePath(GRIMOIRE_ID.parse(grimoireId)));
 }
 
-export {
-  changeZoteroReferenceAction,
-  removeZoteroPassageAction,
-  syncZoteroPassageAction,
-};
+export { changeZoteroReferenceAction, removeZoteroPassageAction, syncZoteroPassageAction };

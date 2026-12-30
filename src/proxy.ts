@@ -1,8 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import {
-  requestedDestination,
-  signInPath,
-} from "@/server/features/accounts/local-path.ts";
+import { requestedDestination, signInPath } from "@/server/features/accounts/local-path.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import {
@@ -23,9 +20,7 @@ const PUBLIC_PATHS: ReadonlySet<string> = new Set([
 
 function isPublicPath(pathname: string): boolean {
   return (
-    PUBLIC_PATHS.has(pathname) ||
-    pathname === TIMER_PATH ||
-    pathname.startsWith(`${TIMER_PATH}/`)
+    PUBLIC_PATHS.has(pathname) || pathname === TIMER_PATH || pathname.startsWith(`${TIMER_PATH}/`)
   );
 }
 

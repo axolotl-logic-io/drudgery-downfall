@@ -1,9 +1,6 @@
 import type { UserId } from "@/domain/shared/ids.ts";
 import { hmac } from "@/server/shared/crypto.ts";
-import {
-  readSessionSecret,
-  readZoteroKeySecretIfSet,
-} from "@/server/shared/env.ts";
+import { readSessionSecret, readZoteroKeySecretIfSet } from "@/server/shared/env.ts";
 
 const ENCODER = new TextEncoder();
 const DECODER = new TextDecoder("utf-8", { fatal: true });
@@ -34,15 +31,11 @@ type ZoteroSecretContext =
       readonly token: string;
     };
 
-function additionalDataOf(
-  context: ZoteroSecretContext,
-): Uint8Array<ArrayBuffer> {
+function additionalDataOf(context: ZoteroSecretContext): Uint8Array<ArrayBuffer> {
   if (context.kind === "connection") {
     return ENCODER.encode(`zotero-connection:${context.owner}`);
   }
-  return ENCODER.encode(
-    `zotero-authorization:${context.owner}:${context.token}`,
-  );
+  return ENCODER.encode(`zotero-authorization:${context.owner}:${context.token}`);
 }
 
 function isSealedWithKeySecret(stored: string): boolean {
@@ -65,19 +58,12 @@ function sealingSecret(stored: string): string {
 
 function zoteroSecretKey(secret: string): Promise<CryptoKey> {
   const keyBytes = hmac("sha256", secret, ZOTERO_SECRET_KEY_LABEL);
-  return crypto.subtle.importKey("raw", keyBytes, { name: AES_GCM }, false, [
-    "encrypt",
-    "decrypt",
-  ]);
+  return crypto.subtle.importKey("raw", keyBytes, { name: AES_GCM }, false, ["encrypt", "decrypt"]);
 }
 
-async function sealZoteroSecret(
-  plaintext: string,
-  context: ZoteroSecretContext,
-): Promise<string> {
+async function sealZoteroSecret(plaintext: string, context: ZoteroSecretContext): Promise<string> {
   const keySecret = readZoteroKeySecretIfSet();
-  const prefix =
-    keySecret === undefined ? SESSION_SECRET_PREFIX : KEY_SECRET_PREFIX;
+  const prefix = keySecret === undefined ? SESSION_SECRET_PREFIX : KEY_SECRET_PREFIX;
   const key = await zoteroSecretKey(keySecret ?? readSessionSecret());
   const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
   const ciphertext = await crypto.subtle.encrypt(
@@ -93,22 +79,13 @@ async function sealZoteroSecret(
 }
 
 // An unprefixed credential was stored before sealing.
-async function openZoteroSecret(
-  stored: string,
-  context: ZoteroSecretContext,
-): Promise<string> {
+async function openZoteroSecret(stored: string, context: ZoteroSecretContext): Promise<string> {
   if (!stored.startsWith(FORMAT_PREFIX)) {
     return stored;
   }
   const secret = sealingSecret(stored);
-  const [ivPart, ciphertextPart, extraPart] = stored
-    .slice(KEY_SECRET_PREFIX.length)
-    .split(".");
-  if (
-    ivPart === undefined ||
-    ciphertextPart === undefined ||
-    extraPart !== undefined
-  ) {
+  const [ivPart, ciphertextPart, extraPart] = stored.slice(KEY_SECRET_PREFIX.length).split(".");
+  if (ivPart === undefined || ciphertextPart === undefined || extraPart !== undefined) {
     throw new ZoteroSecretError("has an unknown format.");
   }
   const iv = Buffer.from(ivPart, "base64url");
@@ -134,9 +111,4 @@ async function openZoteroSecret(
   return DECODER.decode(decrypted);
 }
 
-export {
-  isSealedWithKeySecret,
-  openZoteroSecret,
-  sealZoteroSecret,
-  ZoteroSecretError,
-};
+export { isSealedWithKeySecret, openZoteroSecret, sealZoteroSecret, ZoteroSecretError };

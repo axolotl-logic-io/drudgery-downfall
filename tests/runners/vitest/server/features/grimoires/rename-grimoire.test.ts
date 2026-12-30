@@ -27,9 +27,7 @@ describe("renaming a grimoire", () => {
         () => getGrimoire(her.id, grimoire.id),
         async () => {
           await expect(
-            renameGrimoireAction(
-              formOf({ grimoireId: grimoire.id, name: "  Fox den  " }),
-            ),
+            renameGrimoireAction(formOf({ grimoireId: grimoire.id, name: "  Fox den  " })),
           ).resolves.toStrictEqual({ kind: "saved" });
         },
       ),
@@ -42,9 +40,7 @@ describe("renaming a grimoire", () => {
     const grimoire = await herData.grimoire();
 
     await expect(
-      renameGrimoireAction(
-        formOf({ grimoireId: grimoire.id, name: "Fox\nden" }),
-      ),
+      renameGrimoireAction(formOf({ grimoireId: grimoire.id, name: "Fox\nden" })),
     ).resolves.toStrictEqual({
       kind: "problem",
       text: "Keep the grimoire name on one line.",
@@ -57,11 +53,7 @@ describe("renaming a grimoire", () => {
 
     await expect(
       writeOnceRemoved(member.id, grimoire.id, () =>
-        renameGrimoire(
-          member.id,
-          grimoire.id,
-          GRIMOIRE_NAME.parse("Owl roost"),
-        ),
+        renameGrimoire(member.id, grimoire.id, GRIMOIRE_NAME.parse("Owl roost")),
       ),
     ).resolves.toStrictEqual([{ status: "fulfilled", value: "missing" }]);
     expect((await getGrimoire(owner.id, grimoire.id))?.name).toBe("Fox den");
@@ -76,9 +68,7 @@ describe("renaming a grimoire", () => {
     ).resolves.toStrictEqual(UNAVAILABLE);
     await signIn(other);
     await expect(
-      renameGrimoireAction(
-        formOf({ grimoireId: grimoire.id, name: "Stolen too" }),
-      ),
+      renameGrimoireAction(formOf({ grimoireId: grimoire.id, name: "Stolen too" })),
     ).resolves.toStrictEqual(UNAVAILABLE);
 
     expect((await getGrimoire(her.id, grimoire.id))?.name).toBe(grimoire.name);

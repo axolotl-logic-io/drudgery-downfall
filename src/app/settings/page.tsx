@@ -7,10 +7,7 @@ import { Stack } from "@/web/base/stack.tsx";
 import { NameForm } from "@/web/features/accounts/name-form.tsx";
 import { SettingsSection } from "@/web/features/accounts/settings-section.tsx";
 import { SignOutButtons } from "@/web/features/accounts/sign-out-buttons.tsx";
-import {
-  currentTimeZone,
-  timeZoneChoices,
-} from "@/web/features/accounts/time-zone.ts";
+import { currentTimeZone, timeZoneChoices } from "@/web/features/accounts/time-zone.ts";
 import { TimeZoneForm } from "@/web/features/accounts/time-zone-form.tsx";
 import { AnalyticsSettings } from "@/web/features/analytics/settings-analytics.tsx";
 import { PrioritizeSwitch } from "@/web/features/priorities/prioritize-switch.tsx";
@@ -41,19 +38,13 @@ export default async function SettingsPage(): Promise<JSX.Element> {
         <SoundChoices />
       </SettingsSection>
       <SettingsSection id={TIME_ZONE_ID} heading={t("account.timeZoneHeading")}>
-        <TimeZoneForm
-          saved={currentTimeZone(user.timeZone)}
-          choices={timeZoneChoices()}
-        />
+        <TimeZoneForm saved={currentTimeZone(user.timeZone)} choices={timeZoneChoices()} />
       </SettingsSection>
       <SettingsSection id={PRIORITIZE_ID} heading={t("priorities.heading")}>
         <PrioritizeSwitch isOn={user.isPrioritizeOn} />
       </SettingsSection>
       <SettingsSection id={ANALYTICS_ID} heading={t("analytics.heading")}>
-        <AnalyticsSettings
-          isOn={analytics.isAnalyticsOn}
-          isAdmin={analytics.isAdmin}
-        />
+        <AnalyticsSettings isOn={analytics.isAnalyticsOn} isAdmin={analytics.isAdmin} />
       </SettingsSection>
       <SettingsSection id={SECURITY_ID} heading={t("settings.security")}>
         <SignOutButtons />

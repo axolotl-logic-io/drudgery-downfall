@@ -1,10 +1,6 @@
 import { z } from "zod";
 import { readErrorGroup } from "@/server/features/analytics/error-group-reads.ts";
-import {
-  answerCli,
-  cliAnswer,
-  cliProblem,
-} from "@/server/features/cli/cli-access.ts";
+import { answerCli, cliAnswer, cliProblem } from "@/server/features/cli/cli-access.ts";
 import { READ_ALL_ANALYTICS } from "@/shared/constants/cli.ts";
 
 const GROUP_ID = z.guid();

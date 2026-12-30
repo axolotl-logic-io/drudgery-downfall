@@ -5,10 +5,7 @@ import { z } from "zod";
 import { savedPassageChange } from "@/actions/features/passages/saved-passage-change.ts";
 import { recordedAction } from "@/actions/shared/recorded-action.ts";
 import { refuseInput } from "@/actions/shared/refuse-input.ts";
-import {
-  type SavedPassageChange,
-  TASK_NUMBER,
-} from "@/domain/features/passages/task.ts";
+import { type SavedPassageChange, TASK_NUMBER } from "@/domain/features/passages/task.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
@@ -21,16 +18,11 @@ const MARK_REQUEST = z.object({
   done: z.boolean(),
 });
 
-async function markTaskPeriodAction(
-  request: unknown,
-): Promise<ActionResult<SavedPassageChange>> {
+async function markTaskPeriodAction(request: unknown): Promise<ActionResult<SavedPassageChange>> {
   const t = await getTranslations();
   const mark = MARK_REQUEST.safeParse(request).data;
   if (mark === undefined) {
-    return await refuseInput(
-      "task.mark-period",
-      t("passages.changeProblems.invalid"),
-    );
+    return await refuseInput("task.mark-period", t("passages.changeProblems.invalid"));
   }
   const { grimoireId } = mark;
   return await recordedAction(

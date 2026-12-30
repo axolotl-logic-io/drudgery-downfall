@@ -6,10 +6,7 @@ import { fileURLToPath } from "node:url";
 import packageJson from "#package.json" with { type: "json" };
 import { ROOT } from "#scripts/repository-root.mts";
 import { suiteEnvironment } from "#scripts/test-env/suite-environment.mts";
-import {
-  copyScratchTree,
-  scratchDirectory,
-} from "#tests/shared/scratch-directory.mts";
+import { copyScratchTree, scratchDirectory } from "#tests/shared/scratch-directory.mts";
 import { nextOrigin } from "./next-origin-test-kit.ts";
 import { type SubprocessResult, subprocesses } from "./subprocess-test-kit.mts";
 
@@ -38,9 +35,7 @@ async function withDevelopmentServer<T>(
   const project = scratchDirectory("next-dev", { inCheckout: true });
   try {
     await Promise.all([
-      ...SITE_FILES.map((file) =>
-        copyScratchTree(join(ROOT, file), join(project, file)),
-      ),
+      ...SITE_FILES.map((file) => copyScratchTree(join(ROOT, file), join(project, file))),
       writeFile(
         join(project, "package.json"),
         JSON.stringify({ private: true, imports: packageJson.imports }),
@@ -61,15 +56,7 @@ async function withDevelopmentServer<T>(
     const site = subprocesses().start(
       process.execPath,
       // Next can bind localhost to ::1 while the caller tries 127.0.0.1.
-      [
-        "--dns-result-order=ipv4first",
-        next,
-        "dev",
-        "--hostname",
-        hostname,
-        "--port",
-        "0",
-      ],
+      ["--dns-result-order=ipv4first", next, "dev", "--hostname", hostname, "--port", "0"],
       {
         cwd: project,
         env,
@@ -77,9 +64,7 @@ async function withDevelopmentServer<T>(
       },
     );
     const output = createInterface({ input: site.stdout });
-    function waitForLogLine(
-      isAwaited: (line: string) => boolean,
-    ): Promise<void> {
+    function waitForLogLine(isAwaited: (line: string) => boolean): Promise<void> {
       return new Promise((resolve) => {
         function observe(line: string): void {
           if (isAwaited(line)) {
@@ -93,10 +78,7 @@ async function withDevelopmentServer<T>(
     let result: T;
     try {
       const origin = await nextOrigin(site, output, hostname);
-      result = await site.whileRunning(
-        exercise(origin, waitForLogLine),
-        "Next.js requests",
-      );
+      result = await site.whileRunning(exercise(origin, waitForLogLine), "Next.js requests");
     } finally {
       output.close();
       await site.close();

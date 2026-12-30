@@ -22,10 +22,7 @@ const CYCLES_IN_THREE_YEARS = 26_280;
 const QUARTER_SECOND_MS = 250;
 const HALF_MINUTE_MS = 30_000;
 
-function at(
-  minutes: number,
-  schedule = FIFTY_TEN,
-): ReturnType<typeof timerPhaseAt> {
+function at(minutes: number, schedule = FIFTY_TEN): ReturnType<typeof timerPhaseAt> {
   return timerPhaseAt(schedule, schedule.startMs + minutes * MS_PER_MINUTE);
 }
 
@@ -46,9 +43,10 @@ describe("a timer's phase", () => {
       remainingMs: BREAK * MS_PER_MINUTE,
       elapsedFraction: 0,
     });
-    expect(timerPhaseAt(FIFTY_TEN, T + WORK * MS_PER_MINUTE - 1)).toMatchObject(
-      { kind: "work", remainingMs: 1 },
-    );
+    expect(timerPhaseAt(FIFTY_TEN, T + WORK * MS_PER_MINUTE - 1)).toMatchObject({
+      kind: "work",
+      remainingMs: 1,
+    });
   });
 
   test("enters a full work period at exactly the end of each cycle", () => {
@@ -129,9 +127,9 @@ describe("a timer's period start", () => {
     const workStart = T + 2 * CYCLE * MS_PER_MINUTE;
     const breakStart = workStart + WORK * MS_PER_MINUTE;
 
-    expect(
-      timerPhaseAt(FIFTY_TEN, workStart + PARTWAY * MS_PER_MINUTE),
-    ).toMatchObject({ startMs: workStart });
+    expect(timerPhaseAt(FIFTY_TEN, workStart + PARTWAY * MS_PER_MINUTE)).toMatchObject({
+      startMs: workStart,
+    });
     expect(timerPhaseAt(FIFTY_TEN, breakStart)).toMatchObject({
       startMs: breakStart,
     });

@@ -3,10 +3,7 @@ import type { JSX } from "react";
 import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
-import {
-  effects,
-  listenForSounds,
-} from "#tests/runners/vitest/browser/shared/sound-test-kit.ts";
+import { effects, listenForSounds } from "#tests/runners/vitest/browser/shared/sound-test-kit.ts";
 import {
   LAPTOP_VIEWPORT,
   PHONE_VIEWPORT,
@@ -26,13 +23,7 @@ import { OwnTimer } from "@/web/features/timer/own-timer.tsx";
 import { PanelTimer } from "@/web/features/timer/panel-timer.tsx";
 import { SharedTimer } from "@/web/features/timer/shared-timer.tsx";
 import { SOUND_LOCK } from "@/web/features/timer/use-sound-tab.ts";
-import {
-  countdown,
-  minutesAfter,
-  PANEL_ACCOUNT,
-  phaseHeading,
-  T,
-} from "./timer-test-kit.tsx";
+import { countdown, minutesAfter, PANEL_ACCOUNT, phaseHeading, T } from "./timer-test-kit.tsx";
 
 const OWN: TimerSchedule = { workMinutes: 25, breakMinutes: 5, startMs: T };
 const SHARED: TimerSchedule = { workMinutes: 50, breakMinutes: 10, startMs: T };
@@ -135,10 +126,7 @@ describe("the account timer's sounds", () => {
 
     await rerender(
       accountTimer(
-        <SharedTimer
-          account={OTHER_ACCOUNT}
-          initial={{ revision: 1, schedule: SHARED }}
-        />,
+        <SharedTimer account={OTHER_ACCOUNT} initial={{ revision: 1, schedule: SHARED }} />,
       ),
     );
     await expect.poll(locks).toStrictEqual({ held: 0, waiting: 0 });
@@ -172,28 +160,25 @@ describe("a new period with the Timer panel open", () => {
   test.for([
     { open: "beside the Timer page", viewport: LAPTOP_VIEWPORT, count: 1 },
     { open: "over the Timer page", viewport: PHONE_VIEWPORT, count: 2 },
-  ])(
-    "is announced by $count of the displays $open",
-    async ({ viewport, count }) => {
-      vi.mocked(usePathname).mockReturnValue(TIMER_PATH);
-      await setViewport(viewport);
-      const moveTo = siteClock();
-      await render(
-        accountTimer(
-          <>
-            <OwnTimer />
-            <PanelTimer />
-          </>,
-        ),
-      );
-      await expect.element(countdown()).toHaveLength(2);
+  ])("is announced by $count of the displays $open", async ({ viewport, count }) => {
+    vi.mocked(usePathname).mockReturnValue(TIMER_PATH);
+    await setViewport(viewport);
+    const moveTo = siteClock();
+    await render(
+      accountTimer(
+        <>
+          <OwnTimer />
+          <PanelTimer />
+        </>,
+      ),
+    );
+    await expect.element(countdown()).toHaveLength(2);
 
-      moveTo(OWN.workMinutes);
+    moveTo(OWN.workMinutes);
 
-      await expect.element(phaseHeading("Break")).toHaveLength(2);
-      await expect.element(announcement()).toHaveLength(count);
-    },
-  );
+    await expect.element(phaseHeading("Break")).toHaveLength(2);
+    await expect.element(announcement()).toHaveLength(count);
+  });
 
   test("is announced by the panel beside another page", async () => {
     await setViewport(LAPTOP_VIEWPORT);

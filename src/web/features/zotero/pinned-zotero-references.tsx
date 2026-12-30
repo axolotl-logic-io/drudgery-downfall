@@ -10,10 +10,7 @@ import { EmptyText } from "@/web/base/form-message.tsx";
 import { Icon } from "@/web/base/icon.tsx";
 import type { PinChanger } from "@/web/features/passages/passage-summary.ts";
 import { PinnedPassageCard } from "@/web/features/passages/pinned-passage-card.tsx";
-import {
-  REFERENCE_LIST,
-  REFERENCE_ROW,
-} from "@/web/features/zotero/reference-classes.ts";
+import { REFERENCE_LIST, REFERENCE_ROW } from "@/web/features/zotero/reference-classes.ts";
 import { ReferenceEntry } from "@/web/features/zotero/reference-entry.tsx";
 import { splitReferences } from "@/web/features/zotero/reference-view.ts";
 
@@ -35,10 +32,7 @@ function PinnedZoteroReferences({
     setExpanded((shown) => !shown);
   }
   const { open, buried } = splitReferences(references);
-  function rows(
-    label: string,
-    entries: readonly ZoteroReferenceSummary[],
-  ): JSX.Element {
+  function rows(label: string, entries: readonly ZoteroReferenceSummary[]): JSX.Element {
     return (
       <ul aria-label={label} className={REFERENCE_LIST}>
         {entries.map(({ id, entry }) => (
@@ -58,9 +52,7 @@ function PinnedZoteroReferences({
     >
       {references.length === 0 && (
         <div className="py-2 text-sm">
-          <EmptyText>
-            {t("zotero.list.pinnedEmpty", { button: t("zotero.list.sync") })}
-          </EmptyText>
+          <EmptyText>{t("zotero.list.pinnedEmpty", { button: t("zotero.list.sync") })}</EmptyText>
         </div>
       )}
       {open.length > 0 && rows(passage.name, open)}
@@ -75,18 +67,11 @@ function PinnedZoteroReferences({
               aria-controls={buriedId}
               onClick={toggle}
             >
-              <Icon
-                className="group-aria-expanded:rotate-90"
-                name="chevron-right"
-              />
+              <Icon className="group-aria-expanded:rotate-90" name="chevron-right" />
               {t("grimoireOverview.pinned.buried", { count: buried.length })}
             </Button>
           </div>
-          <div
-            id={buriedId}
-            className="border-t border-line-row py-1"
-            hidden={expanded === false}
-          >
+          <div id={buriedId} className="border-t border-line-row py-1" hidden={expanded === false}>
             {rows(t("zotero.list.buried"), buried)}
           </div>
         </>

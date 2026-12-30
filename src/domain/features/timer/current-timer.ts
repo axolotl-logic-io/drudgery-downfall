@@ -12,9 +12,7 @@ const CURRENT_TIMER = z
   .readonly();
 type CurrentTimer = z.infer<typeof CURRENT_TIMER>;
 
-const SHARED_SCHEDULE = z
-  .object({ revision: REVISION, schedule: SCHEDULE.nullable() })
-  .readonly();
+const SHARED_SCHEDULE = z.object({ revision: REVISION, schedule: SCHEDULE.nullable() }).readonly();
 type SharedSchedule = z.infer<typeof SHARED_SCHEDULE>;
 
 export type { CurrentTimer, SharedSchedule };

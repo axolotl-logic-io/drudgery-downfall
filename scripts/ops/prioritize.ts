@@ -5,6 +5,5 @@ import { runFlagCommand } from "./account-command.ts";
 await runFlagCommand(process.argv.slice(2), {
   task: "ops:prioritize",
   set: setPrioritize,
-  describe: (isOn: boolean): string =>
-    isOn ? "has Prioritize on" : "has Prioritize off",
+  describe: (isOn: boolean): string => (isOn ? "has Prioritize on" : "has Prioritize off"),
 });

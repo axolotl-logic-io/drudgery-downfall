@@ -36,9 +36,7 @@ vi.mock(import("next/headers"), async (importOriginal) => {
 });
 
 vi.mock(import("next/server"), async (importOriginal) => {
-  const { after } = await import(
-    "#tests/runners/vitest/server/shared/after-test-kit.ts"
-  );
+  const { after } = await import("#tests/runners/vitest/server/shared/after-test-kit.ts");
   return {
     ...(await importOriginal()),
     connection: (): Promise<void> => Promise.resolve(),

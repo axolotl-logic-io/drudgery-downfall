@@ -1,26 +1,12 @@
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  onTestFinished,
-  test,
-  vi,
-} from "vitest";
+import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import HeaderError from "@/app/@header/error.tsx";
-import {
-  BROWSER_ERRORS,
-  type BrowserError,
-} from "@/domain/features/analytics/error-report.ts";
+import { BROWSER_ERRORS, type BrowserError } from "@/domain/features/analytics/error-report.ts";
 import { ERRORS_PATH } from "@/shared/constants/analytics.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
-import {
-  reportShownError,
-  startErrorTracking,
-} from "@/web/features/analytics/error-tracking.ts";
+import { reportShownError, startErrorTracking } from "@/web/features/analytics/error-tracking.ts";
 import { pageLoadId } from "@/web/features/analytics/page-load.ts";
 import { PageError } from "@/web/features/site/page-error.tsx";
 
@@ -35,12 +21,10 @@ const testPage = location.href;
 const { server, beacon } = vi.hoisted(() => {
   const pretendServer = vi.fn<typeof fetch>();
   const pretendBeacon = vi.fn<typeof navigator.sendBeacon>();
-  globalThis.fetch = (
-    ...request: Parameters<typeof fetch>
-  ): Promise<Response> => pretendServer(...request);
-  navigator.sendBeacon = (
-    ...request: Parameters<typeof navigator.sendBeacon>
-  ): boolean => pretendBeacon(...request);
+  globalThis.fetch = (...request: Parameters<typeof fetch>): Promise<Response> =>
+    pretendServer(...request);
+  navigator.sendBeacon = (...request: Parameters<typeof navigator.sendBeacon>): boolean =>
+    pretendBeacon(...request);
   return { server: pretendServer, beacon: pretendBeacon };
 });
 
@@ -84,9 +68,7 @@ async function sentErrors(): Promise<BrowserError[]> {
 
 function reject(reason: unknown): void {
   const promise = Promise.resolve();
-  dispatchEvent(
-    new PromiseRejectionEvent("unhandledrejection", { promise, reason }),
-  );
+  dispatchEvent(new PromiseRejectionEvent("unhandledrejection", { promise, reason }));
 }
 
 function withDigest(message: string, digest: string): Error {
@@ -122,9 +104,7 @@ describe("what is sent", () => {
   test("an unhandled rejection", async () => {
     reject(new RangeError("Too far"));
 
-    await expect(sentErrors()).resolves.toMatchObject([
-      { name: "RangeError", message: "Too far" },
-    ]);
+    await expect(sentErrors()).resolves.toMatchObject([{ name: "RangeError", message: "Too far" }]);
   });
 
   test("only the type of a value that isn't an error", async () => {
@@ -138,12 +118,7 @@ describe("what is sent", () => {
   });
 
   test("the error that a page shows, with its digest", async () => {
-    await render(
-      <PageError
-        error={withDigest("It broke", "1234567890@E394")}
-        onRetry={vi.fn()}
-      />,
-    );
+    await render(<PageError error={withDigest("It broke", "1234567890@E394")} onRetry={vi.fn()} />);
 
     await expect(sentErrors()).resolves.toMatchObject([
       { message: "It broke", digest: "1234567890@E394" },
@@ -153,9 +128,7 @@ describe("what is sent", () => {
   test("the error that the header shows", async () => {
     await render(<HeaderError error={new Error("It broke")} retry={vi.fn()} />);
 
-    await expect(sentErrors()).resolves.toMatchObject([
-      { message: "It broke" },
-    ]);
+    await expect(sentErrors()).resolves.toMatchObject([{ message: "It broke" }]);
   });
 
   test("one report when React and the window both have the same error", async () => {
@@ -257,9 +230,7 @@ describe("what is left out", () => {
     document.dispatchEvent(new Event("visibilitychange"));
     await expect(sentErrors()).resolves.toHaveLength(1);
 
-    expect(server.mock.calls.map(([address]) => address)).toStrictEqual([
-      ERRORS_PATH,
-    ]);
+    expect(server.mock.calls.map(([address]) => address)).toStrictEqual([ERRORS_PATH]);
     expect(beacon).not.toHaveBeenCalled();
     expect(localStorage).toHaveLength(0);
     expect(sessionStorage).toHaveLength(0);

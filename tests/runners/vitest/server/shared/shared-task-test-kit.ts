@@ -27,10 +27,7 @@ function changeAsMember(
   return writePassageContents(member.id, grimoire.id, passageId, body);
 }
 
-async function checkedByMember(
-  shared: SharedTask,
-  isCheckedOff: boolean,
-): Promise<number> {
+async function checkedByMember(shared: SharedTask, isCheckedOff: boolean): Promise<number> {
   const written = await fromPassage(shared.member, shared, isCheckedOff);
   requireTestCondition("version" in written, "The check-off was not saved");
   return written.version;
@@ -43,9 +40,7 @@ async function checkOffsIn(
     .select({ by: events.userId, healed: sharedHealing.userId })
     .from(events)
     .leftJoin(sharedHealing, eq(sharedHealing.eventId, events.id))
-    .where(
-      and(eq(events.grimoireId, grimoire.id), eq(events.event, "checking-off")),
-    );
+    .where(and(eq(events.grimoireId, grimoire.id), eq(events.event, "checking-off")));
 }
 
 export type { SharedTask };

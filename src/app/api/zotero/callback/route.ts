@@ -2,18 +2,12 @@ import { NextResponse } from "next/server";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { recordAction } from "@/server/features/analytics/record-action.ts";
-import {
-  finishZoteroConnection,
-  withOutcome,
-} from "@/server/features/zotero/zotero-connection.ts";
+import { finishZoteroConnection, withOutcome } from "@/server/features/zotero/zotero-connection.ts";
 import { AppError } from "@/shared/app-error.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { GRIMOIRES_PATH, SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 
-async function finishedAddress(
-  user: User | undefined,
-  query: URLSearchParams,
-): Promise<string> {
+async function finishedAddress(user: User | undefined, query: URLSearchParams): Promise<string> {
   return await recordAction("zotero.finish-connecting", async (record) => {
     if (user === undefined) {
       record.refused("signed-out");
@@ -44,8 +38,5 @@ export async function GET(request: Request): Promise<Response> {
     }
     back = withOutcome(GRIMOIRES_PATH, "site-fault");
   }
-  return NextResponse.redirect(
-    new URL(back, request.url),
-    HTTP_STATUS.seeOther,
-  );
+  return NextResponse.redirect(new URL(back, request.url), HTTP_STATUS.seeOther);
 }

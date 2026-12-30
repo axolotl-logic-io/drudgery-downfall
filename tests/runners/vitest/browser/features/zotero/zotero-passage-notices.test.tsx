@@ -16,10 +16,7 @@ const OUT_OF_DATE = /Zotero|sync failed/u;
 
 const NO_ACCESS_FOR_MEMBERS = `${t("zotero.unavailable.access-ended")} ${t("zotero.list.askOwner")}`;
 
-function passagePage(
-  more: Partial<ZoteroPassage>,
-  isOwner: boolean,
-): JSX.Element {
+function passagePage(more: Partial<ZoteroPassage>, isOwner: boolean): JSX.Element {
   return (
     <ZoteroPassagePage
       grimoireId={GRIMOIRE_ID}
@@ -65,20 +62,15 @@ test.for([
     owner: `${t("zotero.list.failed")} ${t("zotero.problems.zotero-busy")}`,
     member: `${t("zotero.list.failed")} ${t("zotero.list.askOwner")}`,
   },
-] as const)(
-  "each reader sees one notice when $state",
-  async ({ zotero, owner, member }) => {
-    const notices = page
-      .getByRole("paragraph")
-      .filter({ hasText: OUT_OF_DATE });
-    const view = await render(passagePage(zotero, true));
+] as const)("each reader sees one notice when $state", async ({ zotero, owner, member }) => {
+  const notices = page.getByRole("paragraph").filter({ hasText: OUT_OF_DATE });
+  const view = await render(passagePage(zotero, true));
 
-    await expect.element(notices).toHaveLength(1);
-    await expect.element(notices).toMatchTextContent(owner);
+  await expect.element(notices).toHaveLength(1);
+  await expect.element(notices).toMatchTextContent(owner);
 
-    await view.rerender(passagePage(zotero, false));
+  await view.rerender(passagePage(zotero, false));
 
-    await expect.element(notices).toHaveLength(1);
-    await expect.element(notices).toMatchTextContent(member);
-  },
-);
+  await expect.element(notices).toHaveLength(1);
+  await expect.element(notices).toMatchTextContent(member);
+});

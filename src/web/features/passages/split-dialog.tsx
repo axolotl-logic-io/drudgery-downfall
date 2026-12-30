@@ -30,10 +30,7 @@ function SplitDialog({
   readonly finalFocus: () => boolean;
   readonly onClosed: () => void;
   readonly text: string;
-  readonly onSplit: (
-    texts: readonly string[],
-    refuse: Refuse,
-  ) => Promise<boolean>;
+  readonly onSplit: (texts: readonly string[], refuse: Refuse) => Promise<boolean>;
 }): JSX.Element {
   const t = useTranslations();
   const words = itemWords(kind);
@@ -43,8 +40,9 @@ function SplitDialog({
   function clearProblem(): void {
     setProblem(undefined);
   }
-  const { formRef, parts, change, paste, notAdded, add, remove, check } =
-    useSplitParts({ onWrite: clearProblem });
+  const { formRef, parts, change, paste, notAdded, add, remove, check } = useSplitParts({
+    onWrite: clearProblem,
+  });
   async function submit(event: SubmitEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     if (saving) {
@@ -78,13 +76,7 @@ function SplitDialog({
       finalFocus={finalFocus}
     >
       <OriginalText label={t(`${words}.split.original`)} text={text} />
-      <Stack
-        as="form"
-        ref={formRef}
-        gap={4}
-        onSubmit={submitSplit}
-        noValidate={true}
-      >
+      <Stack as="form" ref={formRef} gap={4} onSubmit={submitSplit} noValidate={true}>
         <Stack as="fieldset" gap={2}>
           <SectionLabel as="legend">{t(`${words}.split.parts`)}</SectionLabel>
           <FieldHint>{t(`${words}.split.pasteHint`)}</FieldHint>
@@ -124,9 +116,7 @@ function SplitDialog({
           </Alert>
         )}
         <DialogActions sticky={true}>
-          {problem !== undefined && (
-            <Alert className="basis-full">{problem}</Alert>
-          )}
+          {problem !== undefined && <Alert className="basis-full">{problem}</Alert>}
           <DialogCancel disabled={saving}>{t("passages.cancel")}</DialogCancel>
           <Button type="submit" busy={saving} icon="split">
             {t(`${words}.split.submit`, { count: parts.length })}

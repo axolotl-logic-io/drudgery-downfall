@@ -16,8 +16,7 @@ const PORTRAIT_CLASSES: Readonly<
   },
   result: {
     figure: FIGHT_PORTRAIT_STRETCH_CLASSES,
-    drawing:
-      "min-h-0 flex-1 border-e border-line-soft bg-background text-muted",
+    drawing: "min-h-0 flex-1 border-e border-line-soft bg-background text-muted",
   },
 };
 

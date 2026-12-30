@@ -4,10 +4,7 @@ import { siteHtml } from "#tests/runners/vitest/server/shared/page-html-test-kit
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import {
-  isZoteroKeyLive,
-  steerZotero,
-} from "#tests/shared/zotero/fake-zotero-test-kit.ts";
+import { isZoteroKeyLive, steerZotero } from "#tests/shared/zotero/fake-zotero-test-kit.ts";
 import {
   connectZotero,
   returnFromZotero,
@@ -21,9 +18,7 @@ import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { TWO_BOOKS } from "./zotero-sync-test-kit.ts";
 
 vi.mock(import("next/navigation"), async (importOriginal) => {
-  const { useRouter } = await import(
-    "#tests/runners/vitest/shared/router-test-kit.ts"
-  );
+  const { useRouter } = await import("#tests/runners/vitest/shared/router-test-kit.ts");
   return { ...(await importOriginal()), useRouter };
 });
 
@@ -43,12 +38,8 @@ describe("a Zotero key's access", () => {
       );
     }
 
-    await expect(pageAfter("no-library")).resolves.toContain(
-      t("zotero.setup.noLibrary"),
-    );
-    await expect(pageAfter("anything-else")).resolves.not.toContain(
-      t("zotero.setup.noLibrary"),
-    );
+    await expect(pageAfter("no-library")).resolves.toContain(t("zotero.setup.noLibrary"));
+    await expect(pageAfter("anything-else")).resolves.not.toContain(t("zotero.setup.noLibrary"));
   });
 
   test.for([
@@ -56,73 +47,55 @@ describe("a Zotero key's access", () => {
     ["leaves the library out", { user: { notes: true } }],
     ["names only groups", { groups: { all: { library: true } } }],
     ["is missing", undefined],
-  ] as const)(
-    "a key whose access %s is revoked and connects nothing",
-    async ([, access]) => {
-      const owner = await testUser();
-      const username = zoteroUsername();
-      const earlier = await connectZotero(owner, username);
-      await steerZotero(username, { kind: "set-access", access });
+  ] as const)("a key whose access %s is revoked and connects nothing", async ([, access]) => {
+    const owner = await testUser();
+    const username = zoteroUsername();
+    const earlier = await connectZotero(owner, username);
+    await steerZotero(username, { kind: "set-access", access });
 
-      await expect(returnFromZotero(owner, username)).resolves.toContain(
-        "zotero=no-library",
-      );
-      await expect(steerZotero(username, { kind: "count-keys" })).resolves.toBe(
-        "1",
-      );
+    await expect(returnFromZotero(owner, username)).resolves.toContain("zotero=no-library");
+    await expect(steerZotero(username, { kind: "count-keys" })).resolves.toBe("1");
 
-      await expect(readZoteroKey(owner.id)).resolves.toMatchObject({
-        apiKey: earlier,
-      });
-      await expect(isZoteroKeyLive(earlier)).resolves.toBe(true);
-    },
-  );
+    await expect(readZoteroKey(owner.id)).resolves.toMatchObject({
+      apiKey: earlier,
+    });
+    await expect(isZoteroKeyLive(earlier)).resolves.toBe(true);
+  });
 
   test.for([
     ["a new key is revoked", false],
     ["the key that the connection already has stays", true],
-  ] as const)(
-    "%s when Zotero doesn't say what it can read",
-    async ([, isSameKey]) => {
-      const owner = await testUser();
-      const username = zoteroUsername();
-      const earlier = await connectZotero(owner, username);
-      spyOnErrorLog();
-      const { fetch: askZotero } = globalThis;
-      const asked = vi
-        .spyOn(globalThis, "fetch")
-        .mockImplementation((input, init) => {
-          const url = String(input);
-          if (url.endsWith("/keys/current") && init?.method !== "DELETE") {
-            return Promise.resolve(
-              new Response("", { status: HTTP_STATUS.serviceUnavailable }),
-            );
-          }
-          if (url.endsWith("/oauth/access") && isSameKey) {
-            return Promise.resolve(
-              new Response(
-                new URLSearchParams([
-                  ["oauth_token", earlier],
-                  ["oauth_token_secret", earlier],
-                ]),
-              ),
-            );
-          }
-          return askZotero(input, init);
-        });
+  ] as const)("%s when Zotero doesn't say what it can read", async ([, isSameKey]) => {
+    const owner = await testUser();
+    const username = zoteroUsername();
+    const earlier = await connectZotero(owner, username);
+    spyOnErrorLog();
+    const { fetch: askZotero } = globalThis;
+    const asked = vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      const url = String(input);
+      if (url.endsWith("/keys/current") && init?.method !== "DELETE") {
+        return Promise.resolve(new Response("", { status: HTTP_STATUS.serviceUnavailable }));
+      }
+      if (url.endsWith("/oauth/access") && isSameKey) {
+        return Promise.resolve(
+          new Response(
+            new URLSearchParams([
+              ["oauth_token", earlier],
+              ["oauth_token_secret", earlier],
+            ]),
+          ),
+        );
+      }
+      return askZotero(input, init);
+    });
 
-      await expect(returnFromZotero(owner, username)).resolves.toContain(
-        "zotero=failed",
-      );
+    await expect(returnFromZotero(owner, username)).resolves.toContain("zotero=failed");
 
-      asked.mockRestore();
+    asked.mockRestore();
 
-      await expect(steerZotero(username, { kind: "count-keys" })).resolves.toBe(
-        "1",
-      );
-      await expect(isZoteroKeyLive(earlier)).resolves.toBe(true);
-    },
-  );
+    await expect(steerZotero(username, { kind: "count-keys" })).resolves.toBe("1");
+    await expect(isZoteroKeyLive(earlier)).resolves.toBe(true);
+  });
 
   test("a key that can also write connects", async () => {
     const username = zoteroUsername();
@@ -131,9 +104,9 @@ describe("a Zotero key's access", () => {
       access: { user: { library: true, write: true } },
     });
 
-    await expect(
-      returnFromZotero(await testUser(), username),
-    ).resolves.toContain("zotero=connected");
+    await expect(returnFromZotero(await testUser(), username)).resolves.toContain(
+      "zotero=connected",
+    );
   });
 
   test("connecting again or disconnecting works, and says so, when Zotero doesn't revoke the key", async () => {
@@ -143,9 +116,7 @@ describe("a Zotero key's access", () => {
     await steerZotero(username, { kind: "keep-keys", isKeeping: true });
     const log = spyOnErrorLog();
 
-    await expect(returnFromZotero(owner, username)).resolves.toContain(
-      "zotero=earlier-key-kept",
-    );
+    await expect(returnFromZotero(owner, username)).resolves.toContain("zotero=earlier-key-kept");
     await expect(isZoteroKeyLive(first)).resolves.toBe(true);
 
     const second = await readZoteroKey(owner.id);

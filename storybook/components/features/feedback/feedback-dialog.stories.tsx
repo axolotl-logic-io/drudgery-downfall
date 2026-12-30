@@ -16,26 +16,17 @@ const openDialog = playOpen("dialog", t("feedback.panelItem"));
 async function send(context: PlayContext, text: string): Promise<void> {
   const { userEvent } = context;
   await openDialog(context);
-  const dialog = within(
-    await screen.findByRole("dialog", { name: t("feedback.heading") }),
-  );
+  const dialog = within(await screen.findByRole("dialog", { name: t("feedback.heading") }));
   if (text !== "") {
-    await userEvent.type(
-      dialog.getByRole("textbox", { name: t("feedback.field") }),
-      text,
-    );
+    await userEvent.type(dialog.getByRole("textbox", { name: t("feedback.field") }), text);
   }
-  await userEvent.click(
-    dialog.getByRole("button", { name: t("feedback.send") }),
-  );
+  await userEvent.click(dialog.getByRole("button", { name: t("feedback.send") }));
 }
 
 const meta = preview.meta({
   component: FeedbackDialog,
   args: {
-    sendAction: fn(
-      (): Promise<ActionResult> => Promise.resolve({ kind: "saved" }),
-    ),
+    sendAction: fn((): Promise<ActionResult> => Promise.resolve({ kind: "saved" })),
   },
 });
 
@@ -61,16 +52,11 @@ export const FromSitePanel = meta.story({
     layout: "fullscreen",
   },
   render: (args: ComponentProps<typeof FeedbackDialog>): JSX.Element => (
-    <SitePanel
-      links={<SiteLinks signedIn={true} />}
-      feedback={<FeedbackDialog {...args} />}
-    />
+    <SitePanel links={<SiteLinks signedIn={true} />} feedback={<FeedbackDialog {...args} />} />
   ),
   play: async (context: PlayContext): Promise<void> => {
     const { canvas, userEvent } = context;
-    await userEvent.click(
-      canvas.getByRole("button", { name: t("sitePanel.title") }),
-    );
+    await userEvent.click(canvas.getByRole("button", { name: t("sitePanel.title") }));
     await canvas.findByRole("button", { name: t("feedback.panelItem") });
   },
 });
@@ -84,10 +70,7 @@ export const Empty = meta.story({
 
 export const Sending = meta.story({
   args: {
-    sendAction: fn(
-      (): Promise<ActionResult> =>
-        Promise.withResolvers<ActionResult>().promise,
-    ),
+    sendAction: fn((): Promise<ActionResult> => Promise.withResolvers<ActionResult>().promise),
   },
   play: async (context: PlayContext): Promise<void> => {
     await send(context, TEXT);
@@ -99,17 +82,13 @@ export const Sent = meta.story({
   play: async (context: PlayContext): Promise<void> => {
     await send(context, TEXT);
     await screen.findByText(t("feedback.sent"));
-    await waitFor(() =>
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   },
 });
 
 export const Failed = meta.story({
   args: {
-    sendAction: fn(
-      (): Promise<ActionResult> => Promise.resolve({ kind: "problem" }),
-    ),
+    sendAction: fn((): Promise<ActionResult> => Promise.resolve({ kind: "problem" })),
   },
   play: async (context: PlayContext): Promise<void> => {
     await send(context, TEXT);

@@ -60,18 +60,16 @@ describe("slow tracking", () => {
     });
     await afterTasksDone();
 
-    await expect(
-      getDb().select({ id: actionEvents.id }).from(actionEvents),
-    ).resolves.toHaveLength(12);
+    await expect(getDb().select({ id: actionEvents.id }).from(actionEvents)).resolves.toHaveLength(
+      12,
+    );
   });
 
   test("a refusal doesn't wait for the lookup of who asked", async () => {
     await twoUsers();
     spyOnErrorLog();
     const lookup = Promise.withResolvers<never>();
-    const getSession = vi
-      .spyOn(auth().api, "getSession")
-      .mockReturnValue(lookup.promise);
+    const getSession = vi.spyOn(auth().api, "getSession").mockReturnValue(lookup.promise);
 
     await expect(markTaskPeriodAction({})).resolves.toMatchObject({
       kind: "problem",
@@ -121,14 +119,10 @@ describe(deleteTrackedRows, () => {
     await saveBoth();
     for (let round = 0; round < 30; round += 1) {
       // biome-ignore lint/performance/noAwaitInLoops: Each round starts from saved rows.
-      await Promise.all(
-        ids.map((id) => saveErrorRow(id, ada, AT.toISOString())),
-      );
+      await Promise.all(ids.map((id) => saveErrorRow(id, ada, AT.toISOString())));
       await Promise.all([saveBoth(), deleteTrackedRows(ada)]);
     }
 
-    await expect(
-      getDb().select({ id: errorGroups.id }).from(errorGroups),
-    ).resolves.toHaveLength(2);
+    await expect(getDb().select({ id: errorGroups.id }).from(errorGroups)).resolves.toHaveLength(2);
   });
 });

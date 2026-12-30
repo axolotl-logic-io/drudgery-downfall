@@ -65,9 +65,7 @@ function checkbox(text: string): Locator {
 }
 
 function actionsButton(text: string): Locator {
-  return row(text).getByRole(
-    ...named("button", t("passages.actions", { text })),
-  );
+  return row(text).getByRole(...named("button", t("passages.actions", { text })));
 }
 
 function toggled(contents: readonly Task[], text: string): readonly Task[] {
@@ -142,9 +140,7 @@ describe("focus after a task leaves its group", () => {
     await check.called;
     check.answer({ kind: "problem" });
 
-    await expect
-      .element(page.getByText(t("passages.changeFailed")))
-      .toBeVisible();
+    await expect.element(page.getByText(t("passages.changeFailed"))).toBeVisible();
     await expect.element(checkbox(PASSPORT)).toHaveFocus();
   });
 
@@ -213,9 +209,7 @@ describe("focus after a task leaves its group", () => {
 
     remove.answer({ kind: "problem" });
 
-    await expect
-      .element(page.getByText(t("passages.changeFailed")))
-      .toBeVisible();
+    await expect.element(page.getByText(t("passages.changeFailed"))).toBeVisible();
     await expect.element(actionsButton(PASSPORT)).toHaveFocus();
   });
 });

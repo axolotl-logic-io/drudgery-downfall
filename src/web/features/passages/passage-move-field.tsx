@@ -15,9 +15,7 @@ function PassageMoveField({
   count,
 }: ListPassageSettings): JSX.Element | null {
   const t = useTranslations();
-  const [chosenGrimoire, setChosenGrimoire] = useState<string | undefined>(
-    undefined,
-  );
+  const [chosenGrimoire, setChosenGrimoire] = useState<string | undefined>(undefined);
   const destination = chosenGrimoire ?? grimoireId;
   const source = grimoires.find(({ id }) => id === grimoireId);
   if (source === undefined) {
@@ -32,11 +30,7 @@ function PassageMoveField({
         value={destination}
         onValueChange={setChosenGrimoire}
         options={grimoires.map((grimoire) =>
-          grimoireOption(
-            t,
-            grimoire,
-            !grimoire.active && grimoire.id !== grimoireId,
-          ),
+          grimoireOption(t, grimoire, !grimoire.active && grimoire.id !== grimoireId),
         )}
       />
       {target !== undefined && target.id !== source.id && (

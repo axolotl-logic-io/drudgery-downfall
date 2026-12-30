@@ -1,11 +1,7 @@
 import { expect } from "@playwright/test";
 import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
-import {
-  click,
-  fill,
-  open,
-} from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { click, fill, open } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 
@@ -17,14 +13,9 @@ test.describe("starting a grimoire", () => {
     await logIn(page, account, "/grimoires");
     await click(page.getByRole(...named("button", t("newGrimoire.open"))));
     const dialog = page.getByRole(...named("dialog", t("newGrimoire.title")));
-    await fill(
-      dialog.getByRole(...named("textbox", t("newGrimoire.nameLabel"))),
-      "Fox den",
-    );
+    await fill(dialog.getByRole(...named("textbox", t("newGrimoire.nameLabel"))), "Fox den");
     await click(dialog.getByRole(...named("button", t("newGrimoire.start"))));
-    await expect(
-      page.getByRole(...named("heading", "Fox den", { level: 1 })),
-    ).toBeVisible();
+    await expect(page.getByRole(...named("heading", "Fox den", { level: 1 }))).toBeVisible();
     const newPassage = page.getByRole(
       ...named("button", t("grimoireOverview.allPassages.newPassage")),
     );

@@ -4,10 +4,7 @@ import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-cha
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
-import {
-  savedPassage,
-  testData,
-} from "#tests/shared/test-database/data-test-kit.ts";
+import { savedPassage, testData } from "#tests/shared/test-database/data-test-kit.ts";
 import {
   readPassages,
   readTasksNow,
@@ -54,9 +51,7 @@ describe("what Quick Add offers and saves", () => {
       kind: "problem",
       text: "Keep the task on one line.",
     });
-    await expect(
-      readTasksNow(owner.id, grimoire.id, ideas.id),
-    ).resolves.toStrictEqual([]);
+    await expect(readTasksNow(owner.id, grimoire.id, ideas.id)).resolves.toStrictEqual([]);
   });
 
   test("a task can go in a new passage, which isn't made when its name is taken or its grimoire is deleted", async () => {
@@ -79,32 +74,22 @@ describe("what Quick Add offers and saves", () => {
       ...savedWithHistory(grimoire.id, newPassage.id, 2),
       newPassage,
     });
-    await expect(
-      readTasksNow(owner.id, grimoire.id, newPassage.id),
-    ).resolves.toMatchObject([
+    await expect(readTasksNow(owner.id, grimoire.id, newPassage.id)).resolves.toMatchObject([
       { text: "Mix the slip", taskNumber: 1, checkedOff: true },
     ]);
 
-    await expect(
-      saveQuickAddAction({ ...request, newPassage: "studio" }),
-    ).resolves.toStrictEqual({
+    await expect(saveQuickAddAction({ ...request, newPassage: "studio" })).resolves.toStrictEqual({
       kind: "problem",
       text: t("passages.nameTaken", { grimoire: "Pottery", passage: "Studio" }),
     });
 
     const passages = await readPassages(owner.id, grimoire.id);
 
-    expect(passages.map(({ name }) => name)).toStrictEqual([
-      "Tasks",
-      "Ideas",
-      "Studio",
-    ]);
+    expect(passages.map(({ name }) => name)).toStrictEqual(["Tasks", "Ideas", "Studio"]);
 
     await changeGrimoireStatus(owner.id, grimoire.id, "deleted");
 
-    await expect(
-      saveQuickAddAction({ ...request, newPassage: "Kiln" }),
-    ).resolves.toStrictEqual({
+    await expect(saveQuickAddAction({ ...request, newPassage: "Kiln" })).resolves.toStrictEqual({
       kind: "problem",
       text: t("grimoire.unavailable"),
     });
@@ -115,9 +100,7 @@ describe("what Quick Add offers and saves", () => {
     const deleted = await testData(owner).grimoire("Old mugs");
     await changeGrimoireStatus(owner.id, deleted.id, "deleted");
 
-    expect((await offeredGrimoires()).map(({ id }) => id)).toStrictEqual([
-      active.id,
-    ]);
+    expect((await offeredGrimoires()).map(({ id }) => id)).toStrictEqual([active.id]);
 
     const { tasks: passage } = await startingPassages(owner.id, deleted.id);
 
@@ -131,9 +114,7 @@ describe("what Quick Add offers and saves", () => {
       kind: "problem",
       text: t("passages.changeProblems.inactive"),
     });
-    await expect(
-      readTasksNow(owner.id, deleted.id, passage.id),
-    ).resolves.toStrictEqual([]);
+    await expect(readTasksNow(owner.id, deleted.id, passage.id)).resolves.toStrictEqual([]);
   });
 
   test("empty or over-long text is refused with its reason", async () => {
@@ -145,9 +126,7 @@ describe("what Quick Add offers and saves", () => {
     const passageId = counts.id;
     const target = { grimoireId: grimoire.id, passageId };
 
-    await expect(
-      saveQuickAddAction({ ...target, text: " \n\t " }),
-    ).resolves.toStrictEqual({
+    await expect(saveQuickAddAction({ ...target, text: " \n\t " })).resolves.toStrictEqual({
       kind: "problem",
       text: t("quickAdd.problem", { problem: "missing", max: TASK_LINE_MAX }),
     });
@@ -160,18 +139,16 @@ describe("what Quick Add offers and saves", () => {
       kind: "problem",
       text: "Quick Add takes at most 200 characters. Shorten it.",
     });
-    await expect(
-      readTasksNow(owner.id, grimoire.id, passageId),
-    ).resolves.toStrictEqual([]);
+    await expect(readTasksNow(owner.id, grimoire.id, passageId)).resolves.toStrictEqual([]);
 
     const longest = "a".repeat(TASK_LINE_MAX);
 
-    await expect(
-      saveQuickAddAction({ ...target, text: `  ${longest}  ` }),
-    ).resolves.toStrictEqual(savedWithHistory(grimoire.id, passageId, 1));
-    await expect(
-      readTasksNow(owner.id, grimoire.id, passageId),
-    ).resolves.toMatchObject([{ text: longest }]);
+    await expect(saveQuickAddAction({ ...target, text: `  ${longest}  ` })).resolves.toStrictEqual(
+      savedWithHistory(grimoire.id, passageId, 1),
+    );
+    await expect(readTasksNow(owner.id, grimoire.id, passageId)).resolves.toMatchObject([
+      { text: longest },
+    ]);
   });
 
   test("a text that the passage has is refused, naming its task", async () => {
@@ -208,9 +185,7 @@ describe("what Quick Add offers and saves", () => {
         text: "Buy glaze",
       }),
     ).resolves.toStrictEqual(savedWithHistory(grimoire.id, passageId, 1));
-    await expect(
-      readTasksNow(owner.id, grimoire.id, passageId),
-    ).resolves.toMatchObject([
+    await expect(readTasksNow(owner.id, grimoire.id, passageId)).resolves.toMatchObject([
       { text: "Buy glaze", taskNumber: 1, checkedOff: false },
     ]);
   });

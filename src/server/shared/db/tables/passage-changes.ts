@@ -16,10 +16,7 @@ const passageChanges = pgTable(
     inverse: jsonb("inverse"),
   },
   (table) => [
-    unique("passage_changes_passage_id_version_unique").on(
-      table.passageId,
-      table.version,
-    ),
+    unique("passage_changes_passage_id_version_unique").on(table.passageId, table.version),
   ],
 );
 

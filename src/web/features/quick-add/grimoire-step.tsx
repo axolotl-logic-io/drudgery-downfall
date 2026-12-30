@@ -10,10 +10,7 @@ import { Button } from "@/web/base/button.tsx";
 import { DialogChoice, DialogStepFoot } from "@/web/base/dialog-steps.tsx";
 import { Icon } from "@/web/base/icon.tsx";
 
-function sharingHint(
-  t: Translate,
-  sharing: GrimoireSharing,
-): string | undefined {
+function sharingHint(t: Translate, sharing: GrimoireSharing): string | undefined {
   switch (sharing.kind) {
     case "shared":
       return t("grimoireSharing.marks.shared");

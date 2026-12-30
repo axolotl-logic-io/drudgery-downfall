@@ -12,11 +12,7 @@ function historyIndex(): number | undefined {
     return undefined;
   }
   const { navigation } = view;
-  if (
-    typeof navigation === "object" &&
-    navigation !== null &&
-    "currentEntry" in navigation
-  ) {
+  if (typeof navigation === "object" && navigation !== null && "currentEntry" in navigation) {
     const { currentEntry } = navigation;
     if (
       typeof currentEntry === "object" &&
@@ -90,8 +86,7 @@ function useDraftNavigation(
       const url = new URL(link.href);
       if (
         url.origin !== globalThis.location.origin ||
-        (url.pathname === globalThis.location.pathname &&
-          url.search === globalThis.location.search)
+        (url.pathname === globalThis.location.pathname && url.search === globalThis.location.search)
       ) {
         return;
       }

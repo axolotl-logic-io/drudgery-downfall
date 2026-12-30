@@ -52,9 +52,7 @@ function ReferenceChoice({
           </span>
         )}
         {defaultText === null && (
-          <span className="text-sm font-semibold text-muted">
-            {t("essay.citationNeedsSync")}
-          </span>
+          <span className="text-sm font-semibold text-muted">{t("essay.citationNeedsSync")}</span>
         )}
       </Stack>
     </Button>
@@ -78,11 +76,7 @@ function CitationGroups({
               {name}
             </Heading>
             {references.map((reference) => (
-              <ReferenceChoice
-                key={reference.id}
-                reference={reference}
-                onChoose={onChoose}
-              />
+              <ReferenceChoice key={reference.id} reference={reference} onChoose={onChoose} />
             ))}
           </section>
         ))}
@@ -121,10 +115,7 @@ function CitationPicker({
       </Notice>
     );
   }
-  const { groups, buried, buriedCount } = matchingReferences(
-    collections,
-    search,
-  );
+  const { groups, buried, buriedCount } = matchingReferences(collections, search);
   let status: string | undefined;
   if (buriedCount > 0) {
     status =
@@ -140,8 +131,7 @@ function CitationPicker({
           })
         : t("essay.noMatchingReferences");
   }
-  const showLabel: string =
-    showBuried === true ? t("essay.hideBuried") : t("essay.showBuried");
+  const showLabel: string = showBuried === true ? t("essay.hideBuried") : t("essay.showBuried");
   return (
     <>
       <SearchField
@@ -155,11 +145,7 @@ function CitationPicker({
         icon="search"
         actions={
           buriedCount > 0 && (
-            <Button
-              variant="secondary"
-              aria-expanded={showBuried}
-              onClick={toggleBuried}
-            >
+            <Button variant="secondary" aria-expanded={showBuried} onClick={toggleBuried}>
               {showLabel}
             </Button>
           )
@@ -167,9 +153,7 @@ function CitationPicker({
       >
         {status}
       </FormStatus>
-      {showBuried === true && (
-        <CitationGroups groups={buried} onChoose={onChoose} />
-      )}
+      {showBuried === true && <CitationGroups groups={buried} onChoose={onChoose} />}
     </>
   );
 }

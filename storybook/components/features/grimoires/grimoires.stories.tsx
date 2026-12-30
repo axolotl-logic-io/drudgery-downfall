@@ -1,10 +1,6 @@
 import preview from "#.storybook/preview.tsx";
 import { ENTRIES } from "#storybook/shared/grimoire-entries.ts";
-import {
-  FOLIOS,
-  FOUND,
-  GRIMOIRE_PINS,
-} from "#storybook/shared/grimoire-folios.ts";
+import { FOLIOS, FOUND, GRIMOIRE_PINS } from "#storybook/shared/grimoire-folios.ts";
 import { Grimoires } from "@/web/features/grimoires/grimoires.tsx";
 
 const meta = preview.meta({

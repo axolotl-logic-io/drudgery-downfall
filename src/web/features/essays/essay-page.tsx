@@ -4,20 +4,13 @@ import { useTranslations } from "next-intl";
 import { type JSX, useRef } from "react";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { EssayOutline } from "@/domain/features/essays/essay-outline.ts";
-import {
-  type Destination,
-  type NodeId,
-  OUTLINE_CHANGE,
-} from "@/domain/features/essays/outline.ts";
+import { type Destination, type NodeId, OUTLINE_CHANGE } from "@/domain/features/essays/outline.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { PageWorkspace } from "@/web/base/page-workspace.tsx";
 import { ReorderableList } from "@/web/base/reorderable-list.tsx";
 import { Heading } from "@/web/base/typography.tsx";
 import { EssayNode } from "@/web/features/essays/essay-node.tsx";
-import {
-  OutlineDock,
-  OutlineTotals,
-} from "@/web/features/essays/outline-controls.tsx";
+import { OutlineDock, OutlineTotals } from "@/web/features/essays/outline-controls.tsx";
 import { OutlineDialog } from "@/web/features/essays/outline-dialog.tsx";
 import { outlineView } from "@/web/features/essays/outline-view.ts";
 import { useOutlineEdit } from "@/web/features/essays/use-outline-edit.ts";
@@ -46,12 +39,7 @@ function EssayPage({
     closeDialog,
     restoreDialogFocus,
     listRef,
-  } = useOutlineEdit(
-    address,
-    `essay-folds:${viewer}:${address.essayId}`,
-    outline,
-    sectionRef,
-  );
+  } = useOutlineEdit(address, `essay-folds:${viewer}:${address.essayId}`, outline, sectionRef);
   const { rows, words, paragraphs } = outlineView(nodes, folded);
 
   function move(id: NodeId, to: Destination): void {
@@ -61,14 +49,8 @@ function EssayPage({
     submit({ kind: "remove", id });
   }
 
-  function place(
-    id: string,
-    parentId: string | null,
-    before: string | undefined,
-  ): void {
-    submit(
-      OUTLINE_CHANGE.parse({ kind: "move", id, to: { parentId, before } }),
-    );
+  function place(id: string, parentId: string | null, before: string | undefined): void {
+    submit(OUTLINE_CHANGE.parse({ kind: "move", id, to: { parentId, before } }));
   }
 
   function step(id: string, direction: "up" | "down"): void {
@@ -92,11 +74,7 @@ function EssayPage({
         <Heading size="group" className="ms-2 mb-1">
           {t("essay.outline")}
         </Heading>
-        <OutlineTotals
-          words={words}
-          paragraphs={paragraphs}
-          wordGoal={outline.wordGoal}
-        />
+        <OutlineTotals words={words} paragraphs={paragraphs} wordGoal={outline.wordGoal} />
         {nodes.length === 0 && (
           <PassageEmpty>
             {t("essay.empty", {

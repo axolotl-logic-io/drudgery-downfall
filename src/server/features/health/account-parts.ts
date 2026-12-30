@@ -1,14 +1,7 @@
 import { eq, type SQL, sql, type WithSubquery } from "drizzle-orm";
 import type { UserId } from "@/domain/shared/ids.ts";
-import {
-  CLOCK,
-  clock,
-  openGrimoires,
-} from "@/server/shared/db/open-grimoires.ts";
-import {
-  type StatementPart,
-  statementPart,
-} from "@/server/shared/db/statement-part.ts";
+import { CLOCK, clock, openGrimoires } from "@/server/shared/db/open-grimoires.ts";
+import { type StatementPart, statementPart } from "@/server/shared/db/statement-part.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
 interface ReplayMoment {
@@ -18,15 +11,10 @@ interface ReplayMoment {
 
 const ACCOUNT_FIELDS = {
   timeZone: users.timeZone,
-  since: sql`date_trunc('milliseconds', ${users.healthSince})`.mapWith(
-    users.healthSince,
-  ),
+  since: sql`date_trunc('milliseconds', ${users.healthSince})`.mapWith(users.healthSince),
 } as const;
 
-const ACCOUNT: StatementPart<typeof ACCOUNT_FIELDS> = statementPart(
-  "account",
-  ACCOUNT_FIELDS,
-);
+const ACCOUNT: StatementPart<typeof ACCOUNT_FIELDS> = statementPart("account", ACCOUNT_FIELDS);
 
 const ME_FIELDS = {
   now: CLOCK.columns.now,

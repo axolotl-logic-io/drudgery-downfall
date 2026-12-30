@@ -8,9 +8,7 @@ async function emailedInvitationToken(
   grimoireId: GrimoireId,
   email: string,
 ): Promise<string> {
-  return emailLinkToken(
-    await emailSentTo(email, () => invite(inviter, grimoireId, email)),
-  );
+  return emailLinkToken(await emailSentTo(email, () => invite(inviter, grimoireId, email)));
 }
 
 export { emailedInvitationToken };

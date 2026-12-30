@@ -4,10 +4,7 @@ import { useTranslations } from "next-intl";
 import { type JSX, useRef } from "react";
 import { approveDeviceAction } from "@/actions/features/accounts/cli-actions.ts";
 import type { FormState } from "@/domain/shared/form-state.ts";
-import {
-  CLI_APPROVAL_MINUTES,
-  CLI_CODE_FIELD,
-} from "@/shared/constants/cli.ts";
+import { CLI_APPROVAL_MINUTES, CLI_CODE_FIELD } from "@/shared/constants/cli.ts";
 import { Button } from "@/web/base/button.tsx";
 import { TextField } from "@/web/base/field.tsx";
 import { Alert, Notice } from "@/web/base/form-message.tsx";
@@ -23,24 +20,17 @@ function CliDeviceForm(): JSX.Element {
   const t = useTranslations();
   const codeRef = useRef<HTMLInputElement>(null);
   const focusNext = useNextFocus();
-  async function approve(
-    previous: DeviceState,
-    sent: FormData,
-  ): Promise<DeviceState> {
+  async function approve(previous: DeviceState, sent: FormData): Promise<DeviceState> {
     const result = await approveDeviceAction(previous, sent);
     if (result.kind === "invalid") {
       focusNext(() => codeRef.current);
     }
     return result;
   }
-  const { state, form, busy } = useFormAction<DeviceState>(
-    approve,
-    IDLE,
-    () => ({
-      kind: "error",
-      message: t("cli.approveFailed"),
-    }),
-  );
+  const { state, form, busy } = useFormAction<DeviceState>(approve, IDLE, () => ({
+    kind: "error",
+    message: t("cli.approveFailed"),
+  }));
   if (state.kind === "saved") {
     return (
       <Notice>

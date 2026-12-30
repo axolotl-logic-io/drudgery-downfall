@@ -12,10 +12,7 @@ import {
   doesWriteExpireRead,
   lifetimesOf,
 } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
-import {
-  addInvitee,
-  sharedGrimoire,
-} from "#tests/shared/stored-members-test-kit.ts";
+import { addInvitee, sharedGrimoire } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import {
   listGrimoirePeople,
@@ -27,10 +24,7 @@ import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import {
-  saveTimeZone,
-  saveUserName,
-} from "@/server/features/accounts/user-writes.ts";
+import { saveTimeZone, saveUserName } from "@/server/features/accounts/user-writes.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import { renameGrimoire } from "@/server/features/grimoires/grimoire-writes.ts";
 import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
@@ -42,10 +36,7 @@ import { SECONDS_PER_DAY } from "@/shared/constants/time.ts";
 
 const GRIMOIRES_OVER_TAG_LIMIT = 128;
 
-async function tasksPassageOf(
-  user: UserId,
-  grimoire: Grimoire,
-): Promise<PassageId> {
+async function tasksPassageOf(user: UserId, grimoire: Grimoire): Promise<PassageId> {
   return (await startingPassages(user, grimoire.id)).tasks.id;
 }
 
@@ -76,9 +67,7 @@ describe("a shared grimoire's kept reads", () => {
       ),
     ).resolves.toBe(true);
     expect(
-      (await readTasksNow(owner.id, grimoire.id, passageId)).map(
-        ({ text }) => text,
-      ),
+      (await readTasksNow(owner.id, grimoire.id, passageId)).map(({ text }) => text),
     ).toStrictEqual(["Sweep"]);
   });
 
@@ -87,17 +76,8 @@ describe("a shared grimoire's kept reads", () => {
 
     await expect(
       doesWriteExpireRead(
-        () =>
-          Promise.all([
-            getGrimoire(member.id, grimoire.id),
-            listGrimoires(member.id),
-          ]),
-        () =>
-          renameGrimoire(
-            owner.id,
-            grimoire.id,
-            GRIMOIRE_NAME.parse("Owl roost"),
-          ),
+        () => Promise.all([getGrimoire(member.id, grimoire.id), listGrimoires(member.id)]),
+        () => renameGrimoire(owner.id, grimoire.id, GRIMOIRE_NAME.parse("Owl roost")),
       ),
     ).resolves.toBe(true);
     expect((await getGrimoire(member.id, grimoire.id))?.name).toBe("Owl roost");
@@ -123,31 +103,20 @@ describe("a shared grimoire's kept reads", () => {
       ),
     ).resolves.toBe(true);
     await expect(getGrimoire(member.id, grimoire.id)).resolves.toBeUndefined();
-    expect((await listGrimoires(member.id)).map(({ id }) => id)).not.toContain(
-      grimoire.id,
-    );
-    await expect(
-      readTasksNow(member.id, grimoire.id, passageId),
-    ).resolves.toStrictEqual([]);
+    expect((await listGrimoires(member.id)).map(({ id }) => id)).not.toContain(grimoire.id);
+    await expect(readTasksNow(member.id, grimoire.id, passageId)).resolves.toStrictEqual([]);
   });
 
   test("a removal expires Grimoires for a member with more grimoires than cache tags", async () => {
     const { owner, member, grimoire } = await sharedGrimoire("Fox den");
     await Promise.all(
-      Array.from({ length: GRIMOIRES_OVER_TAG_LIMIT }, () =>
-        testData(member).grimoire(),
-      ),
+      Array.from({ length: GRIMOIRES_OVER_TAG_LIMIT }, () => testData(member).grimoire()),
     );
 
     await expect(
       doesWriteExpireRead(
         () => listGrimoires(member.id),
-        () =>
-          renameGrimoire(
-            owner.id,
-            grimoire.id,
-            GRIMOIRE_NAME.parse("Owl roost"),
-          ),
+        () => renameGrimoire(owner.id, grimoire.id, GRIMOIRE_NAME.parse("Owl roost")),
       ),
     ).resolves.toBe(true);
     await expect(
@@ -160,9 +129,7 @@ describe("a shared grimoire's kept reads", () => {
           }),
       ),
     ).resolves.toBe(true);
-    expect((await listGrimoires(member.id)).map(({ id }) => id)).not.toContain(
-      grimoire.id,
-    );
+    expect((await listGrimoires(member.id)).map(({ id }) => id)).not.toContain(grimoire.id);
   });
 
   test("an invitation expires the invitee's pending grimoires, and opens nothing else", async () => {
@@ -176,14 +143,10 @@ describe("a shared grimoire's kept reads", () => {
       ),
     ).resolves.toBe(true);
     expect(
-      (await listPendingGrimoires(invitee.id)).map(
-        ({ grimoireId }) => grimoireId,
-      ),
+      (await listPendingGrimoires(invitee.id)).map(({ grimoireId }) => grimoireId),
     ).toStrictEqual([grimoire.id]);
     await expect(getGrimoire(invitee.id, grimoire.id)).resolves.toBeUndefined();
-    await expect(
-      listGrimoirePeople(invitee.id, grimoire.id),
-    ).resolves.toBeUndefined();
+    await expect(listGrimoirePeople(invitee.id, grimoire.id)).resolves.toBeUndefined();
   });
 
   test("a member's new name expires the owner's Members page", async () => {
@@ -207,11 +170,7 @@ describe("a shared grimoire's kept reads", () => {
 
     await expect(
       doesWriteExpireRead(
-        () =>
-          Promise.all([
-            readGrimoireEntries(member.id),
-            readStreakGrimoires(member.id),
-          ]),
+        () => Promise.all([readGrimoireEntries(member.id), readStreakGrimoires(member.id)]),
         () => saveTimeZone(owner.id, "Asia/Tokyo"),
       ),
     ).resolves.toBe(true);
@@ -245,21 +204,15 @@ describe("a shared grimoire's kept reads", () => {
     ["2027-03-14T05:30:00Z", "22:30:00"],
     ["2027-11-07T04:30:00Z", "24:30:00"],
     ["2027-06-01T04:30:00Z", "23:30:00"],
-  ] as const)(
-    "from %s, midnight in New York is %s away",
-    async ([now, left]) => {
-      const timeZone = sql`'America/New_York'`;
-      const seconds = secondsToMidnight(
-        databaseInstant(new Date(now)),
-        timeZone,
-      );
-      const result = await getDb().execute(
-        sql`select make_interval(secs => ${seconds})::text as "left"`,
-      );
+  ] as const)("from %s, midnight in New York is %s away", async ([now, left]) => {
+    const timeZone = sql`'America/New_York'`;
+    const seconds = secondsToMidnight(databaseInstant(new Date(now)), timeZone);
+    const result = await getDb().execute(
+      sql`select make_interval(secs => ${seconds})::text as "left"`,
+    );
 
-      expect(result.rows).toStrictEqual([{ left }]);
-    },
-  );
+    expect(result.rows).toStrictEqual([{ left }]);
+  });
 
   test("the reads of Grimoires and the streaks, which count today, are kept no later than the next midnight", async () => {
     const { member } = await sharedGrimoire("Fox den");
@@ -268,9 +221,7 @@ describe("a shared grimoire's kept reads", () => {
       (): Promise<unknown> => readGrimoireEntries(member.id),
       (): Promise<unknown> => readStreakGrimoires(member.id),
     ];
-    const lifetimes = await lifetimesOf(() =>
-      Promise.all(reads.map((read) => read())),
-    );
+    const lifetimes = await lifetimesOf(() => Promise.all(reads.map((read) => read())));
 
     expect(lifetimes).toHaveLength(reads.length);
     expect(lifetimes.every(doesEndWithinDay)).toBe(true);

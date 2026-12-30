@@ -9,20 +9,13 @@ import { TASK_FIELDS } from "@/server/features/passages/task-reads.ts";
 import { tallyColumn } from "@/server/features/tallies/tally-reads.ts";
 import { REFERENCE_SUMMARY_FIELDS } from "@/server/features/zotero/zotero-passage-reads.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
-import {
-  checkedOffOnDate,
-  dateInTimeZone,
-} from "@/server/shared/db/grimoire-today.ts";
+import { checkedOffOnDate, dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
 import {
   passageOpenTo,
   taskOpenTo,
   zoteroReferenceOpenTo,
 } from "@/server/shared/db/owner-scope.ts";
-import {
-  type Row,
-  readObject,
-  readRows,
-} from "@/server/shared/db/read-rows.ts";
+import { type Row, readObject, readRows } from "@/server/shared/db/read-rows.ts";
 import { outlineNodes } from "@/server/shared/db/tables/essays.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
@@ -48,8 +41,7 @@ const FOLIO_REFERENCE_FIELDS = {
 interface FolioRow {
   readonly today: LocalDate;
   readonly passages: readonly Row<typeof FOLIO_PASSAGE_FIELDS>[];
-  readonly tasks: readonly (Task &
-    Pick<typeof tasks.$inferSelect, "passageId">)[];
+  readonly tasks: readonly (Task & Pick<typeof tasks.$inferSelect, "passageId">)[];
   readonly nodes: readonly Row<typeof FOLIO_NODE_FIELDS>[];
   readonly references: readonly Row<typeof FOLIO_REFERENCE_FIELDS>[];
   readonly tallies: readonly Tally[];
@@ -100,12 +92,7 @@ function referencesColumn(user: UserId): SQL<FolioRow["references"]> {
   return readRows(FOLIO_REFERENCE_FIELDS, (select) =>
     select
       .from(zoteroReferences)
-      .where(
-        and(
-          eq(zoteroReferences.grimoireId, grimoires.id),
-          zoteroReferenceOpenTo(user),
-        ),
-      )
+      .where(and(eq(zoteroReferences.grimoireId, grimoires.id), zoteroReferenceOpenTo(user)))
       .orderBy(zoteroReferences.position, zoteroReferences.id),
   );
 }

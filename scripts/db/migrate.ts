@@ -12,9 +12,7 @@ import {
 } from "./local-databases.ts";
 import { migrationState } from "./migrations.ts";
 
-async function prepareDatabase(
-  database: LocalDatabase,
-): Promise<"ready" | "reset" | "refused"> {
+async function prepareDatabase(database: LocalDatabase): Promise<"ready" | "reset" | "refused"> {
   if (!(await doesDatabaseExist(database))) {
     await resetDatabase(database);
     return "ready";

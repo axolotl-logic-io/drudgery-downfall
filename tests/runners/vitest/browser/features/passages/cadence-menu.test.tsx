@@ -1,10 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
-import {
-  sampleGrimoireId,
-  samplePassageId,
-} from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { sampleGrimoireId, samplePassageId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { samplePassage } from "#tests/shared/passage-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
@@ -61,18 +58,13 @@ describe("the add box's cadence menu", () => {
     await userEvent.keyboard("{ArrowDown}");
 
     await expect
-      .element(
-        page.getByRole(...named("menuitemradio", t("cadence.daily.repeat"))),
-      )
+      .element(page.getByRole(...named("menuitemradio", t("cadence.daily.repeat"))))
       .toHaveFocus();
 
     await userEvent.keyboard("{Enter}");
 
     const daily = page.getByRole(
-      ...named(
-        "button",
-        t("cadence.menu", { choice: t("cadence.daily.label") }),
-      ),
+      ...named("button", t("cadence.menu", { choice: t("cadence.daily.label") })),
     );
 
     await expect.element(daily).toHaveTextContent("Daily");
@@ -82,9 +74,7 @@ describe("the add box's cadence menu", () => {
     await daily.click();
 
     await expect
-      .element(
-        page.getByRole(...named("menuitemradio", t("cadence.daily.repeat"))),
-      )
+      .element(page.getByRole(...named("menuitemradio", t("cadence.daily.repeat"))))
       .toBeChecked();
   });
 });

@@ -23,10 +23,7 @@ import {
   removeZoteroPassageAction,
   syncZoteroPassageAction,
 } from "@/actions/features/zotero/zotero-actions.ts";
-import {
-  ZOTERO_REFERENCE_ID,
-  type ZoteroReferenceId,
-} from "@/domain/features/zotero/zotero.ts";
+import { ZOTERO_REFERENCE_ID, type ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import {
   actionRows,
@@ -100,9 +97,7 @@ describe(changeZoteroReferenceAction, () => {
     const { owner, grimoireId, passageId } = here;
 
     await expect(
-      rowOf(owner.id, () =>
-        changeZoteroReferenceAction(grimoireId, passageId, change(here)),
-      ),
+      rowOf(owner.id, () => changeZoteroReferenceAction(grimoireId, passageId, change(here))),
     ).resolves.toMatchObject({ ...expected, grimoireId, passageId });
   });
 
@@ -145,13 +140,11 @@ describe(syncZoteroPassageAction, () => {
     ],
     [
       refused("zotero.sync", "access-ended"),
-      ({ username }: List): Promise<unknown> =>
-        steerZotero(username, { kind: "revoke-keys" }),
+      ({ username }: List): Promise<unknown> => steerZotero(username, { kind: "revoke-keys" }),
     ],
     [
       refused("zotero.sync", "other-account"),
-      ({ owner }: List): Promise<unknown> =>
-        connectZotero(owner, zoteroUsername()),
+      ({ owner }: List): Promise<unknown> => connectZotero(owner, zoteroUsername()),
     ],
   ] as const)("records $0.outcome $0.reason", async ([expected, prepare]) => {
     const here = await list();

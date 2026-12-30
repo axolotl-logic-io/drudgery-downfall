@@ -32,22 +32,16 @@ describe("an email request", () => {
 
   test("has a deadline well within the platform's limit", async () => {
     const timeout = vi.spyOn(AbortSignal, "timeout");
-    const fetchFn = vi
-      .fn<typeof fetch>()
-      .mockResolvedValue(Response.json({ id: "sent-1" }));
+    const fetchFn = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ id: "sent-1" }));
     await send(fetchFn);
 
     expect(timeout).toHaveBeenCalledTimes(1);
     expect(timeout.mock.lastCall?.[0]).toBeLessThan(FUNCTION_LIMIT_MS / 2);
-    expect(fetchFn.mock.lastCall?.[1]?.signal).toBe(
-      timeout.mock.results[0]?.value,
-    );
+    expect(fetchFn.mock.lastCall?.[1]?.signal).toBe(timeout.mock.results[0]?.value);
   });
 
   test("that passes its deadline without an answer may be sent again", async () => {
-    vi.spyOn(AbortSignal, "timeout").mockReturnValue(
-      AbortSignal.abort(EXPIRED),
-    );
+    vi.spyOn(AbortSignal, "timeout").mockReturnValue(AbortSignal.abort(EXPIRED));
 
     await expect(
       send(async (_url, init) => {
@@ -83,9 +77,7 @@ describe("an email request", () => {
 
   test("whose answer isn't JSON is the site's to look into", async () => {
     await expect(
-      send(() =>
-        Promise.resolve(new Response("<html>", { status: HTTP_STATUS.ok })),
-      ),
+      send(() => Promise.resolve(new Response("<html>", { status: HTTP_STATUS.ok }))),
     ).rejects.toMatchObject({ name: "EmailError", problem: "our-bug" });
   });
 });

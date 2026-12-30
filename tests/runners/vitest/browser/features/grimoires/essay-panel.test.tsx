@@ -17,11 +17,7 @@ import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts"
 import { MS_PER_SECOND } from "@/shared/constants/time.ts";
 import { HeaderAt } from "@/web/features/site/header-at.tsx";
 import { essayExportPath } from "@/web/shared/features/essays/essay-path.ts";
-import {
-  openGrimoirePage,
-  PASSAGE,
-  setUpGrimoirePage,
-} from "./render-grimoire-page-test-kit.tsx";
+import { openGrimoirePage, PASSAGE, setUpGrimoirePage } from "./render-grimoire-page-test-kit.tsx";
 
 const CHOSEN_BREAK_MINUTES = 15;
 const TODAY = "2026-11-18";
@@ -104,9 +100,7 @@ describe("the Essay panel", () => {
 
     await timer.click();
 
-    await expect
-      .element(panel.getByRole(...named("button", t("timer.start"))))
-      .toBeVisible();
+    await expect.element(panel.getByRole(...named("button", t("timer.start")))).toBeVisible();
 
     await panel.getByRole(...named("button", t("timer.start"))).click();
     await essay.click();
@@ -129,20 +123,14 @@ describe("the Essay panel", () => {
       createdAt: new Date("2026-11-18T12:00:00Z"),
     };
     mockEssayPage(PASSAGE, { today: TODAY, notes: [note] });
-    const save = vi
-      .mocked(saveEssayNoteAction)
-      .mockResolvedValue({ kind: "saved" });
+    const save = vi.mocked(saveEssayNoteAction).mockResolvedValue({ kind: "saved" });
     await openGrimoirePage(PASSAGE.id);
     const panel = essayPanel.dialog();
     await essayPanel.open();
     await essayPanel.tab(t("essayPanel.tabNames.notes")).click();
 
     await expect
-      .element(
-        panel
-          .getByRole(...named("list", t("essay.notes.heading")))
-          .getByText(note.text),
-      )
+      .element(panel.getByRole(...named("list", t("essay.notes.heading"))).getByText(note.text))
       .toBeVisible();
 
     await panel.getByRole(...named("button", t("essay.notes.add"))).click();
@@ -168,9 +156,7 @@ describe("the Essay panel", () => {
     const panel = essayPanel.dialog();
     const expand = essayPanel.trigger();
     const start = panel.getByRole(...named("button", t("timer.start")));
-    const countdown = panel.getByRole(
-      ...named("timer", t("timer.remainingLabel")),
-    );
+    const countdown = panel.getByRole(...named("timer", t("timer.remainingLabel")));
 
     test("keeps the Timer schedule when the dock closes and reopens by keyboard", async ({
       onTestFinished,
@@ -180,9 +166,7 @@ describe("the Essay panel", () => {
 
       await essayPanel.open();
       await essayPanel.tab(t("essayPanel.tabNames.timer")).click();
-      await panel
-        .getByLabelText(t("timer.workLabel"))
-        .selectOptions("25 minutes");
+      await panel.getByLabelText(t("timer.workLabel")).selectOptions("25 minutes");
       await panel
         .getByLabelText(t("timer.breakLabel"))
         .selectOptions(t("timer.minutes", { minutes: CHOSEN_BREAK_MINUTES }));
@@ -211,9 +195,7 @@ describe("the Essay panel", () => {
       await userEvent.keyboard("{Enter}");
 
       await expect.element(countdown).toHaveTextContent("24:59");
-      await expect
-        .element(panel.getByText("Next · Break 15 min"))
-        .toBeVisible();
+      await expect.element(panel.getByText("Next · Break 15 min")).toBeVisible();
     });
   });
 });

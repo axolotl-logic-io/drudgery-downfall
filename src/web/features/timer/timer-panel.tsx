@@ -8,11 +8,7 @@ import { usePanelLayout } from "@/web/features/site/use-panel-layout.ts";
 import { PanelTimer } from "@/web/features/timer/panel-timer.tsx";
 import { useIsWideScreen } from "@/web/shared/use-wide-screen.ts";
 
-function TimerPanel({
-  grimoireId,
-}: {
-  readonly grimoireId?: GrimoireId | undefined;
-}): JSX.Element {
+function TimerPanel({ grimoireId }: { readonly grimoireId?: GrimoireId | undefined }): JSX.Element {
   const t = useTranslations();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const wide = useIsWideScreen();

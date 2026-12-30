@@ -8,7 +8,6 @@ interface ActionProblem {
   readonly text?: string;
 }
 
-type ActionResult<Saved extends SavedAction = SavedAction> =
-  Saved | ActionProblem;
+type ActionResult<Saved extends SavedAction = SavedAction> = Saved | ActionProblem;
 
 export type { ActionProblem, ActionResult, SavedAction };

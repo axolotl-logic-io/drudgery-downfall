@@ -33,17 +33,12 @@ function StepMark({ className }: { readonly className: string }): JSX.Element {
   return (
     <span
       aria-hidden={true}
-      className={mergeClasses(
-        "size-rule-mark shrink-0 rotate-45 bg-header-gold",
-        className,
-      )}
+      className={mergeClasses("size-rule-mark shrink-0 rotate-45 bg-header-gold", className)}
     />
   );
 }
 
-function DialogStepForm(
-  props: Omit<ComponentProps<"form">, "className">,
-): JSX.Element {
+function DialogStepForm(props: Omit<ComponentProps<"form">, "className">): JSX.Element {
   return <Stack {...props} as="form" gap={4} />;
 }
 
@@ -89,13 +84,11 @@ function StepDialog({
       return;
     }
     const isFocusLost =
-      focusedRef.current?.isConnected === false &&
-      document.activeElement === document.body;
+      focusedRef.current?.isConnected === false && document.activeElement === document.body;
     if (isNewStep || isFocusLost) {
       const step = stepRef.current;
       const start =
-        step?.querySelector<HTMLElement>("[data-step-start]") ??
-        step?.querySelector("button");
+        step?.querySelector<HTMLElement>("[data-step-start]") ?? step?.querySelector("button");
       start?.focus();
     }
   });
@@ -179,31 +172,21 @@ function DialogChoice<Value extends string>({
         onChange={choose}
         className="absolute inset-0 m-0 size-full cursor-pointer appearance-none rounded-control opacity-0"
       />
-      {icon !== undefined && (
-        <Icon line="glyph" name={icon} size="choice" tone="line" />
-      )}
+      {icon !== undefined && <Icon line="glyph" name={icon} size="choice" tone="line" />}
       <Stack as="span" className="max-w-full" gap={1}>
         <span className="font-heading leading-tight font-semibold wrap-anywhere">
-          {checked === true && (
-            <StepMark className="me-1.5 inline-block align-middle" />
-          )}
+          {checked === true && <StepMark className="me-1.5 inline-block align-middle" />}
           {name}
         </span>
         {hint !== undefined && (
-          <span className="text-xs leading-snug wrap-anywhere text-muted">
-            {hint}
-          </span>
+          <span className="text-xs leading-snug wrap-anywhere text-muted">{hint}</span>
         )}
       </Stack>
     </label>
   );
 }
 
-function DialogStepFoot({
-  children,
-}: {
-  readonly children?: ReactNode;
-}): JSX.Element {
+function DialogStepFoot({ children }: { readonly children?: ReactNode }): JSX.Element {
   const back = use(StepBackContext);
   return (
     <DialogActions sticky={true}>

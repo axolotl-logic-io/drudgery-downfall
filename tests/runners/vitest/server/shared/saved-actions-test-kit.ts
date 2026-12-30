@@ -12,16 +12,12 @@ import { afterTasksDone } from "./after-test-kit.ts";
 import { failStatements } from "./statement-test-kit.ts";
 
 // Every change except the ones that save the action itself.
-const CHANGE =
-  /^(?![\s\S]*(?:action_events|usage_totals))\s*(?:with|insert|update|delete)\b/iu;
+const CHANGE = /^(?![\s\S]*(?:action_events|usage_totals))\s*(?:with|insert|update|delete)\b/iu;
 // Tests write this as a name or in other text. No row may hold it.
 const MARKED = "Marked Zebra";
 
 type SavedRow = typeof actionEvents.$inferSelect;
-type SavedAction = Pick<
-  SavedRow,
-  "action" | "outcome" | "reason" | "grimoireId" | "passageId"
->;
+type SavedAction = Pick<SavedRow, "action" | "outcome" | "reason" | "grimoireId" | "passageId">;
 
 function savedAction(
   action: ActionName,
@@ -42,10 +38,7 @@ function savedAction(
 // The account's actions since the last call. Reading them removes them.
 async function takeSavedActions({ id }: User): Promise<SavedAction[]> {
   await afterTasksDone();
-  const rows = await getDb()
-    .delete(actionEvents)
-    .where(eq(actionEvents.userId, id))
-    .returning();
+  const rows = await getDb().delete(actionEvents).where(eq(actionEvents.userId, id)).returning();
   const text = JSON.stringify(rows);
   if (text.includes(MARKED) || text.includes("@")) {
     throw new Error("A saved action holds text that a person wrote");
@@ -60,10 +53,7 @@ async function takeSavedActions({ id }: User): Promise<SavedAction[]> {
 }
 
 // Test files run side by side, so a count can also grow from another file.
-async function signedOutCount(
-  action: ActionName,
-  outcome: ActionOutcome,
-): Promise<number> {
+async function signedOutCount(action: ActionName, outcome: ActionOutcome): Promise<number> {
   await afterTasksDone();
   const rows = await getDb()
     .select({ count: usageTotals.count })
@@ -89,10 +79,4 @@ async function whileChangesFail(work: () => Promise<unknown>): Promise<void> {
   }
 }
 
-export {
-  MARKED,
-  savedAction,
-  signedOutCount,
-  takeSavedActions,
-  whileChangesFail,
-};
+export { MARKED, savedAction, signedOutCount, takeSavedActions, whileChangesFail };

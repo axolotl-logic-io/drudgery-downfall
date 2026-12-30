@@ -1,13 +1,7 @@
 import { useEffect, useState } from "react";
-import type {
-  TimerPhase,
-  TimerSchedule,
-} from "@/domain/features/timer/schedule.ts";
+import type { TimerPhase, TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { systemNowMs } from "@/shared/clock.ts";
-import {
-  msUntilNextSecond,
-  timerPhaseAt,
-} from "@/shared/features/timer/schedule.ts";
+import { msUntilNextSecond, timerPhaseAt } from "@/shared/features/timer/schedule.ts";
 
 interface TimerNow {
   readonly now: number;

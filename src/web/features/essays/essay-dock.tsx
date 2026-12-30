@@ -20,10 +20,7 @@ function EssayDock({
   readonly children: ReactNode;
 }): JSX.Element {
   return (
-    <fieldset
-      className={mergeClasses(DOCK_LAYOUT, DOCK_PLACEMENT[placement])}
-      data-essay-dock=""
-    >
+    <fieldset className={mergeClasses(DOCK_LAYOUT, DOCK_PLACEMENT[placement])} data-essay-dock="">
       <legend className="sr-only">{label}</legend>
       {children}
     </fieldset>

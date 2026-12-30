@@ -9,11 +9,7 @@
   --spacing-export-hanging: 0.5in;
   --spacing-essay-dock-bottom: max(0.25rem, env(safe-area-inset-bottom));
   --spacing-paragraph-dock-bottom: max(0.5rem, env(safe-area-inset-bottom));
-  --spacing-paragraph-bottom: calc(
-    5rem +
-    env(safe-area-inset-bottom) +
-    var(--keyboard-inset)
-  );
+  --spacing-paragraph-bottom: calc(5rem + env(safe-area-inset-bottom) + var(--keyboard-inset));
   --grid-template-columns-paragraph-dock: 1fr 1fr 1.2fr 1fr;
   --inset-shadow-outline-marked: 3px 0 var(--primary);
   --spacing-bibliography: 2em;

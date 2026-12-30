@@ -15,10 +15,7 @@ function dialogFrame(Story: ComponentType): JSX.Element {
         kind: t("passages.kinds.zotero-collection"),
       })}
       label={t("grimoireOverview.newPassage.steps")}
-      steps={[
-        t("passages.fields.kind"),
-        t("grimoireOverview.newPassage.details"),
-      ]}
+      steps={[t("passages.fields.kind"), t("grimoireOverview.newPassage.details")]}
       current={1}
       closeLabel={t("grimoireOverview.newPassage.close")}
       open={true}

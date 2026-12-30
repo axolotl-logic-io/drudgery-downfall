@@ -1,11 +1,7 @@
 import { createRef, type JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import {
-  TASK_PASSAGE_TASKS,
-  TASKS,
-  THESIS_ID,
-} from "#storybook/shared/passages.ts";
+import { TASK_PASSAGE_TASKS, TASKS, THESIS_ID } from "#storybook/shared/passages.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import { PassageCardTasks } from "@/web/features/passages/passage-card-tasks.tsx";
 

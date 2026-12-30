@@ -1,17 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import {
-  type ChangeEvent,
-  type JSX,
-  type KeyboardEvent,
-  type SubmitEvent,
-  useState,
-} from "react";
-import {
-  AMOUNT_DECIMAL_PLACES,
-  AMOUNT_WHOLE_DIGITS,
-} from "@/shared/constants/tallies.ts";
+import { type ChangeEvent, type JSX, type KeyboardEvent, type SubmitEvent, useState } from "react";
+import { AMOUNT_DECIMAL_PLACES, AMOUNT_WHOLE_DIGITS } from "@/shared/constants/tallies.ts";
 import { Button } from "@/web/base/button.tsx";
 import { TextField } from "@/web/base/field.tsx";
 import { parseAmount } from "@/web/features/tallies/amount.ts";

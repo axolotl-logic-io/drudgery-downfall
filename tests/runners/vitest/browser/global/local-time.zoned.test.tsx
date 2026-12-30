@@ -76,10 +76,7 @@ const HIDDEN_SERVER_DAY: ServerTime = {
   text: formatTime(INSTANT, "day", "UTC"),
 };
 
-function hydrationErrors({
-  recoverableErrors,
-  consoleErrors,
-}: Hydration): readonly unknown[] {
+function hydrationErrors({ recoverableErrors, consoleErrors }: Hydration): readonly unknown[] {
   return [...recoverableErrors, ...consoleErrors];
 }
 
@@ -92,9 +89,7 @@ describe("a local time", () => {
   });
 
   test(`shows its day in the browser's zone, ${browserZone()}`, async () => {
-    const hydration = serverRenderThenHydrate(
-      <LocalTime dateTime={INSTANT} detail="day" />,
-    );
+    const hydration = serverRenderThenHydrate(<LocalTime dateTime={INSTANT} detail="day" />);
 
     expect(hydration.serverTime).toStrictEqual(HIDDEN_SERVER_DAY);
     await expect.element(page.getByRole("time")).toHaveTextContent(zoneDay());

@@ -5,30 +5,17 @@ import { type JSX, type SubmitEvent, useId, useRef, useState } from "react";
 import { inviteToGrimoireAction } from "@/actions/features/grimoires/membership-actions.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import {
-  AddBox,
-  AddBoxError,
-  AddBoxField,
-  AddBoxHint,
-  AddBoxRow,
-} from "@/web/base/add-box.tsx";
+import { AddBox, AddBoxError, AddBoxField, AddBoxHint, AddBoxRow } from "@/web/base/add-box.tsx";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
 import { useNotification } from "@/web/shared/use-notification.ts";
 import { useRequest } from "@/web/shared/use-request.ts";
 
-function InviteForm({
-  grimoireId,
-}: {
-  readonly grimoireId: GrimoireId;
-}): JSX.Element {
+function InviteForm({ grimoireId }: { readonly grimoireId: GrimoireId }): JSX.Element {
   const t = useTranslations();
   const [problem, setProblem] = useState<string | undefined>();
-  const { busy, request } = useRequest(
-    t("grimoireMembers.inviteFailed"),
-    setProblem,
-  );
+  const { busy, request } = useRequest(t("grimoireMembers.inviteFailed"), setProblem);
   const focusNext = useNextFocus(!busy);
   const notify = useNotification();
   const emailRef = useRef<HTMLInputElement>(null);
@@ -54,16 +41,10 @@ function InviteForm({
   }
   const hintId = useId();
   const errorId = useId();
-  const label: string = busy
-    ? t("grimoireMembers.inviting")
-    : t("grimoireMembers.invite");
+  const label: string = busy ? t("grimoireMembers.inviting") : t("grimoireMembers.invite");
   const describedBy = problem === undefined ? hintId : `${hintId} ${errorId}`;
   return (
-    <AddBox
-      aria-label={t("grimoireMembers.inviteLabel")}
-      noValidate={true}
-      onSubmit={submit}
-    >
+    <AddBox aria-label={t("grimoireMembers.inviteLabel")} noValidate={true} onSubmit={submit}>
       <AddBoxRow icon="people">
         <AddBoxField
           ref={emailRef}
@@ -81,9 +62,7 @@ function InviteForm({
         </Button>
       </AddBoxRow>
       <AddBoxHint id={hintId}>{t("grimoireMembers.emailHint")}</AddBoxHint>
-      {problem !== undefined && (
-        <AddBoxError id={errorId}>{problem}</AddBoxError>
-      )}
+      {problem !== undefined && <AddBoxError id={errorId}>{problem}</AddBoxError>}
     </AddBox>
   );
 }

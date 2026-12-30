@@ -20,9 +20,7 @@ export const NothingPinned = meta.story({ args: { savedPins: [] } });
 
 export const WithDeleted = meta.story({
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
-    await userEvent.click(
-      canvas.getByRole("button", { name: t("grimoiresPage.showDeleted") }),
-    );
+    await userEvent.click(canvas.getByRole("button", { name: t("grimoiresPage.showDeleted") }));
     await canvas.findByRole("button", {
       name: t("grimoiresPage.hideDeleted"),
     });

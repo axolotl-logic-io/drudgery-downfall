@@ -7,9 +7,10 @@ const TOKEN_READ = /^var\(--(?<token>[\w-]+)\)$/u;
 
 function customProperties(css: string): ReadonlyMap<string, string> {
   return new Map(
-    [...css.matchAll(DECLARATION)].map(
-      ({ groups: { name = "", value = "" } = {} }) => [name, value.trim()],
-    ),
+    [...css.matchAll(DECLARATION)].map(({ groups: { name = "", value = "" } = {} }) => [
+      name,
+      value.trim(),
+    ]),
   );
 }
 

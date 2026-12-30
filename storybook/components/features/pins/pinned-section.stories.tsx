@@ -10,10 +10,7 @@ import { PinnedSection } from "@/web/features/pins/pinned-section.tsx";
 const ORDER: readonly string[] = PIN_ROWS.map(({ id }) => id);
 const EMPTY = "To show a passage here, select its pin below.";
 
-function section(
-  order: readonly string[],
-  change: (next: readonly string[]) => void,
-): JSX.Element {
+function section(order: readonly string[], change: (next: readonly string[]) => void): JSX.Element {
   return (
     <PinnedSection
       empty={EMPTY}

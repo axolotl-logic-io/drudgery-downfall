@@ -1,9 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import {
-  TASK_PASSAGE_TASKS,
-  TASKS,
-  THESIS_ID,
-} from "#storybook/shared/passages.ts";
+import { TASK_PASSAGE_TASKS, TASKS, THESIS_ID } from "#storybook/shared/passages.ts";
 import { GrimoireCardTasks } from "@/web/features/passages/grimoire-card-tasks.tsx";
 
 const meta = preview.meta({

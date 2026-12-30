@@ -1,6 +1,4 @@
-@custom-variant in-button-icon (
-  [data-button]:not([data-button-size="sm"]) > [data-icon] > &
-);
+@custom-variant in-button-icon ([data-button]:not([data-button-size="sm"]) > [data-icon] > &);
 @custom-variant usable (
   &:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [data-disabled])
 );
@@ -33,8 +31,7 @@
       var(--button-fill)
     );
     color: var(--button-ink);
-    box-shadow:
-      var(--action-highlight), var(--action-fill-edge), var(--action-shadow);
+    box-shadow: var(--action-highlight), var(--action-fill-edge), var(--action-shadow);
   }
 
   @media (prefers-reduced-motion: no-preference) {

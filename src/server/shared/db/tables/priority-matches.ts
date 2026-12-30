@@ -1,10 +1,4 @@
-import {
-  bigint,
-  doublePrecision,
-  index,
-  pgTable,
-  uuid,
-} from "drizzle-orm/pg-core";
+import { bigint, doublePrecision, index, pgTable, uuid } from "drizzle-orm/pg-core";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { users } from "./users.ts";
 
@@ -14,9 +8,7 @@ import { users } from "./users.ts";
 const priorityMatches = pgTable(
   "priority_matches",
   {
-    id: bigint("id", { mode: "number" })
-      .primaryKey()
-      .generatedAlwaysAsIdentity(),
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
     userId: uuid("user_id")
       .$type<UserId>()
       .notNull()
@@ -29,11 +21,7 @@ const priorityMatches = pgTable(
     volatility: doublePrecision("volatility").notNull(),
   },
   (table) => [
-    index("priority_matches_user_id_item_id_id_idx").on(
-      table.userId,
-      table.itemId,
-      table.id,
-    ),
+    index("priority_matches_user_id_item_id_id_idx").on(table.userId, table.itemId, table.id),
   ],
 );
 

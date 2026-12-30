@@ -10,11 +10,7 @@ async function readActivityNow(user: UserId): Promise<Activity> {
   return await withAppErrors(
     "readActivityNow",
     async () => {
-      const { activity, grimoireIds, secondsLeft } = await replayFrom(
-        getDb(),
-        user,
-        {},
-      );
+      const { activity, grimoireIds, secondsLeft } = await replayFrom(getDb(), user, {});
       keepRead(user, grimoireIds, { secondsLeft });
       return activity;
     },

@@ -1,17 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import {
-  type JSX,
-  type MouseEvent,
-  type ReactNode,
-  useOptimistic,
-} from "react";
+import { type JSX, type MouseEvent, type ReactNode, useOptimistic } from "react";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
-import type {
-  InboxTask,
-  SnoozeChange,
-} from "@/domain/features/inbox/inbox-task.ts";
+import type { InboxTask, SnoozeChange } from "@/domain/features/inbox/inbox-task.ts";
 import { awakeTasks, withInboxChange } from "@/rules/features/inbox/inbox.ts";
 import { Button } from "@/web/base/button.tsx";
 import { Icon } from "@/web/base/icon.tsx";
@@ -19,10 +11,7 @@ import {
   useGrimoireAction,
   useGrimoireActionNotification,
 } from "@/web/features/grimoires/use-grimoire-action.ts";
-import {
-  InboxContext,
-  useInboxTasks,
-} from "@/web/features/inbox/inbox-context.ts";
+import { InboxContext, useInboxTasks } from "@/web/features/inbox/inbox-context.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
 
 // The Inbox's list and its card's header show the same unsaved changes.
@@ -48,11 +37,7 @@ function InboxTasks({
     });
   }
 
-  return (
-    <InboxContext value={{ tasks: shown, showChange, unsnoozeAll }}>
-      {children}
-    </InboxContext>
-  );
+  return <InboxContext value={{ tasks: shown, showChange, unsnoozeAll }}>{children}</InboxContext>;
 }
 
 function UnsnoozeTasks(): JSX.Element {

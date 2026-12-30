@@ -49,10 +49,7 @@ async function startTestClock(databaseUrl: string): Promise<number> {
   try {
     const startedAt = Date.now();
     await client.query(
-      START_DATABASE_CLOCK.replace(
-        "%start%",
-        client.escapeLiteral(TEST_CLOCK_START.toISOString()),
-      ),
+      START_DATABASE_CLOCK.replace("%start%", client.escapeLiteral(TEST_CLOCK_START.toISOString())),
     );
     return TEST_CLOCK_START.getTime() - startedAt;
   } finally {

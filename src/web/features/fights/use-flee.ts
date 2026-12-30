@@ -29,10 +29,7 @@ function useFlee(fight: FightInProgress | undefined): Flee {
       show(undefined);
     }
   }, [fightId, show]);
-  const { start, run, busy } = useGrimoireAction(
-    changeFightAction,
-    t("fights.unavailable"),
-  );
+  const { start, run, busy } = useGrimoireAction(changeFightAction, t("fights.unavailable"));
   function flee(): void {
     if (fight === undefined) {
       return;

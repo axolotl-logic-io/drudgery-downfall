@@ -7,10 +7,7 @@ const FAILED = 1;
 const TYPED_WRONG = 2;
 
 /** Runs a program, and tells the person why it stopped. Faults pass through. */
-async function explainFailure(
-  program: string,
-  run: () => Promise<void>,
-): Promise<void> {
+async function explainFailure(program: string, run: () => Promise<void>): Promise<void> {
   try {
     await run();
   } catch (error) {

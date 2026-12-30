@@ -23,16 +23,9 @@ import type { UserId } from "@/domain/shared/ids.ts";
 import { endEverySession } from "@/server/features/accounts/user-writes.ts";
 import { deleteEndedCliTokens } from "@/server/features/cli/cli-cleanup-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import {
-  oauthAccessTokens,
-  oauthRefreshTokens,
-} from "@/server/shared/db/tables/oauth.ts";
+import { oauthAccessTokens, oauthRefreshTokens } from "@/server/shared/db/tables/oauth.ts";
 import { sessions } from "@/server/shared/db/tables/sessions.ts";
-import {
-  CLI_ACCOUNT_PATH,
-  CLI_AUTH_PATH,
-  CLI_TOKEN_PATH,
-} from "@/shared/constants/cli.ts";
+import { CLI_ACCOUNT_PATH, CLI_AUTH_PATH, CLI_TOKEN_PATH } from "@/shared/constants/cli.ts";
 import { MS_PER_DAY } from "@/shared/constants/time.ts";
 
 withOwnDatabase("cli_access");
@@ -87,17 +80,15 @@ describe("a CLI token", () => {
     // An export that nobody reads would keep its database connection.
     await signedIn.text();
     forgetSessionCookie();
-    await expect(
-      askForExport("", { ...sameOrigin, ...bearer(token) }),
-    ).resolves.toMatchObject({ status: 401 });
+    await expect(askForExport("", { ...sameOrigin, ...bearer(token) })).resolves.toMatchObject({
+      status: 401,
+    });
     await expect(askAccount(token)).resolves.toBe(200);
   });
 
   test("can't be replaced by the browser's session", async () => {
     await signIn(await testUser());
-    const response = await readAccount(
-      requestWithSession(`${site.origin()}${CLI_ACCOUNT_PATH}`),
-    );
+    const response = await readAccount(requestWithSession(`${site.origin()}${CLI_ACCOUNT_PATH}`));
 
     expect(response.status).toBe(401);
     await expect(response.json()).resolves.toStrictEqual({
@@ -252,15 +243,11 @@ describe("admin access", () => {
       stdout: "",
       stderr: "Only admins can do this.\n",
     };
-    await expect(drudgery("analytics", "usage")).resolves.toStrictEqual(
+    await expect(drudgery("analytics", "usage")).resolves.toStrictEqual(refused);
+    await expect(drudgery("analytics", "health")).resolves.toStrictEqual(refused);
+    await expect(drudgery("analytics", "error", crypto.randomUUID())).resolves.toStrictEqual(
       refused,
     );
-    await expect(drudgery("analytics", "health")).resolves.toStrictEqual(
-      refused,
-    );
-    await expect(
-      drudgery("analytics", "error", crypto.randomUUID()),
-    ).resolves.toStrictEqual(refused);
   });
 
   test("needs a new sign-in after the account becomes an admin", async () => {
@@ -275,8 +262,7 @@ describe("admin access", () => {
     await makeAdmin(ada.id);
     await expect(drudgery("analytics", "usage")).resolves.toMatchObject({
       status: 1,
-      stderr:
-        "This sign-in came before this command did. To allow it, run: drudgery login\n",
+      stderr: "This sign-in came before this command did. To allow it, run: drudgery login\n",
     });
   });
 });

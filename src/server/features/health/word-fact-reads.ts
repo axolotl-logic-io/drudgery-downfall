@@ -1,31 +1,12 @@
-import {
-  and,
-  eq,
-  gt,
-  lte,
-  type SQL,
-  sql,
-  type WithSubquery,
-} from "drizzle-orm";
+import { and, eq, gt, lte, type SQL, sql, type WithSubquery } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { EssayWords } from "@/domain/features/health/health.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import {
-  changeDay,
-  dayHigh,
-  dayTotal,
-} from "@/server/features/essays/word-gains.ts";
+import { changeDay, dayHigh, dayTotal } from "@/server/features/essays/word-gains.ts";
 import { ME } from "@/server/features/health/account-parts.ts";
-import {
-  inOpenGrimoire,
-  OPEN_GRIMOIRES,
-} from "@/server/shared/db/open-grimoires.ts";
+import { inOpenGrimoire, OPEN_GRIMOIRES } from "@/server/shared/db/open-grimoires.ts";
 import { readRows } from "@/server/shared/db/read-rows.ts";
-import {
-  isAnyOf,
-  type StatementPart,
-  statementPart,
-} from "@/server/shared/db/statement-part.ts";
+import { isAnyOf, type StatementPart, statementPart } from "@/server/shared/db/statement-part.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 
@@ -43,10 +24,7 @@ const CHANGE_FIELDS = {
   total: dayTotal(GRIMOIRE.timeZone),
 } as const;
 
-const CHANGES: StatementPart<typeof CHANGE_FIELDS> = statementPart(
-  "changes",
-  CHANGE_FIELDS,
-);
+const CHANGES: StatementPart<typeof CHANGE_FIELDS> = statementPart("changes", CHANGE_FIELDS);
 
 const CHANGE: typeof CHANGES.columns = CHANGES.columns;
 const GAIN_FIELDS = {
@@ -61,10 +39,7 @@ const GAIN_FIELDS = {
   )}`,
 } as const;
 
-const GAINS: StatementPart<typeof GAIN_FIELDS> = statementPart(
-  "gains",
-  GAIN_FIELDS,
-);
+const GAINS: StatementPart<typeof GAIN_FIELDS> = statementPart("gains", GAIN_FIELDS);
 
 const WORD_GAIN_PARTS: readonly WithSubquery[] = [
   CHANGES.as((select) =>
@@ -80,12 +55,7 @@ const WORD_GAIN_PARTS: readonly WithSubquery[] = [
             new QueryBuilder()
               .select({ id: passages.id })
               .from(passages)
-              .where(
-                and(
-                  inOpenGrimoire(passages.grimoireId),
-                  eq(passages.type, "essay"),
-                ),
-              ),
+              .where(and(inOpenGrimoire(passages.grimoireId), eq(passages.type, "essay"))),
           ),
         ),
       ),

@@ -3,10 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type JSX, useCallback, useTransition } from "react";
-import type {
-  TimerDurations,
-  TimerSchedule,
-} from "@/domain/features/timer/schedule.ts";
+import type { TimerDurations, TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { TIMER_PATH } from "@/shared/constants/timer.ts";
 import { Button } from "@/web/base/button.tsx";
@@ -49,8 +46,7 @@ function TimerSettings({
       await onStop();
     });
   }, [onStop]);
-  const label: string =
-    schedule === undefined ? t("timer.start") : t("timer.startAgain");
+  const label: string = schedule === undefined ? t("timer.start") : t("timer.startAgain");
   return (
     <Stack gap={3}>
       <div className="grid gap-4">
@@ -61,12 +57,7 @@ function TimerSettings({
         {label}
       </Button>
       {schedule !== undefined && (
-        <Button
-          variant="secondary"
-          busy={isStopping}
-          disabled={isStarting}
-          onClick={stop}
-        >
+        <Button variant="secondary" busy={isStopping} disabled={isStarting} onClick={stop}>
           {t("timer.stop")}
         </Button>
       )}
@@ -74,19 +65,14 @@ function TimerSettings({
   );
 }
 
-function PanelTimer({
-  grimoireId,
-}: {
-  readonly grimoireId?: GrimoireId | undefined;
-}): JSX.Element {
+function PanelTimer({ grimoireId }: { readonly grimoireId?: GrimoireId | undefined }): JSX.Element {
   const t = useTranslations();
   const timer = useAccountTimer();
   const schedule = usePanelSchedule();
   const pathname = usePathname();
   const isBesidePage = useIsWideScreen();
   const isOnTimerPage =
-    pathname === TIMER_PATH ||
-    (timer !== undefined && pathname === sharedTimerPath(timer.account));
+    pathname === TIMER_PATH || (timer !== undefined && pathname === sharedTimerPath(timer.account));
   const start = useCallback(
     async (durations: TimerDurations): Promise<void> => {
       if (timer === undefined) {
@@ -105,10 +91,7 @@ function PanelTimer({
     await timer.stop();
   }, [timer]);
   return (
-    <div
-      data-panel-timer=""
-      className="grid min-w-0 gap-3 [:is([data-side-panel-heading])+&]:mt-3"
-    >
+    <div data-panel-timer="" className="grid min-w-0 gap-3 [:is([data-side-panel-heading])+&]:mt-3">
       {schedule !== undefined && (
         <TimerDisplay
           schedule={schedule}

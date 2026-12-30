@@ -12,10 +12,7 @@ import { newPassageKindName } from "#tests/shared/parts/new-passage/names.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { disconnectZoteroAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
-import type {
-  ZoteroOutcome,
-  ZoteroSetup,
-} from "@/domain/features/zotero/zotero-setup.ts";
+import type { ZoteroOutcome, ZoteroSetup } from "@/domain/features/zotero/zotero-setup.ts";
 import { MOST_ZOTERO_OBJECTS } from "@/shared/constants/zotero.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import { NewPassageDialog } from "@/web/features/grimoires/new-passage-dialog.tsx";
@@ -62,14 +59,10 @@ describe("a Zotero key that Zotero didn't revoke", () => {
       revoked: false,
     });
     const view = await renderInSite(setup(CONNECTED));
-    await page
-      .getByRole(...named("button", t("zotero.setup.steps.disconnect")))
-      .click();
+    await page.getByRole(...named("button", t("zotero.setup.steps.disconnect"))).click();
     await page
       .getByRole("alertdialog")
-      .getByRole(
-        ...named("button", t("zotero.setup.disconnectConfirm.confirm")),
-      )
+      .getByRole(...named("button", t("zotero.setup.disconnectConfirm.confirm")))
       .click();
 
     await expect.element(alertOf(t("zotero.setup.keyKept"))).toBeVisible();
@@ -91,33 +84,23 @@ describe("a Zotero key that Zotero didn't revoke", () => {
       revoked: true,
     });
     await renderInSite(setup(CONNECTED));
-    await page
-      .getByRole(...named("button", t("zotero.setup.steps.disconnect")))
-      .click();
+    await page.getByRole(...named("button", t("zotero.setup.steps.disconnect"))).click();
     await page
       .getByRole("alertdialog")
-      .getByRole(
-        ...named("button", t("zotero.setup.disconnectConfirm.confirm")),
-      )
+      .getByRole(...named("button", t("zotero.setup.disconnectConfirm.confirm")))
       .click();
 
     await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
-    await expect
-      .element(alertOf(t("zotero.setup.keyKept")))
-      .not.toBeInTheDocument();
+    await expect.element(alertOf(t("zotero.setup.keyKept"))).not.toBeInTheDocument();
   });
 });
 
 describe("coming back from Zotero", () => {
   test("a passage of another kind leaves the setup, so the page doesn't open it again", async () => {
     await renderInSite(setup({ kind: "not-connected" }));
-    await page
-      .getByRole(...named("button", t("grimoireOverview.newPassage.back")))
-      .click();
+    await page.getByRole(...named("button", t("grimoireOverview.newPassage.back"))).click();
     await page.getByRole(...named("radio", newPassageKindName("task"))).click();
-    await page
-      .getByRole(...named("button", t("grimoireOverview.newPassage.next")))
-      .click();
+    await page.getByRole(...named("button", t("grimoireOverview.newPassage.next"))).click();
 
     expect(replace).toHaveBeenCalledWith(grimoirePath(GRIMOIRE_ID), {
       scroll: false,
@@ -154,9 +137,7 @@ describe("coming back from Zotero", () => {
 
       await expect.element(warning).toBeVisible();
       await expect
-        .element(
-          warning.getByRole(...named("link", t("zotero.setup.checkKeys"))),
-        )
+        .element(warning.getByRole(...named("link", t("zotero.setup.checkKeys"))))
         .toHaveAttribute("href", ZOTERO_KEYS_PAGE);
     },
   );
@@ -164,9 +145,7 @@ describe("coming back from Zotero", () => {
   test("setup says that Zotero's access ended when an import found so", async () => {
     await renderInSite(setup({ kind: "not-connected" }, "access-ended"));
 
-    await expect
-      .element(alertOf(t("zotero.setup.importProblems.access-ended")))
-      .toBeVisible();
+    await expect.element(alertOf(t("zotero.setup.importProblems.access-ended"))).toBeVisible();
   });
 
   test.for(["too-many", "unavailable"] as const)(
@@ -189,11 +168,7 @@ describe("coming back from Zotero", () => {
   test("a member isn't told about the owner's keys", async () => {
     await renderInSite(passageAfter("earlier-key-kept", false));
 
-    await expect
-      .element(page.getByRole(...named("list", "Reading")))
-      .toBeVisible();
-    await expect
-      .element(alertOf(t("zotero.setup.earlierKeyKept")))
-      .not.toBeInTheDocument();
+    await expect.element(page.getByRole(...named("list", "Reading"))).toBeVisible();
+    await expect.element(alertOf(t("zotero.setup.earlierKeyKept"))).not.toBeInTheDocument();
   });
 });

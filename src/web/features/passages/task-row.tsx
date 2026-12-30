@@ -10,11 +10,7 @@ import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { ReorderHandle } from "@/web/base/reorder-handle.tsx";
 import { ReorderableItem } from "@/web/base/reorderable-item.tsx";
 import type { TaskDialogChoice } from "@/web/features/passages/passage-view.ts";
-import {
-  RepeatBadge,
-  TaskTitle,
-  TaskToggle,
-} from "@/web/features/passages/task-row-parts.tsx";
+import { RepeatBadge, TaskTitle, TaskToggle } from "@/web/features/passages/task-row-parts.tsx";
 import type { TaskRuns } from "@/web/features/passages/use-task-runs.ts";
 import { TallyCard } from "@/web/features/tallies/tally-card.tsx";
 import type { TallyOf } from "@/web/features/tallies/use-tally-cards.ts";
@@ -33,13 +29,7 @@ interface TaskActionsProps {
   readonly onOpen: (dialog: TaskDialogChoice) => void;
 }
 
-function TaskActions({
-  task,
-  passage,
-  onSave,
-  busy,
-  onOpen,
-}: TaskActionsProps): JSX.Element {
+function TaskActions({ task, passage, onSave, busy, onOpen }: TaskActionsProps): JSX.Element {
   const t = useTranslations();
   const { id, text, checkedOff, taskNumber } = task;
   const words = itemWords(passage.type);
@@ -62,9 +52,7 @@ function TaskActions({
     reportAsyncEventFailure(onSave({ kind: "remove", id }));
   }
   const heading: string | undefined =
-    taskNumber === null
-      ? undefined
-      : t("passages.taskNumber", { number: taskNumber });
+    taskNumber === null ? undefined : t("passages.taskNumber", { number: taskNumber });
   return (
     <ActionsMenu
       label={t("passages.actions", { text })}
@@ -136,8 +124,7 @@ function TaskRow({
       id={id}
       className={mergeClasses(
         "relative grid min-w-0 grid-cols-control-row items-start",
-        isCard &&
-          "rounded-control border border-line-soft bg-surface px-3 pb-3",
+        isCard && "rounded-control border border-line-soft bg-surface px-3 pb-3",
         hasDetail && "items-center",
       )}
       data-completed={hasCheckbox && checkedOff}
@@ -159,19 +146,11 @@ function TaskRow({
         )}
         onEdit={openChange}
       />
-      <span
-        className={mergeClasses("flex items-center", hasDetail && "row-span-2")}
-      >
+      <span className={mergeClasses("flex items-center", hasDetail && "row-span-2")}>
         {!hasDetail && <RepeatBadge task={task} />}
         <ReorderHandle id={id} text={text} disabled={busy} />
         {action}
-        <TaskActions
-          task={task}
-          passage={passage}
-          onSave={onSave}
-          busy={busy}
-          onOpen={onOpen}
-        />
+        <TaskActions task={task} passage={passage} onSave={onSave} busy={busy} onOpen={onOpen} />
       </span>
       {hasDetail && (
         <span className="pointer-events-none relative col-start-2 flex min-w-0 flex-wrap items-center gap-x-3 border-transparent border-x-(length:--action-line-width) px-2 pb-1 text-xs text-muted">
@@ -181,10 +160,7 @@ function TaskRow({
       )}
       {card !== undefined && (
         <span
-          className={mergeClasses(
-            "col-start-1 -col-end-1 min-w-0",
-            !isCard && "-mt-1.5 pb-2.5",
-          )}
+          className={mergeClasses("col-start-1 -col-end-1 min-w-0", !isCard && "-mt-1.5 pb-2.5")}
         >
           <TallyCard {...card} />
         </span>

@@ -1,13 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import {
-  savedPassage,
-  testData,
-} from "#tests/shared/test-database/data-test-kit.ts";
-import {
-  readTasksNow,
-  startingPassages,
-} from "#tests/shared/test-database/page-reads-test-kit.ts";
+import { savedPassage, testData } from "#tests/shared/test-database/data-test-kit.ts";
+import { readTasksNow, startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
@@ -45,17 +39,13 @@ async function tasksAndIdeas(): Promise<{
   await change(ideas.id, { kind: "add", text: "Pack light" });
   await change(ideas.id, { kind: "add", text: "Book a tram tour" });
   const [pack, book] = await readTasksNow(owner.id, grimoire.id, ideas.id);
-  requireTestCondition(
-    pack !== undefined && book !== undefined,
-    "Ideas has two tasks",
-  );
+  requireTestCondition(pack !== undefined && book !== undefined, "Ideas has two tasks");
   return { change, order, tasks, ideas, task, pack, book };
 }
 
 describe("moving a task to another passage of its grimoire", () => {
   test("puts it just before the task it was dropped on", async () => {
-    const { change, order, tasks, ideas, task, pack, book } =
-      await tasksAndIdeas();
+    const { change, order, tasks, ideas, task, pack, book } = await tasksAndIdeas();
 
     const moved = await change(tasks.id, {
       kind: "move",
@@ -65,16 +55,11 @@ describe("moving a task to another passage of its grimoire", () => {
     });
     requireTestCondition(moved.kind === "saved", "The task was moved");
 
-    await expect(order(ideas.id)).resolves.toStrictEqual([
-      pack.id,
-      task.id,
-      book.id,
-    ]);
+    await expect(order(ideas.id)).resolves.toStrictEqual([pack.id, task.id, book.id]);
   });
 
   test("puts it at the end when the task it was dropped on isn't in that passage", async () => {
-    const { change, order, tasks, ideas, task, pack, book } =
-      await tasksAndIdeas();
+    const { change, order, tasks, ideas, task, pack, book } = await tasksAndIdeas();
     await change(tasks.id, { kind: "add", text: "Renew the passport" });
     const [, passport] = await order(tasks.id);
     requireTestCondition(passport !== undefined, "Tasks has a second task");
@@ -87,11 +72,7 @@ describe("moving a task to another passage of its grimoire", () => {
     });
 
     expect(moved.kind).toBe("saved");
-    await expect(order(ideas.id)).resolves.toStrictEqual([
-      pack.id,
-      book.id,
-      task.id,
-    ]);
+    await expect(order(ideas.id)).resolves.toStrictEqual([pack.id, book.id, task.id]);
   });
 
   test("keeps its number and check-off in a Tasks passage", async () => {

@@ -1,9 +1,5 @@
 import { and, eq, gte, lte, type SQL, sql } from "drizzle-orm";
-import {
-  type Fight,
-  SAVED_RESULT,
-  type SavedResult,
-} from "@/domain/features/fights/fight.ts";
+import { type Fight, SAVED_RESULT, type SavedResult } from "@/domain/features/fights/fight.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { monsterById } from "@/rules/features/fights/monsters.ts";
 import { ME } from "@/server/features/health/account-parts.ts";

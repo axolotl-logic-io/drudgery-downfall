@@ -3,28 +3,15 @@ import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { RemovedNote } from "@/domain/features/essays/essay-note.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { essayScope } from "@/server/features/essays/essay-scope.ts";
-import {
-  isRemovedNote,
-  signRemovedNote,
-} from "@/server/features/essays/removed-note.ts";
+import { isRemovedNote, signRemovedNote } from "@/server/features/essays/removed-note.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import {
-  expireAfterWrite,
-  expireReads,
-} from "@/server/shared/db/read-cache.ts";
+import { expireAfterWrite, expireReads } from "@/server/shared/db/read-cache.ts";
 import { essayNotes } from "@/server/shared/db/tables/essays.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
-function noteScope(
-  user: UserId,
-  address: EssayAddress,
-  id: string,
-): SQL | undefined {
-  const essay = getDb()
-    .select({ id: passages.id })
-    .from(passages)
-    .where(essayScope(user, address));
+function noteScope(user: UserId, address: EssayAddress, id: string): SQL | undefined {
+  const essay = getDb().select({ id: passages.id }).from(passages).where(essayScope(user, address));
   return and(eq(essayNotes.id, id), inArray(essayNotes.essayId, essay));
 }
 
@@ -63,11 +50,7 @@ async function addEssayNote(
 async function editEssayNote(
   user: UserId,
   address: EssayAddress,
-  {
-    id,
-    opened,
-    text,
-  }: { readonly id: string; readonly opened: string; readonly text: string },
+  { id, opened, text }: { readonly id: string; readonly opened: string; readonly text: string },
 ): Promise<"saved" | "missing" | { readonly latest: string }> {
   return await withAppErrors(
     "editEssayNote",
@@ -80,10 +63,7 @@ async function editEssayNote(
         .where(and(note, inArray(essayNotes.text, [opened, text])))
         .returning({ id: essayNotes.id });
       if (rows.length === 0) {
-        const [changed] = await db
-          .select({ latest: essayNotes.text })
-          .from(essayNotes)
-          .where(note);
+        const [changed] = await db.select({ latest: essayNotes.text }).from(essayNotes).where(note);
         return changed ?? "missing";
       }
       expireReads({ grimoires: [address.grimoireId] });
@@ -114,9 +94,7 @@ async function removeEssayNote(
   expireAfterWrite(user, removed !== undefined, {
     grimoires: [address.grimoireId],
   });
-  return removed === undefined
-    ? "missing"
-    : signRemovedNote(user, address, removed);
+  return removed === undefined ? "missing" : signRemovedNote(user, address, removed);
 }
 
 async function restoreEssayNote(

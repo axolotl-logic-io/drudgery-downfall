@@ -4,10 +4,7 @@ import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
-import {
-  localPath,
-  signInPath,
-} from "@/server/features/accounts/local-path.ts";
+import { localPath, signInPath } from "@/server/features/accounts/local-path.ts";
 import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
 import { readInvitationLink } from "@/server/features/grimoires/membership-reads.ts";
 import { systemNow } from "@/shared/clock.ts";
@@ -68,9 +65,7 @@ export default async function SignInLinkPage({
         <ContinueForm
           token={token}
           destination={undefined}
-          signup={
-            invitation.needsName ? { timeZones: timeZoneChoices() } : undefined
-          }
+          signup={invitation.needsName ? { timeZones: timeZoneChoices() } : undefined}
         />
       </SignInPanel>
     );

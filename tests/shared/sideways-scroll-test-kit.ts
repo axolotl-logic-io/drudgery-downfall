@@ -17,13 +17,10 @@ function sidewaysScrolls(): string[] {
   }
   return [
     root,
-    ...document.querySelectorAll(
-      "dialog[open], [role=dialog], [role=alertdialog]",
-    ),
+    ...document.querySelectorAll("dialog[open], [role=dialog], [role=alertdialog]"),
   ].flatMap((box) => {
     const edge = edgeOf(box);
-    const reach =
-      box.getBoundingClientRect().left + box.clientLeft + box.scrollWidth;
+    const reach = box.getBoundingClientRect().left + box.clientLeft + box.scrollWidth;
     if (reach < edge + 1) {
       return [];
     }

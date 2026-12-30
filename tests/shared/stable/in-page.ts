@@ -25,10 +25,7 @@ async function settle(options: SettleOptions = {}): Promise<void> {
   let frame = 0;
 
   function isReady(): boolean {
-    return (
-      document.readyState !== "loading" &&
-      document.querySelector(`[${settling}]`) === null
-    );
+    return document.readyState !== "loading" && document.querySelector(`[${settling}]`) === null;
   }
 
   function layoutReady(): Promise<void> {
@@ -68,11 +65,7 @@ async function settle(options: SettleOptions = {}): Promise<void> {
     }
     return animations.filter((animation) => {
       const end = animation.effect?.getComputedTiming().endTime;
-      return (
-        typeof end === "number" &&
-        Number.isFinite(end) &&
-        isProgressing(animation)
-      );
+      return typeof end === "number" && Number.isFinite(end) && isProgressing(animation);
     });
   }
 
@@ -128,10 +121,7 @@ async function settle(options: SettleOptions = {}): Promise<void> {
     if (moving.length > 0) {
       await waitForAnimations();
     } else if (quietFrames === quietFrameLimit) {
-      if (
-        target === undefined &&
-        (!isReady() || document.fonts.status !== "loaded")
-      ) {
+      if (target === undefined && (!isReady() || document.fonts.status !== "loaded")) {
         await finish(0);
       }
       return;
@@ -152,15 +142,9 @@ async function settle(options: SettleOptions = {}): Promise<void> {
     timer = setTimeout(() => {
       const names = moving.map(name);
       if (names.length > 0) {
-        deadline.reject(
-          new Error(`${description} is still animating: ${names.join(", ")}`),
-        );
+        deadline.reject(new Error(`${description} is still animating: ${names.join(", ")}`));
       } else {
-        deadline.reject(
-          new Error(
-            `${description} never settled while waiting for ${waitingFor}`,
-          ),
-        );
+        deadline.reject(new Error(`${description} never settled while waiting for ${waitingFor}`));
       }
     }, timeout);
     await Promise.race([finish(0), deadline.promise]);

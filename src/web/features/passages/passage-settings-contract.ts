@@ -19,10 +19,7 @@ interface EssaySettings {
 
 interface ZoteroSettings {
   readonly grimoireId: GrimoireId;
-  readonly zotero: Pick<
-    ZoteroPassage,
-    "passage" | "collectionName" | "checkable"
-  >;
+  readonly zotero: Pick<ZoteroPassage, "passage" | "collectionName" | "checkable">;
 }
 
 type Settings = ListPassageSettings | EssaySettings | ZoteroSettings;

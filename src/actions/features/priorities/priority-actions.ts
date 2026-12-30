@@ -7,10 +7,7 @@ import { refuseInput } from "@/actions/shared/refuse-input.ts";
 import { RATED_PAIR } from "@/domain/features/priorities/priority-pair.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
-import {
-  ratePair,
-  savePrioritizeSetting,
-} from "@/server/features/priorities/priority-writes.ts";
+import { ratePair, savePrioritizeSetting } from "@/server/features/priorities/priority-writes.ts";
 
 const IS_ON = z.boolean();
 
@@ -43,10 +40,7 @@ async function setPrioritizeAction(isOn: boolean): Promise<ActionResult> {
   const t = await getTranslations();
   const choice = IS_ON.safeParse(isOn);
   if (!choice.success) {
-    return await refuseInput(
-      "account.change-prioritize",
-      t("priorities.switchFailed"),
-    );
+    return await refuseInput("account.change-prioritize", t("priorities.switchFailed"));
   }
   return await recordedAction(
     "account.change-prioritize",

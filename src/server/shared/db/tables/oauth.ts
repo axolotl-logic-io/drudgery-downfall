@@ -28,9 +28,7 @@ const oauthClients = pgTable(
     enableEndSession: boolean("enable_end_session"),
     subjectType: text("subject_type"),
     scopes: text("scopes").array(),
-    clientCredentialsScopes: text("client_credentials_scopes")
-      .array()
-      .default(sql`'{}'::text[]`),
+    clientCredentialsScopes: text("client_credentials_scopes").array().default(sql`'{}'::text[]`),
     userId: uuid("user_id")
       .$type<UserId>()
       .references(() => users.id, { onDelete: "cascade" }),
@@ -48,9 +46,7 @@ const oauthClients = pgTable(
     redirectUris: text("redirect_uris").array().notNull(),
     postLogoutRedirectUris: text("post_logout_redirect_uris").array(),
     backchannelLogoutUri: text("backchannel_logout_uri"),
-    backchannelLogoutSessionRequired: boolean(
-      "backchannel_logout_session_required",
-    ),
+    backchannelLogoutSessionRequired: boolean("backchannel_logout_session_required"),
     tokenEndpointAuthMethod: text("token_endpoint_auth_method"),
     applicationType: text("application_type"),
     jwks: text("jwks"),
@@ -87,9 +83,7 @@ const oauthRefreshTokens = pgTable(
     resources: text("resources").array(),
     requestedUserInfoClaims: text("requested_user_info_claims").array(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     revoked: timestamp("revoked", { withTimezone: true }),
     rotatedAt: timestamp("rotated_at", { withTimezone: true }),
     rotationReplayResponse: text("rotation_replay_response"),
@@ -104,9 +98,7 @@ const oauthRefreshTokens = pgTable(
     index("oauth_refresh_tokens_client_id_idx").on(table.clientId),
     index("oauth_refresh_tokens_session_id_idx").on(table.sessionId),
     index("oauth_refresh_tokens_user_id_idx").on(table.userId),
-    index("oauth_refresh_tokens_authorization_code_id_idx").on(
-      table.authorizationCodeId,
-    ),
+    index("oauth_refresh_tokens_authorization_code_id_idx").on(table.authorizationCodeId),
     index("oauth_refresh_tokens_expires_at_idx").on(table.expiresAt),
   ],
 );
@@ -134,9 +126,7 @@ const oauthAccessTokens = pgTable(
       onDelete: "cascade",
     }),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     revoked: timestamp("revoked", { withTimezone: true }),
     confirmation: jsonb("confirmation"),
     scopes: text("scopes").array().notNull(),
@@ -145,9 +135,7 @@ const oauthAccessTokens = pgTable(
     index("oauth_access_tokens_client_id_idx").on(table.clientId),
     index("oauth_access_tokens_session_id_idx").on(table.sessionId),
     index("oauth_access_tokens_user_id_idx").on(table.userId),
-    index("oauth_access_tokens_authorization_code_id_idx").on(
-      table.authorizationCodeId,
-    ),
+    index("oauth_access_tokens_authorization_code_id_idx").on(table.authorizationCodeId),
     index("oauth_access_tokens_refresh_id_idx").on(table.refreshId),
     index("oauth_access_tokens_expires_at_idx").on(table.expiresAt),
   ],
@@ -167,12 +155,8 @@ const oauthConsents = pgTable(
     resources: text("resources").array(),
     requestedUserInfoClaims: text("requested_user_info_claims").array(),
     scopes: text("scopes").array().notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
-    updatedAt: timestamp("updated_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     index("oauth_consents_client_id_idx").on(table.clientId),
@@ -196,10 +180,9 @@ const deviceCodes = pgTable(
     clientId: text("client_id"),
     scope: text("scope"),
     resources: text("resources").array(),
-    oauthClientId: text("oauth_client_id").references(
-      () => oauthClients.clientId,
-      { onDelete: "cascade" },
-    ),
+    oauthClientId: text("oauth_client_id").references(() => oauthClients.clientId, {
+      onDelete: "cascade",
+    }),
   },
   (table) => [
     index("device_codes_user_id_idx").on(table.userId),
@@ -219,9 +202,7 @@ const oauthResources = pgTable("oauth_resources", {
   signingKeyId: text("signing_key_id"),
   allowedScopes: text("allowed_scopes").array(),
   customClaims: jsonb("custom_claims"),
-  dpopBoundAccessTokensRequired: boolean(
-    "dpop_bound_access_tokens_required",
-  ).default(false),
+  dpopBoundAccessTokensRequired: boolean("dpop_bound_access_tokens_required").default(false),
   disabled: boolean("disabled").default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),

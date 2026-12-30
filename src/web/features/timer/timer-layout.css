@@ -8,9 +8,7 @@
 }
 
 @custom-variant timer-viewport ([data-timer-viewport] &);
-@custom-variant timer-viewport-compact (
-  @container timer-viewport (width <= 28.75rem)
-);
+@custom-variant timer-viewport-compact (@container timer-viewport (width <= 28.75rem));
 @custom-variant timer-in-panel ([data-panel-timer] &);
 
 @theme inline {
@@ -90,10 +88,7 @@
     &:where([data-timer-viewport] *) {
       --timer-page-padding: clamp(1rem, 3cqmin, 2rem);
       --timer-page-room: calc(100cqb - 2 * var(--timer-page-padding));
-      --timer-page-hourglass-width: min(
-        40cqi,
-        max(7rem, calc(var(--timer-page-room) * 230 / 400))
-      );
+      --timer-page-hourglass-width: min(40cqi, max(7rem, calc(var(--timer-page-room) * 230 / 400)));
       --timer-page-gap: clamp(0.625rem, 4cqi, 3rem);
 
       @variant timer-viewport-compact {

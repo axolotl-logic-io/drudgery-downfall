@@ -8,15 +8,9 @@ import { PageWorkspace } from "@/web/base/page-workspace.tsx";
 import { PassageAdd } from "@/web/features/passages/passage-add.tsx";
 import { PassageCardTasks } from "@/web/features/passages/passage-card-tasks.tsx";
 import { shownTasks } from "@/web/features/passages/passage-filters.ts";
-import type {
-  PassageDialog,
-  PassageProps,
-} from "@/web/features/passages/passage-view.ts";
+import type { PassageDialog, PassageProps } from "@/web/features/passages/passage-view.ts";
 import { TaskDialogs } from "@/web/features/passages/task-dialogs.tsx";
-import {
-  PassageTaskGroups,
-  TaskGroup,
-} from "@/web/features/passages/task-groups.tsx";
+import { PassageTaskGroups, TaskGroup } from "@/web/features/passages/task-groups.tsx";
 import { TaskRow } from "@/web/features/passages/task-row.tsx";
 import { usePassageChanges } from "@/web/features/passages/use-passage-changes.ts";
 import { useTaskRuns } from "@/web/features/passages/use-task-runs.ts";
@@ -123,9 +117,7 @@ function PassageTasks(props: PassageProps): JSX.Element {
         <TaskDialogs
           dialog={dialog}
           passage={passage}
-          passageHref={
-            view === "page" ? undefined : grimoirePath(grimoireId, passage.id)
-          }
+          passageHref={view === "page" ? undefined : grimoirePath(grimoireId, passage.id)}
           contents={contents}
           grimoireId={grimoireId}
           moveGrimoires={moveGrimoires}

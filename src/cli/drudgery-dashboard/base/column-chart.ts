@@ -14,10 +14,7 @@ function columnWidth(values: number, columns: number): number {
 }
 
 /** Draws a bar for each value, as lines from the top down. */
-function columnChart(
-  values: readonly number[],
-  { columns, rows }: ChartSize,
-): readonly string[] {
+function columnChart(values: readonly number[], { columns, rows }: ChartSize): readonly string[] {
   const width = columnWidth(values.length, columns);
   const bar = Math.max(1, Math.min(WIDEST_BAR, width - 1));
   const peak = Math.max(1, ...values);

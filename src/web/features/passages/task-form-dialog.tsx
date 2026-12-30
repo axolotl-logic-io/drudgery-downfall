@@ -1,13 +1,7 @@
 "use client";
 
 import type { Route } from "next";
-import {
-  type ComponentProps,
-  type JSX,
-  type ReactNode,
-  type SubmitEvent,
-  useState,
-} from "react";
+import { type ComponentProps, type JSX, type ReactNode, type SubmitEvent, useState } from "react";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
@@ -57,8 +51,10 @@ function TaskFormDialog({
   readonly busyLabel?: string;
 }): JSX.Element {
   const [open, setOpen] = useState(initiallyOpen);
-  const { text, invalid, problem, setProblem, inputRef, write, check, reset } =
-    useTaskText(validate, initial);
+  const { text, invalid, problem, setProblem, inputRef, write, check, reset } = useTaskText(
+    validate,
+    initial,
+  );
   const [cadence, setCadence] = useState(defaultCadence);
   const { saving, sendOne } = useOneSave();
   const busy = blocked || saving;

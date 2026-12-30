@@ -12,9 +12,9 @@ test("a connection that drops is an unreachable database", () => {
   const dropped = new Error("Connection terminated unexpectedly");
 
   expect(databaseErrorCase(dropped)).toBe("database-unreachable");
-  expect(
-    databaseErrorCase(new DrizzleQueryError("select 1", [], dropped)),
-  ).toBe("database-unreachable");
+  expect(databaseErrorCase(new DrizzleQueryError("select 1", [], dropped))).toBe(
+    "database-unreachable",
+  );
   expect(databaseErrorCase(new Error("Something else"))).toBeUndefined();
 });
 

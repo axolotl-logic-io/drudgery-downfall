@@ -19,10 +19,7 @@ import { TIMER_STAGE_CLASSES } from "@/web/features/timer/timer-classes.ts";
 import { TimerHourglass } from "@/web/features/timer/timer-hourglass.tsx";
 import { useAccountTimer } from "@/web/features/timer/use-account-timer.ts";
 import { rememberDurations } from "@/web/features/timer/use-remembered-durations.ts";
-import {
-  currentSprintWords,
-  useSprintWords,
-} from "@/web/features/timer/use-sprint-words.ts";
+import { currentSprintWords, useSprintWords } from "@/web/features/timer/use-sprint-words.ts";
 import { useTimerNow } from "@/web/features/timer/use-timer-now.ts";
 import { useTimerSounds } from "@/web/features/timer/use-timer-sounds.ts";
 import { signedWords } from "@/web/shared/utils/signed-words.ts";
@@ -104,11 +101,7 @@ function TimerFace({
   );
 }
 
-function SprintPassage({
-  words,
-}: {
-  readonly words: SprintWords;
-}): JSX.Element | null {
+function SprintPassage({ words }: { readonly words: SprintWords }): JSX.Element | null {
   const t = useTranslations();
   const today = words.sprints.filter(({ writtenToday }) => writtenToday);
   if (today.length === 0) {
@@ -133,9 +126,7 @@ function SprintPassage({
             className="flex flex-wrap justify-between gap-2 border-b border-line-row py-1"
             key={`${schedule.startMs}/${schedule.workMinutes}/${schedule.breakMinutes}/${startMs}`}
           >
-            <time dateTime={new Date(startMs).toISOString()}>
-              {time.format(startMs)}
-            </time>
+            <time dateTime={new Date(startMs).toISOString()}>{time.format(startMs)}</time>
             <span>
               {t("timer.sprintWords", {
                 signed: signedWords(total),
@@ -149,11 +140,7 @@ function SprintPassage({
   );
 }
 
-function PhaseAnnouncement({
-  phase,
-}: {
-  readonly phase: TimerPhase;
-}): JSX.Element {
+function PhaseAnnouncement({ phase }: { readonly phase: TimerPhase }): JSX.Element {
   const t = useTranslations();
   const [firstStartMs] = useState(phase.startMs);
   return (
@@ -188,11 +175,7 @@ function TimerDisplay({
   const phase = timer?.phase;
   const soundTime = shared || current?.schedule === undefined ? now : undefined;
   useTimerSounds(schedule, soundTime, phase, shared ? "solo" : "usual");
-  const words = useSprintWords(
-    accountTimer?.account,
-    accountTimer?.history,
-    grimoireId,
-  );
+  const words = useSprintWords(accountTimer?.account, accountTimer?.history, grimoireId);
   const { workMinutes, breakMinutes } = schedule;
 
   useEffect(() => {
@@ -207,9 +190,7 @@ function TimerDisplay({
       className={TIMER_STAGE_CLASSES}
       data-timer-stage=""
     >
-      {phase === undefined && (
-        <div aria-hidden="true" className={FACE_CLASSES} />
-      )}
+      {phase === undefined && <div aria-hidden="true" className={FACE_CLASSES} />}
       {phase !== undefined && (
         <TimerFace
           schedule={schedule}
@@ -219,9 +200,7 @@ function TimerDisplay({
         />
       )}
       {words !== undefined && <SprintPassage words={words} />}
-      {phase !== undefined && announcedElsewhere === false && (
-        <PhaseAnnouncement phase={phase} />
-      )}
+      {phase !== undefined && announcedElsewhere === false && <PhaseAnnouncement phase={phase} />}
     </section>
   );
 }

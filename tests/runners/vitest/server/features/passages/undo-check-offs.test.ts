@@ -1,10 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
-import {
-  inTurn,
-  lockGrimoire,
-} from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
+import { inTurn, lockGrimoire } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import {
   checkedByMember,
   checkOffsIn,
@@ -21,10 +18,7 @@ import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { tasks as taskRows } from "@/server/shared/db/tables/passages.ts";
 import { twoGrimoires } from "./two-grimoires-test-kit.ts";
 
-async function undo(
-  { owner, grimoire, passageId }: SharedTask,
-  version: number,
-): Promise<void> {
+async function undo({ owner, grimoire, passageId }: SharedTask, version: number): Promise<void> {
   const written = await writePassageContents(owner.id, grimoire.id, passageId, {
     kind: "undo",
     version,
@@ -71,17 +65,14 @@ describe("undoing a check-off's change", () => {
 
     await undo(shared, checked);
 
-    await expect(
-      readTasksNow(owner.id, grimoire.id, passageId),
-    ).resolves.toMatchObject([
+    await expect(readTasksNow(owner.id, grimoire.id, passageId)).resolves.toMatchObject([
       { id: stretch.id, text: "Stretch slowly", checkedOff: false },
     ]);
     await expect(checkOffCount(member)).resolves.toBe(0);
   });
 
   test("gives a check-off back once the grimoire it was earned in is deleted", async () => {
-    const { owner, origin, destination, tasks, incoming, task } =
-      await twoGrimoires("daily");
+    const { owner, origin, destination, tasks, incoming, task } = await twoGrimoires("daily");
     const check = { kind: "check", id: task.id } as const;
     await writePassageContents(owner.id, origin.id, tasks.id, {
       ...check,
@@ -93,12 +84,10 @@ describe("undoing a check-off's change", () => {
       destination: incoming.id,
       destinationGrimoire: destination.id,
     });
-    const unchecked = await writePassageContents(
-      owner.id,
-      destination.id,
-      incoming.id,
-      { ...check, checkedOff: false },
-    );
+    const unchecked = await writePassageContents(owner.id, destination.id, incoming.id, {
+      ...check,
+      checkedOff: false,
+    });
     requireTestCondition(unchecked.kind === "saved", "It stayed checked");
     await getDb().delete(grimoires).where(eq(grimoires.id, origin.id));
 
@@ -116,9 +105,7 @@ describe("undoing a check-off's change", () => {
           earned: events.earnedGrimoireId,
         })
         .from(events)
-        .where(
-          and(eq(events.userId, owner.id), eq(events.event, "checking-off")),
-        ),
+        .where(and(eq(events.userId, owner.id), eq(events.event, "checking-off"))),
     ).resolves.toStrictEqual([{ grimoireId: destination.id, earned: null }]);
   });
 
@@ -129,15 +116,10 @@ describe("undoing a check-off's change", () => {
     await checkedByMember(shared, true);
 
     await expect(
-      writePassageContents(
-        shared.owner.id,
-        shared.grimoire.id,
-        shared.passageId,
-        {
-          kind: "undo",
-          version: unchecked,
-        },
-      ),
+      writePassageContents(shared.owner.id, shared.grimoire.id, shared.passageId, {
+        kind: "undo",
+        version: unchecked,
+      }),
     ).resolves.toStrictEqual({ kind: "unchanged" });
     await expect(checkOffsIn(shared.grimoire)).resolves.toHaveLength(1);
   });
@@ -151,15 +133,10 @@ describe("undoing a check-off's change", () => {
       .where(eq(taskRows.id, shared.stretch.id));
 
     await expect(
-      writePassageContents(
-        shared.owner.id,
-        shared.grimoire.id,
-        shared.passageId,
-        {
-          kind: "undo",
-          version: checked,
-        },
-      ),
+      writePassageContents(shared.owner.id, shared.grimoire.id, shared.passageId, {
+        kind: "undo",
+        version: checked,
+      }),
     ).resolves.toStrictEqual({ kind: "unchanged" });
     await expect(checkOffsIn(shared.grimoire)).resolves.toHaveLength(1);
   });

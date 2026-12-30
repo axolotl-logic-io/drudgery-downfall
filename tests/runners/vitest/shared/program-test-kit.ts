@@ -46,10 +46,7 @@ async function printedBy(run: () => Promise<void>): Promise<Printed> {
 }
 
 /** Runs what a person types, and returns what the program prints. */
-function runTyped(
-  commands: readonly Command[],
-  args: readonly string[],
-): Promise<Printed> {
+function runTyped(commands: readonly Command[], args: readonly string[]): Promise<Printed> {
   return printedBy(() => runProgram("drudgery", commands, args));
 }
 

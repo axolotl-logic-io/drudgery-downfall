@@ -2,11 +2,7 @@ import { describe, expect, test } from "vitest";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { steerZotero } from "#tests/shared/zotero/fake-zotero-test-kit.ts";
-import {
-  bookBib,
-  zoteroGrimoire,
-  zoteroPassageOf,
-} from "#tests/shared/zotero/zotero-test-kit.ts";
+import { bookBib, zoteroGrimoire, zoteroPassageOf } from "#tests/shared/zotero/zotero-test-kit.ts";
 import {
   authorsIn,
   authorsOf,
@@ -29,11 +25,7 @@ describe("reordering Zotero references", () => {
     });
     const { owner } = grimoire;
 
-    await expect(authorsIn(grimoire)).resolves.toStrictEqual([
-      "Austen",
-      "Brontë",
-      "Carroll",
-    ]);
+    await expect(authorsIn(grimoire)).resolves.toStrictEqual(["Austen", "Brontë", "Carroll"]);
 
     const austen = await referenceBy(grimoire, "Austen");
     const bronte = await referenceBy(grimoire, "Brontë");
@@ -43,15 +35,15 @@ describe("reordering Zotero references", () => {
       doesWriteExpireRead(
         () => zoteroPassageOf(member, grimoire),
         async () => {
-          await expect(move(owner, grimoire, carroll, austen)).resolves.toBe(
-            "saved",
-          );
+          await expect(move(owner, grimoire, carroll, austen)).resolves.toBe("saved");
         },
       ),
     ).resolves.toBe(true);
-    expect(
-      authorsOf((await zoteroPassageOf(member, grimoire)).references),
-    ).toStrictEqual(["Carroll", "Austen", "Brontë"]);
+    expect(authorsOf((await zoteroPassageOf(member, grimoire)).references)).toStrictEqual([
+      "Carroll",
+      "Austen",
+      "Brontë",
+    ]);
 
     await expect(
       doesWriteExpireRead(
@@ -61,32 +53,20 @@ describe("reordering Zotero references", () => {
         },
       ),
     ).resolves.toBe(true);
-    await expect(authorsIn(grimoire)).resolves.toStrictEqual([
-      "Austen",
-      "Brontë",
-      "Carroll",
-    ]);
+    await expect(authorsIn(grimoire)).resolves.toStrictEqual(["Austen", "Brontë", "Carroll"]);
     await expect(
       doesWriteExpireRead(
         () => zoteroPassageOf(member, grimoire),
         async () => {
-          await expect(move(member, grimoire, bronte, carroll)).resolves.toBe(
-            "unchanged",
-          );
+          await expect(move(member, grimoire, bronte, carroll)).resolves.toBe("unchanged");
         },
       ),
     ).resolves.toBe(true);
 
     await expect(
-      Promise.all(
-        outsiders.map((outsider) => move(outsider, grimoire, carroll, austen)),
-      ),
+      Promise.all(outsiders.map((outsider) => move(outsider, grimoire, carroll, austen))),
     ).resolves.toStrictEqual(outsiders.map(() => "missing"));
-    await expect(authorsIn(grimoire)).resolves.toStrictEqual([
-      "Austen",
-      "Brontë",
-      "Carroll",
-    ]);
+    await expect(authorsIn(grimoire)).resolves.toStrictEqual(["Austen", "Brontë", "Carroll"]);
   });
 
   test("a reference of another passage, or a move before one, is not found", async () => {
@@ -100,17 +80,9 @@ describe("reordering Zotero references", () => {
       referenceBy(other, "Carroll"),
     ]);
 
-    await expect(move(owner, grimoire, theirCarroll, austen)).resolves.toBe(
-      "missing",
-    );
-    await expect(move(owner, grimoire, carroll, theirAusten)).resolves.toBe(
-      "missing",
-    );
-    await expect(authorsIn(grimoire)).resolves.toStrictEqual([
-      "Austen",
-      "Brontë",
-      "Carroll",
-    ]);
+    await expect(move(owner, grimoire, theirCarroll, austen)).resolves.toBe("missing");
+    await expect(move(owner, grimoire, carroll, theirAusten)).resolves.toBe("missing");
+    await expect(authorsIn(grimoire)).resolves.toStrictEqual(["Austen", "Brontë", "Carroll"]);
   });
 });
 

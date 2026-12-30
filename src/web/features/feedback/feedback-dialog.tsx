@@ -1,13 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import {
-  type ChangeEvent,
-  type JSX,
-  type SubmitEvent,
-  useRef,
-  useState,
-} from "react";
+import { type ChangeEvent, type JSX, type SubmitEvent, useRef, useState } from "react";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { FEEDBACK_MAX } from "@/shared/constants/feedback.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";

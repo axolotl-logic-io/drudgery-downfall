@@ -6,9 +6,7 @@ const ESSAY_PANEL_TAB = z.enum(["essay", "notes", "timer"]);
 type EssayPanelTab = z.infer<typeof ESSAY_PANEL_TAB>;
 const STORAGE_KEY = "grimoire-panel-tab";
 
-const preferences = createBrowserPreferences(
-  (stored) => ESSAY_PANEL_TAB.safeParse(stored).data,
-);
+const preferences = createBrowserPreferences((stored) => ESSAY_PANEL_TAB.safeParse(stored).data);
 
 function selectEssayPanelTab(value: unknown): void {
   const tab = ESSAY_PANEL_TAB.safeParse(value).data;

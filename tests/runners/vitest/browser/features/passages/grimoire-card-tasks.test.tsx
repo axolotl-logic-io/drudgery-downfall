@@ -45,15 +45,7 @@ const INK = sampleTask({
   text: "Order printer ink",
   checkedOff: true,
 });
-const CONTENTS: readonly Task[] = [
-  WATER,
-  PASSPORT,
-  DENTIST,
-  STRETCH,
-  MAPS,
-  BAGS,
-  INK,
-];
+const CONTENTS: readonly Task[] = [WATER, PASSPORT, DENTIST, STRETCH, MAPS, BAGS, INK];
 
 async function renderCard(): Promise<void> {
   await renderInSite(
@@ -82,10 +74,7 @@ function card(): Locator {
 }
 
 function checkboxOf({ text }: Task): Locator {
-  return card()
-    .getByRole("listitem")
-    .filter({ hasText: text })
-    .getByRole("checkbox");
+  return card().getByRole("listitem").filter({ hasText: text }).getByRole("checkbox");
 }
 
 describe("the tasks on a card of the Grimoires page", () => {
@@ -95,9 +84,7 @@ describe("the tasks on a card of the Grimoires page", () => {
     await expect.element(checkboxOf(BAGS)).toBeVisible();
     await expect.element(card().getByText(WATER.text)).not.toBeInTheDocument();
     await expect.element(card().getByText(INK.text)).not.toBeInTheDocument();
-    expect(card().getByRole("checkbox").elements()).toHaveLength(
-      CONTENTS.length - 2,
-    );
+    expect(card().getByRole("checkbox").elements()).toHaveLength(CONTENTS.length - 2);
   });
 
   test("moves focus to the next task's checkbox when a recurring task leaves", async () => {
@@ -114,9 +101,7 @@ describe("the tasks on a card of the Grimoires page", () => {
         change: { kind: "check", id: STRETCH.id, checkedOff: true },
       },
     ]);
-    await expect
-      .element(card().getByText(STRETCH.text))
-      .not.toBeInTheDocument();
+    await expect.element(card().getByText(STRETCH.text)).not.toBeInTheDocument();
     await expect.element(checkboxOf(MAPS)).toHaveFocus();
 
     check.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, 1));
@@ -130,9 +115,7 @@ describe("the tasks on a card of the Grimoires page", () => {
     await userEvent.keyboard(" ");
 
     await expect(check.called).resolves.toHaveLength(1);
-    await expect
-      .element(card().getByText(PASSPORT.text))
-      .not.toBeInTheDocument();
+    await expect.element(card().getByText(PASSPORT.text)).not.toBeInTheDocument();
     await expect.element(checkboxOf(DENTIST)).toHaveFocus();
 
     check.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, 1));

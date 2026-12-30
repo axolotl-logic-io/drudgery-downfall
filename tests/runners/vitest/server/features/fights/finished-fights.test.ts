@@ -1,17 +1,11 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import {
-  savedParagraph,
-  testEssay,
-} from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
+import { savedParagraph, testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import {
   type MissedMorning,
   missedMorning,
 } from "#tests/runners/vitest/server/shared/health-morning-test-kit.ts";
-import {
-  fromHome,
-  fromPassage,
-} from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
+import { fromHome, fromPassage } from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
 import { GNOME, TROGLODYTE } from "#tests/shared/fight-view-test-kit.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
@@ -39,10 +33,7 @@ import {
   withCheckOffs,
 } from "./finished-fights-test-kit.ts";
 
-function markYesterday(
-  setup: MissedMorning,
-  isDone: boolean,
-): ReturnType<typeof fromHome> {
+function markYesterday(setup: MissedMorning, isDone: boolean): ReturnType<typeof fromHome> {
   return fromHome(setup.owner, setup, isDone, {
     task: setup.floss,
     date: localDate(daysFromNow(-1), "UTC"),
@@ -70,15 +61,13 @@ interface PastChange {
 const PAST_CHANGES: readonly PastChange[] = [
   {
     change: "the uncheck of the task that ended it",
-    write: (setup: FinishedFights) =>
-      fromPassage(setup.owner, setup, false, setup.floss),
+    write: (setup: FinishedFights) => fromPassage(setup.owner, setup, false, setup.floss),
     owners: { earned: -1 },
     members: { healed: -1 },
   },
   {
     change: "the Undo of the check-off that ended it",
-    write: (setup: FinishedFights) =>
-      changeTasks(setup, { kind: "undo", version: setup.version }),
+    write: (setup: FinishedFights) => changeTasks(setup, { kind: "undo", version: setup.version }),
     owners: { earned: -1 },
     members: { healed: -1 },
   },
@@ -107,8 +96,7 @@ const PAST_CHANGES: readonly PastChange[] = [
   },
   {
     change: "a task's removal",
-    write: (setup: FinishedFights) =>
-      changeTasks(setup, { kind: "remove", id: setup.stretch.id }),
+    write: (setup: FinishedFights) => changeTasks(setup, { kind: "remove", id: setup.stretch.id }),
   },
   { change: "a task's move to another grimoire", write: moveStretch },
   {
@@ -143,8 +131,7 @@ const PAST_CHANGES: readonly PastChange[] = [
   },
   {
     change: "the owner's new time zone",
-    write: ({ owner }: FinishedFights) =>
-      saveTimeZone(owner.id, "Pacific/Kiritimati"),
+    write: ({ owner }: FinishedFights) => saveTimeZone(owner.id, "Pacific/Kiritimati"),
   },
 ];
 

@@ -13,10 +13,7 @@ async function signInLink(address?: string): Promise<URL> {
   const email = linkEmail(address);
   const siteUrl = processSetting("siteUrl") ?? (await devOrigin());
   const { url } = developmentDatabase(ROOT);
-  if (
-    email === DEVELOPER_EMAIL &&
-    (await seedDeveloperAccount(url)) === "seeded"
-  ) {
+  if (email === DEVELOPER_EMAIL && (await seedDeveloperAccount(url)) === "seeded") {
     // Standard output holds only the link.
     console.error(`Made ${email} with sample data.`);
   }

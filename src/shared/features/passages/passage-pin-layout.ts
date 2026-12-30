@@ -44,11 +44,7 @@ function tilePin<Id extends string>(
     if (edge === "left") {
       pair.reverse();
     }
-    const replacement = [
-      targetRow.slice(0, index),
-      pair,
-      targetRow.slice(index + 1),
-    ];
+    const replacement = [targetRow.slice(0, index), pair, targetRow.slice(index + 1)];
     rows.splice(at, 1, ...replacement.filter((row) => row.length > 0));
   }
   return rows.flatMap((ids, row) => ids.map((pin) => ({ id: pin, row })));

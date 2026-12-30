@@ -1,8 +1,5 @@
 import { samplePassage } from "#tests/shared/passage-test-kit.ts";
-import {
-  PASSAGE_ID,
-  type Passage,
-} from "@/domain/features/passages/passage.ts";
+import { PASSAGE_ID, type Passage } from "@/domain/features/passages/passage.ts";
 import type { PassagePin } from "@/domain/features/passages/passage-pin-layout.ts";
 import { outlineSummary } from "@/shared/features/essays/outline.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";

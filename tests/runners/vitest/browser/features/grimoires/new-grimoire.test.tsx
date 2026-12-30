@@ -51,9 +51,7 @@ test("a refused name is explained on its field, before and after sending it", as
   await name().fill("Fox den");
   await userEvent.keyboard("{Enter}");
 
-  await expect
-    .element(name())
-    .toHaveAccessibleDescription(expect.stringContaining(problem));
+  await expect.element(name()).toHaveAccessibleDescription(expect.stringContaining(problem));
   await expect.element(name()).toHaveValue("Fox den");
 });
 
@@ -64,9 +62,7 @@ test("a name over the limit stays in the field, which says how to fix it", async
 
   await expect
     .element(name())
-    .toHaveAccessibleDescription(
-      t("forms.characterLimit", { max: GRIMOIRE_NAME_MAX }),
-    );
+    .toHaveAccessibleDescription(t("forms.characterLimit", { max: GRIMOIRE_NAME_MAX }));
 
   await name().fill(long);
   await page.getByRole(...named("button", t("newGrimoire.start"))).click();
@@ -83,9 +79,7 @@ test("a name over the limit stays in the field, which says how to fix it", async
 });
 
 async function startThenRedirect(path: string): Promise<void> {
-  vi.mocked(startGrimoireAction).mockImplementationOnce(() =>
-    redirect(path, RedirectType.push),
-  );
+  vi.mocked(startGrimoireAction).mockImplementationOnce(() => redirect(path, RedirectType.push));
   await render(<NewGrimoire />);
   await page.getByRole("button").click();
   await name().fill("Fox den");

@@ -41,11 +41,7 @@ async function answerInvitationAction(request: unknown): Promise<ActionResult> {
       }
       const { grimoireId, accept } = answer;
       record.at({ grimoireId });
-      const outcome = await answerInvitation(
-        user.id,
-        grimoireId,
-        accept ? "accept" : "decline",
-      );
+      const outcome = await answerInvitation(user.id, grimoireId, accept ? "accept" : "decline");
       if (outcome === "missing") {
         record.refused("missing");
         return { kind: "problem", text: t("invitations.failed") };
@@ -69,9 +65,7 @@ async function inviteToGrimoireAction(request: unknown): Promise<ActionResult> {
         record.refused(isEmail ? "invalid-text" : "invalid-input");
         return {
           kind: "problem",
-          text: isEmail
-            ? t("grimoireMembers.invalidEmail")
-            : t("grimoire.unavailable"),
+          text: isEmail ? t("grimoireMembers.invalidEmail") : t("grimoire.unavailable"),
         };
       }
       const invite = input.data;
@@ -114,9 +108,7 @@ async function inviteToGrimoireAction(request: unknown): Promise<ActionResult> {
   );
 }
 
-async function removeFromGrimoireAction(
-  request: unknown,
-): Promise<ActionResult<RemovedPerson>> {
+async function removeFromGrimoireAction(request: unknown): Promise<ActionResult<RemovedPerson>> {
   const t = await getTranslations();
   return await recordedAction(
     "grimoire.remove-member",
@@ -144,8 +136,4 @@ async function removeFromGrimoireAction(
   );
 }
 
-export {
-  answerInvitationAction,
-  inviteToGrimoireAction,
-  removeFromGrimoireAction,
-};
+export { answerInvitationAction, inviteToGrimoireAction, removeFromGrimoireAction };

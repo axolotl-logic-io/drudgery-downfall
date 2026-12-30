@@ -20,17 +20,11 @@ import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { ParagraphResult } from "@/domain/features/essays/paragraph.ts";
-import {
-  changeOutline,
-  removeEssay,
-} from "@/server/features/essays/essay-writes.ts";
+import { changeOutline, removeEssay } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { removeZoteroPassage } from "@/server/features/zotero/zotero-passage-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import {
-  essayCitations,
-  outlineNodes,
-} from "@/server/shared/db/tables/essays.ts";
+import { essayCitations, outlineNodes } from "@/server/shared/db/tables/essays.ts";
 import { citationMarker } from "@/shared/features/essays/citation-marker.ts";
 import { essayWithReferences } from "./citation-test-kit.ts";
 
@@ -44,29 +38,16 @@ function prose(word: string, count: number): string {
 describe("two saves of one essay", () => {
   test("keep both new paragraphs in order and earn each hundred words once", async () => {
     const at = new Date();
-    const { owner, member, address, first } = await sharedEssay(
-      prose("river", FIRST_WORDS),
-      at,
-    );
+    const { owner, member, address, first } = await sharedEssay(prose("river", FIRST_WORDS), at);
     const texts = [prose("flood", LATER_WORDS), prose("delta", LATER_WORDS)];
 
     await expect(
       writeInTurn(
         address,
         () =>
-          saveParagraph(
-            owner.id,
-            address,
-            { place: { kind: "end" }, text: texts[0] ?? "" },
-            at,
-          ),
+          saveParagraph(owner.id, address, { place: { kind: "end" }, text: texts[0] ?? "" }, at),
         () =>
-          saveParagraph(
-            member.id,
-            address,
-            { place: { kind: "end" }, text: texts[1] ?? "" },
-            at,
-          ),
+          saveParagraph(member.id, address, { place: { kind: "end" }, text: texts[1] ?? "" }, at),
       ),
     ).resolves.toMatchObject([{ kind: "saved" }, { kind: "saved" }]);
 
@@ -90,17 +71,14 @@ describe("two saves of one essay", () => {
   });
 
   test("keep the first text of a paragraph that both change, and show the second a conflict", async () => {
-    const { owner, member, address, first } = await sharedEssay(
-      prose("river", FIRST_WORDS),
-    );
+    const { owner, member, address, first } = await sharedEssay(prose("river", FIRST_WORDS));
     const { id, version } = first;
 
     await expect(
       writeInTurn(
         address,
         () => saveParagraph(owner.id, address, { id, version, text: "Mine." }),
-        () =>
-          saveParagraph(member.id, address, { id, version, text: "Theirs." }),
+        () => saveParagraph(member.id, address, { id, version, text: "Theirs." }),
       ),
     ).resolves.toMatchObject([{ kind: "saved" }, { kind: "conflict" }]);
     await expect(readEssayOutline(owner.id, address)).resolves.toMatchObject({
@@ -129,17 +107,11 @@ describe("a write that waits while its writer leaves the grimoire", () => {
         }),
     },
   ])("saves nothing of $change", async ({ write }) => {
-    const { owner, member, address, first } = await sharedEssay(
-      prose("river", FIRST_WORDS),
-    );
+    const { owner, member, address, first } = await sharedEssay(prose("river", FIRST_WORDS));
 
     await expect(
-      writeOnceRemoved(member.id, address.grimoireId, () =>
-        write(member, address),
-      ),
-    ).resolves.toStrictEqual([
-      { status: "fulfilled", value: { kind: "missing" } },
-    ]);
+      writeOnceRemoved(member.id, address.grimoireId, () => write(member, address)),
+    ).resolves.toStrictEqual([{ status: "fulfilled", value: { kind: "missing" } }]);
 
     const { nodes } = await readEssayOutline(owner.id, address);
 
@@ -163,8 +135,7 @@ async function citingEssay(): Promise<{
         text: `Emma walks. ${citationMarker(id)}`,
         citations: [{ id, referenceId: austen.id, ownText: null }],
       }),
-    removePassage: () =>
-      removeZoteroPassage(owner.id, address.grimoireId, passageId),
+    removePassage: () => removeZoteroPassage(owner.id, address.grimoireId, passageId),
     citations: () =>
       getDb()
         .select({
@@ -193,9 +164,10 @@ describe("a picked reference whose passage is removed at the same time", () => {
   test("stays cited by a save that the removal waits for", async () => {
     const { address, save, removePassage, citations } = await citingEssay();
 
-    await expect(
-      writeInTurn(address, save, removePassage),
-    ).resolves.toMatchObject([{ kind: "saved" }, "removed"]);
+    await expect(writeInTurn(address, save, removePassage)).resolves.toMatchObject([
+      { kind: "saved" },
+      "removed",
+    ]);
     await expect(citations()).resolves.toStrictEqual([
       { referenceId: null, defaultText: "Austen" },
     ]);
@@ -204,14 +176,10 @@ describe("a picked reference whose passage is removed at the same time", () => {
 
 describe("an essay's removal that waits while its writer leaves the grimoire", () => {
   test("keeps the essay", async () => {
-    const { owner, member, address, first } = await sharedEssay(
-      prose("river", FIRST_WORDS),
-    );
+    const { owner, member, address, first } = await sharedEssay(prose("river", FIRST_WORDS));
 
     await expect(
-      writeOnceRemoved(member.id, address.grimoireId, () =>
-        removeEssay(member.id, address),
-      ),
+      writeOnceRemoved(member.id, address.grimoireId, () => removeEssay(member.id, address)),
     ).resolves.toStrictEqual([{ status: "fulfilled", value: "missing" }]);
     await expect(readEssayOutline(owner.id, address)).resolves.toMatchObject({
       nodes: [{ id: first.id }],
@@ -222,9 +190,7 @@ describe("an essay's removal that waits while its writer leaves the grimoire", (
 describe("an essay's removal that fails", () => {
   test("answers with what couldn't be saved and keeps the essay", async () => {
     spyOnErrorLog();
-    const { owner, address, first } = await sharedEssay(
-      prose("river", FIRST_WORDS),
-    );
+    const { owner, address, first } = await sharedEssay(prose("river", FIRST_WORDS));
     await signIn(owner);
 
     await expect(

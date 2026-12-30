@@ -1,18 +1,12 @@
 import { z } from "zod";
-import type {
-  ParagraphEditorView,
-  ParagraphView,
-} from "@/domain/features/essays/paragraph.ts";
+import type { ParagraphEditorView, ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { createBrowserPreferences } from "@/web/shared/browser-preferences.ts";
 import { useBrowserPreference } from "@/web/shared/use-browser-preference.ts";
 
 const CONTEXT_MODE = z.enum(["none", "before", "after", "both", "all"]);
 type ContextMode = z.infer<typeof CONTEXT_MODE>;
-type ParagraphPlace = Pick<
-  ParagraphEditorView,
-  "current" | "paragraphs" | "index"
->;
+type ParagraphPlace = Pick<ParagraphEditorView, "current" | "paragraphs" | "index">;
 const STORAGE_KEY = "essay-paragraph-context";
 
 const preferences = createBrowserPreferences(

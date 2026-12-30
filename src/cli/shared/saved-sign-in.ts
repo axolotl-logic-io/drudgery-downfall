@@ -1,12 +1,4 @@
-import {
-  mkdir,
-  open,
-  readFile,
-  rename,
-  rm,
-  stat,
-  writeFile,
-} from "node:fs/promises";
+import { mkdir, open, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { z } from "zod";
@@ -65,13 +57,8 @@ async function readSignIn(origin: string): Promise<SignIn | undefined> {
 }
 
 /** Saves a site's sign-in, or removes it. Needs the lock. */
-async function saveSignIn(
-  origin: string,
-  signIn: SignIn | undefined,
-): Promise<void> {
-  const others = Object.entries(await readSignIns()).filter(
-    ([site]) => site !== origin,
-  );
+async function saveSignIn(origin: string, signIn: SignIn | undefined): Promise<void> {
+  const others = Object.entries(await readSignIns()).filter(([site]) => site !== origin);
   const kept = signIn === undefined ? others : [...others, [origin, signIn]];
   // The file changes in one step, so a command that stops can't damage it.
   const next = `${signInFile()}.next`;

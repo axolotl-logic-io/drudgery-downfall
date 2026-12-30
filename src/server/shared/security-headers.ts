@@ -33,10 +33,7 @@ function contentPolicy(isDevelopment: boolean, formTargets: string): Header {
 //
 // Without JavaScript, the browser sends the form that approves the CLI, and the
 // answer leads to the CLI on the person's own computer.
-function cliApprovalPolicy(
-  isDevelopment: boolean,
-  callbackHost: string,
-): Header {
+function cliApprovalPolicy(isDevelopment: boolean, callbackHost: string): Header {
   return contentPolicy(isDevelopment, `'self' http://${callbackHost}:*`);
 }
 

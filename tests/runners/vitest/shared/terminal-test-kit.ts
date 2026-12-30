@@ -37,15 +37,11 @@ function isKey(typed: string): typed is keyof typeof KEYS {
 }
 
 // Ink uses only the parts of a terminal that this has.
-function isTerminal(
-  stream: object,
-): stream is NodeJS.ReadStream & NodeJS.WriteStream {
+function isTerminal(stream: object): stream is NodeJS.ReadStream & NodeJS.WriteStream {
   return "isTTY" in stream;
 }
 
-function pretendTerminal(
-  parts: object,
-): NodeJS.ReadStream & NodeJS.WriteStream {
+function pretendTerminal(parts: object): NodeJS.ReadStream & NodeJS.WriteStream {
   const stream: object = Object.assign(new PassThrough(), parts);
   Object.defineProperty(stream, "isTTY", { value: true });
   requireTestCondition(isTerminal(stream), "The stream is not a terminal");

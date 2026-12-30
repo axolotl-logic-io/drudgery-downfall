@@ -1,8 +1,5 @@
 import { z } from "zod";
-import {
-  type SYNC_PROBLEMS,
-  UNAVAILABLE_REASONS,
-} from "@/shared/constants/zotero.ts";
+import { type SYNC_PROBLEMS, UNAVAILABLE_REASONS } from "@/shared/constants/zotero.ts";
 
 const ZOTERO_REFERENCE_ID = z.guid().toLowerCase().brand<"ZoteroReferenceId">();
 type ZoteroReferenceId = z.infer<typeof ZOTERO_REFERENCE_ID>;
@@ -56,10 +53,4 @@ export type {
   WorksCitedEntry,
   ZoteroReferenceId,
 };
-export {
-  isUnavailable,
-  REFERENCE_CHANGE,
-  WORKS_CITED_ENTRY,
-  ZOTERO_KEY,
-  ZOTERO_REFERENCE_ID,
-};
+export { isUnavailable, REFERENCE_CHANGE, WORKS_CITED_ENTRY, ZOTERO_KEY, ZOTERO_REFERENCE_ID };

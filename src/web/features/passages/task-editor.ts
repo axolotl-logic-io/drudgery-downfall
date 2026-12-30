@@ -6,10 +6,7 @@ import { hasSameText } from "@/web/features/passages/task-text.ts";
 
 type ValidateText = (text: string) => { text: string } | { problem: string };
 
-function validateTaskText(
-  t: Translate,
-  value: string,
-): ReturnType<ValidateText> {
+function validateTaskText(t: Translate, value: string): ReturnType<ValidateText> {
   const text = TASK_TEXT.safeParse(value).data;
   if (text === undefined) {
     return { problem: t("passages.invalidText", { max: TASK_LINE_MAX }) };

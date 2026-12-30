@@ -16,11 +16,7 @@ async function isAnalyticsOn(user: UserId): Promise<boolean> {
 }
 
 // A failure here is only printed. The browser drops what it sent.
-async function admitUsage(
-  user: UserId,
-  headers: Headers,
-  now: Date,
-): Promise<UsageAdmission> {
+async function admitUsage(user: UserId, headers: Headers, now: Date): Promise<UsageAdmission> {
   try {
     const answer = await countTrackingRequest("usage", user, headers, now);
     if (answer === "limited") {

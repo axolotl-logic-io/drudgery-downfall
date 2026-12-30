@@ -9,10 +9,7 @@ import { ChoiceField } from "@/web/base/choice-input.tsx";
 import { DialogChoice, DialogStepFoot } from "@/web/base/dialog-steps.tsx";
 import { TextField } from "@/web/base/field.tsx";
 import { Icon } from "@/web/base/icon.tsx";
-import {
-  ONE_OFF,
-  type RepeatChoice,
-} from "@/web/features/quick-add/quick-add-steps.ts";
+import { ONE_OFF, type RepeatChoice } from "@/web/features/quick-add/quick-add-steps.ts";
 
 function TaskStep({
   text,
@@ -49,9 +46,7 @@ function TaskStep({
         ref={inputRef}
       />
       <fieldset className="m-0 grid min-w-0 grid-cols-2 gap-2 border-0 p-0 sm:grid-cols-4">
-        <legend className="mb-2 p-0 text-sm font-medium">
-          {t("quickAdd.howOften")}
-        </legend>
+        <legend className="mb-2 p-0 text-sm font-medium">{t("quickAdd.howOften")}</legend>
         <DialogChoice<RepeatChoice>
           group={groupId}
           value={ONE_OFF}

@@ -1,14 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import {
-  type ChangeEvent,
-  type JSX,
-  type KeyboardEvent,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type ChangeEvent, type JSX, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import type { NoteAnswer } from "@/domain/features/essays/essay-note.ts";
 import { NOTE_MAX } from "@/shared/constants/notes.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
@@ -37,10 +30,7 @@ function NoteEditor({
   const [text, setText] = useState(initial);
   const [problem, setProblem] = useState<string | undefined>();
   const [newer, setNewer] = useState<string | undefined>();
-  const { busy: saving, request } = useRequest(
-    t("essay.notes.failed"),
-    setProblem,
-  );
+  const { busy: saving, request } = useRequest(t("essay.notes.failed"), setProblem);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const focusNext = useNextFocus(!saving);
   useEffect(() => {
@@ -106,12 +96,7 @@ function NoteEditor({
         </div>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <Button
-          variant="secondary"
-          onClick={save}
-          busy={saving}
-          disabled={text.trim() === ""}
-        >
+        <Button variant="secondary" onClick={save} busy={saving} disabled={text.trim() === ""}>
           {saveLabel}
         </Button>
         <Button variant="link" onClick={onClose} disabled={saving}>

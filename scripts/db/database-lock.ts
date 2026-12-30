@@ -16,10 +16,7 @@ class DatabaseInUseError extends Error {
   override name = "DatabaseInUseError";
 }
 
-async function holderOf(
-  client: pg.Client,
-  { name }: LocalDatabase,
-): Promise<string> {
+async function holderOf(client: pg.Client, { name }: LocalDatabase): Promise<string> {
   const { rows } = await client.query<{ holder: string }>(
     `SELECT activity.application_name AS holder
      FROM pg_locks AS locks JOIN pg_stat_activity AS activity USING (pid)

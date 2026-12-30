@@ -8,16 +8,10 @@ interface Activity {
 }
 
 function isResting({ status, lastActive }: Activity, now: Date): boolean {
-  return (
-    status === "active" &&
-    now.getTime() - lastActive.getTime() >= RESTING_DAYS * MS_PER_DAY
-  );
+  return status === "active" && now.getTime() - lastActive.getTime() >= RESTING_DAYS * MS_PER_DAY;
 }
 
-function secondsToRest(
-  { status, lastActive }: Activity,
-  now: Date,
-): number | undefined {
+function secondsToRest({ status, lastActive }: Activity, now: Date): number | undefined {
   const left = lastActive.getTime() + RESTING_DAYS * MS_PER_DAY - now.getTime();
   if (status !== "active" || left <= 0) {
     return undefined;

@@ -20,11 +20,7 @@ function PinnedTiles({
   tiles,
 }: {
   readonly label: string;
-  readonly onMove: (
-    id: string,
-    target: string | undefined,
-    edge?: PinEdge,
-  ) => Promise<boolean>;
+  readonly onMove: (id: string, target: string | undefined, edge?: PinEdge) => Promise<boolean>;
   readonly tiles: readonly PinnedTile[];
 }): JSX.Element {
   return (
@@ -37,12 +33,7 @@ function PinnedTiles({
         className="grid grid-cols-folio-tiles gap-3 @folio:tile-columns-two"
       >
         {tiles.map(({ id, paired, card }) => (
-          <ReorderableItem
-            key={id}
-            id={id}
-            className={PINNED_TILE}
-            data-tile-paired={paired}
-          >
+          <ReorderableItem key={id} id={id} className={PINNED_TILE} data-tile-paired={paired}>
             {card}
           </ReorderableItem>
         ))}

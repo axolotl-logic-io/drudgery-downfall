@@ -1,12 +1,7 @@
 import { expect } from "@playwright/test";
 import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { sitePanel } from "#tests/runners/playwright/shared/parts/site-panel/playwright.ts";
-import {
-  click,
-  open,
-  press,
-  revisit,
-} from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { click, open, press, revisit } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 
@@ -42,9 +37,7 @@ test.describe("navigation between sign-in and sign-up", () => {
     await expect(signUpIntro).toBeHidden();
     await expect(band).not.toHaveAttribute("aria-busy");
     await expect(status).toBeEmpty();
-    await expect(
-      page.getByRole(...named("link", t("login.signUpLink"))),
-    ).toHaveCount(0);
+    await expect(page.getByRole(...named("link", t("login.signUpLink")))).toHaveCount(0);
 
     await revisit(page, "back");
     await expect(signUpIntro).toBeVisible();

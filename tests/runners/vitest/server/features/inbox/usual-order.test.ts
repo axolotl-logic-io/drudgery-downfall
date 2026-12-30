@@ -54,11 +54,7 @@ async function checkOffInOrder(
   );
 }
 
-async function repeat(
-  home: House,
-  days: readonly number[],
-  tasks: readonly Task[],
-): Promise<void> {
+async function repeat(home: House, days: readonly number[], tasks: readonly Task[]): Promise<void> {
   await Promise.all(days.map((day) => checkOffInOrder(home, day, tasks)));
 }
 
@@ -141,10 +137,7 @@ describe("the Inbox's usual order", () => {
     const { user, grimoire, brush, floss, walk } = home;
     const now = new Date();
     for (const daysAgo of [1, 2, 3]) {
-      const date = localDate(
-        new Date(now.getTime() - daysAgo * MS_PER_DAY),
-        "UTC",
-      );
+      const date = localDate(new Date(now.getTime() - daysAgo * MS_PER_DAY), "UTC");
       for (const task of [walk, floss, brush]) {
         const { number } = taskIdentity(task);
         // Each is filled in after the one before it.

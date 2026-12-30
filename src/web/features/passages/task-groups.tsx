@@ -6,10 +6,7 @@ import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { ReorderableList } from "@/web/base/reorderable-list.tsx";
-import {
-  PassageEmpty,
-  PassageSection,
-} from "@/web/features/passages/passage-heading.tsx";
+import { PassageEmpty, PassageSection } from "@/web/features/passages/passage-heading.tsx";
 import { itemWords } from "@/web/shared/features/passages/item-words.ts";
 
 function TaskGroup({

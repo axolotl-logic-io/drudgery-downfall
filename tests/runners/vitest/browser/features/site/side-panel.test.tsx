@@ -40,9 +40,7 @@ const ESSAY = {
   notes: [],
 };
 
-const VISITOR_PANEL: JSX.Element = (
-  <SitePanel links={<SiteLinks signedIn={false} />} />
-);
+const VISITOR_PANEL: JSX.Element = <SitePanel links={<SiteLinks signedIn={false} />} />;
 
 function essayFrame(): JSX.Element {
   return (
@@ -64,10 +62,7 @@ function essayFrame(): JSX.Element {
 function timerFrame(): JSX.Element {
   return (
     <HeaderPanelProvider>
-      <PageHeader
-        panel={VISITOR_PANEL}
-        trail={<TrailBand items={GRIMOIRE_TRAIL} />}
-      />
+      <PageHeader panel={VISITOR_PANEL} trail={<TrailBand items={GRIMOIRE_TRAIL} />} />
       {inPageFrame(<p>{OVERVIEW_TEXT}</p>)}
     </HeaderPanelProvider>
   );
@@ -111,9 +106,7 @@ describe("a side panel", () => {
     test("wraps keyboard focus and returns it to the opening tab on Escape", async () => {
       await essayPanel.open();
       const close = essayPanel.closeButton();
-      const last = essayPanel
-        .dialog()
-        .getByRole(...named("link", t("essay.export")));
+      const last = essayPanel.dialog().getByRole(...named("link", t("essay.export")));
 
       await expect.element(close).toHaveFocus();
 

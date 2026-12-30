@@ -24,11 +24,7 @@ function logOnce(
 
 // Next prints an uncaught AppError with its causes. A database error holds the
 // query's parameters.
-function toAppError(
-  error: unknown,
-  operation: string,
-  account?: UserId,
-): AppError {
+function toAppError(error: unknown, operation: string, account?: UserId): AppError {
   if (error instanceof AppError) {
     return error;
   }

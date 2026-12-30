@@ -1,11 +1,7 @@
 import type { UserId } from "@/domain/shared/ids.ts";
 import type { PinResult } from "@/domain/shared/pins.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
-import {
-  type Changed,
-  expireAfterWrite,
-  type OwnRead,
-} from "@/server/shared/db/read-cache.ts";
+import { type Changed, expireAfterWrite, type OwnRead } from "@/server/shared/db/read-cache.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
 async function writePins(

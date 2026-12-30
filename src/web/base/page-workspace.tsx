@@ -21,11 +21,7 @@ function PageWorkspace({
   readonly children: ReactNode;
 }): JSX.Element {
   return (
-    <Stack
-      as={as}
-      className={mergeClasses("relative", INSETS[inset])}
-      gap={gap}
-    >
+    <Stack as={as} className={mergeClasses("relative", INSETS[inset])} gap={gap}>
       {children}
     </Stack>
   );

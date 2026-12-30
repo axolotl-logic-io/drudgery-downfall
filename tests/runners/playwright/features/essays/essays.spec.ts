@@ -55,9 +55,7 @@ test.describe("essays", () => {
     await logIn(page, account);
     await open(page, essayPath(address));
     await click(
-      page.getByRole(
-        ...named("button", t("essay.actions", { node: "The levees held." })),
-      ),
+      page.getByRole(...named("button", t("essay.actions", { node: "The levees held." }))),
     );
     await click(page.getByRole(...named("menuitem", t("essay.insertAfter"))));
 
@@ -69,9 +67,7 @@ test.describe("essays", () => {
       .getByRole(...named("navigation", t("site.breadcrumbs")))
       .getByRole(...named("link", TITLE));
     const join = page.getByRole(...named("button", t("essay.join")));
-    await expect(
-      page.getByRole(...named("heading", "Downstream")),
-    ).toBeVisible();
+    await expect(page.getByRole(...named("heading", "Downstream"))).toBeVisible();
     await expect(field).toBeFocused();
     await fillEditable(field, "Flood marks remained.\n\nThe river turned.");
     await click(save);
@@ -90,9 +86,7 @@ test.describe("essays", () => {
 
     await fillEditable(field, "The river turned west.");
     await click(join);
-    await expect(field).toHaveText(
-      "Flood marks remained. The river turned west.",
-    );
+    await expect(field).toHaveText("Flood marks remained. The river turned west.");
     await expect(join).toHaveCount(1);
     await click(previous);
     await expect(field).toHaveText("The levees held.");
@@ -121,8 +115,6 @@ test.describe("essays", () => {
     await click(save);
     await expect(page.getByText("7 words · 1 paragraph")).toBeVisible();
     await click(page.getByRole(...named("link", t("essay.write"))));
-    await expect(field).toHaveText(
-      "Flood marks remained. The river turned west.",
-    );
+    await expect(field).toHaveText("Flood marks remained. The river turned west.");
   });
 });

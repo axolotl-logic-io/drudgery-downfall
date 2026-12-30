@@ -20,10 +20,7 @@ function countTrackingRequest(
   headers: Headers,
   now: Date,
 ): Promise<LimitAnswer> {
-  const sender =
-    user === undefined
-      ? `client:${clientKeyFromHeaders(headers)}`
-      : `account:${user}`;
+  const sender = user === undefined ? `client:${clientKeyFromHeaders(headers)}` : `account:${user}`;
   return countRequest(`tracking-${kind}:${sender}`, LIMITS[kind], now);
 }
 

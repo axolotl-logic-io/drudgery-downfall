@@ -10,7 +10,6 @@ export const Default = meta.story({});
 
 export const LongName = meta.story({
   args: {
-    children:
-      "Herbariums and local knowledge across three centuries of field notes",
+    children: "Herbariums and local knowledge across three centuries of field notes",
   },
 });

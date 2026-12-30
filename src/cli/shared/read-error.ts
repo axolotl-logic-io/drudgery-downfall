@@ -12,8 +12,7 @@ function block(name: string, value: unknown): readonly string[] {
   if (value === null || value === undefined) {
     return [];
   }
-  const text =
-    typeof value === "string" ? value : JSON.stringify(value, null, 2);
+  const text = typeof value === "string" ? value : JSON.stringify(value, null, 2);
   return [textBlock(name, text)];
 }
 
@@ -51,10 +50,7 @@ function errorText(report: ErrorReport): string {
   ].join("\n\n");
 }
 
-async function readError(
-  groupId: string,
-  options?: ReadOptions,
-): Promise<ErrorReport> {
+async function readError(groupId: string, options?: ReadOptions): Promise<ErrorReport> {
   return await readSite(ERROR_REPORT, {
     ...options,
     path: `${CLI_ERRORS_PATH}/${encodeURIComponent(groupId)}`,

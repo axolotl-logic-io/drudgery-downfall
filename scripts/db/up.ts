@@ -1,9 +1,5 @@
 import process from "node:process";
-import {
-  reportFailure,
-  reportUsage,
-  runCommand,
-} from "#scripts/development/steps.ts";
+import { reportFailure, reportUsage, runCommand } from "#scripts/development/steps.ts";
 
 function startServer(composeFile: string): void {
   const outcome = runCommand(

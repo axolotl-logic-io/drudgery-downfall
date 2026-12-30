@@ -16,15 +16,9 @@ function snoozesColumn(user: UserId): SQL<readonly InboxTaskAddress[]> {
     select
       .from(taskSnoozes)
       .innerJoin(tasks, eq(tasks.id, taskSnoozes.taskId))
-      .innerJoin(
-        OPEN_GRIMOIRES.table,
-        eq(tasks.grimoireId, OPEN_GRIMOIRES.columns.id),
-      )
+      .innerJoin(OPEN_GRIMOIRES.table, eq(tasks.grimoireId, OPEN_GRIMOIRES.columns.id))
       .where(
-        and(
-          eq(taskSnoozes.userId, user),
-          eq(taskSnoozes.snoozedOn, OPEN_GRIMOIRES.columns.today),
-        ),
+        and(eq(taskSnoozes.userId, user), eq(taskSnoozes.snoozedOn, OPEN_GRIMOIRES.columns.today)),
       )
       .orderBy(OPEN_GRIMOIRES.columns.id, tasks.taskNumber),
   );

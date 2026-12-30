@@ -13,10 +13,7 @@ import {
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
 import { essayCitations } from "@/server/shared/db/tables/essays.ts";
-import {
-  zoteroPassages,
-  zoteroReferences,
-} from "@/server/shared/db/tables/zotero.ts";
+import { zoteroPassages, zoteroReferences } from "@/server/shared/db/tables/zotero.ts";
 import { citationMarker } from "@/shared/features/essays/citation-marker.ts";
 import { essayWithReferences, storedCitation } from "./citation-test-kit.ts";
 
@@ -95,9 +92,7 @@ describe("a citation that changes while a save waits", () => {
             text: `Roads flooded again. ${citationMarker(citation)}`,
           }),
       ),
-    ).resolves.toMatchObject([
-      { value: { current: { citations: [{ text: "Lee and Park" }] } } },
-    ]);
+    ).resolves.toMatchObject([{ value: { current: { citations: [{ text: "Lee and Park" }] } } }]);
   });
 });
 
@@ -123,9 +118,7 @@ describe("a picked reference that changes while a save waits", () => {
             citations: [{ id, referenceId: austen.id, ownText: null }],
           }),
       ),
-    ).resolves.toMatchObject([
-      { value: { current: { citations: [{ text: "Austen and Lee" }] } } },
-    ]);
+    ).resolves.toMatchObject([{ value: { current: { citations: [{ text: "Austen and Lee" }] } } }]);
   });
 
   test("doesn't block a move that holds its passage", async () => {
@@ -177,9 +170,7 @@ describe("a stale save by a member who leaves while it waits", () => {
       writeOnceRemoved(member.id, address.grimoireId, () =>
         saveParagraph(member.id, address, { id, version, text: "Stale." }),
       ),
-    ).resolves.toStrictEqual([
-      { status: "fulfilled", value: { kind: "missing" } },
-    ]);
+    ).resolves.toStrictEqual([{ status: "fulfilled", value: { kind: "missing" } }]);
   });
 
   test("doesn't hold up their removal while it waits for the essay", async () => {
@@ -198,11 +189,8 @@ describe("a stale save by a member who leaves while it waits", () => {
             }),
           ).resolves.toBe("member");
         },
-        () =>
-          saveParagraph(member.id, address, { id, version, text: "Too late." }),
+        () => saveParagraph(member.id, address, { id, version, text: "Too late." }),
       ),
-    ).resolves.toStrictEqual([
-      { status: "fulfilled", value: { kind: "missing" } },
-    ]);
+    ).resolves.toStrictEqual([{ status: "fulfilled", value: { kind: "missing" } }]);
   });
 });

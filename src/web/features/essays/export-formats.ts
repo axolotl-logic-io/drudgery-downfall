@@ -18,12 +18,7 @@ function exportBlocks(
   shouldIncludeHeadings: boolean,
 ): ExportBlock[] {
   const blocks: ExportBlock[] = [];
-  function add(
-    key: string,
-    kind: ExportBlock["kind"],
-    text: string,
-    depth = 0,
-  ): void {
+  function add(key: string, kind: ExportBlock["kind"], text: string, depth = 0): void {
     blocks.push({ key, kind, depth, runs: [{ text, italic: false }] });
   }
   add("title", "title", essay.title);
@@ -61,19 +56,13 @@ function exportFilename(title: string, extension: "md" | "docx"): string {
 
 function exportPlain(blocks: readonly ExportBlock[]): string {
   return blocks
-    .map(
-      ({ depth, runs }) =>
-        `${"  ".repeat(Math.max(0, depth - 1))}${plainText(runs)}`,
-    )
+    .map(({ depth, runs }) => `${"  ".repeat(Math.max(0, depth - 1))}${plainText(runs)}`)
     .join("\n\n");
 }
 
-const MARKDOWN_INLINE =
-  /[\\`*_[\]<>~|#]|&(?=(?:#x[\da-f]+|#\d+|[a-z][a-z0-9]+);)/giu;
-const MARKDOWN_LIST =
-  /^(?<indent>[ \t]*)(?<number>\d+)(?<mark>[.)])(?=[ \t])/gmu;
-const MARKDOWN_RULE =
-  /^(?<indent>[ \t]*)(?<mark>[+=-])(?=[ \t]|$|[-=]+[ \t]*$)/gmu;
+const MARKDOWN_INLINE = /[\\`*_[\]<>~|#]|&(?=(?:#x[\da-f]+|#\d+|[a-z][a-z0-9]+);)/giu;
+const MARKDOWN_LIST = /^(?<indent>[ \t]*)(?<number>\d+)(?<mark>[.)])(?=[ \t])/gmu;
+const MARKDOWN_RULE = /^(?<indent>[ \t]*)(?<mark>[+=-])(?=[ \t]|$|[-=]+[ \t]*$)/gmu;
 const MARKDOWN_LINE = /\r?\n/gu;
 const MARKDOWN_MAX_HEADING = 6;
 const LEADING_SPACES = /^[ \t]+/u;
@@ -171,10 +160,4 @@ function exportHtml(blocks: readonly ExportBlock[]): string {
 }
 
 export type { ExportBlock, ExportFormat };
-export {
-  exportBlocks,
-  exportFilename,
-  exportHtml,
-  exportMarkdown,
-  exportPlain,
-};
+export { exportBlocks, exportFilename, exportHtml, exportMarkdown, exportPlain };

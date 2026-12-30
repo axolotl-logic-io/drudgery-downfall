@@ -1,13 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import {
-  type JSX,
-  type ReactNode,
-  useCallback,
-  useMemo,
-  useState,
-} from "react";
+import { type JSX, type ReactNode, useCallback, useMemo, useState } from "react";
 import { z } from "zod";
 import {
   startCurrentTimerAction,
@@ -18,41 +12,24 @@ import {
   type CurrentTimer,
   type SharedSchedule,
 } from "@/domain/features/timer/current-timer.ts";
-import type {
-  TimerDurations,
-  TimerSchedule,
-} from "@/domain/features/timer/schedule.ts";
+import type { TimerDurations, TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { USER_ID, type UserId } from "@/domain/shared/ids.ts";
 import { activeTimer } from "@/shared/features/timer/sprints.ts";
 import { TimerContext } from "@/web/features/timer/use-account-timer.ts";
 import { useIsSoundTab } from "@/web/features/timer/use-sound-tab.ts";
 import { useTimerBroadcast } from "@/web/features/timer/use-timer-broadcast.ts";
 import { useTimerNow } from "@/web/features/timer/use-timer-now.ts";
-import {
-  useHasSoloTimer,
-  useTimerSounds,
-} from "@/web/features/timer/use-timer-sounds.ts";
-import {
-  fetchTimer,
-  useTimerSync,
-} from "@/web/features/timer/use-timer-sync.ts";
+import { useHasSoloTimer, useTimerSounds } from "@/web/features/timer/use-timer-sounds.ts";
+import { fetchTimer, useTimerSync } from "@/web/features/timer/use-timer-sync.ts";
 import { answer } from "@/web/shared/answer.ts";
-import {
-  useActionStart,
-  useNotification,
-} from "@/web/shared/use-notification.ts";
+import { useActionStart, useNotification } from "@/web/shared/use-notification.ts";
 
 const TIMER_RESPONSE = z.object({ account: USER_ID, timer: CURRENT_TIMER });
 
 function TimerSounds({ schedule }: { readonly schedule: TimerSchedule }): null {
   const time = useTimerNow(schedule);
   const isSoundTab = useIsSoundTab(!useHasSoloTimer());
-  useTimerSounds(
-    schedule,
-    time?.now,
-    time?.phase,
-    isSoundTab ? "usual" : "silent",
-  );
+  useTimerSounds(schedule, time?.now, time?.phase, isSoundTab ? "usual" : "silent");
   return null;
 }
 

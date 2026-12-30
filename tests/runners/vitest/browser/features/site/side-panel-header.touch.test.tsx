@@ -20,9 +20,7 @@ describe("a drawer's header on a touch screen", () => {
     await reduceMotion();
     await setViewport(PHONE_VIEWPORT);
     await render(
-      <PageHeader
-        panel={<SitePanel links={<a href="/grimoires">{GRIMOIRES_LINK}</a>} />}
-      />,
+      <PageHeader panel={<SitePanel links={<a href="/grimoires">{GRIMOIRES_LINK}</a>} />} />,
     );
     await commands.tap(sitePanel.trigger().selector);
 

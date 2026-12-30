@@ -29,12 +29,8 @@ describe("a dialog with steps", () => {
     }
     const screen = await render(dialog(true));
 
-    await expect
-      .element(page.getByRole(...named("button", BACK)))
-      .toBeDisabled();
-    await expect
-      .element(page.getByRole(...named("button", CLOSE)))
-      .toBeDisabled();
+    await expect.element(page.getByRole(...named("button", BACK))).toBeDisabled();
+    await expect.element(page.getByRole(...named("button", CLOSE))).toBeDisabled();
 
     await screen.rerender(dialog(false));
     await page.getByRole(...named("button", BACK)).click();

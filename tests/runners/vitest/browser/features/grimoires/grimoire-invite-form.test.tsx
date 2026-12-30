@@ -20,9 +20,7 @@ describe("grimoire invite form", () => {
     const message = t("grimoireMembers.invitationResult.invited", {
       email: EMAIL,
     });
-    const invite = vi
-      .mocked(inviteToGrimoireAction)
-      .mockResolvedValue({ kind: "saved", message });
+    const invite = vi.mocked(inviteToGrimoireAction).mockResolvedValue({ kind: "saved", message });
     await renderInSite(<InviteForm grimoireId={grimoireId} />);
 
     await field().fill(EMAIL);

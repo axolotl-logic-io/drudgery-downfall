@@ -31,7 +31,5 @@ const meta = preview.meta({
 });
 
 export const RepeatMenu = meta.story({
-  render: () => (
-    <StoryState<Cadence | undefined> initial={undefined} view={cadenceMenu} />
-  ),
+  render: () => <StoryState<Cadence | undefined> initial={undefined} view={cadenceMenu} />,
 });

@@ -6,10 +6,7 @@ function grimoireNameInput(container: HTMLElement): HTMLInputElement | null {
   return container.querySelector<HTMLInputElement>("[name=name]");
 }
 
-function refuseGrimoireName(
-  t: Translate,
-  form: HTMLFormElement,
-): string | undefined {
+function refuseGrimoireName(t: Translate, form: HTMLFormElement): string | undefined {
   const input = grimoireNameInput(form);
   const name = GRIMOIRE_NAME.safeParse(input?.value ?? "");
   if (name.success) {

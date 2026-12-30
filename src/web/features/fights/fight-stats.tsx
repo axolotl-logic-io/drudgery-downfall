@@ -10,11 +10,7 @@ import {
 } from "@/web/features/fights/fight-classes.ts";
 import { MonsterAttackStat } from "@/web/features/fights/monster-details.tsx";
 import { HealthMeter } from "@/web/features/health/health-meter.tsx";
-import {
-  VitalLabel,
-  VitalRows,
-  VitalValue,
-} from "@/web/features/health/vital-rows.tsx";
+import { VitalLabel, VitalRows, VitalValue } from "@/web/features/health/vital-rows.tsx";
 import { formatAmount, formatCount } from "@/web/shared/utils/count.ts";
 
 function FightStatSheet({
@@ -61,9 +57,7 @@ function FightHitPoints({
       />
       <VitalValue>
         <strong className="text-health">{formatAmount(hitPointsLeft)}</strong>{" "}
-        <span className="text-muted">
-          {t("fights.outOf", { total: monster.hitPoints })}
-        </span>
+        <span className="text-muted">{t("fights.outOf", { total: monster.hitPoints })}</span>
       </VitalValue>
     </VitalRows>
   );

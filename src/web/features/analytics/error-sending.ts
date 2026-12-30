@@ -1,10 +1,7 @@
 import { systemNowMs } from "@/shared/clock.ts";
 import { ERRORS_PATH } from "@/shared/constants/analytics.ts";
 import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
-import type {
-  SentError,
-  SentErrors,
-} from "@/web/features/analytics/error-description.ts";
+import type { SentError, SentErrors } from "@/web/features/analytics/error-description.ts";
 
 const ERRORS_PER_PAGE_LOAD = 10;
 const REPEAT_WINDOW_MS: number = MS_PER_MINUTE;
@@ -26,10 +23,7 @@ function createErrorSender(): (error: SentError) => void {
     const key = problemKey(error);
     const now = systemNowMs();
     const last = lastSent.get(key);
-    if (
-      sent >= ERRORS_PER_PAGE_LOAD ||
-      (last !== undefined && now - last < REPEAT_WINDOW_MS)
-    ) {
+    if (sent >= ERRORS_PER_PAGE_LOAD || (last !== undefined && now - last < REPEAT_WINDOW_MS)) {
       return false;
     }
     sent += 1;

@@ -47,15 +47,7 @@ function SettingSwitch({
     );
   }
 
-  return (
-    <SettingChoice
-      checked={shown}
-      hint={hint}
-      label={label}
-      name={name}
-      onChange={choose}
-    />
-  );
+  return <SettingChoice checked={shown} hint={hint} label={label} name={name} onChange={choose} />;
 }
 
 export { SettingSwitch };

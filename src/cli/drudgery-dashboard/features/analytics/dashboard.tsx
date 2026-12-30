@@ -14,10 +14,7 @@ import {
   readReports,
 } from "@/cli/drudgery-dashboard/features/analytics/reports.ts";
 import { TableView } from "@/cli/drudgery-dashboard/features/analytics/table-view.tsx";
-import {
-  type Details,
-  TABLES,
-} from "@/cli/drudgery-dashboard/features/analytics/tables.ts";
+import { type Details, TABLES } from "@/cli/drudgery-dashboard/features/analytics/tables.ts";
 import { reportHeading } from "@/cli/shared/report-choices.ts";
 
 // The overview comes first, so a table's tab is one after its own place.
@@ -42,15 +39,7 @@ function keysText(tab: number, isOpen: boolean): string {
         tab === 0 ? "↑↓ chart" : "↑↓ row",
         ...(TABLES[tab - 1]?.hasDetails === true ? ["Enter details"] : []),
       ];
-  return [
-    "←→ tab",
-    ...keys,
-    "q quit",
-    "s range",
-    "a admins",
-    "t tests",
-    "r refresh",
-  ].join("  ");
+  return ["←→ tab", ...keys, "q quit", "s range", "a admins", "t tests", "r refresh"].join("  ");
 }
 
 function Tabs({ current }: { readonly current: number }): JSX.Element {
@@ -109,14 +98,10 @@ function Body({
   onClose,
 }: BodyProps): JSX.Element {
   if (opened?.kind === "error") {
-    return (
-      <ErrorView errorId={opened.id} height={size.rows} onClose={onClose} />
-    );
+    return <ErrorView errorId={opened.id} height={size.rows} onClose={onClose} />;
   }
   if (opened?.kind === "feedback") {
-    return (
-      <FeedbackView height={size.rows} onClose={onClose} sent={opened.sent} />
-    );
+    return <FeedbackView height={size.rows} onClose={onClose} sent={opened.sent} />;
   }
   const parts = TABLES[tab - 1];
   return parts === undefined ? (
@@ -185,20 +170,12 @@ function Dashboard({ site, start }: DashboardProps): JSX.Element {
   const { value, problem } = reports;
   const size = { columns, rows: Math.max(1, rows - OTHER_ROWS) };
   const heading =
-    value === undefined
-      ? name
-      : `${name}. ${reportHeading(value.health.since, choices)}`;
+    value === undefined ? name : `${name}. ${reportHeading(value.health.since, choices)}`;
   return (
     <Box flexDirection="column" height={rows} overflow="hidden" width={columns}>
       <Tabs current={tab} />
       <Text dimColor={true} wrap="truncate">{`${site}  ${heading}`}</Text>
-      <Box
-        flexDirection="column"
-        flexShrink={0}
-        height={size.rows}
-        marginY={1}
-        overflow="hidden"
-      >
+      <Box flexDirection="column" flexShrink={0} height={size.rows} marginY={1} overflow="hidden">
         {value === undefined ? (
           <Text>{problem ?? "Loading…"}</Text>
         ) : (
@@ -219,11 +196,7 @@ function Dashboard({ site, start }: DashboardProps): JSX.Element {
       {value === undefined ? (
         <Text> </Text>
       ) : (
-        <Status
-          isLoading={reports.isLoading}
-          problem={problem}
-          readAtMs={value.readAtMs}
-        />
+        <Status isLoading={reports.isLoading} problem={problem} readAtMs={value.readAtMs} />
       )}
       <Text dimColor={true} wrap="truncate">
         {keysText(tab, opened !== undefined)}

@@ -4,13 +4,7 @@ const mergeClasses = extendTailwindMerge({
   extend: {
     theme: {
       animate: ["experience-arrival", "pop-in", "pop-out", "trail-loading"],
-      container: [
-        "consistency",
-        "fight-progress",
-        "fight-stats",
-        "folio",
-        "streak-table",
-      ],
+      container: ["consistency", "fight-progress", "fight-stats", "folio", "streak-table"],
       font: [
         "action",
         "body",
@@ -100,12 +94,7 @@ const mergeClasses = extendTailwindMerge({
     classGroups: {
       "bg-image": [
         {
-          bg: [
-            "health-fill",
-            "monster-portrait",
-            "switch-knob",
-            "timer-preview",
-          ],
+          bg: ["health-fill", "monster-portrait", "switch-knob", "timer-preview"],
         },
       ],
       "border-w": [{ border: ["medallion"] }],

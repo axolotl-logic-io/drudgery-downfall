@@ -1,23 +1,14 @@
 import { sql } from "drizzle-orm";
-import type {
-  ErrorOccurrence,
-  ErrorReport,
-} from "@/domain/features/analytics/reports.ts";
+import type { ErrorOccurrence, ErrorReport } from "@/domain/features/analytics/reports.ts";
 import { readReport } from "@/server/features/analytics/report-window.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
-import {
-  errorEvents,
-  errorGroups,
-} from "@/server/shared/db/tables/tracked-errors.ts";
+import { errorEvents, errorGroups } from "@/server/shared/db/tables/tracked-errors.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
 const OCCURRENCES_SHOWN = 5;
 
-async function latestOccurrences(
-  tx: Transaction,
-  id: string,
-): Promise<ErrorOccurrence[]> {
+async function latestOccurrences(tx: Transaction, id: string): Promise<ErrorOccurrence[]> {
   const { rows } = await tx.execute<ErrorOccurrence>(sql`
     select to_json(events.at) #>> '{}' as at, events.user_id as "userId",
       coalesce(accounts.is_test_account, false) as "isTestAccount",

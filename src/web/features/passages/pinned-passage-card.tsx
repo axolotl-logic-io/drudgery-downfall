@@ -35,9 +35,7 @@ function PinnedPassageCard({
       href={href}
       as="h3"
       leading={<Icon name={`list-${passage.type}`} tone="primary" />}
-      details={
-        <span className="text-sm whitespace-nowrap text-muted">{size}</span>
-      }
+      details={<span className="text-sm whitespace-nowrap text-muted">{size}</span>}
       tone={tone}
       ref={ref}
     >

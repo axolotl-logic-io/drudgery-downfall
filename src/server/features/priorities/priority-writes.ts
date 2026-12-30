@@ -5,11 +5,7 @@ import { ratingAfter } from "@/rules/features/priorities/priority-rating.ts";
 import { setPrioritize } from "@/server/features/priorities/prioritize-flag-writes.ts";
 import { ratedItems } from "@/server/features/priorities/priority-reads.ts";
 import { clock, openGrimoires } from "@/server/shared/db/open-grimoires.ts";
-import {
-  expireAfterWrite,
-  expireOwnRead,
-  expireReads,
-} from "@/server/shared/db/read-cache.ts";
+import { expireAfterWrite, expireOwnRead, expireReads } from "@/server/shared/db/read-cache.ts";
 import { priorityMatches } from "@/server/shared/db/tables/priority-matches.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
@@ -24,11 +20,7 @@ async function ratePair(
   const outcome = await writeTransaction(
     "ratePair",
     async (tx) => {
-      await tx
-        .select({ id: users.id })
-        .from(users)
-        .where(eq(users.id, user))
-        .for("no key update");
+      await tx.select({ id: users.id }).from(users).where(eq(users.id, user)).for("no key update");
       const [one, other] = await tx
         .with(clock(), openGrimoires(user))
         .select({
@@ -67,15 +59,8 @@ async function ratePair(
   return outcome;
 }
 
-async function savePrioritizeSetting(
-  user: UserId,
-  isOn: boolean,
-): Promise<void> {
-  await withAppErrors(
-    "savePrioritizeSetting",
-    () => setPrioritize(user, isOn),
-    user,
-  );
+async function savePrioritizeSetting(user: UserId, isOn: boolean): Promise<void> {
+  await withAppErrors("savePrioritizeSetting", () => setPrioritize(user, isOn), user);
   expireReads({ accounts: [user] });
   expireOwnRead(user, "user");
 }

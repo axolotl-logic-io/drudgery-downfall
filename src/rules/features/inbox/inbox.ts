@@ -46,17 +46,14 @@ function inboxTasks({
         today: history.today,
       })),
   );
-  const earliness = new Map(
-    usualPlaces.map((place) => [place.id, place.earliness]),
-  );
+  const earliness = new Map(usualPlaces.map((place) => [place.id, place.earliness]));
   const byCadence = CADENCES.flatMap((cadence) =>
     recurring.filter((task) => task.cadence === cadence),
   );
   return [
     ...byCadence.toSorted(
       (one, other) =>
-        (earliness.get(other.id) ?? NO_USUAL_PLACE) -
-        (earliness.get(one.id) ?? NO_USUAL_PLACE),
+        (earliness.get(other.id) ?? NO_USUAL_PLACE) - (earliness.get(one.id) ?? NO_USUAL_PLACE),
     ),
     ...oneOffs.map((task) => ({ kind: "one-off" as const, ...task })),
   ].map((task) => ({
@@ -69,17 +66,12 @@ function awakeTasks(tasks: readonly InboxTask[]): readonly InboxTask[] {
   return tasks.filter(({ snoozed }) => !snoozed);
 }
 
-function withInboxChange(
-  tasks: readonly InboxTask[],
-  change: InboxChange,
-): readonly InboxTask[] {
+function withInboxChange(tasks: readonly InboxTask[], change: InboxChange): readonly InboxTask[] {
   if (change.kind === "check-off") {
     return tasks.filter((task) => !isAt(task, change));
   }
   if (change.kind === "snooze") {
-    return tasks.map((task) =>
-      isAt(task, change) ? { ...task, snoozed: change.snoozed } : task,
-    );
+    return tasks.map((task) => (isAt(task, change) ? { ...task, snoozed: change.snoozed } : task));
   }
   return tasks.map((task) => ({ ...task, snoozed: false }));
 }

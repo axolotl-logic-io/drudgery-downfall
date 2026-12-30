@@ -9,11 +9,7 @@ import {
 import { plainText } from "@/shared/features/zotero/entry-text.ts";
 
 const STYLE = "modern-language-association";
-const NOT_WORKS: ReadonlySet<string> = new Set([
-  "attachment",
-  "annotation",
-  "note",
-]);
+const NOT_WORKS: ReadonlySet<string> = new Set(["attachment", "annotation", "note"]);
 
 interface ZoteroCollection {
   readonly key: string;
@@ -121,8 +117,7 @@ async function readCollectionWithItems(
   }
   const items = objects.flatMap((object) => toItem(operation, object) ?? []);
   const isComplete = items.every(
-    ({ entry, defaultCitationText }) =>
-      entry.length > 0 && defaultCitationText !== null,
+    ({ entry, defaultCitationText }) => entry.length > 0 && defaultCitationText !== null,
   );
   return {
     name,

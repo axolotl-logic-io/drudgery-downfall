@@ -22,9 +22,7 @@ describe(runSimulation, () => {
 
 describe(prioritizeResult, () => {
   test("gives the same result every time", () => {
-    expect(prioritizeResult(10, PEOPLE)).toStrictEqual(
-      prioritizeResult(10, PEOPLE),
-    );
+    expect(prioritizeResult(10, PEOPLE)).toStrictEqual(prioritizeResult(10, PEOPLE));
   });
 
   test("asks about every pair in a short list", () => {
@@ -48,9 +46,9 @@ describe(prioritizeResult, () => {
 
 test("the settings match Lichess's, apart from three", () => {
   expect(
-    LICHESS_PARAMETERS.filter(
-      ({ prioritize, lichess }) => prioritize !== lichess,
-    ).map(({ name }) => name),
+    LICHESS_PARAMETERS.filter(({ prioritize, lichess }) => prioritize !== lichess).map(
+      ({ name }) => name,
+    ),
   ).toStrictEqual([
     "Rating periods per day",
     "Deviation that counts as settled",

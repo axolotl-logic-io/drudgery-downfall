@@ -1,28 +1,14 @@
 import { createServer, type Server } from "node:http";
-import {
-  listenForTests,
-  testRequestPath,
-} from "#scripts/test-env/test-http.mts";
+import { listenForTests, testRequestPath } from "#scripts/test-env/test-http.mts";
 import { control } from "./fake-zotero-controls.ts";
-import {
-  bodyOf,
-  type Exchange,
-  STATUS,
-  sendJson,
-  sendText,
-} from "./fake-zotero-http.ts";
+import { bodyOf, type Exchange, STATUS, sendJson, sendText } from "./fake-zotero-http.ts";
 import { api } from "./fake-zotero-library.ts";
 import { oauth } from "./fake-zotero-oauth.ts";
 import { fakeState } from "./fake-zotero-state.ts";
 
 const CONTROLS = "/_fake/";
 
-async function controlRequest({
-  state,
-  request,
-  response,
-  url,
-}: Exchange): Promise<void> {
+async function controlRequest({ state, request, response, url }: Exchange): Promise<void> {
   const body: unknown = JSON.parse(await bodyOf(request));
   const username = decodeURIComponent(url.pathname.slice(CONTROLS.length));
   sendJson(response, await control(state, username, body));

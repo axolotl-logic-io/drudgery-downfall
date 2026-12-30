@@ -7,11 +7,7 @@ import {
   scratchDatabase,
   worktreeDatabaseName,
 } from "#scripts/db/database-names.mts";
-import {
-  doesDatabaseExist,
-  dropDatabase,
-  resetDatabase,
-} from "#scripts/db/local-databases.ts";
+import { doesDatabaseExist, dropDatabase, resetDatabase } from "#scripts/db/local-databases.ts";
 import { scratchDirectory } from "#tests/shared/scratch-directory.mts";
 
 const SERVER = localDatabase("server");
@@ -68,12 +64,12 @@ describe("database cleanup", () => {
   });
 
   test("drops only the listed databases when asked", async () => {
-    await expect(cleanUpDatabases(SERVER, true)).resolves.toContainEqual(
-      abandoned,
-    );
+    await expect(cleanUpDatabases(SERVER, true)).resolves.toContainEqual(abandoned);
     await expect(doesDatabaseExist(abandoned)).resolves.toBe(false);
-    await expect(
-      Promise.all(kept.map(doesDatabaseExist)),
-    ).resolves.toStrictEqual([true, true, true]);
+    await expect(Promise.all(kept.map(doesDatabaseExist))).resolves.toStrictEqual([
+      true,
+      true,
+      true,
+    ]);
   });
 });

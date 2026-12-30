@@ -12,10 +12,7 @@ function useParagraphViewport(): void {
     const property = "--keyboard-inset";
     function updateInset(): void {
       if (viewport !== null) {
-        const inset = Math.max(
-          0,
-          globalThis.innerHeight - viewport.height - viewport.offsetTop,
-        );
+        const inset = Math.max(0, globalThis.innerHeight - viewport.height - viewport.offsetTop);
         root.style.setProperty(property, `${inset}px`);
       }
     }

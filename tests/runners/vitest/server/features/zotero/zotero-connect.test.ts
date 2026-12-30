@@ -68,15 +68,9 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
       section: "zotero",
     });
     requireTestCondition(started.kind === "authorize", started.kind);
-    const declined = await answerZoteroAuthorization(
-      started.url,
-      username,
-      "deny",
-    );
+    const declined = await answerZoteroAuthorization(started.url, username, "deny");
 
-    expect(declined.origin + declined.pathname).toBe(
-      `${SITE}/api/zotero/callback`,
-    );
+    expect(declined.origin + declined.pathname).toBe(`${SITE}/api/zotero/callback`);
 
     await signIn(owner);
     const requests = vi.spyOn(globalThis, "fetch");
@@ -139,14 +133,10 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
       }),
     );
     const response = await zoteroCallback(
-      requestWithSession(
-        `${SITE}/api/zotero/callback?oauth_token=abc&oauth_verifier=def`,
-      ),
+      requestWithSession(`${SITE}/api/zotero/callback?oauth_token=abc&oauth_verifier=def`),
     );
 
-    expect(response.headers.get("location")).toBe(
-      `${SITE}/grimoires?zotero=site-fault`,
-    );
+    expect(response.headers.get("location")).toBe(`${SITE}/grimoires?zotero=site-fault`);
   });
 
   test("the Zotero callback sends a signed-out visitor to sign in, which says to connect again", async () => {
@@ -155,15 +145,9 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
     );
 
     expect(response.status).toBe(HTTP_STATUS.seeOther);
-    expect(response.headers.get("location")).toBe(
-      "http://localhost/login?zotero=signed-out",
-    );
-    await expect(signInPageHtml("signed-out")).resolves.toContain(
-      t("zotero.setup.signedOut"),
-    );
-    await expect(signInPageHtml("other")).resolves.not.toContain(
-      t("zotero.setup.signedOut"),
-    );
+    expect(response.headers.get("location")).toBe("http://localhost/login?zotero=signed-out");
+    await expect(signInPageHtml("signed-out")).resolves.toContain(t("zotero.setup.signedOut"));
+    await expect(signInPageHtml("other")).resolves.not.toContain(t("zotero.setup.signedOut"));
   });
 
   test("setup says that a library has too many collections to list", async () => {
@@ -247,33 +231,21 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
 
     expect(
       (
-        await writePassageContents(
-          owner.id,
-          grimoire.grimoireId,
-          grimoire.passageId,
-          {
-            kind: "add",
-            text: "A new task",
-          },
-        )
+        await writePassageContents(owner.id, grimoire.grimoireId, grimoire.passageId, {
+          kind: "add",
+          text: "A new task",
+        })
       ).kind,
     ).toBe("missing");
 
     await signIn(owner);
     const listed = await listQuickAddGrimoiresAction();
     requireTestCondition(listed.kind === "saved", listed.kind);
-    const target = listed.grimoires.find(
-      ({ id }) => id === grimoire.grimoireId,
-    );
+    const target = listed.grimoires.find(({ id }) => id === grimoire.grimoireId);
 
-    requireTestCondition(
-      target !== undefined,
-      "Grimoire is missing from Quick Add",
-    );
+    requireTestCondition(target !== undefined, "Grimoire is missing from Quick Add");
 
-    expect(target.passages.map(({ id }) => id)).not.toContain(
-      grimoire.passageId,
-    );
+    expect(target.passages.map(({ id }) => id)).not.toContain(grimoire.passageId);
 
     const { username } = grimoire;
     const empty = await steerZotero(username, {
@@ -302,11 +274,7 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
     });
     const [, , ...added] = await readPassages(owner.id, grimoire.grimoireId);
 
-    expect(added.map(({ name }) => name)).toStrictEqual([
-      "Reading",
-      "Later",
-      "Chapter 1",
-    ]);
+    expect(added.map(({ name }) => name)).toStrictEqual(["Reading", "Later", "Chapter 1"]);
     expect(
       entriesOf(
         await zoteroPassageOf(owner, {
@@ -331,8 +299,8 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
       kind: "problem",
       problem: "collection-missing",
     });
-    await expect(
-      readPassages(owner.id, grimoire.grimoireId),
-    ).resolves.toHaveLength(passages.length + 2);
+    await expect(readPassages(owner.id, grimoire.grimoireId)).resolves.toHaveLength(
+      passages.length + 2,
+    );
   });
 });

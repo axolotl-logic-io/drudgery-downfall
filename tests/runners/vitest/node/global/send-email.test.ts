@@ -29,9 +29,7 @@ async function send(): Promise<unknown> {
 }
 
 function sentKeys(): (string | null)[] {
-  return fetchStub.mock.calls.map(([, init]) =>
-    new Headers(init?.headers).get("Idempotency-Key"),
-  );
+  return fetchStub.mock.calls.map(([, init]) => new Headers(init?.headers).get("Idempotency-Key"));
 }
 
 describe("an email sent with retries", () => {
@@ -52,9 +50,7 @@ describe("an email sent with retries", () => {
 
   test("goes again, under the same key, after a failure that may pass", async () => {
     fetchStub
-      .mockResolvedValueOnce(
-        failure(HTTP_STATUS.internalServerError, "internal_server_error"),
-      )
+      .mockResolvedValueOnce(failure(HTTP_STATUS.internalServerError, "internal_server_error"))
       .mockResolvedValueOnce(Response.json({ id: "sent-1" }));
 
     await expect(send()).resolves.toBe("sent");
@@ -63,9 +59,7 @@ describe("an email sent with retries", () => {
 
   test("is given up after three tries", async () => {
     fetchStub.mockImplementation(() =>
-      Promise.resolve(
-        failure(HTTP_STATUS.internalServerError, "internal_server_error"),
-      ),
+      Promise.resolve(failure(HTTP_STATUS.internalServerError, "internal_server_error")),
     );
 
     await expect(send()).resolves.toMatchObject({ problem: "retryable" });
@@ -76,13 +70,10 @@ describe("an email sent with retries", () => {
     { status: 429, name: "daily_quota_exceeded", problem: "quota" },
     { status: 403, name: "invalid_api_key", problem: "configuration" },
     { status: 422, name: "validation_error", problem: "our-bug" },
-  ])(
-    "goes once when its problem is $problem",
-    async ({ status, name, problem }) => {
-      fetchStub.mockResolvedValue(failure(status, name));
+  ])("goes once when its problem is $problem", async ({ status, name, problem }) => {
+    fetchStub.mockResolvedValue(failure(status, name));
 
-      await expect(send()).resolves.toMatchObject({ problem });
-      expect(sentKeys()).toStrictEqual(["sign-in-1"]);
-    },
-  );
+    await expect(send()).resolves.toMatchObject({ problem });
+    expect(sentKeys()).toStrictEqual(["sign-in-1"]);
+  });
 });

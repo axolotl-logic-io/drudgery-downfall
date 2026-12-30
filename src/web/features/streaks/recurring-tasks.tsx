@@ -17,10 +17,7 @@ import { usePassageChangeAction } from "@/web/features/passages/use-passage-chan
 import { CadenceSection } from "@/web/features/streaks/cadence-section.tsx";
 import type { Mark } from "@/web/features/streaks/mark.ts";
 
-function marked(
-  grimoires: readonly StreakGrimoire[],
-  change: Mark,
-): readonly StreakGrimoire[] {
+function marked(grimoires: readonly StreakGrimoire[], change: Mark): readonly StreakGrimoire[] {
   return grimoires.map((each) => {
     if (each.grimoire.id !== change.grimoireId) {
       return each;
@@ -40,10 +37,7 @@ function RecurringTasks({
   const [shown, showMark] = useOptimistic(grimoires, marked);
   const today = useBrowserToday();
   const settling = useSettling();
-  const { start } = useGrimoireAction(
-    markTaskPeriodAction,
-    t("home.markFailed"),
-  );
+  const { start } = useGrimoireAction(markTaskPeriodAction, t("home.markFailed"));
   const changes = usePassageChangeAction();
   const { report } = changes;
   function onMark(change: Mark): void {

@@ -34,32 +34,26 @@ async function passMidnight(grimoire: Grimoire): Promise<void> {
   await db
     .update(events)
     .set({ gainedAt: sql`${events.gainedAt} - interval '1 day'` })
-    .where(
-      and(eq(events.grimoireId, grimoire.id), eq(events.event, "checking-off")),
-    );
+    .where(and(eq(events.grimoireId, grimoire.id), eq(events.event, "checking-off")));
 }
 
-async function savedCheckOffs(
-  grimoire: Grimoire,
-): Promise<(typeof events.$inferSelect)[]> {
+async function savedCheckOffs(grimoire: Grimoire): Promise<(typeof events.$inferSelect)[]> {
   return await getDb()
     .select()
     .from(events)
-    .where(
-      and(eq(events.grimoireId, grimoire.id), eq(events.event, "checking-off")),
-    )
+    .where(and(eq(events.grimoireId, grimoire.id), eq(events.event, "checking-off")))
     .orderBy(events.id);
 }
 
 describe("recurring tasks", () => {
   test("after midnight a recurring task reads unchecked and keeps its experience", async () => {
-    const { owner, grimoire, passageId, stretch, water } =
-      await checkedOffMorning();
+    const { owner, grimoire, passageId, stretch, water } = await checkedOffMorning();
 
     expect(
-      (await readTasksNow(owner.id, grimoire.id, passageId)).map(
-        ({ text, checkedOff }) => ({ text, checkedOff }),
-      ),
+      (await readTasksNow(owner.id, grimoire.id, passageId)).map(({ text, checkedOff }) => ({
+        text,
+        checkedOff,
+      })),
     ).toStrictEqual([
       { text: "Stretch", checkedOff: true },
       { text: "Water the plants", checkedOff: true },
@@ -69,9 +63,7 @@ describe("recurring tasks", () => {
 
     await passMidnight(grimoire);
 
-    await expect(
-      readTasksNow(owner.id, grimoire.id, passageId),
-    ).resolves.toMatchObject([
+    await expect(readTasksNow(owner.id, grimoire.id, passageId)).resolves.toMatchObject([
       { id: stretch.id, checkedOff: false, recurring: true },
       { id: water.id, checkedOff: true, recurring: false },
     ]);
@@ -83,9 +75,9 @@ describe("recurring tasks", () => {
       checkedOff: true,
     });
 
-    expect(
-      (await readTasksNow(owner.id, grimoire.id, passageId))[0],
-    ).toMatchObject({ checkedOff: true });
+    expect((await readTasksNow(owner.id, grimoire.id, passageId))[0]).toMatchObject({
+      checkedOff: true,
+    });
   });
 
   test.for(["weekly", "monthly"] as const)(
@@ -93,9 +85,7 @@ describe("recurring tasks", () => {
     async (cadence) => {
       const { owner, grimoire } = await checkedOffMorning(cadence);
       const start = periodOf(localDate(NOW, "UTC"), cadence);
-      async function isStillCheckedOffFrom(
-        date: string,
-      ): Promise<boolean | undefined> {
+      async function isStillCheckedOffFrom(date: string): Promise<boolean | undefined> {
         await getDb()
           .update(tasks)
           .set({ checkedOffOn: date })
@@ -105,9 +95,7 @@ describe("recurring tasks", () => {
       }
 
       await expect(isStillCheckedOffFrom(start)).resolves.toBe(true);
-      await expect(isStillCheckedOffFrom(addDays(start, -1))).resolves.toBe(
-        false,
-      );
+      await expect(isStillCheckedOffFrom(addDays(start, -1))).resolves.toBe(false);
     },
   );
 
@@ -131,9 +119,10 @@ describe("recurring tasks", () => {
     await expect(
       changeTaskAction({ ...target, change: { ...edit, text: " " } }),
     ).resolves.toMatchObject({ kind: "problem" });
-    await expect(
-      readTasksNow(owner.id, grimoire.id, passageId),
-    ).resolves.toMatchObject([{ text: "Stretch", cadence: "daily" }, {}]);
+    await expect(readTasksNow(owner.id, grimoire.id, passageId)).resolves.toMatchObject([
+      { text: "Stretch", cadence: "daily" },
+      {},
+    ]);
 
     let historyRequest: PassageHistoryRequest | undefined;
 
@@ -143,10 +132,7 @@ describe("recurring tasks", () => {
         async () => {
           const saved = await changeTaskAction({ ...target, change: edit });
           requireTestCondition(saved.kind === "saved", "Edit was refused");
-          requireTestCondition(
-            saved.historyRequest !== undefined,
-            "Missing edit Undo",
-          );
+          requireTestCondition(saved.historyRequest !== undefined, "Missing edit Undo");
           ({ historyRequest } = saved);
         },
       ),
@@ -154,17 +140,17 @@ describe("recurring tasks", () => {
 
     requireTestCondition(historyRequest !== undefined, "Missing edit Undo");
 
-    await expect(recurringTasksOf(owner, grimoire, now)).resolves.toMatchObject(
-      [{ text: edit.text, cadence: "weekly", done: true }],
-    );
+    await expect(recurringTasksOf(owner, grimoire, now)).resolves.toMatchObject([
+      { text: edit.text, cadence: "weekly", done: true },
+    ]);
 
     await expect(changeTaskAction(historyRequest)).resolves.toStrictEqual({
       kind: "saved",
     });
 
-    await expect(recurringTasksOf(owner, grimoire, now)).resolves.toMatchObject(
-      [{ text: "Stretch", cadence: "daily", done: true }],
-    );
+    await expect(recurringTasksOf(owner, grimoire, now)).resolves.toMatchObject([
+      { text: "Stretch", cadence: "daily", done: true },
+    ]);
 
     await expect(
       changeTaskAction({
@@ -172,12 +158,8 @@ describe("recurring tasks", () => {
         change: { ...edit, cadence: null },
       }),
     ).resolves.toMatchObject({ kind: "saved" });
-    await expect(recurringTasksOf(owner, grimoire, now)).resolves.toStrictEqual(
-      [],
-    );
-    await expect(
-      readTasksNow(owner.id, grimoire.id, passageId),
-    ).resolves.toMatchObject([
+    await expect(recurringTasksOf(owner, grimoire, now)).resolves.toStrictEqual([]);
+    await expect(readTasksNow(owner.id, grimoire.id, passageId)).resolves.toMatchObject([
       { id: stretch.id, text: edit.text, recurring: false, checkedOff: true },
       {},
     ]);

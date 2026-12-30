@@ -1,10 +1,6 @@
 import { expect, screen } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import {
-  MOVE_GRIMOIRES,
-  TASKS,
-  THESIS_ID,
-} from "#storybook/shared/passages.ts";
+import { MOVE_GRIMOIRES, TASKS, THESIS_ID } from "#storybook/shared/passages.ts";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { PassageMoveField } from "@/web/features/passages/passage-move-field.tsx";
@@ -23,9 +19,7 @@ const meta = preview.meta({
 
 export const AnotherGrimoire = meta.story({
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
-    await userEvent.click(
-      canvas.getByRole("combobox", { name: t("passages.fields.grimoire") }),
-    );
+    await userEvent.click(canvas.getByRole("combobox", { name: t("passages.fields.grimoire") }));
     await userEvent.click(await screen.findByRole("option", { name: "Life" }));
     await expect(
       canvas.getByText("Tasks and its 3 tasks will leave Thesis for Life."),

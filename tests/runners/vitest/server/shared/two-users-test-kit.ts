@@ -1,7 +1,4 @@
-import {
-  type TestData,
-  testData,
-} from "#tests/shared/test-database/data-test-kit.ts";
+import { type TestData, testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { signIn } from "./session-test-kit.ts";

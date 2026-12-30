@@ -11,10 +11,7 @@ import {
 import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { auth } from "@/server/features/accounts/better-auth.ts";
-import {
-  currentUser,
-  requireUser,
-} from "@/server/features/accounts/current-user.ts";
+import { currentUser, requireUser } from "@/server/features/accounts/current-user.ts";
 import {
   endEverySession,
   saveTimeZone,
@@ -74,9 +71,7 @@ describe("the signed-in user", () => {
       doesWriteExpireRead(currentUser, () => saveUserName(user.id, "Mabel")),
     ).resolves.toBe(true);
     await expect(
-      doesWriteExpireRead(currentUser, () =>
-        saveTimeZone(user.id, "America/Los_Angeles"),
-      ),
+      doesWriteExpireRead(currentUser, () => saveTimeZone(user.id, "America/Los_Angeles")),
     ).resolves.toBe(true);
   });
 
@@ -108,21 +103,20 @@ describe("the signed-in user", () => {
     await expect(currentUser()).resolves.toBeUndefined();
   });
 
-  test.for([
-    { accountState: "invited" },
-    { timeZone: "Asia/Tokyo" },
-    { isPrioritizeOn: true },
-  ])("cannot set %o through Better Auth", async (fields) => {
-    const user = await testUser();
-    await signIn(user);
-    const headers = new Headers({
-      cookie: (await sessionCookies()).toString(),
-    });
-    const body = { name: "Mabel", ...fields };
+  test.for([{ accountState: "invited" }, { timeZone: "Asia/Tokyo" }, { isPrioritizeOn: true }])(
+    "cannot set %o through Better Auth",
+    async (fields) => {
+      const user = await testUser();
+      await signIn(user);
+      const headers = new Headers({
+        cookie: (await sessionCookies()).toString(),
+      });
+      const body = { name: "Mabel", ...fields };
 
-    await expect(
-      (await auth()).api.updateUser({ body, headers }),
-    ).rejects.toThrow("is not allowed to be set");
-    await expect(currentUser()).resolves.toStrictEqual(user);
-  });
+      await expect((await auth()).api.updateUser({ body, headers })).rejects.toThrow(
+        "is not allowed to be set",
+      );
+      await expect(currentUser()).resolves.toStrictEqual(user);
+    },
+  );
 });

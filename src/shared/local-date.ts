@@ -88,9 +88,7 @@ function startOfDate(date: LocalDate, timeZone: string): Date {
 }
 
 function datesUpTo(last: LocalDate, count: number): LocalDate[] {
-  return Array.from({ length: count }, (_, place) =>
-    addDays(last, place - count + 1),
-  );
+  return Array.from({ length: count }, (_, place) => addDays(last, place - count + 1));
 }
 
 export { addDays, dateMoment, datesUpTo, localDate, startOfDate };

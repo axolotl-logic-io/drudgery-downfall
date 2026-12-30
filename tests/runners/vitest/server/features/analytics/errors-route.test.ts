@@ -23,9 +23,7 @@ function oneError(
     stack: `Error: Can't save "${SECRET}"\n    at save (https://site.test/?q=${SECRET}:1:2)`,
     route: "/grimoires",
     pageLoadId: crypto.randomUUID(),
-    breadcrumbs: [
-      { kind: "page", at: "2026-11-03T12:00:00Z", route: "/", title: SECRET },
-    ],
+    breadcrumbs: [{ kind: "page", at: "2026-11-03T12:00:00Z", route: "/", title: SECRET }],
     ...more,
   };
 }
@@ -80,9 +78,7 @@ describe(POST, () => {
           browser: "Chrome 145",
           device: "phone",
           stack: "at save (/:1:2)",
-          breadcrumbs: [
-            { kind: "page", at: "2026-11-03T12:00:00Z", route: "/" },
-          ],
+          breadcrumbs: [{ kind: "page", at: "2026-11-03T12:00:00Z", route: "/" }],
         },
       },
     ]);
@@ -93,9 +89,7 @@ describe(POST, () => {
     const name = newErrorName();
 
     await expect(send({ errors: [oneError(name)] })).resolves.toBe(204);
-    await expect(savedErrors(name)).resolves.toMatchObject([
-      { event: { userId: null } },
-    ]);
+    await expect(savedErrors(name)).resolves.toMatchObject([{ event: { userId: null } }]);
   });
 
   test.for(["cross-site", "same-site", "none", ""])(
@@ -103,9 +97,9 @@ describe(POST, () => {
     async (site) => {
       const name = newErrorName();
 
-      await expect(
-        send({ errors: [oneError(name)] }, { "sec-fetch-site": site }),
-      ).resolves.toBe(403);
+      await expect(send({ errors: [oneError(name)] }, { "sec-fetch-site": site })).resolves.toBe(
+        403,
+      );
       await expect(savedErrors(name)).resolves.toStrictEqual([]);
     },
   );
@@ -115,12 +109,8 @@ describe(POST, () => {
 
     await expect(send("{")).resolves.toBe(400);
     await expect(send({ errors: [] })).resolves.toBe(400);
-    await expect(
-      send({ errors: [oneError(name, { route: `/${SECRET}` })] }),
-    ).resolves.toBe(400);
-    await expect(
-      send({ errors: [oneError(name)], more: "x".repeat(131_072) }),
-    ).resolves.toBe(413);
+    await expect(send({ errors: [oneError(name, { route: `/${SECRET}` })] })).resolves.toBe(400);
+    await expect(send({ errors: [oneError(name)], more: "x".repeat(131_072) })).resolves.toBe(413);
     await expect(savedErrors(name)).resolves.toStrictEqual([]);
   });
 

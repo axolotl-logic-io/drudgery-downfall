@@ -3,11 +3,7 @@ import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
-import type {
-  Cadence,
-  TaskHistory,
-  TrackedTask,
-} from "@/domain/features/streaks/streaks.ts";
+import type { Cadence, TaskHistory, TrackedTask } from "@/domain/features/streaks/streaks.ts";
 import { readStreakGrimoires } from "./home-reads-test-kit.ts";
 import { fromPassage, type Morning, morning, NOW } from "./morning-test-kit.ts";
 
@@ -17,19 +13,14 @@ interface StreakMorning extends Morning {
 
 async function morningTasks(cadence?: Cadence): Promise<StreakMorning> {
   const found = await morning(cadence);
-  const water = await testData(found.owner).task(
-    found.grimoire,
-    "Water the plants",
-  );
+  const water = await testData(found.owner).task(found.grimoire, "Water the plants");
   return { ...found, water };
 }
 
 async function checkedOffMorning(cadence?: Cadence): Promise<StreakMorning> {
   const found = await morningTasks(cadence);
   await Promise.all(
-    [found.stretch, found.water].map((task) =>
-      fromPassage(found.owner, found, true, task),
-    ),
+    [found.stretch, found.water].map((task) => fromPassage(found.owner, found, true, task)),
   );
   return found;
 }

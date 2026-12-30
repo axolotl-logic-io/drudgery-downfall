@@ -27,20 +27,8 @@ export const Card = meta.story({});
 export const PinButtons = meta.story({
   render: () => (
     <div className="flex gap-2">
-      <FolioPin
-        id={TASKS_ID}
-        name="Tasks"
-        onPin={onPin}
-        pinned={true}
-        place="story"
-      />
-      <FolioPin
-        id={NOTES_ID}
-        name="Field Notes"
-        onPin={onPin}
-        pinned={false}
-        place="story"
-      />
+      <FolioPin id={TASKS_ID} name="Tasks" onPin={onPin} pinned={true} place="story" />
+      <FolioPin id={NOTES_ID} name="Field Notes" onPin={onPin} pinned={false} place="story" />
     </div>
   ),
 });

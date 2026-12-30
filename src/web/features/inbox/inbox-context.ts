@@ -1,10 +1,7 @@
 "use client";
 
 import { createContext, use } from "react";
-import type {
-  InboxChange,
-  InboxTask,
-} from "@/domain/features/inbox/inbox-task.ts";
+import type { InboxChange, InboxTask } from "@/domain/features/inbox/inbox-task.ts";
 
 interface InboxState {
   readonly tasks: readonly InboxTask[];

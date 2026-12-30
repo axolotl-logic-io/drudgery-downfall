@@ -9,10 +9,7 @@ import {
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { errorEvents } from "@/server/shared/db/tables/tracked-errors.ts";
-import {
-  actionEvents,
-  pageViews,
-} from "@/server/shared/db/tables/usage-events.ts";
+import { actionEvents, pageViews } from "@/server/shared/db/tables/usage-events.ts";
 import { usageTotals } from "@/server/shared/db/tables/usage-totals.ts";
 import { NO_TOTAL_NAME, TOTAL_PERIODS } from "@/shared/constants/analytics.ts";
 

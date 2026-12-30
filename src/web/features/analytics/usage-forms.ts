@@ -1,17 +1,8 @@
 import type { BrowserActionName } from "@/domain/features/analytics/usage-event.ts";
-import {
-  type UsagePlace,
-  usagePlace,
-} from "@/web/features/analytics/usage-place.ts";
+import { type UsagePlace, usagePlace } from "@/web/features/analytics/usage-place.ts";
 import { recordUsage } from "@/web/features/analytics/usage-recorder.ts";
 
-const TEXT_TYPES: ReadonlySet<string> = new Set([
-  "email",
-  "number",
-  "tel",
-  "text",
-  "url",
-]);
+const TEXT_TYPES: ReadonlySet<string> = new Set(["email", "number", "tel", "text", "url"]);
 
 type TextField = HTMLInputElement | HTMLTextAreaElement;
 
@@ -88,10 +79,7 @@ function noteTyping({ target }: Event): void {
 // The server records what happened to a form that someone submitted. A form with
 // more steps only moves to the next one, so its text is still unsaved.
 function noteSubmit({ target }: Event): void {
-  if (
-    target instanceof HTMLFormElement &&
-    !target.hasAttribute("data-more-steps")
-  ) {
+  if (target instanceof HTMLFormElement && !target.hasAttribute("data-more-steps")) {
     unsaved.delete(target);
     watchRemovals();
   }

@@ -1,12 +1,5 @@
 import { sql } from "drizzle-orm";
-import {
-  check,
-  index,
-  pgTable,
-  text,
-  timestamp,
-  uuid,
-} from "drizzle-orm/pg-core";
+import { check, index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { FEEDBACK_MAX } from "@/shared/constants/feedback.ts";
 import { users } from "./users.ts";

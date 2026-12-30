@@ -1,7 +1,4 @@
-import {
-  savedPassage,
-  testData,
-} from "#tests/shared/test-database/data-test-kit.ts";
+import { savedPassage, testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { readGrimoireTallies } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
@@ -31,18 +28,14 @@ async function writing(): Promise<Writing> {
     kind: "add",
     text: "Words written",
   });
-  const [words] =
-    (await readGrimoireTallies(owner.id, grimoire.id))?.tallies ?? [];
+  const [words] = (await readGrimoireTallies(owner.id, grimoire.id))?.tallies ?? [];
   if (words === undefined) {
     throw new Error("The tally was not saved");
   }
   return { owner, grimoire, passage, words };
 }
 
-async function tallyOf(
-  user: User,
-  grimoire: Grimoire,
-): Promise<Tally | undefined> {
+async function tallyOf(user: User, grimoire: Grimoire): Promise<Tally | undefined> {
   return (await readGrimoireTallies(user.id, grimoire.id))?.tallies[0];
 }
 

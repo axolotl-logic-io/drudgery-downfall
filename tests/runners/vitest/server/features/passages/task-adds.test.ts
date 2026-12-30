@@ -1,9 +1,6 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import {
-  inTurn,
-  lockGrimoire,
-} from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
+import { inTurn, lockGrimoire } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import {
   changeAsMember,
   sharedTask,
@@ -14,11 +11,7 @@ import { readTasksNow } from "#tests/shared/test-database/page-reads-test-kit.ts
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
-import {
-  savedChange,
-  taskChanges,
-  threeTasks,
-} from "./task-changes-test-kit.ts";
+import { savedChange, taskChanges, threeTasks } from "./task-changes-test-kit.ts";
 
 describe("two adds to one passage", () => {
   test("take different places and task numbers", async () => {
@@ -95,9 +88,11 @@ describe("adding a text that the passage has", () => {
       text: "Mix",
       checkedOff: true,
     });
-    await expect(
-      readTasksNow(owner.id, kit.grimoire.id, kit.passageId),
-    ).resolves.toStrictEqual([{ ...mix, checkedOff: true }, proof, bake]);
+    await expect(readTasksNow(owner.id, kit.grimoire.id, kit.passageId)).resolves.toStrictEqual([
+      { ...mix, checkedOff: true },
+      proof,
+      bake,
+    ]);
   });
 
   test("is refused in a Tallies passage", async () => {
@@ -127,9 +122,9 @@ describe("undoing an add", () => {
     requireTestCondition(cool !== undefined, "Missing task");
     await savedChange(kit, { kind: "check", id: cool.id, checkedOff: true });
 
-    await expect(
-      kit.change({ kind: "undo", version: added.version }),
-    ).resolves.toStrictEqual({ kind: "unchanged" });
+    await expect(kit.change({ kind: "undo", version: added.version })).resolves.toStrictEqual({
+      kind: "unchanged",
+    });
   });
 
   test("removes the task", async () => {

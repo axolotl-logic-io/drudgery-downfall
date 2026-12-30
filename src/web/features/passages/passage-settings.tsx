@@ -1,13 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import {
-  type JSX,
-  type ReactNode,
-  type RefObject,
-  useRef,
-  useState,
-} from "react";
+import { type JSX, type ReactNode, type RefObject, useRef, useState } from "react";
 import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import { removeZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
@@ -51,10 +45,7 @@ interface FormState {
   readonly nameProblem?: string;
 }
 
-function savePassageSettings(
-  t: Translate,
-  sent: FormData,
-): Promise<PassageFormResult> {
+function savePassageSettings(t: Translate, sent: FormData): Promise<PassageFormResult> {
   function send(): Promise<PassageFormResult> {
     return savePassageAction(sent);
   }
@@ -86,10 +77,7 @@ function SettingsDialog({
   readonly closeLabel?: string;
   readonly focusRef?: RefObject<HTMLInputElement | null>;
   readonly action: (sent: FormData) => Promise<PassageFormResult>;
-  readonly removal?: Pick<
-    Parameters<typeof PassageSettingsRemove>[0],
-    "label" | "copy"
-  > & {
+  readonly removal?: Pick<Parameters<typeof PassageSettingsRemove>[0], "label" | "copy"> & {
     readonly remove: () => Promise<ActionResult>;
   };
   readonly children: ReactNode;
@@ -101,10 +89,7 @@ function SettingsDialog({
   const focusNext = useNextFocus();
   const notify = useNotification();
   const { busy: removing, request } = useRequest(t("passages.removeFailed"));
-  async function save(
-    _previous: FormState,
-    sent: FormData,
-  ): Promise<FormState> {
+  async function save(_previous: FormState, sent: FormData): Promise<FormState> {
     const result = await action(sent);
     if (result.kind === "saved") {
       notify(t("passages.saved"));
@@ -142,24 +127,16 @@ function SettingsDialog({
         focusRef?.current?.focus();
         return focusRef === undefined;
       }}
-      trigger={
-        <Button variant="icon" icon="settings" label={t("passages.settings")} />
-      }
+      trigger={<Button variant="icon" icon="settings" label={t("passages.settings")} />}
     >
       <Stack gap={3}>
-        <form
-          {...form}
-          className="grid gap-3"
-          aria-label={t("passages.settings")}
-        >
+        <form {...form} className="grid gap-3" aria-label={t("passages.settings")}>
           <input name="grimoireId" type="hidden" value={grimoireId} />
           <input name="passageId" type="hidden" value={passageId} />
           <TextField
             ref={nameRef}
             label={nameLabel}
-            hint={
-              nameHint ?? t("forms.characterLimit", { max: PASSAGE_WORD_MAX })
-            }
+            hint={nameHint ?? t("forms.characterLimit", { max: PASSAGE_WORD_MAX })}
             name="name"
             defaultValue={name}
             required={true}
@@ -168,9 +145,7 @@ function SettingsDialog({
           {children}
           {error !== undefined && <Alert>{error}</Alert>}
           <DialogActions>
-            <DialogCancel disabled={isBusy}>
-              {t("passages.cancel")}
-            </DialogCancel>
+            <DialogCancel disabled={isBusy}>{t("passages.cancel")}</DialogCancel>
             <Button type="submit" busy={busy}>
               {t("passages.save")}
             </Button>
@@ -191,11 +166,7 @@ function SettingsDialog({
   );
 }
 
-function EssaySettingsDialog({
-  essay,
-  title,
-  wordGoal,
-}: EssaySettings): JSX.Element {
+function EssaySettingsDialog({ essay, title, wordGoal }: EssaySettings): JSX.Element {
   const t = useTranslations();
   const { grimoireId, essayId } = essay;
   const goalRef = useRef<HTMLInputElement>(null);
@@ -256,16 +227,12 @@ function ZoteroSettingsDialog({
           cancel: t("zotero.settings.removeConfirm.cancel"),
         },
         remove: (): Promise<ActionResult> =>
-          announceOn(
-            grimoirePath(grimoireId),
-            t("zotero.settings.removed"),
-            () => removeZoteroPassageAction(grimoireId, passage.id),
+          announceOn(grimoirePath(grimoireId), t("zotero.settings.removed"), () =>
+            removeZoteroPassageAction(grimoireId, passage.id),
           ),
       }}
     >
-      <FieldHint>
-        {t("zotero.settings.collection", { name: collectionName })}
-      </FieldHint>
+      <FieldHint>{t("zotero.settings.collection", { name: collectionName })}</FieldHint>
       <CheckableFields defaultChecked={checkable} />
     </SettingsDialog>
   );

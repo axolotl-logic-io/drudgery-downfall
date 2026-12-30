@@ -1,9 +1,6 @@
 import { eq, sql } from "drizzle-orm";
 import type { UserId } from "@/domain/shared/ids.ts";
-import {
-  LINK_EMAIL,
-  signInLinkIdentifier,
-} from "@/server/features/accounts/better-auth.ts";
+import { LINK_EMAIL, signInLinkIdentifier } from "@/server/features/accounts/better-auth.ts";
 import {
   isUnexpiredLink,
   SIGN_IN_LINK_FIELDS,
@@ -23,11 +20,7 @@ interface EmailedLink {
   readonly signInLink: SignInLink | undefined;
 }
 
-async function findEmailedLink(
-  tx: Transaction,
-  token: string,
-  now: Date,
-): Promise<EmailedLink> {
+async function findEmailedLink(tx: Transaction, token: string, now: Date): Promise<EmailedLink> {
   const invitation = tx
     .$with("invitation")
     .as(

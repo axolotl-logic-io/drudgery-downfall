@@ -4,10 +4,7 @@ import { type Locator, page, userEvent } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { inPageFrame } from "#tests/runners/vitest/browser/shared/page-frame-test-kit.tsx";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
-import {
-  boxOf,
-  setViewport,
-} from "#tests/runners/vitest/browser/shared/stable/browser.ts";
+import { boxOf, setViewport } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import {
   sampleGrimoireId,
   samplePassageId,
@@ -92,9 +89,7 @@ describe("a passage's page", () => {
   test("arrow keys reorder a task and leave focus on its handle", async () => {
     const place = holdAction(vi.mocked(changeTaskAction));
     const view = await renderInSite(shownPassage(TASKS_SHOWN));
-    const handle = page.getByRole(
-      ...named("button", t("reorder.reorder", { text: PASSPORT })),
-    );
+    const handle = page.getByRole(...named("button", t("reorder.reorder", { text: PASSPORT })));
     const tasks = page.getByRole(...named("list", TASKS.name));
     row(PASSPORT).getByRole("checkbox").element().focus();
     await userEvent.tab();
@@ -131,16 +126,9 @@ describe("a passage's page", () => {
           .elements()
           .map((each) => each.textContent),
       )
-      .toStrictEqual([
-        expect.stringContaining(DENTIST),
-        expect.stringContaining(PASSPORT),
-      ]);
+      .toStrictEqual([expect.stringContaining(DENTIST), expect.stringContaining(PASSPORT)]);
     await expect
-      .element(
-        tasks.getByRole(
-          ...named("button", t("reorder.reorder", { text: DENTIST })),
-        ),
-      )
+      .element(tasks.getByRole(...named("button", t("reorder.reorder", { text: DENTIST }))))
       .toBeVisible();
     await expect.element(handle).toHaveFocus();
   });
@@ -163,9 +151,7 @@ describe("a passage's page", () => {
     add.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, 1));
 
     await expect.element(addBox()).toHaveValue("");
-    await expect
-      .element(page.getByText("Added “Call the bank” to Tasks."))
-      .toBeVisible();
+    await expect.element(page.getByText("Added “Call the bank” to Tasks.")).toBeVisible();
   });
 
   test("keeps a task typed while the one before it saves", async () => {
@@ -177,9 +163,7 @@ describe("a passage's page", () => {
     await addBox().fill("Water the plants");
     add.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, 1));
 
-    await expect
-      .element(page.getByText("Added “Call the bank” to Tasks."))
-      .toBeVisible();
+    await expect.element(page.getByText("Added “Call the bank” to Tasks.")).toBeVisible();
     await expect.element(addBox()).toHaveValue("Water the plants");
   });
 
@@ -188,19 +172,12 @@ describe("a passage's page", () => {
     await renderPage();
     await page
       .getByRole(
-        ...named(
-          "button",
-          t("taskEdit.edit", { label: t("taskWords.editTask"), text: DENTIST }),
-        ),
+        ...named("button", t("taskEdit.edit", { label: t("taskWords.editTask"), text: DENTIST })),
       )
       .click();
     const dialog = page.getByRole(...named("dialog", t("taskWords.editTask")));
-    await dialog
-      .getByRole(...named("textbox", t("taskWords.task")))
-      .fill("Call the dentist");
-    await dialog
-      .getByRole(...named("button", t("passages.saveEdit")))
-      .dblClick();
+    await dialog.getByRole(...named("textbox", t("taskWords.task"))).fill("Call the dentist");
+    await dialog.getByRole(...named("button", t("passages.saveEdit"))).dblClick();
     await edit.called;
 
     expect(changeTaskAction).toHaveBeenCalledTimes(1);
@@ -212,9 +189,7 @@ describe("a passage's page", () => {
   });
 
   test("tells the user that Undo undid the change after they leave the passage", async () => {
-    vi.mocked(changeTaskAction).mockResolvedValueOnce(
-      savedWithHistory(GRIMOIRE_ID, TASKS.id, 1),
-    );
+    vi.mocked(changeTaskAction).mockResolvedValueOnce(savedWithHistory(GRIMOIRE_ID, TASKS.id, 1));
     const view = await renderInSite(shownPassage(TASKS_SHOWN));
     await addBox().fill("Call the bank");
     await userEvent.keyboard("{Enter}");
@@ -231,9 +206,7 @@ describe("a passage's page", () => {
     await undone.called;
     undone.answer({ kind: "saved" });
 
-    await expect
-      .element(page.getByText(t("passages.undoneChange")))
-      .toBeVisible();
+    await expect.element(page.getByText(t("passages.undoneChange"))).toBeVisible();
   });
 
   test("keeps the whole of a text that is too long, and says what the limit is", async () => {
@@ -244,9 +217,7 @@ describe("a passage's page", () => {
 
     await expect
       .element(addBox())
-      .toHaveAccessibleDescription(
-        containing(t("passages.invalidText", { max: TASK_LINE_MAX })),
-      );
+      .toHaveAccessibleDescription(containing(t("passages.invalidText", { max: TASK_LINE_MAX })));
     await expect.element(addBox()).toHaveValue(text);
   });
 
@@ -277,9 +248,7 @@ describe("a passage's page", () => {
     await expect.element(addBox()).toHaveValue("Call the bank");
     expect(page.getByText(reason).elements()).toHaveLength(1);
 
-    vi.mocked(changeTaskAction).mockResolvedValueOnce(
-      savedWithHistory(GRIMOIRE_ID, TASKS.id, 1),
-    );
+    vi.mocked(changeTaskAction).mockResolvedValueOnce(savedWithHistory(GRIMOIRE_ID, TASKS.id, 1));
     await userEvent.keyboard("{Enter}");
 
     await expect.element(addBox()).toHaveValue("");
@@ -303,18 +272,11 @@ describe("a passage's page", () => {
     );
     const words = await boxOf(
       page.getByRole(
-        ...named(
-          "button",
-          t("taskEdit.edit", { label: t("taskWords.editTask"), text }),
-        ),
+        ...named("button", t("taskEdit.edit", { label: t("taskWords.editTask"), text })),
       ),
     );
-    const handle = await boxOf(
-      page.getByRole(...named("button", t("reorder.reorder", { text }))),
-    );
-    const menu = await boxOf(
-      page.getByRole(...named("button", t("passages.actions", { text }))),
-    );
+    const handle = await boxOf(page.getByRole(...named("button", t("reorder.reorder", { text }))));
+    const menu = await boxOf(page.getByRole(...named("button", t("passages.actions", { text }))));
 
     expect(handle.left).toBeGreaterThanOrEqual(words.right);
     expect(menu.left).toBeGreaterThanOrEqual(handle.right);

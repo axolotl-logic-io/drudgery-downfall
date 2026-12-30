@@ -2,10 +2,7 @@
 
 import type { ComponentProps, JSX, RefObject } from "react";
 import { TaskMoveDialog } from "@/web/features/passages/move-task-dialog.tsx";
-import type {
-  PassageData,
-  PassageDialog,
-} from "@/web/features/passages/passage-view.ts";
+import type { PassageData, PassageDialog } from "@/web/features/passages/passage-view.ts";
 import { returnFocus } from "@/web/features/passages/return-focus.ts";
 import { SplitDialog } from "@/web/features/passages/split-dialog.tsx";
 import { TaskDialog } from "@/web/features/passages/task-dialog.tsx";

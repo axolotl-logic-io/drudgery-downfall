@@ -19,18 +19,17 @@ describe("passage settings", () => {
       type: "task",
     };
 
-    await expect(
-      savePassageAction(formOf({ ...fields, name: " " })),
-    ).resolves.toMatchObject({
+    await expect(savePassageAction(formOf({ ...fields, name: " " }))).resolves.toMatchObject({
       nameProblem: t("passages.nameProblem", {
         problem: "missing",
         max: PASSAGE_WORD_MAX,
       }),
       draft: { type: "task" },
     });
-    expect(
-      (await readPassages(owner.id, grimoireId)).map(({ name }) => name),
-    ).toStrictEqual(["Tasks", "Ideas"]);
+    expect((await readPassages(owner.id, grimoireId)).map(({ name }) => name)).toStrictEqual([
+      "Tasks",
+      "Ideas",
+    ]);
 
     await expect(savePassageAction(formOf(fields))).resolves.toStrictEqual({
       kind: "saved",
@@ -40,11 +39,7 @@ describe("passage settings", () => {
     const added = passages.at(-1);
     requireTestCondition(added !== undefined, "The new passage was not listed");
 
-    expect(passages.map(({ name }) => name)).toStrictEqual([
-      "Tasks",
-      "Ideas",
-      "Plans",
-    ]);
+    expect(passages.map(({ name }) => name)).toStrictEqual(["Tasks", "Ideas", "Plans"]);
     expect(added).toMatchObject({ type: "task" });
 
     const edit = formOf({
@@ -70,17 +65,15 @@ describe("passage settings", () => {
     await expect(savePassageAction(formOf(moved))).resolves.toMatchObject({
       error: t("passages.changeProblems.inactive"),
     });
-    await expect(
-      savePassageAction(formOf({ ...moved, type: "essay" })),
-    ).resolves.toMatchObject({ error: t("passages.changeProblems.invalid") });
+    await expect(savePassageAction(formOf({ ...moved, type: "essay" }))).resolves.toMatchObject({
+      error: t("passages.changeProblems.invalid"),
+    });
 
     await signIn(stranger);
 
     await expect(savePassageAction(edit)).resolves.toMatchObject({
       error: t("passages.unavailable"),
     });
-    await expect(readPassages(stranger.id, grimoireId)).resolves.toStrictEqual(
-      [],
-    );
+    await expect(readPassages(stranger.id, grimoireId)).resolves.toStrictEqual([]);
   });
 });

@@ -10,9 +10,7 @@ import {
   ReportExperienceTotal,
 } from "@/web/features/experience/experience-feedback.tsx";
 
-type Snapshot = NonNullable<
-  Parameters<typeof ReportExperienceTotal>[0]["snapshot"]
->;
+type Snapshot = NonNullable<Parameters<typeof ReportExperienceTotal>[0]["snapshot"]>;
 
 const USER = USER_ID.parse("00000000-0000-4000-8000-000000000901");
 const GLUTTON: MonsterDamage["monster"] = { id: "glutton", name: "Glutton" };
@@ -53,10 +51,7 @@ function slew(before: Snapshot): Snapshot {
   };
 }
 
-function feedback(
-  snapshot: Snapshot,
-  change: (next: Snapshot) => void,
-): JSX.Element {
+function feedback(snapshot: Snapshot, change: (next: Snapshot) => void): JSX.Element {
   return (
     <ExperienceFeedback>
       <ReportExperienceTotal snapshot={snapshot} />

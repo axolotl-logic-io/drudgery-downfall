@@ -1,10 +1,6 @@
 import { createRef, type JSX } from "react";
 import preview from "#.storybook/preview.tsx";
-import {
-  type Lists,
-  reorderWithin,
-  transferBy,
-} from "#storybook/shared/reorder.ts";
+import { type Lists, reorderWithin, transferBy } from "#storybook/shared/reorder.ts";
 import { StoryState } from "#storybook/shared/story-state.tsx";
 import { TASK_NAMES } from "#storybook/shared/tasks.ts";
 import { ReorderGroup } from "@/web/base/reorder-group.tsx";
@@ -17,14 +13,12 @@ const LISTS: Lists = {
   later: TASK_NAMES.slice(2),
 };
 
-const AREAS: Readonly<
-  Record<string, ReturnType<typeof createRef<HTMLElement>>>
-> = { today: createRef<HTMLElement>(), later: createRef<HTMLElement>() };
+const AREAS: Readonly<Record<string, ReturnType<typeof createRef<HTMLElement>>>> = {
+  today: createRef<HTMLElement>(),
+  later: createRef<HTMLElement>(),
+};
 
-function groupedLists(
-  lists: Lists,
-  change: (next: Lists) => void,
-): JSX.Element {
+function groupedLists(lists: Lists, change: (next: Lists) => void): JSX.Element {
   const transfer = transferBy(lists, change);
   return (
     <ReorderGroup>
@@ -48,11 +42,7 @@ function groupedLists(
               }}
             >
               {listed.map((text) => (
-                <ReorderableItem
-                  className="flex items-center gap-2"
-                  id={text}
-                  key={text}
-                >
+                <ReorderableItem className="flex items-center gap-2" id={text} key={text}>
                   <ReorderHandle id={text} text={text} />
                   {text}
                 </ReorderableItem>

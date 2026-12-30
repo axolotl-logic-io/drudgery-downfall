@@ -25,9 +25,7 @@ test("a passage and a grimoire are kept until the owner's midnight, with tasks o
   const { tasks } = await startingPassages(owner.id, grimoire.id);
   const passageId = tasks.id;
   const midnight = startOfDate(addDays(localDate(now, "UTC"), 1), "UTC");
-  const secondsLeft = Math.ceil(
-    (midnight.getTime() - now.getTime()) / MS_PER_SECOND,
-  );
+  const secondsLeft = Math.ceil((midnight.getTime() - now.getTime()) / MS_PER_SECOND);
 
   async function endsFor(user: User): Promise<(number | undefined)[]> {
     const lifetimes = await lifetimesOf(async () => {
@@ -50,26 +48,17 @@ test("a passage and a grimoire are kept until the owner's midnight, with tasks o
     }
   }
 
-  await expect(
-    readTasksNow(member.id, grimoire.id, passageId),
-  ).resolves.toStrictEqual([]);
-  await expect(
-    readGrimoireTasks(member.id, grimoire.id),
-  ).resolves.toStrictEqual(new Map());
+  await expect(readTasksNow(member.id, grimoire.id, passageId)).resolves.toStrictEqual([]);
+  await expect(readGrimoireTasks(member.id, grimoire.id)).resolves.toStrictEqual(new Map());
   await expectKeptToMidnight();
 
   const task = await testData(owner).task(grimoire, "Sweep");
 
-  await expect(
-    readTasksNow(member.id, grimoire.id, passageId),
-  ).resolves.toStrictEqual([task]);
-  await expect(
-    readGrimoireTasks(member.id, grimoire.id),
-  ).resolves.toStrictEqual(new Map([[passageId, [task]]]));
+  await expect(readTasksNow(member.id, grimoire.id, passageId)).resolves.toStrictEqual([task]);
+  await expect(readGrimoireTasks(member.id, grimoire.id)).resolves.toStrictEqual(
+    new Map([[passageId, [task]]]),
+  );
   await expectKeptToMidnight();
 
-  await expect(endsFor(stranger)).resolves.toStrictEqual([
-    undefined,
-    undefined,
-  ]);
+  await expect(endsFor(stranger)).resolves.toStrictEqual([undefined, undefined]);
 });

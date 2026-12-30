@@ -19,17 +19,12 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 // Step 5 of Glicko-2: a result far from the expected one raises volatility.
-function volatilityAfter(
-  volatility: number,
-  uncertainty: number,
-  surprise: number,
-): number {
+function volatilityAfter(volatility: number, uncertainty: number, surprise: number): number {
   const start = Math.log(volatility ** 2);
   function errorAt(guess: number): number {
     const square = Math.exp(guess);
     return (
-      (square * (surprise - uncertainty - square)) /
-        (2 * (uncertainty + square) ** 2) -
+      (square * (surprise - uncertainty - square)) / (2 * (uncertainty + square) ** 2) -
       (guess - start) / VOLATILITY_CHANGE ** 2
     );
   }
@@ -69,27 +64,15 @@ function ratingAfter(
 ): PriorityRating {
   const spread = deviation / GLICKO_SCALE;
   const weight =
-    1 /
-    Math.sqrt(
-      1 + SPREAD_FACTOR * (opponent.deviation / GLICKO_SCALE / Math.PI) ** 2,
-    );
-  const expected =
-    1 / (1 + Math.exp((weight * (opponent.rating - rating)) / GLICKO_SCALE));
+    1 / Math.sqrt(1 + SPREAD_FACTOR * (opponent.deviation / GLICKO_SCALE / Math.PI) ** 2);
+  const expected = 1 / (1 + Math.exp((weight * (opponent.rating - rating)) / GLICKO_SCALE));
   const variance = 1 / (weight ** 2 * expected * (1 - expected));
   const pull = weight * (score - expected);
-  const newVolatility = volatilityAfter(
-    volatility,
-    spread ** 2 + variance,
-    (variance * pull) ** 2,
-  );
-  const newSpread =
-    1 / Math.sqrt(1 / (spread ** 2 + newVolatility ** 2) + 1 / variance);
+  const newVolatility = volatilityAfter(volatility, spread ** 2 + variance, (variance * pull) ** 2);
+  const newSpread = 1 / Math.sqrt(1 / (spread ** 2 + newVolatility ** 2) + 1 / variance);
   const change = GLICKO_SCALE * newSpread ** 2 * pull;
   return {
-    rating: Math.max(
-      MIN_RATING,
-      rating + clamp(change, -MAX_RATING_CHANGE, MAX_RATING_CHANGE),
-    ),
+    rating: Math.max(MIN_RATING, rating + clamp(change, -MAX_RATING_CHANGE, MAX_RATING_CHANGE)),
     deviation: clamp(GLICKO_SCALE * newSpread, MIN_DEVIATION, MAX_DEVIATION),
     volatility: newVolatility,
   };

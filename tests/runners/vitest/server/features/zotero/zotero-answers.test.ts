@@ -27,16 +27,13 @@ function pageOf(
   names: readonly string[],
   headers: Readonly<Record<string, string>> = {},
 ): Response {
-  return new Response(
-    JSON.stringify(names.map((name) => ({ key: "BOTANY01", data: { name } }))),
-    {
-      headers: Object.entries({
-        "last-modified-version": "1",
-        "total-results": "2",
-        ...headers,
-      }),
-    },
-  );
+  return new Response(JSON.stringify(names.map((name) => ({ key: "BOTANY01", data: { name } }))), {
+    headers: Object.entries({
+      "last-modified-version": "1",
+      "total-results": "2",
+      ...headers,
+    }),
+  });
 }
 
 describe("answers from Zotero that can't be read", () => {
@@ -87,16 +84,8 @@ describe("answers from Zotero that can't be read", () => {
 
 describe("a list that Zotero gives in pages", () => {
   test.for([
-    [
-      "doesn't say how long it is",
-      pageOf(["Botany"], { "total-results": "" }),
-      "unavailable",
-    ],
-    [
-      "is too long",
-      pageOf(["Botany"], { "total-results": "10001" }),
-      "too-large",
-    ],
+    ["doesn't say how long it is", pageOf(["Botany"], { "total-results": "" }), "unavailable"],
+    ["is too long", pageOf(["Botany"], { "total-results": "10001" }), "too-large"],
     ["ends too soon", pageOf([]), "unavailable"],
   ] as const)("a list that %s is refused", async ([, answer, kind]) => {
     const { failure } = await readWith(answer);
@@ -107,12 +96,8 @@ describe("a list that Zotero gives in pages", () => {
   test("a list is read again when the library changes between its pages", async () => {
     vi.spyOn(globalThis, "fetch")
       .mockResolvedValueOnce(pageOf(["Botany"]))
-      .mockResolvedValueOnce(
-        pageOf(["Gardens"], { "last-modified-version": "2" }),
-      )
-      .mockResolvedValueOnce(
-        pageOf(["Floods", "Gardens"], { "last-modified-version": "2" }),
-      );
+      .mockResolvedValueOnce(pageOf(["Gardens"], { "last-modified-version": "2" }))
+      .mockResolvedValueOnce(pageOf(["Floods", "Gardens"], { "last-modified-version": "2" }));
 
     await expect(readCollections(KEY)).resolves.toMatchObject([
       { name: "Floods" },
@@ -125,9 +110,7 @@ describe("a list that Zotero gives in pages", () => {
     let version = 0;
     const requests = vi.spyOn(globalThis, "fetch").mockImplementation(() => {
       version += 1;
-      return Promise.resolve(
-        pageOf(["Botany"], { "last-modified-version": String(version) }),
-      );
+      return Promise.resolve(pageOf(["Botany"], { "last-modified-version": String(version) }));
     });
 
     await expect(readCollections(KEY)).rejects.toMatchObject({
@@ -171,22 +154,17 @@ describe("a Zotero that wants fewer requests", () => {
     status: number;
     headers: [string, string][];
     kind: string;
-  }[])(
-    "status $status with $headers is $kind",
-    async ({ status, headers, kind }) => {
-      const { failure } = await readWith(new Response("", { status, headers }));
+  }[])("status $status with $headers is $kind", async ({ status, headers, kind }) => {
+    const { failure } = await readWith(new Response("", { status, headers }));
 
-      expect(failure).toMatchObject({ kind });
-    },
-  );
+    expect(failure).toMatchObject({ kind });
+  });
 
   test("the next page waits as long as Zotero asks", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout"] });
     const requests = vi
       .spyOn(globalThis, "fetch")
-      .mockResolvedValueOnce(
-        pageOf(["Botany"], { backoff: String(PAUSE_MS / MS_PER_SECOND) }),
-      )
+      .mockResolvedValueOnce(pageOf(["Botany"], { backoff: String(PAUSE_MS / MS_PER_SECOND) }))
       .mockResolvedValueOnce(pageOf(["Gardens"]));
     try {
       const read = readCollections(KEY);

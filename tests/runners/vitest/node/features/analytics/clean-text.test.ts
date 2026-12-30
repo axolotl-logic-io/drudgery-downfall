@@ -14,10 +14,7 @@ describe(cleanText, () => {
     ["Pas ‹mon secret› là", "Pas [text] là"],
     ["No 「秘密」 here", "No [text] here"],
     ["No user someone%40example.test", "No user [email]"],
-    [
-      "Invalid time zone specified: America/New_York",
-      "Invalid time zone specified: [place]",
-    ],
+    ["Invalid time zone specified: America/New_York", "Invalid time zone specified: [place]"],
     ["Bad zone America/Argentina/Ushuaia now", "Bad zone [place] now"],
     ["connect ETIMEDOUT 203.0.113.77:443", "connect ETIMEDOUT [address]:443"],
     ["Bad host 2001:db8:85a3::8a2e:370:7334 seen", "Bad host [address] seen"],
@@ -31,10 +28,7 @@ describe(cleanText, () => {
     [`Bad ${"ab12".repeat(5)}`, "Bad [code]"],
     ["Call 5551234567", "Call [number]"],
     ["Two\n  lines", "Two lines"],
-    [
-      "Cannot read properties of undefined",
-      "Cannot read properties of undefined",
-    ],
+    ["Cannot read properties of undefined", "Cannot read properties of undefined"],
   ])("turns %j into %j", (text, cleaned) => {
     expect(cleanText(text)).toBe(cleaned);
   });

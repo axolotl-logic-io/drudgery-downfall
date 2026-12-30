@@ -1,10 +1,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { writeOnceRemoved } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
-import {
-  fromHome,
-  fromPassage,
-} from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
+import { fromHome, fromPassage } from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
 import {
   changeAsMember,
   type SharedTask,
@@ -33,14 +30,9 @@ async function rowsIn({ grimoire }: SharedTask): Promise<unknown> {
     db.select().from(tasks).where(eq(tasks.grimoireId, grimoire.id)),
     db.select().from(passages).where(eq(passages.grimoireId, grimoire.id)),
     db.select().from(events).where(eq(events.grimoireId, grimoire.id)),
-    db
-      .select()
-      .from(grimoirePins)
-      .where(eq(grimoirePins.grimoireId, grimoire.id)),
+    db.select().from(grimoirePins).where(eq(grimoirePins.grimoireId, grimoire.id)),
   ]);
-  return tables.map((rows) =>
-    rows.map((row) => JSON.stringify(row)).toSorted(),
-  );
+  return tables.map((rows) => rows.map((row) => JSON.stringify(row)).toSorted());
 }
 
 describe("a write that waits for the grimoire", () => {
@@ -57,8 +49,7 @@ describe("a write that waits for the grimoire", () => {
     },
     {
       write: "an add",
-      start: (shared: SharedTask) =>
-        changeAsMember(shared, { kind: "add", text: "Run" }),
+      start: (shared: SharedTask) => changeAsMember(shared, { kind: "add", text: "Run" }),
       answer: { kind: "missing" },
     },
     {
@@ -95,8 +86,7 @@ describe("a write that waits for the grimoire", () => {
     },
     {
       write: "an Undo",
-      start: (shared: SharedTask) =>
-        changeAsMember(shared, { kind: "undo", version: 1 }),
+      start: (shared: SharedTask) => changeAsMember(shared, { kind: "undo", version: 1 }),
       answer: { kind: "missing" },
     },
     {
@@ -108,23 +98,13 @@ describe("a write that waits for the grimoire", () => {
     {
       write: "a passage's new name",
       start: ({ member, grimoire, passageId }: SharedTask) =>
-        savePassage(
-          member.id,
-          grimoire.id,
-          { name: "Runs", type: "task" },
-          { passageId },
-        ),
+        savePassage(member.id, grimoire.id, { name: "Runs", type: "task" }, { passageId }),
       answer: { kind: "missing" },
     },
     {
       write: "a passage's new kind",
       start: ({ member, grimoire, passageId }: SharedTask) =>
-        savePassage(
-          member.id,
-          grimoire.id,
-          { name: "Runs", type: "tally" },
-          { passageId },
-        ),
+        savePassage(member.id, grimoire.id, { name: "Runs", type: "tally" }, { passageId }),
       answer: { kind: "missing" },
     },
     {
@@ -162,24 +142,18 @@ describe("a write that waits for the grimoire", () => {
     },
     {
       write: "a grimoire's pin",
-      start: ({ member, grimoire }: SharedTask) =>
-        pinGrimoire(member.id, grimoire.id, true),
+      start: ({ member, grimoire }: SharedTask) => pinGrimoire(member.id, grimoire.id, true),
       answer: "missing",
     },
-  ])(
-    "saves nothing once its member is removed: $write",
-    async ({ start, answer }) => {
-      const shared = await sharedTask();
-      const before = await rowsIn(shared);
+  ])("saves nothing once its member is removed: $write", async ({ start, answer }) => {
+    const shared = await sharedTask();
+    const before = await rowsIn(shared);
 
-      await expect(
-        writeOnceRemoved(shared.member.id, shared.grimoire.id, () =>
-          start(shared),
-        ),
-      ).resolves.toStrictEqual([{ status: "fulfilled", value: answer }]);
-      await expect(rowsIn(shared)).resolves.toStrictEqual(before);
-    },
-  );
+    await expect(
+      writeOnceRemoved(shared.member.id, shared.grimoire.id, () => start(shared)),
+    ).resolves.toStrictEqual([{ status: "fulfilled", value: answer }]);
+    await expect(rowsIn(shared)).resolves.toStrictEqual(before);
+  });
 
   test("saves no tally's total once its member is removed", async () => {
     const { owner, member, grimoire } = await sharedTask();
@@ -187,12 +161,10 @@ describe("a write that waits for the grimoire", () => {
       name: "Counts",
       type: "tally",
     });
-    const { passage } = await writeAndReadPassage(
-      owner.id,
-      grimoire.id,
-      counts.id,
-      { kind: "add", text: "Pages read" },
-    );
+    const { passage } = await writeAndReadPassage(owner.id, grimoire.id, counts.id, {
+      kind: "add",
+      text: "Pages read",
+    });
     const [tally] = passage?.tasks ?? [];
     requireTestCondition(tally !== undefined, "Missing tally");
 

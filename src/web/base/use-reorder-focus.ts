@@ -1,22 +1,13 @@
 "use client";
 
 import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
-import {
-  type ReorderZone,
-  useReorderGroup,
-} from "@/web/base/use-reorder-group.ts";
+import { type ReorderZone, useReorderGroup } from "@/web/base/use-reorder-group.ts";
 
-function reorderHandle(
-  list: HTMLUListElement | null,
-  item: string,
-): HTMLButtonElement | undefined {
+function reorderHandle(list: HTMLUListElement | null, item: string): HTMLButtonElement | undefined {
   const row = Array.from(list?.children ?? []).find(
     (each) => each.getAttribute("data-reorder-item") === item,
   );
-  return (
-    row?.querySelector<HTMLButtonElement>("[data-reorder-handle]:enabled") ??
-    undefined
-  );
+  return row?.querySelector<HTMLButtonElement>("[data-reorder-handle]:enabled") ?? undefined;
 }
 
 function useReorderFocus(

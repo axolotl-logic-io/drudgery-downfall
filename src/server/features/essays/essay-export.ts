@@ -6,14 +6,8 @@ import type {
 import type { NodeId, OutlineNode } from "@/domain/features/essays/outline.ts";
 import type { WorksCitedEntry } from "@/domain/features/zotero/zotero.ts";
 import { inWorksCitedOrder } from "@/server/features/zotero/api/works-cited.ts";
-import {
-  CITATION_MARKER,
-  markerId,
-} from "@/shared/features/essays/citation-marker.ts";
-import {
-  outlineBranch,
-  outlineChildren,
-} from "@/shared/features/essays/outline.ts";
+import { CITATION_MARKER, markerId } from "@/shared/features/essays/citation-marker.ts";
+import { outlineBranch, outlineChildren } from "@/shared/features/essays/outline.ts";
 
 const SENTENCE_END = /(?<stop>[.!?]+)(?<closing>["'’”»›)\]}]*)$/u;
 const CLOSING_QUOTES = /^["'’”»›]+$/u;
@@ -35,8 +29,7 @@ function exportParagraph(
       return;
     }
     const trimmed = prose.trimEnd();
-    const { stop = "", closing = "" } =
-      trimmed.match(SENTENCE_END)?.groups ?? {};
+    const { stop = "", closing = "" } = trimmed.match(SENTENCE_END)?.groups ?? {};
     let end = `${stop}${closing}`;
     let before = trimmed.slice(0, trimmed.length - end.length).trimEnd();
     if (CLOSING_QUOTES.test(closing)) {
@@ -83,10 +76,7 @@ function flattenEssay(
   const outline = outlineBranch(outlineChildren(nodes), null);
   const written = new Set<NodeId>();
   for (const node of outline.toReversed()) {
-    if (
-      node.parentId !== null &&
-      (node.kind === "paragraph" || written.has(node.id))
-    ) {
+    if (node.parentId !== null && (node.kind === "paragraph" || written.has(node.id))) {
       written.add(node.parentId);
     }
   }
@@ -100,13 +90,9 @@ function flattenEssay(
       body.push({
         id: node.id,
         kind: "paragraph",
-        text: exportParagraph(
-          node.content,
-          citations.get(node.id) ?? [],
-          (citation) => {
-            cited.push(citation);
-          },
-        ),
+        text: exportParagraph(node.content, citations.get(node.id) ?? [], (citation) => {
+          cited.push(citation);
+        }),
       });
     } else if (written.has(node.id)) {
       let depth = 1;
@@ -130,9 +116,7 @@ function flattenEssay(
     title,
     body,
     omitted,
-    worksCited: inWorksCitedOrder(
-      Array.from(works, ([key, entry]) => ({ key, entry })),
-    ),
+    worksCited: inWorksCitedOrder(Array.from(works, ([key, entry]) => ({ key, entry }))),
   };
 }
 

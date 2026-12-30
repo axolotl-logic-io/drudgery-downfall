@@ -154,11 +154,7 @@ test("tells quick add from other forms", async () => {
   await renderInSite(
     <>
       <UsageTracking />
-      <PageHeader
-        panel={
-          <SitePanel links={<SiteLinks signedIn={true} quickAdd={add} />} />
-        }
-      />
+      <PageHeader panel={<SitePanel links={<SiteLinks signedIn={true} quickAdd={add} />} />} />
     </>,
   );
   await quickAdd.open();

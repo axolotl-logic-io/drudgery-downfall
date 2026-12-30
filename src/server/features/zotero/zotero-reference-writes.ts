@@ -4,15 +4,9 @@ import type { ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
-import {
-  zoteroPassageOpenTo,
-  zoteroReferenceOpenTo,
-} from "@/server/shared/db/owner-scope.ts";
+import { zoteroPassageOpenTo, zoteroReferenceOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { expireAfterWrite } from "@/server/shared/db/read-cache.ts";
-import {
-  zoteroPassages,
-  zoteroReferences,
-} from "@/server/shared/db/tables/zotero.ts";
+import { zoteroPassages, zoteroReferences } from "@/server/shared/db/tables/zotero.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
 interface ReferenceAddress extends PassageAddress {
@@ -27,10 +21,7 @@ async function editZoteroReference(
   const outcome = await writeTransaction(
     "editZoteroReference",
     async (tx) => {
-      const isReference = and(
-        eq(zoteroReferences.id, referenceId),
-        zoteroReferenceOpenTo(user),
-      );
+      const isReference = and(eq(zoteroReferences.id, referenceId), zoteroReferenceOpenTo(user));
       const [current] = await tx
         .select({
           checkable: zoteroPassages.checkable,
@@ -38,10 +29,7 @@ async function editZoteroReference(
           buried: zoteroReferences.buried,
         })
         .from(zoteroReferences)
-        .innerJoin(
-          zoteroPassages,
-          eq(zoteroPassages.passageId, zoteroReferences.passageId),
-        )
+        .innerJoin(zoteroPassages, eq(zoteroPassages.passageId, zoteroReferences.passageId))
         .where(
           and(
             isReference,
@@ -58,10 +46,7 @@ async function editZoteroReference(
       if (edit.checked !== undefined && !checkable) {
         return "closed";
       }
-      if (
-        (edit.checked ?? checked) === checked &&
-        (edit.buried ?? buried) === buried
-      ) {
+      if ((edit.checked ?? checked) === checked && (edit.buried ?? buried) === buried) {
         return "unchanged";
       }
       await tx.update(zoteroReferences).set(edit).where(isReference);
@@ -86,10 +71,7 @@ async function placeReference(
     readonly before: ZoteroReferenceId | undefined;
   },
 ): Promise<"saved" | "unchanged" | "missing"> {
-  const isOfPassage = and(
-    eq(zoteroReferences.passageId, passageId),
-    zoteroReferenceOpenTo(user),
-  );
+  const isOfPassage = and(eq(zoteroReferences.passageId, passageId), zoteroReferenceOpenTo(user));
   const others = tx
     .select({
       id: zoteroReferences.id,

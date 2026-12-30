@@ -1,9 +1,6 @@
 import process from "node:process";
 import { localDatabase } from "#scripts/db/database-names.mts";
-import {
-  processSetting,
-  updateProcessEnvironment,
-} from "#scripts/node-environment.mts";
+import { processSetting, updateProcessEnvironment } from "#scripts/node-environment.mts";
 import { fakeZoteroClientEnvironment } from "#tests/shared/zotero/fake-zotero-client.mts";
 
 type Suite = "server" | "playwright";
@@ -20,10 +17,7 @@ type SuiteEnvironment = Record<
 
 const TEST_SESSION_SECRET = "test-only-session-secret-not-for-any-real-site";
 
-function suiteEnvironment(
-  suite: Suite,
-  runId: string = crypto.randomUUID(),
-): SuiteEnvironment {
+function suiteEnvironment(suite: Suite, runId: string = crypto.randomUUID()): SuiteEnvironment {
   return {
     APP_ORIGIN: "http://localhost:3494",
     DATABASE_URL: localDatabase(suite).url,
@@ -67,9 +61,7 @@ function checkSuiteEnvironment(): void {
   const databaseUrl = processSetting("databaseUrl");
   const emailTransport = processSetting("emailTransport");
   const suites: readonly Suite[] = ["server", "playwright"];
-  const isSuiteDatabase = suites.some(
-    (suite) => localDatabase(suite).url === databaseUrl,
-  );
+  const isSuiteDatabase = suites.some((suite) => localDatabase(suite).url === databaseUrl);
   if (!isSuiteDatabase || emailTransport !== "outbox") {
     throw new Error(
       "These tests run only with their suite's settings: run them through mise run test:vitest:server or test:playwright.",

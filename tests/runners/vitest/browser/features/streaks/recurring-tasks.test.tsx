@@ -42,10 +42,7 @@ function taskField(): Locator {
 describe("adding a recurring task from Home", () => {
   test("canceling discards the draft and restores focus to Add", async () => {
     await renderInSite(
-      <RecurringTasks
-        grimoires={[STREAK_GRIMOIRE]}
-        taskPassages={TASK_PASSAGES}
-      />,
+      <RecurringTasks grimoires={[STREAK_GRIMOIRE]} taskPassages={TASK_PASSAGES} />,
     );
     await addButton().click();
     await taskField().fill(CALL);
@@ -64,10 +61,7 @@ describe("adding a recurring task from Home", () => {
 describe("a square from before a task repeated", () => {
   test("its name says that the task wasn't repeating yet", async () => {
     await renderInSite(
-      <RecurringTasks
-        grimoires={[STREAK_GRIMOIRE]}
-        taskPassages={TASK_PASSAGES}
-      />,
+      <RecurringTasks grimoires={[STREAK_GRIMOIRE]} taskPassages={TASK_PASSAGES} />,
     );
 
     const period = periodName(t, "daily", BEFORE_REPEATING);
@@ -99,43 +93,29 @@ describe("checking off a square of a streak", () => {
   test.for([
     { name: "today's", date: STREAK_GRIMOIRE.history.today },
     { name: "an earlier", date: EARLIER },
-  ])(
-    "checking $name square saves it without a notification",
-    async ({ date }) => {
-      const mark = holdAction(vi.mocked(markTaskPeriodAction));
-      await renderInSite(
-        <RecurringTasks
-          grimoires={[STREAK_GRIMOIRE]}
-          taskPassages={TASK_PASSAGES}
-        />,
-      );
-      await square(date).click();
+  ])("checking $name square saves it without a notification", async ({ date }) => {
+    const mark = holdAction(vi.mocked(markTaskPeriodAction));
+    await renderInSite(
+      <RecurringTasks grimoires={[STREAK_GRIMOIRE]} taskPassages={TASK_PASSAGES} />,
+    );
+    await square(date).click();
 
-      await expect(mark.called).resolves.toStrictEqual([
-        {
-          grimoireId: STREAK_GRIMOIRE.grimoire.id,
-          number: 2,
-          date,
-          done: true,
-        },
-      ]);
-      await expect
-        .element(square(date))
-        .toHaveAttribute("aria-pressed", "true");
+    await expect(mark.called).resolves.toStrictEqual([
+      {
+        grimoireId: STREAK_GRIMOIRE.grimoire.id,
+        number: 2,
+        date,
+        done: true,
+      },
+    ]);
+    await expect.element(square(date)).toHaveAttribute("aria-pressed", "true");
 
-      mark.answer(
-        savedWithHistory(STREAK_GRIMOIRE.grimoire.id, STREAK_PASSAGE_ID, 3),
-      );
+    mark.answer(savedWithHistory(STREAK_GRIMOIRE.grimoire.id, STREAK_PASSAGE_ID, 3));
 
-      // The held change ends when the square clears, as the test's history never changes.
-      await expect
-        .element(square(date))
-        .toHaveAttribute("aria-pressed", "false");
-      await expect
-        .element(
-          page.getByRole(...named("button", t("site.closeNotification"))),
-        )
-        .not.toBeInTheDocument();
-    },
-  );
+    // The held change ends when the square clears, as the test's history never changes.
+    await expect.element(square(date)).toHaveAttribute("aria-pressed", "false");
+    await expect
+      .element(page.getByRole(...named("button", t("site.closeNotification"))))
+      .not.toBeInTheDocument();
+  });
 });

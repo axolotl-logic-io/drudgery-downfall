@@ -10,10 +10,7 @@ const HIDDEN_WIDTH = 1;
 
 async function statusBox(): Promise<DOMRect> {
   const live = page.getByRole("status").element();
-  requireTestCondition(
-    live.parentElement !== null,
-    "The live region sits inside the status box",
-  );
+  requireTestCondition(live.parentElement !== null, "The live region sits inside the status box");
   return await boxOf(live.parentElement);
 }
 

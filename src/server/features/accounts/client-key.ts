@@ -1,8 +1,5 @@
 import { z } from "zod";
-import {
-  isVercelDeployment,
-  shouldTrustForwardedFor,
-} from "@/server/shared/env.ts";
+import { isVercelDeployment, shouldTrustForwardedFor } from "@/server/shared/env.ts";
 
 const IP_ADDRESS = z.union([z.ipv4(), z.ipv6()]);
 
@@ -33,16 +30,12 @@ function clientNetwork(address: string): string {
   const mapped = MAPPED_IPV4.exec(normalized)?.groups;
   if (mapped !== undefined) {
     const { high = "", low = "" } = mapped;
-    return new URL(`http://0x${high}${low.padStart(GROUP_DIGITS, "0")}`)
-      .hostname;
+    return new URL(`http://0x${high}${low.padStart(GROUP_DIGITS, "0")}`).hostname;
   }
   const [before, after] = normalized.split("::");
   const start = groupsOf(before);
   const end = groupsOf(after);
-  const zeros = Array.from(
-    { length: IPV6_GROUPS - start.length - end.length },
-    () => "0",
-  );
+  const zeros = Array.from({ length: IPV6_GROUPS - start.length - end.length }, () => "0");
   return [...start, ...zeros, ...end].slice(0, NETWORK_GROUPS).join(":");
 }
 

@@ -1,9 +1,5 @@
 import type { CommandAnswer } from "@/cli/base/command.ts";
-import {
-  type FeedbackChoices,
-  feedbackText,
-  readFeedback,
-} from "@/cli/shared/read-feedback.ts";
+import { type FeedbackChoices, feedbackText, readFeedback } from "@/cli/shared/read-feedback.ts";
 import { whoCounts } from "@/cli/shared/report-choices.ts";
 import type { FeedbackList } from "@/domain/features/feedback/feedback-list.ts";
 

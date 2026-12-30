@@ -1,9 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import {
-  GLUTTON,
-  GNOME,
-  TROGLODYTE,
-} from "#tests/shared/fight-view-test-kit.ts";
+import { GLUTTON, GNOME, TROGLODYTE } from "#tests/shared/fight-view-test-kit.ts";
 import { FIGHT_ID } from "@/domain/features/fights/fight.ts";
 import { FightCard } from "@/web/features/fights/fight-card.tsx";
 

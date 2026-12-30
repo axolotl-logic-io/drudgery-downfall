@@ -11,9 +11,7 @@ function attackRules(
     rules.push(t("fights.attackRules.bite", { damage: bite }));
   }
   if (missedRecurring > 0) {
-    rules.push(
-      t("fights.attackRules.missedRecurring", { damage: missedRecurring }),
-    );
+    rules.push(t("fights.attackRules.missedRecurring", { damage: missedRecurring }));
   }
   if (wordShortfall !== undefined) {
     rules.push(

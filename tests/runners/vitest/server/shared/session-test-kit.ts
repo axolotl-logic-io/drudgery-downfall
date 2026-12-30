@@ -58,9 +58,7 @@ class TestCookieStore implements CookieStore {
   }
 
   toString(): string {
-    return [...this.#cookies.values()]
-      .map(({ name, value }) => `${name}=${value}`)
-      .join("; ");
+    return [...this.#cookies.values()].map(({ name, value }) => `${name}=${value}`).join("; ");
   }
 }
 

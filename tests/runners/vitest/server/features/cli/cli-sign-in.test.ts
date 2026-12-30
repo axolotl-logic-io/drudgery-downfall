@@ -19,20 +19,11 @@ import {
 } from "#tests/runners/vitest/server/shared/saved-actions-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import {
-  answerCliAction,
-  approveDeviceAction,
-} from "@/actions/features/accounts/cli-actions.ts";
-import {
-  signInWithBrowser,
-  signInWithCode,
-} from "@/cli/drudgery/features/accounts/sign-in.ts";
+import { answerCliAction, approveDeviceAction } from "@/actions/features/accounts/cli-actions.ts";
+import { signInWithBrowser, signInWithCode } from "@/cli/drudgery/features/accounts/sign-in.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import {
-  oauthAccessTokens,
-  oauthRefreshTokens,
-} from "@/server/shared/db/tables/oauth.ts";
+import { oauthAccessTokens, oauthRefreshTokens } from "@/server/shared/db/tables/oauth.ts";
 import {
   CLI_ANSWER_FIELD,
   CLI_ANSWERS,
@@ -97,9 +88,7 @@ describe(signInWithBrowser, () => {
   test("asks again each time, and stops when the person cancels", async () => {
     const ada = await testUser();
     await signInToCli(site.origin(), ada);
-    const canceled = signInThrough(site.origin(), (address) =>
-      answerInBrowser(address, "decline"),
-    );
+    const canceled = signInThrough(site.origin(), (address) => answerInBrowser(address, "decline"));
 
     await expect(canceled).rejects.toThrow("You canceled the sign-in.");
     await expect(takeSavedActions(ada)).resolves.toContainEqual(
@@ -138,8 +127,7 @@ describe(signInWithBrowser, () => {
       answerCliAction(
         { kind: "idle" },
         formOf({
-          [CLI_REQUEST_FIELD]:
-            "client_id=drudgery-cli&scope=analytics:read&exp=9999999999&sig=x",
+          [CLI_REQUEST_FIELD]: "client_id=drudgery-cli&scope=analytics:read&exp=9999999999&sig=x",
           [CLI_ANSWER_FIELD]: CLI_ANSWERS.approve,
         }),
       ),
@@ -192,8 +180,6 @@ describe(signInWithCode, () => {
 
     expect(answers[0]).toMatchObject({ kind: "invalid" });
     expect(answers.at(-1)).toMatchObject({ kind: "error" });
-    await expect(
-      getDb().select().from(oauthAccessTokens),
-    ).resolves.toStrictEqual([]);
+    await expect(getDb().select().from(oauthAccessTokens)).resolves.toStrictEqual([]);
   });
 });

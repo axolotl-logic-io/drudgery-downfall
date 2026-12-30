@@ -8,10 +8,7 @@ import {
 } from "@/domain/features/experience/experience.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import type { ME } from "@/server/features/health/account-parts.ts";
-import {
-  inActiveGrimoire,
-  OPEN_GRIMOIRES,
-} from "@/server/shared/db/open-grimoires.ts";
+import { inActiveGrimoire, OPEN_GRIMOIRES } from "@/server/shared/db/open-grimoires.ts";
 import { eventOwnedBy } from "@/server/shared/db/owner-scope.ts";
 import { type Row, readRows } from "@/server/shared/db/read-rows.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
@@ -35,17 +32,14 @@ const OPEN_FIELDS = {
 
 type OpenGrimoire = Row<typeof OPEN_FIELDS>;
 
-const OPEN_COLUMN: SQL<readonly OpenGrimoire[]> = readRows(
-  OPEN_FIELDS,
-  (select) => select.from(OPEN_GRIMOIRES.table).orderBy(OPEN_FIELDS.id),
+const OPEN_COLUMN: SQL<readonly OpenGrimoire[]> = readRows(OPEN_FIELDS, (select) =>
+  select.from(OPEN_GRIMOIRES.table).orderBy(OPEN_FIELDS.id),
 );
 
 const ACTIVE_ESSAYS_COLUMN: SQL<number> = sql`${new QueryBuilder()
   .select({ essays: sql`count(*)` })
   .from(passages)
-  .where(
-    and(inActiveGrimoire(passages.grimoireId), eq(passages.type, "essay")),
-  )}`.mapWith(Number);
+  .where(and(inActiveGrimoire(passages.grimoireId), eq(passages.type, "essay")))}`.mapWith(Number);
 
 const RECORDED_KIND = EVENT_KIND.exclude(["slaying"]);
 
@@ -91,10 +85,4 @@ function accountFactsOf(
 }
 
 export type { AccountFacts };
-export {
-  ACTIVE_ESSAYS_COLUMN,
-  accountFactsOf,
-  countsColumn,
-  OPEN_COLUMN,
-  recordedKind,
-};
+export { ACTIVE_ESSAYS_COLUMN, accountFactsOf, countsColumn, OPEN_COLUMN, recordedKind };

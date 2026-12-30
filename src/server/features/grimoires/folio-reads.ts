@@ -1,8 +1,4 @@
-import {
-  CONTENT_OF,
-  type Passage,
-  type PassageId,
-} from "@/domain/features/passages/passage.ts";
+import { CONTENT_OF, type Passage, type PassageId } from "@/domain/features/passages/passage.ts";
 import type { PassagePin } from "@/domain/features/passages/passage-pin-layout.ts";
 import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
@@ -14,10 +10,7 @@ import {
   outlineSummary,
 } from "@/shared/features/essays/outline.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
-import type {
-  PassageContent,
-  PassageSummary,
-} from "@/shared/features/passages/passage-summary.ts";
+import type { PassageContent, PassageSummary } from "@/shared/features/passages/passage-summary.ts";
 
 interface Folio {
   readonly passages: PassageSummary[];
@@ -47,9 +40,7 @@ function toFolio(grimoireId: GrimoireId, row: FolioRow): Folio {
     switch (kind) {
       case "essay": {
         const outline = (nodes.get(id) ?? []).map(outlineNode);
-        const essay = outlineSummary(
-          outlineBranch(outlineChildren(outline), null),
-        );
+        const essay = outlineSummary(outlineBranch(outlineChildren(outline), null));
         return { kind, essay };
       }
       case "zotero":
@@ -67,11 +58,7 @@ function toFolio(grimoireId: GrimoireId, row: FolioRow): Folio {
     }
   }
   const summaries = row.passages.map(
-    ({
-      pinnedPosition: _place,
-      pinnedRow: _row,
-      ...passage
-    }): PassageSummary => ({
+    ({ pinnedPosition: _place, pinnedRow: _row, ...passage }): PassageSummary => ({
       passage,
       href: grimoirePath(grimoireId, passage.id),
       content: contentOf(passage),
@@ -86,9 +73,7 @@ function toFolio(grimoireId: GrimoireId, row: FolioRow): Folio {
     })
     .sort((left, right) => left.position - right.position)
     .map(({ pin }) => pin);
-  const tallies: TallyGrimoire | undefined = row.passages.some(
-    ({ type }) => type === "tally",
-  )
+  const tallies: TallyGrimoire | undefined = row.passages.some(({ type }) => type === "tally")
     ? {
         today: row.today,
         tallies: row.tallies,

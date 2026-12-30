@@ -1,7 +1,4 @@
-import type {
-  EntryRun,
-  WorksCitedEntry,
-} from "@/domain/features/zotero/zotero.ts";
+import type { EntryRun, WorksCitedEntry } from "@/domain/features/zotero/zotero.ts";
 import { plainText } from "@/shared/features/zotero/entry-text.ts";
 
 const TAG = /<(?<closing>\/?)(?<name>[a-z][a-z0-9]*)(?<attributes>[^>]*)>/giu;
@@ -52,11 +49,7 @@ function decoded(text: string): string {
   });
 }
 
-function isItalicInside(
-  name: string,
-  attributes: string,
-  isItalicAround: boolean,
-): boolean {
+function isItalicInside(name: string, attributes: string, isItalicAround: boolean): boolean {
   if (ITALIC_TAGS.has(name)) {
     return true;
   }
@@ -100,11 +93,7 @@ function entryFromBib(html: string): WorksCitedEntry {
   const italics: boolean[] = [false];
   let at = 0;
   for (const match of html.matchAll(TAG)) {
-    const {
-      closing = "",
-      name: tag = "",
-      attributes = "",
-    } = match.groups ?? {};
+    const { closing = "", name: tag = "", attributes = "" } = match.groups ?? {};
     runs.push({
       text: decoded(html.slice(at, match.index)),
       italic: italics.at(-1) === true,
@@ -131,9 +120,7 @@ const COLLATOR = new Intl.Collator("en", {
 });
 
 function sortText(entry: WorksCitedEntry): string {
-  return plainText(entry)
-    .replace(OPENING_MARKS, "")
-    .replace(LEADING_ARTICLE, "");
+  return plainText(entry).replace(OPENING_MARKS, "").replace(LEADING_ARTICLE, "");
 }
 
 function inWorksCitedOrder<
@@ -146,10 +133,7 @@ function inWorksCitedOrder<
   keyed.sort(
     (first, second) =>
       COLLATOR.compare(first.text, second.text) ||
-      COLLATOR.compare(
-        plainText(first.reference.entry),
-        plainText(second.reference.entry),
-      ) ||
+      COLLATOR.compare(plainText(first.reference.entry), plainText(second.reference.entry)) ||
       first.reference.key.localeCompare(second.reference.key),
   );
   return keyed.map(({ reference }) => reference);

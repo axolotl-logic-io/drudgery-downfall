@@ -1,8 +1,5 @@
 import { ratingAfter } from "@/rules/features/priorities/priority-rating.ts";
-import {
-  NEW_PRIORITY,
-  SETTLED_DEVIATION,
-} from "@/shared/constants/priorities.ts";
+import { NEW_PRIORITY, SETTLED_DEVIATION } from "@/shared/constants/priorities.ts";
 import { seededRandom } from "./seeded-random.ts";
 
 const TOP = 3;
@@ -35,9 +32,7 @@ interface Ranking {
 
 // The Box-Muller transform: most preferences are near the middle.
 function randomPreference(random: () => number): number {
-  return (
-    Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random())
-  );
+  return Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
 }
 
 function average(values: readonly number[]): number {
@@ -58,10 +53,7 @@ function takeNextPair(unseen: Set<Pair>): Pair | undefined {
   let bestGap = Number.POSITIVE_INFINITY;
   for (const pair of unseen) {
     const { first, second } = pair;
-    const deviation = Math.max(
-      first.priority.deviation,
-      second.priority.deviation,
-    );
+    const deviation = Math.max(first.priority.deviation, second.priority.deviation);
     const gap = Math.abs(first.priority.rating - second.priority.rating);
     if (
       !(
@@ -92,9 +84,7 @@ function answer({ first, second }: Pair, random: () => number): void {
 
 function isRankedRight({ first, second }: Pair): boolean {
   return (
-    (first.priority.rating - second.priority.rating) *
-      (first.preference - second.preference) >
-    0
+    (first.priority.rating - second.priority.rating) * (first.preference - second.preference) > 0
   );
 }
 
@@ -118,21 +108,14 @@ function simulatedRanking(tasks: number, seed: number): Ranking {
     answer(pair, random);
     pair = takeNextPair(unseen);
   }
-  const ranked = items.toSorted(
-    (one, other) => other.priority.rating - one.priority.rating,
-  );
-  const preferred = items.toSorted(
-    (one, other) => other.preference - one.preference,
-  );
+  const ranked = items.toSorted((one, other) => other.priority.rating - one.priority.rating);
+  const preferred = items.toSorted((one, other) => other.preference - one.preference);
   const favorites = new Set(preferred.slice(0, TOP));
   return {
     comparisons: pairs.length - unseen.size,
     pairsRight: pairs.filter(isRankedRight).length / pairs.length,
-    topFound:
-      ranked.slice(0, TOP).filter((item) => favorites.has(item)).length / TOP,
-    slotsOff: average(
-      ranked.map((item, slot) => Math.abs(slot - preferred.indexOf(item))),
-    ),
+    topFound: ranked.slice(0, TOP).filter((item) => favorites.has(item)).length / TOP,
+    slotsOff: average(ranked.map((item, slot) => Math.abs(slot - preferred.indexOf(item)))),
   };
 }
 

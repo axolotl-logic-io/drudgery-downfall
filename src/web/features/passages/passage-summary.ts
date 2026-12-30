@@ -7,10 +7,7 @@ import { itemWords } from "@/web/shared/features/passages/item-words.ts";
 
 type PinChanger = (passage: PassageId, pinned: boolean) => void;
 
-function passageSize(
-  t: Translate,
-  { passage, content }: PassageSummary,
-): string {
+function passageSize(t: Translate, { passage, content }: PassageSummary): string {
   switch (content.kind) {
     case "essay":
       return t("essay.words", { count: content.essay.words });

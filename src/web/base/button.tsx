@@ -9,10 +9,7 @@ import {
 import { Icon } from "@/web/base/icon.tsx";
 import { useIsHydrated } from "@/web/base/use-hydrated.ts";
 
-type ButtonProps = Omit<
-  ComponentProps<"button">,
-  "aria-busy" | "aria-pressed"
-> & {
+type ButtonProps = Omit<ComponentProps<"button">, "aria-busy" | "aria-pressed"> & {
   readonly busy?: boolean;
   readonly pressed?: boolean | undefined;
   readonly attached?: boolean;
@@ -71,8 +68,7 @@ function Button({
     }),
     "aria-label": label ?? props["aria-label"],
   };
-  const settling: "" | undefined =
-    type === "button" && !hydrated ? "" : undefined;
+  const settling: "" | undefined = type === "button" && !hydrated ? "" : undefined;
   const isBusy = busy === true;
   return (
     <button

@@ -59,10 +59,7 @@ function ReorderHandle({
     }
     const origin = pointerOriginRef.current;
     if (origin !== undefined && !draggedRef.current) {
-      if (
-        Math.hypot(event.clientX - origin.x, event.clientY - origin.y) <
-        DRAG_THRESHOLD
-      ) {
+      if (Math.hypot(event.clientX - origin.x, event.clientY - origin.y) < DRAG_THRESHOLD) {
         return;
       }
       draggedRef.current = true;

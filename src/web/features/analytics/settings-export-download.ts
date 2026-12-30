@@ -9,16 +9,11 @@ type Bytes = Uint8Array<ArrayBuffer>;
 // A screen reader says each new amount, so they can't come often.
 const PROGRESS_EVERY_MS = 5000;
 
-function countBytes(
-  onProgress: (bytes: number) => void,
-): TransformStream<Bytes, Bytes> {
+function countBytes(onProgress: (bytes: number) => void): TransformStream<Bytes, Bytes> {
   let bytes = 0;
   let toldAt = systemNowMs();
   return new TransformStream({
-    transform: (
-      chunk: Bytes,
-      controller: TransformStreamDefaultController<Bytes>,
-    ): void => {
+    transform: (chunk: Bytes, controller: TransformStreamDefaultController<Bytes>): void => {
       bytes += chunk.byteLength;
       const now = systemNowMs();
       if (now - toldAt >= PROGRESS_EVERY_MS) {
@@ -50,10 +45,9 @@ async function downloadExport(
     if (!response.ok || response.body === null) {
       return "failed";
     }
-    const file = await new Response(
-      response.body.pipeThrough(countBytes(onProgress)),
-      { headers: { "Content-Type": "application/json" } },
-    ).blob();
+    const file = await new Response(response.body.pipeThrough(countBytes(onProgress)), {
+      headers: { "Content-Type": "application/json" },
+    }).blob();
     if (!(await isWhole(file))) {
       return "failed";
     }

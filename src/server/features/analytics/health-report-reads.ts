@@ -13,14 +13,8 @@ import {
   readReport,
   reportWindow,
 } from "@/server/features/analytics/report-window.ts";
-import {
-  errorEvents,
-  errorGroups,
-} from "@/server/shared/db/tables/tracked-errors.ts";
-import {
-  actionEvents,
-  pageSpeeds,
-} from "@/server/shared/db/tables/usage-events.ts";
+import { errorEvents, errorGroups } from "@/server/shared/db/tables/tracked-errors.ts";
+import { actionEvents, pageSpeeds } from "@/server/shared/db/tables/usage-events.ts";
 import { utcDate } from "@/shared/utc-date.ts";
 
 // The limits of a "good" result from https://web.dev/articles/vitals. A page is
@@ -102,9 +96,7 @@ function readHealthReport(options: ReportOptions): Promise<HealthReport> {
     const signedIn = await tx.execute<ErrorCount>(
       errorCounts(window, sql`saved.user_id is not null`),
     );
-    const signedOut = await tx.execute<ErrorCount>(
-      errorCounts(window, sql`saved.user_id is null`),
-    );
+    const signedOut = await tx.execute<ErrorCount>(errorCounts(window, sql`saved.user_id is null`));
     const totals = await tx.execute<ErrorTotals>(errorTotals(window));
     const failed = await tx.execute<FailedAction>(failedActions(window));
     const slow = await tx.execute<SlowPage>(slowPages(window));

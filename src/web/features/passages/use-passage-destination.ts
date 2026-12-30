@@ -34,22 +34,16 @@ function usePassageDestination<
   omitPassage?: string,
 ): Destination<Grimoire, Passage> {
   const t = useTranslations();
-  const [chosenGrimoire, setChosenGrimoire] = useState<string | undefined>(
-    undefined,
-  );
-  const [chosenPassage, setChosenPassage] = useState<string | undefined>(
-    undefined,
-  );
+  const [chosenGrimoire, setChosenGrimoire] = useState<string | undefined>(undefined);
+  const [chosenPassage, setChosenPassage] = useState<string | undefined>(undefined);
   const grimoireId = chosenGrimoire ?? initialGrimoireId;
   function chooseGrimoire(id?: string): void {
     setChosenGrimoire(id);
     setChosenPassage(undefined);
   }
   const grimoire = grimoires.find(({ id }) => id === grimoireId);
-  const passages =
-    grimoire?.passages.filter(({ id }) => id !== omitPassage) ?? [];
-  const passage =
-    passages.find(({ id }) => id === chosenPassage) ?? passages[0];
+  const passages = grimoire?.passages.filter(({ id }) => id !== omitPassage) ?? [];
+  const passage = passages.find(({ id }) => id === chosenPassage) ?? passages[0];
   return {
     grimoireId,
     grimoire,

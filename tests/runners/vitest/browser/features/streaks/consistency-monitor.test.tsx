@@ -44,44 +44,26 @@ const NEW: TaskConsistency = {
 };
 
 test("shows how often each task is done, and on which days", async () => {
-  await render(
-    inPageFrame(<ConsistencyMonitor tasks={[RISING, FALLING, NEW]} />),
-  );
+  await render(inPageFrame(<ConsistencyMonitor tasks={[RISING, FALLING, NEW]} />));
   const daily = page.getByRole(...named("table", t("cadence.daily.heading")));
   const weekly = page.getByRole(...named("table", t("cadence.weekly.heading")));
 
   await expect
-    .element(
-      daily.getByRole(...named("img", `${STRETCH}: done on 40 of 52 Mondays`)),
-    )
+    .element(daily.getByRole(...named("img", `${STRETCH}: done on 40 of 52 Mondays`)))
     .toBeVisible();
   await expect.element(daily.getByText("4.4×")).toBeVisible();
+  await expect.element(daily.getByText(t("consistency.up", { amount: "1.4" }))).toBeVisible();
   await expect
-    .element(daily.getByText(t("consistency.up", { amount: "1.4" })))
+    .element(weekly.getByRole(...named("img", "Send the note: done on a Tuesday in 0 of 52 weeks")))
     .toBeVisible();
-  await expect
-    .element(
-      weekly.getByRole(
-        ...named("img", "Send the note: done on a Tuesday in 0 of 52 weeks"),
-      ),
-    )
-    .toBeVisible();
-  await expect
-    .element(weekly.getByText(t("consistency.down", { amount: "1.1" })))
-    .toBeVisible();
-  await expect
-    .element(page.getByText(t("consistency.monthly.tooNew", { count: 3 })))
-    .toBeVisible();
+  await expect.element(weekly.getByText(t("consistency.down", { amount: "1.1" }))).toBeVisible();
+  await expect.element(page.getByText(t("consistency.monthly.tooNew", { count: 3 }))).toBeVisible();
 });
 
 test("fits a phone", async () => {
   await setViewport(PHONE_VIEWPORT);
-  await render(
-    inPageFrame(<ConsistencyMonitor tasks={[RISING, FALLING, NEW]} />),
-  );
-  const table = await page
-    .getByRole(...named("table", t("cadence.daily.heading")))
-    .findElement();
+  await render(inPageFrame(<ConsistencyMonitor tasks={[RISING, FALLING, NEW]} />));
+  const table = await page.getByRole(...named("table", t("cadence.daily.heading"))).findElement();
 
   expect(table.scrollWidth).toBeLessThanOrEqual(table.clientWidth);
 });
@@ -90,10 +72,6 @@ test("says how to add a task when none repeats", async () => {
   await render(<ConsistencyMonitor tasks={[]} />);
 
   await expect
-    .element(
-      page.getByText(
-        t("consistency.noTasks", { widget: t("home.widgets.recurring.name") }),
-      ),
-    )
+    .element(page.getByText(t("consistency.noTasks", { widget: t("home.widgets.recurring.name") })))
     .toBeVisible();
 });

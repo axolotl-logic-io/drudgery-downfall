@@ -16,10 +16,7 @@ import type {
 } from "@/domain/features/tallies/tally.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import {
-  type Feedback,
-  useGrimoireAction,
-} from "@/web/features/grimoires/use-grimoire-action.ts";
+import { type Feedback, useGrimoireAction } from "@/web/features/grimoires/use-grimoire-action.ts";
 import { withTallyChange } from "@/web/features/tallies/tally.ts";
 import { useNotification } from "@/web/shared/use-notification.ts";
 
@@ -61,36 +58,30 @@ function useTallyCards(
     start,
     run: save,
     busy,
-  } = useGrimoireAction(
-    ({ id, change }: ShownChange): Promise<ActionResult<SavedTallyDay>> => {
-      if (change.kind === "increment") {
-        return incrementTallyAction({ grimoireId, id, amount: change.amount });
-      }
-      if (change.kind === "undo-increment") {
-        return undoIncrementAction({
-          grimoireId,
-          id,
-          date: change.date,
-          amount: change.amount,
-        });
-      }
-      return setTallyDayAction({
+  } = useGrimoireAction(({ id, change }: ShownChange): Promise<ActionResult<SavedTallyDay>> => {
+    if (change.kind === "increment") {
+      return incrementTallyAction({ grimoireId, id, amount: change.amount });
+    }
+    if (change.kind === "undo-increment") {
+      return undoIncrementAction({
         grimoireId,
         id,
         date: change.date,
-        total: change.total,
+        amount: change.amount,
       });
-    },
-    t("tallies.saveFailed"),
-  );
+    }
+    return setTallyDayAction({
+      grimoireId,
+      id,
+      date: change.date,
+      total: change.total,
+    });
+  }, t("tallies.saveFailed"));
   const [shown, showChange] = useOptimistic(tallies, withChange);
   function report({ status, problem }: Feedback<SavedTallyDay>): void {
     notify(problem ?? status, { error: problem !== undefined });
   }
-  function reportWithUndo(
-    { id, change }: ShownChange,
-    feedback: Feedback<SavedTallyDay>,
-  ): void {
+  function reportWithUndo({ id, change }: ShownChange, feedback: Feedback<SavedTallyDay>): void {
     const { status, saved } = feedback;
     if (change.kind !== "increment" || saved === undefined) {
       report(feedback);

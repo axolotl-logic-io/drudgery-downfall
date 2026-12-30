@@ -29,9 +29,7 @@ const STATUS_REQUEST = z.object({
   status: GRIMOIRE_STATUS,
 });
 
-async function startGrimoireAction(
-  request: unknown,
-): Promise<StartGrimoireProblem> {
+async function startGrimoireAction(request: unknown): Promise<StartGrimoireProblem> {
   const t = await getTranslations();
   return await recordedAction(
     "grimoire.create",
@@ -72,9 +70,7 @@ async function startGrimoireAction(
   );
 }
 
-async function changeGrimoireStatusAction(
-  request: unknown,
-): Promise<ActionResult> {
+async function changeGrimoireStatusAction(request: unknown): Promise<ActionResult> {
   const t = await getTranslations();
   return await recordedAction(
     "grimoire.change-status",

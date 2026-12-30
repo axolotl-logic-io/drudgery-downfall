@@ -1,21 +1,10 @@
 "use client";
 
-import {
-  type JSX,
-  type ReactNode,
-  use,
-  useCallback,
-  useMemo,
-  useState,
-} from "react";
+import { type JSX, type ReactNode, use, useCallback, useMemo, useState } from "react";
 
 import { HeaderPanelContext } from "@/web/features/site/header-panel-context.ts";
 
-function HeaderPanelProvider({
-  children,
-}: {
-  readonly children: ReactNode;
-}): JSX.Element {
+function HeaderPanelProvider({ children }: { readonly children: ReactNode }): JSX.Element {
   const [host, setHost] = useState<HTMLElement | null>(null);
   const [shell, setShell] = useState<HTMLDivElement | null>(null);
   const value = useMemo(() => ({ host, setHost, shell }), [host, shell]);
@@ -28,11 +17,7 @@ function HeaderPanelProvider({
   );
 }
 
-function HeaderPanelControl({
-  className,
-}: {
-  readonly className: string;
-}): JSX.Element {
+function HeaderPanelControl({ className }: { readonly className: string }): JSX.Element {
   const setHost = use(HeaderPanelContext)?.setHost;
   const register = useCallback(
     (host: HTMLDivElement | null): (() => void) | undefined => {

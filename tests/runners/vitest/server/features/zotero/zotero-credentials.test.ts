@@ -13,10 +13,7 @@ import {
 } from "@/server/features/zotero/zotero-connection-writes.ts";
 import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import {
-  zoteroAuthorizations,
-  zoteroConnections,
-} from "@/server/shared/db/tables/zotero.ts";
+import { zoteroAuthorizations, zoteroConnections } from "@/server/shared/db/tables/zotero.ts";
 import { AppError } from "@/shared/app-error.ts";
 
 async function sealedKeyOf(owner: UserId): Promise<string> {
@@ -44,26 +41,16 @@ describe("stored Zotero credentials", () => {
     await expect(readZoteroKey(owner)).resolves.toMatchObject({
       apiKey: earlierKey,
     });
-    await expect(saveZoteroConnection(owner, apiKey, access)).resolves.toBe(
-      earlierKey,
-    );
+    await expect(saveZoteroConnection(owner, apiKey, access)).resolves.toBe(earlierKey);
 
     const replacedKey = await sealedKeyOf(owner);
 
     expect(replacedKey).not.toContain(apiKey);
-    await expect(
-      saveZoteroConnection(owner, apiKey, access),
-    ).resolves.toBeUndefined();
-    await expect(endZoteroConnection(owner, earlierKey)).resolves.toBe(
-      "missing",
-    );
+    await expect(saveZoteroConnection(owner, apiKey, access)).resolves.toBeUndefined();
+    await expect(endZoteroConnection(owner, earlierKey)).resolves.toBe("missing");
     await expect(readZoteroKey(owner)).resolves.toMatchObject({ apiKey });
-    await expect(endZoteroConnection(owner, replacedKey)).resolves.toBe(
-      "missing",
-    );
-    await expect(
-      endZoteroConnection(owner, await sealedKeyOf(owner)),
-    ).resolves.toBe("ended");
+    await expect(endZoteroConnection(owner, replacedKey)).resolves.toBe("missing");
+    await expect(endZoteroConnection(owner, await sealedKeyOf(owner))).resolves.toBe("ended");
     await expect(readZoteroKey(owner)).resolves.toBeUndefined();
   });
 
@@ -72,15 +59,11 @@ describe("stored Zotero credentials", () => {
     const access = { zoteroUserId: "123", username: "reader" };
     const earlierKey = "earlier-key";
     const apiKey = "current-key";
-    await withOtherSessionSecret(() =>
-      saveZoteroConnection(owner, earlierKey, access),
-    );
+    await withOtherSessionSecret(() => saveZoteroConnection(owner, earlierKey, access));
     const earlierSealedKey = await sealedKeyOf(owner);
     const log = spyOnErrorLog();
     await expect(readZoteroKey(owner)).resolves.toBeUndefined();
-    await expect(
-      saveZoteroConnection(owner, apiKey, access),
-    ).resolves.toBeUndefined();
+    await expect(saveZoteroConnection(owner, apiKey, access)).resolves.toBeUndefined();
 
     expect(log).toHaveBeenLastCalledWith(
       "[zotero-error] key-not-revoked in saveZoteroConnection",
@@ -131,16 +114,15 @@ describe("stored Zotero credentials", () => {
         .from(zoteroAuthorizations)
         .where(eq(zoteroAuthorizations.token, expiredToken)),
     ).resolves.toStrictEqual([]);
-    await expect(
-      takeZoteroAuthorization(other, legacyToken),
-    ).resolves.toStrictEqual({ secret, returnTo });
+    await expect(takeZoteroAuthorization(other, legacyToken)).resolves.toStrictEqual({
+      secret,
+      returnTo,
+    });
     await expect(takeZoteroAuthorization(owner, token)).resolves.toStrictEqual({
       secret,
       returnTo,
     });
-    await expect(
-      takeZoteroAuthorization(owner, token),
-    ).resolves.toBeUndefined();
+    await expect(takeZoteroAuthorization(owner, token)).resolves.toBeUndefined();
   });
 
   test("an OAuth request can be retried after restoring the encryption key", async () => {
@@ -152,9 +134,7 @@ describe("stored Zotero credentials", () => {
 
     vi.stubEnv("SESSION_SECRET", undefined);
     try {
-      await expect(takeZoteroAuthorization(owner, token)).rejects.toThrow(
-        AppError,
-      );
+      await expect(takeZoteroAuthorization(owner, token)).rejects.toThrow(AppError);
     } finally {
       vi.unstubAllEnvs();
     }

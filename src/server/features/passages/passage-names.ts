@@ -1,15 +1,9 @@
 import { and, eq, ne, type SQLWrapper, sql } from "drizzle-orm";
-import type {
-  PassageId,
-  PassageNameConflict,
-} from "@/domain/features/passages/passage.ts";
+import type { PassageId, PassageNameConflict } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
-import {
-  passageNameKey,
-  passages,
-} from "@/server/shared/db/tables/passages.ts";
+import { passageNameKey, passages } from "@/server/shared/db/tables/passages.ts";
 
 type NameConflict = Omit<PassageNameConflict, "kind">;
 

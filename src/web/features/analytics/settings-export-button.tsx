@@ -22,11 +22,7 @@ type ExportState =
   | { readonly kind: "idle" | "preparing" | ExportResult }
   | { readonly kind: "downloading"; readonly bytes: number };
 
-const ERRORS: ReadonlySet<ExportState["kind"]> = new Set([
-  "busy",
-  "failed",
-  "limited",
-]);
+const ERRORS: ReadonlySet<ExportState["kind"]> = new Set(["busy", "failed", "limited"]);
 
 const BYTES_PER_TENTH_MB = 100_000;
 const TENTHS = 10;
@@ -58,19 +54,11 @@ function statusOf(t: Translate, state: ExportState): string | undefined {
   }
 }
 
-function ExportButton({
-  isEveryone = false,
-}: {
-  readonly isEveryone?: boolean;
-}): JSX.Element {
+function ExportButton({ isEveryone = false }: { readonly isEveryone?: boolean }): JSX.Element {
   const t = useTranslations();
   const [state, setState] = useState<ExportState>({ kind: "idle" });
-  const label = isEveryone
-    ? t("analytics.exportAllButton")
-    : t("analytics.exportButton");
-  const hint = isEveryone
-    ? t("analytics.exportAllHint")
-    : t("analytics.exportHint");
+  const label = isEveryone ? t("analytics.exportAllButton") : t("analytics.exportButton");
+  const hint = isEveryone ? t("analytics.exportAllHint") : t("analytics.exportHint");
   const { hintId, wiring } = useFieldIds({ hint });
   const isBusy = state.kind === "preparing" || state.kind === "downloading";
 
@@ -93,20 +81,12 @@ function ExportButton({
   return (
     <Stack gap={2}>
       <div>
-        <Button
-          {...wiring}
-          busy={isBusy}
-          onClick={startDownload}
-          variant="secondary"
-        >
+        <Button {...wiring} busy={isBusy} onClick={startDownload} variant="secondary">
           {label}
         </Button>
       </div>
       <FieldHint id={hintId}>{hint}</FieldHint>
-      <FormStatus
-        error={ERRORS.has(state.kind)}
-        icon={isBusy ? "hourglass" : "check"}
-      >
+      <FormStatus error={ERRORS.has(state.kind)} icon={isBusy ? "hourglass" : "check"}>
         {statusOf(t, state)}
       </FormStatus>
     </Stack>

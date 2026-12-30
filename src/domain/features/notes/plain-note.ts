@@ -9,11 +9,7 @@ const TRAILING_SPACE = /[ \t]+\n/gu;
 const TIDY_NOTE = z
   .string()
   .transform((text) =>
-    text
-      .replace(NEWLINE, "\n")
-      .replace(TRAILING_SPACE, "\n")
-      .replace(BLANK_LINES, "\n\n")
-      .trim(),
+    text.replace(NEWLINE, "\n").replace(TRAILING_SPACE, "\n").replace(BLANK_LINES, "\n\n").trim(),
   );
 
 const NOTE_TEXT = TIDY_NOTE.refine((text) => isWithinLength(text, NOTE_MAX));

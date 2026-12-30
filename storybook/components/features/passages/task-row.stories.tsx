@@ -1,12 +1,7 @@
 import type { ComponentType, JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import {
-  DONE_TASK,
-  OPEN_TASK,
-  RECURRING_TASK,
-  TASKS,
-} from "#storybook/shared/passages.ts";
+import { DONE_TASK, OPEN_TASK, RECURRING_TASK, TASKS } from "#storybook/shared/passages.ts";
 import { TaskRow } from "@/web/features/passages/task-row.tsx";
 
 const meta = preview.meta({

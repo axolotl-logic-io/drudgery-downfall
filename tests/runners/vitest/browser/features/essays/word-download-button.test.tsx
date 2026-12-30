@@ -16,17 +16,13 @@ vi.mock(import("@/web/features/essays/export-word.ts"), () => ({
 }));
 
 const FILENAME = exportFilename("River towns", "docx");
-const download = page.getByRole(
-  ...named("button", t("essay.download", { filename: FILENAME })),
-);
+const download = page.getByRole(...named("button", t("essay.download", { filename: FILENAME })));
 
 let saved: string[] = [];
 
 async function openWord(): Promise<void> {
   await render(
-    <ExportPage
-      essay={{ title: "River towns", body: [], omitted: [], worksCited: [] }}
-    />,
+    <ExportPage essay={{ title: "River towns", body: [], omitted: [], worksCited: [] }} />,
   );
   await page.getByRole(...named("tab", t("essay.word"))).click();
 }
@@ -34,11 +30,11 @@ async function openWord(): Promise<void> {
 describe("an essay's Word download", () => {
   beforeEach(() => {
     saved = [];
-    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
-      function save(this: HTMLAnchorElement): void {
-        saved.push(this.download);
-      },
-    );
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function save(
+      this: HTMLAnchorElement,
+    ): void {
+      saved.push(this.download);
+    });
   });
 
   test("the page saves the Word file once it is ready", async () => {

@@ -15,14 +15,8 @@ import {
 } from "react";
 import type { Citation } from "@/domain/features/essays/citation.ts";
 import type { Translate } from "@/i18n/translate.ts";
-import {
-  CITATION_MARKER,
-  citationMarker,
-} from "@/shared/features/essays/citation-marker.ts";
-import {
-  citationParts,
-  paragraphText,
-} from "@/shared/features/essays/paragraph.ts";
+import { CITATION_MARKER, citationMarker } from "@/shared/features/essays/citation-marker.ts";
+import { citationParts, paragraphText } from "@/shared/features/essays/paragraph.ts";
 import { wordCount } from "@/shared/features/essays/prose.ts";
 import {
   deleteRange,
@@ -39,15 +33,10 @@ import {
 function paintChips(
   t: Translate,
   field: HTMLElement,
-  {
-    busy,
-    selectedMarker,
-  }: { readonly busy: boolean; readonly selectedMarker: string | undefined },
+  { busy, selectedMarker }: { readonly busy: boolean; readonly selectedMarker: string | undefined },
   citations: ReadonlyMap<string, Citation>,
 ): void {
-  for (const chip of field.querySelectorAll<HTMLButtonElement>(
-    "[data-marker]",
-  )) {
+  for (const chip of field.querySelectorAll<HTMLButtonElement>("[data-marker]")) {
     const { marker } = chip.dataset;
     const citation = citations.get(marker ?? "");
     const text = citation?.text ?? "…";
@@ -71,10 +60,7 @@ function paintChips(
 const CITATION_CHIP =
   "inline-block min-h-citation max-w-full cursor-pointer wrap-anywhere rounded-control bg-primary/15 px-1.5 align-baseline font-semibold text-foreground data-[missing=true]:bg-field/70 data-[missing=true]:text-muted data-[selected=true]:outline-2 data-[selected=true]:outline-primary data-[selected=true]:outline-offset-1";
 
-function proseContent(
-  prose: string,
-  citations: readonly Citation[],
-): DocumentFragment {
+function proseContent(prose: string, citations: readonly Citation[]): DocumentFragment {
   const content = document.createDocumentFragment();
   for (const { text, marker } of citationParts(prose, citations)) {
     if (marker === undefined) {
@@ -138,9 +124,7 @@ function ParagraphField({
       t,
       field,
       { busy, selectedMarker },
-      new Map(
-        citations.map((citation) => [citationMarker(citation.id), citation]),
-      ),
+      new Map(citations.map((citation) => [citationMarker(citation.id), citation])),
     );
   }, [busy, citations, draft, fieldRef, selectedMarker, t]);
   const focusOpened = useEffectEvent((): void => {
@@ -172,10 +156,7 @@ function ParagraphField({
     const text = readProse(range.cloneContents());
     if (text.search(CITATION_MARKER) >= 0) {
       event.preventDefault();
-      event.clipboardData.setData(
-        "text/plain",
-        paragraphText({ text, citations }),
-      );
+      event.clipboardData.setData("text/plain", paragraphText({ text, citations }));
       event.clipboardData.setData(PROSE_TYPE, text);
       deleteRange(range);
     }
@@ -184,8 +165,7 @@ function ParagraphField({
     const prose = data.getData(PROSE_TYPE);
     const known = new Set(citations.map(({ id }) => citationMarker(id)));
     const markers = prose.match(CITATION_MARKER) ?? [];
-    return prose !== "" &&
-      markers.every((marker) => known.has(marker) && !draft.includes(marker))
+    return prose !== "" && markers.every((marker) => known.has(marker) && !draft.includes(marker))
       ? prose
       : undefined;
   }
@@ -196,8 +176,7 @@ function ParagraphField({
       return;
     }
     const prose =
-      cutProse(event.clipboardData) ??
-      plainProse(event.clipboardData.getData("text/plain"));
+      cutProse(event.clipboardData) ?? plainProse(event.clipboardData.getData("text/plain"));
     insertContent(range, proseContent(prose, citations));
   }
   function startDrag(event: DragEvent<HTMLDivElement>): void {

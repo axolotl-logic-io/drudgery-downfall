@@ -1,19 +1,12 @@
 import { mkdtempDisposable } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  inheritedEnvironment,
-  updateProcessEnvironment,
-} from "#scripts/node-environment.mts";
+import { inheritedEnvironment, updateProcessEnvironment } from "#scripts/node-environment.mts";
 import { ROOT } from "#scripts/repository-root.mts";
 import { startFakeZotero } from "#tests/shared/zotero/fake-zotero.ts";
 import { fakeZoteroClientEnvironment } from "#tests/shared/zotero/fake-zotero-client.mts";
 import { closeDb } from "@/server/shared/db/client.ts";
-import {
-  DEVELOPER_EMAIL,
-  DEVELOPER_NAME,
-  localSettings,
-} from "./environment.ts";
+import { DEVELOPER_EMAIL, DEVELOPER_NAME, localSettings } from "./environment.ts";
 import { seedNewAccount } from "./seed-account.ts";
 
 const SEALING_SECRETS = ["SESSION_SECRET", "ZOTERO_KEY_SECRET"];
@@ -33,12 +26,8 @@ function sealingSecrets(): Record<string, string> {
 }
 
 /** Makes the developer account with sample data, if it's missing. */
-async function seedDeveloperAccount(
-  databaseUrl: string,
-): Promise<"seeded" | "kept"> {
-  await using outbox = await mkdtempDisposable(
-    join(tmpdir(), "drudgery-downfall-seed-outbox-"),
-  );
+async function seedDeveloperAccount(databaseUrl: string): Promise<"seeded" | "kept"> {
+  await using outbox = await mkdtempDisposable(join(tmpdir(), "drudgery-downfall-seed-outbox-"));
   const zotero = await startFakeZotero();
   // The sample data sends invitations, which must not reach Resend.
   updateProcessEnvironment({

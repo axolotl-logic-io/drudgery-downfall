@@ -29,10 +29,7 @@ function deleteBatch(now: Date): Promise<StepResult> {
 
 async function deleteBatches(now: Date, startedAt: number): Promise<void> {
   const result = await deleteBatch(now);
-  if (
-    result === "more-left" &&
-    performance.now() - startedAt < LAST_BATCH_STARTS_MS
-  ) {
+  if (result === "more-left" && performance.now() - startedAt < LAST_BATCH_STARTS_MS) {
     await deleteBatches(now, startedAt);
   }
 }

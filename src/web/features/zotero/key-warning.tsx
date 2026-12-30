@@ -8,12 +8,7 @@ function KeyWarning({ children }: { readonly children: string }): JSX.Element {
   return (
     <>
       {children}{" "}
-      <TextLink
-        as="a"
-        href={ZOTERO_KEYS_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
+      <TextLink as="a" href={ZOTERO_KEYS_URL} target="_blank" rel="noopener noreferrer">
         {t("zotero.setup.checkKeys")}
       </TextLink>
     </>

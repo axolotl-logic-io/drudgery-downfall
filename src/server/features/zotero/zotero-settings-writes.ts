@@ -1,17 +1,11 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { PassageNameConflict } from "@/domain/features/passages/passage.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import {
-  type NameConflict,
-  nameConflict,
-} from "@/server/features/passages/passage-names.ts";
+import { type NameConflict, nameConflict } from "@/server/features/passages/passage-names.ts";
 import { passageNameOf } from "@/server/features/zotero/zotero-values.ts";
 import { lockOwnedZoteroPassage } from "@/server/features/zotero/zotero-write-locks.ts";
 import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
-import {
-  passageOwnedBy,
-  zoteroPassageOwnedBy,
-} from "@/server/shared/db/owner-scope.ts";
+import { passageOwnedBy, zoteroPassageOwnedBy } from "@/server/shared/db/owner-scope.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { zoteroPassages } from "@/server/shared/db/tables/zotero.ts";
@@ -26,12 +20,7 @@ async function saveZoteroPassageSettings(
   const outcome = await writeTransaction(
     "saveZoteroPassageSettings",
     async (tx) => {
-      const current = await lockOwnedZoteroPassage(
-        tx,
-        owner,
-        address,
-        "no key update",
-      );
+      const current = await lockOwnedZoteroPassage(tx, owner, address, "no key update");
       if (current === undefined) {
         return "missing";
       }
@@ -43,18 +32,12 @@ async function saveZoteroPassageSettings(
           customName: name !== passageNameOf(current.collectionName),
         })
         .where(
-          and(
-            eq(zoteroPassages.passageId, passageId),
-            zoteroPassageOwnedBy(owner),
-            isNameFree,
-          ),
+          and(eq(zoteroPassages.passageId, passageId), zoteroPassageOwnedBy(owner), isNameFree),
         );
       const passage = tx
         .update(passages)
         .set({ name })
-        .where(
-          and(eq(passages.id, passageId), passageOwnedBy(owner), isNameFree),
-        );
+        .where(and(eq(passages.id, passageId), passageOwnedBy(owner), isNameFree));
       const { rows } = await tx.execute<{ conflict: NameConflict }>(sql`
         with conflict as ${nameConflict(tx, grimoireId, name, passageId)},
         zotero as ${zotero},

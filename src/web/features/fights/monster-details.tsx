@@ -6,11 +6,7 @@ import { attackRules } from "@/web/features/fights/attack-rules.ts";
 import { FIGHT_STAT_STACK_CLASSES } from "@/web/features/fights/fight-classes.ts";
 import { MonsterArt } from "@/web/features/fights/monster-art.tsx";
 
-function MonsterAttackStat({
-  monster,
-}: {
-  readonly monster: Monster;
-}): JSX.Element {
+function MonsterAttackStat({ monster }: { readonly monster: Monster }): JSX.Element {
   const t = useTranslations();
   return (
     <div className={FIGHT_STAT_STACK_CLASSES}>
@@ -24,11 +20,7 @@ function MonsterAttackStat({
   );
 }
 
-function MonsterMedallion({
-  monster,
-}: {
-  readonly monster: Monster;
-}): JSX.Element {
+function MonsterMedallion({ monster }: { readonly monster: Monster }): JSX.Element {
   return (
     <Medallion>
       <MonsterArt monster={monster} />

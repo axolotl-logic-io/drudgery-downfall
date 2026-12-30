@@ -15,10 +15,7 @@ import type { Task, TaskId } from "@/domain/features/passages/task.ts";
 import type { Tally } from "@/domain/features/tallies/tally.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
-import {
-  isResting,
-  secondsToRest,
-} from "@/rules/features/grimoires/resting.ts";
+import { isResting, secondsToRest } from "@/rules/features/grimoires/resting.ts";
 import {
   MAX_MATCHES,
   readSearchRows,
@@ -66,10 +63,7 @@ function toFoundGrimoire(user: UserId, row: SearchGrimoire): FoundGrimoire {
     nextTaskNumber: row.nextTaskNumber,
     today: row.today,
     resting: isResting(row, row.now),
-    secondsLeft: Math.min(
-      row.secondsLeft,
-      secondsToRest(row, row.now) ?? row.secondsLeft,
-    ),
+    secondsLeft: Math.min(row.secondsLeft, secondsToRest(row, row.now) ?? row.secondsLeft),
     passages: new Map(),
   };
 }
@@ -107,10 +101,7 @@ function addPassage(
   }
 }
 
-function foundGrimoires(
-  user: UserId,
-  rows: readonly SearchRow[],
-): FoundGrimoire[] {
+function foundGrimoires(user: UserId, rows: readonly SearchRow[]): FoundGrimoire[] {
   const grimoires = new Map<GrimoireId, FoundGrimoire>();
   for (const row of rows) {
     const { grimoire } = row;
@@ -126,9 +117,7 @@ function foundGrimoires(
 
 function moveChoices(grimoires: readonly FoundGrimoire[]): MoveGrimoire[] {
   return grimoires
-    .toSorted(
-      (left, right) => right.createdAt.getTime() - left.createdAt.getTime(),
-    )
+    .toSorted((left, right) => right.createdAt.getTime() - left.createdAt.getTime())
     .map(({ grimoire, nextTaskNumber, passages: found }) => ({
       id: grimoire.id,
       name: grimoire.name,
@@ -145,9 +134,7 @@ function passageMatches(grimoires: readonly FoundGrimoire[]): PassageMatch[] {
   const choices = moveChoices(grimoires);
   const all = grimoires.flatMap((found) => {
     const { grimoire, today } = found;
-    const moveGrimoires = choices.filter(
-      ({ id, active }) => active || id === grimoire.id,
-    );
+    const moveGrimoires = choices.filter(({ id, active }) => active || id === grimoire.id);
     return Array.from(
       found.passages.values(),
       ({ passage, isNamed, contents, matches, tallies }) => {
@@ -172,29 +159,19 @@ function passageMatches(grimoires: readonly FoundGrimoire[]): PassageMatch[] {
   });
   const named = all.filter(({ isNamed }) => isNamed).slice(0, MAX_MATCHES);
   const shown = new Set(named);
-  const others = all.filter(
-    (each) => !shown.has(each) && each.match.matches.length > 0,
-  );
+  const others = all.filter((each) => !shown.has(each) && each.match.matches.length > 0);
   return [...named, ...others].map(({ match }) => match);
 }
 
-function nameMatches(
-  grimoires: readonly FoundGrimoire[],
-  search: string,
-): GrimoireNameMatch[] {
+function nameMatches(grimoires: readonly FoundGrimoire[], search: string): GrimoireNameMatch[] {
   const text = search.toLocaleLowerCase();
   return grimoires
     .filter(({ grimoire }) => grimoire.name.toLocaleLowerCase().includes(text))
-    .toSorted(
-      (left, right) => right.lastActive.getTime() - left.lastActive.getTime(),
-    )
+    .toSorted((left, right) => right.lastActive.getTime() - left.lastActive.getTime())
     .map(({ grimoire, resting }) => ({ grimoire, resting }));
 }
 
-async function searchGrimoires(
-  user: UserId,
-  search: string,
-): Promise<GrimoireSearchPage> {
+async function searchGrimoires(user: UserId, search: string): Promise<GrimoireSearchPage> {
   "use cache";
   return await withAppErrors(
     "searchGrimoires",

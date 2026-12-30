@@ -25,15 +25,9 @@ import { SurroundingParagraphs } from "@/web/features/essays/paragraph-context.t
 import { ParagraphLeaveDialog } from "@/web/features/essays/paragraph-dialogs.tsx";
 import { ParagraphDock } from "@/web/features/essays/paragraph-dock.tsx";
 import { ParagraphField } from "@/web/features/essays/paragraph-field.tsx";
-import {
-  paragraphGone,
-  useParagraphDraft,
-} from "@/web/features/essays/use-paragraph-draft.ts";
+import { paragraphGone, useParagraphDraft } from "@/web/features/essays/use-paragraph-draft.ts";
 import { useParagraphMove } from "@/web/features/essays/use-paragraph-move.ts";
-import {
-  essayPath,
-  paragraphPath,
-} from "@/web/shared/features/essays/essay-path.ts";
+import { essayPath, paragraphPath } from "@/web/shared/features/essays/essay-path.ts";
 import { useNotification } from "@/web/shared/use-notification.ts";
 
 function SectionHeading({
@@ -50,9 +44,7 @@ function SectionHeading({
   const t = useTranslations();
   return (
     <div className="flex items-center justify-between gap-2">
-      <Heading className="wrap-anywhere">
-        {section ?? t("essay.noSection")}
-      </Heading>
+      <Heading className="wrap-anywhere">{section ?? t("essay.noSection")}</Heading>
       {current !== undefined && (
         <Button
           ref={moveRef}
@@ -84,20 +76,13 @@ function CitationDialog({
   }
   return (
     <CitationSheet
-      title={
-        citationSheet.kind === "picker"
-          ? t("essay.citationPicker")
-          : t("essay.citation")
-      }
+      title={citationSheet.kind === "picker" ? t("essay.citationPicker") : t("essay.citation")}
       fieldRef={fieldRef}
       onClose={editor.closeCitation}
       finalFocus={editor.restoreCitationFocus}
     >
       {citationSheet.kind === "picker" && (
-        <CitationPicker
-          collections={collections}
-          onChoose={editor.selectReference}
-        />
+        <CitationPicker collections={collections} onChoose={editor.selectReference} />
       )}
       {citationSheet.kind === "details" && activeCitation !== undefined && (
         <CitationDetails
@@ -169,15 +154,8 @@ function ParagraphEditor({
     discardAndLeave,
     citationEditor,
   } = useParagraphDraft(address, target, view, show);
-  const {
-    moveRef,
-    openMove,
-    moving,
-    moveProblem,
-    closeMove,
-    restoreMoveFocus,
-    submitMove,
-  } = useParagraphMove(address, show, { busy, startSave });
+  const { moveRef, openMove, moving, moveProblem, closeMove, restoreMoveFocus, submitMove } =
+    useParagraphMove(address, show, { busy, startSave });
   const { paragraphs, index, current } = view;
   const hydrated = useIsHydrated();
 
@@ -194,23 +172,12 @@ function ParagraphEditor({
   return (
     <PageWorkspace inset="padded-above-dock" gap={3}>
       <div className="flex items-center justify-between gap-2 font-heading whitespace-nowrap text-muted tabular-nums">
-        <span>
-          {t("essay.paragraphPlace", { place: index + 1, count: total })}
-        </span>
-        <Button
-          busy={busy && conflict === undefined}
-          disabled={!canSave}
-          onClick={saveHere}
-        >
+        <span>{t("essay.paragraphPlace", { place: index + 1, count: total })}</span>
+        <Button busy={busy && conflict === undefined} disabled={!canSave} onClick={saveHere}>
           {t("essay.save")}
         </Button>
       </div>
-      <SectionHeading
-        view={view}
-        busy={busy}
-        moveRef={moveRef}
-        onOpenMove={openMove}
-      />
+      <SectionHeading view={view} busy={busy} moveRef={moveRef} onOpenMove={openMove} />
       <SurroundingParagraphs view={view} busy={busy} onOpen={openParagraph}>
         <div
           className="grid min-w-0 gap-3 lg:[&[data-conflict=true]]:grid-cols-2"
@@ -242,10 +209,7 @@ function ParagraphEditor({
         target={target}
       >
         {/* The header stops linking to the essay when the paragraph is gone. */}
-        <BackLink
-          href={essayPath(address)}
-          aria-label={t("essay.backToEssay", { title })}
-        >
+        <BackLink href={essayPath(address)} aria-label={t("essay.backToEssay", { title })}>
           {title}
         </BackLink>
       </ParagraphProblem>

@@ -20,16 +20,11 @@ const BETWEEN_CHARACTERS = /[^a-z\d]/giu;
 type DeviceApproval = "approved" | "limited" | "unknown-code";
 
 // Better Auth answers a code or a query that it can't use with an error.
-async function unlessRefused<T>(
-  call: () => Promise<T>,
-): Promise<T | undefined> {
+async function unlessRefused<T>(call: () => Promise<T>): Promise<T | undefined> {
   try {
     return await call();
   } catch (error) {
-    if (
-      isAPIError(error) &&
-      error.statusCode < HTTP_STATUS.internalServerError
-    ) {
+    if (isAPIError(error) && error.statusCode < HTTP_STATUS.internalServerError) {
       return undefined;
     }
     throw error;
@@ -73,11 +68,7 @@ async function answerCliApproval(
 }
 
 /** Approves the code that a CLI without a browser shows. */
-async function approveCliDevice(
-  user: UserId,
-  typed: string,
-  now: Date,
-): Promise<DeviceApproval> {
+async function approveCliDevice(user: UserId, typed: string, now: Date): Promise<DeviceApproval> {
   const code = typed.replaceAll(BETWEEN_CHARACTERS, "").toUpperCase();
   return await withAppErrors(
     "approveCliDevice",

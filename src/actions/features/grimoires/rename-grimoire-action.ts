@@ -31,10 +31,7 @@ async function renameGrimoireAction(form: FormData): Promise<ActionResult> {
         record.refused(reason);
         return { kind: "problem", text };
       }
-      if (
-        (await renameGrimoire(user.id, input.grimoireId, name.data)) ===
-        "missing"
-      ) {
+      if ((await renameGrimoire(user.id, input.grimoireId, name.data)) === "missing") {
         record.refused("missing");
         return { kind: "problem", text: t("grimoire.unavailable") };
       }

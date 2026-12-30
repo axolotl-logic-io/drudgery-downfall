@@ -4,10 +4,7 @@ import { localDate } from "@/shared/local-date.ts";
 import { useIsHydrated } from "@/web/base/use-hydrated.ts";
 
 function browserToday(): LocalDate {
-  return localDate(
-    systemNow(),
-    Intl.DateTimeFormat().resolvedOptions().timeZone,
-  );
+  return localDate(systemNow(), Intl.DateTimeFormat().resolvedOptions().timeZone);
 }
 
 function useBrowserToday(): LocalDate | undefined {

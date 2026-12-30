@@ -1,13 +1,6 @@
 import { z } from "zod";
 
-const MONSTER_ID = z.enum([
-  "gnome",
-  "glutton",
-  "troglodyte",
-  "parasite",
-  "ifrit",
-  "daemon",
-]);
+const MONSTER_ID = z.enum(["gnome", "glutton", "troglodyte", "parasite", "ifrit", "daemon"]);
 
 type MonsterId = z.infer<typeof MONSTER_ID>;
 

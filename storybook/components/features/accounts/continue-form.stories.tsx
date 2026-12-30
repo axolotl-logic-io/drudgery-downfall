@@ -27,9 +27,7 @@ export const Failed = meta.story({
     mocked(continueSignInAction).mockRejectedValueOnce(new Error("No answer"));
   },
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
-    await userEvent.click(
-      canvas.getByRole("button", { name: t("linkPage.continue") }),
-    );
+    await userEvent.click(canvas.getByRole("button", { name: t("linkPage.continue") }));
     await canvas.findByRole("alert");
   },
 });

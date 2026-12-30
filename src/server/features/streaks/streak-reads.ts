@@ -26,14 +26,8 @@ import {
 } from "@/server/shared/db/read-rows.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
-import {
-  RECENT_PERIODS,
-  YEAR_PERIODS,
-} from "@/shared/constants/consistency.ts";
-import {
-  HISTORY_DAYS,
-  STREAK_TABLE_PERIODS,
-} from "@/shared/constants/streaks.ts";
+import { RECENT_PERIODS, YEAR_PERIODS } from "@/shared/constants/consistency.ts";
+import { HISTORY_DAYS, STREAK_TABLE_PERIODS } from "@/shared/constants/streaks.ts";
 import { DAYS_PER_WEEK, MONTHS_PER_YEAR } from "@/shared/constants/time.ts";
 
 const TRACKED_TASK_FIELDS = {
@@ -57,15 +51,11 @@ const RECURRING_FIELDS = {
 
 type RecurringRow = Row<typeof RECURRING_FIELDS>;
 
-const RECURRING_COLUMN: SQL<readonly RecurringRow[]> = readRows(
-  RECURRING_FIELDS,
-  (select) => activeTasks(select, tasks.recurring),
+const RECURRING_COLUMN: SQL<readonly RecurringRow[]> = readRows(RECURRING_FIELDS, (select) =>
+  activeTasks(select, tasks.recurring),
 );
 
-const MONDAY_TO_SUNDAY = Array.from(
-  { length: DAYS_PER_WEEK },
-  (_, place) => place + 1,
-);
+const MONDAY_TO_SUNDAY = Array.from({ length: DAYS_PER_WEEK }, (_, place) => place + 1);
 
 const WEEKDAY_COUNTS: SQL<readonly number[]> = sql`array[${sql.join(
   MONDAY_TO_SUNDAY.map(
@@ -120,10 +110,7 @@ end)`;
 
 const FIRST_AGE: SQL<number> = periodAge(
   periodStart(
-    dateInTimeZone(
-      sql`greatest(${tasks.createdAt}, ${tasks.recurringSince})`,
-      TIME_ZONE,
-    ),
+    dateInTimeZone(sql`greatest(${tasks.createdAt}, ${tasks.recurringSince})`, TIME_ZONE),
   ),
 );
 
@@ -153,10 +140,7 @@ function checkOffsColumn(user: UserId): SQL<readonly CheckOffRow[]> {
     span: YEAR_SPAN,
   })
     .from(events)
-    .innerJoin(
-      OPEN_GRIMOIRES.table,
-      eq(events.grimoireId, OPEN_GRIMOIRES.columns.id),
-    )
+    .innerJoin(OPEN_GRIMOIRES.table, eq(events.grimoireId, OPEN_GRIMOIRES.columns.id))
     .innerJoin(
       tasks,
       and(
@@ -203,14 +187,8 @@ function toStreakGrimoires(columns: {
   readonly recurring: readonly RecurringRow[];
   readonly checkOffs: readonly CheckOffRow[];
 }): StreakGrimoire[] {
-  const recurring = Map.groupBy(
-    columns.recurring,
-    ({ grimoireId }) => grimoireId,
-  );
-  const checkOffs = Map.groupBy(
-    columns.checkOffs,
-    ({ grimoireId }) => grimoireId,
-  );
+  const recurring = Map.groupBy(columns.recurring, ({ grimoireId }) => grimoireId);
+  const checkOffs = Map.groupBy(columns.checkOffs, ({ grimoireId }) => grimoireId);
   return [...recurring].flatMap(([id, rows]) => {
     const [first] = rows;
     if (first === undefined) {
@@ -223,13 +201,11 @@ function toStreakGrimoires(columns: {
         history: {
           today,
           timeZone,
-          checkOffs: (checkOffs.get(id) ?? []).map(
-            ({ number, dates, earlierStreak }) => ({
-              number,
-              dates,
-              earlierStreak,
-            }),
-          ),
+          checkOffs: (checkOffs.get(id) ?? []).map(({ number, dates, earlierStreak }) => ({
+            number,
+            dates,
+            earlierStreak,
+          })),
         },
         tasks: rows.map(({ task }) => task),
       },
@@ -247,10 +223,4 @@ function toTaskYears(checkOffs: readonly CheckOffRow[]): TaskYear[] {
   }));
 }
 
-export {
-  checkOffsColumn,
-  RECURRING_COLUMN,
-  TRACKED_TASK_FIELDS,
-  toStreakGrimoires,
-  toTaskYears,
-};
+export { checkOffsColumn, RECURRING_COLUMN, TRACKED_TASK_FIELDS, toStreakGrimoires, toTaskYears };

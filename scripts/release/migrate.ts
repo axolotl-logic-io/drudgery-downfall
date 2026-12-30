@@ -23,14 +23,11 @@ async function migrateRelease(): Promise<void> {
   }
 
   const folder = "drizzle";
-  const state = await migrationState(databaseUrl, folder).catch(
-    (error: unknown) => {
-      throw new Error(
-        "The release could not verify the applied migration history.",
-        { cause: error },
-      );
-    },
-  );
+  const state = await migrationState(databaseUrl, folder).catch((error: unknown) => {
+    throw new Error("The release could not verify the applied migration history.", {
+      cause: error,
+    });
+  });
   if (state === "current") {
     console.log("The required migrations are already applied.");
     return;
@@ -44,18 +41,13 @@ async function migrateRelease(): Promise<void> {
       cause: error,
     });
   });
-  const verified = await migrationState(databaseUrl, folder).catch(
-    (error: unknown) => {
-      throw new Error(
-        "The release could not verify the applied migration history.",
-        { cause: error },
-      );
-    },
-  );
+  const verified = await migrationState(databaseUrl, folder).catch((error: unknown) => {
+    throw new Error("The release could not verify the applied migration history.", {
+      cause: error,
+    });
+  });
   if (verified !== "current") {
-    throw new Error(
-      "The required migrations are still missing after migration.",
-    );
+    throw new Error("The required migrations are still missing after migration.");
   }
   console.log("Applied and verified the required migrations.");
 }

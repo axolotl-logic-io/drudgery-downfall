@@ -19,12 +19,7 @@ import { ObsUrlGenerator } from "@/web/features/timer/obs-url-generator.tsx";
 import { PanelTimer } from "@/web/features/timer/panel-timer.tsx";
 import { startBrowserTimer } from "@/web/features/timer/use-panel-schedule.ts";
 import { sharedTimerPath } from "@/web/shared/features/timer/shared-timer-path.ts";
-import {
-  countdown,
-  PANEL_ACCOUNT,
-  renderPanelTimer,
-  T,
-} from "./timer-test-kit.tsx";
+import { countdown, PANEL_ACCOUNT, renderPanelTimer, T } from "./timer-test-kit.tsx";
 
 function workSelect(): Locator {
   return page.getByRole(...named("combobox", t("timer.workLabel")));
@@ -75,9 +70,7 @@ function breakSelect(): Locator {
 describe("the Timer panel", () => {
   test("in a grimoire's header, counts the words written in that grimoire", async () => {
     vi.spyOn(Date, "now").mockReturnValue(T);
-    const readWords = vi
-      .mocked(readSprintWordsAction)
-      .mockResolvedValue(undefined);
+    const readWords = vi.mocked(readSprintWordsAction).mockResolvedValue(undefined);
     await renderInSite(
       <CurrentTimerProvider account={PANEL_ACCOUNT} initial={RUNNING}>
         <PageHeader panel={null} grimoireId={FOX_GRIMOIRE.id} />
@@ -135,9 +128,7 @@ describe("the Timer panel", () => {
 
       await page.getByRole(...named("button", t("timer.start"))).click();
 
-      await expect
-        .element(page.getByRole("alert"))
-        .toHaveTextContent(t("timer.startFailed"));
+      await expect.element(page.getByRole("alert")).toHaveTextContent(t("timer.startFailed"));
     });
   });
 
@@ -148,9 +139,7 @@ describe("the Timer panel", () => {
 
       await stopButton().click();
 
-      await expect(saved.called).resolves.toStrictEqual([
-        { account: PANEL_ACCOUNT, revision: 4 },
-      ]);
+      await expect(saved.called).resolves.toStrictEqual([{ account: PANEL_ACCOUNT, revision: 4 }]);
       await expect.element(stopButton()).toHaveAttribute("aria-busy", "true");
       await expect
         .element(page.getByRole(...named("button", t("timer.startAgain"))))
@@ -160,9 +149,7 @@ describe("the Timer panel", () => {
         kind: "saved",
         timer: {
           revision: 5,
-          history: [
-            { schedule: TWENTY_FIVE_FIFTEEN, fromMs: T, untilMs: T + 1 },
-          ],
+          history: [{ schedule: TWENTY_FIVE_FIFTEEN, fromMs: T, untilMs: T + 1 }],
         },
       });
 
@@ -173,15 +160,11 @@ describe("the Timer panel", () => {
 
     test("says why a timer didn't stop, and keeps it running", async () => {
       await renderRunningTimer();
-      vi.mocked(stopCurrentTimerAction).mockRejectedValueOnce(
-        new Error("Offline"),
-      );
+      vi.mocked(stopCurrentTimerAction).mockRejectedValueOnce(new Error("Offline"));
 
       await stopButton().click();
 
-      await expect
-        .element(page.getByRole("alert"))
-        .toHaveTextContent(t("timer.stopFailed"));
+      await expect.element(page.getByRole("alert")).toHaveTextContent(t("timer.stopFailed"));
       await expect.element(countdown()).toBeVisible();
       await expect.element(stopButton()).toBeEnabled();
     });
@@ -212,18 +195,14 @@ describe("the Timer panel", () => {
 
     await expect
       .element(
-        page
-          .getByRole(...named("figure", t("timer.obsPreview")))
-          .getByText("Next · Break 10 min"),
+        page.getByRole(...named("figure", t("timer.obsPreview"))).getByText("Next · Break 10 min"),
       )
       .toBeVisible();
   });
 
   describe("copying the timer's link", () => {
     test("puts the link to the account's own timer on the clipboard and says so", async () => {
-      const write = vi
-        .spyOn(navigator.clipboard, "writeText")
-        .mockResolvedValue();
+      const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
       await renderPanelTimer();
 
       await page.getByRole(...named("button", t("timer.copyTimerUrl"))).click();
@@ -232,9 +211,7 @@ describe("the Timer panel", () => {
         new URL(sharedTimerPath(PANEL_ACCOUNT), location.origin).href,
       );
       await expect
-        .element(
-          page.getByRole("status").filter({ hasText: t("timer.copied") }),
-        )
+        .element(page.getByRole("status").filter({ hasText: t("timer.copied") }))
         .toBeVisible();
     });
   });

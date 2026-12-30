@@ -72,8 +72,7 @@ function NameEditor({
     },
     [focus],
   );
-  const error: string | undefined =
-    state.kind === "invalid" ? state.message : undefined;
+  const error: string | undefined = state.kind === "invalid" ? state.message : undefined;
   return (
     <Stack as="form" {...form} gap={3}>
       <TextField
@@ -103,11 +102,7 @@ function NameEditor({
   );
 }
 
-function NameForm({
-  name,
-}: {
-  readonly name: string | undefined;
-}): JSX.Element {
+function NameForm({ name }: { readonly name: string | undefined }): JSX.Element {
   const t = useTranslations();
   const [editing, setEditing] = useState<boolean>(false);
   const notify = useNotification();
@@ -126,14 +121,7 @@ function NameForm({
     close();
   }
   if (editing === true || name === undefined) {
-    return (
-      <NameEditor
-        focus={editing}
-        name={name}
-        onCancel={close}
-        onSaved={closeSaved}
-      />
-    );
+    return <NameEditor focus={editing} name={name} onCancel={close} onSaved={closeSaved} />;
   }
   return (
     <div className="flex flex-wrap items-center gap-x-3">

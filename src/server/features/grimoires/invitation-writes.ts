@@ -19,10 +19,7 @@ import {
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
-import {
-  EmailError,
-  type EmailProblem,
-} from "@/server/shared/email/email-failure.ts";
+import { EmailError, type EmailProblem } from "@/server/shared/email/email-failure.ts";
 import { sendEmail } from "@/server/shared/email/send-email.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
 import {
@@ -68,9 +65,7 @@ async function saveInvitation(
     increment,
     from: sql`grimoire where not in_grimoire`,
   });
-  const linkExpiresAt = new Date(
-    now.getTime() + INVITATION_LINK_LIFETIME_DAYS * MS_PER_DAY,
-  );
+  const linkExpiresAt = new Date(now.getTime() + INVITATION_LINK_LIFETIME_DAYS * MS_PER_DAY);
   const { rows } = await tx.execute<InvitationRow>(sql`
     with existing as (
       select id, account_state from ${users} where email = ${email}
@@ -128,9 +123,7 @@ async function saveInvitation(
   return rows[0];
 }
 
-function lockAndSaveInvitation(
-  invitation: Invitation,
-): Promise<InvitationRow | "missing"> {
+function lockAndSaveInvitation(invitation: Invitation): Promise<InvitationRow | "missing"> {
   return writeTransaction(
     "inviteToGrimoire",
     async (tx) => {
@@ -201,9 +194,7 @@ async function inviteToGrimoire(
   }
   expireReads({ accounts: [inviteeId], grimoires: [grimoireId] });
   const owner: string | undefined =
-    saved.ownerEmail === null
-      ? undefined
-      : displayName(saved.ownerName, saved.ownerEmail);
+    saved.ownerEmail === null ? undefined : displayName(saved.ownerName, saved.ownerEmail);
   const url = new URL(SIGN_IN_LINK_PATH, origin);
   url.searchParams.set("token", token);
   try {

@@ -28,11 +28,8 @@ function TimeZoneForm({
   readonly choices: readonly string[];
 }): JSX.Element {
   const t = useTranslations();
-  const { state, form, busy } = useFormAction(setTimeZoneAction, IDLE, () =>
-    saveFailed(t),
-  );
-  const error: string | undefined =
-    state.kind === "invalid" ? state.message : undefined;
+  const { state, form, busy } = useFormAction(setTimeZoneAction, IDLE, () => saveFailed(t));
+  const error: string | undefined = state.kind === "invalid" ? state.message : undefined;
   const notify = useNotification();
   const notifiedRef = useRef<TimeZoneState>(undefined);
   useEffect(() => {
@@ -52,9 +49,7 @@ function TimeZoneForm({
         <Button busy={busy} type="submit">
           {t("account.saveTimeZone")}
         </Button>
-        {state.kind === "saved" && (
-          <noscript>{t("account.timeZoneSaved")}</noscript>
-        )}
+        {state.kind === "saved" && <noscript>{t("account.timeZoneSaved")}</noscript>}
       </div>
     </Stack>
   );

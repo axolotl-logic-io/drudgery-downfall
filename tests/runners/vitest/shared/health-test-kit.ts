@@ -39,11 +39,7 @@ function event(
   };
 }
 
-function checkOffEvent(
-  task: string,
-  recordedAt: string,
-  gainedAt = recordedAt,
-): RecordedEvent {
+function checkOffEvent(task: string, recordedAt: string, gainedAt = recordedAt): RecordedEvent {
   return event("checking-off", recordedAt, {
     gainedAt: new Date(gainedAt),
     taskKey: task,
@@ -108,9 +104,7 @@ function sampleReplay({
   return replayActivity(facts, counts);
 }
 
-function sampleActivity(
-  facts: Parameters<typeof sampleReplay>[0] = {},
-): Activity {
+function sampleActivity(facts: Parameters<typeof sampleReplay>[0] = {}): Activity {
   return sampleReplay(facts).activity;
 }
 

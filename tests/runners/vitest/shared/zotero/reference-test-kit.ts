@@ -2,10 +2,7 @@ import {
   samplePassageId,
   sampleZoteroReferenceId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
-import type {
-  ZoteroPassage,
-  ZoteroReference,
-} from "@/domain/features/zotero/zotero-passage.ts";
+import type { ZoteroPassage, ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts";
 
 function reference(
   author: string,

@@ -12,10 +12,7 @@ import { ROOT } from "#scripts/repository-root.mts";
 import { nextOrigin } from "#tests/runners/vitest/shared/next-origin-test-kit.ts";
 import { subprocesses } from "#tests/runners/vitest/shared/subprocess-test-kit.mts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import {
-  ensureScratchDirectory,
-  scratchDirectory,
-} from "#tests/shared/scratch-directory.mts";
+import { ensureScratchDirectory, scratchDirectory } from "#tests/shared/scratch-directory.mts";
 import { NEXT_BUILD_TEST_TIMEOUT_MS } from "#tests/shared/test-timeouts.mts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
@@ -38,11 +35,7 @@ export function proxy(): void {}
 `;
 const INSTRUMENTATION = "export function onRequestError(): void {}";
 const PATCH_DIRECTORY = "scripts/dependencies";
-const PATCH_FILES = [
-  "next-cache-commonjs.patch",
-  "next-cache-esm.patch",
-  "patch-next-cache.mts",
-];
+const PATCH_FILES = ["next-cache-commonjs.patch", "next-cache-esm.patch", "patch-next-cache.mts"];
 const next = fileURLToPath(import.meta.resolve("next/dist/bin/next"));
 
 async function read(origin: string, signal: AbortSignal): Promise<string> {
@@ -88,13 +81,8 @@ describe("patch next cache", () => {
       }
       ensureScratchDirectory(patchDirectory);
       await Promise.all([
-        copyFile(
-          new URL("./cache-race-route.ts", import.meta.url),
-          join(route, "route.ts"),
-        ),
-        ...CONFIG_FILES.map((file) =>
-          copyFile(join(ROOT, file), join(project, file)),
-        ),
+        copyFile(new URL("./cache-race-route.ts", import.meta.url), join(route, "route.ts")),
+        ...CONFIG_FILES.map((file) => copyFile(join(ROOT, file), join(project, file))),
         writeFile(
           join(project, "package.json"),
           JSON.stringify({ private: true, imports: packageJson.imports }),
@@ -103,10 +91,7 @@ describe("patch next cache", () => {
         writeFile(join(project, "instrumentation.ts"), INSTRUMENTATION),
         writeFile(join(project, "tsconfig.json"), TSCONFIG),
         ...PATCH_FILES.map((file) =>
-          copyFile(
-            join(ROOT, PATCH_DIRECTORY, file),
-            join(patchDirectory, file),
-          ),
+          copyFile(join(ROOT, PATCH_DIRECTORY, file), join(patchDirectory, file)),
         ),
       ]);
       const env = {
@@ -155,10 +140,7 @@ describe("patch next cache", () => {
         const reads = [before];
         before.catch(() => undefined);
         try {
-          const oldResponse = await site.whileRunning(
-            selected.promise,
-            "the old read",
-          );
+          const oldResponse = await site.whileRunning(selected.promise, "the old read");
           value = "new";
           const write = await fetch(url, {
             method: "POST",
@@ -170,16 +152,10 @@ describe("patch next cache", () => {
           const after = read(url.href, signal);
           reads.push(after);
           after.catch(() => undefined);
-          await site.whileRunning(
-            joined.promise,
-            "the second read to share the fill",
-          );
+          await site.whileRunning(joined.promise, "the second read to share the fill");
           oldResponse.end("old");
 
-          await expect(Promise.all(reads)).resolves.toStrictEqual([
-            "old",
-            "new",
-          ]);
+          await expect(Promise.all(reads)).resolves.toStrictEqual(["old", "new"]);
           await expect(read(url.href, signal)).resolves.toBe("new");
           expect(sourceReads).toBe(EXPECTED_SOURCE_READS);
         } finally {

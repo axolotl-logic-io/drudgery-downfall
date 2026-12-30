@@ -36,9 +36,7 @@ describe("client addresses for sign-in limits", () => {
   ])("counts $address as $key", ({ address, key }) => {
     vi.stubEnv("VERCEL", "1");
 
-    expect(
-      clientKeyFromHeaders(new Headers({ "x-vercel-forwarded-for": address })),
-    ).toBe(key);
+    expect(clientKeyFromHeaders(new Headers({ "x-vercel-forwarded-for": address }))).toBe(key);
   });
 
   test("trusts only the address appended by a configured proxy", () => {

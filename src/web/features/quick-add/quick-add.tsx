@@ -21,10 +21,7 @@ import { FormDialog } from "@/web/base/form-dialog.tsx";
 import { Alert, Notice } from "@/web/base/form-message.tsx";
 import { useGrimoireAction } from "@/web/features/grimoires/use-grimoire-action.ts";
 import { QuickAddForm } from "@/web/features/quick-add/quick-add-form.tsx";
-import {
-  QUICK_ADD_STEPS,
-  type QuickAddStep,
-} from "@/web/features/quick-add/quick-add-steps.ts";
+import { QUICK_ADD_STEPS, type QuickAddStep } from "@/web/features/quick-add/quick-add-steps.ts";
 import { answer } from "@/web/shared/answer.ts";
 
 const GRIMOIRE_PATH = /^\/grimoires\/(?<grimoireId>[^/]+)$/u;
@@ -57,9 +54,7 @@ function QuickAdd({
   saveAction,
 }: {
   readonly loadAction: () => Promise<ActionResult<QuickAddGrimoires>>;
-  readonly saveAction: (
-    request: QuickAddRequest,
-  ) => Promise<ActionResult<SavedQuickAdd>>;
+  readonly saveAction: (request: QuickAddRequest) => Promise<ActionResult<SavedQuickAdd>>;
 }): JSX.Element {
   const t = useTranslations();
   const pathname = usePathname();
@@ -159,11 +154,7 @@ function QuickAdd({
         {...frame}
         noticeBelow={true}
         label={t("quickAdd.steps")}
-        steps={[
-          t("taskWords.task"),
-          t("passages.fields.grimoire"),
-          t("passages.fields.passage"),
-        ]}
+        steps={[t("taskWords.task"), t("passages.fields.grimoire"), t("passages.fields.passage")]}
         current={QUICK_ADD_STEPS.indexOf(step)}
         back={back}
       >

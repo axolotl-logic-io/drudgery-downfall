@@ -12,17 +12,8 @@ import {
 } from "openid-client";
 import { CommandError } from "@/cli/base/command-error.ts";
 import { waitForBrowser } from "@/cli/drudgery/features/accounts/browser-answer.ts";
-import {
-  readSignIn,
-  type SignIn,
-  saveSignIn,
-  withSignInLock,
-} from "@/cli/shared/saved-sign-in.ts";
-import {
-  signInFailure,
-  signInFrom,
-  signInServer,
-} from "@/cli/shared/sign-in-server.ts";
+import { readSignIn, type SignIn, saveSignIn, withSignInLock } from "@/cli/shared/saved-sign-in.ts";
+import { signInFailure, signInFrom, signInServer } from "@/cli/shared/sign-in-server.ts";
 import { CLI_SCOPES } from "@/shared/constants/cli.ts";
 
 const SCOPE = CLI_SCOPES.join(" ");
@@ -34,8 +25,7 @@ type ShowAddress = (address: string, code?: string) => void;
 
 function signInError(error: unknown): unknown {
   if (
-    (error instanceof AuthorizationResponseError ||
-      error instanceof ResponseBodyError) &&
+    (error instanceof AuthorizationResponseError || error instanceof ResponseBodyError) &&
     error.error === "access_denied"
   ) {
     return new CommandError(CANCELED, { cause: error });
@@ -47,10 +37,7 @@ function signInError(error: unknown): unknown {
 }
 
 /** Signs in through a browser on this computer. */
-async function signInWithBrowser(
-  origin: string,
-  show: ShowAddress,
-): Promise<SignIn> {
+async function signInWithBrowser(origin: string, show: ShowAddress): Promise<SignIn> {
   const server = signInServer(origin);
   const state = randomState();
   const verifier = randomPKCECodeVerifier();
@@ -82,10 +69,7 @@ async function signInWithBrowser(
 }
 
 /** Signs in with a code that the person enters in any browser. */
-async function signInWithCode(
-  origin: string,
-  show: ShowAddress,
-): Promise<SignIn> {
+async function signInWithCode(origin: string, show: ShowAddress): Promise<SignIn> {
   const server = signInServer(origin);
   try {
     const device = await initiateDeviceAuthorization(server, { scope: SCOPE });
@@ -96,10 +80,7 @@ async function signInWithCode(
   }
 }
 
-async function didCancelOnSite(
-  origin: string,
-  saved: SignIn,
-): Promise<boolean> {
+async function didCancelOnSite(origin: string, saved: SignIn): Promise<boolean> {
   try {
     await tokenRevocation(signInServer(origin), saved.refreshToken, {
       token_type_hint: "refresh_token",

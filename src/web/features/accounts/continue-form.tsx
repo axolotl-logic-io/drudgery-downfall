@@ -39,30 +39,20 @@ function ContinueForm({
   }
   const nameRef = useRef<HTMLInputElement>(null);
   const focusNext = useNextFocus();
-  async function continueSignIn(
-    _previous: ContinueState,
-    sent: FormData,
-  ): Promise<ContinueState> {
+  async function continueSignIn(_previous: ContinueState, sent: FormData): Promise<ContinueState> {
     const result = await continueSignInAction(sent);
     if (result.kind === "invalid") {
       focusNext(() => nameRef.current);
     }
     return result;
   }
-  const { state, form, busy } = useFormAction(continueSignIn, IDLE, () =>
-    continueFailed(t),
-  );
-  const error: string | undefined =
-    state.kind === "invalid" ? state.message : undefined;
+  const { state, form, busy } = useFormAction(continueSignIn, IDLE, () => continueFailed(t));
+  const error: string | undefined = state.kind === "invalid" ? state.message : undefined;
   return (
     <Stack as="form" {...form} gap={4}>
       <input name="token" type="hidden" value={token} />
       {destination !== undefined && (
-        <input
-          name={SIGN_IN_DESTINATION_PARAMETER}
-          type="hidden"
-          value={destination}
-        />
+        <input name={SIGN_IN_DESTINATION_PARAMETER} type="hidden" value={destination} />
       )}
       {signup !== undefined && (
         <TextField

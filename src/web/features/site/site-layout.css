@@ -6,17 +6,11 @@
   [data-essay-slides] [data-trail-band] &
 );
 @custom-variant trail-site-docked (
-  [data-trail-band]:has(
-      [data-side-panel][data-side="left"]:is([open], [data-leaving])
-    )
-    &
+  [data-trail-band]:has([data-side-panel][data-side="left"]:is([open], [data-leaving])) &
 );
 
 @custom-variant panel-heading-hover (
-  [data-side-panel]:has(
-      > [data-side-panel-body] > [data-side-panel-heading]:hover
-    )
-    > &
+  [data-side-panel]:has(> [data-side-panel-body] > [data-side-panel-heading]:hover) > &
 );
 
 @layer base {
@@ -32,30 +26,15 @@
     --trail-band-padding: --spacing(1);
     --panel-tab-width: var(--target-size);
     --trail-compact-inset: calc(var(--panel-tab-width) + --spacing(2));
-    --trail-row-min-height: calc(
-      var(--target-size) +
-      2 *
-      var(--trail-band-padding)
-    );
+    --trail-row-min-height: calc(var(--target-size) + 2 * var(--trail-band-padding));
     --panel-tab-height: var(--trail-row-min-height);
-    --trail-band-min-height: calc(
-      var(--trail-row-min-height) +
-      var(--line-width)
-    );
+    --trail-band-min-height: calc(var(--trail-row-min-height) + var(--line-width));
     --trail-heading-leading: 1.15;
     --page-header-height: var(--trail-band-min-height);
     --site-panel-width: 18rem;
     --essay-panel-width: 22rem;
-    --essay-dock-inset: max(
-      0px,
-      var(--essay-panel-width) -
-      var(--page-column-margin)
-    );
-    --timer-dock-inset: max(
-      0px,
-      var(--site-panel-width) -
-      var(--page-column-margin)
-    );
+    --essay-dock-inset: max(0px, var(--essay-panel-width) - var(--page-column-margin));
+    --timer-dock-inset: max(0px, var(--site-panel-width) - var(--page-column-margin));
     --panel-slide-time: 125ms;
     --panel-slide-easing: ease-in;
     --page-frame-top: --spacing(6);
@@ -88,18 +67,9 @@
   --spacing-trail-loading: calc(2 * var(--line-width));
   --spacing-trail-loading-mark: 35%;
   --spacing-trail-feedback: calc(var(--page-header-height) + --spacing(3));
-  --spacing-timer-docked-gutter: calc(
-    var(--page-column-wide-gutter) +
-    var(--timer-dock-inset)
-  );
-  --spacing-timer-feedback: calc(
-    var(--site-panel-width) +
-    var(--header-gutter)
-  );
-  --spacing-essay-feedback: calc(
-    var(--essay-panel-width) +
-    var(--header-gutter)
-  );
+  --spacing-timer-docked-gutter: calc(var(--page-column-wide-gutter) + var(--timer-dock-inset));
+  --spacing-timer-feedback: calc(var(--site-panel-width) + var(--header-gutter));
+  --spacing-essay-feedback: calc(var(--essay-panel-width) + var(--header-gutter));
   --spacing-target-reach: calc((var(--target-size) - 1lh) / 2);
   --animate-trail-loading: trail-loading 1.2s linear infinite;
   @keyframes trail-loading {
@@ -147,19 +117,11 @@
 }
 
 @utility trail-end-timer-dock {
-  --trail-end: calc(
-    var(--site-panel-width) +
-    var(--panel-tab-width) +
-    var(--header-gutter)
-  );
+  --trail-end: calc(var(--site-panel-width) + var(--panel-tab-width) + var(--header-gutter));
 }
 
 @utility trail-end-dock {
-  --trail-end: calc(
-    var(--essay-panel-width) +
-    var(--panel-tab-width) +
-    var(--header-gutter)
-  );
+  --trail-end: calc(var(--essay-panel-width) + var(--panel-tab-width) + var(--header-gutter));
 }
 
 @utility trail-title-clamp {
@@ -179,8 +141,7 @@
 }
 
 @utility transition-panel-gutter {
-  transition: padding-inline-end var(--panel-slide-time)
-    var(--panel-slide-easing);
+  transition: padding-inline-end var(--panel-slide-time) var(--panel-slide-easing);
 }
 
 @utility side-panel-essay {

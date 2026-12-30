@@ -1,8 +1,4 @@
-const UNAVAILABLE_REASONS = [
-  "access-ended",
-  "collection-missing",
-  "other-account",
-] as const;
+const UNAVAILABLE_REASONS = ["access-ended", "collection-missing", "other-account"] as const;
 
 const SYNC_PROBLEMS = [
   ...UNAVAILABLE_REASONS,
@@ -16,9 +12,4 @@ const MOST_ZOTERO_OBJECTS = 10_000;
 
 const ZOTERO_KEYS_URL = "https://www.zotero.org/settings/keys";
 
-export {
-  MOST_ZOTERO_OBJECTS,
-  SYNC_PROBLEMS,
-  UNAVAILABLE_REASONS,
-  ZOTERO_KEYS_URL,
-};
+export { MOST_ZOTERO_OBJECTS, SYNC_PROBLEMS, UNAVAILABLE_REASONS, ZOTERO_KEYS_URL };

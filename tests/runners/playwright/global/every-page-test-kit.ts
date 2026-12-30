@@ -1,8 +1,5 @@
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
-import {
-  essayExportPath,
-  paragraphPath,
-} from "@/web/shared/features/essays/essay-path.ts";
+import { essayExportPath, paragraphPath } from "@/web/shared/features/essays/essay-path.ts";
 import { sharedTimerPath } from "@/web/shared/features/timer/shared-timer-path.ts";
 import type { SeededSite } from "./seeded-site-test-kit.ts";
 
@@ -40,12 +37,8 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
   "cli/approve/page.tsx": [
     { name: "CLI approval, nothing waiting", path: fixedPath("/cli/approve") },
   ],
-  "cli/device/page.tsx": [
-    { name: "CLI device code", path: fixedPath("/cli/device") },
-  ],
-  "priorities/page.tsx": [
-    { name: "Priorities", path: fixedPath("/priorities") },
-  ],
+  "cli/device/page.tsx": [{ name: "CLI device code", path: fixedPath("/cli/device") }],
+  "priorities/page.tsx": [{ name: "Priorities", path: fixedPath("/priorities") }],
   "credits/page.tsx": [
     { name: "Credits", path: fixedPath("/credits") },
     {
@@ -72,8 +65,7 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
       path: ({ grimoire }: SeededSite) => grimoirePath(grimoire, "zotero"),
       exception: {
         limit: 5,
-        reason:
-          "the page reads the Zotero key by itself, before it asks Zotero",
+        reason: "the page reads the Zotero key by itself, before it asks Zotero",
       },
     },
     {
@@ -86,8 +78,7 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
     },
     {
       name: "Zotero List passage",
-      path: (site: SeededSite) =>
-        grimoirePath(site.zoteroGrimoire, site.zoteroPassage),
+      path: (site: SeededSite) => grimoirePath(site.zoteroGrimoire, site.zoteroPassage),
     },
     {
       name: "Essay",
@@ -99,21 +90,18 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
     },
     {
       name: "Paragraph",
-      path: (site: SeededSite) =>
-        paragraphPath(essayAddress(site), { id: site.paragraph }),
+      path: (site: SeededSite) => paragraphPath(essayAddress(site), { id: site.paragraph }),
     },
     {
       name: "New paragraph",
-      path: (site: SeededSite) =>
-        paragraphPath(essayAddress(site), { place: { kind: "end" } }),
+      path: (site: SeededSite) => paragraphPath(essayAddress(site), { place: { kind: "end" } }),
     },
     {
       name: "Missing passage",
       path: ({ grimoire }: SeededSite) => grimoirePath(grimoire, MISSING_ID),
       exception: {
         limit: 5,
-        reason:
-          "the page reads the Overview once it finds that the passage is gone",
+        reason: "the page reads the Overview once it finds that the passage is gone",
       },
     },
     {
@@ -149,9 +137,7 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
     { name: "Timer", path: fixedPath("/timer") },
     { name: "Timer, signed out", path: fixedPath("/timer"), isSignedOut: true },
   ],
-  "timer/setup/page.tsx": [
-    { name: "Former timer address", path: fixedPath("/timer/setup") },
-  ],
+  "timer/setup/page.tsx": [{ name: "Former timer address", path: fixedPath("/timer/setup") }],
   "timer/[...invalid]/page.tsx": [
     { name: "Invalid timer link", path: fixedPath("/timer/nope/x") },
     { name: "Former global timer link", path: fixedPath("/timer/50/10/0") },

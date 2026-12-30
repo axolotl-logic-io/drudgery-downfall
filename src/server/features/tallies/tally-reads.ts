@@ -2,11 +2,7 @@ import { and, eq, gte, lte, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { Tally, TallyDay } from "@/domain/features/tallies/tally.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import {
-  passageOpenTo,
-  tallyDayOpenTo,
-  taskOpenTo,
-} from "@/server/shared/db/owner-scope.ts";
+import { passageOpenTo, tallyDayOpenTo, taskOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { readObject, readRows } from "@/server/shared/db/read-rows.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
@@ -40,10 +36,7 @@ function totalsColumns(
 }
 
 function tallyColumn(user: UserId, today: SQL): SQL<readonly Tally[]> {
-  const { days, sum } = totalsColumns(
-    sql`${today} - ${TALLY_DAYS - 1}::int`,
-    today,
-  );
+  const { days, sum } = totalsColumns(sql`${today} - ${TALLY_DAYS - 1}::int`, today);
   const totals = new QueryBuilder()
     .select({ days: days.as("days"), sum: sum.as("sum") })
     .from(tallyDays)

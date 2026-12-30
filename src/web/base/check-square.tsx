@@ -9,8 +9,7 @@ const MARK_STYLE = {
   untracked: "border-line bg-transparent opacity-40",
 };
 
-const TASK_HOVER =
-  "group-has-[:enabled:not([aria-disabled]):hover]/task:border-primary";
+const TASK_HOVER = "group-has-[:enabled:not([aria-disabled]):hover]/task:border-primary";
 
 function CheckSquare({
   mark,

@@ -18,10 +18,7 @@ export default async function GrimoiresPage({
   searchParams,
 }: PageProps<"/grimoires">): Promise<JSX.Element> {
   const t = await getTranslations();
-  const [{ q, zotero }, user] = await Promise.all([
-    searchParams,
-    requireUser(),
-  ]);
+  const [{ q, zotero }, user] = await Promise.all([searchParams, requireUser()]);
   let query = "";
   if (typeof q === "string") {
     query = q.trim();
@@ -32,13 +29,8 @@ export default async function GrimoiresPage({
   return (
     <PageWorkspace gap={4}>
       {zotero === "failed" && <Alert>{t("zotero.setup.requestEnded")}</Alert>}
-      {zotero === "site-fault" && (
-        <Alert>{t("zotero.setup.connectFault")}</Alert>
-      )}
-      <PendingGrimoires
-        answerAction={answerInvitationAction}
-        grimoires={pending}
-      />
+      {zotero === "site-fault" && <Alert>{t("zotero.setup.connectFault")}</Alert>}
+      <PendingGrimoires answerAction={answerInvitationAction} grimoires={pending} />
       <Grimoires {...grimoires} query={query} />
     </PageWorkspace>
   );

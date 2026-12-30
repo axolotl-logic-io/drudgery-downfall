@@ -29,8 +29,7 @@ function cleanPlace(place: string): string {
 }
 
 function cleanFrame(line: string): string | undefined {
-  const frame = (CHROMIUM_FRAME.exec(line) ?? OTHER_BROWSER_FRAME.exec(line))
-    ?.groups;
+  const frame = (CHROMIUM_FRAME.exec(line) ?? OTHER_BROWSER_FRAME.exec(line))?.groups;
   if (frame === undefined) {
     return undefined;
   }
@@ -41,11 +40,7 @@ function cleanFrame(line: string): string | undefined {
 
 // A stack starts with the error's message, which can hold what someone wrote.
 // Only the lines that name a place in the code stay.
-function cleanStack(
-  stack: string,
-  message: string,
-  max: number = ERROR_STACK_MAX,
-): string {
+function cleanStack(stack: string, message: string, max: number = ERROR_STACK_MAX): string {
   const frames = message === "" ? stack : stack.replaceAll(message, "");
   return frames
     .split("\n")

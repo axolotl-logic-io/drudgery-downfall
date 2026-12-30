@@ -3,10 +3,7 @@ import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import type { AccountLock } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
-import {
-  grimoireOwnedBy,
-  zoteroPassageOwnedBy,
-} from "@/server/shared/db/owner-scope.ts";
+import { grimoireOwnedBy, zoteroPassageOwnedBy } from "@/server/shared/db/owner-scope.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { zoteroPassages } from "@/server/shared/db/tables/zotero.ts";
@@ -39,12 +36,7 @@ async function lockOwnedGrimoire(
   grimoireId: GrimoireId,
   strength: GrimoireLock,
 ): Promise<"locked" | "missing"> {
-  const [grimoire] = await lockingOwnedGrimoire(
-    tx,
-    owner,
-    grimoireId,
-    strength,
-  );
+  const [grimoire] = await lockingOwnedGrimoire(tx, owner, grimoireId, strength);
   if (grimoire === undefined) {
     return "missing";
   }

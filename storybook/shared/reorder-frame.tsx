@@ -16,9 +16,7 @@ const IDLE: Reorder = {
   keyboard: fn(),
 };
 
-function duringReorder(
-  state: Partial<Reorder>,
-): (Story: ComponentType) => JSX.Element {
+function duringReorder(state: Partial<Reorder>): (Story: ComponentType) => JSX.Element {
   const reorder: Reorder = { ...IDLE, ...state };
   return (Story: ComponentType): JSX.Element => (
     <ReorderContext value={reorder}>

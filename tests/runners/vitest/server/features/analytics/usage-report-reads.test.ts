@@ -94,9 +94,7 @@ describe(readUsageReport, () => {
       activeAccounts: [{ accounts: 1 }],
       pages: [{ views: 1 }],
     });
-    await expect(
-      readUsageReport({ ...OPTIONS, shouldIncludeTests: true }),
-    ).resolves.toMatchObject({
+    await expect(readUsageReport({ ...OPTIONS, shouldIncludeTests: true })).resolves.toMatchObject({
       activeAccounts: [{ accounts: 2 }],
       pages: [{ views: 2 }],
     });

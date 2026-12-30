@@ -2,10 +2,7 @@
 
 import { type JSX, type ReactNode, useState } from "react";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
-import type {
-  ParagraphEditorView,
-  ParagraphTarget,
-} from "@/domain/features/essays/paragraph.ts";
+import type { ParagraphEditorView, ParagraphTarget } from "@/domain/features/essays/paragraph.ts";
 import { ParagraphEditor } from "@/web/features/essays/paragraph-editor.tsx";
 
 function ParagraphPage({

@@ -24,9 +24,7 @@ function Heading({
   readonly as?: "h1" | "h2" | "h3" | "h4";
   readonly size?: keyof typeof HEADING_STYLES;
 }): JSX.Element {
-  return (
-    <Tag {...props} className={mergeClasses(HEADING_STYLES[size], className)} />
-  );
+  return <Tag {...props} className={mergeClasses(HEADING_STYLES[size], className)} />;
 }
 
 type TextLinkProps = { readonly quiet?: boolean } & (

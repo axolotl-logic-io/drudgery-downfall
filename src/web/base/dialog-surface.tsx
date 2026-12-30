@@ -20,8 +20,7 @@ const CENTERED_DIALOG =
 const BOTTOM_SHEET =
   "bottom-(--keyboard-inset) max-h-dialog-sheet-height w-full rounded-t-box pb-dialog-sheet-bottom sm:top-1/2 sm:bottom-auto sm:w-dialog-viewport-width sm:-translate-y-1/2 sm:rounded-box sm:pb-dialog-sheet-bottom";
 
-const NOTICE_OVER =
-  "relative z-(--z-sticky-control) -mt-3 h-0 shrink-0 empty:hidden";
+const NOTICE_OVER = "relative z-(--z-sticky-control) -mt-3 h-0 shrink-0 empty:hidden";
 // The empty notice takes no room, so its margin cancels the gap above it.
 const NOTICE_BELOW = "-mt-3 shrink-0 *:static empty:hidden has-[button]:mt-0";
 
@@ -72,11 +71,7 @@ function DialogSurface({
   return (
     <>
       <Dialog.Backdrop
-        className={mergeClasses(
-          "fixed inset-0 z-(--z-overlay)",
-          shade,
-          DIALOG_APPEARANCE,
-        )}
+        className={mergeClasses("fixed inset-0 z-(--z-overlay)", shade, DIALOG_APPEARANCE)}
         data-dialog-shade=""
       />
       <Dialog.Popup
@@ -100,15 +95,11 @@ function DialogSurface({
         </div>
         <div className={DIALOG_BODY}>
           {description !== undefined && (
-            <Dialog.Description className="text-muted">
-              {description}
-            </Dialog.Description>
+            <Dialog.Description className="text-muted">{description}</Dialog.Description>
           )}
           {children}
         </div>
-        <NotificationTarget
-          className={noticeBelow === true ? NOTICE_BELOW : NOTICE_OVER}
-        />
+        <NotificationTarget className={noticeBelow === true ? NOTICE_BELOW : NOTICE_OVER} />
       </Dialog.Popup>
     </>
   );

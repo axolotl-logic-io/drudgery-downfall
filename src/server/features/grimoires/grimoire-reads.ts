@@ -1,10 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
-import {
-  GRIMOIRE_ID,
-  type GrimoireId,
-  type UserId,
-} from "@/domain/shared/ids.ts";
+import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/domain/shared/ids.ts";
 import {
   SHARING_COLUMNS,
   type SharingRow,
@@ -26,10 +22,7 @@ const GRIMOIRE_FIELDS = {
   createdAt: grimoires.createdAt,
 } as const;
 
-function toGrimoire(
-  viewer: UserId,
-  row: Row<typeof GRIMOIRE_FIELDS> & SharingRow,
-): Grimoire {
+function toGrimoire(viewer: UserId, row: Row<typeof GRIMOIRE_FIELDS> & SharingRow): Grimoire {
   return {
     id: row.id,
     name: row.name,
@@ -40,10 +33,7 @@ function toGrimoire(
   };
 }
 
-async function getGrimoire(
-  user: UserId,
-  id: string,
-): Promise<Grimoire | undefined> {
+async function getGrimoire(user: UserId, id: string): Promise<Grimoire | undefined> {
   const grimoireId = GRIMOIRE_ID.safeParse(id).data;
   if (grimoireId === undefined) {
     return undefined;
@@ -51,10 +41,7 @@ async function getGrimoire(
   return await readGrimoire(user, grimoireId);
 }
 
-async function readGrimoire(
-  user: UserId,
-  grimoireId: GrimoireId,
-): Promise<Grimoire | undefined> {
+async function readGrimoire(user: UserId, grimoireId: GrimoireId): Promise<Grimoire | undefined> {
   "use cache";
   keepRead(user, [grimoireId]);
   const [row] = await withAppErrors(

@@ -1,11 +1,7 @@
 import { expect } from "@playwright/test";
 import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
-import {
-  click,
-  revisit,
-  select,
-} from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { click, revisit, select } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { pinnedPassage } from "#tests/runners/playwright/shared/stored-passages-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
@@ -24,9 +20,7 @@ test.describe("moving a task", () => {
     });
     await logIn(page, account, `/grimoires/${grimoire.id}`);
     const header = page.getByRole("banner");
-    const settings = header.getByRole(
-      ...named("button", t("grimoire.settings")),
-    );
+    const settings = header.getByRole(...named("button", t("grimoire.settings")));
     await click(
       page
         .getByRole(...named("region", t("passages.kinds.task")))
@@ -37,9 +31,7 @@ test.describe("moving a task", () => {
       .getByRole(...named("link", grimoire.name));
     await expect(back).toBeVisible();
     await expect(settings).toHaveCount(0);
-    await expect(
-      header.getByRole(...named("button", t("passages.settings"))),
-    ).toBeVisible();
+    await expect(header.getByRole(...named("button", t("passages.settings")))).toBeVisible();
     const tasks = page.getByRole(...named("list", t("passages.kinds.task")));
     const taskRow = tasks.getByRole("listitem").filter({ hasText: task.text });
     const actions = taskRow.getByRole(
@@ -49,12 +41,9 @@ test.describe("moving a task", () => {
     await click(page.getByRole(...named("menuitem", t("taskWords.move.menu"))));
 
     const move = page.getByRole(...named("dialog", t("taskWords.move.title")));
-    await select(
-      move.getByRole(...named("combobox", t("passages.fields.passage"))),
-      {
-        label: "Errands",
-      },
-    );
+    await select(move.getByRole(...named("combobox", t("passages.fields.passage"))), {
+      label: "Errands",
+    });
     await click(move.getByRole(...named("button", t("taskWords.move.title"))));
     await expect(taskRow).toHaveCount(0);
     await click(back);

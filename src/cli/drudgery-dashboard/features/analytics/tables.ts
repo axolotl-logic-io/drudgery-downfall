@@ -36,16 +36,7 @@ function errorTable({ health }: Reports): ReportTable {
   const { signedInErrors, signedOutErrors } = health;
   return {
     about: "Errors while signed out can include your own testing.",
-    headings: [
-      "New",
-      "Count",
-      "Accounts",
-      "Signed",
-      "First seen",
-      "Where",
-      "Error",
-      "Message",
-    ],
+    headings: ["New", "Count", "Accounts", "Signed", "First seen", "Where", "Error", "Message"],
     rows: [
       ...signedInErrors.map((error) => errorRow(error, "in")),
       ...signedOutErrors.map((error) => errorRow(error, "out")),
@@ -103,11 +94,7 @@ function pageTable({ totals }: Reports): ReportTable {
   return {
     about: "Pages that people opened.",
     headings: ["Views", "Accounts", "Page"],
-    rows: totals.pages.map(({ route, views, accounts }) => [
-      views,
-      accounts,
-      route,
-    ]),
+    rows: totals.pages.map(({ route, views, accounts }) => [views, accounts, route]),
   };
 }
 

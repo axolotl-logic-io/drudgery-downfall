@@ -3,10 +3,7 @@ import type { WithSubquery } from "drizzle-orm/subquery";
 import { getTranslations } from "next-intl/server";
 import type { UserNameCheck } from "@/domain/features/accounts/user-name.ts";
 import type { Translate } from "@/i18n/translate.ts";
-import {
-  LINK_EMAIL,
-  signInLinkIdentifier,
-} from "@/server/features/accounts/better-auth.ts";
+import { LINK_EMAIL, signInLinkIdentifier } from "@/server/features/accounts/better-auth.ts";
 import { isUnexpiredLink } from "@/server/features/accounts/sign-in-link-reads.ts";
 import { knownTimeZone } from "@/server/features/accounts/user-writes.ts";
 import { firstGrimoireParts } from "@/server/features/grimoires/first-grimoire.ts";
@@ -51,11 +48,7 @@ function signUpParts(
   return [signedUp, ...firstGrimoireParts(tx, t)];
 }
 
-async function signUpWithLink(
-  token: string,
-  details: SignUpDetails,
-  now: Date,
-): Promise<void> {
+async function signUpWithLink(token: string, details: SignUpDetails, now: Date): Promise<void> {
   const link = isUnexpiredLink(signInLinkIdentifier(token), now);
   const t = await getTranslations();
   const saved = await writeTransaction("signUp", async (tx) => {

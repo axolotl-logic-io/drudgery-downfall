@@ -1,29 +1,15 @@
-import {
-  and,
-  eq,
-  gte,
-  isNotNull,
-  type SQL,
-  sql,
-  type WithSubquery,
-} from "drizzle-orm";
+import { and, eq, gte, isNotNull, type SQL, sql, type WithSubquery } from "drizzle-orm";
 import type { WatchedTask } from "@/domain/features/health/health.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { ME } from "@/server/features/health/account-parts.ts";
-import {
-  checkedOffOnDate,
-  checkOffDay,
-} from "@/server/shared/db/grimoire-today.ts";
+import { checkedOffOnDate, checkOffDay } from "@/server/shared/db/grimoire-today.ts";
 import {
   inActiveGrimoire,
   inOpenGrimoire,
   OPEN_GRIMOIRES,
 } from "@/server/shared/db/open-grimoires.ts";
 import { type Row, readRows } from "@/server/shared/db/read-rows.ts";
-import {
-  type StatementPart,
-  statementPart,
-} from "@/server/shared/db/statement-part.ts";
+import { type StatementPart, statementPart } from "@/server/shared/db/statement-part.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
@@ -35,13 +21,13 @@ const LONGEST_PERIOD_DAYS = 31;
 const CHECK_OFF_DAY_FIELDS = {
   grimoireId: events.grimoireId,
   source: events.source,
-  days: sql<
-    readonly string[]
-  >`array_agg(${checkOffDay(GRIMOIRE.timeZone)}::text)`,
+  days: sql<readonly string[]>`array_agg(${checkOffDay(GRIMOIRE.timeZone)}::text)`,
 } as const;
 
-const CHECK_OFF_DAYS: StatementPart<typeof CHECK_OFF_DAY_FIELDS> =
-  statementPart("check_off_days", CHECK_OFF_DAY_FIELDS);
+const CHECK_OFF_DAYS: StatementPart<typeof CHECK_OFF_DAY_FIELDS> = statementPart(
+  "check_off_days",
+  CHECK_OFF_DAY_FIELDS,
+);
 
 const CHECK_OFF_DAY_PARTS: readonly WithSubquery[] = [
   CHECK_OFF_DAYS.as((select) =>
@@ -90,10 +76,7 @@ function tasksColumn(user: UserId): SQL<readonly TaskFactRow[]> {
       .innerJoin(OPEN_GRIMOIRES.table, eq(tasks.grimoireId, GRIMOIRE.id))
       .leftJoin(
         grimoireMembers,
-        and(
-          eq(grimoireMembers.grimoireId, GRIMOIRE.id),
-          eq(grimoireMembers.userId, user),
-        ),
+        and(eq(grimoireMembers.grimoireId, GRIMOIRE.id), eq(grimoireMembers.userId, user)),
       )
       .leftJoin(
         CHECK_OFF_DAYS.table,
@@ -102,21 +85,17 @@ function tasksColumn(user: UserId): SQL<readonly TaskFactRow[]> {
           eq(CHECK_OFF_DAYS.columns.source, sql`${tasks.taskNumber}::text`),
         ),
       )
-      .where(
-        and(inOpenGrimoire(tasks.grimoireId), isNotNull(tasks.taskNumber)),
-      ),
+      .where(and(inOpenGrimoire(tasks.grimoireId), isNotNull(tasks.taskNumber))),
   );
 }
 
 function watchedTasksOf(rows: readonly TaskFactRow[]): readonly WatchedTask[] {
-  return rows.map(
-    ({ grimoireId, number, recurring, cadence, recurringSince, ...task }) => ({
-      ...task,
-      key: `${grimoireId} ${number}`,
-      cadence: recurring ? cadence : undefined,
-      recurringSince: recurringSince ?? undefined,
-    }),
-  );
+  return rows.map(({ grimoireId, number, recurring, cadence, recurringSince, ...task }) => ({
+    ...task,
+    key: `${grimoireId} ${number}`,
+    cadence: recurring ? cadence : undefined,
+    recurringSince: recurringSince ?? undefined,
+  }));
 }
 
 export { CHECK_OFF_DAY_PARTS, tasksColumn, watchedTasksOf };

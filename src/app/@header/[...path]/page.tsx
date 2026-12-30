@@ -8,11 +8,5 @@ export default async function DestinationHeaderSlot({
   searchParams,
 }: PageProps<"/[...path]">): Promise<JSX.Element> {
   const [{ path }, query] = await Promise.all([params, searchParams]);
-  return (
-    <HeaderAt
-      path={path}
-      query={query}
-      timerFocus={isTimerFocus(query[TIMER_MODE_PARAM])}
-    />
-  );
+  return <HeaderAt path={path} query={query} timerFocus={isTimerFocus(query[TIMER_MODE_PARAM])} />;
 }

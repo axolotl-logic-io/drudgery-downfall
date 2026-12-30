@@ -1,10 +1,7 @@
 import { z } from "zod";
 import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
 import { circleAt } from "@/rules/features/experience/experience.ts";
-import {
-  createBrowserPreferences,
-  parsePreferenceJson,
-} from "@/web/shared/browser-preferences.ts";
+import { createBrowserPreferences, parsePreferenceJson } from "@/web/shared/browser-preferences.ts";
 import { SOUND_KINDS } from "@/web/shared/constants/sounds.ts";
 import type { SoundKind } from "@/web/shared/features/sounds/sound-kinds.ts";
 
@@ -77,10 +74,7 @@ const STORED_CHOICES = z.object({
   experience: z.boolean().catch(DEFAULT_SOUND_CHOICES.experience),
 });
 
-function experienceSound(
-  before: number,
-  after: number,
-): ExperienceSound | undefined {
+function experienceSound(before: number, after: number): ExperienceSound | undefined {
   const gain = after - before;
   if (gain <= 0) {
     return undefined;
@@ -99,8 +93,7 @@ function experienceSound(
 
 const SOUND_PREFERENCES = createBrowserPreferences(
   (stored): SoundChoices =>
-    STORED_CHOICES.safeParse(parsePreferenceJson(stored)).data ??
-    DEFAULT_SOUND_CHOICES,
+    STORED_CHOICES.safeParse(parsePreferenceJson(stored)).data ?? DEFAULT_SOUND_CHOICES,
 );
 
 function chooseSound(kind: string, isOn: boolean): void {
@@ -110,9 +103,7 @@ function chooseSound(kind: string, isOn: boolean): void {
   SOUND_PREFERENCES.write(
     SOUND_PREFERENCES_KEY,
     JSON.stringify({
-      ...SOUND_PREFERENCES.decode(
-        SOUND_PREFERENCES.snapshot(SOUND_PREFERENCES_KEY),
-      ),
+      ...SOUND_PREFERENCES.decode(SOUND_PREFERENCES.snapshot(SOUND_PREFERENCES_KEY)),
       [kind]: isOn,
     }),
   );
@@ -139,11 +130,7 @@ function playSound(effect: SoundEffect | undefined): void {
     return;
   }
   const { file, kind, volume } = SOUNDS[effect];
-  if (
-    !SOUND_PREFERENCES.decode(
-      SOUND_PREFERENCES.snapshot(SOUND_PREFERENCES_KEY),
-    )[kind]
-  ) {
+  if (!SOUND_PREFERENCES.decode(SOUND_PREFERENCES.snapshot(SOUND_PREFERENCES_KEY))[kind]) {
     return;
   }
   try {

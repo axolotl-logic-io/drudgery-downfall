@@ -9,10 +9,7 @@ import {
   TODAY,
 } from "#storybook/shared/passages.ts";
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
-import {
-  PASSAGE_ID,
-  type Passage,
-} from "@/domain/features/passages/passage.ts";
+import { PASSAGE_ID, type Passage } from "@/domain/features/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
 import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
 import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";

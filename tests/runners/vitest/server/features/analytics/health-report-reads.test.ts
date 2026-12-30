@@ -46,9 +46,7 @@ describe(readHealthReport, () => {
         firstSeen: "2026-06-02",
       },
     ]);
-    expect(signedOutErrors).toMatchObject([
-      { name: "FreshError", count: 2, accounts: 0 },
-    ]);
+    expect(signedOutErrors).toMatchObject([{ name: "FreshError", count: 2, accounts: 0 }]);
   });
 
   test("counts every error once, with those that the lists leave out", async () => {
@@ -122,13 +120,13 @@ describe(readHealthReport, () => {
       failedActions: [],
       slowPages: [],
     });
-    await expect(
-      readHealthReport({ ...OPTIONS, shouldIncludeTests: true }),
-    ).resolves.toMatchObject({
-      signedInErrors: [{ count: 1 }],
-      failedActions: [{ count: 1 }],
-      slowPages: [{ value: 9000 }],
-    });
+    await expect(readHealthReport({ ...OPTIONS, shouldIncludeTests: true })).resolves.toMatchObject(
+      {
+        signedInErrors: [{ count: 1 }],
+        failedActions: [{ count: 1 }],
+        slowPages: [{ value: 9000 }],
+      },
+    );
   });
 
   test("leaves admins out when asked, and keeps signed-out errors", async () => {

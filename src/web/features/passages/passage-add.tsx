@@ -1,30 +1,16 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import {
-  type JSX,
-  type RefObject,
-  type SubmitEvent,
-  useImperativeHandle,
-  useState,
-} from "react";
+import { type JSX, type RefObject, type SubmitEvent, useImperativeHandle, useState } from "react";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
-import {
-  AddBox,
-  AddBoxError,
-  AddBoxField,
-  AddBoxRow,
-} from "@/web/base/add-box.tsx";
+import { AddBox, AddBoxError, AddBoxField, AddBoxRow } from "@/web/base/add-box.tsx";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
 import { useFieldIds } from "@/web/base/use-field-ids.ts";
 import { CadenceMenu } from "@/web/features/passages/cadence-menu.tsx";
-import {
-  type ValidateText,
-  validateNewText,
-} from "@/web/features/passages/task-editor.ts";
+import { type ValidateText, validateNewText } from "@/web/features/passages/task-editor.ts";
 import type { PassageChanges } from "@/web/features/passages/use-passage-changes.ts";
 import { useTaskText } from "@/web/features/passages/use-task-text.ts";
 import { itemWords } from "@/web/shared/features/passages/item-words.ts";
@@ -50,16 +36,8 @@ function PassageAdd({
   function validate(value: string): ReturnType<ValidateText> {
     return validateNewText(t, contents, value);
   }
-  const {
-    text,
-    setText,
-    invalid,
-    problem,
-    setProblem,
-    inputRef,
-    write,
-    check,
-  } = useTaskText(validate);
+  const { text, setText, invalid, problem, setProblem, inputRef, write, check } =
+    useTaskText(validate);
   useImperativeHandle<HTMLInputElement | null, HTMLInputElement | null>(
     fieldRef,
     (): HTMLInputElement | null => inputRef.current,

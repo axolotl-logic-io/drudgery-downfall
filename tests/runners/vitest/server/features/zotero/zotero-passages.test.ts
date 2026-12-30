@@ -18,10 +18,7 @@ import {
 import { removeZoteroPassage } from "@/server/features/zotero/zotero-passage-writes.ts";
 import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { saveZoteroPassageSettings } from "@/server/features/zotero/zotero-settings-writes.ts";
-import {
-  importZoteroCollection,
-  syncZoteroPassage,
-} from "@/server/features/zotero/zotero-sync.ts";
+import { importZoteroCollection, syncZoteroPassage } from "@/server/features/zotero/zotero-sync.ts";
 import { sharedZoteroGrimoire, THREE_BOOKS } from "./zotero-sync-test-kit.ts";
 
 describe("access to a Zotero List passage", () => {
@@ -57,9 +54,7 @@ describe("access to a Zotero List passage", () => {
         import: { kind: "missing" },
       })),
     );
-    await expect(
-      zoteroPassageOf(grimoire.owner, grimoire),
-    ).resolves.toStrictEqual(before);
+    await expect(zoteroPassageOf(grimoire.owner, grimoire)).resolves.toStrictEqual(before);
 
     const username = zoteroUsername();
     await connectZotero(member, username);
@@ -90,16 +85,12 @@ describe("a Zotero List passage that is gone", () => {
 
     await expect(
       doesWriteExpireRead(overview, async () => {
-        await expect(
-          syncZoteroPassage(owner.id, grimoireId, passageId),
-        ).resolves.toBe("missing");
+        await expect(syncZoteroPassage(owner.id, grimoireId, passageId)).resolves.toBe("missing");
       }),
     ).resolves.toBe(true);
     await expect(
       doesWriteExpireRead(overview, async () => {
-        await expect(
-          removeZoteroPassage(owner.id, grimoireId, passageId),
-        ).resolves.toBe("missing");
+        await expect(removeZoteroPassage(owner.id, grimoireId, passageId)).resolves.toBe("missing");
       }),
     ).resolves.toBe(true);
   });
@@ -121,9 +112,11 @@ describe("a Zotero List passage's name", () => {
       draft: { collectionKey },
       error: "Thesis already has a passage named Tasks.",
     });
-    expect(
-      (await readPassages(owner.id, grimoireId)).map(({ name }) => name),
-    ).toStrictEqual(["Tasks", "Ideas", "Reading"]);
+    expect((await readPassages(owner.id, grimoireId)).map(({ name }) => name)).toStrictEqual([
+      "Tasks",
+      "Ideas",
+      "Reading",
+    ]);
   });
 
   test("a rename refuses a name that is already in use", async () => {
@@ -133,15 +126,11 @@ describe("a Zotero List passage's name", () => {
     await signIn(owner);
 
     await expect(
-      saveZoteroPassageSettingsAction(
-        formOf({ grimoireId, passageId, name: "  tasks  " }),
-      ),
+      saveZoteroPassageSettingsAction(formOf({ grimoireId, passageId, name: "  tasks  " })),
     ).resolves.toMatchObject({
       draft: { name: "  tasks  " },
       error: "Thesis already has a passage named Tasks.",
     });
-    expect((await zoteroPassageOf(owner, grimoire)).passage.name).toBe(
-      "Reading",
-    );
+    expect((await zoteroPassageOf(owner, grimoire)).passage.name).toBe("Reading");
   });
 });

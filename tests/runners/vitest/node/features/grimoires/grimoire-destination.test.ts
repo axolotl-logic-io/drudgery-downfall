@@ -33,11 +33,7 @@ describe("the destination of a grimoire's address", () => {
       { section: "members" },
       { ...OVERVIEW, view: { section: "members", citing: false } },
     ],
-    [
-      "Zotero setup",
-      { section: "zotero" },
-      { ...OVERVIEW, settingUpZotero: true },
-    ],
+    ["Zotero setup", { section: "zotero" }, { ...OVERVIEW, settingUpZotero: true }],
     ["a passage", { section: PASSAGE }, PASSAGE_PAGE],
     [
       "a paragraph",

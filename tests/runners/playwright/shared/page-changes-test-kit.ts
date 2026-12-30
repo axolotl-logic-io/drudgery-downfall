@@ -2,10 +2,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
 import { quickAdd } from "#tests/runners/playwright/shared/parts/quick-add/playwright.ts";
 import { timerPanel } from "#tests/runners/playwright/shared/parts/timer-panel/playwright.ts";
-import {
-  click,
-  fill,
-} from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { click, fill } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import type { TestData } from "#tests/shared/test-database/data-test-kit.ts";
@@ -82,9 +79,7 @@ async function incrementTally(page: Page): Promise<PageChange> {
   const list = page.getByRole(...named("list", TALLY_PASSAGE));
   await click(button(list, t("tallies.incrementOne", { name: TALLY })));
   await fill(
-    list.getByRole(
-      ...named("spinbutton", t("tallies.incrementBy", { tally: TALLY })),
-    ),
+    list.getByRole(...named("spinbutton", t("tallies.incrementBy", { tally: TALLY }))),
     "3",
   );
   return visible(
@@ -98,37 +93,26 @@ async function addTask(page: Page): Promise<PageChange> {
   await quickAdd.prepare(dialog, "Buy gloves", "Tasks");
   return visible(
     quickAdd.submitButton(dialog),
-    dialog.getByText(
-      t("quickAdd.savedToPassage", { grimoire: GRIMOIRE, passage: "Tasks" }),
-      {
-        exact: true,
-      },
-    ),
+    dialog.getByText(t("quickAdd.savedToPassage", { grimoire: GRIMOIRE, passage: "Tasks" }), {
+      exact: true,
+    }),
   );
 }
 
 async function startTimer(page: Page): Promise<PageChange> {
   const panel = await timerPanel.open(page);
-  return visible(
-    button(panel, t("timer.start")),
-    button(panel, t("timer.startAgain")),
-  );
+  return visible(button(panel, t("timer.start")), button(panel, t("timer.startAgain")));
 }
 
 async function startGrimoire(page: Page): Promise<PageChange> {
   await click(button(page, t("newGrimoire.open")));
   const dialog = page.getByRole(...named("dialog", t("newGrimoire.title")));
-  await fill(
-    dialog.getByRole(...named("textbox", t("newGrimoire.nameLabel"))),
-    NEW_GRIMOIRE,
-  );
+  await fill(dialog.getByRole(...named("textbox", t("newGrimoire.nameLabel"))), NEW_GRIMOIRE);
   return {
     target: button(dialog, t("newGrimoire.start")),
     outcome: async (): Promise<void> => {
       await expect(page).toHaveURL(GRIMOIRE_PATH);
-      await expect(
-        page.getByRole(...named("heading", NEW_GRIMOIRE, { level: 1 })),
-      ).toBeVisible();
+      await expect(page.getByRole(...named("heading", NEW_GRIMOIRE, { level: 1 }))).toBeVisible();
     },
   };
 }
@@ -170,12 +154,10 @@ async function seedPageChange(
       name: TALLY_PASSAGE,
       type: "tally",
     });
-    const seeded = await writePassageContents(
-      owner.id,
-      grimoire.id,
-      passage.id,
-      { kind: "add", text: TALLY },
-    );
+    const seeded = await writePassageContents(owner.id, grimoire.id, passage.id, {
+      kind: "add",
+      text: TALLY,
+    });
     if (seeded.kind !== "saved") {
       throw new Error("Could not seed a tally");
     }

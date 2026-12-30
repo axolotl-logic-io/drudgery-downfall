@@ -98,8 +98,9 @@ describe("a button that can't be used", () => {
     await render(button);
     const control = page.getByRole(...named("button", NAME));
     function look(): readonly string[] {
-      const { borderColor, boxShadow, color, textDecorationLine } =
-        getComputedStyle(control.element());
+      const { borderColor, boxShadow, color, textDecorationLine } = getComputedStyle(
+        control.element(),
+      );
       return [borderColor, boxShadow, color, textDecorationLine];
     }
     const before = look();

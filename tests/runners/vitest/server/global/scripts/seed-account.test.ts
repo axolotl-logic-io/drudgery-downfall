@@ -27,9 +27,7 @@ describe("seed account", () => {
   test("an account that exists gets no sample data", async () => {
     const user = await testUser();
 
-    await expect(
-      seedNewAccount({ email: user.email, name: NAME }),
-    ).resolves.toBe("kept");
+    await expect(seedNewAccount({ email: user.email, name: NAME })).resolves.toBe("kept");
     await expect(findUserByEmail(user.email)).resolves.toStrictEqual(user);
     await expect(listGrimoires(user.id)).resolves.toStrictEqual([]);
   });
@@ -38,9 +36,9 @@ describe("seed account", () => {
     const email = testAddress();
     const failure = new Error("The sample data was refused");
 
-    await expect(
-      seedNewAccount({ email, name: NAME }, () => Promise.reject(failure)),
-    ).rejects.toBe(failure);
+    await expect(seedNewAccount({ email, name: NAME }, () => Promise.reject(failure))).rejects.toBe(
+      failure,
+    );
     await expect(findUserByEmail(email)).resolves.toBeUndefined();
   });
 });

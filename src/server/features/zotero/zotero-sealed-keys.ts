@@ -2,15 +2,9 @@ import { and, eq } from "drizzle-orm";
 import type { ZoteroConnection } from "@/domain/features/zotero/zotero-setup.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import type { ZoteroKey } from "@/server/features/zotero/api/zotero-request.ts";
-import {
-  openZoteroSecret,
-  ZoteroSecretError,
-} from "@/server/features/zotero/api/zotero-secret.ts";
+import { openZoteroSecret, ZoteroSecretError } from "@/server/features/zotero/api/zotero-secret.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import {
-  grimoireOwnedBy,
-  zoteroConnectionOwnedBy,
-} from "@/server/shared/db/owner-scope.ts";
+import { grimoireOwnedBy, zoteroConnectionOwnedBy } from "@/server/shared/db/owner-scope.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { zoteroConnections } from "@/server/shared/db/tables/zotero.ts";
@@ -41,12 +35,7 @@ function openConnection(
         return { ...connection, apiKey };
       } catch (error) {
         if (error instanceof ZoteroSecretError) {
-          logFailure(
-            "zotero-error",
-            "access-ended",
-            { operation, account: owner },
-            error,
-          );
+          logFailure("zotero-error", "access-ended", { operation, account: owner }, error);
           return undefined;
         }
         throw error;
@@ -56,9 +45,7 @@ function openConnection(
   );
 }
 
-async function readZoteroKey(
-  owner: UserId,
-): Promise<OpenConnection | undefined> {
+async function readZoteroKey(owner: UserId): Promise<OpenConnection | undefined> {
   const [connection] = await withAppErrors(
     "readZoteroKey",
     () =>
@@ -95,9 +82,4 @@ async function readImportConnection(
 }
 
 export type { SealedConnection };
-export {
-  openConnection,
-  readImportConnection,
-  readZoteroKey,
-  SEALED_CONNECTION_FIELDS,
-};
+export { openConnection, readImportConnection, readZoteroKey, SEALED_CONNECTION_FIELDS };

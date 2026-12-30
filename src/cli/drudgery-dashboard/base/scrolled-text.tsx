@@ -17,12 +17,7 @@ function ScrolledText({ text, height }: ScrolledTextProps): JSX.Element {
     page: height,
   });
   return (
-    <Box
-      contentOffsetY={top}
-      flexDirection="column"
-      height={height}
-      overflow="hidden"
-    >
+    <Box contentOffsetY={top} flexDirection="column" height={height} overflow="hidden">
       <Box flexDirection="column" flexShrink={0} ref={contentRef}>
         {/* A terminal moves a tab by a width that Ink can't know. */}
         <Text>{cleanLines(text).replaceAll("\t", "  ")}</Text>

@@ -1,8 +1,5 @@
 import { useEffect, useEffectEvent } from "react";
-import {
-  SHARED_SCHEDULE,
-  type SharedSchedule,
-} from "@/domain/features/timer/current-timer.ts";
+import { SHARED_SCHEDULE, type SharedSchedule } from "@/domain/features/timer/current-timer.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 
@@ -18,10 +15,7 @@ async function fetchTimer(path: string, signal: AbortSignal): Promise<unknown> {
 // With an interval, it also asks as the page opens.
 function useTimerSync(
   account: UserId | undefined,
-  onShared: (
-    shared: SharedSchedule,
-    signal: AbortSignal,
-  ) => void | Promise<void>,
+  onShared: (shared: SharedSchedule, signal: AbortSignal) => void | Promise<void>,
   intervalMs?: number,
 ): void {
   const receive = useEffectEvent(onShared);

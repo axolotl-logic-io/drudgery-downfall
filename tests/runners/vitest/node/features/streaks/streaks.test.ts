@@ -1,10 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { sampleTrackedTask } from "#tests/runners/vitest/shared/tracked-task-test-kit.ts";
-import type {
-  Cadence,
-  TaskHistory,
-  TrackedTask,
-} from "@/domain/features/streaks/streaks.ts";
+import type { Cadence, TaskHistory, TrackedTask } from "@/domain/features/streaks/streaks.ts";
 import {
   markRows,
   sharedPeriods,
@@ -58,8 +54,7 @@ function madeRecurring(date: string, cadence?: Cadence): TrackedTask {
 
 function daysBefore(count: number): string[] {
   return Array.from({ length: count }, (_, index) => {
-    const moment =
-      Date.parse(`${TODAY}T00:00:00Z`) - (count - index) * MS_PER_DAY;
+    const moment = Date.parse(`${TODAY}T00:00:00Z`) - (count - index) * MS_PER_DAY;
     return new Date(moment).toISOString().slice(0, 10);
   });
 }
@@ -70,27 +65,21 @@ describe(streakLengths, () => {
       [STRETCH]: ["2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19"],
     });
 
-    expect(
-      streakLengths(checkOffs, [tracked(STRETCH, false)]).get(STRETCH),
-    ).toBe(4);
-    expect(
-      streakLengths(checkOffs, [tracked(STRETCH, true)]).get(STRETCH),
-    ).toBe(5);
+    expect(streakLengths(checkOffs, [tracked(STRETCH, false)]).get(STRETCH)).toBe(4);
+    expect(streakLengths(checkOffs, [tracked(STRETCH, true)]).get(STRETCH)).toBe(5);
   });
 
   test("a day missed yesterday ends the streak", () => {
     const checkOffs = history({ [STRETCH]: daysBefore(2).slice(0, 1) });
 
-    expect(
-      streakLengths(checkOffs, [tracked(STRETCH, false)]).get(STRETCH),
-    ).toBe(0);
+    expect(streakLengths(checkOffs, [tracked(STRETCH, false)]).get(STRETCH)).toBe(0);
   });
 
   test("each task keeps its own streak", () => {
-    const lengths = streakLengths(
-      history({ [STRETCH]: daysBefore(2), [SKETCH]: daysBefore(1) }),
-      [tracked(STRETCH, true), tracked(SKETCH, false)],
-    );
+    const lengths = streakLengths(history({ [STRETCH]: daysBefore(2), [SKETCH]: daysBefore(1) }), [
+      tracked(STRETCH, true),
+      tracked(SKETCH, false),
+    ]);
 
     expect(lengths.get(STRETCH)).toBe(3);
     expect(lengths.get(SKETCH)).toBe(1);
@@ -118,9 +107,7 @@ describe(streakLengths, () => {
       done: true,
     });
 
-    expect(streakLengths(joined.history, tasks).get(STRETCH)).toBe(
-      LONG_STREAK + WEEK,
-    );
+    expect(streakLengths(joined.history, tasks).get(STRETCH)).toBe(LONG_STREAK + WEEK);
   });
 
   test("a weekly task counts weeks, with any day of each week", () => {
@@ -128,16 +115,12 @@ describe(streakLengths, () => {
       [STRETCH]: ["2026-10-25", "2026-11-02", "2026-11-15"],
     });
 
-    expect(
-      streakLengths(checkOffs, [tracked(STRETCH, false, ADDED, "weekly")]).get(
-        STRETCH,
-      ),
-    ).toBe(2);
-    expect(
-      streakLengths(checkOffs, [tracked(STRETCH, true, ADDED, "weekly")]).get(
-        STRETCH,
-      ),
-    ).toBe(3);
+    expect(streakLengths(checkOffs, [tracked(STRETCH, false, ADDED, "weekly")]).get(STRETCH)).toBe(
+      2,
+    );
+    expect(streakLengths(checkOffs, [tracked(STRETCH, true, ADDED, "weekly")]).get(STRETCH)).toBe(
+      3,
+    );
   });
 
   test("a monthly task counts months, and a month without a check-off ends it", () => {
@@ -145,11 +128,9 @@ describe(streakLengths, () => {
       [STRETCH]: ["2026-07-30", "2026-09-02", "2026-10-31"],
     });
 
-    expect(
-      streakLengths(checkOffs, [tracked(STRETCH, true, ADDED, "monthly")]).get(
-        STRETCH,
-      ),
-    ).toBe(3);
+    expect(streakLengths(checkOffs, [tracked(STRETCH, true, ADDED, "monthly")]).get(STRETCH)).toBe(
+      3,
+    );
   });
 });
 
@@ -163,13 +144,11 @@ describe("the table of streaks on Home", () => {
   });
 
   test("weeks and months are shared up to the newest of the todays", () => {
-    expect(
-      sharedPeriods(["2026-11-22", "2026-11-23"], "weekly", 2),
-    ).toStrictEqual(["2026-11-16", "2026-11-23"]);
-    expect(sharedPeriods([TODAY], "monthly", 2)).toStrictEqual([
-      "2026-10-01",
-      "2026-11-01",
+    expect(sharedPeriods(["2026-11-22", "2026-11-23"], "weekly", 2)).toStrictEqual([
+      "2026-11-16",
+      "2026-11-23",
     ]);
+    expect(sharedPeriods([TODAY], "monthly", 2)).toStrictEqual(["2026-10-01", "2026-11-01"]);
   });
 
   test("marks each date done, missed, pending today, or not done before the task was added", () => {
@@ -204,28 +183,15 @@ describe("the table of streaks on Home", () => {
     "a one-off task made %s has missed no period before the one it first repeated in",
     ([cadence, dates]) => {
       const [, , repeating] = dates;
-      const rows = markRows(
-        history({}),
-        [madeRecurring(repeating, cadence)],
-        dates,
-      );
+      const rows = markRows(history({}), [madeRecurring(repeating, cadence)], dates);
 
-      expect(rows[0]?.marks).toStrictEqual([
-        "unadded",
-        "unadded",
-        "missed",
-        "pending",
-      ]);
+      expect(rows[0]?.marks).toStrictEqual(["unadded", "unadded", "missed", "pending"]);
     },
   );
 
   test("a period checked off before the task repeated stays done", () => {
     const [d1, d2, d3] = ["2026-11-17", "2026-11-18", "2026-11-19"];
-    const rows = markRows(
-      history({ [STRETCH]: [d1] }),
-      [madeRecurring(d3)],
-      [d1, d2, d3],
-    );
+    const rows = markRows(history({ [STRETCH]: [d1] }), [madeRecurring(d3)], [d1, d2, d3]);
 
     expect(rows[0]?.marks).toStrictEqual(["done", "unadded", "missed"]);
   });
@@ -257,11 +223,7 @@ describe("the table of streaks on Home", () => {
   });
 
   test("a date after a grimoire's today is untracked", () => {
-    const rows = markRows(
-      history({}),
-      [tracked(STRETCH, false)],
-      [TODAY, "2026-11-21"],
-    );
+    const rows = markRows(history({}), [tracked(STRETCH, false)], [TODAY, "2026-11-21"]);
 
     expect(rows[0]?.marks).toStrictEqual(["pending", "untracked"]);
   });

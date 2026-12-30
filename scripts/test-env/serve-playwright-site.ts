@@ -1,20 +1,10 @@
-import type {
-  IncomingMessage,
-  RequestListener,
-  ServerResponse,
-} from "node:http";
+import type { IncomingMessage, RequestListener, ServerResponse } from "node:http";
 import process from "node:process";
 import { setDefaultCACertificates } from "node:tls";
 import next from "next";
-import {
-  processSetting,
-  updateProcessEnvironment,
-} from "#scripts/node-environment.mts";
+import { processSetting, updateProcessEnvironment } from "#scripts/node-environment.mts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
-import {
-  createSiteCertificate,
-  type SiteCertificate,
-} from "./site-certificate.mts";
+import { createSiteCertificate, type SiteCertificate } from "./site-certificate.mts";
 import { type SiteServer, startSiteServer } from "./site-server.mts";
 import { countStatements } from "./statement-counter.mts";
 
@@ -23,9 +13,7 @@ if (token === undefined || token === "") {
   throw new Error("The site needs Playwright's run ID");
 }
 
-const certificate: SiteCertificate = await createSiteCertificate(
-  `playwright-runs/${token}`,
-);
+const certificate: SiteCertificate = await createSiteCertificate(`playwright-runs/${token}`);
 setDefaultCACertificates([certificate.cert]);
 let handle: RequestListener | undefined;
 const { origin, server }: SiteServer = await startSiteServer(
@@ -50,14 +38,12 @@ try {
   });
   await site.prepare();
   const nextRequest = site.getRequestHandler();
-  handle = countStatements(
-    (request: IncomingMessage, response: ServerResponse): void => {
-      nextRequest(request, response).catch((error: unknown) => {
-        console.error(error);
-        response.destroy();
-      });
-    },
-  );
+  handle = countStatements((request: IncomingMessage, response: ServerResponse): void => {
+    nextRequest(request, response).catch((error: unknown) => {
+      console.error(error);
+      response.destroy();
+    });
+  });
   process.stdout.write(
     `Playwright site DRUDGERY_DOWNFALL_PLAYWRIGHT_ORIGIN=${origin} NODE_EXTRA_CA_CERTS=${certificate.path}\n`,
   );

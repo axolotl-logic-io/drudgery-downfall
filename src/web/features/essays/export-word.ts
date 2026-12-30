@@ -70,9 +70,7 @@ function wordParagraph({ kind, depth, runs }: ExportBlock): Paragraph {
         ...options,
         indent: {
           left:
-            Math.min(depth - 1, WORD_PAPER.sectionIndentLevels) *
-            WORD_PAPER.sectionIndent *
-            INCH,
+            Math.min(depth - 1, WORD_PAPER.sectionIndentLevels) * WORD_PAPER.sectionIndent * INCH,
         },
         outlineLevel: Math.min(depth - 1, MAX_OUTLINE_LEVEL),
         keepNext: true,

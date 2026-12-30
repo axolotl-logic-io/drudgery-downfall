@@ -24,8 +24,7 @@ interface IconPaths {
 
 const ICON_PATHS = {
   alert: {
-    stroke:
-      "M8 1.75a6.25 6.25 0 1 1 0 12.5 6.25 6.25 0 0 1 0-12.5zM8 4.75v3.75M8 11.25v.01",
+    stroke: "M8 1.75a6.25 6.25 0 1 1 0 12.5 6.25 6.25 0 0 1 0-12.5zM8 4.75v3.75M8 11.25v.01",
   },
   grip: {
     stroke: "M5.5 3h.01M10.5 3h.01M5.5 8h.01M10.5 8h.01M5.5 13h.01M10.5 13h.01",
@@ -43,16 +42,14 @@ const ICON_PATHS = {
   menu: { stroke: "M2.5 4h11M2.5 8h11M2.5 12h11" },
   more: { stroke: "M3 8h.01M8 8h.01M13 8h.01" },
   sparkle: {
-    stroke:
-      "M8 2c.5 3 1.5 4.5 5 6-3.5 1.5-4.5 3-5 6-.5-3-1.5-4.5-5-6 3.5-1.5 4.5-3 5-6z",
+    stroke: "M8 2c.5 3 1.5 4.5 5 6-3.5 1.5-4.5 3-5 6-.5-3-1.5-4.5-5-6 3.5-1.5 4.5-3 5-6z",
   },
   heart: {
     stroke:
       "M8 13.5S2.5 10.2 2.5 6.4A2.9 2.9 0 0 1 8 5a2.9 2.9 0 0 1 5.5 1.4C13.5 10.2 8 13.5 8 13.5z",
   },
   hourglass: {
-    stroke:
-      "M4 2h8M4 14h8M5 2v2c0 2 3 3 3 4s-3 2-3 4v2m6-12v2c0 2-3 3-3 4s3 2 3 4v2",
+    stroke: "M4 2h8M4 14h8M5 2v2c0 2 3 3 3 4s-3 2-3 4v2m6-12v2c0 2-3 3-3 4s3 2 3 4v2",
   },
   plus: { stroke: "M8 3v10M3 8h10" },
   link: {
@@ -65,20 +62,17 @@ const ICON_PATHS = {
     stroke: "M3.5 3v10M6.25 3v10M9 3v10M11.75 3v10M2 10.5l11.5-5.5",
   },
   section: {
-    stroke:
-      "M11 4C9 1 4 3 5 6c.5 1.5 4 2 5 3s1 2-1 3m-4 0c2 3 7 1 6-2-.5-1.5-4-2-5-3S5 5 7 4",
+    stroke: "M11 4C9 1 4 3 5 6c.5 1.5 4 2 5 3s1 2-1 3m-4 0c2 3 7 1 6-2-.5-1.5-4-2-5-3S5 5 7 4",
   },
   "list-essay": { stroke: "M10 3H6a3 3 0 0 0 0 6h1m0-6v10m3-10v10m0-10h3" },
   "list-zotero-collection": {
     stroke: "M3 2.5h7.5L13 5v8.5H3zM5.5 6.5h5M5.5 9h5M5.5 11.5h3",
   },
   pin: {
-    stroke:
-      "M5.5 1.75h5l-.75 1.25v3.25L12 8.75V10H4V8.75l2.25-2.5V3zM8 10v4.25",
+    stroke: "M5.5 1.75h5l-.75 1.25v3.25L12 8.75V10H4V8.75l2.25-2.5V3zM8 10v4.25",
   },
   pinned: {
-    stroke:
-      "M5.5 1.75h5l-.75 1.25v3.25L12 8.75V10H4V8.75l2.25-2.5V3zM8 10v4.25",
+    stroke: "M5.5 1.75h5l-.75 1.25v3.25L12 8.75V10H4V8.75l2.25-2.5V3zM8 10v4.25",
     filled: true,
   },
   search: {
@@ -89,8 +83,7 @@ const ICON_PATHS = {
       "M6 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM2.5 13c0-2 1.5-3.5 3.5-3.5S9.5 11 9.5 13M11 7.5a1.6 1.6 0 1 0 0-3.2M11.5 9.6c1.3.3 2 1.5 2 3.4",
   },
   snooze: {
-    stroke:
-      "M1.25 11.75h2.5l-2.5 3h2.5M5.5 6.75h3l-3 3.5h3M10.5 1.25h4.25l-4.25 4.5h4.25",
+    stroke: "M1.25 11.75h2.5l-2.5 3h2.5M5.5 6.75h3l-3 3.5h3M10.5 1.25h4.25l-4.25 4.5h4.25",
   },
   unsnooze: {
     stroke:
@@ -163,9 +156,7 @@ function Icon({
   let drawing: JSX.Element;
   if (isLucideIcon(name)) {
     const LucideIcon = LUCIDE_ICONS[name];
-    drawing = (
-      <LucideIcon aria-hidden="true" className={glyph} focusable="false" />
-    );
+    drawing = <LucideIcon aria-hidden="true" className={glyph} focusable="false" />;
   } else {
     const paths: IconPaths = ICON_PATHS[name];
     const fill = paths.filled === true ? "currentColor" : "none";

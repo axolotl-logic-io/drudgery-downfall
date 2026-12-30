@@ -10,11 +10,7 @@ function isLink(item: Breadcrumb): item is Breadcrumb & { href: Route } {
   return item.href !== undefined;
 }
 
-function TrailBand({
-  items,
-}: {
-  readonly items: readonly Breadcrumb[];
-}): JSX.Element | null {
+function TrailBand({ items }: { readonly items: readonly Breadcrumb[] }): JSX.Element | null {
   const t = useTranslations();
   const current = items.at(-1);
   if (current === undefined) {
@@ -37,10 +33,7 @@ function TrailBand({
       data-has-details={hasDetails}
     >
       {parents.length > 0 && (
-        <nav
-          aria-label={t("site.breadcrumbs")}
-          className="shrink-1000000 text-sm text-muted"
-        >
+        <nav aria-label={t("site.breadcrumbs")} className="shrink-1000000 text-sm text-muted">
           <ol className="grid auto-cols-breadcrumbs grid-flow-col items-baseline gap-1.5">
             {parents.map((parent) => (
               <li

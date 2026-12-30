@@ -12,10 +12,7 @@ import type { InboxTask } from "@/domain/features/inbox/inbox-task.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
 import { inboxTasks } from "@/rules/features/inbox/inbox.ts";
 import { HomeInbox } from "@/web/features/inbox/home-inbox.tsx";
-import {
-  InboxTasks,
-  UnsnoozeTasks,
-} from "@/web/features/inbox/inbox-tasks.tsx";
+import { InboxTasks, UnsnoozeTasks } from "@/web/features/inbox/inbox-tasks.tsx";
 
 const ADDRESS = { grimoireId: STREAK_GRIMOIRE.grimoire.id, number: 2 } as const;
 const HOME: Parameters<typeof inboxTasks>[0] = {
@@ -62,23 +59,11 @@ function button(name: string): Locator {
 }
 
 function checkbox(text: string): Locator {
-  return page.getByRole(
-    ...named("checkbox", t("passages.toggle", { text, checkedOff: "false" })),
-  );
+  return page.getByRole(...named("checkbox", t("passages.toggle", { text, checkedOff: "false" })));
 }
 
 function sketch(): Locator {
   return checkbox(SKETCH);
 }
 
-export {
-  ADDRESS,
-  AWAKE,
-  button,
-  checkbox,
-  homeInbox,
-  ONE_SNOOZED,
-  sketch,
-  TWO_AWAKE,
-  TWO_SNOOZED,
-};
+export { ADDRESS, AWAKE, button, checkbox, homeInbox, ONE_SNOOZED, sketch, TWO_AWAKE, TWO_SNOOZED };

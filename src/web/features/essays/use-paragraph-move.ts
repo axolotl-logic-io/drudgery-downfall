@@ -6,10 +6,7 @@ import type { OutlineChange } from "@/domain/features/essays/outline.ts";
 import type { ParagraphDraft } from "@/web/features/essays/use-paragraph-draft.ts";
 import { attempt } from "@/web/shared/attempt.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
-import {
-  useActionStart,
-  type useNotification,
-} from "@/web/shared/use-notification.ts";
+import { useActionStart, type useNotification } from "@/web/shared/use-notification.ts";
 
 interface ParagraphMove {
   readonly moveRef: RefObject<HTMLButtonElement | null>;
@@ -49,9 +46,7 @@ function useParagraphMove(
     setMoveProblem(undefined);
     startAction();
     startSave(async () => {
-      const result = await attempt(() =>
-        changeOutlineAction({ ...address, change }),
-      );
+      const result = await attempt(() => changeOutlineAction({ ...address, change }));
       if (result === "failed") {
         setMoveProblem(t("essay.failed"));
         return;

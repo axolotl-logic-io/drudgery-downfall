@@ -4,10 +4,7 @@ import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { checkOff } from "@/server/features/passages/check-off-writes.ts";
 import type { SavedChange } from "@/server/features/passages/passage-inverse.ts";
 import { undoPassageChange } from "@/server/features/passages/passage-undo.ts";
-import {
-  addTask,
-  type QuickAdd,
-} from "@/server/features/passages/task-adds.ts";
+import { addTask, type QuickAdd } from "@/server/features/passages/task-adds.ts";
 import {
   type ChangeOf,
   type DuplicateTask,
@@ -18,10 +15,7 @@ import {
 } from "@/server/features/passages/task-changes.ts";
 import { moveTask, placeTask } from "@/server/features/passages/task-moves.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
-import {
-  lockTask,
-  type PassageAddress,
-} from "@/server/shared/db/grimoire-write-lock.ts";
+import { lockTask, type PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 

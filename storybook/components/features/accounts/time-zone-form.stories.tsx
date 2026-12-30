@@ -21,9 +21,7 @@ export const Failed = meta.story({
     mocked(setTimeZoneAction).mockRejectedValueOnce(new Error("No answer"));
   },
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
-    await userEvent.click(
-      canvas.getByRole("button", { name: t("account.saveTimeZone") }),
-    );
+    await userEvent.click(canvas.getByRole("button", { name: t("account.saveTimeZone") }));
     await canvas.findByRole("alert");
   },
 });

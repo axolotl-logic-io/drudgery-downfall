@@ -23,8 +23,7 @@ const SNOOZE_CHANGE = z.discriminatedUnion("kind", [
 
 type SnoozeChange = z.infer<typeof SNOOZE_CHANGE>;
 
-type InboxChange =
-  SnoozeChange | (InboxTaskAddress & { readonly kind: "check-off" });
+type InboxChange = SnoozeChange | (InboxTaskAddress & { readonly kind: "check-off" });
 
 type OneOffTask = Row<typeof ONE_OFF_FIELDS>;
 
@@ -39,12 +38,5 @@ type InboxTask = (
   | (OneOffTask & { readonly kind: "one-off" })
 ) & { readonly snoozed: boolean };
 
-export type {
-  InboxChange,
-  InboxTask,
-  InboxTaskAddress,
-  OneOffTask,
-  SnoozeChange,
-  UsualPlace,
-};
+export type { InboxChange, InboxTask, InboxTaskAddress, OneOffTask, SnoozeChange, UsualPlace };
 export { SNOOZE_CHANGE };

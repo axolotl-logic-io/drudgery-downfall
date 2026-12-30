@@ -11,11 +11,7 @@ interface FeedbackViewProps {
 }
 
 /** One person's feedback in full. */
-function FeedbackView({
-  sent,
-  height,
-  onClose,
-}: FeedbackViewProps): JSX.Element {
+function FeedbackView({ sent, height, onClose }: FeedbackViewProps): JSX.Element {
   useInput((_input, key) => {
     if (key.escape || key.backspace) {
       onClose();

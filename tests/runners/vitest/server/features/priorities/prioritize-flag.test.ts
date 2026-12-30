@@ -4,10 +4,7 @@ import { readInbox } from "#tests/runners/vitest/server/shared/home-reads-test-k
 import { signInAs } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
-import {
-  readTasksNow,
-  startingPassages,
-} from "#tests/shared/test-database/page-reads-test-kit.ts";
+import { readTasksNow, startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import {
   ratePairAction,
@@ -40,10 +37,7 @@ async function inbox(user: UserId): Promise<readonly TaskId[]> {
   return (await readInbox(user)).map(({ id }) => id);
 }
 
-async function passageOrder(
-  user: UserId,
-  grimoire: GrimoireId,
-): Promise<readonly TaskId[]> {
+async function passageOrder(user: UserId, grimoire: GrimoireId): Promise<readonly TaskId[]> {
   const { tasks } = await startingPassages(user, grimoire);
   return (await readTasksNow(user, grimoire, tasks.id)).map(({ id }) => id);
 }
@@ -59,19 +53,11 @@ async function lastWins(user: UserId): Promise<unknown> {
 }
 
 async function savedMatches(user: UserId): Promise<number> {
-  return await getDb().$count(
-    priorityMatches,
-    eq(priorityMatches.userId, user),
-  );
+  return await getDb().$count(priorityMatches, eq(priorityMatches.userId, user));
 }
 
 async function isOnFor(user: UserId): Promise<boolean> {
-  return (
-    (await getDb().$count(
-      users,
-      and(eq(users.id, user), users.isPrioritizeOn),
-    )) > 0
-  );
+  return (await getDb().$count(users, and(eq(users.id, user), users.isPrioritizeOn))) > 0;
 }
 
 describe("the Prioritize flag", () => {
@@ -88,9 +74,7 @@ describe("the Prioritize flag", () => {
     signInAs(user);
 
     expect((await PrioritiesPage()).type).toBe(PageNotFound);
-    expect((await generateMetadata()).title).not.toContain(
-      t("priorities.heading"),
-    );
+    expect((await generateMetadata()).title).not.toContain(t("priorities.heading"));
 
     signInAs({ ...user, isPrioritizeOn: true });
 
@@ -167,9 +151,7 @@ describe(setPrioritizeAction, () => {
     const user = await testUser();
     signInAs(user);
 
-    await expect(
-      Reflect.apply(setPrioritizeAction, undefined, ["true"]),
-    ).resolves.toStrictEqual({
+    await expect(Reflect.apply(setPrioritizeAction, undefined, ["true"])).resolves.toStrictEqual({
       kind: "problem",
       text: t("priorities.switchFailed"),
     });

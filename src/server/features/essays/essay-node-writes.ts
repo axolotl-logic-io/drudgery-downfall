@@ -1,9 +1,5 @@
 import { and, eq, gte, notInArray, type SQLWrapper, sql } from "drizzle-orm";
-import {
-  NODE_ID,
-  type NodeContent,
-  type NodeId,
-} from "@/domain/features/essays/outline.ts";
+import { NODE_ID, type NodeContent, type NodeId } from "@/domain/features/essays/outline.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import {
   type LockedEssay,
@@ -23,19 +19,10 @@ interface EssaySave {
 }
 
 // These run as parts of one statement: none sees what another writes.
-async function saveEssay(
-  tx: Transaction,
-  { updates, queries }: EssaySave,
-): Promise<void> {
-  const names = [...updates, ...queries].map((_, index) =>
-    sql.identifier(`write_${index}`),
-  );
-  const parts = [...updates, ...queries].map(
-    (query, index) => sql`${names[index]} as ${query}`,
-  );
-  const found = names
-    .slice(0, updates.length)
-    .map((name) => sql`(select count(*) from ${name})`);
+async function saveEssay(tx: Transaction, { updates, queries }: EssaySave): Promise<void> {
+  const names = [...updates, ...queries].map((_, index) => sql.identifier(`write_${index}`));
+  const parts = [...updates, ...queries].map((query, index) => sql`${names[index]} as ${query}`);
+  const found = names.slice(0, updates.length).map((name) => sql`(select count(*) from ${name})`);
   const { rows } = await tx.execute<{ found: number }>(sql`
     with ${sql.join(parts, sql.raw(", "))}
     select (${sql.join([sql`0`, ...found], sql.raw(" + "))})::int as found
@@ -66,10 +53,7 @@ async function writeOutline<T extends { readonly kind: string }>(
       }
       const outcome = work(write, essay);
       const { save } = outcome;
-      if (
-        save === undefined ||
-        save.updates.length + save.queries.length === 0
-      ) {
+      if (save === undefined || save.updates.length + save.queries.length === 0) {
         return { result: outcome.result, isChanged: false };
       }
       await saveEssay(tx, save);
@@ -119,10 +103,7 @@ function nodeWrites(
   { added, changed = [] }: NodeChanges,
 ): EssaySave & { readonly rows: readonly StoredNode[] } {
   const { parentId = null, after, nodes = [] } = added ?? {};
-  const index =
-    after === undefined
-      ? rows.length
-      : rows.findIndex(({ id }) => id === after) + 1;
+  const index = after === undefined ? rows.length : rows.findIndex(({ id }) => id === after) + 1;
   const last = rows.findLast((each) => each.parentId === parentId);
   const next = rows.slice(index).find((each) => each.parentId === parentId);
   const position = next?.position ?? (last?.position ?? -1) + 1;
@@ -156,9 +137,7 @@ function nodeWrites(
       tx
         .update(outlineNodes)
         .set({ ...values, position: place })
-        .where(
-          and(eq(outlineNodes.id, id), eq(outlineNodes.version, version - 1)),
-        )
+        .where(and(eq(outlineNodes.id, id), eq(outlineNodes.version, version - 1)))
         .returning({ id: outlineNodes.id }),
     );
   }
@@ -189,9 +168,7 @@ function nodeWrites(
   return {
     updates,
     queries,
-    rows: rows
-      .map((node) => changedById.get(node.id) ?? node)
-      .toSpliced(index, 0, ...inserted),
+    rows: rows.map((node) => changedById.get(node.id) ?? node).toSpliced(index, 0, ...inserted),
   };
 }
 

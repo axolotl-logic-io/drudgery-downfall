@@ -1,10 +1,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { missedMorning } from "#tests/runners/vitest/server/shared/health-morning-test-kit.ts";
-import {
-  inTurn,
-  writeWhileHeld,
-} from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
+import { inTurn, writeWhileHeld } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
@@ -15,11 +12,7 @@ import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-write
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { getDb, type Transaction } from "@/server/shared/db/client.ts";
 import { fightRecords } from "@/server/shared/db/tables/fights.ts";
-import {
-  bothOutcomes,
-  changeTasks,
-  finishedFights,
-} from "./finished-fights-test-kit.ts";
+import { bothOutcomes, changeTasks, finishedFights } from "./finished-fights-test-kit.ts";
 
 async function storedResult(id: FightId): Promise<unknown> {
   const [row] = await getDb()
@@ -30,12 +23,7 @@ async function storedResult(id: FightId): Promise<unknown> {
 }
 
 function lockFight(tx: Transaction, id: FightId): Promise<unknown> {
-  return tx
-    .select()
-    .from(fightRecords)
-    .where(eq(fightRecords.id, id))
-    .for("update")
-    .execute();
+  return tx.select().from(fightRecords).where(eq(fightRecords.id, id)).for("update").execute();
 }
 
 async function fledGnome(user: UserId): Promise<FightId> {
@@ -77,9 +65,7 @@ describe("the Undo of a Flee", () => {
     await expect(storedResult(fight)).resolves.toMatchObject({
       outcome: "fled",
     });
-    await expect(
-      changeFight(owner.id, { kind: "undo-flee", fight }),
-    ).resolves.toBe("saved");
+    await expect(changeFight(owner.id, { kind: "undo-flee", fight })).resolves.toBe("saved");
 
     await expect(storedResult(fight)).resolves.toBeNull();
     expect((await readActivityNow(owner.id)).fight?.id).toBe(fight);

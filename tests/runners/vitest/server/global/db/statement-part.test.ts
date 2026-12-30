@@ -29,9 +29,8 @@ describe("the parts of a statement", () => {
       .with(clock(databaseInstant(NOW)), openGrimoires(user.id))
       .select({
         now: CLOCK.columns.now,
-        open: readRows(
-          { id, createdAt, today: sql<string>`${today}::text` },
-          (select) => select.from(OPEN_GRIMOIRES.table).orderBy(createdAt, id),
+        open: readRows({ id, createdAt, today: sql<string>`${today}::text` }, (select) =>
+          select.from(OPEN_GRIMOIRES.table).orderBy(createdAt, id),
         ),
       })
       .from(CLOCK.table);
@@ -49,10 +48,7 @@ describe("the parts of a statement", () => {
     const data = testData(user);
     const active = await data.grimoire("Cellar", CREATED_AT);
     const deleted = await data.grimoire("Attic", CREATED_AT);
-    await getDb()
-      .update(grimoires)
-      .set({ status: "deleted" })
-      .where(eq(grimoires.id, deleted.id));
+    await getDb().update(grimoires).set({ status: "deleted" }).where(eq(grimoires.id, deleted.id));
 
     const read = await getDb()
       .with(clock(), openGrimoires(user.id))

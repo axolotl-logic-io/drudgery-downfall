@@ -54,18 +54,10 @@ function EssayTools({
                 key={date}
                 data-current={date === today}
               >
-                <th
-                  className={mergeClasses(DAY_CELL, "text-start font-normal")}
-                  scope="row"
-                >
+                <th className={mergeClasses(DAY_CELL, "text-start font-normal")} scope="row">
                   <time dateTime={date}>{label}</time>
                 </th>
-                <td
-                  className={mergeClasses(
-                    DAY_CELL,
-                    "text-end font-semibold tabular-nums",
-                  )}
-                >
+                <td className={mergeClasses(DAY_CELL, "text-end font-semibold tabular-nums")}>
                   {signedWords(total)}
                 </td>
               </tr>

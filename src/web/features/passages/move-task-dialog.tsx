@@ -2,10 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { type JSX, type SubmitEvent, useState } from "react";
-import type {
-  MoveGrimoire,
-  MovePassage,
-} from "@/domain/features/passages/move-choices.ts";
+import type { MoveGrimoire, MovePassage } from "@/domain/features/passages/move-choices.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
@@ -31,12 +28,7 @@ function carriedOver(task: Task): "plain" | "recurring" | "checkedOff" {
   return task.checkedOff ? "checkedOff" : "plain";
 }
 
-function taskHint(
-  t: Translate,
-  task: Task,
-  destination: MovePassage,
-  current: GrimoireId,
-): string {
+function taskHint(t: Translate, task: Task, destination: MovePassage, current: GrimoireId): string {
   const { passage, grimoire } = destination;
   if (passage.type !== "task") {
     if (task.taskNumber !== null) {
@@ -90,11 +82,7 @@ function TaskMoveDialog({
     passage: chosen,
     chooseGrimoire,
     passageField,
-  } = usePassageDestination<Passage, MoveGrimoire>(
-    grimoires,
-    grimoireId,
-    passage.id,
-  );
+  } = usePassageDestination<Passage, MoveGrimoire>(grimoires, grimoireId, passage.id);
   let destination: MovePassage | undefined;
   if (grimoire?.active === true && chosen !== undefined) {
     destination = { grimoire, passage: chosen };
@@ -168,12 +156,7 @@ function TaskMoveDialog({
         {problem !== undefined && <Alert>{problem}</Alert>}
         <DialogActions>
           <DialogCancel disabled={busy}>{t("passages.cancel")}</DialogCancel>
-          <Button
-            type="submit"
-            busy={busy}
-            disabled={destination === undefined}
-            icon="move-task"
-          >
+          <Button type="submit" busy={busy} disabled={destination === undefined} icon="move-task">
             {t(`${words}.move.title`)}
           </Button>
         </DialogActions>

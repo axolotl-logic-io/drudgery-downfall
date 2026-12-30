@@ -22,9 +22,7 @@ export const Failed = meta.story({
     mocked(connectZoteroAction).mockRejectedValueOnce(new Error("No answer"));
   },
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
-    await userEvent.click(
-      canvas.getByRole("button", { name: t("zotero.setup.connect") }),
-    );
+    await userEvent.click(canvas.getByRole("button", { name: t("zotero.setup.connect") }));
     await canvas.findByRole("alert");
   },
 });

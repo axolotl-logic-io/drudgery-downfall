@@ -41,9 +41,7 @@ function readVercelBypassSecretIfSet(): string | undefined {
 }
 
 function readEmailTransport(): "resend" | "outbox" {
-  const parsed = z
-    .enum(["resend", "outbox"])
-    .safeParse(readIfSet("EMAIL_TRANSPORT") ?? "resend");
+  const parsed = z.enum(["resend", "outbox"]).safeParse(readIfSet("EMAIL_TRANSPORT") ?? "resend");
   if (!parsed.success) {
     throw new Error('EMAIL_TRANSPORT must be unset, "resend" or "outbox".');
   }
@@ -63,9 +61,7 @@ function readEmailFromAddress(): string {
   return value ?? readRequired("EMAIL_FROM_ADDRESS");
 }
 
-function emailFromAddressEnvironment(
-  address: string,
-): Readonly<Record<string, string>> {
+function emailFromAddressEnvironment(address: string): Readonly<Record<string, string>> {
   return { EMAIL_FROM_ADDRESS: address };
 }
 
@@ -129,9 +125,7 @@ function isNextServer(): boolean {
   return process.env[RUNTIME_VARIABLE] !== undefined;
 }
 
-function readZoteroClientIfSet():
-  | { readonly key: string; readonly secret: string }
-  | undefined {
+function readZoteroClientIfSet(): { readonly key: string; readonly secret: string } | undefined {
   const key = readIfSet("ZOTERO_CLIENT_KEY");
   const secret = readIfSet("ZOTERO_CLIENT_SECRET");
   if (key === undefined || secret === undefined) {
@@ -150,10 +144,7 @@ function readZoteroOrigins(): {
 } {
   const oauth = readIfSet("ZOTERO_OAUTH_ORIGIN");
   const api = readIfSet("ZOTERO_API_ORIGIN");
-  if (
-    (oauth !== undefined || api !== undefined) &&
-    readIfSet("VERCEL_ENV") === "production"
-  ) {
+  if ((oauth !== undefined || api !== undefined) && readIfSet("VERCEL_ENV") === "production") {
     throw new Error(
       "ZOTERO_OAUTH_ORIGIN and ZOTERO_API_ORIGIN are set in production, where Zotero must be zotero.org.",
     );

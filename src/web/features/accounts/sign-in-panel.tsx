@@ -24,9 +24,7 @@ function SignInPanel({
               {t("site.name")}
             </Heading>
             <FolioDivider />
-            <p className="w-full text-start wrap-anywhere text-muted">
-              {intro}
-            </p>
+            <p className="w-full text-start wrap-anywhere text-muted">{intro}</p>
           </div>
           {children}
         </Stack>

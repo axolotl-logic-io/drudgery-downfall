@@ -42,9 +42,7 @@ function pagesOf(db: Database, { fields }: ExportSection): AsyncIterable<Rows> {
     [Symbol.asyncIterator]: (): AsyncIterator<Rows> => ({
       next: async (): Promise<IteratorResult<Rows>> => {
         const rows = await readStatement(db, fields, () => NEXT_PAGE);
-        return rows.length === 0
-          ? { done: true, value: undefined }
-          : { done: false, value: rows };
+        return rows.length === 0 ? { done: true, value: undefined } : { done: false, value: rows };
       },
     }),
   };

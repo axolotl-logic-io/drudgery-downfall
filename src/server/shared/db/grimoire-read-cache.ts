@@ -3,10 +3,7 @@ import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { CLOCK, OPEN_GRIMOIRES } from "@/server/shared/db/open-grimoires.ts";
-import {
-  grimoireOpenTo,
-  grimoirePendingFor,
-} from "@/server/shared/db/owner-scope.ts";
+import { grimoireOpenTo, grimoirePendingFor } from "@/server/shared/db/owner-scope.ts";
 import { keepRead, type OwnRead } from "@/server/shared/db/read-cache.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 
@@ -16,9 +13,7 @@ function secondsToMidnight(instant: SQL, timeZone: SQLWrapper): SQL<number> {
 
 const SOONEST_MIDNIGHT: SQL<number | null> = sql`${new QueryBuilder()
   .select({
-    seconds: min(
-      secondsToMidnight(CLOCK.only.now, OPEN_GRIMOIRES.columns.timeZone),
-    ),
+    seconds: min(secondsToMidnight(CLOCK.only.now, OPEN_GRIMOIRES.columns.timeZone)),
   })
   .from(OPEN_GRIMOIRES.table)}`;
 
@@ -54,9 +49,4 @@ function accountGrimoireIds(user: UserId): SQL<GrimoireId[]> {
   return sql<GrimoireId[]>`array(${affected})`;
 }
 
-export {
-  accountGrimoireIds,
-  keepReadToday,
-  SOONEST_MIDNIGHT,
-  secondsToMidnight,
-};
+export { accountGrimoireIds, keepReadToday, SOONEST_MIDNIGHT, secondsToMidnight };

@@ -7,10 +7,7 @@ import type { LinkRequestState } from "@/domain/features/accounts/link-request-s
 import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
 import { LinkRequestForm } from "@/web/features/accounts/link-request-form.tsx";
 
-function sendLink(
-  _previous: LinkRequestState,
-  formData: FormData,
-): Promise<LinkRequestState> {
+function sendLink(_previous: LinkRequestState, formData: FormData): Promise<LinkRequestState> {
   const email = String(formData.get("email") ?? "");
   if (!EMAIL_FIELD.safeParse(email).success) {
     return Promise.resolve({
@@ -27,14 +24,8 @@ function sendLink(
   });
 }
 
-async function send(
-  { canvas, userEvent }: PlayContext,
-  email: string,
-): Promise<void> {
-  await userEvent.type(
-    canvas.getByRole("textbox", { name: t("login.emailLabel") }),
-    email,
-  );
+async function send({ canvas, userEvent }: PlayContext, email: string): Promise<void> {
+  await userEvent.type(canvas.getByRole("textbox", { name: t("login.emailLabel") }), email);
   await userEvent.click(canvas.getByRole("button", { name: t("login.send") }));
 }
 
@@ -57,8 +48,6 @@ export const Invalid = meta.story({
 export const Sent = meta.story({
   play: async (context: PlayContext): Promise<void> => {
     await send(context, "maren@example.com");
-    await context.canvas.findByText(
-      t("login.checkEmail", { minutes: SIGN_IN_LINK_MINUTES }),
-    );
+    await context.canvas.findByText(t("login.checkEmail", { minutes: SIGN_IN_LINK_MINUTES }));
   },
 });

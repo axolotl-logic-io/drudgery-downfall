@@ -1,10 +1,7 @@
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import type { GrimoirePin } from "@/domain/features/grimoires/grimoire-pin.ts";
 import type { GrimoireSearch } from "@/domain/features/grimoires/grimoire-search.ts";
-import {
-  PASSAGE_ID,
-  type Passage,
-} from "@/domain/features/passages/passage.ts";
+import { PASSAGE_ID, type Passage } from "@/domain/features/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import type { GrimoireFolio } from "@/shared/features/grimoires/grimoires-view.ts";

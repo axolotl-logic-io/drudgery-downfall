@@ -2,14 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import {
-  type JSX,
-  type ReactNode,
-  type SubmitEvent,
-  useId,
-  useState,
-  useTransition,
-} from "react";
+import { type JSX, type ReactNode, type SubmitEvent, useId, useState, useTransition } from "react";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import type { PassageKind } from "@/domain/features/passages/passage.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
@@ -33,12 +26,7 @@ import { ZoteroSetupBusy } from "@/web/features/zotero/zotero-setup-busy.ts";
 import { useNotification } from "@/web/shared/use-notification.ts";
 import { useRequest } from "@/web/shared/use-request.ts";
 
-const KINDS: readonly PassageKind[] = [
-  "task",
-  "tally",
-  "zotero-collection",
-  "essay",
-];
+const KINDS: readonly PassageKind[] = ["task", "tally", "zotero-collection", "essay"];
 
 type Step = "kind" | "details";
 
@@ -58,10 +46,7 @@ function NamedPassageForm({
   const notify = useNotification();
   const [refused, setRefused] = useState<string | undefined>();
   const [nameProblem, setNameProblem] = useState<string | undefined>();
-  const { busy: making, request } = useRequest(
-    t("grimoireOverview.newPassage.failed"),
-    setRefused,
-  );
+  const { busy: making, request } = useRequest(t("grimoireOverview.newPassage.failed"), setRefused);
   async function save(form: FormData, field: Element | null): Promise<void> {
     form.set("grimoireId", grimoireId);
     form.set("type", kind);
@@ -101,8 +86,7 @@ function NamedPassageForm({
     );
   }
   const kindHint = t(`grimoireOverview.newPassage.hints.${kind}`);
-  const label: string =
-    kind === "essay" ? t("essay.title") : t("passages.fields.name");
+  const label: string = kind === "essay" ? t("essay.title") : t("passages.fields.name");
   return (
     <DialogStepForm onSubmit={make}>
       <TextField
@@ -119,13 +103,9 @@ function NamedPassageForm({
           <span>{refused}</span>
         </Alert>
       )}
-      <FormStatus>
-        {making === true && t("grimoireOverview.newPassage.creating")}
-      </FormStatus>
+      <FormStatus>{making === true && t("grimoireOverview.newPassage.creating")}</FormStatus>
       <DialogStepFoot>
-        <DialogCancel disabled={making}>
-          {t("grimoireOverview.newPassage.cancel")}
-        </DialogCancel>
+        <DialogCancel disabled={making}>{t("grimoireOverview.newPassage.cancel")}</DialogCancel>
         <Button busy={making} type="submit">
           {t("grimoireOverview.newPassage.create")}
         </Button>
@@ -195,18 +175,14 @@ function NewPassageDialog({
     setKind("task");
     setStep("kind");
   }
-  const kinds = KINDS.filter(
-    (option) => option !== "zotero-collection" || zotero !== undefined,
-  );
+  const kinds = KINDS.filter((option) => option !== "zotero-collection" || zotero !== undefined);
   let body: ReactNode;
   let isWaiting = false;
   if (step === "kind") {
     body = (
       <DialogStepForm onSubmit={toDetails}>
         <fieldset className="m-0 grid grid-cols-2 gap-2 border-0 p-0">
-          <legend className="sr-only">
-            {t("grimoireOverview.newPassage.kindLegend")}
-          </legend>
+          <legend className="sr-only">{t("grimoireOverview.newPassage.kindLegend")}</legend>
           {kinds.map((option) => (
             <DialogChoice
               key={option}
@@ -264,23 +240,14 @@ function NewPassageDialog({
       title={title}
       current={current}
       label={t("grimoireOverview.newPassage.steps")}
-      steps={[
-        t("passages.fields.kind"),
-        t("grimoireOverview.newPassage.details"),
-      ]}
+      steps={[t("passages.fields.kind"), t("grimoireOverview.newPassage.details")]}
       back={back}
       closeLabel={t("grimoireOverview.newPassage.close")}
       closeDisabled={saving}
       open={open}
       onOpenChange={changeOpen}
       trigger={
-        <Button
-          variant="chip"
-          size="sm"
-          icon="plus"
-          data-add={true}
-          data-new-passage=""
-        >
+        <Button variant="chip" size="sm" icon="plus" data-add={true} data-new-passage="">
           {t("grimoireOverview.allPassages.newPassage")}
         </Button>
       }

@@ -22,10 +22,7 @@ function refuseAfterLimit(): {
 
 // A failed tracking write never affects what someone did, and is never saved
 // as an error, because saving it could fail the same way.
-async function writeInTime(
-  operation: string,
-  write: () => Promise<void>,
-): Promise<void> {
+async function writeInTime(operation: string, write: () => Promise<void>): Promise<void> {
   const { refused, stop } = refuseAfterLimit();
   try {
     await Promise.race([write(), refused]);
@@ -41,21 +38,13 @@ function transact(work: (tx: Transaction) => Promise<void>): Promise<void> {
 }
 
 /** Each kind of usage row and total goes through this. */
-function usageWrite(
-  operation: string,
-  work: (tx: Transaction) => Promise<void>,
-): Promise<void> {
-  return writeInTime(operation, () =>
-    inWriteSlot(() => transact(work), TRACKING_LIMIT_MS),
-  );
+function usageWrite(operation: string, work: (tx: Transaction) => Promise<void>): Promise<void> {
+  return writeInTime(operation, () => inWriteSlot(() => transact(work), TRACKING_LIMIT_MS));
 }
 
 // saveError already runs one save at a time, so slow usage writes don't hold
 // it up.
-function errorWrite(
-  operation: string,
-  work: (tx: Transaction) => Promise<void>,
-): Promise<void> {
+function errorWrite(operation: string, work: (tx: Transaction) => Promise<void>): Promise<void> {
   return writeInTime(operation, () => transact(work));
 }
 

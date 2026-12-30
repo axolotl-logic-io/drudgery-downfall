@@ -149,20 +149,14 @@ async function countSignInLinkRequest(
   return "limited";
 }
 
-async function countRequest(
-  key: string,
-  limit: RateLimit,
-  now: Date,
-): Promise<LimitAnswer> {
+async function countRequest(key: string, limit: RateLimit, now: Date): Promise<LimitAnswer> {
   const { rows } = await getDb().execute<{ readonly count: number }>(sql`
     with counted as (${counted({ key, limit, now, from: sql`(select) as request` })}),
     expired_counts as (${expiredCounts([key], now)})
     select count from counted
   `);
   const [row] = rows;
-  return row !== undefined && row.count <= limit.requests
-    ? "allowed"
-    : "limited";
+  return row !== undefined && row.count <= limit.requests ? "allowed" : "limited";
 }
 
 interface InvitationCounting {

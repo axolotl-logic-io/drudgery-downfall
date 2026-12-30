@@ -12,10 +12,7 @@ import { FightCard } from "@/web/features/fights/fight-card.tsx";
 import { Vitals } from "@/web/features/health/vitals.tsx";
 import { HomePins } from "@/web/features/home/home-pins.tsx";
 import { HomeInbox } from "@/web/features/inbox/home-inbox.tsx";
-import {
-  InboxTasks,
-  UnsnoozeTasks,
-} from "@/web/features/inbox/inbox-tasks.tsx";
+import { InboxTasks, UnsnoozeTasks } from "@/web/features/inbox/inbox-tasks.tsx";
 import { ConsistencyMonitor } from "@/web/features/streaks/consistency-monitor.tsx";
 import { RecurringTasks } from "@/web/features/streaks/recurring-tasks.tsx";
 
@@ -29,16 +26,7 @@ export default async function HomePage(): Promise<JSX.Element> {
   const user = await requireUser();
   const [
     activity,
-    {
-      pins,
-      streaks,
-      taskYears,
-      oneOffs,
-      snoozes,
-      usualPlaces,
-      taskPassages,
-      moveGrimoires,
-    },
+    { pins, streaks, taskYears, oneOffs, snoozes, usualPlaces, taskPassages, moveGrimoires },
   ] = await Promise.all([readActivityNow(user.id), readHome(user.id)]);
   const fight = fightView(activity);
   const inbox = inboxTasks({ streaks, oneOffs, snoozes, usualPlaces });
@@ -49,12 +37,7 @@ export default async function HomePage(): Promise<JSX.Element> {
           savedPins={pins}
           widgets={{
             vitals: {
-              body: (
-                <Vitals
-                  experience={activity.experience}
-                  health={activity.health}
-                />
-              ),
+              body: <Vitals experience={activity.experience} health={activity.health} />,
               detail: t("health.circle", {
                 circle: activity.experience.circle,
               }),
@@ -64,22 +47,13 @@ export default async function HomePage(): Promise<JSX.Element> {
               detail: fight.fight?.monster.name ?? t("home.noFight"),
             },
             recurring: {
-              body: (
-                <RecurringTasks
-                  grimoires={streaks}
-                  taskPassages={taskPassages}
-                />
-              ),
+              body: <RecurringTasks grimoires={streaks} taskPassages={taskPassages} />,
               detail: t("taskWords.taskCount", {
                 count: streaks.flatMap(({ tasks }) => tasks).length,
               }),
             },
             consistency: {
-              body: (
-                <ConsistencyMonitor
-                  tasks={tasksConsistency(streaks, taskYears)}
-                />
-              ),
+              body: <ConsistencyMonitor tasks={tasksConsistency(streaks, taskYears)} />,
               detail: undefined,
             },
             inbox: {

@@ -1,8 +1,5 @@
 @theme inline {
-  --grid-template-columns-folio-tiles: repeat(
-    var(--tile-columns),
-    minmax(0, 1fr)
-  );
+  --grid-template-columns-folio-tiles: repeat(var(--tile-columns), minmax(0, 1fr));
 }
 
 @utility tile-columns-two {

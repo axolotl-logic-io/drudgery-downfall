@@ -2,16 +2,10 @@ import type { Reading } from "@/cli/drudgery-dashboard/base/use-answer.ts";
 import { readFeedback } from "@/cli/shared/read-feedback.ts";
 import { readHealth } from "@/cli/shared/read-health.ts";
 import { readUsage } from "@/cli/shared/read-usage.ts";
-import type {
-  HealthReport,
-  UseReport,
-} from "@/domain/features/analytics/reports.ts";
+import type { HealthReport, UseReport } from "@/domain/features/analytics/reports.ts";
 import type { FeedbackList } from "@/domain/features/feedback/feedback-list.ts";
 import { systemNow } from "@/shared/clock.ts";
-import {
-  type ChartPeriod,
-  periodStarts,
-} from "@/shared/features/analytics/report-periods.ts";
+import { type ChartPeriod, periodStarts } from "@/shared/features/analytics/report-periods.ts";
 
 const RANGE_NAMES = ["1d", "7d", "30d", "90d"] as const;
 type Range = (typeof RANGE_NAMES)[number];
@@ -47,10 +41,7 @@ interface Reports {
   readonly readAtMs: number;
 }
 
-async function readReports(
-  choices: DashboardChoices,
-  reading: Reading,
-): Promise<Reports> {
+async function readReports(choices: DashboardChoices, reading: Reading): Promise<Reports> {
   const { period } = RANGES[choices.since];
   const [health, totals, split, feedback] = await Promise.all([
     readHealth(choices, reading),

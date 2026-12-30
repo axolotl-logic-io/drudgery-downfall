@@ -3,10 +3,7 @@ import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { CITATION, REFERENCE } from "#storybook/shared/essays.ts";
 import { t } from "#tests/shared/site-text.ts";
-import type {
-  Citation,
-  CitationCollection,
-} from "@/domain/features/essays/citation.ts";
+import type { Citation, CitationCollection } from "@/domain/features/essays/citation.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { ZOTERO_REFERENCE_ID } from "@/domain/features/zotero/zotero.ts";
 import {

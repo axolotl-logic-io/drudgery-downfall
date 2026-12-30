@@ -3,10 +3,7 @@ import type { UserId } from "@/domain/shared/ids.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
-async function setAdmin(
-  user: UserId,
-  isAdmin: boolean,
-): Promise<"changed" | "unchanged"> {
+async function setAdmin(user: UserId, isAdmin: boolean): Promise<"changed" | "unchanged"> {
   const changed = await getDb()
     .update(users)
     .set({ isAdmin })

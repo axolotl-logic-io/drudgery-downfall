@@ -1,7 +1,4 @@
-import {
-  ADMIN_PERMISSIONS,
-  type CLI_PERMISSIONS,
-} from "@/shared/constants/cli.ts";
+import { ADMIN_PERMISSIONS, type CLI_PERMISSIONS } from "@/shared/constants/cli.ts";
 
 type CliPermission = (typeof CLI_PERMISSIONS)[number];
 

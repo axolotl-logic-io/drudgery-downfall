@@ -38,11 +38,7 @@ class SubprocessError extends Error {
   readonly stdout: string;
   readonly stderr: string;
 
-  constructor(
-    file: string,
-    result: SubprocessResult,
-    options: SubprocessErrorOptions,
-  ) {
+  constructor(file: string, result: SubprocessResult, options: SubprocessErrorOptions) {
     const { status, signal, stdout, stderr } = result;
     const { reason, killed } = options;
     super(
@@ -58,9 +54,7 @@ class SubprocessError extends Error {
 }
 
 function outputTail(output: string): string {
-  return (
-    output.trimEnd().split("\n").slice(-OUTPUT_LINES).join("\n") || "(empty)"
-  );
+  return output.trimEnd().split("\n").slice(-OUTPUT_LINES).join("\n") || "(empty)";
 }
 
 function killGroup(child: ChildProcess): "killed" | "gone" {
@@ -91,10 +85,7 @@ function killGroup(child: ChildProcess): "killed" | "gone" {
 interface RunningSubprocess {
   readonly stdout: Readable;
   readonly finished: Promise<SubprocessResult>;
-  readonly whileRunning: <T>(
-    work: Promise<T>,
-    description: string,
-  ) => Promise<T>;
+  readonly whileRunning: <T>(work: Promise<T>, description: string) => Promise<T>;
   readonly close: () => Promise<void>;
 }
 
@@ -206,10 +197,7 @@ function createSubprocesses({ name, timeout }: SubprocessBudget): Subprocesses {
     return {
       stdout: child.stdout,
       finished,
-      whileRunning: async <T,>(
-        work: Promise<T>,
-        description: string,
-      ): Promise<T> =>
+      whileRunning: async <T,>(work: Promise<T>, description: string): Promise<T> =>
         await Promise.race([
           work,
           finished.then((result) => {

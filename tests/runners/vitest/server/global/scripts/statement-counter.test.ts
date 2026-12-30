@@ -1,18 +1,11 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import {
-  createServer,
-  type IncomingMessage,
-  type RequestListener,
-} from "node:http";
+import { createServer, type IncomingMessage, type RequestListener } from "node:http";
 import {
   type WorkUnitStore,
   workUnitAsyncStorage,
 } from "next/dist/server/app-render/work-unit-async-storage.external.js";
 import { createRequestStore } from "next/dist/server/async-storage/request-store.js";
-import {
-  getCacheHandler,
-  initializeCacheHandlers,
-} from "next/dist/server/use-cache/handlers.js";
+import { getCacheHandler, initializeCacheHandlers } from "next/dist/server/use-cache/handlers.js";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import { countStatements } from "#scripts/test-env/statement-counter.mts";
@@ -102,10 +95,7 @@ async function answer(request: IncomingMessage): Promise<void> {
     await keepOrRead();
     await keepOrRead();
   } else {
-    await Promise.all([
-      writeInTransaction(name),
-      pool.query(`select '${name} reads'`),
-    ]);
+    await Promise.all([writeInTransaction(name), pool.query(`select '${name} reads'`)]);
   }
 }
 
@@ -153,10 +143,7 @@ afterAll(async () => {
 
 describe("the test server's statement counter", () => {
   test("requests that share one client each get their own statements, without BEGIN and COMMIT", async () => {
-    const labels = Array.from(
-      { length: REQUESTS_AT_ONCE },
-      (_, index) => `shared-${index}`,
-    );
+    const labels = Array.from({ length: REQUESTS_AT_ONCE }, (_, index) => `shared-${index}`);
     await Promise.all(labels.map((label) => send(label, `/write/${label}`)));
 
     const counted = await Promise.all(labels.map(statementsOf));

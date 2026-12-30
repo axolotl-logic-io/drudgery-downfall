@@ -6,10 +6,7 @@ import { USER_ID, type UserId } from "@/domain/shared/ids.ts";
 import { auth } from "@/server/features/accounts/better-auth.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 import { toUser } from "@/server/features/accounts/user-rows.ts";
-import {
-  toAppError,
-  withAppErrors,
-} from "@/server/shared/errors/to-app-error.ts";
+import { toAppError, withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
 type SessionCookie = ReturnType<typeof toCookieOptions> & {
   readonly name: string;
@@ -45,10 +42,7 @@ async function applyCookies(headers: Headers): Promise<void> {
   }
 }
 
-async function emailSignInLink(
-  email: string,
-  destination: string | undefined,
-): Promise<void> {
+async function emailSignInLink(email: string, destination: string | undefined): Promise<void> {
   const metadata: { destination: string } | undefined =
     destination === undefined ? undefined : { destination };
   await auth().api.signInMagicLink({
@@ -58,26 +52,23 @@ async function emailSignInLink(
 }
 
 async function signInWithLink(token: string): Promise<UserId | undefined> {
-  return await withAppErrors(
-    "signIn",
-    async (): Promise<UserId | undefined> => {
-      try {
-        const { headers, response } = await auth().api.magicLinkVerify({
-          query: { token },
-          headers: await requestHeaders(),
-          returnHeaders: true,
-        });
-        await applyCookies(headers);
-        return USER_ID.safeParse(response.user.id).data;
-      } catch (error) {
-        // Verification answers a link it can't use with a redirect.
-        if (isAPIError(error)) {
-          return undefined;
-        }
-        throw error;
+  return await withAppErrors("signIn", async (): Promise<UserId | undefined> => {
+    try {
+      const { headers, response } = await auth().api.magicLinkVerify({
+        query: { token },
+        headers: await requestHeaders(),
+        returnHeaders: true,
+      });
+      await applyCookies(headers);
+      return USER_ID.safeParse(response.user.id).data;
+    } catch (error) {
+      // Verification answers a link it can't use with a redirect.
+      if (isAPIError(error)) {
+        return undefined;
       }
-    },
-  );
+      throw error;
+    }
+  });
 }
 
 async function newSessionCookie(userId: UserId): Promise<SessionCookie> {
@@ -86,9 +77,7 @@ async function newSessionCookie(userId: UserId): Promise<SessionCookie> {
     () => auth().api.startSession({ body: { userId }, returnHeaders: true }),
     userId,
   );
-  const session = cookiesSetBy(headers).find(
-    (cookie) => cookie.name === SESSION_COOKIE_NAME,
-  );
+  const session = cookiesSetBy(headers).find((cookie) => cookie.name === SESSION_COOKIE_NAME);
   if (session === undefined) {
     throw new Error("Better Auth set no session cookie");
   }

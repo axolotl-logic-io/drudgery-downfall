@@ -1,10 +1,7 @@
 import { useEffect, useState } from "react";
 import { readSprintWordsAction } from "@/actions/features/timer/sprint-action.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
-import type {
-  FollowedTimer,
-  SprintWords,
-} from "@/domain/features/timer/sprints.ts";
+import type { FollowedTimer, SprintWords } from "@/domain/features/timer/sprints.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { systemNowMs } from "@/shared/clock.ts";
 import { sprintStartMs } from "@/shared/features/timer/schedule.ts";
@@ -135,8 +132,7 @@ function currentSprintWords(
   const start = sprintStartMs(schedule, now);
   return (
     words.sprints.find(
-      ({ startMs, schedule: followed }) =>
-        startMs === start && isSameSchedule(followed, schedule),
+      ({ startMs, schedule: followed }) => startMs === start && isSameSchedule(followed, schedule),
     )?.words ?? 0
   );
 }

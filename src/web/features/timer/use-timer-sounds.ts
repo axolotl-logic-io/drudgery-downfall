@@ -1,8 +1,5 @@
 import { type RefObject, useEffect, useRef, useSyncExternalStore } from "react";
-import type {
-  TimerPhase,
-  TimerSchedule,
-} from "@/domain/features/timer/schedule.ts";
+import type { TimerPhase, TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
 import { timerPath } from "@/shared/features/timer/timer-path.ts";
 import { playSound } from "@/web/features/sounds/sound-effects.ts";
@@ -80,9 +77,7 @@ function useTimerSounds(
       return;
     }
     const before: number | undefined =
-      shownRef.current?.schedule === path
-        ? shownRef.current.periodStart
-        : undefined;
+      shownRef.current?.schedule === path ? shownRef.current.periodStart : undefined;
     shownRef.current = {
       schedule: path,
       periodStart: Math.max(periodStart, before ?? periodStart),

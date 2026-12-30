@@ -14,10 +14,7 @@ async function runProgram(
       type: "boolean",
       describe: "Print the answer as JSON, for scripts",
     });
-    const typed = await parseTyped(
-      withHelp(withCommands(parser, commands)),
-      args,
-    );
+    const typed = await parseTyped(withHelp(withCommands(parser, commands)), args);
     if (typed?._.length === 0) {
       // yargs counts a command after "--", but doesn't run it.
       throw new CommandInputError(NO_COMMAND);

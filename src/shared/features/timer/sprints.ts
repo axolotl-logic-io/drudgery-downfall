@@ -4,9 +4,7 @@ import { MS_PER_DAY, MS_PER_MINUTE } from "@/shared/constants/time.ts";
 
 function isSameSchedule(a: TimerSchedule, b: TimerSchedule): boolean {
   return (
-    a.startMs === b.startMs &&
-    a.workMinutes === b.workMinutes &&
-    a.breakMinutes === b.breakMinutes
+    a.startMs === b.startMs && a.workMinutes === b.workMinutes && a.breakMinutes === b.breakMinutes
   );
 }
 
@@ -17,16 +15,11 @@ function changeMs(timers: readonly FollowedTimer[], at: number): number {
   return Math.max(at, latest?.untilMs ?? latest?.fromMs ?? at);
 }
 
-function stopFollowedTimer(
-  timers: readonly FollowedTimer[],
-  at: number,
-): readonly FollowedTimer[] {
+function stopFollowedTimer(timers: readonly FollowedTimer[], at: number): readonly FollowedTimer[] {
   const changedAt = changeMs(timers, at);
   return timers.flatMap((timer) => {
     const untilMs = timer.untilMs ?? changedAt;
-    const cycle =
-      (timer.schedule.workMinutes + timer.schedule.breakMinutes) *
-      MS_PER_MINUTE;
+    const cycle = (timer.schedule.workMinutes + timer.schedule.breakMinutes) * MS_PER_MINUTE;
     if (untilMs + cycle <= changedAt - HISTORY_MS || untilMs <= timer.fromMs) {
       return [];
     }
@@ -34,9 +27,7 @@ function stopFollowedTimer(
   });
 }
 
-function activeTimer(
-  timers: readonly FollowedTimer[],
-): TimerSchedule | undefined {
+function activeTimer(timers: readonly FollowedTimer[]): TimerSchedule | undefined {
   const latest = timers.at(-1);
   return latest?.untilMs === undefined ? latest?.schedule : undefined;
 }
@@ -50,10 +41,7 @@ function changeFollowedTimer(
   if (active !== undefined && isSameSchedule(active, schedule)) {
     return timers;
   }
-  return [
-    ...stopFollowedTimer(timers, at),
-    { schedule, fromMs: changeMs(timers, at) },
-  ];
+  return [...stopFollowedTimer(timers, at), { schedule, fromMs: changeMs(timers, at) }];
 }
 
 export { activeTimer, changeFollowedTimer, isSameSchedule, stopFollowedTimer };

@@ -1,8 +1,4 @@
-import type {
-  DamageKinds,
-  Monster,
-  Weakness,
-} from "@/domain/features/fights/monsters.ts";
+import type { DamageKinds, Monster, Weakness } from "@/domain/features/fights/monsters.ts";
 
 const SHORTFALL_WORDS_PER_DAMAGE = 50;
 

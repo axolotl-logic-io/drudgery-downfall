@@ -4,10 +4,7 @@ import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task, TaskId } from "@/domain/features/passages/task.ts";
 import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
 
-type GrimoireSearchGrimoire = Pick<
-  Grimoire,
-  "id" | "name" | "status" | "sharing"
->;
+type GrimoireSearchGrimoire = Pick<Grimoire, "id" | "name" | "status" | "sharing">;
 
 interface GrimoireNameMatch {
   readonly grimoire: GrimoireSearchGrimoire;
@@ -28,9 +25,4 @@ interface GrimoireSearch {
   readonly passages: readonly PassageMatch[];
 }
 
-export type {
-  GrimoireNameMatch,
-  GrimoireSearch,
-  GrimoireSearchGrimoire,
-  PassageMatch,
-};
+export type { GrimoireNameMatch, GrimoireSearch, GrimoireSearchGrimoire, PassageMatch };

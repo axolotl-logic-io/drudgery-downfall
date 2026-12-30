@@ -9,9 +9,7 @@ function shownFolios(
   if (folio === undefined) {
     return [];
   }
-  const byId = new Map(
-    folio.passages.map((entry) => [entry.passage.id, entry]),
-  );
+  const byId = new Map(folio.passages.map((entry) => [entry.passage.id, entry]));
   return (selected ?? folio.defaultPassages).flatMap((id) => {
     const entry = byId.get(id);
     if (entry === undefined) {

@@ -1,8 +1,5 @@
 import { and, eq, sql } from "drizzle-orm";
-import type {
-  InboxTaskAddress,
-  SnoozeChange,
-} from "@/domain/features/inbox/inbox-task.ts";
+import type { InboxTaskAddress, SnoozeChange } from "@/domain/features/inbox/inbox-task.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
@@ -69,9 +66,7 @@ async function changeWithin(
   } else {
     await tx
       .delete(taskSnoozes)
-      .where(
-        and(eq(taskSnoozes.userId, user), eq(taskSnoozes.taskId, task.id)),
-      );
+      .where(and(eq(taskSnoozes.userId, user), eq(taskSnoozes.taskId, task.id)));
   }
   return "saved";
 }

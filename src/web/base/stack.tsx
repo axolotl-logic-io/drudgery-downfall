@@ -15,16 +15,7 @@ const ALIGNMENTS = {
 };
 
 type StackElement =
-  | "article"
-  | "div"
-  | "fieldset"
-  | "figure"
-  | "form"
-  | "header"
-  | "ol"
-  | "section"
-  | "span"
-  | "ul";
+  "article" | "div" | "fieldset" | "figure" | "form" | "header" | "ol" | "section" | "span" | "ul";
 type StackGap = keyof typeof GAPS;
 
 interface StackLook {
@@ -35,9 +26,7 @@ interface StackLook {
 type StackProps<Name extends StackElement> = ComponentPropsWithRef<Name> &
   StackLook & { readonly as?: Name };
 
-function Stack<Name extends StackElement = "div">(
-  props: StackProps<Name>,
-): JSX.Element;
+function Stack<Name extends StackElement = "div">(props: StackProps<Name>): JSX.Element;
 function Stack({
   as: Tag = "div",
   gap,
@@ -51,12 +40,7 @@ function Stack({
   return (
     <Tag
       {...props}
-      className={mergeClasses(
-        "flex min-w-0 flex-col",
-        GAPS[gap],
-        ALIGNMENTS[align],
-        className,
-      )}
+      className={mergeClasses("flex min-w-0 flex-col", GAPS[gap], ALIGNMENTS[align], className)}
     />
   );
 }

@@ -2,16 +2,7 @@ import { rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import process from "node:process";
 import type { Pool } from "pg";
-import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  test,
-  vi,
-} from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { z } from "zod";
 import { scratchDatabase } from "#scripts/db/database-names.mts";
 import { dropDatabase, resetDatabase } from "#scripts/db/local-databases.ts";
@@ -21,10 +12,7 @@ import { siteScript } from "#tests/runners/vitest/shared/site-script-test-kit.mt
 import { subprocesses } from "#tests/runners/vitest/shared/subprocess-test-kit.mts";
 import { scratchDirectory } from "#tests/shared/scratch-directory.mts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import {
-  openZoteroSecret,
-  sealZoteroSecret,
-} from "@/server/features/zotero/api/zotero-secret.ts";
+import { openZoteroSecret, sealZoteroSecret } from "@/server/features/zotero/api/zotero-secret.ts";
 import { openPool } from "@/server/shared/db/client.ts";
 
 const SCRIPT = "scripts/ops/seal-zotero-keys.ts";
@@ -109,10 +97,7 @@ describe("sealing the stored Zotero keys again", () => {
 
   beforeEach(async () => {
     await pool.query("delete from users");
-    await saveSettings(
-      `SESSION_SECRET=${SESSION_SECRET}`,
-      `ZOTERO_KEY_SECRET=${KEY_SECRET}`,
-    );
+    await saveSettings(`SESSION_SECRET=${SESSION_SECRET}`, `ZOTERO_KEY_SECRET=${KEY_SECRET}`);
   });
 
   afterEach(() => {
@@ -143,13 +128,12 @@ describe("sealing the stored Zotero keys again", () => {
 
     await expect(run("--count")).resolves.toStrictEqual({
       status: 0,
-      stdout:
-        "Plain text: 1\nSealed with SESSION_SECRET: 2\nSealed with ZOTERO_KEY_SECRET: 1\n",
+      stdout: "Plain text: 1\nSealed with SESSION_SECRET: 2\nSealed with ZOTERO_KEY_SECRET: 1\n",
       stderr: "",
     });
-    await expect(
-      Promise.all(all.map(({ owner }) => storedKeyOf(owner))),
-    ).resolves.toStrictEqual(all.map(({ stored }) => stored));
+    await expect(Promise.all(all.map(({ owner }) => storedKeyOf(owner)))).resolves.toStrictEqual(
+      all.map(({ stored }) => stored),
+    );
 
     await expect(run()).resolves.toStrictEqual({
       status: 0,
@@ -179,20 +163,14 @@ describe("sealing the stored Zotero keys again", () => {
         ),
       ),
     ).resolves.toStrictEqual(["plain-api-key", "earlier-api-key"]);
-    await expect(storedKeyOf(unreadable.owner)).resolves.toBe(
-      unreadable.stored,
-    );
+    await expect(storedKeyOf(unreadable.owner)).resolves.toBe(unreadable.stored);
 
     await expect(run()).resolves.toMatchObject({
       status: 0,
-      stdout: expect.stringContaining(
-        "now: 0\nSealed with ZOTERO_KEY_SECRET before: 3\n",
-      ),
+      stdout: expect.stringContaining("now: 0\nSealed with ZOTERO_KEY_SECRET before: 3\n"),
     });
     await expect(
-      Promise.all(
-        [plain, earlier, current].map(({ owner }) => storedKeyOf(owner)),
-      ),
+      Promise.all([plain, earlier, current].map(({ owner }) => storedKeyOf(owner))),
     ).resolves.toStrictEqual(resealed);
   });
 
@@ -221,9 +199,7 @@ describe("sealing the stored Zotero keys again", () => {
 
       await expect(sealing).resolves.toMatchObject({
         status: 0,
-        stdout: expect.stringContaining(
-          "Changed by the site meanwhile, so run this again: 1\n",
-        ),
+        stdout: expect.stringContaining("Changed by the site meanwhile, so run this again: 1\n"),
       });
     } finally {
       site.release();

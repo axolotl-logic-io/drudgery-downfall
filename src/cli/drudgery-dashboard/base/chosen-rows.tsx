@@ -15,12 +15,7 @@ function firstShown(chosen: number, count: number, height: number): number {
 }
 
 /** Shows the part of a list around the chosen row. */
-function ChosenRows({
-  heading,
-  rows,
-  chosen,
-  height,
-}: ChosenRowsProps): JSX.Element {
+function ChosenRows({ heading, rows, chosen, height }: ChosenRowsProps): JSX.Element {
   const first = firstShown(chosen, rows.length, height);
   return (
     <Box flexDirection="column">

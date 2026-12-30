@@ -22,11 +22,7 @@ function Alert({
       ? ALERT_TEXT
       : `${NOTICE_SURFACE} ${ALERT_TEXT} rounded-box border border-danger bg-surface px-4 py-3`;
   return (
-    <p
-      className={mergeClasses(look, "flex items-start gap-2", className)}
-      id={id}
-      role="alert"
-    >
+    <p className={mergeClasses(look, "flex items-start gap-2", className)} id={id} role="alert">
       <Icon name="alert" />
       <span>{children}</span>
     </p>
@@ -41,8 +37,7 @@ function Notice({
   readonly leading?: ReactNode;
 }): JSX.Element {
   let content = children;
-  let look =
-    "rounded-box border-s-3 border-primary bg-surface px-4 py-1.5 text-foreground";
+  let look = "rounded-box border-s-3 border-primary bg-surface px-4 py-1.5 text-foreground";
   if (leading !== undefined) {
     look += " flex items-center gap-3";
     content = (
@@ -55,17 +50,11 @@ function Notice({
   return <p className={mergeClasses(NOTICE_SURFACE, look)}>{content}</p>;
 }
 
-function EmptyText({
-  className = "",
-  ...props
-}: ComponentProps<"p">): JSX.Element {
-  return (
-    <p {...props} className={mergeClasses("text-muted italic", className)} />
-  );
+function EmptyText({ className = "", ...props }: ComponentProps<"p">): JSX.Element {
+  return <p {...props} className={mergeClasses("text-muted italic", className)} />;
 }
 
-const STATUS_SURFACE =
-  "rounded-control border border-line bg-surface text-foreground";
+const STATUS_SURFACE = "rounded-control border border-line bg-surface text-foreground";
 const STATUS_EMBLEM = "size-6 bg-status-emblem";
 const BOXED_STATUS_LAYOUT = `${STATUS_SURFACE} gap-x-2.5 px-3 text-sm`;
 const BOXED_STATUS = {
@@ -98,12 +87,7 @@ function hasContent(node: ReactNode): boolean {
   if (Array.isArray(node)) {
     return node.some(hasContent);
   }
-  return (
-    node !== undefined &&
-    node !== null &&
-    typeof node !== "boolean" &&
-    node !== ""
-  );
+  return node !== undefined && node !== null && typeof node !== "boolean" && node !== "";
 }
 
 function FormStatus({
@@ -130,17 +114,13 @@ function FormStatus({
   if (error === true) {
     role = "alert";
     emblem = "alert";
-  } else if (
-    announce === true &&
-    (variant !== "notification" || children !== undefined)
-  ) {
+  } else if (announce === true && (variant !== "notification" || children !== undefined)) {
     role = "status";
   }
   const live: "polite" | undefined =
     variant === "notification" && role !== "alert" ? "polite" : undefined;
   const appearance = STATUS_LAYOUTS[variant];
-  const iconSize: ComponentProps<typeof Icon>["size"] =
-    variant === "banner" ? "banner" : "text";
+  const iconSize: ComponentProps<typeof Icon>["size"] = variant === "banner" ? "banner" : "text";
   const hasActions = hasContent(actions);
   const isEmpty = !(hasContent(children) || hasActions);
   return (

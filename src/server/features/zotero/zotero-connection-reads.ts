@@ -27,9 +27,7 @@ function treeOf(
 ): CollectionNode[] {
   return collections
     .filter((collection) => collection.parent === parent)
-    .sort(
-      (a, b) => COLLATOR.compare(a.name, b.name) || a.key.localeCompare(b.key),
-    )
+    .sort((a, b) => COLLATOR.compare(a.name, b.name) || a.key.localeCompare(b.key))
     .map(({ key, name, count }) => ({
       key,
       name,
@@ -38,9 +36,7 @@ function treeOf(
     }));
 }
 
-function collectionTree(
-  collections: readonly ZoteroCollection[],
-): CollectionNode[] {
+function collectionTree(collections: readonly ZoteroCollection[]): CollectionNode[] {
   const keys = new Set(collections.map(({ key }) => key));
   const rooted = collections.map((collection) => {
     if (collection.parent !== undefined && !keys.has(collection.parent)) {

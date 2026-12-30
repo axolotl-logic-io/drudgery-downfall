@@ -1,9 +1,5 @@
 import { fieldLines, textBlock } from "@/cli/base/field-text.ts";
-import {
-  accountText,
-  type ReportChoices,
-  reportQuery,
-} from "@/cli/shared/report-choices.ts";
+import { accountText, type ReportChoices, reportQuery } from "@/cli/shared/report-choices.ts";
 import { type ReadOptions, readSite } from "@/cli/shared/site-requests.ts";
 import {
   FEEDBACK_LIST,
@@ -11,10 +7,7 @@ import {
   type SentFeedback,
 } from "@/domain/features/feedback/feedback-list.ts";
 import { CLI_FEEDBACK_PATH } from "@/shared/constants/cli.ts";
-import {
-  EXPORT_USERS_ALL,
-  EXPORT_USERS_PARAMETER,
-} from "@/shared/constants/export-file.ts";
+import { EXPORT_USERS_ALL, EXPORT_USERS_PARAMETER } from "@/shared/constants/export-file.ts";
 
 interface FeedbackChoices extends ReportChoices {
   readonly all: boolean | undefined;

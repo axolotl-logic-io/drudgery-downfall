@@ -3,10 +3,7 @@
 import { useTranslations } from "next-intl";
 import { type ChangeEvent, type JSX, type RefObject, useState } from "react";
 import { ESSAY_WORD_GOAL } from "@/domain/features/essays/essay-goal.ts";
-import {
-  ESSAY_WORD_GOAL_MAX,
-  WORDS_PER_PARAGRAPH,
-} from "@/shared/constants/essays.ts";
+import { ESSAY_WORD_GOAL_MAX, WORDS_PER_PARAGRAPH } from "@/shared/constants/essays.ts";
 import { TextField } from "@/web/base/field.tsx";
 import { FieldHint } from "@/web/base/field-hint.tsx";
 import { paragraphGoal } from "@/web/features/essays/essay-goal.ts";

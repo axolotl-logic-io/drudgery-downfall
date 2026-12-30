@@ -35,10 +35,7 @@ async function signedInUser(): Promise<User> {
   return user;
 }
 
-async function startedGrimoire(
-  user: User,
-  request: StartRequest,
-): Promise<Grimoire> {
+async function startedGrimoire(user: User, request: StartRequest): Promise<Grimoire> {
   const starting = startGrimoireAction(request);
   const [outcome] = await Promise.allSettled([starting]);
   const [grimoire] = await listGrimoires(user.id);
@@ -77,10 +74,7 @@ describe("starting a grimoire", () => {
     const user = await signedInUser();
     const motivation = "🦊".repeat(WHY_FIELD_LIMIT / 2);
 
-    const started = await startedGrimoire(
-      user,
-      startRequest("Knit", { motivation }),
-    );
+    const started = await startedGrimoire(user, startRequest("Knit", { motivation }));
 
     expect(started.motivation).toBe(motivation);
   });
@@ -99,10 +93,7 @@ describe("starting a grimoire", () => {
     const user = await signedInUser();
     const request = startRequest("Learn Spanish");
 
-    const submissions = [
-      startGrimoireAction(request),
-      startGrimoireAction(request),
-    ];
+    const submissions = [startGrimoireAction(request), startGrimoireAction(request)];
     await Promise.allSettled(submissions);
     const saved = await listGrimoires(user.id);
 

@@ -33,9 +33,7 @@ function useAnswer<Asked, Value>(
 ): Answer<Value> {
   const { exit } = useApp();
   const [attempt, setAttempt] = useState<number>(0);
-  const [settled, setSettled] = useState<Settled<Asked, Value> | undefined>(
-    undefined,
-  );
+  const [settled, setSettled] = useState<Settled<Asked, Value> | undefined>(undefined);
 
   useEffect(() => {
     const stop = new AbortController();

@@ -8,9 +8,7 @@ import { PageNotFound } from "@/web/features/site/page-not-found.tsx";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [t, user] = await Promise.all([getTranslations(), requireUser()]);
-  const page = user.isPrioritizeOn
-    ? t("priorities.heading")
-    : t("problems.notFoundHeading");
+  const page = user.isPrioritizeOn ? t("priorities.heading") : t("problems.notFoundHeading");
   return { title: t("site.pageTitle", { page }) };
 }
 

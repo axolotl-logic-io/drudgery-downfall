@@ -20,11 +20,7 @@ function markDocument(): void {
   });
 }
 
-function watchForProblems(
-  page: Page,
-  problems: string[],
-  leaving: WeakSet<Page>,
-): void {
+function watchForProblems(page: Page, problems: string[], leaving: WeakSet<Page>): void {
   page.on("pageerror", (error) => {
     if (!leaving.has(page)) {
       problems.push(`${page.url()} threw: ${error.stack ?? error.message}`);
@@ -39,24 +35,19 @@ function watchForProblems(
   });
 }
 
-async function watchPageProblems(
-  context: BrowserContext,
-): Promise<readonly string[]> {
+async function watchPageProblems(context: BrowserContext): Promise<readonly string[]> {
   const problems: string[] = [];
   const leaving = new WeakSet<Page>();
-  await context.exposeBinding(
-    "markPageDocument",
-    ({ page, frame }, mark: DocumentMark): void => {
-      if (frame !== page.mainFrame()) {
-        return;
-      }
-      if (mark === "leaving") {
-        leaving.add(page);
-      } else {
-        leaving.delete(page);
-      }
-    },
-  );
+  await context.exposeBinding("markPageDocument", ({ page, frame }, mark: DocumentMark): void => {
+    if (frame !== page.mainFrame()) {
+      return;
+    }
+    if (mark === "leaving") {
+      leaving.add(page);
+    } else {
+      leaving.delete(page);
+    }
+  });
   await context.addInitScript(markDocument);
   for (const page of context.pages()) {
     watchForProblems(page, problems, leaving);

@@ -10,11 +10,7 @@ function TimerLinkPage({
   readonly query: Awaited<PageProps<"/timer/[...invalid]">["searchParams"]>;
   readonly children: ReactNode;
 }): JSX.Element {
-  return (
-    <TimerLayout focus={isTimerFocus(query[TIMER_MODE_PARAM])}>
-      {children}
-    </TimerLayout>
-  );
+  return <TimerLayout focus={isTimerFocus(query[TIMER_MODE_PARAM])}>{children}</TimerLayout>;
 }
 
 export { TimerLinkPage };

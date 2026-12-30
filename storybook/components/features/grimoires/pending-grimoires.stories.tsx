@@ -1,9 +1,6 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import type {
-  AnswerInvitation,
-  PendingGrimoire,
-} from "@/domain/features/grimoires/membership.ts";
+import type { AnswerInvitation, PendingGrimoire } from "@/domain/features/grimoires/membership.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { PendingGrimoires } from "@/web/features/grimoires/pending-grimoires.tsx";
 
@@ -20,9 +17,7 @@ const INVITATIONS: readonly PendingGrimoire[] = [
   },
 ];
 
-const answerInvitation: AnswerInvitation = fn(() =>
-  Promise.resolve({ kind: "saved" as const }),
-);
+const answerInvitation: AnswerInvitation = fn(() => Promise.resolve({ kind: "saved" as const }));
 
 const meta = preview.meta({
   component: PendingGrimoires,

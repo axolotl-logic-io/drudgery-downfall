@@ -28,17 +28,11 @@ describe("late check-off replay", () => {
       ],
       events: [
         checkOffEvent("Floss", "2026-11-28T09:00:00Z", "2026-11-26T12:00:00Z"),
-        checkOffEvent(
-          "Stretch",
-          "2026-11-28T09:05:00Z",
-          "2026-11-27T12:00:00Z",
-        ),
+        checkOffEvent("Stretch", "2026-11-28T09:05:00Z", "2026-11-27T12:00:00Z"),
       ],
     });
 
-    expect(activity.health).toBe(
-      MAX_HEALTH - 2 * GLUTTON.missedRecurring + 2 * HEALING,
-    );
+    expect(activity.health).toBe(MAX_HEALTH - 2 * GLUTTON.missedRecurring + 2 * HEALING);
   });
 
   describe("a check-off made after its period ended", () => {
@@ -50,11 +44,7 @@ describe("late check-off replay", () => {
     });
     const since = new Date("2026-11-18T00:00:00Z");
     const background = { since, fights: [sampleFight(since)] };
-    const lateStretch = checkOffEvent(
-      "Stretch",
-      "2026-11-28T09:00:00Z",
-      "2026-11-27T12:00:00Z",
-    );
+    const lateStretch = checkOffEvent("Stretch", "2026-11-28T09:00:00Z", "2026-11-27T12:00:00Z");
     const missedYesterday = sampleActivity({
       ...background,
       tasks: [worn, stretch],
@@ -77,11 +67,7 @@ describe("late check-off replay", () => {
         tasks: [weekly(["2026-11-10"])],
         events: [
           {
-            ...checkOffEvent(
-              "Water plants",
-              "2026-11-18T09:00:00Z",
-              "2026-11-10T12:00:00Z",
-            ),
+            ...checkOffEvent("Water plants", "2026-11-18T09:00:00Z", "2026-11-10T12:00:00Z"),
             cadence: "weekly",
           },
         ],
@@ -97,13 +83,7 @@ describe("late check-off replay", () => {
 
     test("for a period that ended before the user's health began stays on the day it was made", () => {
       const { entries } = sampleReplay({
-        events: [
-          checkOffEvent(
-            "Floss",
-            "2026-11-27T09:00:00Z",
-            "2026-11-24T12:00:00Z",
-          ),
-        ],
+        events: [checkOffEvent("Floss", "2026-11-27T09:00:00Z", "2026-11-24T12:00:00Z")],
       });
 
       expect(entries).toContainEqual(

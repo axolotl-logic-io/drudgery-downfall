@@ -1,8 +1,4 @@
-import type {
-  ActionProblem,
-  ActionResult,
-  SavedAction,
-} from "@/domain/shared/action-result.ts";
+import type { ActionProblem, ActionResult, SavedAction } from "@/domain/shared/action-result.ts";
 import { attempt } from "@/web/shared/attempt.ts";
 
 async function answer<Saved extends SavedAction>(
@@ -14,9 +10,7 @@ async function answer<Saved extends SavedAction>(
   if (result === "failed") {
     return { kind: "problem", text: failed };
   }
-  return result.kind === "saved"
-    ? result
-    : { kind: "problem", text: result.text ?? failed };
+  return result.kind === "saved" ? result : { kind: "problem", text: result.text ?? failed };
 }
 
 export { answer };

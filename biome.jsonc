@@ -13,7 +13,7 @@
     "enabled": true,
     "indentStyle": "space",
     "indentWidth": 2,
-    "lineWidth": 80,
+    "lineWidth": 100,
     "lineEnding": "lf"
   },
   "javascript": {
@@ -166,14 +166,7 @@
                       "ReorderableList",
                       "Tag"
                     ],
-                    "categories": [
-                      "color",
-                      "typography",
-                      "spacing",
-                      "shape",
-                      "effects",
-                      "motion"
-                    ]
+                    "categories": ["color", "typography", "spacing", "shape", "effects", "motion"]
                   }
                 ]
               }
@@ -209,9 +202,7 @@
     },
 
     {
-      "includes": [
-        "tests/runners/vitest/server/global/scripts/release-migrate.test.ts"
-      ],
+      "includes": ["tests/runners/vitest/server/global/scripts/release-migrate.test.ts"],
       "linter": {
         "rules": {
           "correctness": { "noNodejsModules": "off" },
@@ -225,9 +216,7 @@
       "linter": { "rules": { "nursery": { "noUnsafeMemberAccess": "off" } } }
     },
     {
-      "includes": [
-        "tests/runners/vitest/server/global/instant-validation.test.ts"
-      ],
+      "includes": ["tests/runners/vitest/server/global/instant-validation.test.ts"],
       "linter": { "rules": { "nursery": { "useAwaitThenable": "off" } } }
     },
     {
@@ -316,10 +305,7 @@
     },
 
     {
-      "includes": [
-        "src/cli/drudgery-dashboard/**/*.tsx",
-        "storybook/**/*.stories.tsx"
-      ],
+      "includes": ["src/cli/drudgery-dashboard/**/*.tsx", "storybook/**/*.stories.tsx"],
       "linter": {
         "rules": {
           "style": {
@@ -330,11 +316,7 @@
     },
 
     {
-      "includes": [
-        "src/app/**/layout.tsx",
-        "src/app/**/page.tsx",
-        "src/app/global-not-found.tsx"
-      ],
+      "includes": ["src/app/**/layout.tsx", "src/app/**/page.tsx", "src/app/global-not-found.tsx"],
       "linter": {
         "rules": {
           "nursery": {
@@ -347,12 +329,7 @@
             "useComponentExportOnlyModules": {
               "level": "error",
               "options": {
-                "allowExportNames": [
-                  "metadata",
-                  "generateMetadata",
-                  "viewport",
-                  "instant"
-                ]
+                "allowExportNames": ["metadata", "generateMetadata", "viewport", "instant"]
               }
             }
           }
@@ -509,10 +486,7 @@
     },
 
     {
-      "includes": [
-        "src/cli/drudgery-dashboard/main.ts",
-        "src/cli/shared/settings.ts"
-      ],
+      "includes": ["src/cli/drudgery-dashboard/main.ts", "src/cli/shared/settings.ts"],
       "linter": { "rules": { "style": { "noProcessEnv": "off" } } }
     },
 
@@ -552,10 +526,7 @@
     },
 
     {
-      "includes": [
-        "scripts/dependencies/patch-next-cache.mts",
-        "vitest.server-reset.ts"
-      ],
+      "includes": ["scripts/dependencies/patch-next-cache.mts", "vitest.server-reset.ts"],
       "linter": {
         "rules": {
           "style": { "noDefaultExport": "off" }
@@ -612,10 +583,7 @@
     },
 
     {
-      "includes": [
-        "src/server/shared/email/outbox.ts",
-        "tests/shared/outbox-files-test-kit.ts"
-      ],
+      "includes": ["src/server/shared/email/outbox.ts", "tests/shared/outbox-files-test-kit.ts"],
       "linter": {
         "rules": {
           "correctness": {

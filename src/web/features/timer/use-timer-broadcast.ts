@@ -2,10 +2,7 @@ import { useEffect, useRef } from "react";
 
 const CHANNEL = "timer";
 
-function useTimerBroadcast(
-  data: unknown,
-  onData: (data: unknown) => void,
-): void {
+function useTimerBroadcast(data: unknown, onData: (data: unknown) => void): void {
   const channelRef = useRef<BroadcastChannel | undefined>(undefined);
   useEffect((): (() => void) => {
     const channel = new BroadcastChannel(CHANNEL);

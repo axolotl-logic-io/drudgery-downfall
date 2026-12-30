@@ -5,10 +5,7 @@ import {
   startCliApproval,
 } from "@/server/features/cli/cli-auth-requests.ts";
 import { systemNow } from "@/shared/clock.ts";
-import {
-  CLI_APPROVE_PATH,
-  CLI_AUTHORIZE_PATH,
-} from "@/shared/constants/cli.ts";
+import { CLI_APPROVE_PATH, CLI_AUTHORIZE_PATH } from "@/shared/constants/cli.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
 export async function GET(request: NextRequest): Promise<Response> {
@@ -25,9 +22,7 @@ export async function GET(request: NextRequest): Promise<Response> {
   // The page's address stays short, and signing in first keeps the request.
   response.cookies.set({
     ...APPROVAL_COOKIE,
-    ...(approval.kind === "ask"
-      ? { value: approval.signedQuery }
-      : { value: "", maxAge: 0 }),
+    ...(approval.kind === "ask" ? { value: approval.signedQuery } : { value: "", maxAge: 0 }),
   });
   return response;
 }

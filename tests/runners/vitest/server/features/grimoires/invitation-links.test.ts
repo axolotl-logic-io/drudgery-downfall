@@ -2,10 +2,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { listPendingGrimoires } from "#tests/runners/vitest/server/shared/grimoire-list-test-kit.ts";
 import { emailedInvitationToken } from "#tests/runners/vitest/server/shared/grimoire-members-test-kit.ts";
-import {
-  lockAccount,
-  writeWhileHeld,
-} from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
+import { lockAccount, writeWhileHeld } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { expectRedirect } from "#tests/runners/vitest/server/shared/navigation-test-kit.ts";
 import { siteHtml } from "#tests/runners/vitest/server/shared/page-html-test-kit.tsx";
 import {
@@ -17,15 +14,8 @@ import {
   emailedLoginToken,
 } from "#tests/runners/vitest/server/shared/sign-in-link-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import {
-  accountOf,
-  invite,
-  ownerWithTwoGrimoires,
-} from "#tests/shared/stored-members-test-kit.ts";
-import {
-  testAddress,
-  testUser,
-} from "#tests/shared/test-database/user-test-kit.ts";
+import { accountOf, invite, ownerWithTwoGrimoires } from "#tests/shared/stored-members-test-kit.ts";
+import { testAddress, testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import SignInLinkPage from "@/app/login/link/page.tsx";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
@@ -60,9 +50,7 @@ describe("joining a grimoire from an emailed link", () => {
       grimoireId: second.id,
       needsName: true,
     });
-    await expect(
-      continueSignInAction(continueForm(token)),
-    ).resolves.toStrictEqual({
+    await expect(continueSignInAction(continueForm(token))).resolves.toStrictEqual({
       kind: "invalid",
       message: "Enter your name.",
     });
@@ -92,10 +80,7 @@ describe("joining a grimoire from an emailed link", () => {
     const token = await emailedInvitationToken(owner, first.id, existing.email);
     await invite(owner, second.id, existing.email);
 
-    await expectRedirect(
-      () => continueSignInAction(continueForm(token)),
-      `/grimoires/${first.id}`,
-    );
+    await expectRedirect(() => continueSignInAction(continueForm(token)), `/grimoires/${first.id}`);
 
     await expect(currentUser()).resolves.toStrictEqual(existing);
     await expect(listPendingGrimoires(existing.id)).resolves.toMatchObject([
@@ -123,10 +108,7 @@ describe("joining a grimoire from an emailed link", () => {
     const { owner, first, second } = await ownerWithTwoGrimoires();
     const user = await testUser();
     const used = await emailedInvitationToken(owner, first.id, user.email);
-    await expectRedirect(
-      () => continueSignInAction(continueForm(used)),
-      `/grimoires/${first.id}`,
-    );
+    await expectRedirect(() => continueSignInAction(continueForm(used)), `/grimoires/${first.id}`);
     const replaced = await emailedInvitationToken(owner, second.id, user.email);
     const fresh = await emailedInvitationToken(owner, second.id, user.email);
     await removeFromGrimoire(owner.id, {
@@ -142,10 +124,7 @@ describe("joining a grimoire from an emailed link", () => {
 
     await Promise.all(
       tokens.map((token) =>
-        expectRedirect(
-          () => continueSignInAction(continueForm(token)),
-          "/login/link",
-        ),
+        expectRedirect(() => continueSignInAction(continueForm(token)), "/login/link"),
       ),
     );
 
@@ -162,9 +141,7 @@ describe("joining a grimoire from an emailed link", () => {
         async (tx, startWrites) => {
           await lockAccount(tx, user.id);
           await startWrites();
-          await tx
-            .delete(grimoireInvitations)
-            .where(eq(grimoireInvitations.inviteeId, user.id));
+          await tx.delete(grimoireInvitations).where(eq(grimoireInvitations.inviteeId, user.id));
         },
         () =>
           acceptInvitationLink(token, new Date(), {
@@ -172,9 +149,7 @@ describe("joining a grimoire from an emailed link", () => {
             timeZone: "UTC",
           }),
       ),
-    ).resolves.toStrictEqual([
-      { status: "fulfilled", value: { kind: "missing" } },
-    ]);
+    ).resolves.toStrictEqual([{ status: "fulfilled", value: { kind: "missing" } }]);
     await expect(getGrimoire(user.id, first.id)).resolves.toBeUndefined();
   });
 
@@ -182,10 +157,7 @@ describe("joining a grimoire from an emailed link", () => {
     const { owner, first } = await ownerWithTwoGrimoires();
     const user = await testUser();
     const token = await emailedInvitationToken(owner, first.id, user.email);
-    await expectRedirect(
-      () => continueSignInAction(continueForm(token)),
-      `/grimoires/${first.id}`,
-    );
+    await expectRedirect(() => continueSignInAction(continueForm(token)), `/grimoires/${first.id}`);
 
     const signedIn = await linkPageHtml(token);
 
@@ -198,9 +170,7 @@ describe("joining a grimoire from an emailed link", () => {
         }),
       ),
     );
-    expect(signedIn).toContain(
-      `href="/grimoires">${t("linkPage.openGrimoires")}</a>`,
-    );
+    expect(signedIn).toContain(`href="/grimoires">${t("linkPage.openGrimoires")}</a>`);
     expect(signedIn).not.toContain(first.name);
     expect(signedIn).not.toContain('href="/login"');
 
@@ -220,16 +190,11 @@ describe("joining a grimoire from an emailed link", () => {
     await invite(owner, first.id, email);
     const invited = await accountOf(email);
 
-    await expect(
-      continueSignInAction(continueForm(token)),
-    ).resolves.toMatchObject({
+    await expect(continueSignInAction(continueForm(token))).resolves.toMatchObject({
       kind: "invalid",
     });
 
-    await expectRedirect(
-      () => continueSignInAction(continueForm(token, "Rae")),
-      HOME_PATH,
-    );
+    await expectRedirect(() => continueSignInAction(continueForm(token, "Rae")), HOME_PATH);
 
     await expect(currentUser()).resolves.toMatchObject({
       id: invited.id,
@@ -250,11 +215,7 @@ describe("removal and sign-out leave no stuck state", () => {
 
     await endEverySession(user.id);
 
-    await expect(
-      readInvitationLink(token, new Date()),
-    ).resolves.toBeUndefined();
-    await expect(listPendingGrimoires(user.id)).resolves.toMatchObject([
-      { grimoireId: first.id },
-    ]);
+    await expect(readInvitationLink(token, new Date())).resolves.toBeUndefined();
+    await expect(listPendingGrimoires(user.id)).resolves.toMatchObject([{ grimoireId: first.id }]);
   });
 });

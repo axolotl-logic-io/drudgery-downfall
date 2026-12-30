@@ -3,13 +3,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import {
-  type ComponentProps,
-  type JSX,
-  type ReactNode,
-  type Ref,
-  useId,
-} from "react";
+import { type ComponentProps, type JSX, type ReactNode, type Ref, useId } from "react";
 import { Button } from "@/web/base/button.tsx";
 import { Card, CardHeader } from "@/web/base/card.tsx";
 import { Icon } from "@/web/base/icon.tsx";
@@ -100,22 +94,11 @@ function PinnedCard<Id extends string>({
       <CardHeader>
         <ReorderHandle id={id} text={name} />
         {leading}
-        <Heading
-          id={headingId}
-          as={as}
-          size="part"
-          className="ms-1 min-w-0 flex-auto"
-        >
+        <Heading id={headingId} as={as} size="part" className="ms-1 min-w-0 flex-auto">
           {title}
         </Heading>
         {details}
-        <FolioPin
-          id={id}
-          name={name}
-          pinned={true}
-          place={place}
-          onPin={onPin}
-        />
+        <FolioPin id={id} name={name} pinned={true} place={place} onPin={onPin} />
       </CardHeader>
       <TilePlacement id={id} />
       {children}

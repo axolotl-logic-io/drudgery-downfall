@@ -1,10 +1,7 @@
 import { eq, getTableColumns } from "drizzle-orm";
 import { afterTasksDone } from "#tests/runners/vitest/server/shared/after-test-kit.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import {
-  errorEvents,
-  errorGroups,
-} from "@/server/shared/db/tables/tracked-errors.ts";
+import { errorEvents, errorGroups } from "@/server/shared/db/tables/tracked-errors.ts";
 
 interface SavedErrors {
   readonly group: typeof errorGroups.$inferSelect;

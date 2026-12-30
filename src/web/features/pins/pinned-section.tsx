@@ -20,9 +20,7 @@ function PinnedSection({
     <FolioSection aria-labelledby={headingId}>
       <SectionHead id={headingId} title={title} />
       {tiles.length === 0 && empty !== undefined && <Notice>{empty}</Notice>}
-      {tiles.length > 0 && (
-        <PinnedTiles label={title} onMove={onMove} tiles={tiles} />
-      )}
+      {tiles.length > 0 && <PinnedTiles label={title} onMove={onMove} tiles={tiles} />}
     </FolioSection>
   );
 }

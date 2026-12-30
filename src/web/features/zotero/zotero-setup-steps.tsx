@@ -47,11 +47,7 @@ function SetupStep({
   );
 }
 
-function ConnectedStep({
-  username,
-}: {
-  readonly username: string;
-}): JSX.Element {
+function ConnectedStep({ username }: { readonly username: string }): JSX.Element {
   const t = useTranslations();
   const { busy, request } = useRequest(t("zotero.setup.disconnectFailed"));
   const notify = useNotification();
@@ -80,13 +76,7 @@ function ConnectedStep({
     <SetupStep numeral="i" state="done" title={title}>
       <ConfirmDialog
         trigger={
-          <Button
-            className="self-start"
-            variant="link"
-            size="sm"
-            tone="danger"
-            busy={busy}
-          >
+          <Button className="self-start" variant="link" size="sm" tone="danger" busy={busy}>
             {t("zotero.setup.steps.disconnect")}
           </Button>
         }

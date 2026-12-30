@@ -1,9 +1,6 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import {
-  savedParagraph,
-  testEssay,
-} from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
+import { savedParagraph, testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { sharedGrimoire } from "#tests/shared/stored-members-test-kit.ts";
@@ -42,9 +39,7 @@ describe("paragraph save conflicts", () => {
       version,
       text: "The river rose.",
     });
-    await expect(
-      readParagraphEditor(outsider.id, address, { id }),
-    ).resolves.toBeUndefined();
+    await expect(readParagraphEditor(outsider.id, address, { id })).resolves.toBeUndefined();
     await expect(
       saveParagraph(outsider.id, address, {
         id,
@@ -73,10 +68,7 @@ describe("paragraph save conflicts", () => {
       version,
       text: "The water came past the levees.",
     });
-    requireTestCondition(
-      second.kind === "conflict",
-      "The stale save was accepted",
-    );
+    requireTestCondition(second.kind === "conflict", "The stale save was accepted");
 
     expect(second.savedBy).toBeNull();
     expect(JSON.stringify(second)).not.toContain(owner.email);
@@ -91,9 +83,7 @@ describe("paragraph save conflicts", () => {
     });
 
     expect(overwrite.kind).toBe("saved");
-    expect((await read())?.current?.text).toBe(
-      "The water came past the levees.",
-    );
+    expect((await read())?.current?.text).toBe("The water came past the levees.");
 
     const ledger = await getDb()
       .select()
@@ -101,9 +91,7 @@ describe("paragraph save conflicts", () => {
       .where(eq(essayWordChanges.essayId, address.essayId))
       .orderBy(essayWordChanges.id);
 
-    expect(
-      ledger.map(({ wordsBefore, wordsAfter }) => [wordsBefore, wordsAfter]),
-    ).toStrictEqual([
+    expect(ledger.map(({ wordsBefore, wordsAfter }) => [wordsBefore, wordsAfter])).toStrictEqual([
       [0, INITIAL_WORDS],
       [INITIAL_WORDS, NEWER_WORDS],
       [NEWER_WORDS, FINAL_WORDS],
@@ -114,10 +102,7 @@ describe("paragraph save conflicts", () => {
 
   test("a conflict shows the name of the writer who saved", async () => {
     const writer = await testUser();
-    await getDb()
-      .update(users)
-      .set({ name: "River Writer" })
-      .where(eq(users.id, writer.id));
+    await getDb().update(users).set({ name: "River Writer" }).where(eq(users.id, writer.id));
     const grimoire = await testData(writer).grimoire();
     const address = await testEssay(writer.id, grimoire.id, "River records");
     const { id, version } = savedParagraph(

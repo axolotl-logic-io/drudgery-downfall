@@ -6,12 +6,7 @@ const meta = preview.meta({
   component: Medallion,
   args: {
     children: (
-      <Icon
-        className="size-full justify-center"
-        line="glyph"
-        name="hourglass"
-        size="panel"
-      />
+      <Icon className="size-full justify-center" line="glyph" name="hourglass" size="panel" />
     ),
   },
 });

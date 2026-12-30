@@ -3,10 +3,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { type JSX, useId } from "react";
-import type {
-  GrimoireSearch,
-  PassageMatch,
-} from "@/domain/features/grimoires/grimoire-search.ts";
+import type { GrimoireSearch, PassageMatch } from "@/domain/features/grimoires/grimoire-search.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import { Card, CardBody } from "@/web/base/card.tsx";
@@ -16,10 +13,7 @@ import { SearchHighlight } from "@/web/base/search-highlight.tsx";
 import { SectionHead } from "@/web/base/section-head.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { Heading } from "@/web/base/typography.tsx";
-import {
-  FinderLink,
-  FinderRow,
-} from "@/web/features/grimoires/finder-results.tsx";
+import { FinderLink, FinderRow } from "@/web/features/grimoires/finder-results.tsx";
 import { GrimoireMarks } from "@/web/features/grimoires/grimoire-marks.tsx";
 import { GrimoireSeal } from "@/web/features/grimoires/grimoire-seal.tsx";
 import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";
@@ -49,9 +43,7 @@ function GrimoireSearchResults({
   const { grimoires, passages } = found;
   const grimoiresHeadingId = useId();
   const passagesHeadingId = useId();
-  const tallyMatches = countMatches(
-    passages.filter(({ passage }) => passage.type === "tally"),
-  );
+  const tallyMatches = countMatches(passages.filter(({ passage }) => passage.type === "tally"));
   return (
     <Stack as="section" aria-label={t("grimoiresPage.results")} gap={4}>
       {grimoires.length > 0 && (
@@ -91,59 +83,46 @@ function GrimoireSearchResults({
               <>
                 {t("grimoiresPage.passageCount", { count: passages.length })}
                 {t("grimoiresPage.separator")}
-                {matchCount(
-                  t,
-                  countMatches(passages) - tallyMatches,
-                  tallyMatches,
-                )}
+                {matchCount(t, countMatches(passages) - tallyMatches, tallyMatches)}
               </>
             }
           />
-          {passages.map(
-            ({
-              grimoire,
-              passage,
-              matches,
-              contents,
-              tallies,
-              moveGrimoires,
-            }) => (
-              <Card key={passage.id}>
-                <CardBody>
-                  <Heading as="h3" size="group">
-                    <span className="flex flex-wrap items-center gap-x-2">
-                      <GrimoireSeal grimoire={grimoire} />
-                      <Link
-                        className="inline-flex min-h-target items-center hover:underline"
-                        href={grimoirePath(grimoire.id)}
-                      >
-                        {grimoire.name}
-                      </Link>
-                      <Icon name="chevron-right" />
-                      <Link
-                        className="inline-flex min-h-target items-center wrap-anywhere hover:underline"
-                        href={grimoirePath(grimoire.id, passage.id)}
-                      >
-                        <SearchHighlight text={passage.name} query={query} />
-                      </Link>
-                    </span>
-                  </Heading>
-                  {matches.length > 0 && (
-                    <EditablePassage
-                      view="matches"
-                      query={query}
-                      matches={matches}
-                      grimoireId={grimoire.id}
-                      passage={passage}
-                      contents={contents}
-                      tallies={tallies}
-                      moveGrimoires={moveGrimoires}
-                    />
-                  )}
-                </CardBody>
-              </Card>
-            ),
-          )}
+          {passages.map(({ grimoire, passage, matches, contents, tallies, moveGrimoires }) => (
+            <Card key={passage.id}>
+              <CardBody>
+                <Heading as="h3" size="group">
+                  <span className="flex flex-wrap items-center gap-x-2">
+                    <GrimoireSeal grimoire={grimoire} />
+                    <Link
+                      className="inline-flex min-h-target items-center hover:underline"
+                      href={grimoirePath(grimoire.id)}
+                    >
+                      {grimoire.name}
+                    </Link>
+                    <Icon name="chevron-right" />
+                    <Link
+                      className="inline-flex min-h-target items-center wrap-anywhere hover:underline"
+                      href={grimoirePath(grimoire.id, passage.id)}
+                    >
+                      <SearchHighlight text={passage.name} query={query} />
+                    </Link>
+                  </span>
+                </Heading>
+                {matches.length > 0 && (
+                  <EditablePassage
+                    view="matches"
+                    query={query}
+                    matches={matches}
+                    grimoireId={grimoire.id}
+                    passage={passage}
+                    contents={contents}
+                    tallies={tallies}
+                    moveGrimoires={moveGrimoires}
+                  />
+                )}
+              </CardBody>
+            </Card>
+          ))}
         </FolioSection>
       )}
     </Stack>

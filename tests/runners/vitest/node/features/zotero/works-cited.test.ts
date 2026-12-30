@@ -1,8 +1,5 @@
 import { describe, expect, test } from "vitest";
-import {
-  entryFromBib,
-  inWorksCitedOrder,
-} from "@/server/features/zotero/api/works-cited.ts";
+import { entryFromBib, inWorksCitedOrder } from "@/server/features/zotero/api/works-cited.ts";
 import { plainText } from "@/shared/features/zotero/entry-text.ts";
 import { doesEntryMatch } from "@/web/features/zotero/entry-search.ts";
 
@@ -15,11 +12,7 @@ function bib(entry: string): string {
 describe(entryFromBib, () => {
   test("keeps the text and italics of Zotero's entry", () => {
     expect(
-      entryFromBib(
-        bib(
-          "Austen, Jane. <i>Emma</i>. Edited by Fiona Stafford, Penguin, 2003.",
-        ),
-      ),
+      entryFromBib(bib("Austen, Jane. <i>Emma</i>. Edited by Fiona Stafford, Penguin, 2003.")),
     ).toStrictEqual([
       { text: "Austen, Jane. ", italic: false },
       { text: "Emma", italic: true },
@@ -92,24 +85,14 @@ describe(inWorksCitedOrder, () => {
       reference("K7", "Article 9 of Something."),
     ]);
 
-    expect(ordered.map(({ key }) => key)).toStrictEqual([
-      "K7",
-      "K6",
-      "K5",
-      "K4",
-      "K3",
-      "K2",
-      "K1",
-    ]);
+    expect(ordered.map(({ key }) => key)).toStrictEqual(["K7", "K6", "K5", "K4", "K3", "K2", "K1"]);
   });
 
   test("entries that read alike keep one order by key", () => {
     const same = "Baldwin, James. Giovanni's Room.";
 
     expect(
-      inWorksCitedOrder([reference("B", same), reference("A", same)]).map(
-        ({ key }) => key,
-      ),
+      inWorksCitedOrder([reference("B", same), reference("A", same)]).map(({ key }) => key),
     ).toStrictEqual(["A", "B"]);
   });
 });

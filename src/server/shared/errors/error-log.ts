@@ -4,10 +4,7 @@ import { saveError } from "@/server/shared/analytics/save-error.ts";
 import { saveLater } from "@/server/shared/analytics/save-later.ts";
 import { markSaved, wasSaved } from "@/server/shared/analytics/saved-errors.ts";
 import { databaseErrorCase } from "@/server/shared/errors/database-errors.ts";
-import {
-  type FailureLabel,
-  printFailure,
-} from "@/server/shared/errors/print-failure.ts";
+import { type FailureLabel, printFailure } from "@/server/shared/errors/print-failure.ts";
 import { systemNowMs } from "@/shared/clock.ts";
 
 interface FailedOperation {
@@ -20,8 +17,7 @@ interface FailedOperation {
 function isDatabaseOutage(error: unknown): boolean {
   return (
     databaseErrorCase(error) === "database-unreachable" ||
-    (error instanceof Error &&
-      databaseErrorCase(error.cause) === "database-unreachable")
+    (error instanceof Error && databaseErrorCase(error.cause) === "database-unreachable")
   );
 }
 

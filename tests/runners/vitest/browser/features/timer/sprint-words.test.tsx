@@ -63,10 +63,7 @@ function freezeTime(): void {
 
 function siteTimer(): JSX.Element {
   return (
-    <CurrentTimerProvider
-      account={PANEL_ACCOUNT}
-      initial={{ revision: 1, history: [...HISTORY] }}
-    >
+    <CurrentTimerProvider account={PANEL_ACCOUNT} initial={{ revision: 1, history: [...HISTORY] }}>
       <TimerDisplay schedule={FIFTY_TEN} />
     </CurrentTimerProvider>
   );
@@ -117,9 +114,7 @@ describe("sprint words", () => {
     await rerender(keptPage("visible"));
     await vi.advanceTimersByTimeAsync(MS_PER_SECOND);
 
-    await expect
-      .element(page.getByText("+120 words this sprint"))
-      .toBeVisible();
+    await expect.element(page.getByText("+120 words this sprint")).toBeVisible();
     await expect.element(today).not.toBeInTheDocument();
   });
 
@@ -140,16 +135,12 @@ describe("sprint words", () => {
     await vi.advanceTimersByTimeAsync(MS_PER_SECOND);
 
     await expect.element(today).not.toBeInTheDocument();
-    await expect
-      .element(page.getByText("+120 words this sprint"))
-      .toBeVisible();
+    await expect.element(page.getByText("+120 words this sprint")).toBeVisible();
 
     await expect.poll(() => readSprintWordsAction).toHaveBeenCalledTimes(2);
     globalThis.dispatchEvent(new Event("online"));
 
-    await expect
-      .element(page.getByText("+150 words this sprint"))
-      .toBeVisible();
+    await expect.element(page.getByText("+150 words this sprint")).toBeVisible();
     await expect.element(today).toBeVisible();
   });
 

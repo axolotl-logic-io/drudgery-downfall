@@ -1,21 +1,8 @@
-import {
-  startTransition,
-  useCallback,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
-import type {
-  ActionProblem,
-  ActionResult,
-  SavedAction,
-} from "@/domain/shared/action-result.ts";
+import { startTransition, useCallback, useLayoutEffect, useRef, useState } from "react";
+import type { ActionProblem, ActionResult, SavedAction } from "@/domain/shared/action-result.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { answer } from "@/web/shared/answer.ts";
-import {
-  useActionStart,
-  useNotification,
-} from "@/web/shared/use-notification.ts";
+import { useActionStart, useNotification } from "@/web/shared/use-notification.ts";
 import { usePanelLocation } from "@/web/shared/use-panel-location.ts";
 
 interface Outcome<Saved extends SavedAction = SavedAction> {
@@ -44,10 +31,7 @@ interface GrimoireAction<Request, Saved extends SavedAction> {
   readonly problem: string | undefined;
   readonly clearProblem: () => void;
   readonly start: (request: Request, outcome?: Outcome<Saved>) => void;
-  readonly run: (
-    request: Request,
-    outcome?: Outcome<Saved>,
-  ) => Promise<boolean>;
+  readonly run: (request: Request, outcome?: Outcome<Saved>) => Promise<boolean>;
 }
 
 interface EditState {
@@ -132,10 +116,7 @@ function useGrimoireAction<Request, Saved extends SavedAction = SavedAction>(
               resolve(false);
             },
           );
-          if (
-            activeVisit?.visit === visit &&
-            activeRef.current === activeVisit
-          ) {
+          if (activeVisit?.visit === visit && activeRef.current === activeVisit) {
             setState((current) => {
               if (current.visit !== visit) {
                 return current;

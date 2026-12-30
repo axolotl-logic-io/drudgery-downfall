@@ -12,9 +12,7 @@ async function readBadlands(user: UserId): Promise<BadlandsView> {
     work,
     needsHealing,
     withinReach: bestiary.filter(({ locked }) => !locked),
-    lockedCircles: bestiary
-      .filter(({ locked }) => locked)
-      .map(({ monster }) => monster.circle),
+    lockedCircles: bestiary.filter(({ locked }) => locked).map(({ monster }) => monster.circle),
   };
 }
 

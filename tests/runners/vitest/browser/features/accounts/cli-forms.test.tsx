@@ -8,10 +8,7 @@ import {
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import {
-  answerCliAction,
-  approveDeviceAction,
-} from "@/actions/features/accounts/cli-actions.ts";
+import { answerCliAction, approveDeviceAction } from "@/actions/features/accounts/cli-actions.ts";
 import {
   CLI_ANSWER_FIELD,
   CLI_ANSWERS,
@@ -52,9 +49,7 @@ describe(CliApprovalForm, () => {
     await renderInSite(<CliApprovalForm signedQuery={REQUEST} />);
     await button(t("cli.approve")).click();
 
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(t("cli.approveFailed"));
+    await expect.element(page.getByRole("alert")).toHaveTextContent(t("cli.approveFailed"));
     await expect.element(button(t("cli.approve"))).toBeEnabled();
   });
 });
@@ -70,9 +65,7 @@ describe(CliDeviceForm, () => {
     expect(form.get(CLI_CODE_FIELD)).toBe(CODE);
 
     sent.answer({ kind: "saved" });
-    await expect
-      .element(page.getByRole("status"))
-      .toHaveTextContent(t("cli.deviceApproved"));
+    await expect.element(page.getByRole("status")).toHaveTextContent(t("cli.deviceApproved"));
     await expect.element(codeField()).not.toBeInTheDocument();
   });
 
@@ -102,9 +95,7 @@ describe(CliDeviceForm, () => {
     await codeField().fill(CODE);
     await button(t("cli.approve")).click();
 
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(t("cli.approveFailed"));
+    await expect.element(page.getByRole("alert")).toHaveTextContent(t("cli.approveFailed"));
     await expect.element(codeField()).toHaveValue(CODE);
   });
 });

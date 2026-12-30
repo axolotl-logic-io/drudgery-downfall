@@ -23,20 +23,12 @@ type IconName = Parameters<typeof Icon>[0]["name"];
 const PANEL_CONTROLS = "button, a[href], input, select, textarea, [tabindex]";
 
 function containDrawerFocus(event: KeyboardEvent<HTMLDialogElement>): void {
-  if (
-    event.defaultPrevented ||
-    event.key !== "Tab" ||
-    !event.currentTarget.matches(":modal")
-  ) {
+  if (event.defaultPrevented || event.key !== "Tab" || !event.currentTarget.matches(":modal")) {
     return;
   }
-  const surface = event.currentTarget.querySelector(
-    "[data-surface=dialog][data-open]",
-  );
+  const surface = event.currentTarget.querySelector("[data-surface=dialog][data-open]");
   const scope = surface ?? event.currentTarget;
-  const controls = [
-    ...scope.querySelectorAll<HTMLElement>(PANEL_CONTROLS),
-  ].filter(
+  const controls = [...scope.querySelectorAll<HTMLElement>(PANEL_CONTROLS)].filter(
     (control) =>
       control.tabIndex >= 0 &&
       !control.hasAttribute("data-base-ui-focus-guard") &&
@@ -187,10 +179,7 @@ function SidePanel({
       aria-controls={panelId}
       aria-expanded={open}
       aria-label={openLabel}
-      className={mergeClasses(
-        "absolute top-0 data-[opened=true]:invisible",
-        triggerClassName,
-      )}
+      className={mergeClasses("absolute top-0 data-[opened=true]:invisible", triggerClassName)}
       data-opened={open}
       data-side={side}
       onClick={expand}

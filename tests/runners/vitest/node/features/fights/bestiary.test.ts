@@ -1,9 +1,5 @@
 import { describe, expect, test } from "vitest";
-import {
-  GLUTTON,
-  GNOME,
-  sampleMonster,
-} from "#tests/shared/fight-view-test-kit.ts";
+import { GLUTTON, GNOME, sampleMonster } from "#tests/shared/fight-view-test-kit.ts";
 import { bestiaryOf } from "@/rules/features/fights/bestiary.ts";
 
 const PARASITE = sampleMonster("parasite");
@@ -16,9 +12,7 @@ describe("the Bestiary's roster", () => {
     );
 
     expect(
-      [GNOME, GLUTTON, PARASITE].map(({ id }) =>
-        bestiary.find(({ monster }) => monster.id === id),
-      ),
+      [GNOME, GLUTTON, PARASITE].map(({ id }) => bestiary.find(({ monster }) => monster.id === id)),
     ).toStrictEqual([
       { monster: GNOME, locked: false, slayings: 2 },
       { monster: GLUTTON, locked: false, slayings: 0 },

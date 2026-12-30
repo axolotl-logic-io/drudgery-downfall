@@ -18,10 +18,7 @@ const PUBLIC_FILES: readonly string[] = [
 describe("the proxy's matcher", () => {
   test("leaves out the icon, textures, ornaments, sounds, monsters and licences", () => {
     for (const path of PUBLIC_FILES) {
-      expect(
-        doesProxyMatch({ config, url: `http://localhost${path}` }),
-        path,
-      ).toBe(false);
+      expect(doesProxyMatch({ config, url: `http://localhost${path}` }), path).toBe(false);
     }
   });
 
@@ -38,10 +35,7 @@ describe("the proxy's matcher", () => {
       "/licensesettings",
       "/api/images/private",
     ]) {
-      expect(
-        doesProxyMatch({ config, url: `http://localhost${path}` }),
-        path,
-      ).toBe(true);
+      expect(doesProxyMatch({ config, url: `http://localhost${path}` }), path).toBe(true);
     }
   });
 });

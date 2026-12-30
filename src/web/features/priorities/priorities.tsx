@@ -4,10 +4,7 @@ import { useTranslations } from "next-intl";
 import { type JSX, useRef } from "react";
 import { ratePairAction } from "@/actions/features/priorities/priority-actions.ts";
 import type { OneOffTask } from "@/domain/features/inbox/inbox-task.ts";
-import type {
-  PriorityPair,
-  RankedTask,
-} from "@/domain/features/priorities/priority-pair.ts";
+import type { PriorityPair, RankedTask } from "@/domain/features/priorities/priority-pair.ts";
 import { PRIORITY_RESULTS } from "@/shared/constants/priorities.ts";
 import { Button } from "@/web/base/button.tsx";
 import { Card, CardBody } from "@/web/base/card.tsx";
@@ -47,12 +44,7 @@ function Contender({
         <div className="flex items-center gap-3">
           <Medallion tone={tone}>
             <span className="text-sm/none flex size-full flex-col items-center justify-center font-heading font-semibold">
-              <Icon
-                name="chess-knight"
-                className={facing}
-                line="glyph"
-                size="heading"
-              />
+              <Icon name="chess-knight" className={facing} line="glyph" size="heading" />
               {t(`priorities.${side}`)}
             </span>
           </Medallion>
@@ -73,17 +65,10 @@ function Contender({
   );
 }
 
-function PriorityMatch({
-  pair,
-}: {
-  readonly pair: PriorityPair | null;
-}): JSX.Element {
+function PriorityMatch({ pair }: { readonly pair: PriorityPair | null }): JSX.Element {
   const t = useTranslations();
   const report = useGrimoireActionNotification();
-  const { start, busy } = useGrimoireAction(
-    ratePairAction,
-    t("priorities.failed"),
-  );
+  const { start, busy } = useGrimoireAction(ratePairAction, t("priorities.failed"));
   const settledRef = useRef<HTMLHeadingElement>(null);
   const focusNext = useNextFocus(pair === null);
   if (pair === null) {
@@ -107,10 +92,7 @@ function PriorityMatch({
         </span>
         <Contender task={second} side="second" />
       </div>
-      <fieldset
-        aria-label={t("priorities.resultLabel")}
-        className="grid grid-cols-3 gap-2"
-      >
+      <fieldset aria-label={t("priorities.resultLabel")} className="grid grid-cols-3 gap-2">
         {PRIORITY_RESULTS.map((result) => (
           <Button
             busy={busy}

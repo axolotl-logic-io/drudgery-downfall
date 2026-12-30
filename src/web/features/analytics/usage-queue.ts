@@ -89,10 +89,7 @@ function queueUsage(item: UsageItem): void {
   }
   waiting.push({ item, since: performance.now() });
   // A hidden page may never run another timer.
-  if (
-    waiting.length >= BATCH_ENTRIES ||
-    document.visibilityState === "hidden"
-  ) {
+  if (waiting.length >= BATCH_ENTRIES || document.visibilityState === "hidden") {
     sendUsage();
     return;
   }

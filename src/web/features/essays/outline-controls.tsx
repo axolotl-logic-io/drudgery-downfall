@@ -24,31 +24,16 @@ function OutlineTotals({
 }): JSX.Element {
   const t = useTranslations();
   let totals: JSX.Element = (
-    <p className="text-sm text-muted tabular-nums">
-      {t("essay.summary", { words, paragraphs })}
-    </p>
+    <p className="text-sm text-muted tabular-nums">{t("essay.summary", { words, paragraphs })}</p>
   );
   let layout = "flex flex-wrap items-baseline justify-between gap-x-3";
   if (wordGoal !== null) {
     layout = "grid gap-1";
-    totals = (
-      <EssayGoalProgress
-        words={words}
-        paragraphs={paragraphs}
-        wordGoal={wordGoal}
-      />
-    );
+    totals = <EssayGoalProgress words={words} paragraphs={paragraphs} wordGoal={wordGoal} />;
   }
   return (
-    <div
-      className={mergeClasses(
-        "border-y border-line-soft bg-surface p-2",
-        layout,
-      )}
-    >
-      <p className="font-heading text-sm font-semibold">
-        {t("essay.essayTotal")}
-      </p>
+    <div className={mergeClasses("border-y border-line-soft bg-surface p-2", layout)}>
+      <p className="font-heading text-sm font-semibold">{t("essay.essayTotal")}</p>
       {totals}
     </div>
   );

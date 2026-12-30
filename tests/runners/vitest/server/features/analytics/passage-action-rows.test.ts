@@ -78,11 +78,7 @@ const FORMS: readonly (readonly [
       destination: otherGrimoire,
     }),
   ],
-  [
-    "missing name",
-    refused("passage.create", "needs-name"),
-    (): Fields => ({ name: "" }),
-  ],
+  ["missing name", refused("passage.create", "needs-name"), (): Fields => ({ name: "" })],
   [
     "name on two lines",
     refused("passage.create", "invalid-text"),
@@ -117,9 +113,7 @@ describe(savePassageAction, () => {
 
     await expect(
       rowOf(owner.id, () =>
-        savePassageAction(
-          formOf({ grimoireId, type: "task", ...fields(here) }),
-        ),
+        savePassageAction(formOf({ grimoireId, type: "task", ...fields(here) })),
       ),
     ).resolves.toMatchObject({ ...expected, grimoireId });
   });
@@ -127,9 +121,7 @@ describe(savePassageAction, () => {
   test("records a new passage with its own ID", async () => {
     const { owner, grimoireId } = await shelf();
     const row = await rowOf(owner.id, () =>
-      savePassageAction(
-        formOf({ grimoireId, type: "task", name: `${MARK} new` }),
-      ),
+      savePassageAction(formOf({ grimoireId, type: "task", name: `${MARK} new` })),
     );
     const added = (await readPassages(owner.id, grimoireId)).at(-1);
 
@@ -282,8 +274,7 @@ describe("someone who is signed out", () => {
     ],
     [
       "passage.create",
-      ({ grimoireId }: Shelf): Promise<unknown> =>
-        savePassageAction(formOf({ grimoireId })),
+      ({ grimoireId }: Shelf): Promise<unknown> => savePassageAction(formOf({ grimoireId })),
     ],
     [
       "tally.add",
@@ -306,8 +297,7 @@ describe("someone who is signed out", () => {
     ],
     [
       "fight.start",
-      (): Promise<unknown> =>
-        changeFightAction({ kind: "start", monster: GNOME.id }),
+      (): Promise<unknown> => changeFightAction({ kind: "start", monster: GNOME.id }),
     ],
   ] as const)("only adds to the total of %s", async ([action, act]) => {
     const here = await shelf();

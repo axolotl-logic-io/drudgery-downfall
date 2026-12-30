@@ -3,19 +3,12 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
 import { parseEnv } from "node:util";
-import {
-  processSetting,
-  updateProcessEnvironment,
-} from "#scripts/node-environment.mts";
+import { processSetting, updateProcessEnvironment } from "#scripts/node-environment.mts";
 import { closeDb } from "@/server/shared/db/client.ts";
 import { withVerifiedSsl } from "@/server/shared/env.ts";
 import { printFailure } from "@/server/shared/errors/print-failure.ts";
 
-const ENVIRONMENTS: ReadonlySet<string> = new Set([
-  "production",
-  "preview",
-  "development",
-]);
+const ENVIRONMENTS: ReadonlySet<string> = new Set(["production", "preview", "development"]);
 
 const DATABASE_SETTING = "DATABASE_URL";
 
@@ -36,12 +29,8 @@ interface OpsSettings {
 }
 
 // When something is missing, this says so and sets the exit code.
-async function readOpsSettings(
-  environment: string,
-): Promise<OpsSettings | undefined> {
-  const dir =
-    nonempty(processSetting("opsDir")) ??
-    join(homedir(), ".config/drudgery-downfall");
+async function readOpsSettings(environment: string): Promise<OpsSettings | undefined> {
+  const dir = nonempty(processSetting("opsDir")) ?? join(homedir(), ".config/drudgery-downfall");
   const file = join(dir, `${environment}.env`);
   let variables: NodeJS.Dict<string>;
   try {
@@ -52,8 +41,7 @@ async function readOpsSettings(
     return undefined;
   }
   const { DATABASE_URL_UNPOOLED, DATABASE_URL } = variables;
-  const connectionString =
-    nonempty(DATABASE_URL_UNPOOLED) ?? nonempty(DATABASE_URL);
+  const connectionString = nonempty(DATABASE_URL_UNPOOLED) ?? nonempty(DATABASE_URL);
   if (connectionString === undefined) {
     console.error(`${file} has no DATABASE_URL.`);
     process.exitCode = 1;

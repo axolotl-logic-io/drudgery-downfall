@@ -16,10 +16,7 @@ function PassageCardTasks({
   addRef,
   onAdd,
   children,
-}: Pick<
-  ComponentProps<typeof PinnedPassageCard>,
-  "passage" | "href" | "onPin"
-> & {
+}: Pick<ComponentProps<typeof PinnedPassageCard>, "passage" | "href" | "onPin"> & {
   readonly count: number;
   readonly sectionRef: RefObject<HTMLElement | null>;
   readonly addRef: RefObject<HTMLButtonElement | null>;

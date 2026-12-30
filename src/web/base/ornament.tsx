@@ -3,8 +3,7 @@ import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { ORNAMENT_MASK } from "@/web/base/ornament-classes.ts";
 
 const ORNAMENT_MASKS = {
-  emblem:
-    "size-(--orn-emblem-size) before:mask-(--orn-emblem) after:mask-(--orn-emblem-accent)",
+  emblem: "size-(--orn-emblem-size) before:mask-(--orn-emblem) after:mask-(--orn-emblem-accent)",
   divider:
     "h-ornament-divider w-(--orn-divider-width) before:mask-(--orn-divider) after:mask-(--orn-divider-accent)",
 };
@@ -16,11 +15,7 @@ const CORNERS = {
   "bottom-right": "end-0 bottom-0 -scale-100",
 };
 
-function Ornament({
-  kind,
-}: {
-  readonly kind: keyof typeof ORNAMENT_MASKS;
-}): JSX.Element {
+function Ornament({ kind }: { readonly kind: keyof typeof ORNAMENT_MASKS }): JSX.Element {
   return (
     <span
       aria-hidden="true"
@@ -33,11 +28,7 @@ function Ornament({
   );
 }
 
-function CornerOrnament({
-  corner,
-}: {
-  readonly corner: keyof typeof CORNERS;
-}): JSX.Element {
+function CornerOrnament({ corner }: { readonly corner: keyof typeof CORNERS }): JSX.Element {
   return (
     <span
       className={mergeClasses(

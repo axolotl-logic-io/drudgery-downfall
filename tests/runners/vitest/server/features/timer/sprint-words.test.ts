@@ -1,8 +1,5 @@
 import { describe, expect, test } from "vitest";
-import {
-  savedParagraph,
-  testEssay,
-} from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
+import { savedParagraph, testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
@@ -16,15 +13,8 @@ import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { readSprintWords } from "@/server/features/timer/sprint-word-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { accountTimers } from "@/server/shared/db/tables/account-timers.ts";
-import {
-  MS_PER_DAY,
-  MS_PER_HOUR,
-  MS_PER_MINUTE,
-} from "@/shared/constants/time.ts";
-import {
-  changeFollowedTimer,
-  stopFollowedTimer,
-} from "@/shared/features/timer/sprints.ts";
+import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "@/shared/constants/time.ts";
+import { changeFollowedTimer, stopFollowedTimer } from "@/shared/features/timer/sprints.ts";
 
 const MIDNIGHT = Date.parse("2026-11-15T08:00:00Z");
 const GLOBAL = { startMs: 0, workMinutes: 4, breakMinutes: 1 };
@@ -54,11 +44,7 @@ function at(minutes: number): Date {
 
 describe("sprint words", () => {
   test("a sprint counts only the user's own words from its work period, in one grimoire or in all of them", async () => {
-    const [owner, writer, outsider] = await Promise.all([
-      testUser(),
-      testUser(),
-      testUser(),
-    ]);
+    const [owner, writer, outsider] = await Promise.all([testUser(), testUser(), testUser()]);
     await saveTimeZone(owner.id, "America/Los_Angeles");
     await saveTimeZone(writer.id, "UTC");
     const grimoire = await testData(owner).grimoire("Rivers");
@@ -74,18 +60,10 @@ describe("sprint words", () => {
         at(-1),
       ),
     );
-    const before = changeFollowedTimer(
-      [],
-      BEFORE_MIDNIGHT,
-      BEFORE_MIDNIGHT.startMs,
-    );
+    const before = changeFollowedTimer([], BEFORE_MIDNIGHT, BEFORE_MIDNIGHT.startMs);
     const replaced = changeFollowedTimer(before, GLOBAL, MIDNIGHT - 1);
     const rejoined = changeFollowedTimer(replaced, BEFORE_MIDNIGHT, MIDNIGHT);
-    const grimoireTimers = changeFollowedTimer(
-      rejoined,
-      AFTER_RESTART,
-      AFTER_RESTART.startMs,
-    );
+    const grimoireTimers = changeFollowedTimer(rejoined, AFTER_RESTART, AFTER_RESTART.startMs);
     const global = changeFollowedTimer([], GLOBAL, MIDNIGHT);
     function readGrimoire(): ReturnType<typeof readSprintWords> {
       return readSprintWords(writer, grimoire.id, grimoireTimers, at(WORK_END));
@@ -103,12 +81,7 @@ describe("sprint words", () => {
 
     await expect(
       doesWriteExpireRead(readGrimoire, () =>
-        saveParagraph(
-          writer.id,
-          address,
-          { id, version, text: "one two" },
-          at(1),
-        ),
+        saveParagraph(writer.id, address, { id, version, text: "one two" }, at(1)),
       ),
     ).resolves.toBe(true);
 
@@ -124,12 +97,7 @@ describe("sprint words", () => {
       { place: { kind: "end" }, text: "Elsewhere" },
       at(2),
     );
-    await saveParagraph(
-      writer.id,
-      address,
-      { place: { kind: "end" }, text: "new work" },
-      at(2),
-    );
+    await saveParagraph(writer.id, address, { place: { kind: "end" }, text: "new work" }, at(2));
     await saveParagraph(
       writer.id,
       address,
@@ -144,9 +112,7 @@ describe("sprint words", () => {
         { startMs: AFTER_RESTART.startMs, words: 2, writtenToday: true },
       ],
     });
-    await expect(
-      readSprintWords(writer, undefined, global, at(WORK_END)),
-    ).resolves.toMatchObject({
+    await expect(readSprintWords(writer, undefined, global, at(WORK_END))).resolves.toMatchObject({
       timeZone: "UTC",
       sprints: [{ startMs: MIDNIGHT, words: -1, writtenToday: true }],
     });
@@ -181,14 +147,10 @@ describe("sprint words", () => {
         new Date(dayStart),
       );
 
-      await expect(
-        readSprintWords(owner, grimoire.id, timers, now),
-      ).resolves.toStrictEqual({
+      await expect(readSprintWords(owner, grimoire.id, timers, now)).resolves.toStrictEqual({
         msUntilNextDay: 1,
         timeZone,
-        sprints: [
-          { schedule: hourly, startMs: dayStart, words: 1, writtenToday: true },
-        ],
+        sprints: [{ schedule: hourly, startMs: dayStart, words: 1, writtenToday: true }],
       });
     },
   );
@@ -203,12 +165,7 @@ describe("sprint words", () => {
       MIDNIGHT + 2 * MS_PER_MINUTE,
     );
     const again = changeFollowedTimer(stopped, AFTER_STOP, AFTER_STOP.startMs);
-    await saveParagraph(
-      user.id,
-      address,
-      { place: { kind: "end" }, text: "one two three" },
-      at(1),
-    );
+    await saveParagraph(user.id, address, { place: { kind: "end" }, text: "one two three" }, at(1));
     await saveParagraph(
       user.id,
       address,
@@ -222,14 +179,10 @@ describe("sprint words", () => {
       at(RESTART),
     );
 
-    await expect(
-      readSprintWords(user, grimoire.id, stopped, at(WORK_END)),
-    ).resolves.toMatchObject({
+    await expect(readSprintWords(user, grimoire.id, stopped, at(WORK_END))).resolves.toMatchObject({
       sprints: [{ startMs: MIDNIGHT, words: 3, writtenToday: true }],
     });
-    await expect(
-      readSprintWords(user, grimoire.id, again, at(WORK_END)),
-    ).resolves.toMatchObject({
+    await expect(readSprintWords(user, grimoire.id, again, at(WORK_END))).resolves.toMatchObject({
       sprints: [
         { startMs: MIDNIGHT, words: 3 },
         { startMs: AFTER_STOP.startMs, words: 2 },
@@ -262,20 +215,11 @@ describe("sprint words", () => {
     ]);
     await Promise.all(
       essays.map((address) =>
-        saveParagraph(
-          user.id,
-          address,
-          { place: { kind: "end" }, text: "one two" },
-          new Date(),
-        ),
+        saveParagraph(user.id, address, { place: { kind: "end" }, text: "one two" }, new Date()),
       ),
     );
 
-    await expect(readSprintWordsAction(everywhere)).resolves.toHaveProperty(
-      "sprints",
-    );
-    await expect(readSprintWordsAction(inGrimoire)).resolves.toHaveProperty(
-      "sprints",
-    );
+    await expect(readSprintWordsAction(everywhere)).resolves.toHaveProperty("sprints");
+    await expect(readSprintWordsAction(inGrimoire)).resolves.toHaveProperty("sprints");
   });
 });

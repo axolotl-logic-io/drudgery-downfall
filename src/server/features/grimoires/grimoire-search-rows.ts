@@ -1,19 +1,13 @@
 import { and, eq, inArray, or, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import {
-  LIST_PASSAGE_KIND,
-  type Passage,
-} from "@/domain/features/passages/passage.ts";
+import { LIST_PASSAGE_KIND, type Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { TallyDay } from "@/domain/features/tallies/tally.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { containsText } from "@/server/features/grimoires/contains-text.ts";
 import { lastActive } from "@/server/features/grimoires/grimoire-activity.ts";
-import {
-  SHARING_COLUMNS,
-  type SharingRow,
-} from "@/server/features/grimoires/grimoire-sharing.ts";
+import { SHARING_COLUMNS, type SharingRow } from "@/server/features/grimoires/grimoire-sharing.ts";
 import {
   type PendingRows,
   pendingColumn,
@@ -24,14 +18,8 @@ import { totalsColumns } from "@/server/features/tallies/tally-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { secondsToMidnight } from "@/server/shared/db/grimoire-read-cache.ts";
-import {
-  checkedOffOnDate,
-  dateInTimeZone,
-} from "@/server/shared/db/grimoire-today.ts";
-import {
-  grimoireOpenTo,
-  tallyDayOpenTo,
-} from "@/server/shared/db/owner-scope.ts";
+import { checkedOffOnDate, dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
+import { grimoireOpenTo, tallyDayOpenTo } from "@/server/shared/db/owner-scope.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
@@ -49,9 +37,7 @@ const SEARCH_GRIMOIRE_FIELDS = {
   nextTaskNumber: grimoires.nextTaskNumber,
 } as const;
 
-interface SearchGrimoire
-  extends SharingRow,
-    Row<typeof SEARCH_GRIMOIRE_FIELDS> {
+interface SearchGrimoire extends SharingRow, Row<typeof SEARCH_GRIMOIRE_FIELDS> {
   readonly lastActive: Date;
   readonly now: Date;
   readonly today: LocalDate;
@@ -69,10 +55,7 @@ interface SearchRow {
   readonly pending: PendingRows | null;
 }
 
-async function readSearchRows(
-  user: UserId,
-  search: string,
-): Promise<SearchRow[]> {
+async function readSearchRows(user: UserId, search: string): Promise<SearchRow[]> {
   const db = getDb();
   const open = db.$with("searched_grimoires").as(
     db
@@ -83,12 +66,8 @@ async function readSearchRows(
         hasMembers: SHARING_COLUMNS.hasMembers.as("has_members"),
         lastActive: lastActive(user).as("last_active"),
         now: databaseInstant().mapWith(grimoires.createdAt).as("read_at"),
-        today: dateInTimeZone(databaseInstant(), sql`${users.timeZone}`).as(
-          "today",
-        ),
-        secondsLeft: secondsToMidnight(databaseInstant(), users.timeZone).as(
-          "seconds_left",
-        ),
+        today: dateInTimeZone(databaseInstant(), sql`${users.timeZone}`).as("today"),
+        secondsLeft: secondsToMidnight(databaseInstant(), users.timeZone).as("seconds_left"),
       })
       .from(grimoires)
       .innerJoin(users, eq(users.id, grimoires.userId))
@@ -101,25 +80,13 @@ async function readSearchRows(
       .innerJoin(passages, eq(passages.id, tasks.passageId))
       .innerJoin(open, eq(open.id, tasks.grimoireId))
       .where(
-        and(
-          inArray(passages.type, LIST_PASSAGE_KIND.options),
-          containsText(tasks.text, search),
-        ),
+        and(inArray(passages.type, LIST_PASSAGE_KIND.options), containsText(tasks.text, search)),
       )
-      .orderBy(
-        open.createdAt,
-        open.id,
-        passages.position,
-        tasks.position,
-        tasks.id,
-      )
+      .orderBy(open.createdAt, open.id, passages.position, tasks.position, tasks.id)
       .limit(MAX_MATCHES),
   );
   const today: SQL<string> = sql<string>`${open.today}`;
-  const { days, sum } = totalsColumns(
-    sql`${today} - ${TALLY_DAYS - 1}::int`,
-    today,
-  );
+  const { days, sum } = totalsColumns(sql`${today} - ${TALLY_DAYS - 1}::int`, today);
   const totals = db.$with("totals").as(
     db
       .select({
@@ -134,10 +101,7 @@ async function readSearchRows(
       .where(
         and(
           eq(passages.type, "tally"),
-          inArray(
-            tasks.passageId,
-            db.select({ id: found.passageId }).from(found),
-          ),
+          inArray(tasks.passageId, db.select({ id: found.passageId }).from(found)),
           tallyDayOpenTo(user),
         ),
       )
@@ -178,31 +142,19 @@ async function readSearchRows(
       passages,
       and(
         eq(passages.grimoireId, open.id),
-        or(
-          inArray(passages.type, LIST_PASSAGE_KIND.options),
-          containsText(passages.name, search),
-        ),
+        or(inArray(passages.type, LIST_PASSAGE_KIND.options), containsText(passages.name, search)),
       ),
     )
     .leftJoin(
       tasks,
       and(
         eq(tasks.passageId, passages.id),
-        inArray(
-          tasks.passageId,
-          db.select({ id: found.passageId }).from(found),
-        ),
+        inArray(tasks.passageId, db.select({ id: found.passageId }).from(found)),
       ),
     )
     .leftJoin(totals, eq(totals.tallyId, tasks.id))
     .where(eq(readers.id, user))
-    .orderBy(
-      open.createdAt,
-      open.id,
-      passages.position,
-      tasks.position,
-      tasks.id,
-    );
+    .orderBy(open.createdAt, open.id, passages.position, tasks.position, tasks.id);
 }
 
 export type { SearchGrimoire, SearchRow };

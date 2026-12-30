@@ -3,11 +3,7 @@ import type { TaskChange } from "@/domain/features/passages/task.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { itemWords } from "@/web/shared/features/passages/item-words.ts";
 
-function changeStatus(
-  t: Translate,
-  change: TaskChange,
-  kind: PassageKind,
-): string | undefined {
+function changeStatus(t: Translate, change: TaskChange, kind: PassageKind): string | undefined {
   const words = itemWords(kind);
   switch (change.kind) {
     case "move":

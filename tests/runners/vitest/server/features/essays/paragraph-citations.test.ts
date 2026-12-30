@@ -11,10 +11,7 @@ import type { CitationReference } from "@/domain/features/essays/citation.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import {
-  essayCitations,
-  outlineNodes,
-} from "@/server/shared/db/tables/essays.ts";
+import { essayCitations, outlineNodes } from "@/server/shared/db/tables/essays.ts";
 import { citationMarker } from "@/shared/features/essays/citation-marker.ts";
 import { essayWithReferences } from "./citation-test-kit.ts";
 
@@ -37,10 +34,7 @@ function citationRow(
 describe("a saved paragraph's citations", () => {
   test("a save adds picked references, copies repeated citations and moves split ones", async () => {
     const { owner, address, austen, morrison } = await essayWithReferences();
-    const [pickedAusten, pickedMorrison] = [
-      crypto.randomUUID(),
-      crypto.randomUUID(),
-    ];
+    const [pickedAusten, pickedMorrison] = [crypto.randomUUID(), crypto.randomUUID()];
     const first = savedParagraph(
       await saveParagraph(owner.id, address, {
         place: { kind: "end" },
@@ -51,9 +45,7 @@ describe("a saved paragraph's citations", () => {
         ],
       }),
     );
-    async function stored(): Promise<
-      ReadonlyMap<string, typeof essayCitations.$inferSelect>
-    > {
+    async function stored(): Promise<ReadonlyMap<string, typeof essayCitations.$inferSelect>> {
       const rows = await getDb()
         .select({ citation: essayCitations })
         .from(essayCitations)
@@ -74,14 +66,8 @@ describe("a saved paragraph's citations", () => {
     );
     expect(rows).toStrictEqual(
       new Map([
-        [
-          citedAusten.id,
-          { id: citedAusten.id, ...citationRow(austen, first.id, null) },
-        ],
-        [
-          citedMorrison.id,
-          { id: citedMorrison.id, ...citationRow(morrison, first.id, "12") },
-        ],
+        [citedAusten.id, { id: citedAusten.id, ...citationRow(austen, first.id, null) }],
+        [citedMorrison.id, { id: citedMorrison.id, ...citationRow(morrison, first.id, "12") }],
       ]),
     );
 
@@ -102,9 +88,7 @@ describe("a saved paragraph's citations", () => {
 
     expect(split.current?.citations).toStrictEqual([citedMorrison]);
 
-    const moved = (
-      await readParagraphEditor(owner.id, address, { id: split.next })
-    )?.current;
+    const moved = (await readParagraphEditor(owner.id, address, { id: split.next }))?.current;
     requireTestCondition(moved !== undefined, "The new part was not found");
     const added = moved.citations.filter(({ id }) => id !== citedAusten.id);
     const copy = added.find(({ text }) => text === "Austen 4");
@@ -119,18 +103,9 @@ describe("a saved paragraph's citations", () => {
     );
     await expect(stored()).resolves.toStrictEqual(
       new Map([
-        [
-          citedMorrison.id,
-          { id: citedMorrison.id, ...citationRow(morrison, first.id, "12") },
-        ],
-        [
-          citedAusten.id,
-          { id: citedAusten.id, ...citationRow(austen, moved.id, "Austen 4") },
-        ],
-        [
-          copy.id,
-          { id: copy.id, ...citationRow(austen, moved.id, "Austen 4") },
-        ],
+        [citedMorrison.id, { id: citedMorrison.id, ...citationRow(morrison, first.id, "12") }],
+        [citedAusten.id, { id: citedAusten.id, ...citationRow(austen, moved.id, "Austen 4") }],
+        [copy.id, { id: copy.id, ...citationRow(austen, moved.id, "Austen 4") }],
         [again.id, { id: again.id, ...citationRow(morrison, moved.id, null) }],
       ]),
     );
@@ -163,9 +138,7 @@ describe("a saved paragraph's citations", () => {
 
     const editor = await readParagraphEditor(owner.id, address, { id });
 
-    expect(editor?.paragraphs).toMatchObject([
-      { id, version, text: "Water rose.", citations: [] },
-    ]);
+    expect(editor?.paragraphs).toMatchObject([{ id, version, text: "Water rose.", citations: [] }]);
   });
 
   test("a save drops the markers that have no citation, and a paragraph that held nothing else", async () => {
@@ -178,9 +151,6 @@ describe("a saved paragraph's citations", () => {
     const { nodes } = await readEssayOutline(owner.id, address);
 
     expect(savedParagraph(result).text).toBe("Water rose.");
-    expect(nodes).toMatchObject([
-      { content: "Water rose." },
-      { content: "Roads flooded." },
-    ]);
+    expect(nodes).toMatchObject([{ content: "Water rose." }, { content: "Roads flooded." }]);
   });
 });

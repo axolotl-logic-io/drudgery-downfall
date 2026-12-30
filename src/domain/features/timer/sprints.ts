@@ -1,9 +1,5 @@
 import { z } from "zod";
-import {
-  INSTANT_MS,
-  SCHEDULE,
-  type TimerSchedule,
-} from "@/domain/features/timer/schedule.ts";
+import { INSTANT_MS, SCHEDULE, type TimerSchedule } from "@/domain/features/timer/schedule.ts";
 
 const FOLLOWED_TIMER = z
   .object({

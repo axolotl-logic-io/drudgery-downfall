@@ -20,20 +20,11 @@ const WEEK = datesUpTo(ANY_SUNDAY, DAYS_PER_WEEK).map((date) => ({
   long: longWeekdayOf(date),
 }));
 
-function ConsistencyRow({
-  task,
-}: {
-  readonly task: TaskConsistency;
-}): JSX.Element {
+function ConsistencyRow({ task }: { readonly task: TaskConsistency }): JSX.Element {
   const t = useTranslations();
   const { cadence, grimoire, text, weekdays } = task;
   return (
-    <tr
-      className={mergeClasses(
-        ROW,
-        "border-line-row border-t @max-consistency:py-2",
-      )}
-    >
+    <tr className={mergeClasses(ROW, "border-line-row border-t @max-consistency:py-2")}>
       <th
         className="py-2 text-start font-normal wrap-anywhere @max-consistency:col-span-7 @max-consistency:pt-0"
         scope="row"
@@ -92,24 +83,13 @@ function ConsistencySection({
             className="flex flex-col py-1 text-start text-base @max-consistency:col-span-full @max-consistency:flex-row @max-consistency:items-baseline @max-consistency:gap-x-2 @max-consistency:pb-0"
             scope="col"
           >
-            <span className="font-semibold text-foreground">
-              {t(`cadence.${cadence}.label`)}
-            </span>
-            <span className="text-xs font-normal">
-              {t(`consistency.${cadence}.shares`)}
-            </span>
+            <span className="font-semibold text-foreground">{t(`cadence.${cadence}.label`)}</span>
+            <span className="text-xs font-normal">{t(`consistency.${cadence}.shares`)}</span>
           </th>
           {WEEK.map(({ short, long }) => (
-            <th
-              className="self-end py-1 text-center font-normal"
-              key={long}
-              scope="col"
-            >
+            <th className="self-end py-1 text-center font-normal" key={long} scope="col">
               <span className="@max-consistency:sr-only">{short}</span>
-              <span
-                aria-hidden="true"
-                className="hidden @max-consistency:inline"
-              >
+              <span aria-hidden="true" className="hidden @max-consistency:inline">
                 {short.slice(0, 1)}
               </span>
             </th>
@@ -119,19 +99,14 @@ function ConsistencySection({
             scope="col"
           >
             {t.rich(`consistency.${cadence}.average`, {
-              period: (text: ReactNode) => (
-                <span className="@max-consistency:block">{text}</span>
-              ),
+              period: (text: ReactNode) => <span className="@max-consistency:block">{text}</span>,
             })}
           </th>
         </tr>
       </thead>
       <tbody className="flex flex-col">
         {shown.map((task) => (
-          <ConsistencyRow
-            key={`${task.grimoire.id}-${task.number}`}
-            task={task}
-          />
+          <ConsistencyRow key={`${task.grimoire.id}-${task.number}`} task={task} />
         ))}
       </tbody>
     </table>

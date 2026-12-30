@@ -6,10 +6,7 @@ import type {
   PageUse,
   UseReport,
 } from "@/domain/features/analytics/reports.ts";
-import {
-  COUNTED_ROWS,
-  IS_USE,
-} from "@/server/features/analytics/counted-rows.ts";
+import { COUNTED_ROWS, IS_USE } from "@/server/features/analytics/counted-rows.ts";
 import {
   type ReportOptions,
   type ReportWindow,
@@ -17,10 +14,7 @@ import {
   reportWindow,
   startsOn,
 } from "@/server/features/analytics/report-window.ts";
-import {
-  actionEvents,
-  pageViews,
-} from "@/server/shared/db/tables/usage-events.ts";
+import { actionEvents, pageViews } from "@/server/shared/db/tables/usage-events.ts";
 import { utcDate } from "@/shared/utc-date.ts";
 
 interface UseWindow extends ReportWindow {

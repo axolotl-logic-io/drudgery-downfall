@@ -23,10 +23,7 @@ function section(name: string, parentId: OutlineNode["parentId"]): OutlineNode {
   };
 }
 
-function paragraph(
-  content: string,
-  parentId: OutlineNode["parentId"] = null,
-): OutlineNode {
+function paragraph(content: string, parentId: OutlineNode["parentId"] = null): OutlineNode {
   return {
     id: sampleNodeId(),
     kind: "paragraph",
@@ -89,35 +86,23 @@ describe("essay export", () => {
     ["« It rose!» @ @", "« It rose!» (Barry 112; Lee)."],
     ['It rose..." @', 'It rose..." (Barry 112).'],
     ['It rose?" @.', 'It rose?" (Barry 112).'],
-    [
-      'It rose?" @ and "fell." @, then',
-      'It rose?" (Barry 112) and "fell" (Lee), then',
-    ],
+    ['It rose?" @ and "fell." @, then', 'It rose?" (Barry 112) and "fell" (Lee), then'],
     ["(It rose.) @", "(It rose (Barry 112).)"],
     ["[It rose?!’] @", "[It rose (Barry 112)?!’]"],
     ["It rose!@ And rose? @", "It rose (Barry 112)! And rose (Lee)?"],
     ["It rose, @ and crested @.", "It rose, (Barry 112) and crested (Lee)."],
     ["It rose @ again.", "It rose (Barry 112) again."],
     ["@ It rose.", "(Barry 112) It rose."],
-  ] as const)(
-    "places citation groups within prose %s",
-    ([source, expected]) => {
-      const barry = { ...citation("Barry"), text: "Barry 112" };
-      const lee = citation("Lee");
-      const node = paragraph(
-        source
-          .replace("@", citationMarker(barry.id))
-          .replace("@", citationMarker(lee.id)),
-      );
-      const essay = flattenEssay(
-        "River towns",
-        [node],
-        new Map([[node.id, [lee, barry]]]),
-      );
+  ] as const)("places citation groups within prose %s", ([source, expected]) => {
+    const barry = { ...citation("Barry"), text: "Barry 112" };
+    const lee = citation("Lee");
+    const node = paragraph(
+      source.replace("@", citationMarker(barry.id)).replace("@", citationMarker(lee.id)),
+    );
+    const essay = flattenEssay("River towns", [node], new Map([[node.id, [lee, barry]]]));
 
-      expect(essay.body).toMatchObject([{ text: expected }]);
-    },
-  );
+    expect(essay.body).toMatchObject([{ text: expected }]);
+  });
 
   test("shows nothing for a marker without a citation, as the page does", () => {
     const text = `It rose${citationMarker(crypto.randomUUID())}.`;
@@ -140,9 +125,7 @@ describe("essay export", () => {
     const barry = citation("Barry", "Barry, John M. <i>Rising Tide</i>, 1997.");
     const anonymous = citation("Floods", "“The Floods.”");
     const unused = citation("Daniel", "Daniel, Pete.");
-    const text = [lee, barry, otherLee, anonymous]
-      .map(({ id }) => citationMarker(id))
-      .join(" ");
+    const text = [lee, barry, otherLee, anonymous].map(({ id }) => citationMarker(id)).join(" ");
     const node = paragraph(`Accounts. ${text}`);
     const essay = flattenEssay(
       "River towns",

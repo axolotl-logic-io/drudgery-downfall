@@ -17,8 +17,7 @@ function noop(): void {
 }
 
 function outlineOf(element: Element): string {
-  const { outlineStyle, outlineWidth, outlineColor } =
-    getComputedStyle(element);
+  const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(element);
   return `${outlineStyle} ${outlineWidth} ${outlineColor}`;
 }
 
@@ -93,17 +92,12 @@ function isOutlined(part: Element): boolean {
 }
 
 describe("the focus outline", () => {
-  test.for(CONTROLS)(
-    "$name shows the theme's outline once",
-    async ({ control, outlined }) => {
-      await render(control);
-      await userEvent.tab();
-      const parts = focusedParts();
+  test.for(CONTROLS)("$name shows the theme's outline once", async ({ control, outlined }) => {
+    await render(control);
+    await userEvent.tab();
+    const parts = focusedParts();
 
-      await expect.poll(() => outlineOf(parts[outlined])).toBe(themeOutline());
-      expect(Object.values(parts).filter(isOutlined)).toStrictEqual([
-        parts[outlined],
-      ]);
-    },
-  );
+    await expect.poll(() => outlineOf(parts[outlined])).toBe(themeOutline());
+    expect(Object.values(parts).filter(isOutlined)).toStrictEqual([parts[outlined]]);
+  });
 });

@@ -21,9 +21,10 @@ test("undoing an increment takes the amount off the day it was counted on, after
     });
   }
 
-  await expect(
-    increment(owner.id, grimoire.id, words.id, "2.5"),
-  ).resolves.toStrictEqual({ kind: "saved", date: today });
+  await expect(increment(owner.id, grimoire.id, words.id, "2.5")).resolves.toStrictEqual({
+    kind: "saved",
+    date: today,
+  });
 
   await getDb()
     .update(tallyDays)

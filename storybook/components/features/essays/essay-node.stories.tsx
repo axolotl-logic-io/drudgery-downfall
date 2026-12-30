@@ -22,11 +22,7 @@ const meta = preview.meta({
   component: EssayNode,
   decorators: [
     (Story: ComponentType): JSX.Element => (
-      <ReorderableList
-        className="flex flex-col"
-        label="Outline"
-        tree={OUTLINE_TREE}
-      >
+      <ReorderableList className="flex flex-col" label="Outline" tree={OUTLINE_TREE}>
         <Story />
       </ReorderableList>
     ),
@@ -76,8 +72,7 @@ export const Paragraph = meta.story({
       up: { parentId: SECTION_ID },
       down: undefined,
     },
-    preview:
-      "Surviving herbarium sheets preserve handwritten ink notes alongside each…",
+    preview: "Surviving herbarium sheets preserve handwritten ink notes alongside each…",
   },
 });
 

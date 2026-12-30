@@ -14,11 +14,7 @@ const COMPILER_RUNTIME = {
 
 export default defineMain({
   stories: ["../storybook/**/*.stories.tsx"],
-  addons: [
-    "@storybook/addon-a11y",
-    "@storybook/addon-docs",
-    "@storybook/addon-vitest",
-  ],
+  addons: ["@storybook/addon-a11y", "@storybook/addon-docs", "@storybook/addon-vitest"],
   framework: "@storybook/nextjs-vite",
   staticDirs: ["../public"],
   viteFinal(config: InlineConfig): InlineConfig {

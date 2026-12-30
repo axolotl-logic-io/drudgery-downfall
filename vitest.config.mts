@@ -1,23 +1,13 @@
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import tailwindcss from "@tailwindcss/vite";
-import {
-  type PlaywrightProviderOptions,
-  playwright,
-} from "@vitest/browser-playwright";
-import {
-  configDefaults,
-  defineConfig,
-  type TestProjectInlineConfiguration,
-} from "vitest/config";
+import { type PlaywrightProviderOptions, playwright } from "@vitest/browser-playwright";
+import { configDefaults, defineConfig, type TestProjectInlineConfiguration } from "vitest/config";
 import type { BrowserCommandContext, BrowserInstanceOption } from "vitest/node";
 import { ROOT } from "#scripts/repository-root.mts";
 import { browserServerGate } from "#scripts/test-env/browser-server-gate.mts";
 import { suiteEnvironment } from "#scripts/test-env/suite-environment.mts";
 import { testRequestHeaders } from "#scripts/test-env/test-http.mts";
-import {
-  NODE_TEST_BUDGET,
-  SERVER_TEST_BUDGET,
-} from "#tests/shared/test-timeouts.mts";
+import { NODE_TEST_BUDGET, SERVER_TEST_BUDGET } from "#tests/shared/test-timeouts.mts";
 import { compiledReactPlugin } from "./.storybook/compiled-react-plugin.mts";
 import { NEXT_INTL_SERVER } from "./.storybook/next-intl-server-alias.mts";
 import { mockServerActionsPlugin } from "./.storybook/server-actions-plugin.mts";
@@ -44,10 +34,7 @@ async function reduceMotion(
   await context.page.emulateMedia({ reducedMotion });
 }
 
-async function tap(
-  context: BrowserCommandContext,
-  selector: string,
-): Promise<void> {
+async function tap(context: BrowserCommandContext, selector: string): Promise<void> {
   await context.iframe.locator(selector).tap();
 }
 
@@ -58,10 +45,7 @@ async function wheelUp(context: BrowserCommandContext): Promise<void> {
   if (frame === null) {
     throw new Error("The browser test iframe is not visible");
   }
-  await context.page.mouse.move(
-    frame.x + frame.width / 2,
-    frame.y + frame.height / 2,
-  );
+  await context.page.mouse.move(frame.x + frame.width / 2, frame.y + frame.height / 2);
   await context.page.mouse.wheel(0, WHEEL_UP_PIXELS);
 }
 
@@ -83,10 +67,7 @@ const GROUP_ORDERS = {
   storybook: 6,
 } as const;
 
-type BrowserProjectName = Exclude<
-  keyof typeof GROUP_ORDERS,
-  "server" | "storybook"
->;
+type BrowserProjectName = Exclude<keyof typeof GROUP_ORDERS, "server" | "storybook">;
 
 const browserRun = crypto.randomUUID();
 const browserHeaders = testRequestHeaders(browserRun);
@@ -158,10 +139,7 @@ function zonedBrowserProject({
 }
 
 const browserProjects: TestProjectInlineConfiguration[] = [
-  contextBrowserProject("browser", BROWSER_TESTS, {}, [
-    ZONED_BROWSER_TESTS,
-    TOUCH_BROWSER_TESTS,
-  ]),
+  contextBrowserProject("browser", BROWSER_TESTS, {}, [ZONED_BROWSER_TESTS, TOUCH_BROWSER_TESTS]),
   ...ZONES.map(zonedBrowserProject),
   contextBrowserProject("browser-touch", TOUCH_BROWSER_TESTS, {
     hasTouch: true,
@@ -178,10 +156,7 @@ const serverProject: TestProjectInlineConfiguration = {
     include: [SERVER_TESTS],
     env: serverEnvironment,
     setupFiles: ["./vitest.server-setup.ts"],
-    globalSetup: [
-      "./vitest.server-reset.ts",
-      "./tests/shared/zotero/fake-zotero-global-setup.ts",
-    ],
+    globalSetup: ["./vitest.server-reset.ts", "./tests/shared/zotero/fake-zotero-global-setup.ts"],
     maxWorkers: SERVER_TEST_FILES_AT_ONCE,
     sequence: { groupOrder: GROUP_ORDERS.server },
     testTimeout: SERVER_TEST_BUDGET.timeout,

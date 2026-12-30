@@ -1,7 +1,4 @@
-import type {
-  Passage,
-  PassageNameConflict,
-} from "@/domain/features/passages/passage.ts";
+import type { Passage, PassageNameConflict } from "@/domain/features/passages/passage.ts";
 import type { NewPassageQuickAdd } from "@/domain/features/quick-add/quick-add.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { addPassage } from "@/server/features/passages/passage-writes.ts";

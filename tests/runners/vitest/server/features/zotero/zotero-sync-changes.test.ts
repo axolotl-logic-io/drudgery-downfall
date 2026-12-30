@@ -10,17 +10,8 @@ import {
 } from "#tests/shared/zotero/zotero-test-kit.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { essayCitations } from "@/server/shared/db/tables/essays.ts";
-import {
-  zoteroPassages,
-  zoteroReferences,
-} from "@/server/shared/db/tables/zotero.ts";
-import {
-  citedParagraph,
-  entriesOf,
-  referenceBy,
-  sync,
-  TWO_BOOKS,
-} from "./zotero-sync-test-kit.ts";
+import { zoteroPassages, zoteroReferences } from "@/server/shared/db/tables/zotero.ts";
+import { citedParagraph, entriesOf, referenceBy, sync, TWO_BOOKS } from "./zotero-sync-test-kit.ts";
 
 async function spoilEntries({ passageId }: ZoteroGrimoire): Promise<void> {
   await getDb()
@@ -41,10 +32,7 @@ async function lastWrites({
       citation: sql<string | null>`${essayCitations}.xmin::text`,
     })
     .from(zoteroReferences)
-    .leftJoin(
-      essayCitations,
-      eq(essayCitations.referenceId, zoteroReferences.id),
-    )
+    .leftJoin(essayCitations, eq(essayCitations.referenceId, zoteroReferences.id))
     .where(eq(zoteroReferences.passageId, passageId));
   return new Map(rows.map(({ itemKey, ...writes }) => [itemKey, writes]));
 }

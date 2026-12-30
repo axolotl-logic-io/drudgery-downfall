@@ -3,11 +3,7 @@ import {
   MONSTERS,
   SHORTFALL_WORDS_PER_DAMAGE,
 } from "@/data/features/fights/monsters.ts";
-import type {
-  DamageKinds,
-  Monster,
-  WordShortfall,
-} from "@/domain/features/fights/monsters.ts";
+import type { DamageKinds, Monster, WordShortfall } from "@/domain/features/fights/monsters.ts";
 
 function monsterById(id: string): Monster | undefined {
   return MONSTERS.find((monster) => monster.id === id);

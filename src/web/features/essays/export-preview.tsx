@@ -19,8 +19,7 @@ const SECTION_INDENT = [
   "ps-[min(1.25in,25%)]",
 ];
 const RICH_INDENT = ["", "", "ps-3", "ps-6", "ps-9", "ps-12", "ps-15"];
-const PREVIEW_SURFACE =
-  "rounded-control border border-line bg-field text-foreground";
+const PREVIEW_SURFACE = "rounded-control border border-line bg-field text-foreground";
 const WORD_SHEET = `${PREVIEW_SURFACE} whitespace-pre-wrap p-export-paper font-export-serif text-export-word not-first:mt-3`;
 
 function previewAppearance(format: ExportFormat): string {
@@ -50,10 +49,7 @@ function wordLayout({ kind, depth }: ExportBlock): string {
   return "ps-export-hanging -indent-export-hanging";
 }
 
-function previewBlock(
-  { key, kind, runs }: ExportBlock,
-  layout: string | undefined,
-): JSX.Element {
+function previewBlock({ key, kind, runs }: ExportBlock, layout: string | undefined): JSX.Element {
   let offset = 0;
   return (
     <p key={key} data-kind={kind} className={layout}>
@@ -90,10 +86,7 @@ function ExportPreview({
     <div
       ref={previewRef}
       tabIndex={-1}
-      className={mergeClasses(
-        "min-w-0 wrap-anywhere",
-        previewAppearance(format),
-      )}
+      className={mergeClasses("min-w-0 wrap-anywhere", previewAppearance(format))}
     >
       {format === "rich" && (
         <div data-rich-export-preview="">
@@ -101,9 +94,7 @@ function ExportPreview({
         </div>
       )}
       {format === "plain" && (
-        <pre className="m-0 whitespace-pre-wrap font-inherit">
-          {exportPlain(blocks)}
-        </pre>
+        <pre className="m-0 whitespace-pre-wrap font-inherit">{exportPlain(blocks)}</pre>
       )}
       {format === "markdown" && (
         <pre className="m-0 font-export-mono text-sm leading-export-code whitespace-pre-wrap">

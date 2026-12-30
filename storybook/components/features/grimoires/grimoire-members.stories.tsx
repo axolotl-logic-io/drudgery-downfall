@@ -1,9 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import {
-  MEMBER_ID,
-  OWNER_ID,
-  SHARED_PEOPLE,
-} from "#storybook/shared/people.ts";
+import { MEMBER_ID, OWNER_ID, SHARED_PEOPLE } from "#storybook/shared/people.ts";
 import type { GrimoirePeople } from "@/domain/features/grimoires/membership.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { GrimoireMembers } from "@/web/features/grimoires/grimoire-members.tsx";

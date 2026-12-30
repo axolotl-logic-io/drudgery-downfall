@@ -20,10 +20,7 @@ const MAX_NAME_LENGTH = 63;
 const PATH_HASH_LENGTH = 12;
 const NAME_SEPARATORS = /[^\da-z]+/gu;
 // The only names a reset may drop.
-const DATABASE_NAME = new RegExp(
-  `^pb_(?:${DATABASE_ROLES.join("|")})(?:_[\\da-z_]+)?$`,
-  "u",
-);
+const DATABASE_NAME = new RegExp(`^pb_(?:${DATABASE_ROLES.join("|")})(?:_[\\da-z_]+)?$`, "u");
 
 function databaseOn(server: string, name: string): LocalDatabase {
   const url = new URL(`postgres://${server}/${name}`);
@@ -38,14 +35,8 @@ function localDatabase(role: Exclude<DatabaseRole, "dev">): LocalDatabase {
 
 function worktreeDatabaseName(path: string): string {
   const label = basename(path).toLowerCase().replace(NAME_SEPARATORS, "_");
-  const hash = createHash("sha256")
-    .update(path)
-    .digest("hex")
-    .slice(0, PATH_HASH_LENGTH);
-  const readable = `pb_dev_${label}`.slice(
-    0,
-    MAX_NAME_LENGTH - PATH_HASH_LENGTH - 1,
-  );
+  const hash = createHash("sha256").update(path).digest("hex").slice(0, PATH_HASH_LENGTH);
+  const readable = `pb_dev_${label}`.slice(0, MAX_NAME_LENGTH - PATH_HASH_LENGTH - 1);
   return `${readable}_${hash}`;
 }
 

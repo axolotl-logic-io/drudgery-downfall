@@ -35,12 +35,7 @@ function givenBack(checkOff: NonNullable<InverseOf<"check">["checkOff"]>): SQL {
   `;
 }
 
-function reversedCheckOff({
-  before,
-  after,
-  checkOff,
-  checkOffAfter,
-}: InverseOf<"check">): SQL {
+function reversedCheckOff({ before, after, checkOff, checkOffAfter }: InverseOf<"check">): SQL {
   let event = sql``;
   if (checkOff !== undefined) {
     event = givenBack(checkOff);

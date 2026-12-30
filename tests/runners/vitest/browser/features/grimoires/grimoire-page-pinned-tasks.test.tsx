@@ -21,10 +21,7 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import {
-  openGrimoirePage,
-  setUpGrimoirePage,
-} from "./render-grimoire-page-test-kit.tsx";
+import { openGrimoirePage, setUpGrimoirePage } from "./render-grimoire-page-test-kit.tsx";
 
 describe("grimoire Overview", () => {
   beforeEach(setUpGrimoirePage);
@@ -50,9 +47,7 @@ describe("grimoire Overview", () => {
 
     beforeEach(() => {
       mockGrimoireOverview();
-      vi.mocked(changeTaskAction).mockResolvedValue(
-        savedWithHistory(FOX_GRIMOIRE.id, TASKS.id, 1),
-      );
+      vi.mocked(changeTaskAction).mockResolvedValue(savedWithHistory(FOX_GRIMOIRE.id, TASKS.id, 1));
     });
 
     test("opens on an empty field, adds the task, closes and offers Undo in its passage", async () => {
@@ -72,9 +67,7 @@ describe("grimoire Overview", () => {
       });
       await expect.element(dialog()).not.toBeInTheDocument();
       await expect.element(opener()).toHaveFocus();
-      await expect
-        .element(page.getByText(t("taskWords.taskAdded")))
-        .toBeVisible();
+      await expect.element(page.getByText(t("taskWords.taskAdded"))).toBeVisible();
 
       vi.mocked(changeTaskAction).mockResolvedValueOnce({ kind: "saved" });
       await page.getByRole(...named("button", t("passages.undo"))).click();
@@ -85,9 +78,7 @@ describe("grimoire Overview", () => {
         change: { kind: "undo", version: 1 },
       });
 
-      await expect
-        .element(page.getByText(t("passages.undoneChange")))
-        .toBeVisible();
+      await expect.element(page.getByText(t("passages.undoneChange"))).toBeVisible();
       await expect
         .element(page.getByRole(...named("button", t("passages.undo"))))
         .not.toBeInTheDocument();
@@ -96,10 +87,7 @@ describe("grimoire Overview", () => {
 
   describe("checked-off tasks in a pinned passage", () => {
     function checkboxOf(text: string): Locator {
-      return tasks()
-        .getByRole("listitem")
-        .filter({ hasText: text })
-        .getByRole("checkbox");
+      return tasks().getByRole("listitem").filter({ hasText: text }).getByRole("checkbox");
     }
 
     beforeEach(() => {
@@ -111,9 +99,7 @@ describe("grimoire Overview", () => {
 
       await expect.element(tasks().getByText("5 open")).toBeVisible();
       await expect.element(tasks().getByText(STRETCH)).not.toBeInTheDocument();
-      await expect
-        .element(tasks().getByText(DONE_TASK.text))
-        .not.toBeInTheDocument();
+      await expect.element(tasks().getByText(DONE_TASK.text)).not.toBeInTheDocument();
 
       const check = holdAction(vi.mocked(changeTaskAction));
       checkboxOf(SKETCH).element().focus();
@@ -135,9 +121,7 @@ describe("grimoire Overview", () => {
 
   describe("dragging a task to another pinned passage", () => {
     function handleOf(task: Task): Locator {
-      return tasks().getByRole(
-        ...named("button", t("reorder.reorder", { text: task.text })),
-      );
+      return tasks().getByRole(...named("button", t("reorder.reorder", { text: task.text })));
     }
 
     beforeEach(() => {
@@ -173,9 +157,7 @@ describe("grimoire Overview", () => {
 
       move.answer({ kind: "saved" });
 
-      await expect
-        .element(page.getByText(t("reorder.moved")))
-        .toBeInTheDocument();
+      await expect.element(page.getByText(t("reorder.moved"))).toBeInTheDocument();
     });
   });
 });

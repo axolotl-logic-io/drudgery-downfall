@@ -1,8 +1,5 @@
 import { and, eq, notExists, notInArray, type SQL, sql } from "drizzle-orm";
-import {
-  isUnavailable,
-  type SyncProblem,
-} from "@/domain/features/zotero/zotero.ts";
+import { isUnavailable, type SyncProblem } from "@/domain/features/zotero/zotero.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { nameConflict } from "@/server/features/passages/passage-names.ts";
 import type { ZoteroItem } from "@/server/features/zotero/api/zotero-library.ts";
@@ -129,10 +126,7 @@ function savedReferences(
   { passageId }: HeldPassage,
   items: readonly ZoteroItem[],
 ): SQL[] {
-  const inPassage = and(
-    eq(zoteroReferences.passageId, passageId),
-    zoteroReferenceOwnedBy(owner),
-  );
+  const inPassage = and(eq(zoteroReferences.passageId, passageId), zoteroReferenceOwnedBy(owner));
   const passage = tx
     .select({
       id: sql`${zoteroPassages.passageId}`.as("id"),
@@ -140,17 +134,10 @@ function savedReferences(
       reordered: zoteroPassages.reordered,
     })
     .from(zoteroPassages)
-    .where(
-      and(eq(zoteroPassages.passageId, passageId), zoteroPassageOwnedBy(owner)),
-    );
+    .where(and(eq(zoteroPassages.passageId, passageId), zoteroPassageOwnedBy(owner)));
   const removed = tx
     .delete(zoteroReferences)
-    .where(
-      and(
-        inPassage,
-        notInArray(zoteroReferences.itemKey, sql`(select key from item)`),
-      ),
-    );
+    .where(and(inPassage, notInArray(zoteroReferences.itemKey, sql`(select key from item)`)));
   const { defaultText, worksCited, referenceHref } = essayCitations;
   const found = {
     defaultText: sql`coalesce(item."defaultCitationText", ${defaultText})`,
@@ -188,13 +175,7 @@ function renamed(
   const update = tx
     .update(passages)
     .set({ name })
-    .where(
-      and(
-        eq(passages.id, passageId),
-        passageOwnedBy(owner),
-        notExists(conflict),
-      ),
-    );
+    .where(and(eq(passages.id, passageId), passageOwnedBy(owner), notExists(conflict)));
   return sql`renamed as ${update}`;
 }
 
@@ -223,12 +204,7 @@ async function finishZoteroSync(
           lastSyncProblem: null,
           itemsVersion,
         })
-        .where(
-          and(
-            eq(zoteroPassages.passageId, held.passageId),
-            zoteroPassageOwnedBy(owner),
-          ),
-        );
+        .where(and(eq(zoteroPassages.passageId, held.passageId), zoteroPassageOwnedBy(owner)));
       const parts = [sql`zotero as ${zotero}`];
       if (items !== undefined) {
         parts.push(...savedReferences(tx, owner, held, items));

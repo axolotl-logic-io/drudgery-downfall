@@ -6,10 +6,7 @@ import { recordedAction } from "@/actions/shared/recorded-action.ts";
 import { refuseInput } from "@/actions/shared/refuse-input.ts";
 import type { CurrentTimer } from "@/domain/features/timer/current-timer.ts";
 import { DURATIONS } from "@/domain/features/timer/schedule.ts";
-import type {
-  ActionResult,
-  SavedAction,
-} from "@/domain/shared/action-result.ts";
+import type { ActionResult, SavedAction } from "@/domain/shared/action-result.ts";
 import { USER_ID, type UserId } from "@/domain/shared/ids.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import type { ActionRecord } from "@/server/features/analytics/record-action.ts";
@@ -26,10 +23,7 @@ interface SavedTimer extends SavedAction {
 }
 
 // A page can still be open for an account that has signed out since.
-async function isSignedInAs(
-  account: UserId,
-  record: ActionRecord,
-): Promise<boolean> {
+async function isSignedInAs(account: UserId, record: ActionRecord): Promise<boolean> {
   const user = await currentUser();
   if (user === undefined) {
     record.refused("signed-out");
@@ -43,9 +37,7 @@ async function isSignedInAs(
   return true;
 }
 
-async function startCurrentTimerAction(
-  request: unknown,
-): Promise<ActionResult<SavedTimer>> {
+async function startCurrentTimerAction(request: unknown): Promise<ActionResult<SavedTimer>> {
   const t = await getTranslations();
   const input = START.safeParse(request).data;
   if (input === undefined) {
@@ -64,9 +56,7 @@ async function startCurrentTimerAction(
   );
 }
 
-async function stopCurrentTimerAction(
-  request: unknown,
-): Promise<ActionResult<SavedTimer>> {
+async function stopCurrentTimerAction(request: unknown): Promise<ActionResult<SavedTimer>> {
   const t = await getTranslations();
   const input = STOP.safeParse(request).data;
   if (input === undefined) {

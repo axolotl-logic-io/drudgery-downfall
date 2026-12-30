@@ -7,17 +7,13 @@ import { prebundledBrowserDeps } from "#vitest.browser-deps.mts";
 
 const APP_FILE = `${ROOT}/src/x.tsx`;
 const UNLISTED_PACKAGE = "memfs";
-const MISSING_DEP_ERROR =
-  /"memfs", imported by src\/x\.tsx.+vitest\.browser-deps\.mts/u;
+const MISSING_DEP_ERROR = /"memfs", imported by src\/x\.tsx.+vitest\.browser-deps\.mts/u;
 
 type ViteServer = Awaited<ReturnType<typeof createViteServer>>;
 
 const servers: ViteServer[] = [];
 
-async function serverWith(
-  name: string,
-  config: ViteUserConfig = {},
-): Promise<ViteServer> {
+async function serverWith(name: string, config: ViteUserConfig = {}): Promise<ViteServer> {
   const server = await createViteServer({
     ...config,
     root: ROOT,
@@ -37,11 +33,10 @@ describe("the list of pre-bundled browser test dependencies", () => {
   });
 
   test("a bare import missing from the list fails, naming the package", async () => {
-    const { pluginContainer } = (await serverWith("missing")).environments
-      .client;
+    const { pluginContainer } = (await serverWith("missing")).environments.client;
 
-    await expect(
-      pluginContainer.resolveId(UNLISTED_PACKAGE, APP_FILE),
-    ).rejects.toThrow(MISSING_DEP_ERROR);
+    await expect(pluginContainer.resolveId(UNLISTED_PACKAGE, APP_FILE)).rejects.toThrow(
+      MISSING_DEP_ERROR,
+    );
   });
 });

@@ -13,9 +13,7 @@ async function invite({ canvas, userEvent }: PlayContext): Promise<void> {
     canvas.getByRole("textbox", { name: t("grimoireMembers.emailLabel") }),
     EMAIL,
   );
-  await userEvent.click(
-    canvas.getByRole("button", { name: t("grimoireMembers.invite") }),
-  );
+  await userEvent.click(canvas.getByRole("button", { name: t("grimoireMembers.invite") }));
 }
 
 const meta = preview.meta({

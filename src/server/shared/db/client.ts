@@ -1,11 +1,7 @@
 import { attachDatabasePool } from "@vercel/functions";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
-import type {
-  PgDatabase,
-  PgQueryResultHKT,
-  PgTransactionConfig,
-} from "drizzle-orm/pg-core";
+import type { PgDatabase, PgQueryResultHKT, PgTransactionConfig } from "drizzle-orm/pg-core";
 import { Pool } from "pg";
 import { readDatabaseUrl } from "@/server/shared/env.ts";
 import { printFailure } from "@/server/shared/errors/print-failure.ts";
@@ -68,12 +64,7 @@ function getDb(): Database {
 }
 
 function logIdleConnectionError(error: Error): void {
-  printFailure(
-    "app-error",
-    "database-unreachable",
-    "idle database connection",
-    error,
-  );
+  printFailure("app-error", "database-unreachable", "idle database connection", error);
 }
 
 async function closeDb(): Promise<void> {
