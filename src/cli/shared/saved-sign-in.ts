@@ -4,6 +4,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import { z } from "zod";
 import { settingsFolder } from "@/cli/shared/settings.ts";
 import { systemNowMs } from "@/shared/clock.ts";
+import { hasCode } from "@/shared/has-code.ts";
 
 const SIGN_IN = z.object({
   accessToken: z.string(),
@@ -25,10 +26,6 @@ const LOCK_LASTS_MS = 40_000;
 
 function signInFile(): string {
   return join(settingsFolder(), "sign-in.json");
-}
-
-function hasCode(error: unknown, code: string): boolean {
-  return error instanceof Error && "code" in error && error.code === code;
 }
 
 async function savedText(): Promise<string> {

@@ -64,9 +64,9 @@ describe("a passage pin change", () => {
     await expect(
       expiredReads(
         async () => {
-          await expect(pinPassage(owner.id, grimoireId, samplePassageId(), true)).resolves.toBe(
-            "missing",
-          );
+          await expect(
+            pinPassage(owner.id, grimoireId, samplePassageId(), true),
+          ).resolves.toStrictEqual({ kind: "missing" });
         },
         () => readPins(owner, grimoireId),
         () => readPins(member, grimoireId),
@@ -118,9 +118,9 @@ describe("a passage pin change", () => {
           }),
       ),
     ).resolves.toStrictEqual([
-      { status: "fulfilled", value: "saved" },
-      { status: "fulfilled", value: "missing" },
-      { status: "fulfilled", value: "saved" },
+      { status: "fulfilled", value: { kind: "saved" } },
+      { status: "fulfilled", value: { kind: "missing" } },
+      { status: "fulfilled", value: { kind: "saved" } },
     ]);
     await expect(pinnedIds(owner, grimoireId)).resolves.toStrictEqual([last, second]);
   });
@@ -137,7 +137,7 @@ describe("a passage pin change", () => {
           target: first,
         }),
       ),
-    ).resolves.toStrictEqual([{ status: "fulfilled", value: "missing" }]);
+    ).resolves.toStrictEqual([{ status: "fulfilled", value: { kind: "missing" } }]);
 
     await addMember(owner, grimoireId, member);
 
@@ -145,7 +145,7 @@ describe("a passage pin change", () => {
       writeOnceRemoved(member.id, grimoireId, () =>
         placePinnedPassage(member.id, grimoireId, { passageId: last }),
       ),
-    ).resolves.toStrictEqual([{ status: "fulfilled", value: "missing" }]);
+    ).resolves.toStrictEqual([{ status: "fulfilled", value: { kind: "missing" } }]);
     await expect(pinnedIds(owner, grimoireId)).resolves.toStrictEqual([first, last]);
   });
 });

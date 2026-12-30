@@ -2,6 +2,7 @@ import { z } from "zod";
 import { ZoteroError } from "@/server/features/zotero/api/zotero-error.ts";
 import { readZoteroOrigins } from "@/server/shared/env.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
+import { waitFor } from "@/server/shared/wait-for.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { MS_PER_SECOND } from "@/shared/constants/time.ts";
 import { MOST_ZOTERO_OBJECTS } from "@/shared/constants/zotero.ts";
@@ -119,12 +120,6 @@ const PAGE_HEADERS = z.object({
 interface LibraryList {
   readonly objects: readonly unknown[];
   readonly version: string;
-}
-
-function waitFor(milliseconds: number): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, milliseconds);
-  });
 }
 
 class LibraryReading {

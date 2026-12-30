@@ -10,6 +10,7 @@ import { afterTasksDone } from "#tests/runners/vitest/server/shared/after-test-k
 import { connectionsInUse } from "#tests/runners/vitest/server/shared/analytics-export-test-kit.ts";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { auth } from "@/server/features/accounts/better-auth.ts";
@@ -71,7 +72,7 @@ describe("slow tracking", () => {
     const lookup = Promise.withResolvers<never>();
     const getSession = vi.spyOn(auth().api, "getSession").mockReturnValue(lookup.promise);
 
-    await expect(markTaskPeriodAction({})).resolves.toMatchObject({
+    await expect(markTaskPeriodAction(sentRequest({}))).resolves.toMatchObject({
       kind: "problem",
     });
     expect(getSession).toHaveBeenCalledTimes(1);

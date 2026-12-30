@@ -75,11 +75,6 @@ function OutlineDialog({
       onSave({ kind: "rename", id: mode.node.id, name });
     }
   }
-  function onOpenChange(shouldOpen: boolean): void {
-    if (!shouldOpen) {
-      onClose();
-    }
-  }
   let title: string = t("essay.addSection");
   let initialName: string | undefined;
   if (kind === "rename") {
@@ -114,7 +109,7 @@ function OutlineDialog({
       closeLabel={t("essay.close")}
       closeDisabled={busy}
       open={true}
-      onOpenChange={onOpenChange}
+      onClose={onClose}
       initialFocus={firstField}
       finalFocus={finalFocus}
     >

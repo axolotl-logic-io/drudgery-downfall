@@ -10,6 +10,7 @@ import {
 import {
   CURRENT_TIMER,
   type CurrentTimer,
+  type SavedTimer,
   type SharedSchedule,
 } from "@/domain/features/timer/current-timer.ts";
 import type { TimerDurations, TimerSchedule } from "@/domain/features/timer/schedule.ts";
@@ -21,8 +22,7 @@ import { useTimerBroadcast } from "@/web/features/timer/use-timer-broadcast.ts";
 import { useTimerNow } from "@/web/features/timer/use-timer-now.ts";
 import { useHasSoloTimer, useTimerSounds } from "@/web/features/timer/use-timer-sounds.ts";
 import { fetchTimer, useTimerSync } from "@/web/features/timer/use-timer-sync.ts";
-import { answer } from "@/web/shared/answer.ts";
-import { useActionStart, useNotification } from "@/web/shared/use-notification.ts";
+import { useAction } from "@/web/shared/use-action.ts";
 
 const TIMER_RESPONSE = z.object({ account: USER_ID, timer: CURRENT_TIMER });
 
@@ -44,8 +44,8 @@ function CurrentTimerProvider({
 }): JSX.Element {
   const t = useTranslations();
   const [received, setReceived] = useState(initial);
-  const notify = useNotification();
-  const startAction = useActionStart();
+  const { run: runStart } = useAction(t("timer.startFailed"));
+  const { run: runStop } = useAction(t("timer.stopFailed"));
   const accept = useCallback((next: CurrentTimer): void => {
     setReceived((previous) => {
       if (previous.revision >= next.revision) {
@@ -66,34 +66,24 @@ function CurrentTimerProvider({
 
   const start = useCallback(
     async (durations: TimerDurations): Promise<void> => {
-      startAction();
-      const result = await answer(
-        () => startCurrentTimerAction({ account, durations }),
-        t("timer.startFailed"),
-      );
-      if (result.kind === "problem") {
-        notify(result.text, { error: true });
-        return;
-      }
-      accept(result.timer);
+      await runStart(() => startCurrentTimerAction({ account, durations }), {
+        onSaved: (saved: SavedTimer): void => {
+          accept(saved.timer);
+        },
+      });
     },
-    [account, accept, notify, startAction, t],
+    [account, accept, runStart],
   );
 
   const timer = received.revision >= initial.revision ? received : initial;
   const { revision, history } = timer;
   const stop = useCallback(async (): Promise<void> => {
-    startAction();
-    const result = await answer(
-      () => stopCurrentTimerAction({ account, revision }),
-      t("timer.stopFailed"),
-    );
-    if (result.kind === "problem") {
-      notify(result.text, { error: true });
-      return;
-    }
-    accept(result.timer);
-  }, [account, revision, accept, notify, startAction, t]);
+    await runStop(() => stopCurrentTimerAction({ account, revision }), {
+      onSaved: (saved: SavedTimer): void => {
+        accept(saved.timer);
+      },
+    });
+  }, [account, revision, accept, runStop]);
 
   const schedule = activeTimer(history);
   const follow = useCallback(

@@ -11,6 +11,7 @@ import {
   TOKYO,
   TOKYO_MIDNIGHT,
 } from "#tests/runners/vitest/server/shared/streak-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
@@ -54,7 +55,9 @@ describe("snoozing a task", () => {
     const streaks = await streakGrimoireOf(owner, grimoire, NOW);
 
     await expect(listed(owner, NOW)).resolves.toStrictEqual([STRETCH, WATER]);
-    await expect(changeSnoozes(owner.id, snoozeOf(morning), NOW)).resolves.toBe("saved");
+    await expect(changeSnoozes(owner.id, snoozeOf(morning), NOW)).resolves.toStrictEqual({
+      kind: "saved",
+    });
 
     await expect(listed(owner, BEFORE_MIDNIGHT)).resolves.toStrictEqual([WATER]);
     await expect(streakGrimoireOf(owner, grimoire, NOW)).resolves.toStrictEqual(streaks);
@@ -72,7 +75,9 @@ describe("snoozing a task", () => {
     await inTransaction(async (tx) => {
       await lockGrimoire(tx, grimoire.id);
 
-      await expect(changeSnoozes(owner.id, snoozeOf(morning))).resolves.toBe("saved");
+      await expect(changeSnoozes(owner.id, snoozeOf(morning))).resolves.toStrictEqual({
+        kind: "saved",
+      });
     });
   });
 
@@ -147,10 +152,10 @@ describe("snoozing a task", () => {
       text: t("inbox.unavailable"),
     });
     await expect(
-      changeSnoozesAction({ kind: "snooze", grimoireId: grimoire.id }),
+      changeSnoozesAction(sentRequest({ kind: "snooze", grimoireId: grimoire.id })),
     ).resolves.toStrictEqual({ kind: "problem", text: t("inbox.failed") });
     await expect(
-      changeSnoozesAction({ ...snoozeOf(morning), number: HUGE_NUMBER }),
+      changeSnoozesAction(sentRequest({ ...snoozeOf(morning), number: HUGE_NUMBER })),
     ).resolves.toStrictEqual({ kind: "problem", text: t("inbox.failed") });
   });
 });

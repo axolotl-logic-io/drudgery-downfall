@@ -46,5 +46,5 @@ test("undoing an increment takes the amount off the day it was counted on, after
     { date: yesterday, total: "7.500000" },
     { date: today, total: "4.000000" },
   ]);
-  await expect(undo(addDays(today, -TALLY_DAYS))).resolves.toBe("out-of-range");
+  await expect(undo(addDays(today, -TALLY_DAYS))).resolves.toStrictEqual({ kind: "out-of-range" });
 });

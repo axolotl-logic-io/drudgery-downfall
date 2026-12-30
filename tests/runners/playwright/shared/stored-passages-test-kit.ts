@@ -12,7 +12,7 @@ async function pinnedPassage(
 ): Promise<Passage> {
   const passage = await savedPassage(owner.id, grimoireId, settings);
   const pinned = await pinPassage(owner.id, grimoireId, passage.id, true);
-  requireTestCondition(pinned === "saved", "The passage was not pinned");
+  requireTestCondition(pinned.kind === "saved", "The passage was not pinned");
   return passage;
 }
 

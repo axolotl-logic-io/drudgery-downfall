@@ -1,46 +1,16 @@
-import { useSyncExternalStore } from "react";
+import { createBrowserPreferences } from "@/web/shared/browser-preferences.ts";
+import { useBrowserPreference } from "@/web/shared/use-browser-preference.ts";
 
 const KEY = "essay:saved-words";
-let latest = "";
-const listeners = new Set<() => void>();
+const SAVED_WORDS = createBrowserPreferences((stored) => stored ?? "");
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  function changed(event: StorageEvent): void {
-    if (event.key === KEY) {
-      latest = event.newValue ?? "";
-      listener();
-    }
-  }
-  globalThis.addEventListener("storage", changed);
-  return (): void => {
-    listeners.delete(listener);
-    globalThis.removeEventListener("storage", changed);
-  };
-}
-
-function current(): string {
-  return latest;
-}
-
-function empty(): string {
-  return "";
-}
-
+/** Changes each time this browser saves words, in any of its tabs. */
 function useSavedWords(): string {
-  return useSyncExternalStore(subscribe, current, empty);
+  return useBrowserPreference(SAVED_WORDS, KEY);
 }
 
 function noteSavedWords(): void {
-  latest = crypto.randomUUID();
-  for (const listener of listeners) {
-    listener();
-  }
-  try {
-    localStorage.setItem(KEY, latest);
-  } catch {
-    // The same tab has already been notified.
-  }
+  SAVED_WORDS.write(KEY, crypto.randomUUID());
 }
 
 export { noteSavedWords, useSavedWords };

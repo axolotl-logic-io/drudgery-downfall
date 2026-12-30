@@ -16,6 +16,7 @@ import {
   zoteroPassageOwnedBy,
 } from "@/server/shared/db/owner-scope.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
+import { saveChange, type WriteResult } from "@/server/shared/db/save-change.ts";
 import {
   zoteroAuthorizations,
   zoteroConnections,
@@ -197,17 +198,19 @@ async function endConnection(
   return rows[0];
 }
 
-async function endZoteroConnection(owner: UserId, sealedKey: string): Promise<"ended" | "missing"> {
-  const ended = await writeTransaction(
-    "endZoteroConnection",
-    (tx) => endConnection(tx, owner, sealedKey),
-    owner,
+function endZoteroConnection(owner: UserId, sealedKey: string): Promise<WriteResult> {
+  const grimoires: GrimoireId[] = [];
+  return saveChange(
+    { name: "endZoteroConnection", user: owner, changed: { accounts: [owner], grimoires } },
+    async (tx): Promise<WriteResult> => {
+      const ended = await endConnection(tx, owner, sealedKey);
+      if (ended === undefined) {
+        return { kind: "missing" };
+      }
+      grimoires.push(...ended.grimoires);
+      return { kind: "saved" };
+    },
   );
-  if (ended === undefined) {
-    return "missing";
-  }
-  expireReads({ accounts: [owner], grimoires: ended.grimoires });
-  return "ended";
 }
 
 async function takeZoteroConnection(owner: UserId): Promise<string | undefined> {

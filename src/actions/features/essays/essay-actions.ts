@@ -1,16 +1,14 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
 import { z } from "zod";
-import { essayWrite } from "@/actions/features/essays/essay-write.ts";
-import { recordedAction } from "@/actions/shared/recorded-action.ts";
+import { nameReason } from "@/actions/shared/requested-action.ts";
 import {
-  nameReason,
-  recordRefusedInput,
-  requestedPlace,
-} from "@/actions/shared/requested-action.ts";
-import type { ActionReason } from "@/domain/features/analytics/usage-event.ts";
+  type InvalidInput,
+  type UserAction,
+  type UserActionContext,
+  userAction,
+} from "@/actions/shared/user-action.ts";
 import { type NoteAnswer, REMOVED_NOTE } from "@/domain/features/essays/essay-note.ts";
 import type { SavedOutline } from "@/domain/features/essays/essay-outline.ts";
 import { OUTLINE_CHANGE } from "@/domain/features/essays/outline.ts";
@@ -18,10 +16,8 @@ import { PARAGRAPH_WRITE, type ParagraphAnswer } from "@/domain/features/essays/
 import { NOTE_TEXT } from "@/domain/features/notes/plain-note.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
-import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
+import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import type { Translate } from "@/i18n/translate.ts";
-import { requireUser } from "@/server/features/accounts/current-user.ts";
-import type { ActionRecord } from "@/server/features/analytics/record-action.ts";
 import {
   addEssayNote,
   editEssayNote,
@@ -30,7 +26,6 @@ import {
 } from "@/server/features/essays/essay-note-writes.ts";
 import { changeOutline, removeEssay } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { systemNow } from "@/shared/clock.ts";
 import { NOTE_MAX } from "@/shared/constants/notes.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
@@ -72,10 +67,7 @@ const NOTE_REQUEST = z.union([
 
 type NoteRequest = z.infer<typeof NOTE_REQUEST>;
 
-function outlineProblem(
-  t: Translate,
-  { issues: [issue] }: z.ZodError,
-): { readonly text: string; readonly reason: ActionReason } {
+function outlineProblem(t: Translate, { issues: [issue] }: z.ZodError): InvalidInput {
   if (issue?.path.at(-1) === "name") {
     return {
       text: t("essay.sectionNameProblem", {
@@ -88,138 +80,109 @@ function outlineProblem(
   return { text: t("essay.failed"), reason: "invalid-input" };
 }
 
-async function changeOutlineAction(request: unknown): Promise<ActionResult<SavedOutline>> {
-  const t = await getTranslations();
-  return await essayWrite(request, {
-    action: "essay.change-outline",
-    isAutosave: false,
+const changeOutlineAction: UserAction<
+  z.infer<typeof OUTLINE_REQUEST>,
+  ActionResult<SavedOutline>
+> = userAction(
+  {
+    name: "essay.change-outline",
     schema: OUTLINE_REQUEST,
-    invalid: (error: z.ZodError) => outlineProblem(t, error),
-    failed: t("essay.failed"),
-    run: async (
-      user: UserId,
-      input: z.infer<typeof OUTLINE_REQUEST>,
-      record: ActionRecord,
-    ): Promise<ActionResult<SavedOutline>> => {
-      const result = await changeOutline(user, input, input.change);
-      if (result.kind === "saved") {
-        return result;
-      }
-      record.refused(OUTLINE_REASONS[result.kind]);
-      return { kind: "problem", text: t(OUTLINE_PROBLEMS[result.kind]) };
-    },
-  });
-}
-
-async function removeEssayAction(request: unknown): Promise<ActionResult> {
-  const t = await getTranslations();
-  return await recordedAction(
-    "essay.remove",
-    async (record): Promise<ActionResult> => {
-      record.at(requestedPlace(request));
-      const address = ADDRESS.safeParse(request).data;
-      if (address === undefined) {
-        recordRefusedInput(record, "invalid-input");
-        return { kind: "problem", text: t("essay.essayUnavailable") };
-      }
-      const user = await requireUser();
-      record.by(user.id);
-      if ((await removeEssay(user.id, address)) === "missing") {
-        record.refused("missing");
-        return { kind: "problem", text: t("essay.essayUnavailable") };
-      }
-      record.saved();
-      return redirect(grimoirePath(address.grimoireId));
-    },
-    t("passages.removeFailed"),
-  );
-}
-
-async function saveParagraphAction(request: unknown): Promise<ParagraphAnswer> {
-  const t = await getTranslations();
-  const receivedAt = systemNow();
-  return await essayWrite(request, {
-    action: "essay.save-paragraph",
-    isAutosave: true,
-    schema: PARAGRAPH_REQUEST,
-    invalid: () => ({
-      text: t("essay.paragraphFailed"),
-      reason: "invalid-input",
-    }),
-    failed: t("essay.paragraphFailed"),
-    run: async (
-      user: UserId,
-      input: z.infer<typeof PARAGRAPH_REQUEST>,
-      record: ActionRecord,
-    ): Promise<ParagraphAnswer> => {
-      const result = await saveParagraph(user, input, input.change, receivedAt);
-      if (result.kind !== "saved") {
-        record.refused(PARAGRAPH_REASONS[result.kind]);
-      }
+    failed: "essay.failed",
+    invalid: outlineProblem,
+    signedOut: "essay.signedOut",
+  },
+  async ({ t, user, refuse }, input) => {
+    const result = await changeOutline(user.id, input, input.change);
+    if (result.kind === "saved") {
       return result;
-    },
-  });
-}
+    }
+    return refuse(OUTLINE_REASONS[result.kind], t(OUTLINE_PROBLEMS[result.kind]));
+  },
+);
+
+const removeEssayAction: UserAction<z.infer<typeof ADDRESS>> = userAction(
+  {
+    name: "essay.remove",
+    schema: ADDRESS,
+    failed: "passages.removeFailed",
+    invalid: "essay.essayUnavailable",
+  },
+  async ({ t, user, record, refuse }, address) => {
+    if ((await removeEssay(user.id, address)).kind === "missing") {
+      return refuse("missing", t("essay.essayUnavailable"));
+    }
+    record.saved();
+    return redirect(grimoirePath(address.grimoireId));
+  },
+);
+
+const saveParagraphAction: UserAction<
+  z.infer<typeof PARAGRAPH_REQUEST>,
+  ParagraphAnswer
+> = userAction(
+  {
+    name: "essay.save-paragraph",
+    schema: PARAGRAPH_REQUEST,
+    failed: "essay.paragraphFailed",
+    signedOut: "essay.signedOut",
+    isCombined: true,
+  },
+  async ({ user, record, now }, input) => {
+    const result = await saveParagraph(user.id, input, input.change, now);
+    if (result.kind !== "saved") {
+      record.refused(PARAGRAPH_REASONS[result.kind]);
+    }
+    return result;
+  },
+);
 
 async function saveNote(
-  t: Translate,
-  user: UserId,
+  { t, user, refuse }: UserActionContext,
   input: NoteRequest,
-  record: ActionRecord,
 ): Promise<NoteAnswer> {
   if ("undo" in input) {
-    if ((await restoreEssayNote(user, input, input.undo)) === "missing") {
-      record.refused("missing");
-      return { kind: "problem", text: t("essay.notes.restoreFailed") };
+    if ((await restoreEssayNote(user.id, input, input.undo)).kind === "missing") {
+      return refuse("missing", t("essay.notes.restoreFailed"));
     }
     return { kind: "saved" };
   }
   const { id, opened, text } = input;
   if (id === undefined) {
-    if ((await addEssayNote(user, input, text)) === "missing") {
-      record.refused("missing");
-      return { kind: "problem", text: t("essay.essayUnavailable") };
+    if ((await addEssayNote(user.id, input, text)).kind === "missing") {
+      return refuse("missing", t("essay.essayUnavailable"));
     }
     return { kind: "saved" };
   }
   if (opened === undefined) {
-    const undo = await removeEssayNote(user, input, id);
-    if (undo === "missing") {
-      record.refused("missing");
-      return { kind: "problem", text: t("essay.notes.unavailable") };
+    const removed = await removeEssayNote(user.id, input, id);
+    if (removed.kind === "missing") {
+      return refuse("missing", t("essay.notes.unavailable"));
     }
-    return { kind: "saved", undo };
+    return removed;
   }
-  const result = await editEssayNote(user, input, { id, opened, text });
-  if (result === "saved") {
-    return { kind: "saved" };
+  const result = await editEssayNote(user.id, input, { id, opened, text });
+  if (result.kind === "outdated") {
+    return { ...refuse("outdated", t("essay.notes.changed")), latest: result.latest };
   }
-  if (result === "missing") {
-    record.refused("missing");
-    return { kind: "problem", text: t("essay.notes.unavailable") };
+  if (result.kind === "missing") {
+    return refuse("missing", t("essay.notes.unavailable"));
   }
-  record.refused("outdated");
-  return {
-    kind: "problem",
-    text: t("essay.notes.changed"),
-    latest: result.latest,
-  };
+  return { kind: "saved" };
 }
 
-async function saveEssayNoteAction(request: unknown): Promise<NoteAnswer> {
-  const t = await getTranslations();
-  return await essayWrite(request, {
-    action: "essay.save-note",
-    isAutosave: true,
+const saveEssayNoteAction: UserAction<NoteRequest, NoteAnswer> = userAction(
+  {
+    name: "essay.save-note",
     schema: NOTE_REQUEST,
-    invalid: () => ({
+    failed: "essay.notes.changeFailed",
+    invalid: (t: Translate, _error: z.ZodError, request: unknown): InvalidInput => ({
       text: t("essay.notes.problem", { max: NOTE_MAX }),
       reason: TYPED_NOTE.safeParse(request).success ? "invalid-text" : "invalid-input",
     }),
-    failed: t("essay.notes.changeFailed"),
-    run: (user: UserId, input: NoteRequest, record: ActionRecord): Promise<NoteAnswer> =>
-      saveNote(t, user, input, record),
-  });
-}
+    signedOut: "essay.signedOut",
+    isCombined: true,
+  },
+  saveNote,
+);
 
 export { changeOutlineAction, removeEssayAction, saveEssayNoteAction, saveParagraphAction };

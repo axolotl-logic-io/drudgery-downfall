@@ -1,5 +1,6 @@
 import process from "node:process";
 import { z } from "zod";
+import { reportFailure, reportUsage } from "#scripts/development/steps.ts";
 import { ROOT } from "#scripts/repository-root.mts";
 import { DatabaseInUseError, holdDatabase } from "./database-lock.ts";
 import {
@@ -39,10 +40,8 @@ if (parsed.success && rest.length === 0) {
     if (!(error instanceof DatabaseInUseError)) {
       throw error;
     }
-    console.error(error.message);
-    process.exitCode = 1;
+    reportFailure(error);
   }
 } else {
-  console.error(`Usage: mise run db:reset [${DATABASE_ROLES.join("|")}]`);
-  process.exitCode = 2;
+  reportUsage(`mise run db:reset [${DATABASE_ROLES.join("|")}]`);
 }

@@ -186,7 +186,8 @@ describe("the import of a collection", () => {
       .toBeDisabled();
 
     create.answer({
-      error: t("zotero.setup.importProblems.zotero-unavailable"),
+      kind: "problem",
+      text: t("zotero.setup.importProblems.zotero-unavailable"),
     });
 
     await expect.element(cancel).toBeEnabled();

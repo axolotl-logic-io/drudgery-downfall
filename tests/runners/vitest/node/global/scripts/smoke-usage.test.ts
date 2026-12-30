@@ -20,4 +20,14 @@ describe("the smoke test command", () => {
     expect(stderr.includes("GET /api/timer/[account]")).toBe(isChecked);
     expect(status).toBe(1);
   });
+
+  test("asks for the address when there is none", async ({ signal }) => {
+    const { status, stderr } = await subprocesses().run(process.execPath, siteScript(COMMAND, []), {
+      allowFailure: true,
+      signal,
+    });
+
+    expect(stderr).toBe("Usage: mise run release:smoke -- <base url>\n");
+    expect(status).toBe(2);
+  });
 });

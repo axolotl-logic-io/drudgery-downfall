@@ -12,15 +12,14 @@ import { TextField } from "@/web/base/field.tsx";
 import { Alert } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { TimeZoneField } from "@/web/features/accounts/time-zone-field.tsx";
+import { formProblems } from "@/web/shared/form-problems.ts";
 import { useFormAction } from "@/web/shared/use-form-action.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
 
-type ContinueState = FormState<never, "invalid" | "error">;
+const IDLE: FormState = { kind: "idle" };
 
-const IDLE: ContinueState = { kind: "idle" };
-
-function continueFailed(t: Translate): ContinueState {
-  return { kind: "error", message: t("linkPage.continueFailed") };
+function continueFailed(t: Translate): FormState {
+  return { kind: "problem", text: t("linkPage.continueFailed") };
 }
 
 function ContinueForm({
@@ -39,15 +38,15 @@ function ContinueForm({
   }
   const nameRef = useRef<HTMLInputElement>(null);
   const focusNext = useNextFocus();
-  async function continueSignIn(_previous: ContinueState, sent: FormData): Promise<ContinueState> {
+  async function continueSignIn(_previous: FormState, sent: FormData): Promise<FormState> {
     const result = await continueSignInAction(sent);
-    if (result.kind === "invalid") {
+    if (formProblems(result).fieldProblem !== undefined) {
       focusNext(() => nameRef.current);
     }
     return result;
   }
   const { state, form, busy } = useFormAction(continueSignIn, IDLE, () => continueFailed(t));
-  const error: string | undefined = state.kind === "invalid" ? state.message : undefined;
+  const { fieldProblem, formProblem } = formProblems(state);
   return (
     <Stack as="form" {...form} gap={4}>
       <input name="token" type="hidden" value={token} />
@@ -64,11 +63,11 @@ function ContinueForm({
           onChange={changeName}
           autoComplete="name"
           required={true}
-          error={error}
+          error={fieldProblem}
         />
       )}
       {signup !== undefined && <TimeZoneField choices={signup.timeZones} />}
-      {state.kind === "error" && <Alert>{state.message}</Alert>}
+      {formProblem !== undefined && <Alert>{formProblem}</Alert>}
       <Button type="submit" busy={busy}>
         {t("linkPage.continue")}
       </Button>

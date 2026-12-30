@@ -1,24 +1,13 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
 import { z } from "zod";
-import { recordedAction } from "@/actions/shared/recorded-action.ts";
-import {
-  recordRefusedInput,
-  requestedAction,
-  requestedPlace,
-} from "@/actions/shared/requested-action.ts";
-import type { ActionName, ActionReason } from "@/domain/features/analytics/usage-event.ts";
+import { requestedAction } from "@/actions/shared/requested-action.ts";
+import { type UserAction, userAction } from "@/actions/shared/user-action.ts";
+import type { ActionName } from "@/domain/features/analytics/usage-event.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
-import {
-  REFERENCE_CHANGE,
-  type ReferenceChange,
-  type SyncProblem,
-} from "@/domain/features/zotero/zotero.ts";
-import type { ActionResult } from "@/domain/shared/action-result.ts";
+import { REFERENCE_CHANGE, type ReferenceChange } from "@/domain/features/zotero/zotero.ts";
 import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
-import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { removeZoteroPassage } from "@/server/features/zotero/zotero-passage-writes.ts";
 import {
   editZoteroReference,
@@ -28,16 +17,16 @@ import { syncZoteroPassage } from "@/server/features/zotero/zotero-sync.ts";
 import { MOST_ZOTERO_OBJECTS } from "@/shared/constants/zotero.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
-const PASSAGE_ARGUMENTS = z.object({
+const PASSAGE_REQUEST = z.object({
   grimoireId: GRIMOIRE_ID,
   passageId: PASSAGE_ID,
 });
 
-type PassageArguments = z.infer<typeof PASSAGE_ARGUMENTS>;
+type PassageRequest = z.infer<typeof PASSAGE_REQUEST>;
 
-const REFERENCE_CHANGE_ARGUMENTS = PASSAGE_ARGUMENTS.extend({
-  change: REFERENCE_CHANGE,
-});
+const REFERENCE_REQUEST = PASSAGE_REQUEST.extend({ change: REFERENCE_CHANGE });
+
+type ReferenceRequest = z.infer<typeof REFERENCE_REQUEST>;
 
 const REFERENCE_ACTIONS: Readonly<Record<ReferenceChange["kind"], ActionName>> = {
   mark: "zotero.mark-reference",
@@ -45,135 +34,80 @@ const REFERENCE_ACTIONS: Readonly<Record<ReferenceChange["kind"], ActionName>> =
   move: "zotero.move-reference",
 };
 
-interface ZoteroWrite<Input, Refusal extends ActionReason> {
-  readonly action: ActionName;
-  readonly schema: z.ZodType<Input>;
-  readonly run: (user: UserId, input: Input) => Promise<Refusal | "saved">;
-  readonly messages: Readonly<Record<NoInfer<Refusal>, string>>;
-  readonly failed: string;
-}
-
-async function zoteroResult<Input, Refusal extends ActionReason>(
-  raw: unknown,
-  { action, schema, run, messages, failed }: ZoteroWrite<Input, Refusal>,
-): Promise<ActionResult> {
-  const t = await getTranslations();
-  return await recordedAction(
-    action,
-    async (record): Promise<ActionResult> => {
-      record.at(requestedPlace(raw));
-      const input = schema.safeParse(raw);
-      if (!input.success) {
-        recordRefusedInput(record, "invalid-input");
-        return { kind: "problem", text: t("zotero.settings.unavailable") };
-      }
-      const { id: user } = await requireUser();
-      record.by(user);
-      const outcome = await run(user, input.data);
-      if (outcome === "saved") {
+const syncZoteroPassageAction: UserAction<PassageRequest> = userAction(
+  {
+    name: "zotero.sync",
+    schema: PASSAGE_REQUEST,
+    failed: "zotero.problems.site-fault",
+    invalid: "zotero.settings.unavailable",
+  },
+  async ({ t, user, refuse }, { grimoireId, passageId }) => {
+    const { kind } = await syncZoteroPassage(user.id, grimoireId, passageId);
+    switch (kind) {
+      case "saved":
         return { kind: "saved" };
-      }
-      record.refused(outcome);
-      return { kind: "problem", text: messages[outcome] };
-    },
-    failed,
-  );
-}
+      case "missing":
+        return refuse(kind, t("zotero.settings.unavailable"));
+      case "already-syncing":
+        return refuse(kind, t("zotero.list.alreadySyncing"));
+      default:
+        return refuse(kind, t(`zotero.problems.${kind}`, { max: MOST_ZOTERO_OBJECTS }));
+    }
+  },
+);
 
-async function syncZoteroPassageAction(
-  grimoireId: string,
-  passageId: string,
-): Promise<ActionResult> {
-  const t = await getTranslations();
-  return await zoteroResult(
-    { grimoireId, passageId },
-    {
-      action: "zotero.sync",
-      schema: PASSAGE_ARGUMENTS,
-      run: async (
-        user: UserId,
-        where: PassageArguments,
-      ): Promise<SyncProblem | "already-syncing" | "missing" | "saved"> => {
-        const outcome = await syncZoteroPassage(user, where.grimoireId, where.passageId);
-        return outcome === "synced" ? "saved" : outcome;
-      },
-      messages: {
-        "access-ended": t("zotero.problems.access-ended"),
-        "collection-missing": t("zotero.problems.collection-missing"),
-        "other-account": t("zotero.problems.other-account"),
-        "zotero-unavailable": t("zotero.problems.zotero-unavailable"),
-        "zotero-busy": t("zotero.problems.zotero-busy"),
-        "collection-too-large": t("zotero.problems.collection-too-large", {
-          max: MOST_ZOTERO_OBJECTS,
-        }),
-        "site-fault": t("zotero.problems.site-fault"),
-        "already-syncing": t("zotero.list.alreadySyncing"),
-        missing: t("zotero.settings.unavailable"),
-      },
-      failed: t("zotero.problems.site-fault"),
-    },
-  );
-}
-
-async function changeZoteroReferenceAction(
-  grimoireId: string,
-  passageId: string,
-  change: ReferenceChange,
-): Promise<ActionResult> {
-  const t = await getTranslations();
-  const request = { grimoireId, passageId, change };
-  return await zoteroResult(request, {
-    action: requestedAction(request, REFERENCE_ACTIONS, "zotero.mark-reference"),
-    schema: REFERENCE_CHANGE_ARGUMENTS,
-    run: async (
-      user: UserId,
-      { change: edit, ...place }: z.infer<typeof REFERENCE_CHANGE_ARGUMENTS>,
-    ): Promise<"missing" | "closed" | "saved"> => {
-      const where = { ...place, referenceId: edit.id };
-      let outcome: Awaited<ReturnType<typeof editZoteroReference>>;
-      if (edit.kind === "mark") {
-        outcome = await editZoteroReference(user, where, {
-          checked: edit.checked,
-        });
-      } else if (edit.kind === "move") {
-        outcome = await moveZoteroReference(user, where, edit.before);
-      } else {
-        outcome = await editZoteroReference(user, where, {
-          buried: edit.buried,
-        });
-      }
-      return outcome === "unchanged" ? "saved" : outcome;
-    },
-    messages: {
-      missing: t("zotero.list.referenceGone"),
-      closed: t("zotero.list.marksClosed"),
-    },
-    failed: t("zotero.list.changeFailed"),
-  });
-}
-
-async function removeZoteroPassageAction(
-  grimoireId: string,
-  passageId: string,
-): Promise<ActionResult> {
-  const t = await getTranslations();
-  const result = await zoteroResult(
-    { grimoireId, passageId },
-    {
-      action: "zotero.remove-list",
-      schema: PASSAGE_ARGUMENTS,
-      run: async (user: UserId, where: PassageArguments): Promise<"missing" | "saved"> => {
-        const outcome = await removeZoteroPassage(user, where.grimoireId, where.passageId);
-        return outcome === "removed" ? "saved" : outcome;
-      },
-      messages: { missing: t("zotero.settings.unavailable") },
-      failed: t("passages.removeFailed"),
-    },
-  );
-  if (result.kind === "problem") {
-    return result;
+function changeReference(
+  user: UserId,
+  { change, ...place }: ReferenceRequest,
+): ReturnType<typeof editZoteroReference> {
+  const where = { ...place, referenceId: change.id };
+  switch (change.kind) {
+    case "mark":
+      return editZoteroReference(user, where, { checked: change.checked });
+    case "bury":
+      return editZoteroReference(user, where, { buried: change.buried });
+    default:
+      return moveZoteroReference(user, where, change.before);
   }
-  return redirect(grimoirePath(GRIMOIRE_ID.parse(grimoireId)));
 }
+
+const changeZoteroReferenceAction: UserAction<
+  PassageRequest & { readonly change: ReferenceChange }
+> = userAction(
+  {
+    name: (request: unknown): ActionName =>
+      requestedAction(request, REFERENCE_ACTIONS, "zotero.mark-reference"),
+    schema: REFERENCE_REQUEST,
+    failed: "zotero.list.changeFailed",
+    invalid: "zotero.settings.unavailable",
+  },
+  async ({ t, user, refuse }, request) => {
+    const { kind } = await changeReference(user.id, request);
+    switch (kind) {
+      case "missing":
+        return refuse(kind, t("zotero.list.referenceGone"));
+      case "closed":
+        return refuse(kind, t("zotero.list.marksClosed"));
+      default:
+        return { kind: "saved" };
+    }
+  },
+);
+
+const removeZoteroPassageAction: UserAction<PassageRequest> = userAction(
+  {
+    name: "zotero.remove-list",
+    schema: PASSAGE_REQUEST,
+    failed: "passages.removeFailed",
+    invalid: "zotero.settings.unavailable",
+  },
+  async ({ t, user, record, refuse }, { grimoireId, passageId }) => {
+    if ((await removeZoteroPassage(user.id, grimoireId, passageId)).kind === "missing") {
+      return refuse("missing", t("zotero.settings.unavailable"));
+    }
+    record.saved();
+    return redirect(grimoirePath(grimoireId));
+  },
+);
 
 export { changeZoteroReferenceAction, removeZoteroPassageAction, syncZoteroPassageAction };

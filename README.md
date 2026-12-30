@@ -103,6 +103,28 @@ tests/
   shared/           helpers for every runner
 ```
 
+### Write a Server Action
+
+1. Wrap the action in `userAction` from `src/actions/shared/user-action.ts`. If the action receives a form's `FormData`, use `userFormAction` from the same file.
+2. Give it a name for the analytics, a Zod schema for the request, and the text to show when it fails. The wrapper checks the request, finds the signed-in user, and records what happened.
+3. Return `{ kind: "saved" }`, with any details that the component needs. For a problem, return what `refuse` gives you.
+
+To call the action from a component, use `useAction` from `src/web/shared/use-action.ts`. It sends the request, says whether it is busy, and shows the problem or the notice. If a form has to work before JavaScript loads, use `useFormAction` from `src/web/shared/use-form-action.ts` instead.
+
+If the form is in a dialog, use `useFormDialog` from `src/web/shared/use-form-dialog.ts`. It also opens the dialog, shows the problem in it, and closes it after a save. If the form saves through something other than a Server Action, use `useSavingDialog` from the same file.
+
+### Write to the database
+
+To change what a person has stored, use `saveChange` from `src/server/shared/db/save-change.ts`. It runs the work in one transaction, and then expires the cached reads that the change made outdated. Return `{ kind: "saved" }`, or another `kind` that names why the change was refused.
+
+### Answer a request from an API route
+
+If one of the site's own pages sends the request, wrap the handler in `answerThisSite` from `src/server/features/accounts/browser-access.ts`. It refuses other sites and anyone who is signed out, and it stops the browser from storing the answer. To refuse a request yourself, return the name of the refusal, such as `"invalid"`.
+
+If the CLI sends the request, use `answerCli` from `src/server/features/cli/cli-access.ts` instead. To tell the CLI about a problem, return the name of the problem, such as `"not-found"`.
+
+To answer with JSON, use `privateJson` from `src/shared/private-json.ts`, so that no cache keeps the answer.
+
 ## Use the command line
 
 The `drudgery` command signs in to the site as you. Anyone with an account can use it.

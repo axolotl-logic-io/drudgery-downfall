@@ -8,6 +8,7 @@ import {
 import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { savedPassage } from "#tests/shared/test-database/data-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import {
@@ -32,6 +33,7 @@ import {
   failed,
   failNextWrite,
   MARK,
+  nextMoment,
   refused,
   rowOf,
   saved,
@@ -181,11 +183,11 @@ describe("tally actions", () => {
       { ...tally, amount: "1" },
     ]) {
       // biome-ignore lint/performance/noAwaitInLoops: Each tap follows the last.
-      await incrementTallyAction(request);
+      await incrementTallyAction(sentRequest(request));
       await actionRows(owner.id);
     }
     await failNextWrite();
-    await incrementTallyAction({ ...tally, amount: "1" });
+    await incrementTallyAction(sentRequest({ ...tally, amount: "1" }));
     const { grimoireId } = tally;
 
     await expect(actionRows(owner.id)).resolves.toMatchObject([
@@ -204,10 +206,10 @@ describe("tally actions", () => {
   test("save a row for each day that is set and each undo", async () => {
     const { owner, tally } = await countedPages();
     const today = daysFromNow(0).toISOString().slice(0, "2026-12-25".length);
-    await setTallyDayAction({ ...tally, date: today, total: "4" });
-    await setTallyDayAction({ ...tally, date: today, total: "5" });
-    await setTallyDayAction({ ...tally, date: "1999-01-01", total: "5" });
-    await undoIncrementAction({ ...tally, date: today, amount: "1" });
+    await setTallyDayAction(sentRequest({ ...tally, date: today, total: "4" }));
+    await setTallyDayAction(sentRequest({ ...tally, date: today, total: "5" }));
+    await setTallyDayAction(sentRequest({ ...tally, date: "1999-01-01", total: "5" }));
+    await undoIncrementAction(sentRequest({ ...tally, date: today, amount: "1" }));
 
     await expect(actionRows(owner.id)).resolves.toMatchObject([
       { ...saved("tally.set-day"), count: 1 },
@@ -219,8 +221,8 @@ describe("tally actions", () => {
 
   test("record a total that is too large", async () => {
     const { owner, tally } = await countedPages();
-    await incrementTallyAction({ ...tally, amount: "999999999999" });
-    await incrementTallyAction({ ...tally, amount: "999999999999" });
+    await incrementTallyAction(sentRequest({ ...tally, amount: "999999999999" }));
+    await incrementTallyAction(sentRequest({ ...tally, amount: "999999999999" }));
 
     await expect(actionRows(owner.id)).resolves.toMatchObject([
       saved("tally.add"),
@@ -236,13 +238,15 @@ describe(changeFightAction, () => {
     await changeFightAction({ kind: "start", monster: GNOME.id });
     const [{ fightId: fight } = { fightId: null }] = await actionRows(owner.id);
     await changeFightAction({ kind: "start", monster: GNOME.id });
-    await changeFightAction({ kind: "flee", fight });
-    await changeFightAction({ kind: "undo-flee", fight });
-    await changeFightAction({ kind: "flee", fight: crypto.randomUUID() });
-    await changeFightAction({ kind: "flee", fight: MARK });
-    await changeFightAction({ kind: MARK });
+    await changeFightAction(sentRequest({ kind: "flee", fight }));
+    await changeFightAction(sentRequest({ kind: "undo-flee", fight }));
+    await changeFightAction(sentRequest({ kind: "flee", fight: crypto.randomUUID() }));
+    await changeFightAction(sentRequest({ kind: "flee", fight: MARK }));
+    await nextMoment();
+    await changeFightAction(sentRequest({ kind: MARK }));
+    await nextMoment();
     await failNextWrite();
-    await changeFightAction({ kind: "flee", fight });
+    await changeFightAction(sentRequest({ kind: "flee", fight }));
 
     await expect(actionRows(owner.id)).resolves.toMatchObject([
       { ...saved("fight.start"), fightId: fight, fightState: "fighting" },
@@ -279,21 +283,25 @@ describe("someone who is signed out", () => {
     [
       "tally.add",
       ({ grimoireId }: Shelf): Promise<unknown> =>
-        incrementTallyAction({
-          grimoireId,
-          id: crypto.randomUUID(),
-          amount: "1",
-        }),
+        incrementTallyAction(
+          sentRequest({
+            grimoireId,
+            id: crypto.randomUUID(),
+            amount: "1",
+          }),
+        ),
     ],
     [
       "tally.set-day",
       ({ grimoireId }: Shelf): Promise<unknown> =>
-        setTallyDayAction({
-          grimoireId,
-          id: crypto.randomUUID(),
-          date: "2026-12-25",
-          total: "1",
-        }),
+        setTallyDayAction(
+          sentRequest({
+            grimoireId,
+            id: crypto.randomUUID(),
+            date: "2026-12-25",
+            total: "1",
+          }),
+        ),
     ],
     [
       "fight.start",

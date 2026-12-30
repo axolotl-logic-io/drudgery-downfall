@@ -43,6 +43,7 @@ function FormDialog({
   trigger,
   open,
   onOpenChange,
+  onClose,
   onClosed,
   initialFocus,
   finalFocus,
@@ -58,6 +59,8 @@ function FormDialog({
   trigger?: ReactElement | undefined;
   open?: boolean | undefined;
   onOpenChange?: ((open: boolean) => void) | undefined;
+  /** The person asked to close the dialog. */
+  onClose?: (() => void) | undefined;
   onClosed?: (() => void) | undefined;
   initialFocus?: ((popup: HTMLDivElement) => boolean | HTMLElement | null | undefined) | undefined;
   finalFocus?: (() => boolean | HTMLElement | null | undefined) | undefined;
@@ -74,6 +77,9 @@ function FormDialog({
       return;
     }
     changeOpen(shouldOpen);
+    if (!shouldOpen) {
+      onClose?.();
+    }
   }
   function finishOpenChange(isOpen: boolean): void {
     if (!isOpen) {

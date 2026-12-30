@@ -4,8 +4,7 @@ import type { UserId } from "@/domain/shared/ids.ts";
 import { addPassage } from "@/server/features/passages/passage-writes.ts";
 import { addTask } from "@/server/features/passages/task-adds.ts";
 import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
-import { expireReads } from "@/server/shared/db/read-cache.ts";
-import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
+import { saveChange } from "@/server/shared/db/save-change.ts";
 
 type NewPassageTask =
   | {
@@ -17,18 +16,19 @@ type NewPassageTask =
   | { readonly kind: "missing" };
 
 // One transaction saves both, so a failure never leaves an empty passage.
-async function addTaskToNewPassage(
+function addTaskToNewPassage(
   user: UserId,
   { grimoireId, newPassage, ...task }: NewPassageQuickAdd,
 ): Promise<NewPassageTask> {
   const accounts = [user];
-  const written = await writeTransaction(
-    "addTaskToNewPassage",
+  const changed = { accounts, grimoires: [grimoireId] };
+  return saveChange(
+    { name: "addTaskToNewPassage", user, changed },
     async (tx): Promise<NewPassageTask> => {
       const locked = await lockGrimoires(tx, user, [grimoireId], {
         active: [grimoireId],
       });
-      if (locked === "missing") {
+      if (locked === undefined) {
         return { kind: "missing" };
       }
       const made = await addPassage(
@@ -55,12 +55,7 @@ async function addTaskToNewPassage(
       accounts.push(...(added.healed ?? []));
       return { kind: "saved", passage, version: added.version };
     },
-    user,
   );
-  if (written.kind === "saved") {
-    expireReads({ accounts, grimoires: [grimoireId] });
-  }
-  return written;
 }
 
 export { addTaskToNewPassage };

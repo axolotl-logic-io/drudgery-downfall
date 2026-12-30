@@ -10,9 +10,8 @@ import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { checkOffDay } from "@/server/shared/db/grimoire-today.ts";
 import { lockTask } from "@/server/shared/db/grimoire-write-lock.ts";
-import { expireReads } from "@/server/shared/db/read-cache.ts";
+import { saveChange } from "@/server/shared/db/save-change.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
-import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 import { STREAK_TABLE_PERIODS } from "@/shared/constants/streaks.ts";
 import { localDate } from "@/shared/local-date.ts";
 
@@ -102,19 +101,16 @@ async function markWithin(
   return { kind: "saved" };
 }
 
-async function markTaskPeriod(
+function markTaskPeriod(
   user: UserId,
   grimoireId: GrimoireId,
   change: MarkChange,
   now?: Date,
 ): Promise<MarkResult> {
-  const outcome = await writeTransaction(
-    "markTaskPeriod",
-    (tx) => markWithin(tx, { user, grimoireId, now }, change),
-    user,
+  const changed = { accounts: [user], grimoires: [grimoireId] };
+  return saveChange({ name: "markTaskPeriod", user, changed }, (tx) =>
+    markWithin(tx, { user, grimoireId, now }, change),
   );
-  expireReads({ accounts: [user], grimoires: [grimoireId] });
-  return outcome;
 }
 
 export { markTaskPeriod };

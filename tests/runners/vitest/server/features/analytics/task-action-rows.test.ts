@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { aMinuteAgo } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
@@ -140,7 +141,9 @@ describe(changeTaskAction, () => {
     await signIn(owner);
 
     await expect(
-      rowOf(owner.id, () => changeTaskAction({ grimoireId, passageId, change: change(here) })),
+      rowOf(owner.id, () =>
+        changeTaskAction(sentRequest({ grimoireId, passageId, change: change(here) })),
+      ),
     ).resolves.toMatchObject({ ...expected, grimoireId, passageId, count: 1 });
   });
 
@@ -169,9 +172,9 @@ describe(changeTaskAction, () => {
     const { owner, grimoireId, passageId, counts } = await page();
     await signIn(owner);
     const change = { kind: "add", text: `${MARK} walk`, cadence: "daily" };
-    await changeTaskAction({ grimoireId, passageId: counts, change });
+    await changeTaskAction(sentRequest({ grimoireId, passageId: counts, change }));
     await changeGrimoireStatus(owner.id, grimoireId, "deleted");
-    await changeTaskAction({ grimoireId, passageId, change });
+    await changeTaskAction(sentRequest({ grimoireId, passageId, change }));
 
     await expect(actionRows(owner.id)).resolves.toMatchObject([
       { ...refused("task.add", "invalid-input"), passageId: counts },
@@ -251,7 +254,7 @@ describe(changeTaskAction, () => {
       texts: [`${MARK} one`, `${MARK} two`],
     };
 
-    await expect(changeTaskAction({ grimoireId, passageId, change })).rejects.toThrow(
+    await expect(changeTaskAction(sentRequest({ grimoireId, passageId, change }))).rejects.toThrow(
       "NEXT_REDIRECT",
     );
     await expect(actionRows(owner.id)).resolves.toStrictEqual([]);

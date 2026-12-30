@@ -23,7 +23,7 @@ import { PassageEmpty, PassageSection } from "@/web/features/passages/passage-he
 import { REFERENCE_LIST } from "@/web/features/zotero/reference-classes.ts";
 import { ReferenceRow } from "@/web/features/zotero/reference-row.tsx";
 import { referencesInView, splitReferences } from "@/web/features/zotero/reference-view.ts";
-import { useRequest } from "@/web/shared/use-request.ts";
+import { useAction } from "@/web/shared/use-action.ts";
 
 function FilterStatus({
   hidden,
@@ -75,7 +75,7 @@ function ZoteroReferences({
   readonly onClearFilter: () => void;
 }): JSX.Element {
   const t = useTranslations();
-  const { request } = useRequest(t("zotero.list.changeFailed"));
+  const { run } = useAction(t("zotero.list.changeFailed"));
   const [requestedFocus, setRequestedFocus] = useState<
     | {
         readonly change: Extract<ReferenceChange, { kind: "bury" }>;
@@ -89,13 +89,12 @@ function ZoteroReferences({
   const { open, buried } = splitReferences(inView);
   const save = useCallback(
     (change: ReferenceChange): Promise<boolean> =>
-      request(
-        () => changeZoteroReferenceAction(grimoireId, passageId, change),
-        () => {
+      run(() => changeZoteroReferenceAction({ grimoireId, passageId, change }), {
+        show: () => {
           showChange(change);
         },
-      ),
-    [passageId, grimoireId, request, showChange],
+      }),
+    [passageId, grimoireId, run, showChange],
   );
   function edit(change: ReferenceChange): void {
     if (change.kind === "bury") {

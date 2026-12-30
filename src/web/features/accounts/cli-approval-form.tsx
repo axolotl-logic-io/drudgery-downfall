@@ -8,22 +8,22 @@ import { CLI_ANSWER_FIELD, CLI_ANSWERS, CLI_REQUEST_FIELD } from "@/shared/const
 import { Button } from "@/web/base/button.tsx";
 import { Alert } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
+import { formProblems } from "@/web/shared/form-problems.ts";
 import { useFormAction } from "@/web/shared/use-form-action.ts";
 
-type AnswerState = FormState<never, "error">;
-
-const IDLE: AnswerState = { kind: "idle" };
+const IDLE: FormState = { kind: "idle" };
 
 function CliApprovalForm({ signedQuery }: { readonly signedQuery: string }): JSX.Element {
   const t = useTranslations();
-  const { state, form, busy } = useFormAction<AnswerState>(answerCliAction, IDLE, () => ({
-    kind: "error",
-    message: t("cli.approveFailed"),
+  const { state, form, busy } = useFormAction<FormState>(answerCliAction, IDLE, () => ({
+    kind: "problem",
+    text: t("cli.approveFailed"),
   }));
+  const { formProblem } = formProblems(state);
   return (
     <Stack as="form" {...form} gap={4}>
       <input name={CLI_REQUEST_FIELD} type="hidden" value={signedQuery} />
-      {state.kind === "error" && <Alert>{state.message}</Alert>}
+      {formProblem !== undefined && <Alert>{formProblem}</Alert>}
       <Button type="submit" name={CLI_ANSWER_FIELD} value={CLI_ANSWERS.approve} busy={busy}>
         {t("cli.approve")}
       </Button>

@@ -1,44 +1,35 @@
 "use server";
 
-import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { grimoireNameProblem } from "@/actions/features/grimoires/grimoire-name-problem.ts";
-import { recordedAction } from "@/actions/shared/recorded-action.ts";
+import {
+  type InvalidInput,
+  type UserAction,
+  userFormAction,
+} from "@/actions/shared/user-action.ts";
 import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
-import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
-import { requireUser } from "@/server/features/accounts/current-user.ts";
+import type { Translate } from "@/i18n/translate.ts";
 import { renameGrimoire } from "@/server/features/grimoires/grimoire-writes.ts";
 
-const RENAME_FORM = z.object({ grimoireId: GRIMOIRE_ID, name: z.string() });
+const RENAME_FORM = z.object({ grimoireId: GRIMOIRE_ID, name: GRIMOIRE_NAME });
 
-async function renameGrimoireAction(form: FormData): Promise<ActionResult> {
-  const t = await getTranslations();
-  return await recordedAction(
-    "grimoire.rename",
-    async (record): Promise<ActionResult> => {
-      const user = await requireUser();
-      record.by(user.id);
-      const input = RENAME_FORM.safeParse(Object.fromEntries(form)).data;
-      if (input === undefined) {
-        record.refused("invalid-input");
-        return { kind: "problem", text: t("grimoire.unavailable") };
-      }
-      record.at({ grimoireId: input.grimoireId });
-      const name = GRIMOIRE_NAME.safeParse(input.name);
-      if (!name.success) {
-        const { text, reason } = grimoireNameProblem(t, name.error);
-        record.refused(reason);
-        return { kind: "problem", text };
-      }
-      if ((await renameGrimoire(user.id, input.grimoireId, name.data)) === "missing") {
-        record.refused("missing");
-        return { kind: "problem", text: t("grimoire.unavailable") };
-      }
-      return { kind: "saved" };
-    },
-    t("grimoire.nameFailed"),
-  );
-}
+const renameGrimoireAction: UserAction<FormData> = userFormAction(
+  {
+    name: "grimoire.rename",
+    schema: RENAME_FORM,
+    failed: "grimoire.nameFailed",
+    invalid: (t: Translate, error: z.ZodError): InvalidInput =>
+      error.issues[0]?.path[0] === "name"
+        ? grimoireNameProblem(t, error)
+        : { text: t("grimoire.unavailable"), reason: "invalid-input" },
+  },
+  async ({ t, user, refuse }, { grimoireId, name }) => {
+    if ((await renameGrimoire(user.id, grimoireId, name)).kind === "missing") {
+      return refuse("missing", t("grimoire.unavailable"));
+    }
+    return { kind: "saved" };
+  },
+);
 
 export { renameGrimoireAction };

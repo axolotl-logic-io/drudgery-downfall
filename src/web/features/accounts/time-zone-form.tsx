@@ -9,15 +9,14 @@ import { Button } from "@/web/base/button.tsx";
 import { Alert } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { TimeZoneField } from "@/web/features/accounts/time-zone-field.tsx";
+import { formProblems } from "@/web/shared/form-problems.ts";
 import { useFormAction } from "@/web/shared/use-form-action.ts";
 import { useNotification } from "@/web/shared/use-notification.ts";
 
-type TimeZoneState = FormState<unknown, "invalid" | "error">;
+const IDLE: FormState = { kind: "idle" };
 
-const IDLE: TimeZoneState = { kind: "idle" };
-
-function saveFailed(t: Translate): TimeZoneState {
-  return { kind: "error", message: t("account.timeZoneFailed") };
+function saveFailed(t: Translate): FormState {
+  return { kind: "problem", text: t("account.timeZoneFailed") };
 }
 
 function TimeZoneForm({
@@ -29,9 +28,9 @@ function TimeZoneForm({
 }): JSX.Element {
   const t = useTranslations();
   const { state, form, busy } = useFormAction(setTimeZoneAction, IDLE, () => saveFailed(t));
-  const error: string | undefined = state.kind === "invalid" ? state.message : undefined;
+  const { fieldProblem, formProblem } = formProblems(state);
   const notify = useNotification();
-  const notifiedRef = useRef<TimeZoneState>(undefined);
+  const notifiedRef = useRef<FormState>(undefined);
   useEffect(() => {
     if (busy) {
       notifiedRef.current = undefined;
@@ -43,8 +42,8 @@ function TimeZoneForm({
   }, [notify, busy, state, t]);
   return (
     <Stack as="form" {...form} gap={3}>
-      <TimeZoneField choices={choices} saved={saved} error={error} />
-      {state.kind === "error" && <Alert>{state.message}</Alert>}
+      <TimeZoneField choices={choices} saved={saved} error={fieldProblem} />
+      {formProblem !== undefined && <Alert>{formProblem}</Alert>}
       <div className="flex flex-wrap items-center gap-3">
         <Button busy={busy} type="submit">
           {t("account.saveTimeZone")}

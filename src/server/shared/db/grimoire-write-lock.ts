@@ -63,7 +63,7 @@ async function lockGrimoires(
     readonly active?: readonly GrimoireId[];
     readonly strength?: AccountLock;
   } = {},
-): Promise<readonly UserId[] | "missing"> {
+): Promise<readonly UserId[] | undefined> {
   const grimoire = lockedGrimoires(tx, user, ids, strength);
   const locked = await tx
     .with(grimoire)
@@ -77,7 +77,7 @@ async function lockGrimoires(
   if (ids.every((id) => statuses.has(id)) && active.every((id) => statuses.get(id) === "active")) {
     return locked[0]?.fighters ?? [];
   }
-  return "missing";
+  return undefined;
 }
 
 type GrimoireStatus = (typeof grimoires.$inferSelect)["status"];

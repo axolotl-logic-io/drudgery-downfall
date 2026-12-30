@@ -9,6 +9,8 @@ import type {
   OutlineChange,
   OutlineNode,
 } from "@/domain/features/essays/outline.ts";
+import type { ShownProblem } from "@/domain/shared/action-result.ts";
+import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { reorderHandle } from "@/web/base/use-reorder-focus.ts";
 import {
   foldsShowing,
@@ -16,9 +18,9 @@ import {
   type OutlineDialogMode,
 } from "@/web/features/essays/outline-view.ts";
 import { useOutlineFolds } from "@/web/features/essays/use-outline-folds.ts";
-import { useGrimoireAction } from "@/web/features/grimoires/use-grimoire-action.ts";
+import { type ActionNotice, useAction } from "@/web/shared/use-action.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
-import { useNotification } from "@/web/shared/use-notification.ts";
+import { usePanelLocation } from "@/web/shared/use-panel-location.ts";
 
 const CHANGE_NOTICES = {
   add: "essay.sectionAdded",
@@ -57,25 +59,19 @@ function useOutlineEdit(
   sectionRef: RefObject<HTMLButtonElement | null>,
 ): OutlineEdit {
   const t = useTranslations();
-  const {
-    visit,
-    busy: saving,
-    problem,
-    clearProblem,
-    run,
-    start,
-  } = useGrimoireAction(changeOutlineAction, t("essay.failed"));
-  const show = useNotification();
+  const location = usePanelLocation();
+  const [problem, setProblem] = useState<string>();
+  const { busy: saving, run } = useAction(t("essay.failed"));
   const { folds, toggle, openTo } = useOutlineFolds(foldsKey);
   const [mode, setMode] = useState<OutlineDialogMode>();
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const [movePreviewState, preview] = useOptimistic<
-    { visit: typeof visit; id: NodeId; to: Destination } | undefined
+    { location: string; id: NodeId; to: Destination } | undefined
   >(undefined);
   let { nodes } = outline;
   let folded = folds;
-  const isPreviewingMove = movePreviewState?.visit === visit;
+  const isPreviewingMove = movePreviewState?.location === location;
   if (isPreviewingMove) {
     const { id, to } = movePreviewState;
     folded = foldsShowing(folded, nodes, to.parentId);
@@ -94,64 +90,60 @@ function useOutlineEdit(
     if (active instanceof HTMLElement) {
       returnFocusRef.current = active;
     }
-    clearProblem();
+    setProblem(undefined);
     setMode(dialog);
   }
 
-  function reportProblem(message: string): void {
-    show(message, { error: true });
+  function noticeOf(change: OutlineChange, { undo }: SavedOutline): ActionNotice | undefined {
+    if (undo !== undefined) {
+      return {
+        message: t("essay.removed"),
+        focus: true,
+        undo: (): Promise<boolean> =>
+          run(() => changeOutlineAction({ ...address, change: { kind: "undo", ...undo } }), {
+            onSaved: (): void => {
+              focusHandle(undo.id);
+            },
+            notice: t("essay.restored"),
+          }),
+      };
+    }
+    if (change.kind === "remove" || change.kind === "undo") {
+      return undefined;
+    }
+    return { message: t(CHANGE_NOTICES[change.kind]) };
+  }
+  async function save(change: OutlineChange): Promise<void> {
+    const isInDialog = mode !== undefined;
+    setProblem(undefined);
+    await run(() => changeOutlineAction({ ...address, change }), {
+      show: () => {
+        if (change.kind === "move") {
+          preview({ location, id: change.id, to: change.to });
+        }
+      },
+      onSaved: () => {
+        const parent = changedParent(change);
+        if (parent !== undefined) {
+          openTo(outline.nodes, parent);
+        }
+        setMode(undefined);
+      },
+      onProblem: isInDialog
+        ? ({ text }: ShownProblem): void => {
+            setProblem(text);
+          }
+        : undefined,
+      notice: (saved: SavedOutline): ActionNotice | undefined => noticeOf(change, saved),
+    });
+    if (change.kind === "move") {
+      focusHandle(change.id);
+    }
   }
   function submit(change: OutlineChange): void {
-    if (busy) {
-      return;
+    if (!busy) {
+      reportAsyncEventFailure(save(change));
     }
-    start(
-      { ...address, change },
-      {
-        ...(mode === undefined && { formProblem: reportProblem }),
-        show: (): void => {
-          if (change.kind === "move") {
-            preview({ visit, id: change.id, to: change.to });
-          }
-        },
-        refused: (): void => {
-          if (change.kind === "move") {
-            focusHandle(change.id);
-          }
-        },
-        keep: ({ undo }: SavedOutline): void => {
-          const parent = changedParent(change);
-          if (parent !== undefined) {
-            openTo(outline.nodes, parent);
-          }
-          setMode(undefined);
-          if (change.kind === "move") {
-            focusHandle(change.id);
-          }
-          if (undo !== undefined) {
-            show(t("essay.removed"), {
-              action: {
-                label: t("essay.undo"),
-                run: (): Promise<boolean> =>
-                  run(
-                    { ...address, change: { kind: "undo", ...undo } },
-                    {
-                      keep: (): void => {
-                        focusHandle(undo.id);
-                        show(t("essay.restored"));
-                      },
-                      formProblem: reportProblem,
-                    },
-                  ),
-              },
-              focus: true,
-            });
-          } else if (change.kind !== "remove" && change.kind !== "undo") {
-            show(t(CHANGE_NOTICES[change.kind]));
-          }
-        },
-      },
-    );
   }
 
   function closeDialog(): void {

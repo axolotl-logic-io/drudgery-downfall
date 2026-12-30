@@ -41,7 +41,7 @@ describe("saving a fight change", () => {
     const { owner: user } = await missedMorning();
     const id = await fledFight(user.id);
 
-    await expect(changeFight(user.id, START)).resolves.toBe("saved");
+    await expect(changeFight(user.id, START)).resolves.toStrictEqual({ kind: "saved" });
 
     const [fled, started, ...others] = await fightsOf(user.id);
 
@@ -70,8 +70,11 @@ describe("saving a fight change", () => {
       () => changeFight(user.id, START),
     );
 
-    expect(new Set(settled.map((each) => each.status === "fulfilled" && each.value))).toStrictEqual(
-      new Set(["saved", "unavailable"]),
+    expect(settled).toStrictEqual(
+      expect.arrayContaining([
+        { status: "fulfilled", value: { kind: "saved" } },
+        { status: "fulfilled", value: { kind: "unavailable" } },
+      ]),
     );
     await expect(fightsOf(user.id)).resolves.toHaveLength(fights);
   });
@@ -84,7 +87,7 @@ describe("saving a fight change", () => {
       doesWriteExpireRead(
         () => readActivityNow(user.id),
         async () => {
-          await expect(changeFight(user.id, START)).resolves.toBe("unavailable");
+          await expect(changeFight(user.id, START)).resolves.toStrictEqual({ kind: "unavailable" });
         },
       ),
     ).resolves.toBe(true);

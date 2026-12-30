@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
 import { requestSignInLinkAction } from "@/actions/features/accounts/request-sign-in-link-action.ts";
+import { pageMetadata } from "@/i18n/page-metadata.ts";
 import { Notice } from "@/web/base/form-message.tsx";
 import { LinkRequestForm } from "@/web/features/accounts/link-request-form.tsx";
 import { SignInPanel } from "@/web/features/accounts/sign-in-panel.tsx";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations();
-  return { title: t("site.pageTitle", { page: t("login.title") }) };
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata((t) => t("login.title"));
 }
 
 export default async function SignInPage({

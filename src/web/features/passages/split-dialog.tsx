@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type JSX, type SubmitEvent, useState } from "react";
+import type { JSX, SubmitEvent } from "react";
 import type { PassageKind } from "@/domain/features/passages/passage.ts";
 import { SPLIT_PARTS } from "@/shared/constants/passages.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
@@ -15,9 +15,9 @@ import { Stack } from "@/web/base/stack.tsx";
 import { OriginalText } from "@/web/features/passages/original-text.tsx";
 import { SplitPart } from "@/web/features/passages/split-part.tsx";
 import type { Refuse } from "@/web/features/passages/task-draft.ts";
-import { useOneSave } from "@/web/features/passages/use-one-save.ts";
 import { useSplitParts } from "@/web/features/passages/use-split-parts.ts";
 import { itemWords } from "@/web/shared/features/passages/item-words.ts";
+import { useSavingDialog } from "@/web/shared/use-form-dialog.ts";
 
 function SplitDialog({
   kind,
@@ -34,40 +34,27 @@ function SplitDialog({
 }): JSX.Element {
   const t = useTranslations();
   const words = itemWords(kind);
-  const [open, setOpen] = useState(true);
-  const { saving, sendOne } = useOneSave();
-  const [problem, setProblem] = useState<string | undefined>();
-  function clearProblem(): void {
-    setProblem(undefined);
-  }
+  const { frame, busy, problem, refuse, clearProblem, submitted, save } = useSavingDialog({
+    initiallyOpen: true,
+  });
   const { formRef, parts, change, paste, notAdded, add, remove, check } = useSplitParts({
     onWrite: clearProblem,
   });
-  async function submit(event: SubmitEvent<HTMLFormElement>): Promise<void> {
-    event.preventDefault();
-    if (saving) {
+  function submit(event: SubmitEvent<HTMLFormElement>): void {
+    if (submitted(event) === undefined) {
       return;
     }
     const texts = check();
-    if (texts === undefined) {
-      return;
+    if (texts !== undefined) {
+      reportAsyncEventFailure(save(() => onSplit(texts, refuse)));
     }
-    clearProblem();
-    if (await sendOne(() => onSplit(texts, setProblem))) {
-      setOpen(false);
-    }
-  }
-  function submitSplit(event: SubmitEvent<HTMLFormElement>): void {
-    reportAsyncEventFailure(submit(event));
   }
   return (
     <FormDialog
       title={t(`${words}.split.title`)}
       description={t(`${words}.split.description`)}
       closeLabel={t("passages.close")}
-      closeDisabled={saving}
-      open={open}
-      onOpenChange={setOpen}
+      {...frame}
       onClosed={onClosed}
       initialFocus={(popup: HTMLDivElement): false => {
         popup.querySelector<HTMLElement>("[data-part]")?.focus();
@@ -76,7 +63,7 @@ function SplitDialog({
       finalFocus={finalFocus}
     >
       <OriginalText label={t(`${words}.split.original`)} text={text} />
-      <Stack as="form" ref={formRef} gap={4} onSubmit={submitSplit} noValidate={true}>
+      <Stack as="form" ref={formRef} gap={4} onSubmit={submit} noValidate={true}>
         <Stack as="fieldset" gap={2}>
           <SectionLabel as="legend">{t(`${words}.split.parts`)}</SectionLabel>
           <FieldHint>{t(`${words}.split.pasteHint`)}</FieldHint>
@@ -88,7 +75,7 @@ function SplitDialog({
                 part={part}
                 number={index + 1}
                 removable={parts.length > SPLIT_PARTS.min}
-                disabled={saving}
+                disabled={busy}
                 onChange={change}
                 onPaste={paste}
                 onRemove={remove}
@@ -101,7 +88,7 @@ function SplitDialog({
               icon="plus"
               className="ms-split-add self-start"
               onClick={add}
-              disabled={saving}
+              disabled={busy}
             >
               {t(`${words}.split.addPart`)}
             </Button>
@@ -116,9 +103,9 @@ function SplitDialog({
           </Alert>
         )}
         <DialogActions sticky={true}>
-          {problem !== undefined && <Alert className="basis-full">{problem}</Alert>}
-          <DialogCancel disabled={saving}>{t("passages.cancel")}</DialogCancel>
-          <Button type="submit" busy={saving} icon="split">
+          {problem !== undefined && <Alert className="basis-full">{problem.text}</Alert>}
+          <DialogCancel disabled={busy}>{t("passages.cancel")}</DialogCancel>
+          <Button type="submit" busy={busy} icon="split">
             {t(`${words}.split.submit`, { count: parts.length })}
           </Button>
         </DialogActions>

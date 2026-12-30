@@ -95,9 +95,9 @@ describe("a grimoire pin change", () => {
         () => placeGrimoirePin(user.id, { grimoireId: third, target: second }),
       ),
     ).resolves.toStrictEqual([
-      { status: "fulfilled", value: "saved" },
-      { status: "fulfilled", value: "missing" },
-      { status: "fulfilled", value: "saved" },
+      { status: "fulfilled", value: { kind: "saved" } },
+      { status: "fulfilled", value: { kind: "missing" } },
+      { status: "fulfilled", value: { kind: "saved" } },
     ]);
     await expect(pinnedIds(user)).resolves.toStrictEqual([third, second]);
   });
@@ -117,7 +117,7 @@ describe("a grimoire pin change", () => {
           target: first.id,
         }),
       ),
-    ).resolves.toStrictEqual([{ status: "fulfilled", value: "missing" }]);
+    ).resolves.toStrictEqual([{ status: "fulfilled", value: { kind: "missing" } }]);
 
     await addMember(owner, first.id, member);
 
@@ -127,9 +127,9 @@ describe("a grimoire pin change", () => {
       writeOnceRemoved(member.id, second.id, () =>
         placeGrimoirePin(member.id, { grimoireId: second.id }),
       ),
-    ).resolves.toStrictEqual([{ status: "fulfilled", value: "missing" }]);
+    ).resolves.toStrictEqual([{ status: "fulfilled", value: { kind: "missing" } }]);
     await expect(
       writeOnceRemoved(member.id, first.id, () => setGrimoirePinPassages(member.id, first.id, [])),
-    ).resolves.toStrictEqual([{ status: "fulfilled", value: "missing" }]);
+    ).resolves.toStrictEqual([{ status: "fulfilled", value: { kind: "missing" } }]);
   });
 });

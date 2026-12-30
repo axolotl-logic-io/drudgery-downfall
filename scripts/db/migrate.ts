@@ -7,8 +7,8 @@ import { developmentDatabase, type LocalDatabase } from "./database-names.mts";
 import {
   doesDatabaseExist,
   migrateDatabase,
+  reportDatabaseFailure,
   resetDatabase,
-  WrongServerError,
 } from "./local-databases.ts";
 import { migrationState } from "./migrations.ts";
 
@@ -51,15 +51,10 @@ if (import.meta.main) {
       console.log(`${database.name} has this checkout's migrations.`);
     }
   } catch (error) {
-    if (error instanceof WrongServerError) {
-      console.error(error.message);
-    } else {
-      console.error(
-        "The development database is unavailable or its migrations failed: check that Docker is running, then run mise run setup.",
-        error,
-      );
-    }
-    process.exitCode = 1;
+    reportDatabaseFailure(
+      error,
+      "The development database is unavailable or its migrations failed: check that Docker is running, then run mise run setup.",
+    );
   }
 }
 

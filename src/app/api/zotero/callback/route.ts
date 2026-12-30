@@ -3,7 +3,7 @@ import type { User } from "@/domain/features/accounts/user.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { recordAction } from "@/server/features/analytics/record-action.ts";
 import { finishZoteroConnection, withOutcome } from "@/server/features/zotero/zotero-connection.ts";
-import { AppError } from "@/shared/app-error.ts";
+import { orOnAppError } from "@/shared/app-error.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { GRIMOIRES_PATH, SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 
@@ -29,14 +29,9 @@ async function finishedAddress(user: User | undefined, query: URLSearchParams): 
 
 export async function GET(request: Request): Promise<Response> {
   const user = await currentUser();
-  let back: string;
-  try {
-    back = await finishedAddress(user, new URL(request.url).searchParams);
-  } catch (error) {
-    if (!(error instanceof AppError)) {
-      throw error;
-    }
-    back = withOutcome(GRIMOIRES_PATH, "site-fault");
-  }
+  const back = await orOnAppError(
+    () => finishedAddress(user, new URL(request.url).searchParams),
+    withOutcome(GRIMOIRES_PATH, "site-fault"),
+  );
   return NextResponse.redirect(new URL(back, request.url), HTTP_STATUS.seeOther);
 }

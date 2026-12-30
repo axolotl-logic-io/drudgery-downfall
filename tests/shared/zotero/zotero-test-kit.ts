@@ -59,7 +59,7 @@ async function importPassage(
   ...source: Parameters<typeof importZoteroCollection>
 ): Promise<PassageId> {
   const imported = await importZoteroCollection(...source);
-  if (imported.kind !== "added") {
+  if (imported.kind !== "saved") {
     throw new Error(`Importing the collection answered ${JSON.stringify(imported)}`);
   }
   return imported.id;

@@ -19,10 +19,10 @@ import { Button } from "@/web/base/button.tsx";
 import { StepDialog } from "@/web/base/dialog-steps.tsx";
 import { FormDialog } from "@/web/base/form-dialog.tsx";
 import { Alert, Notice } from "@/web/base/form-message.tsx";
-import { useGrimoireAction } from "@/web/features/grimoires/use-grimoire-action.ts";
 import { QuickAddForm } from "@/web/features/quick-add/quick-add-form.tsx";
 import { QUICK_ADD_STEPS, type QuickAddStep } from "@/web/features/quick-add/quick-add-steps.ts";
 import { answer } from "@/web/shared/answer.ts";
+import { type ActionOutcome, useAction } from "@/web/shared/use-action.ts";
 
 const GRIMOIRE_PATH = /^\/grimoires\/(?<grimoireId>[^/]+)$/u;
 
@@ -61,7 +61,7 @@ function QuickAdd({
   const [state, setState] = useState<QuickAddState>({ kind: "closed" });
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<QuickAddStep>("task");
-  const { run, busy } = useGrimoireAction(saveAction, t("quickAdd.failed"));
+  const { run, busy, clearNotice } = useAction(t("quickAdd.failed"));
   const returnFocusRef = useRef<HTMLElement | null>(null);
 
   function openDialog(event: MouseEvent<HTMLButtonElement>): void {
@@ -100,6 +100,12 @@ function QuickAdd({
     }
     setState({ kind: "loading" });
     reportAsyncEventFailure(load());
+  }
+  function didSave(
+    request: QuickAddRequest,
+    outcome: ActionOutcome<SavedQuickAdd>,
+  ): Promise<boolean> {
+    return run(() => saveAction(request), outcome);
   }
   function restoreFocus(): HTMLElement | true {
     return returnFocusRef.current ?? true;
@@ -164,7 +170,8 @@ function QuickAdd({
           step={step}
           onStep={setStep}
           onPassageMade={keepPassage}
-          run={run}
+          onSave={didSave}
+          clearNotice={clearNotice}
           busy={busy}
         />
       </StepDialog>

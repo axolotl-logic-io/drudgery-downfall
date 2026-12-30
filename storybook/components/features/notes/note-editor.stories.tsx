@@ -12,6 +12,7 @@ const meta = preview.meta({
   args: {
     initial: "Ask the archivist about the 1890 accession ledger.",
     onSave: fn(async () => ({ kind: "saved" as const })),
+    saved: t("essay.notes.saved"),
     onClose: fn(),
   },
 });

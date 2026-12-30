@@ -1,17 +1,9 @@
-import { currentUser } from "@/server/features/accounts/current-user.ts";
+import { answerBrowser } from "@/server/features/accounts/browser-access.ts";
 import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts";
-import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
+import { privateJson } from "@/shared/private-json.ts";
 
-export async function GET(): Promise<Response> {
-  const user = await currentUser();
-  if (user === undefined) {
-    return new Response(null, { status: HTTP_STATUS.unauthorized });
-  }
-  const timer = await readCurrentTimer(user.id);
-  return Response.json(
-    { account: user.id, timer },
-    {
-      headers: { "Cache-Control": "private, no-store" },
-    },
+export function GET(): Promise<Response> {
+  return answerBrowser(async ({ id }) =>
+    privateJson({ account: id, timer: await readCurrentTimer(id) }),
   );
 }

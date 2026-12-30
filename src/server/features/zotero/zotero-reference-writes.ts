@@ -5,22 +5,22 @@ import type { UserId } from "@/domain/shared/ids.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
 import { zoteroPassageOpenTo, zoteroReferenceOpenTo } from "@/server/shared/db/owner-scope.ts";
-import { expireAfterWrite } from "@/server/shared/db/read-cache.ts";
+import { saveChange, type WriteResult } from "@/server/shared/db/save-change.ts";
 import { zoteroPassages, zoteroReferences } from "@/server/shared/db/tables/zotero.ts";
-import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
 interface ReferenceAddress extends PassageAddress {
   readonly referenceId: ZoteroReferenceId;
 }
 
-async function editZoteroReference(
+function editZoteroReference(
   user: UserId,
   { grimoireId, passageId, referenceId }: ReferenceAddress,
   edit: { readonly checked?: boolean; readonly buried?: boolean },
-): Promise<"saved" | "unchanged" | "missing" | "closed"> {
-  const outcome = await writeTransaction(
-    "editZoteroReference",
-    async (tx) => {
+): Promise<WriteResult<"unchanged" | "missing" | "closed">> {
+  const changed = { grimoires: [grimoireId] };
+  return saveChange(
+    { name: "editZoteroReference", user, changed },
+    async (tx): Promise<WriteResult<"unchanged" | "missing" | "closed">> => {
       const isReference = and(eq(zoteroReferences.id, referenceId), zoteroReferenceOpenTo(user));
       const [current] = await tx
         .select({
@@ -40,22 +40,19 @@ async function editZoteroReference(
         )
         .for("no key update", { of: zoteroReferences });
       if (current === undefined) {
-        return "missing";
+        return { kind: "missing" };
       }
       const { checkable, checked, buried } = current;
       if (edit.checked !== undefined && !checkable) {
-        return "closed";
+        return { kind: "closed" };
       }
       if ((edit.checked ?? checked) === checked && (edit.buried ?? buried) === buried) {
-        return "unchanged";
+        return { kind: "unchanged" };
       }
       await tx.update(zoteroReferences).set(edit).where(isReference);
-      return "saved";
+      return { kind: "saved" };
     },
-    user,
   );
-  expireAfterWrite(user, outcome === "saved", { grimoires: [grimoireId] });
-  return outcome;
 }
 
 async function placeReference(
@@ -70,7 +67,7 @@ async function placeReference(
     readonly referenceId: ZoteroReferenceId;
     readonly before: ZoteroReferenceId | undefined;
   },
-): Promise<"saved" | "unchanged" | "missing"> {
+): Promise<WriteResult<"unchanged" | "missing">> {
   const isOfPassage = and(eq(zoteroReferences.passageId, passageId), zoteroReferenceOpenTo(user));
   const others = tx
     .select({
@@ -136,17 +133,18 @@ async function placeReference(
     select case when target = origin then 'unchanged' else 'saved' end as outcome
     from move where target is not null
   `);
-  return rows[0]?.outcome ?? "missing";
+  return { kind: rows[0]?.outcome ?? "missing" };
 }
 
-async function moveZoteroReference(
+function moveZoteroReference(
   user: UserId,
   { grimoireId, passageId, referenceId }: ReferenceAddress,
   before: ZoteroReferenceId | undefined,
-): Promise<"saved" | "unchanged" | "missing"> {
-  const outcome = await writeTransaction(
-    "moveZoteroReference",
-    async (tx) => {
+): Promise<WriteResult<"unchanged" | "missing">> {
+  const changed = { grimoires: [grimoireId] };
+  return saveChange(
+    { name: "moveZoteroReference", user, changed },
+    async (tx): Promise<WriteResult<"unchanged" | "missing">> => {
       const [zotero] = await tx
         .select({ passageId: zoteroPassages.passageId })
         .from(zoteroPassages)
@@ -159,14 +157,11 @@ async function moveZoteroReference(
         )
         .for("no key update");
       if (zotero === undefined) {
-        return "missing";
+        return { kind: "missing" };
       }
       return await placeReference(tx, user, { passageId, referenceId, before });
     },
-    user,
   );
-  expireAfterWrite(user, outcome === "saved", { grimoires: [grimoireId] });
-  return outcome;
 }
 
 export { editZoteroReference, moveZoteroReference };

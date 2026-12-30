@@ -71,8 +71,8 @@ describe("continuing from a sign-in link", () => {
     const failing = failStatements(SAVE_SESSION);
     try {
       await expect(continueSignInAction(continueForm(token, NAME))).resolves.toStrictEqual({
-        kind: "error",
-        message: t("problems.cases.database-unreachable"),
+        kind: "problem",
+        text: t("problems.cases.database-unreachable"),
       });
       expect(log).toHaveBeenCalledTimes(1);
     } finally {

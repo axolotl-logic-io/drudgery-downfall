@@ -42,19 +42,23 @@ describe("checkmarks on Zotero references", () => {
       doesWriteExpireRead(
         () => zoteroPassageOf(owner, grimoire),
         async () => {
-          await expect(editReference(member, grimoire, austen, { checked: true })).resolves.toBe(
-            "saved",
-          );
+          await expect(
+            editReference(member, grimoire, austen, { checked: true }),
+          ).resolves.toStrictEqual({ kind: "saved" });
         },
       ),
     ).resolves.toBe(true);
     await expect(checkedIn(grimoire)).resolves.toStrictEqual(["Austen"]);
 
-    await expect(editReference(owner, grimoire, austen, { checked: false })).resolves.toBe("saved");
-    await expect(editReference(member, grimoire, austen, { checked: false })).resolves.toBe(
-      "unchanged",
+    await expect(editReference(owner, grimoire, austen, { checked: false })).resolves.toStrictEqual(
+      { kind: "saved" },
     );
-    await expect(editReference(member, grimoire, austen, { checked: true })).resolves.toBe("saved");
+    await expect(
+      editReference(member, grimoire, austen, { checked: false }),
+    ).resolves.toStrictEqual({ kind: "unchanged" });
+    await expect(editReference(member, grimoire, austen, { checked: true })).resolves.toStrictEqual(
+      { kind: "saved" },
+    );
 
     await expect(
       Promise.all(
@@ -65,7 +69,9 @@ describe("checkmarks on Zotero references", () => {
           }),
         })),
       ),
-    ).resolves.toStrictEqual(outsiders.map(() => ({ passage: undefined, mark: "missing" })));
+    ).resolves.toStrictEqual(
+      outsiders.map(() => ({ passage: undefined, mark: { kind: "missing" } })),
+    );
     await expect(checkedIn(grimoire)).resolves.toStrictEqual(["Austen"]);
     expect((await readExperience(owner.id)).experience).toBe(experience);
     expect((await readExperience(member.id)).experience).toBe(0);
@@ -83,7 +89,7 @@ describe("checkmarks on Zotero references", () => {
       editReference(grimoire.owner, grimoire, await referenceBy(grimoire, "Zola"), {
         checked: true,
       }),
-    ).resolves.toBe("saved");
+    ).resolves.toStrictEqual({ kind: "saved" });
     await expect(checkedIn(grimoire)).resolves.toStrictEqual(["Zola"]);
   });
 
@@ -106,21 +112,23 @@ describe("checkmarks on Zotero references", () => {
     }
     await editReference(owner, grimoire, austen, { checked: true });
 
-    await expect(setCheckable(false)).resolves.toBe("saved");
+    await expect(setCheckable(false)).resolves.toStrictEqual({ kind: "saved" });
     expect((await zoteroPassageOf(owner, grimoire)).checkable).toBe(false);
     await expect(
       doesWriteExpireRead(
         () => zoteroPassageOf(owner, grimoire),
         async () => {
-          await expect(editReference(owner, grimoire, austen, { checked: false })).resolves.toBe(
-            "closed",
-          );
+          await expect(
+            editReference(owner, grimoire, austen, { checked: false }),
+          ).resolves.toStrictEqual({ kind: "closed" });
         },
       ),
     ).resolves.toBe(true);
-    await expect(editReference(owner, grimoire, zola, { checked: true })).resolves.toBe("closed");
+    await expect(editReference(owner, grimoire, zola, { checked: true })).resolves.toStrictEqual({
+      kind: "closed",
+    });
 
-    await expect(setCheckable(true)).resolves.toBe("saved");
+    await expect(setCheckable(true)).resolves.toStrictEqual({ kind: "saved" });
     expect((await zoteroPassageOf(owner, grimoire)).checkable).toBe(true);
     await expect(checkedIn(grimoire)).resolves.toStrictEqual(["Austen"]);
   });
@@ -156,7 +164,7 @@ describe("checkmarks when a Zotero List passage syncs", () => {
       },
     });
 
-    await expect(sync(grimoire)).resolves.toBe("synced");
+    await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "saved" });
     expect(authorsOf((await zoteroPassageOf(owner, grimoire)).references)).toStrictEqual([
       "Austen",
       "Morrison",

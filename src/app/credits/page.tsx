@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
+import { pageMetadata } from "@/i18n/page-metadata.ts";
 import { Panel } from "@/web/base/panel.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { licenseLink, sourceLink } from "@/web/features/site/credit-links.tsx";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations();
-  return { title: t("site.pageTitle", { page: t("credits.heading") }) };
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata((t) => t("credits.heading"));
 }
 
 export default async function CreditsPage(): Promise<JSX.Element> {

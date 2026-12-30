@@ -15,8 +15,9 @@ import { invitationWithLink } from "@/server/features/grimoires/invitation-link.
 import { lockAccountForWrite } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { grimoireInvitationTo } from "@/server/shared/db/owner-scope.ts";
-import { expireAfterWrite, expireReads } from "@/server/shared/db/read-cache.ts";
+import { expireReads } from "@/server/shared/db/read-cache.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
+import { saveChange, type WriteResult } from "@/server/shared/db/save-change.ts";
 import {
   grimoireInvitations,
   grimoireMembers,
@@ -26,7 +27,6 @@ import { users } from "@/server/shared/db/tables/users.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
 type InvitationAnswer = "accept" | "decline";
-type AnswerOutcome = "accepted" | "declined" | "missing";
 
 type AcceptLinkResult =
   | {
@@ -62,28 +62,29 @@ const JOINED: SQL = sql`
   on conflict do nothing
 `;
 
-async function answerInvitation(
+function answerInvitation(
   user: UserId,
   grimoireId: GrimoireId,
   answer: InvitationAnswer,
-): Promise<AnswerOutcome> {
+): Promise<WriteResult> {
   const invitation = and(
     eq(grimoireInvitations.grimoireId, grimoireId),
     grimoireInvitationTo(user),
   );
-  const outcome = await writeTransaction(
-    "answerInvitation",
-    async (tx): Promise<AnswerOutcome> => {
+  const changed = { accounts: [user], grimoires: [grimoireId] };
+  return saveChange(
+    { name: "answerInvitation", user, changed },
+    async (tx): Promise<WriteResult> => {
       const fighters = await lockAccountForWrite(tx, user);
-      if (fighters === "missing") {
-        return "missing";
+      if (fighters === undefined) {
+        return { kind: "missing" };
       }
       if (answer === "decline") {
         const declined = await tx
           .delete(grimoireInvitations)
           .where(invitation)
           .returning({ id: grimoireInvitations.grimoireId });
-        return declined.length === 0 ? "missing" : "declined";
+        return { kind: declined.length === 0 ? "missing" : "saved" };
       }
       await lockInvitingGrimoire(tx, invitation);
       await saveEndedFights(tx, fighters);
@@ -95,15 +96,9 @@ async function answerInvitation(
         joined as (${JOINED})
         select from accepted
       `);
-      return rows.length === 0 ? "missing" : "accepted";
+      return { kind: rows.length === 0 ? "missing" : "saved" };
     },
-    user,
   );
-  expireAfterWrite(user, outcome !== "missing", {
-    accounts: [user],
-    grimoires: [grimoireId],
-  });
-  return outcome;
 }
 
 const ACCEPTED_FIELDS = {

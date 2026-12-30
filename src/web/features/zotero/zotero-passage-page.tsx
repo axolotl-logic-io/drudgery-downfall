@@ -8,7 +8,6 @@ import type { ZoteroOutcome } from "@/domain/features/zotero/zotero-setup.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { MOST_ZOTERO_OBJECTS } from "@/shared/constants/zotero.ts";
-import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
 import { FieldHint } from "@/web/base/field-hint.tsx";
 import { Notice } from "@/web/base/form-message.tsx";
@@ -20,7 +19,7 @@ import { ConnectProblem } from "@/web/features/zotero/connect-problem.tsx";
 import { ReconnectForm } from "@/web/features/zotero/reconnect-form.tsx";
 import { withReferenceChange } from "@/web/features/zotero/reference-view.ts";
 import { ZoteroReferences } from "@/web/features/zotero/zotero-references.tsx";
-import { useRequest } from "@/web/shared/use-request.ts";
+import { useAction } from "@/web/shared/use-action.ts";
 
 function SyncBar({
   grimoireId,
@@ -32,10 +31,10 @@ function SyncBar({
   readonly owner: boolean;
 }): JSX.Element {
   const t = useTranslations();
-  const { busy: syncing, request } = useRequest(t("zotero.list.syncFailed"));
+  const { busy: syncing, start } = useAction(t("zotero.list.syncFailed"));
   const { passage } = zotero;
   function sync(): void {
-    reportAsyncEventFailure(request(() => syncZoteroPassageAction(grimoireId, passage.id)));
+    start(() => syncZoteroPassageAction({ grimoireId, passageId: passage.id }));
   }
   const label: string = syncing ? t("zotero.list.syncing") : t("zotero.list.sync");
   return (

@@ -2,9 +2,8 @@
 
 import { type ChangeEvent, type JSX, useOptimistic, useState } from "react";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
-import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { SettingChoice } from "@/web/base/setting-choice.tsx";
-import { useRequest } from "@/web/shared/use-request.ts";
+import { useAction } from "@/web/shared/use-action.ts";
 
 /** Shows a choice at once, and goes back to the saved one if saving fails. */
 function SettingSwitch({
@@ -24,27 +23,21 @@ function SettingSwitch({
   readonly save: (isOn: boolean) => Promise<ActionResult>;
   readonly onSaved?: (isOn: boolean) => void;
 }): JSX.Element {
-  const { request } = useRequest(failed);
+  const { start } = useAction(failed);
   const [saved, setSaved] = useState(isOn);
   const [shown, showChoice] = useOptimistic(saved);
 
   function choose(event: ChangeEvent<HTMLInputElement>): void {
     const choice = event.currentTarget.checked;
-    reportAsyncEventFailure(
-      request(
-        async (): Promise<ActionResult> => {
-          const result = await save(choice);
-          if (result.kind === "saved") {
-            setSaved(choice);
-            onSaved?.(choice);
-          }
-          return result;
-        },
-        () => {
-          showChoice(choice);
-        },
-      ),
-    );
+    start(() => save(choice), {
+      show: () => {
+        showChoice(choice);
+      },
+      onSaved: () => {
+        setSaved(choice);
+        onSaved?.(choice);
+      },
+    });
   }
 
   return <SettingChoice checked={shown} hint={hint} label={label} name={name} onChange={choose} />;

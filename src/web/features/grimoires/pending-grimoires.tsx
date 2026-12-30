@@ -5,14 +5,12 @@ import { type JSX, type MouseEvent, type ReactNode, useRef } from "react";
 import type { AnswerInvitation, PendingGrimoire } from "@/domain/features/grimoires/membership.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
-import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
 import { SectionLabel } from "@/web/base/section-label.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { TextLink } from "@/web/base/typography.tsx";
+import { useAction } from "@/web/shared/use-action.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
-import { useNotification } from "@/web/shared/use-notification.ts";
-import { useRequest } from "@/web/shared/use-request.ts";
 
 type InvitationReply = "accept" | "decline";
 type OnAnswer = (
@@ -84,25 +82,14 @@ function PendingGrimoires({
   readonly answerAction: AnswerInvitation;
 }): JSX.Element {
   const t = useTranslations();
-  const { busy, request } = useRequest(t("invitations.unanswered"));
-  const notify = useNotification();
+  const { busy, start } = useAction(t("invitations.unanswered"));
   const focusNext = useNextFocus(!busy);
   const headingRef = useRef<HTMLParagraphElement>(null);
   function onAnswer(...[grimoire, reply, button]: Parameters<OnAnswer>): void {
-    notify(undefined);
     focusNext(() => (button.isConnected ? button : headingRef.current));
-    reportAsyncEventFailure(
-      request(() =>
-        answerAction({
-          grimoireId: grimoire.grimoireId,
-          accept: reply === "accept",
-        }),
-      ).then((isSaved) => {
-        if (isSaved) {
-          notify(answered(t, grimoire, reply));
-        }
-      }),
-    );
+    start(() => answerAction({ grimoireId: grimoire.grimoireId, accept: reply === "accept" }), {
+      notice: { message: answered(t, grimoire, reply) },
+    });
   }
   return (
     <Stack gap={2}>

@@ -4,6 +4,7 @@ import { writeOnceRemoved } from "#tests/runners/vitest/server/shared/lock-test-
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { t } from "#tests/shared/site-text.ts";
 import {
   addInvitee,
@@ -37,7 +38,7 @@ describe("grimoire status changes", () => {
         doesWriteExpireRead(
           () => getGrimoire(owner.id, grimoire.id),
           async (): Promise<void> => {
-            await expect(changeGrimoireStatusAction(deletion)).resolves.toStrictEqual({
+            await expect(changeGrimoireStatusAction(sentRequest(deletion))).resolves.toStrictEqual({
               kind: "saved",
             });
           },
@@ -49,7 +50,9 @@ describe("grimoire status changes", () => {
       await expect(getGrimoire(member.id, grimoire.id)).resolves.toMatchObject({
         status: "deleted",
       });
-      await expect(changeGrimoireStatusAction(deletion)).resolves.toStrictEqual({ kind: "saved" });
+      await expect(changeGrimoireStatusAction(sentRequest(deletion))).resolves.toStrictEqual({
+        kind: "saved",
+      });
     });
   });
 
@@ -123,7 +126,7 @@ describe("grimoire status changes", () => {
     await signIn(await testUser());
 
     await expect(
-      changeGrimoireStatusAction({ grimoireId: "fox", status: "deleted" }),
+      changeGrimoireStatusAction(sentRequest({ grimoireId: "fox", status: "deleted" })),
     ).resolves.toStrictEqual(UNAVAILABLE);
   });
 
@@ -147,7 +150,7 @@ describe("grimoire status changes", () => {
       writeOnceRemoved(member.id, grimoire.id, () =>
         changeGrimoireStatus(member.id, grimoire.id, "deleted"),
       ),
-    ).resolves.toStrictEqual([{ status: "fulfilled", value: "missing" }]);
+    ).resolves.toStrictEqual([{ status: "fulfilled", value: { kind: "missing" } }]);
     await expect(
       getDb()
         .select({ status: grimoires.status })

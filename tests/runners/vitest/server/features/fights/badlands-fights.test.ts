@@ -31,9 +31,9 @@ describe("a fight in the Badlands", () => {
       return readBadlands(owner.id);
     }
 
-    await expect(changeFight(owner.id, { kind: "start", monster: GLUTTON.id })).resolves.toBe(
-      "unavailable",
-    );
+    await expect(
+      changeFight(owner.id, { kind: "start", monster: GLUTTON.id }),
+    ).resolves.toStrictEqual({ kind: "unavailable" });
 
     await expect(
       doesWriteExpireRead(read, () => changeFight(owner.id, { kind: "start", monster: GNOME.id })),
@@ -70,7 +70,7 @@ describe("a fight in the Badlands", () => {
         kind: "start",
         monster: GNOME.id,
       }),
-    ).resolves.toBe("saved");
+    ).resolves.toStrictEqual({ kind: "saved" });
 
     await markFloss(morningGrimoire, "2026-03-08", false);
     const { fight, experience, health } = await readActivityNow(owner.id);

@@ -10,6 +10,16 @@ import {
 
 const PERIOD = z.enum(TOTAL_PERIODS).optional();
 
+/** Reads whether to count test accounts and admins. */
+function readIncludedAccounts(
+  searchParams: URLSearchParams,
+): Pick<ReportOptions, "shouldIncludeTests" | "shouldIncludeAdmins"> {
+  return {
+    shouldIncludeTests: searchParams.has(REPORT_TESTS_PARAMETER),
+    shouldIncludeAdmins: !searchParams.has(REPORT_NO_ADMINS_PARAMETER),
+  };
+}
+
 /** Reads a report's options, or nothing when one of them can't be used. */
 function readReportOptions({ url }: Request, now: Date): ReportOptions | undefined {
   const { searchParams } = new URL(url);
@@ -23,10 +33,9 @@ function readReportOptions({ url }: Request, now: Date): ReportOptions | undefin
     : {
         from,
         period: period.data,
-        shouldIncludeTests: searchParams.has(REPORT_TESTS_PARAMETER),
-        shouldIncludeAdmins: !searchParams.has(REPORT_NO_ADMINS_PARAMETER),
+        ...readIncludedAccounts(searchParams),
         now,
       };
 }
 
-export { readReportOptions };
+export { readIncludedAccounts, readReportOptions };

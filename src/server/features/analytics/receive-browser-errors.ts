@@ -1,14 +1,16 @@
 import { BROWSER_ERRORS } from "@/domain/features/analytics/error-report.ts";
+import { isFromThisSite } from "@/server/features/accounts/browser-access.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
+import { countSender } from "@/server/features/accounts/rate-limits.ts";
 import { saveBrowserErrors } from "@/server/features/analytics/browser-errors.ts";
-import { isFromThisSite, readSmallJson } from "@/server/features/analytics/small-json.ts";
-import { countTrackingRequest } from "@/server/features/analytics/tracking-limits.ts";
+import { readSmallJson } from "@/server/features/analytics/small-json.ts";
 import { saveLater } from "@/server/shared/analytics/save-later.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 import { appErrorCaseOf } from "@/shared/app-error.ts";
 import { systemNow } from "@/shared/clock.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
+const LIMIT = { name: "tracking-errors", requests: 60, windowMinutes: 15 } as const;
 const BODY_MAX_BYTES = 131_072;
 
 async function receive(request: Request): Promise<number> {
@@ -17,7 +19,7 @@ async function receive(request: Request): Promise<number> {
   const account = (await currentUser())?.id;
   const answer = await withAppErrors(
     "countTrackingRequest",
-    () => countTrackingRequest("errors", account, headers, at),
+    () => countSender(LIMIT, account ?? headers, at),
     account,
   );
   if (answer === "limited") {

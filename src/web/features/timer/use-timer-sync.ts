@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent } from "react";
 import { SHARED_SCHEDULE, type SharedSchedule } from "@/domain/features/timer/current-timer.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
+import { ifPageShown, whenPageShown } from "@/web/shared/page-shown.ts";
 
 const SHARED_SYNC_INTERVAL_MS = 30_000;
 
@@ -45,20 +46,17 @@ function useTimerSync(
       isRefreshing = false;
     }
     function sync(): void {
-      if (!document.hidden) {
-        reportAsyncEventFailure(refresh());
-      }
+      reportAsyncEventFailure(refresh());
     }
     if (intervalMs !== undefined) {
-      sync();
-      interval = setInterval(sync, intervalMs);
+      ifPageShown(sync);
+      interval = setInterval(ifPageShown, intervalMs, sync);
     }
-    document.addEventListener("visibilitychange", sync, { signal });
-    globalThis.addEventListener("focus", sync, { signal });
-    globalThis.addEventListener("online", sync, { signal });
+    const stopListening = whenPageShown(sync, ["focus", "online"]);
     return (): void => {
       request.abort();
       clearInterval(interval);
+      stopListening();
     };
   }, [account, intervalMs]);
 }
