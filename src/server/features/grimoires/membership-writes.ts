@@ -4,24 +4,26 @@ import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
 import { grimoireInvitationOpenTo, grimoireMemberOpenTo } from "@/server/shared/db/owner-scope.ts";
-import { expireAfterWrite } from "@/server/shared/db/read-cache.ts";
+import { saveChange } from "@/server/shared/db/save-change.ts";
 import {
   grimoireInvitations,
   grimoireMembers,
 } from "@/server/shared/db/tables/grimoire-members.ts";
-import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
-async function removeFromGrimoire(
+type RemovalResult = (RemovedPerson & { readonly kind: "saved" }) | { readonly kind: "missing" };
+
+function removeFromGrimoire(
   user: UserId,
   request: { readonly grimoireId: GrimoireId; readonly person: UserId },
-): Promise<RemovedPerson["removed"] | "missing"> {
+): Promise<RemovalResult> {
   const { grimoireId, person } = request;
-  const outcome = await writeTransaction(
-    "removeFromGrimoire",
-    async (tx): Promise<RemovedPerson["removed"] | "missing"> => {
+  const changed = { accounts: [person], grimoires: [grimoireId] };
+  return saveChange(
+    { name: "removeFromGrimoire", user, changed },
+    async (tx): Promise<RemovalResult> => {
       const fighters = await lockGrimoires(tx, user, [grimoireId]);
-      if (fighters === "missing") {
-        return "missing";
+      if (fighters === undefined) {
+        return { kind: "missing" };
       }
       await saveEndedFights(
         tx,
@@ -51,15 +53,10 @@ async function removeFromGrimoire(
           when exists (select from invitation) then 'invitation'
         end as removed
       `);
-      return rows[0]?.removed ?? "missing";
+      const removed = rows[0]?.removed ?? undefined;
+      return removed === undefined ? { kind: "missing" } : { kind: "saved", removed };
     },
-    user,
   );
-  expireAfterWrite(user, outcome !== "missing", {
-    accounts: [person],
-    grimoires: [grimoireId],
-  });
-  return outcome;
 }
 
 export { removeFromGrimoire };

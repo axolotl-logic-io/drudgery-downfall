@@ -25,7 +25,7 @@ const renameGrimoireAction: UserAction<FormData> = userFormAction(
         : { text: t("grimoire.unavailable"), reason: "invalid-input" },
   },
   async ({ t, user, refuse }, { grimoireId, name }) => {
-    if ((await renameGrimoire(user.id, grimoireId, name)) === "missing") {
+    if ((await renameGrimoire(user.id, grimoireId, name)).kind === "missing") {
       return refuse("missing", t("grimoire.unavailable"));
     }
     return { kind: "saved" };

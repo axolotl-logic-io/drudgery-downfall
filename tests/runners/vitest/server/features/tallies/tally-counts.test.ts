@@ -74,8 +74,10 @@ describe("tally passages", () => {
       });
     }
 
-    await expect(set(addDays(today, 1), "1")).resolves.toBe("out-of-range");
-    await expect(set(addDays(today, -TALLY_DAYS), "1")).resolves.toBe("out-of-range");
+    await expect(set(addDays(today, 1), "1")).resolves.toStrictEqual({ kind: "out-of-range" });
+    await expect(set(addDays(today, -TALLY_DAYS), "1")).resolves.toStrictEqual({
+      kind: "out-of-range",
+    });
     await expect(set(addDays(today, 1 - TALLY_DAYS), "1")).resolves.toMatchObject({
       kind: "saved",
     });
@@ -83,7 +85,9 @@ describe("tally passages", () => {
     await expect(set(today, "999999999999")).resolves.toMatchObject({
       kind: "saved",
     });
-    await expect(increment(owner.id, grimoire.id, words.id, "1")).resolves.toBe("too-large");
+    await expect(increment(owner.id, grimoire.id, words.id, "1")).resolves.toStrictEqual({
+      kind: "too-large",
+    });
     expect((await tallyOf(owner, grimoire))?.days.at(-1)?.total).toBe("999999999999.000000");
     await expect(
       increment(owner.id, grimoire.id, words.id, "-999999999999"),
@@ -91,7 +95,7 @@ describe("tally passages", () => {
     expect((await tallyOf(owner, grimoire))?.days.at(-1)?.total).toBe("0.000000");
   });
 
-  test("a refused change expires the user's own reads when the page is out of date, and none when the total is too large", async () => {
+  test("a refused change expires the user's own reads and no one else's", async () => {
     const { owner, grimoire, passage, words } = await writing();
     const member = await testUser();
     await addMember(owner, grimoire.id, member);
@@ -112,7 +116,7 @@ describe("tally passages", () => {
     await expect(expiredBy({ ...set, total: "999999999999" })).resolves.toStrictEqual([true, true]);
     await expect(
       expiredBy({ kind: "increment", id: words.id, amount: "1" }),
-    ).resolves.toStrictEqual([false, false]);
+    ).resolves.toStrictEqual([true, false]);
 
     await writePassageContents(owner.id, grimoire.id, passage.id, {
       kind: "remove",
@@ -160,7 +164,9 @@ describe("tally passages", () => {
     const { version } = removed;
 
     expect((await readGrimoireTallies(owner.id, grimoire.id))?.tallies).toStrictEqual([]);
-    await expect(increment(owner.id, grimoire.id, words.id, "1")).resolves.toBe("missing");
+    await expect(increment(owner.id, grimoire.id, words.id, "1")).resolves.toStrictEqual({
+      kind: "missing",
+    });
 
     await writePassageContents(owner.id, grimoire.id, passage.id, {
       kind: "undo",
@@ -204,7 +210,9 @@ describe("tally passages", () => {
       ]),
     );
 
-    expect(tried).toStrictEqual(outsiders.map(() => [undefined, "missing", "missing"]));
+    expect(tried).toStrictEqual(
+      outsiders.map(() => [undefined, { kind: "missing" }, { kind: "missing" }]),
+    );
     expect((await tallyOf(owner, grimoire))?.sum).toBe("2.000000");
   });
 
@@ -229,7 +237,9 @@ describe("tally passages", () => {
     const other = await testData(owner).grimoire("Other");
     await savePassage(owner.id, other.id, { name: "Counts", type: "tally" });
 
-    await expect(increment(owner.id, other.id, words.id, "1")).resolves.toBe("missing");
+    await expect(increment(owner.id, other.id, words.id, "1")).resolves.toStrictEqual({
+      kind: "missing",
+    });
 
     const tasks = await readGrimoireTallies(owner.id, other.id);
 

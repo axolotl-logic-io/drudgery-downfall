@@ -1,7 +1,7 @@
 import { answerCli, cliProblem } from "@/server/features/cli/cli-access.ts";
 import type { CliPermission } from "@/server/features/cli/cli-permissions.ts";
 import type { ExportRefusal, ExportRequest } from "@/server/shared/export/export-download.ts";
-import { EXPORT_USERS_ALL, EXPORT_USERS_PARAMETER } from "@/shared/constants/export-file.ts";
+import { isForEveryone } from "@/server/shared/export/export-users.ts";
 
 interface CliExport {
   /** What someone needs to export their own rows. */
@@ -15,8 +15,8 @@ interface CliExport {
 
 /** Answers a request to download an account's own rows, or everyone's. */
 function answerCliExport(request: Request, { own, all, start }: CliExport): Promise<Response> {
-  const { headers, url } = request;
-  const isEveryone = new URL(url).searchParams.get(EXPORT_USERS_PARAMETER) === EXPORT_USERS_ALL;
+  const { headers } = request;
+  const isEveryone = isForEveryone(request);
   return answerCli(request, isEveryone ? all : own, async (user, now) => {
     const answer = await start({ user: user.id, isEveryone, headers, now });
     if (typeof answer !== "string") {

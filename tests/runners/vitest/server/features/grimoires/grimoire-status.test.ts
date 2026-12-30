@@ -150,7 +150,7 @@ describe("grimoire status changes", () => {
       writeOnceRemoved(member.id, grimoire.id, () =>
         changeGrimoireStatus(member.id, grimoire.id, "deleted"),
       ),
-    ).resolves.toStrictEqual([{ status: "fulfilled", value: "missing" }]);
+    ).resolves.toStrictEqual([{ status: "fulfilled", value: { kind: "missing" } }]);
     await expect(
       getDb()
         .select({ status: grimoires.status })

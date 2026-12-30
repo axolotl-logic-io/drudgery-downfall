@@ -34,7 +34,7 @@ const answerInvitationAction: UserAction<z.infer<typeof ANSWER_REQUEST>> = userA
   },
   async ({ t, user, refuse }, { grimoireId, accept }) => {
     const answer = accept ? "accept" : "decline";
-    if ((await answerInvitation(user.id, grimoireId, answer)) === "missing") {
+    if ((await answerInvitation(user.id, grimoireId, answer)).kind === "missing") {
       return refuse("missing", t("invitations.failed"));
     }
     return { kind: "saved" };
@@ -84,15 +84,15 @@ const removeFromGrimoireAction: UserAction<
     invalid: "grimoireMembers.failed",
   },
   async ({ t, user, record, refuse }, removal) => {
-    const removed = await removeFromGrimoire(user.id, removal);
-    if (removed === "missing") {
+    const result = await removeFromGrimoire(user.id, removal);
+    if (result.kind === "missing") {
       return refuse("missing", t("grimoireMembers.failed"));
     }
     if (removal.person === user.id) {
       record.saved();
       return redirect(GRIMOIRES_PATH, RedirectType.replace);
     }
-    return { kind: "saved", removed };
+    return result;
   },
 );
 

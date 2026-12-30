@@ -108,7 +108,7 @@ const removeEssayAction: UserAction<z.infer<typeof ADDRESS>> = userAction(
     invalid: "essay.essayUnavailable",
   },
   async ({ t, user, record, refuse }, address) => {
-    if ((await removeEssay(user.id, address)) === "missing") {
+    if ((await removeEssay(user.id, address)).kind === "missing") {
       return refuse("missing", t("essay.essayUnavailable"));
     }
     record.saved();
@@ -141,33 +141,33 @@ async function saveNote(
   input: NoteRequest,
 ): Promise<NoteAnswer> {
   if ("undo" in input) {
-    if ((await restoreEssayNote(user.id, input, input.undo)) === "missing") {
+    if ((await restoreEssayNote(user.id, input, input.undo)).kind === "missing") {
       return refuse("missing", t("essay.notes.restoreFailed"));
     }
     return { kind: "saved" };
   }
   const { id, opened, text } = input;
   if (id === undefined) {
-    if ((await addEssayNote(user.id, input, text)) === "missing") {
+    if ((await addEssayNote(user.id, input, text)).kind === "missing") {
       return refuse("missing", t("essay.essayUnavailable"));
     }
     return { kind: "saved" };
   }
   if (opened === undefined) {
-    const undo = await removeEssayNote(user.id, input, id);
-    if (undo === "missing") {
+    const removed = await removeEssayNote(user.id, input, id);
+    if (removed.kind === "missing") {
       return refuse("missing", t("essay.notes.unavailable"));
     }
-    return { kind: "saved", undo };
+    return removed;
   }
   const result = await editEssayNote(user.id, input, { id, opened, text });
-  if (result === "saved") {
-    return { kind: "saved" };
+  if (result.kind === "outdated") {
+    return { ...refuse("outdated", t("essay.notes.changed")), latest: result.latest };
   }
-  if (result === "missing") {
+  if (result.kind === "missing") {
     return refuse("missing", t("essay.notes.unavailable"));
   }
-  return { ...refuse("outdated", t("essay.notes.changed")), latest: result.latest };
+  return { kind: "saved" };
 }
 
 const saveEssayNoteAction: UserAction<NoteRequest, NoteAnswer> = userAction(

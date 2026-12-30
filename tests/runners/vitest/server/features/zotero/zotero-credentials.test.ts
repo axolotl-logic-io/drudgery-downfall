@@ -47,10 +47,16 @@ describe("stored Zotero credentials", () => {
 
     expect(replacedKey).not.toContain(apiKey);
     await expect(saveZoteroConnection(owner, apiKey, access)).resolves.toBeUndefined();
-    await expect(endZoteroConnection(owner, earlierKey)).resolves.toBe("missing");
+    await expect(endZoteroConnection(owner, earlierKey)).resolves.toStrictEqual({
+      kind: "missing",
+    });
     await expect(readZoteroKey(owner)).resolves.toMatchObject({ apiKey });
-    await expect(endZoteroConnection(owner, replacedKey)).resolves.toBe("missing");
-    await expect(endZoteroConnection(owner, await sealedKeyOf(owner))).resolves.toBe("ended");
+    await expect(endZoteroConnection(owner, replacedKey)).resolves.toStrictEqual({
+      kind: "missing",
+    });
+    await expect(endZoteroConnection(owner, await sealedKeyOf(owner))).resolves.toStrictEqual({
+      kind: "saved",
+    });
     await expect(readZoteroKey(owner)).resolves.toBeUndefined();
   });
 

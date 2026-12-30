@@ -16,12 +16,12 @@ import {
   CLI_REVOKE_PATH,
   CLI_TOKEN_PATH,
 } from "@/shared/constants/cli.ts";
+import { NO_STORE } from "@/shared/constants/http-headers.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { SECONDS_PER_MINUTE } from "@/shared/constants/time.ts";
 
 const BODY_MAX_BYTES = 8192;
 const FORM_TYPE = "application/x-www-form-urlencoded";
-const NO_STORE = { "Cache-Control": "private, no-store" } as const;
 
 const APPROVAL_COOKIE = {
   name: CLI_APPROVAL_COOKIE,

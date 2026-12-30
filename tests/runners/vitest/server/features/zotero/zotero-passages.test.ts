@@ -48,9 +48,9 @@ describe("access to a Zotero List passage", () => {
       ),
     ).resolves.toStrictEqual(
       others.map(() => ({
-        sync: "missing",
-        settings: "missing",
-        remove: "missing",
+        sync: { kind: "missing" },
+        settings: { kind: "missing" },
+        remove: { kind: "missing" },
         import: { kind: "missing" },
       })),
     );
@@ -85,12 +85,16 @@ describe("a Zotero List passage that is gone", () => {
 
     await expect(
       doesWriteExpireRead(overview, async () => {
-        await expect(syncZoteroPassage(owner.id, grimoireId, passageId)).resolves.toBe("missing");
+        await expect(syncZoteroPassage(owner.id, grimoireId, passageId)).resolves.toStrictEqual({
+          kind: "missing",
+        });
       }),
     ).resolves.toBe(true);
     await expect(
       doesWriteExpireRead(overview, async () => {
-        await expect(removeZoteroPassage(owner.id, grimoireId, passageId)).resolves.toBe("missing");
+        await expect(removeZoteroPassage(owner.id, grimoireId, passageId)).resolves.toStrictEqual({
+          kind: "missing",
+        });
       }),
     ).resolves.toBe(true);
   });

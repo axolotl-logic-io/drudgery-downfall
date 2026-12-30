@@ -14,6 +14,7 @@ import {
   moveZoteroReference,
 } from "@/server/features/zotero/zotero-reference-writes.ts";
 import { syncZoteroPassage } from "@/server/features/zotero/zotero-sync.ts";
+import type { WriteResult } from "@/server/shared/db/save-change.ts";
 import { MOST_ZOTERO_OBJECTS } from "@/shared/constants/zotero.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
@@ -42,16 +43,16 @@ const syncZoteroPassageAction: UserAction<PassageRequest> = userAction(
     invalid: "zotero.settings.unavailable",
   },
   async ({ t, user, refuse }, { grimoireId, passageId }) => {
-    const outcome = await syncZoteroPassage(user.id, grimoireId, passageId);
-    switch (outcome) {
-      case "synced":
+    const { kind } = await syncZoteroPassage(user.id, grimoireId, passageId);
+    switch (kind) {
+      case "saved":
         return { kind: "saved" };
       case "missing":
-        return refuse(outcome, t("zotero.settings.unavailable"));
+        return refuse(kind, t("zotero.settings.unavailable"));
       case "already-syncing":
-        return refuse(outcome, t("zotero.list.alreadySyncing"));
+        return refuse(kind, t("zotero.list.alreadySyncing"));
       default:
-        return refuse(outcome, t(`zotero.problems.${outcome}`, { max: MOST_ZOTERO_OBJECTS }));
+        return refuse(kind, t(`zotero.problems.${kind}`, { max: MOST_ZOTERO_OBJECTS }));
     }
   },
 );
@@ -59,7 +60,7 @@ const syncZoteroPassageAction: UserAction<PassageRequest> = userAction(
 function changeReference(
   user: UserId,
   { change, ...place }: ReferenceRequest,
-): Promise<"saved" | "unchanged" | "missing" | "closed"> {
+): Promise<WriteResult<"unchanged" | "missing" | "closed">> {
   const where = { ...place, referenceId: change.id };
   switch (change.kind) {
     case "mark":
@@ -82,12 +83,12 @@ const changeZoteroReferenceAction: UserAction<
     invalid: "zotero.settings.unavailable",
   },
   async ({ t, user, refuse }, request) => {
-    const outcome = await changeReference(user.id, request);
-    switch (outcome) {
+    const { kind } = await changeReference(user.id, request);
+    switch (kind) {
       case "missing":
-        return refuse(outcome, t("zotero.list.referenceGone"));
+        return refuse(kind, t("zotero.list.referenceGone"));
       case "closed":
-        return refuse(outcome, t("zotero.list.marksClosed"));
+        return refuse(kind, t("zotero.list.marksClosed"));
       default:
         return { kind: "saved" };
     }
@@ -102,7 +103,7 @@ const removeZoteroPassageAction: UserAction<PassageRequest> = userAction(
     invalid: "zotero.settings.unavailable",
   },
   async ({ t, user, record, refuse }, { grimoireId, passageId }) => {
-    if ((await removeZoteroPassage(user.id, grimoireId, passageId)) === "missing") {
+    if ((await removeZoteroPassage(user.id, grimoireId, passageId)).kind === "missing") {
       return refuse("missing", t("zotero.settings.unavailable"));
     }
     record.saved();

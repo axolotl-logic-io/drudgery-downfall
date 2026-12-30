@@ -14,7 +14,7 @@ const changeHomePinAction: UserAction<z.infer<typeof CHANGE>> = userAction(
     if (change.kind === "pin") {
       record.named(change.pinned ? "home.pin" : "home.unpin");
     }
-    if ((await changeHomePins(user.id, change)) === "missing") {
+    if ((await changeHomePins(user.id, change)).kind === "missing") {
       return refuse("missing", t("home.pinFailed"));
     }
     return { kind: "saved" };

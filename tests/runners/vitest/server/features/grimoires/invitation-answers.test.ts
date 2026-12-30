@@ -57,7 +57,7 @@ describe("answering an invitation to a grimoire", () => {
 
     await expect(
       removeFromGrimoire(owner.id, { grimoireId: first.id, person: user.id }),
-    ).resolves.toBe("invitation");
+    ).resolves.toStrictEqual({ kind: "saved", removed: "invitation" });
 
     await signIn(user);
 

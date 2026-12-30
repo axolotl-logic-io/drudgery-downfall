@@ -11,6 +11,7 @@ import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 import { AppError } from "@/shared/app-error.ts";
 import { systemNow } from "@/shared/clock.ts";
 import { CLI_CLIENT_ID } from "@/shared/constants/cli.ts";
+import { NO_STORE } from "@/shared/constants/http-headers.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
 interface CliUser extends CliAccount {
@@ -30,8 +31,6 @@ const PROBLEM_STATUS: Readonly<Record<CliProblem, number>> = {
   "signed-out": HTTP_STATUS.unauthorized,
   "site-fault": HTTP_STATUS.internalServerError,
 };
-
-const NO_STORE = { "Cache-Control": "private, no-store" } as const;
 
 function cliAnswer(value: object): Response {
   return Response.json(value, { headers: NO_STORE });

@@ -6,23 +6,23 @@ import { passageNameOf } from "@/server/features/zotero/zotero-values.ts";
 import { lockOwnedZoteroPassage } from "@/server/features/zotero/zotero-write-locks.ts";
 import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
 import { passageOwnedBy, zoteroPassageOwnedBy } from "@/server/shared/db/owner-scope.ts";
-import { expireReads } from "@/server/shared/db/read-cache.ts";
+import { saveChange, type WriteResult } from "@/server/shared/db/save-change.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { zoteroPassages } from "@/server/shared/db/tables/zotero.ts";
-import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
-async function saveZoteroPassageSettings(
+function saveZoteroPassageSettings(
   owner: UserId,
   address: PassageAddress,
   { name, checkable }: { readonly name: string; readonly checkable: boolean },
-): Promise<"saved" | "missing" | PassageNameConflict> {
+): Promise<WriteResult | PassageNameConflict> {
   const { grimoireId, passageId } = address;
-  const outcome = await writeTransaction(
-    "saveZoteroPassageSettings",
-    async (tx) => {
+  const changed = { grimoires: [grimoireId] };
+  return saveChange(
+    { name: "saveZoteroPassageSettings", user: owner, changed },
+    async (tx): Promise<WriteResult | PassageNameConflict> => {
       const current = await lockOwnedZoteroPassage(tx, owner, address, "no key update");
       if (current === undefined) {
-        return "missing";
+        return { kind: "missing" };
       }
       const isNameFree = sql`not exists (select from conflict)`;
       const zotero = tx
@@ -46,16 +46,11 @@ async function saveZoteroPassageSettings(
       `);
       const [taken] = rows;
       if (taken !== undefined) {
-        return { kind: "name-taken" as const, ...taken.conflict };
+        return { kind: "name-taken", ...taken.conflict };
       }
-      return "saved";
+      return { kind: "saved" };
     },
-    owner,
   );
-  if (outcome === "saved") {
-    expireReads({ grimoires: [grimoireId] });
-  }
-  return outcome;
 }
 
 export { saveZoteroPassageSettings };

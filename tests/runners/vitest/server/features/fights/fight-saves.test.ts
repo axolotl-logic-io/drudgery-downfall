@@ -49,7 +49,7 @@ describe("saving a finished fight", () => {
 
     expect(settled).toMatchObject([
       { status: "fulfilled", value: { kind: "saved" } },
-      { status: "fulfilled", value: "saved" },
+      { status: "fulfilled", value: { kind: "saved" } },
     ]);
     await expect(bothOutcomes(setup)).resolves.toStrictEqual(before);
   });
@@ -65,7 +65,9 @@ describe("the Undo of a Flee", () => {
     await expect(storedResult(fight)).resolves.toMatchObject({
       outcome: "fled",
     });
-    await expect(changeFight(owner.id, { kind: "undo-flee", fight })).resolves.toBe("saved");
+    await expect(changeFight(owner.id, { kind: "undo-flee", fight })).resolves.toStrictEqual({
+      kind: "saved",
+    });
 
     await expect(storedResult(fight)).resolves.toBeNull();
     expect((await readActivityNow(owner.id)).fight?.id).toBe(fight);
@@ -84,7 +86,7 @@ describe("the Undo of a Flee", () => {
 
     expect(settled).toMatchObject([
       { status: "fulfilled", value: { kind: "saved" } },
-      { status: "fulfilled", value: "saved" },
+      { status: "fulfilled", value: { kind: "saved" } },
     ]);
     await expect(storedResult(fight)).resolves.toBeNull();
     expect((await readActivityNow(owner.id)).fight?.id).toBe(fight);

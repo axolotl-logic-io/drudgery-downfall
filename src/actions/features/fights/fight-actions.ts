@@ -33,7 +33,7 @@ const changeFightAction: UserAction<z.infer<typeof CHANGE>> = userAction(
     failed: "fights.unavailable",
   },
   async ({ t, user, refuse }, change) => {
-    if ((await changeFight(user.id, change)) === "unavailable") {
+    if ((await changeFight(user.id, change)).kind === "unavailable") {
       return refuse("unavailable", t("fights.unavailable"));
     }
     return { kind: "saved" };

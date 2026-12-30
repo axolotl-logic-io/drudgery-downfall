@@ -65,7 +65,7 @@ const changeGrimoireStatusAction: UserAction<z.infer<typeof STATUS_REQUEST>> = u
     invalid: "grimoire.unavailable",
   },
   async ({ t, user, refuse }, { grimoireId, status }) => {
-    if ((await changeGrimoireStatus(user.id, grimoireId, status)) === "missing") {
+    if ((await changeGrimoireStatus(user.id, grimoireId, status)).kind === "missing") {
       return refuse("missing", t("grimoire.unavailable"));
     }
     return { kind: "saved" };

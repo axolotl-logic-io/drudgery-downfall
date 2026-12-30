@@ -11,7 +11,7 @@ const ratePairAction: UserAction<RatedPair> = userAction(
     if (!user.isPrioritizeOn) {
       return refuse("unavailable", t("priorities.failed"));
     }
-    if ((await ratePair(user.id, pair)) === "missing") {
+    if ((await ratePair(user.id, pair)).kind === "missing") {
       return refuse("missing", t("priorities.unavailable"));
     }
     return { kind: "saved" };

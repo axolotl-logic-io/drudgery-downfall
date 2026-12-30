@@ -1,7 +1,8 @@
 import { BROWSER_ERRORS } from "@/domain/features/analytics/error-report.ts";
+import { isFromThisSite } from "@/server/features/accounts/browser-access.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { saveBrowserErrors } from "@/server/features/analytics/browser-errors.ts";
-import { isFromThisSite, readSmallJson } from "@/server/features/analytics/small-json.ts";
+import { readSmallJson } from "@/server/features/analytics/small-json.ts";
 import { countTrackingRequest } from "@/server/features/analytics/tracking-limits.ts";
 import { saveLater } from "@/server/shared/analytics/save-later.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";

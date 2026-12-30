@@ -17,7 +17,7 @@ const changeSnoozesAction: UserAction<SnoozeChange> = userAction(
   { name: "task.snooze", schema: SNOOZE_CHANGE, failed: "inbox.failed" },
   async ({ t, user, record, refuse }, change) => {
     record.named(actionOf(change));
-    if ((await changeSnoozes(user.id, change)) === "missing") {
+    if ((await changeSnoozes(user.id, change)).kind === "missing") {
       return refuse("missing", t("inbox.unavailable"));
     }
     return { kind: "saved" };

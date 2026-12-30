@@ -187,7 +187,7 @@ describe("a stale save by a member who leaves while it waits", () => {
               grimoireId: address.grimoireId,
               person: member.id,
             }),
-          ).resolves.toBe("member");
+          ).resolves.toStrictEqual({ kind: "saved", removed: "member" });
         },
         () => saveParagraph(member.id, address, { id, version, text: "Too late." }),
       ),

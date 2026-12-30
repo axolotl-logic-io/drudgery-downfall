@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { TimerPhase, TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { systemNowMs } from "@/shared/clock.ts";
 import { msUntilNextSecond, timerPhaseAt } from "@/shared/features/timer/schedule.ts";
+import { whenPageShown } from "@/web/shared/page-shown.ts";
 
 interface TimerNow {
   readonly now: number;
@@ -20,16 +21,11 @@ function useTimerNow(schedule: TimerSchedule): TimerNow | undefined {
       setNow(time);
       timeout = setTimeout(tick, msUntilNextSecond(periods, time));
     }
-    function tickWhenShown(): void {
-      if (document.visibilityState === "visible") {
-        tick();
-      }
-    }
     tick();
-    document.addEventListener("visibilitychange", tickWhenShown);
+    const stopListening = whenPageShown(tick);
     return (): void => {
       clearTimeout(timeout);
-      document.removeEventListener("visibilitychange", tickWhenShown);
+      stopListening();
     };
   }, [workMinutes, breakMinutes, startMs]);
   if (now === undefined) {

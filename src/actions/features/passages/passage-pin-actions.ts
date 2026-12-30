@@ -39,7 +39,7 @@ const changePassagePinAction: UserAction<PassagePinRequest> = userAction(
     if (change.kind === "pin") {
       record.named(change.pinned ? "passage.pin" : "passage.unpin");
     }
-    if ((await changePin(user.id, grimoireId, change)) === "missing") {
+    if ((await changePin(user.id, grimoireId, change)).kind === "missing") {
       return refuse("missing", t("passages.unavailable"));
     }
     return { kind: "saved" };

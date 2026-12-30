@@ -146,7 +146,7 @@ describe("grimoire members", () => {
     const removal = { grimoireId: grimoire.id, person: member.id };
     await removeFromGrimoire(owner.id, removal);
 
-    await expect(removeFromGrimoire(owner.id, removal)).resolves.toBe("missing");
+    await expect(removeFromGrimoire(owner.id, removal)).resolves.toStrictEqual({ kind: "missing" });
   });
 
   test("removing or inviting when it is too late refreshes what the member sees", async () => {

@@ -112,7 +112,7 @@ describe("a grimoire's streak history", () => {
     const { zone, midnight, before, after, again, last } = row;
     const { owner, grimoire, stretch } = await morningTasks(row.cadence);
 
-    await expect(saveTimeZone(owner.id, zone)).resolves.toBe("saved");
+    await expect(saveTimeZone(owner.id, zone)).resolves.toStrictEqual({ kind: "saved" });
 
     await addedAt(grimoire, STREAKS_ADDED);
     const task = taskIdentity(stretch);

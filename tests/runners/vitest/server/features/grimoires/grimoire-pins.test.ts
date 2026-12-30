@@ -38,7 +38,7 @@ describe("personal grimoire pins", () => {
     ).resolves.toStrictEqual({
       kind: "saved",
     });
-    await expect(pinGrimoire(her.id, first.id, true)).resolves.toBe("unchanged");
+    await expect(pinGrimoire(her.id, first.id, true)).resolves.toStrictEqual({ kind: "unchanged" });
     expect((await read()).map(({ id }) => id)).toStrictEqual([first.id, second.id]);
     await expect(
       doesWriteExpireRead(read, () =>
@@ -85,7 +85,9 @@ describe("personal grimoire pins", () => {
       ),
     ).resolves.toBe(true);
     expect(pinRows(await read())).toStrictEqual([[first.id], [second.id, third.id]]);
-    await expect(placeGrimoirePin(her.id, { grimoireId: first.id })).resolves.toBe("saved");
+    await expect(placeGrimoirePin(her.id, { grimoireId: first.id })).resolves.toStrictEqual({
+      kind: "saved",
+    });
     expect(pinRows(await read())).toStrictEqual([[second.id], [third.id, first.id]]);
   });
 

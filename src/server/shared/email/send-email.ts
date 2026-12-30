@@ -3,6 +3,7 @@ import type { EmailMessage } from "@/server/shared/email/email-message.ts";
 import { writeToOutbox } from "@/server/shared/email/outbox.ts";
 import { sendWithResend } from "@/server/shared/email/resend.ts";
 import { readEmailOutboxDir, readEmailTransport, readResendApiKey } from "@/server/shared/env.ts";
+import { waitFor } from "@/server/shared/wait-for.ts";
 
 const SECOND_TRY_WAIT_MS = 1000;
 const THIRD_TRY_WAIT_MS = 3000;
@@ -14,12 +15,6 @@ async function sendEmail(message: EmailMessage): Promise<void> {
     return;
   }
   await sendWithResend(message, readResendApiKey(), fetch);
-}
-
-function waitFor(milliseconds: number): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, milliseconds);
-  });
 }
 
 async function sendEmailWithRetries(

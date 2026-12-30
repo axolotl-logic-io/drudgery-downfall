@@ -36,7 +36,7 @@ const changeGrimoirePinAction: UserAction<GrimoirePinChange> = userAction(
     if (change.kind === "pin") {
       record.named(change.pinned ? "grimoire.pin" : "grimoire.unpin");
     }
-    if ((await changePin(user.id, change)) === "missing") {
+    if ((await changePin(user.id, change)).kind === "missing") {
       return refuse("missing", t("grimoiresPage.failed"));
     }
     return { kind: "saved" };
@@ -50,7 +50,7 @@ const setGrimoirePinPassagesAction: UserAction<z.infer<typeof PASSAGES_REQUEST>>
     failed: "grimoiresPage.failed",
   },
   async ({ t, user, refuse }, { grimoireId, passageIds }) => {
-    if ((await setGrimoirePinPassages(user.id, grimoireId, passageIds)) === "missing") {
+    if ((await setGrimoirePinPassages(user.id, grimoireId, passageIds)).kind === "missing") {
       return refuse("missing", t("grimoiresPage.failed"));
     }
     return { kind: "saved" };

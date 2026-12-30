@@ -51,23 +51,35 @@ describe("a grimoire's pinned passages", () => {
 
     await expect(pinnedNames(owner, grimoire, all)).resolves.toStrictEqual([tasks.name]);
 
-    await expect(pinPassage(owner.id, grimoire.id, counts.id, true)).resolves.toBe("saved");
-    await expect(pinPassage(owner.id, grimoire.id, quotes.id, true)).resolves.toBe("saved");
+    await expect(pinPassage(owner.id, grimoire.id, counts.id, true)).resolves.toStrictEqual({
+      kind: "saved",
+    });
+    await expect(pinPassage(owner.id, grimoire.id, quotes.id, true)).resolves.toStrictEqual({
+      kind: "saved",
+    });
     await expect(pinnedNames(owner, grimoire, all)).resolves.toStrictEqual([
       tasks.name,
       counts.name,
       quotes.name,
     ]);
 
-    await expect(pinPassage(owner.id, grimoire.id, counts.id, true)).resolves.toBe("unchanged");
-    await expect(pinPassage(owner.id, grimoire.id, tasks.id, false)).resolves.toBe("saved");
-    await expect(pinPassage(owner.id, grimoire.id, ideas.id, false)).resolves.toBe("unchanged");
+    await expect(pinPassage(owner.id, grimoire.id, counts.id, true)).resolves.toStrictEqual({
+      kind: "unchanged",
+    });
+    await expect(pinPassage(owner.id, grimoire.id, tasks.id, false)).resolves.toStrictEqual({
+      kind: "saved",
+    });
+    await expect(pinPassage(owner.id, grimoire.id, ideas.id, false)).resolves.toStrictEqual({
+      kind: "unchanged",
+    });
     await expect(pinnedNames(owner, grimoire, all)).resolves.toStrictEqual([
       counts.name,
       quotes.name,
     ]);
 
-    await expect(pinPassage(owner.id, grimoire.id, tasks.id, true)).resolves.toBe("saved");
+    await expect(pinPassage(owner.id, grimoire.id, tasks.id, true)).resolves.toStrictEqual({
+      kind: "saved",
+    });
     await expect(pinnedNames(owner, grimoire, all)).resolves.toStrictEqual([
       counts.name,
       quotes.name,
@@ -88,7 +100,7 @@ describe("a grimoire's pinned passages", () => {
         passageId: counts.id,
         target: ideas.id,
       }),
-    ).resolves.toBe("saved");
+    ).resolves.toStrictEqual({ kind: "saved" });
     await expect(pinnedNames(owner, grimoire, all)).resolves.toStrictEqual([
       tasks.name,
       counts.name,
@@ -101,7 +113,7 @@ describe("a grimoire's pinned passages", () => {
         passageId: tasks.id,
         target: undefined,
       }),
-    ).resolves.toBe("saved");
+    ).resolves.toStrictEqual({ kind: "saved" });
     await expect(pinnedNames(owner, grimoire, all)).resolves.toStrictEqual([
       counts.name,
       ideas.name,
@@ -150,13 +162,13 @@ describe("a grimoire's pinned passages", () => {
         passageId: ideas.id,
         target: tasks.id,
       }),
-    ).resolves.toBe("missing");
+    ).resolves.toStrictEqual({ kind: "missing" });
     await expect(
       placePinnedPassage(owner.id, grimoire.id, {
         passageId: quotes.id,
         target: counts.id,
       }),
-    ).resolves.toBe("missing");
+    ).resolves.toStrictEqual({ kind: "missing" });
     await expect(pinnedNames(owner, grimoire, all)).resolves.toStrictEqual([
       tasks.name,
       quotes.name,

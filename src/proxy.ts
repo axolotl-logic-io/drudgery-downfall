@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { requestedDestination, signInPath } from "@/server/features/accounts/local-path.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
+import { NO_STORE } from "@/shared/constants/http-headers.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import {
   CREDITS_PATH,
@@ -42,7 +43,7 @@ export function proxy(request: NextRequest): Response {
   if (request.method === "GET" && headers.has("next-router-segment-prefetch")) {
     return new Response(null, {
       status: HTTP_STATUS.noContent,
-      headers: { "Cache-Control": "private, no-store" },
+      headers: NO_STORE,
     });
   }
   const signIn = signInPath(requestedDestination(headers));

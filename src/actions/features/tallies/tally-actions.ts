@@ -44,10 +44,10 @@ async function saveTallyDay(
 ): Promise<ActionResult<SavedTallyDay>> {
   record.at({ taskId: change.id });
   const result = await writeTallyDay(user.id, grimoireId, change);
-  if (typeof result !== "string") {
+  if (result.kind === "saved") {
     return result;
   }
-  const refusal: TallyRefusal = result;
+  const refusal: TallyRefusal = result.kind;
   const text = t(`tallies.problems.${refusal}`, {
     whole: AMOUNT_WHOLE_DIGITS,
     decimals: AMOUNT_DECIMAL_PLACES,

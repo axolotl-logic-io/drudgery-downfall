@@ -27,7 +27,7 @@ async function prefer(user: User, winner: Task, loser: Task): Promise<void> {
     second: loser.id,
     result: "win",
   });
-  requireTestCondition(outcome === "saved", "The result was not saved");
+  requireTestCondition(outcome.kind === "saved", "The result was not saved");
 }
 
 async function checkOff(user: User, grimoire: Grimoire, { id }: Task): Promise<void> {

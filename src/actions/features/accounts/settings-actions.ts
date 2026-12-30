@@ -55,7 +55,7 @@ const setTimeZone: UserAction<FormData> = userFormAction(
     }),
   },
   async ({ t, user, refuse }, { timeZone }) => {
-    if ((await saveTimeZone(user.id, timeZone)) === "missing") {
+    if ((await saveTimeZone(user.id, timeZone)).kind === "missing") {
       return refuse("invalid-input", t("account.timeZoneUnknown"), "timeZone");
     }
     return { kind: "saved" };

@@ -1,6 +1,7 @@
 import { requestedStart } from "@/server/features/analytics/report-window.ts";
 import { answerCli, cliAnswer, cliProblem } from "@/server/features/cli/cli-access.ts";
 import { readFeedback } from "@/server/features/feedback/feedback-reads.ts";
+import { isForEveryone } from "@/server/shared/export/export-users.ts";
 import {
   READ_ALL_FEEDBACK,
   READ_OWN_FEEDBACK,
@@ -8,11 +9,10 @@ import {
   REPORT_SINCE_PARAMETER,
   REPORT_TESTS_PARAMETER,
 } from "@/shared/constants/cli.ts";
-import { EXPORT_USERS_ALL, EXPORT_USERS_PARAMETER } from "@/shared/constants/export-file.ts";
 
 export function GET(request: Request): Promise<Response> {
   const { searchParams } = new URL(request.url);
-  const isEveryone = searchParams.get(EXPORT_USERS_PARAMETER) === EXPORT_USERS_ALL;
+  const isEveryone = isForEveryone(request);
   const since = searchParams.get(REPORT_SINCE_PARAMETER);
   return answerCli(
     request,

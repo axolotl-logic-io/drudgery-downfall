@@ -57,11 +57,5 @@ function readSmallText(request: Request, maxBytes: number): Promise<SmallBody<st
   return readSmall(request, maxBytes, (body) => body.text());
 }
 
-// Every current browser sends this header, so another site can't post here
-// from someone's browser.
-function isFromThisSite(request: Request): boolean {
-  return request.headers.get("sec-fetch-site") === "same-origin";
-}
-
 export type { SmallJson };
-export { isFromThisSite, readSmallJson, readSmallText };
+export { readSmallJson, readSmallText };

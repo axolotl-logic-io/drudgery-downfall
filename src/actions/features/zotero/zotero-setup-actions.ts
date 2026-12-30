@@ -109,7 +109,7 @@ const createZoteroPassage: UserAction<FormData, ActionProblem> = userFormAction(
   async ({ t, user, record, refuse }, { grimoireId, ...collection }) => {
     const outcome = await importZoteroCollection(user.id, grimoireId, collection);
     switch (outcome.kind) {
-      case "added":
+      case "saved":
         record.saved();
         record.at({ passageId: outcome.id });
         return redirect(grimoirePath(grimoireId, outcome.id));
@@ -151,13 +151,14 @@ const saveZoteroPassageSettingsAction: UserAction<FormData> = userFormAction(
   },
   async ({ t, user, refuse }, { grimoireId, passageId, ...settings }) => {
     const outcome = await saveZoteroPassageSettings(user.id, { grimoireId, passageId }, settings);
-    if (outcome === "saved") {
-      return { kind: "saved" };
+    switch (outcome.kind) {
+      case "missing":
+        return refuse("missing", t("zotero.settings.unavailable"));
+      case "name-taken":
+        return refuse("name-taken", nameTaken(t, outcome), "name");
+      default:
+        return { kind: "saved" };
     }
-    if (outcome === "missing") {
-      return refuse("missing", t("zotero.settings.unavailable"));
-    }
-    return refuse("name-taken", nameTaken(t, outcome), "name");
   },
 );
 

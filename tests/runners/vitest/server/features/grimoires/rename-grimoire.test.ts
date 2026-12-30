@@ -56,7 +56,7 @@ describe("renaming a grimoire", () => {
       writeOnceRemoved(member.id, grimoire.id, () =>
         renameGrimoire(member.id, grimoire.id, GRIMOIRE_NAME.parse("Owl roost")),
       ),
-    ).resolves.toStrictEqual([{ status: "fulfilled", value: "missing" }]);
+    ).resolves.toStrictEqual([{ status: "fulfilled", value: { kind: "missing" } }]);
     expect((await getGrimoire(owner.id, grimoire.id))?.name).toBe("Fox den");
   });
 

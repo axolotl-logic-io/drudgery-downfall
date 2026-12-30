@@ -68,12 +68,11 @@ async function grimoireWithEveryRole(): Promise<{
   if (kept.kind !== "saved") {
     throw new Error("The member's task was not saved");
   }
-  if (
-    (await removeFromGrimoire(owner.id, {
-      grimoireId: grimoire.id,
-      person: removed.id,
-    })) !== "member"
-  ) {
+  const removal = await removeFromGrimoire(owner.id, {
+    grimoireId: grimoire.id,
+    person: removed.id,
+  });
+  if (removal.kind !== "saved") {
     throw new Error("The member was not removed");
   }
   await getDb().insert(events).values({
