@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
 import { inboxTasks } from "@/rules/features/inbox/inbox.ts";
+import { tasksConsistency } from "@/rules/features/streaks/consistency.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { readHome } from "@/server/features/home/home-reads.ts";
@@ -15,6 +16,7 @@ import {
   InboxTasks,
   UnsnoozeTasks,
 } from "@/web/features/inbox/inbox-tasks.tsx";
+import { ConsistencyMonitor } from "@/web/features/streaks/consistency-monitor.tsx";
 import { RecurringTasks } from "@/web/features/streaks/recurring-tasks.tsx";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -30,6 +32,7 @@ export default async function HomePage(): Promise<JSX.Element> {
     {
       pins,
       streaks,
+      taskYears,
       oneOffs,
       snoozes,
       usualPlaces,
@@ -70,6 +73,14 @@ export default async function HomePage(): Promise<JSX.Element> {
               detail: t("taskWords.taskCount", {
                 count: streaks.flatMap(({ tasks }) => tasks).length,
               }),
+            },
+            consistency: {
+              body: (
+                <ConsistencyMonitor
+                  tasks={tasksConsistency(streaks, taskYears)}
+                />
+              ),
+              detail: undefined,
             },
             inbox: {
               body: <HomeInbox moveGrimoires={moveGrimoires} />,

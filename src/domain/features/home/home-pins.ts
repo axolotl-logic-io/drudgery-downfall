@@ -4,7 +4,13 @@ import type {
   PinChange,
 } from "@/domain/features/passages/passage-pin-layout.ts";
 
-const HOME_WIDGET = z.enum(["vitals", "fight", "recurring", "inbox"]);
+const HOME_WIDGET = z.enum([
+  "vitals",
+  "fight",
+  "recurring",
+  "consistency",
+  "inbox",
+]);
 
 type HomeWidget = z.infer<typeof HOME_WIDGET>;
 type HomePin = PassagePin<HomeWidget>;

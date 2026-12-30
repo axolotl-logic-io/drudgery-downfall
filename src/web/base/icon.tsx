@@ -1,6 +1,8 @@
 import {
   ArchiveRestore,
+  ArrowDown,
   ArrowRight,
+  ArrowUp,
   BookOpen,
   ChessKnight,
   LockKeyhole,
@@ -28,6 +30,7 @@ const ICON_PATHS = {
   grip: {
     stroke: "M5.5 3h.01M10.5 3h.01M5.5 8h.01M10.5 8h.01M5.5 13h.01M10.5 13h.01",
   },
+  chart: { stroke: "M2 14h12M4 11.5V8M8 11.5V3M12 11.5V6" },
   check: { stroke: "M3 8l3 3 7-7" },
   filter: { stroke: "M2.5 3h11L9.25 8.25v4.25l-2.5 1.25v-5.5z" },
   "move-task": { stroke: "M2.5 8h8M8 5l3 3-3 3M13.5 2.5v11" },
@@ -102,7 +105,9 @@ const ICON_PATHS = {
 } as const;
 
 const LUCIDE_ICONS = {
+  "arrow-down": ArrowDown,
   "arrow-right": ArrowRight,
+  "arrow-up": ArrowUp,
   "book-open": BookOpen,
   lock: LockKeyhole,
   bury: Shovel,
@@ -137,6 +142,7 @@ const ICON_TONES = {
   muted: "text-muted",
   line: "text-line",
   health: "text-health",
+  heal: "text-heal",
   experience: "text-experience",
 };
 

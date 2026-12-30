@@ -4,7 +4,13 @@ const mergeClasses = extendTailwindMerge({
   extend: {
     theme: {
       animate: ["experience-arrival", "pop-in", "pop-out", "trail-loading"],
-      container: ["fight-progress", "fight-stats", "folio", "streak-table"],
+      container: [
+        "consistency",
+        "fight-progress",
+        "fight-stats",
+        "folio",
+        "streak-table",
+      ],
       font: [
         "action",
         "body",
@@ -108,6 +114,8 @@ const mergeClasses = extendTailwindMerge({
           "grid-cols": [
             "add-box-cadence",
             "badlands-monsters",
+            "consistency",
+            "consistency-compact",
             "control-row",
             "editable-cards",
             "fight-stats",

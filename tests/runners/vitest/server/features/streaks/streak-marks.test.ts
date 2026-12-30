@@ -26,7 +26,7 @@ import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
 import type { MarkChange } from "@/domain/features/streaks/streaks.ts";
-import { addPeriods } from "@/rules/features/streaks/streaks.ts";
+import { addPeriods, periodOf } from "@/rules/features/streaks/streaks.ts";
 import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { markTaskPeriod } from "@/server/features/streaks/streak-writes.ts";
@@ -252,7 +252,7 @@ describe("marking weeks in Home's streaks", () => {
     ).resolves.toStrictEqual({ kind: "saved" });
     await expect(
       checkOffDates(owner, grimoire, number, now),
-    ).resolves.toStrictEqual([lastWeek, today]);
+    ).resolves.toStrictEqual([lastWeek, periodOf(today, "weekly")]);
 
     await expect(
       Promise.all([
@@ -280,6 +280,6 @@ describe("marking weeks in Home's streaks", () => {
     ).resolves.toStrictEqual({ kind: "saved" });
     await expect(
       checkOffDates(owner, grimoire, number, now),
-    ).resolves.toStrictEqual([today]);
+    ).resolves.toStrictEqual([periodOf(today, "weekly")]);
   });
 });

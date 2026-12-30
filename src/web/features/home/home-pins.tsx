@@ -28,11 +28,12 @@ const RECURRING: HomeWidget = "recurring";
 const FIGHT: HomeWidget = "fight";
 
 const ICONS: Readonly<
-  Record<HomeWidget, "heart" | "list-task" | "repeat" | "swords">
+  Record<HomeWidget, "chart" | "heart" | "list-task" | "repeat" | "swords">
 > = {
   vitals: "heart",
   fight: "swords",
   recurring: "repeat",
+  consistency: "chart",
   inbox: "list-task",
 };
 

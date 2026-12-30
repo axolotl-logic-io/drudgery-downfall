@@ -10,7 +10,10 @@ interface TaskHistory {
   readonly timeZone: string;
   readonly checkOffs: readonly {
     readonly number: number;
+    /** The starts of the periods done, among the ones the table shows. */
     readonly dates: readonly LocalDate[];
+    /** How many periods in a row were done just before the table's first. */
+    readonly earlierStreak: number;
   }[];
 }
 

@@ -30,8 +30,13 @@ const STREAK_GRIMOIRE = {
           "2026-11-22",
           "2026-11-23",
         ],
+        earlierStreak: 0,
       },
-      { number: 2, dates: ["2026-11-19", "2026-11-22"] },
+      {
+        number: 2,
+        dates: ["2026-11-19", "2026-11-22"],
+        earlierStreak: 0,
+      },
     ],
   },
   tasks: [

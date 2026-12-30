@@ -7,6 +7,7 @@ import type {
   TrackedTask,
 } from "@/domain/features/streaks/streaks.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
+import { STREAK_TABLE_PERIODS } from "@/shared/constants/streaks.ts";
 import { DAYS_PER_WEEK } from "@/shared/constants/time.ts";
 import { addDays, dateMoment, localDate } from "@/shared/local-date.ts";
 import { utcDate } from "@/shared/utc-date.ts";
@@ -88,17 +89,21 @@ function donePeriods(
   { number, cadence }: Pick<TrackedTask, "number" | "cadence">,
 ): ReadonlySet<LocalDate> {
   return new Set(
-    history.checkOffs
-      .find((each) => each.number === number)
-      ?.dates.map((date) => periodOf(date, cadence)),
+    checkOffsOf(history, number).dates.map((date) => periodOf(date, cadence)),
   );
 }
 
-function checkOffDates(
+function checkOffsOf(
   history: TaskHistory,
   number: number,
-): readonly LocalDate[] {
-  return history.checkOffs.find((each) => each.number === number)?.dates ?? [];
+): TaskHistory["checkOffs"][number] {
+  return (
+    history.checkOffs.find((each) => each.number === number) ?? {
+      number,
+      dates: [],
+      earlierStreak: 0,
+    }
+  );
 }
 
 function streakLengths(
@@ -108,14 +113,18 @@ function streakLengths(
   const found = new Map<number, number>();
   for (const task of tasks) {
     const done = donePeriods(history, task);
-    let count = 0;
-    if (task.done) {
-      count = 1;
+    const past = periodsUpTo(
+      addPeriods(history.today, task.cadence, -1),
+      task.cadence,
+      STREAK_TABLE_PERIODS - 1,
+    );
+    const lastMissed = past.findLastIndex((period) => !done.has(period));
+    let count = past.length - lastMissed - 1;
+    if (lastMissed === -1) {
+      count += checkOffsOf(history, task.number).earlierStreak;
     }
-    let period = addPeriods(history.today, task.cadence, -1);
-    while (done.has(period)) {
+    if (task.done) {
       count += 1;
-      period = addPeriods(period, task.cadence, -1);
     }
     found.set(task.number, count);
   }
@@ -180,7 +189,8 @@ function withMark<Task extends TrackedTask>(
       }),
     };
   }
-  const changed = checkOffDates(history, number).filter(
+  const checkOffs = checkOffsOf(history, number);
+  const changed = checkOffs.dates.filter(
     (each) => periodOf(each, marked.cadence) !== period,
   );
   if (done) {
@@ -192,7 +202,10 @@ function withMark<Task extends TrackedTask>(
       ...history,
       checkOffs: [
         ...history.checkOffs.filter((each) => each.number !== number),
-        { number, dates: changed.toSorted((a, b) => a.localeCompare(b)) },
+        {
+          ...checkOffs,
+          dates: changed.toSorted((a, b) => a.localeCompare(b)),
+        },
       ],
     },
   };

@@ -73,6 +73,36 @@
     },
     "oneOff": "One-off"
   },
+  "consistency": {
+    "daily": {
+      "shares": "Share of each weekday, last year",
+      "average": "Average, <period>last month</period>",
+      "rate": "<often>{average}×</often> <unit>a week</unit>",
+      "tooNew": "Shown after {count} days",
+      "circle": "{task}: done on {done} of {of, plural, one {# {weekday}} other {# {weekday}s}}"
+    },
+    "weekly": {
+      "shares": "Share of weeks, by day, last year",
+      "average": "Average, <period>last quarter</period>",
+      "rate": "<often>{average}×</often> <unit>a month</unit>",
+      "tooNew": "Shown after {count} weeks",
+      "circle": "{task}: done on a {weekday} in {done} of {of, plural, one {# week} other {# weeks}}"
+    },
+    "monthly": {
+      "shares": "Share of months, by day, last year",
+      "average": "Average, <period>last year</period>",
+      "rate": "<often>{average}×</often> <unit>a quarter</unit>",
+      "tooNew": "Shown after {count} months",
+      "circle": "{task}: done on a {weekday} in {done} of {of, plural, one {# month} other {# months}}"
+    },
+    "up": "Up {amount}",
+    "down": "Down {amount}",
+    "noChange": "No change",
+    "never": "Never",
+    "everyTime": "Every time",
+    "lineKey": "Rolling average. Up or Down compares the line’s end with its start",
+    "noTasks": "This widget shows how often you do each task that repeats. To add one, use the {widget} widget."
+  },
   "cli": {
     "approveTitle": "Allow the command line",
     "approveIntro": "The drudgery command on your computer asks to use your account.",
@@ -577,6 +607,11 @@
         "name": "Recurring tasks",
         "type": "Streaks",
         "shows": "The last seven days, weeks or months of each recurring task"
+      },
+      "consistency": {
+        "name": "Consistency Monitor",
+        "type": "Streaks",
+        "shows": "How often you do each recurring task, and on which days"
       },
       "inbox": {
         "name": "Inbox",

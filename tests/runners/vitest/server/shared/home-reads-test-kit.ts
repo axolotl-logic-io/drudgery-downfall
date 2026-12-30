@@ -1,5 +1,6 @@
 import type { HomePin } from "@/domain/features/home/home-pins.ts";
 import type { InboxTask } from "@/domain/features/inbox/inbox-task.ts";
+import type { TaskYear } from "@/domain/features/streaks/consistency.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
@@ -17,6 +18,13 @@ async function readStreakGrimoires(
   return (await readHome(user, at)).streaks;
 }
 
+async function readTaskYears(
+  user: UserId,
+  at?: Date,
+): Promise<readonly TaskYear[]> {
+  return (await readHome(user, at)).taskYears;
+}
+
 async function readInbox(
   user: UserId,
   at?: Date,
@@ -30,4 +38,10 @@ async function readStreakTaskPassages(
   return (await readHome(user)).taskPassages;
 }
 
-export { readHomePins, readInbox, readStreakGrimoires, readStreakTaskPassages };
+export {
+  readHomePins,
+  readInbox,
+  readStreakGrimoires,
+  readStreakTaskPassages,
+  readTaskYears,
+};
