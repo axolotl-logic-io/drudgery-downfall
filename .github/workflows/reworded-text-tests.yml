@@ -1,0 +1,87 @@
+name: Reworded text tests
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ (github.event.action == 'edited' && !github.event.changes.base && github.run_id) || github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test-reworded-vitest:
+    name: test-reworded ${{ matrix.suite }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ["vitest:node", "vitest:server", "vitest:browser", storybook]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-node-tools # zizmor: ignore[self-repository]
+
+      - if: matrix.suite == 'vitest:browser' || matrix.suite == 'storybook'
+        uses: ./.github/actions/setup-playwright # zizmor: ignore[self-repository]
+
+      - if: matrix.suite == 'vitest:server'
+        run: docker compose --file compose.test-db.yml up --detach --wait
+
+      - run: mise run test:reword
+
+      - run: mise run "test:$SUITE"
+        env:
+          MISE_TASK_SKIP_DEPENDS: 1
+          SUITE: ${{ matrix.suite }}
+
+  test-reworded-playwright:
+    name: test-reworded playwright shard ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-node-tools # zizmor: ignore[self-repository]
+
+      - uses: ./.github/actions/setup-playwright # zizmor: ignore[self-repository]
+
+      - run: docker compose --file compose.test-db.yml up --detach --wait
+
+      - run: mise run test:reword
+
+      - id: playwright
+        run: mise run test:playwright -- "--shard=$SHARD/$SHARD_TOTAL"
+        env:
+          MISE_TASK_SKIP_DEPENDS: 1
+          NEXT_TELEMETRY_DISABLED: 1
+          SHARD: ${{ matrix.shard }}
+          SHARD_TOTAL: ${{ strategy.job-total }}
+
+      - name: Upload the Playwright report
+        if: failure() && steps.playwright.outcome == 'failure'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: playwright-report-reworded-${{ matrix.shard }}
+          path: |
+            playwright-runs/*/report/
+            playwright-runs/*/results/
+          retention-days: 30
+          overwrite: true

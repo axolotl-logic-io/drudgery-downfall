@@ -97,7 +97,9 @@ describe("grimoire Overview", () => {
     test("hides every checked-off task, even a recurring one, and counts only open tasks", async () => {
       await openGrimoirePage();
 
-      await expect.element(tasks().getByText("5 open")).toBeVisible();
+      await expect
+        .element(tasks().getByText(t("taskWords.passageSize", { count: 5 })))
+        .toBeVisible();
       await expect.element(tasks().getByText(STRETCH)).not.toBeInTheDocument();
       await expect.element(tasks().getByText(DONE_TASK.text)).not.toBeInTheDocument();
 

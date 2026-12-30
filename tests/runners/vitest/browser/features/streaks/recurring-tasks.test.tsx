@@ -68,7 +68,7 @@ describe("a square from before a task repeated", () => {
     await expect
       .element(
         page.getByRole(
-          ...named("button", `${SKETCH}, ${period}, not repeating yet`, {
+          ...named("button", t("home.unaddedSquare", { task: SKETCH, period }), {
             pressed: false,
           }),
         ),

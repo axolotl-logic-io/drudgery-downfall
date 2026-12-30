@@ -2,6 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { emailedInvitationToken } from "#tests/runners/vitest/server/shared/grimoire-members-test-kit.ts";
 import { emailedLoginToken } from "#tests/runners/vitest/server/shared/sign-in-link-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { accountOf, invite, ownerWithTwoGrimoires } from "#tests/shared/stored-members-test-kit.ts";
 import { testAddress, testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
@@ -12,8 +13,8 @@ import { passages } from "@/server/shared/db/tables/passages.ts";
 
 const DETAILS = { name: checkUserName("Mabel"), timeZone: "UTC" };
 const FIRST_GRIMOIRE = {
-  grimoire: "Primary",
-  passage: "Tasks",
+  grimoire: t("firstGrimoire.name"),
+  passage: t("firstGrimoire.passage"),
   type: "task",
   position: 0,
   pinnedPosition: 0,

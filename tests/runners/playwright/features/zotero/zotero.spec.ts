@@ -58,7 +58,7 @@ test.describe("a new Zotero List passage", () => {
       await click(page.getByRole(...named("button", ZOTERO_CONSENT.allow)));
       await expect(setup.getByText(t("zotero.setup.connectedNow"))).toBeAttached();
       await expect(
-        setup.getByText(`as ${username}`, {
+        setup.getByText(t("zotero.setup.steps.connectedAs", { username }), {
           exact: true,
         }),
       ).toBeVisible();

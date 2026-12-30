@@ -82,7 +82,7 @@ describe("the page of a Zotero List passage", () => {
 
       const noMatch = page
         .getByRole("status")
-        .filter({ hasText: "No references match “Beloved”." });
+        .filter({ hasText: t("zotero.list.noMatch", { text: "Beloved" }) });
 
       await expect.element(noMatch).toBeVisible();
     });
@@ -268,7 +268,7 @@ describe("the page of a Zotero List passage", () => {
       await expect.element(references).toMatchTextContent(UNCHECKED);
       await expect.element(references.getByRole("listitem")).toHaveLength(2);
 
-      const status = page.getByText("Checked references hidden: 2 of 4.");
+      const status = page.getByText(t("zotero.filters.hidden", { hidden: 2, total }));
 
       await expect.element(status).toBeVisible();
 

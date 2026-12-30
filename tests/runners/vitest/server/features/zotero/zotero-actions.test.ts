@@ -111,17 +111,17 @@ describe("a reference that left its passage", () => {
 
 describe("a Zotero List passage's forms", () => {
   test.for([
-    ["too long", "A".repeat(PASSAGE_WORD_MAX + 1), "Use a shorter name, of at most 80 characters."],
-    ["blank", " ", "A passage needs a name."],
-    ["on two lines", "Floods\nDroughts", "Keep the passage name on one line."],
-  ] as const)("a name that is %s is the name's problem", async ([, name, text]) => {
+    ["too long", "A".repeat(PASSAGE_WORD_MAX + 1), "tooLong"],
+    ["blank", " ", "missing"],
+    ["on two lines", "Floods\nDroughts", "multiLine"],
+  ] as const)("a name that is %s is the name's problem", async ([, name, problem]) => {
     const { grimoireId, passageId } = await signedInGrimoire();
 
     await expect(
       saveZoteroPassageSettingsAction(formOf({ grimoireId, passageId, name, checkable: "on" })),
     ).resolves.toMatchObject({
       kind: "problem",
-      text,
+      text: t("passages.nameProblem", { problem, max: PASSAGE_WORD_MAX }),
       field: "name",
     });
   });

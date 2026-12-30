@@ -22,6 +22,7 @@ import { savePassageAction } from "@/actions/features/passages/passage-actions.t
 import { removeZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
 import { saveZoteroPassageSettingsAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
+import { WORDS_PER_PARAGRAPH } from "@/shared/constants/essays.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import { PassageArrival } from "@/web/features/passages/passage-arrival.tsx";
@@ -90,7 +91,7 @@ describe("a passage's settings", () => {
     const long = "f".repeat(PASSAGE_WORD_MAX + 1);
     vi.mocked(savePassageAction).mockResolvedValueOnce({
       kind: "problem",
-      text: "Use a shorter name, of at most 80 characters.",
+      text: t("passages.nameProblem", { problem: "tooLong", max: PASSAGE_WORD_MAX }),
       field: "name",
     });
     await openSettings(passage());
@@ -103,7 +104,7 @@ describe("a passage's settings", () => {
       .toStrictEqual(
         refusedField(
           long,
-          `${t("forms.characterLimit", { max: PASSAGE_WORD_MAX })} Use a shorter name, of at most 80 characters.`,
+          `${t("forms.characterLimit", { max: PASSAGE_WORD_MAX })} ${t("passages.nameProblem", { problem: "tooLong", max: PASSAGE_WORD_MAX })}`,
         ),
       );
   });
@@ -121,7 +122,16 @@ describe("a passage's settings", () => {
     await page.getByRole(...named("option", LIFE.name)).click();
 
     await expect
-      .element(page.getByText("Tasks and its 3 tasks will leave Travel for Life."))
+      .element(
+        page.getByText(
+          t("taskWords.passageLeaves", {
+            name: TASKS.name,
+            count: TASK_COUNT,
+            from: TRAVEL.name,
+            to: LIFE.name,
+          }),
+        ),
+      )
       .toBeVisible();
   });
 
@@ -130,7 +140,14 @@ describe("a passage's settings", () => {
     await page.getByRole(...named("spinbutton", t("essay.wordGoal"))).fill(String(WORD_GOAL));
 
     await expect
-      .element(page.getByText("Paragraph goal · 8 paragraphs at 150 words each, rounded up."))
+      .element(
+        page.getByText(
+          t("essay.paragraphGoalPreview", {
+            count: 8,
+            words: WORDS_PER_PARAGRAPH,
+          }),
+        ),
+      )
       .toBeVisible();
   });
 

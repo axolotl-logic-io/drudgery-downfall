@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
 import { click, fill, open } from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { STARTING_PASSAGE } from "#tests/shared/create-grimoire-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
@@ -46,15 +47,12 @@ test.describe("adding a recurring task on Home", () => {
     const weekly = card(page).getByRole(...named("table", t("cadence.weekly.heading")));
     const added = weekly.getByRole("row").filter({ hasText: CLEAN });
     await expect(added.getByRole(...named("link", HOUSE))).toBeVisible();
-    await expect(
-      page.getByRole("status").filter({
-        hasText: t("home.taskAdded", {
-          text: CLEAN,
-          grimoire: HOUSE,
-          passage: "Tasks",
-        }),
-      }),
-    ).toHaveText("Added “Clean the bathroom” to House › Tasks.");
+    const taskAdded = t("home.taskAdded", {
+      text: CLEAN,
+      grimoire: HOUSE,
+      passage: STARTING_PASSAGE,
+    });
+    await expect(page.getByRole("status").filter({ hasText: taskAdded })).toHaveText(taskAdded);
     await expect(row).toBeHidden();
     await expect(card(page).getByRole(...named("button", t("home.addTask")))).toBeFocused();
 

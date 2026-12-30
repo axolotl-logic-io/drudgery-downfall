@@ -28,6 +28,6 @@ export const ClipboardRefused = meta.story({
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(canvas.getByRole("button", { name: t("timer.copyTimerUrl") }));
     const url = new URL(sharedTimerPath(ACCOUNT_ID), globalThis.location.origin).href;
-    await within(document.body).findByText(`The URL couldn’t be copied. Copy it from here: ${url}`);
+    await within(document.body).findByText(t("timer.copyTimerUrlFailed", { url }));
   },
 });

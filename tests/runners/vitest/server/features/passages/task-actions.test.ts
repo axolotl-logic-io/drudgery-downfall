@@ -111,7 +111,10 @@ describe("the changes sent from a passage", () => {
 
     await expect(changeTaskAction(sentRequest(add))).resolves.toStrictEqual({
       kind: "problem",
-      text: "“Buy flour” is already in this passage.",
+      text: t("grimoireOverview.adder.already", {
+        text: "Buy flour",
+        checkedOff: "false",
+      }),
     });
 
     await changeTaskAction({
@@ -121,7 +124,10 @@ describe("the changes sent from a passage", () => {
 
     await expect(changeTaskAction(sentRequest(add))).resolves.toStrictEqual({
       kind: "problem",
-      text: "“Buy flour” is already checked off.",
+      text: t("grimoireOverview.adder.already", {
+        text: "Buy flour",
+        checkedOff: "true",
+      }),
     });
   });
 
@@ -144,7 +150,10 @@ describe("the changes sent from a passage", () => {
       }),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: "“buy flour” is already in that passage.",
+      text: t("passages.alreadyThere", {
+        text: "buy flour",
+        checkedOff: "false",
+      }),
     });
   });
 
@@ -221,9 +230,9 @@ describe("the changes sent from a passage", () => {
       ),
     ).resolves.toStrictEqual(
       [
-        "Use 1 to 200 characters on one line.",
-        "Use 1 to 200 characters on one line.",
-        "Use 1 to 200 characters on one line.",
+        t("passages.invalidText", { max: TASK_LINE_MAX }),
+        t("passages.invalidText", { max: TASK_LINE_MAX }),
+        t("passages.invalidText", { max: TASK_LINE_MAX }),
         t("passages.changeProblems.invalid"),
       ].map((text) => ({ kind: "problem", text })),
     );

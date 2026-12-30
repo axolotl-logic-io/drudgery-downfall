@@ -79,8 +79,9 @@ async function trailAt(
   return breadcrumbs;
 }
 
-const HOME = { label: "Home", href: "/" };
-const GRIMOIRES = { label: "Grimoires", href: "/grimoires" };
+const HOME = { label: t("home.heading"), href: "/" };
+const GRIMOIRES = { label: t("grimoiresPage.name"), href: "/grimoires" };
+const TIMER = { label: t("timer.heading") };
 const TIMER_PATHS = [
   ["timer"],
   ["timer", "25", "15", "0"],
@@ -96,17 +97,17 @@ describe("header breadcrumbs", () => {
 
   test("every Timer page's trail is Home, then Timer", async () => {
     await expect(Promise.all(TIMER_PATHS.map((path) => trailAt(path)))).resolves.toStrictEqual(
-      TIMER_PATHS.map(() => [HOME, { label: "Timer" }]),
+      TIMER_PATHS.map(() => [HOME, TIMER]),
     );
   });
 
   test("a signed-out visitor gets the Credits' trail", () => {
-    expect(publicBreadcrumbs(t, ["credits"])).toStrictEqual([{ label: "Credits" }]);
+    expect(publicBreadcrumbs(t, ["credits"])).toStrictEqual([{ label: t("credits.heading") }]);
   });
 
   test("a signed-out visitor gets the Timer's trails and no other", () => {
     expect(TIMER_PATHS.map((path) => publicBreadcrumbs(t, path))).toStrictEqual(
-      TIMER_PATHS.map(() => [{ label: "Timer" }]),
+      TIMER_PATHS.map(() => [TIMER]),
     );
     expect(
       [["grimoires"], ["grimoires", "x"], [], ["settings"]].map((path) =>
@@ -257,22 +258,20 @@ describe("header breadcrumbs", () => {
     });
 
     await expect(
-      trailAt(["grimoires", MORNINGS_ID], {
-        section: "members",
-      }),
+      trailAt(["grimoires", MORNINGS_ID], { section: "members" }),
     ).resolves.toStrictEqual([
       HOME,
       GRIMOIRES,
       { label: "Mornings", href: `/grimoires/${MORNINGS_ID}` },
-      { label: "Members" },
+      { label: t("grimoireMembers.heading") },
     ]);
   });
 
   test.each([
-    { name: "Export", query: { export: "1" } },
-    { name: "Paragraph", query: { paragraph: PARAGRAPH.id } },
-    { name: "Paragraph", query: { paragraph: "new" } },
-  ])("an essay's $name page sits under the essay: $query", async ({ name, query }) => {
+    { name: t("essay.export"), query: { export: "1" } },
+    { name: t("essay.paragraphHeading"), query: { paragraph: PARAGRAPH.id } },
+    { name: t("essay.paragraphHeading"), query: { paragraph: "new" } },
+  ])("an essay's page sits under the essay: $query", async ({ name, query }) => {
     openMornings(essaySection(RIVERS));
 
     await expect(

@@ -73,7 +73,13 @@ describe("the citation picker", () => {
     );
     await cite.click();
 
-    await expect.element(picker.getByText("1 buried reference", { exact: true })).toBeVisible();
+    await expect
+      .element(
+        picker.getByText(t("essay.buriedReferences", { count: 1 }), {
+          exact: true,
+        }),
+      )
+      .toBeVisible();
 
     await picker.getByRole(...named("button", t("essay.showBuried"))).click();
 
@@ -120,7 +126,7 @@ describe("essay citations", () => {
 
     const text = `${PROSE} Towns waited.`;
     await renderInSite(editor({ ...PARAGRAPH, text }));
-    const fiveWords = page.getByText("5 words");
+    const fiveWords = page.getByText(t("essay.words", { count: 5 }));
 
     await expect.element(fiveWords).toBeVisible();
 
@@ -143,7 +149,7 @@ describe("essay citations", () => {
 
     await search.fill("barry");
 
-    await expect.element(picker.getByText("1 buried reference matches")).toBeVisible();
+    await expect.element(picker.getByText(t("essay.buriedMatches", { count: 1 }))).toBeVisible();
 
     await userEvent.keyboard("{Escape}");
 
@@ -172,7 +178,7 @@ describe("essay citations", () => {
 
     pasteText(field, " Plain paste.", "<strong>Rich paste.</strong>");
 
-    await expect.element(page.getByText("7 words")).toBeVisible();
+    await expect.element(page.getByText(t("essay.words", { count: 7 }))).toBeVisible();
     await expect.element(field).toHaveTextContent(`${PROSE} Plain paste. Towns waited.`);
     await expect.element(field.getByText("Rich paste.")).not.toBeInTheDocument();
   });
@@ -274,7 +280,7 @@ describe("essay citations", () => {
       ),
     );
 
-    await expect.element(missing).toHaveTextContent("[Barry 112] · no longer in Zotero");
+    await expect.element(missing).toHaveTextContent(`[Barry 112] · ${t("essay.noLongerInZotero")}`);
 
     await missing.click();
 

@@ -21,7 +21,9 @@ function choose(page: Page, monster: string): Locator {
 }
 
 function fightButtons(page: Page): Locator {
-  return monsterGrid(page).getByRole(...named("button", containing("Fight ")));
+  return monsterGrid(page).getByRole(
+    ...named("button", containing(t("fights.fightMonster", { monster: "" }).trim())),
+  );
 }
 
 test.describe("the Badlands", () => {

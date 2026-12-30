@@ -67,7 +67,7 @@ describe("the add box's cadence menu", () => {
       ...named("button", t("cadence.menu", { choice: t("cadence.daily.label") })),
     );
 
-    await expect.element(daily).toHaveTextContent("Daily");
+    await expect.element(daily).toHaveTextContent(t("cadence.daily.label"));
     await expect.element(field).toHaveFocus();
     await expect.element(field).toHaveValue(STRETCH);
 

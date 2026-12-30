@@ -53,7 +53,7 @@ describe("the Inbox on Home", () => {
     const undo = holdAction(vi.mocked(changeSnoozesAction));
     snooze.answer({ kind: "saved" });
 
-    await expect.element(page.getByText(`Snoozed “${SKETCH}” until tomorrow.`)).toBeVisible();
+    await expect.element(page.getByText(t("inbox.snoozed", { text: SKETCH }))).toBeVisible();
 
     await button(t("passages.undo")).click();
 
@@ -63,7 +63,7 @@ describe("the Inbox on Home", () => {
 
     undo.answer({ kind: "saved" });
 
-    await expect.element(page.getByText(`“${SKETCH}” is back in your Inbox.`)).toBeVisible();
+    await expect.element(page.getByText(t("inbox.unsnoozed", { text: SKETCH }))).toBeVisible();
   });
 
   test.for([

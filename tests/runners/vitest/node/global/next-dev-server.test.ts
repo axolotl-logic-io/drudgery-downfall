@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { withDevelopmentServer } from "#tests/runners/vitest/shared/dev-server-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { DEV_SERVER_TEST_TIMEOUT_MS } from "#tests/shared/test-timeouts.mts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
@@ -24,7 +25,7 @@ describe("next dev", () => {
 
         expect(login.status).toBe(HTTP_STATUS.ok);
 
-        expect(await login.text()).toContain(">Email me a link</button>");
+        expect(await login.text()).toContain(`>${t("login.send")}</button>`);
       });
     },
   );

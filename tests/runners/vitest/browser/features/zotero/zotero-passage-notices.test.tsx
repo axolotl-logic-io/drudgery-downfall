@@ -8,11 +8,24 @@ import {
   zoteroPassage,
 } from "#tests/runners/vitest/shared/zotero/reference-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
+import { containing } from "#tests/shared/stable/named.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
 import { ZoteroPassagePage } from "@/web/features/zotero/zotero-passage-page.tsx";
 
 const GRIMOIRE_ID = sampleGrimoireId();
-const OUT_OF_DATE = /Zotero|sync failed/u;
+const OUT_OF_DATE = new RegExp(
+  [
+    t("zotero.unavailable.access-ended"),
+    t("zotero.problems.access-ended"),
+    t("zotero.problems.zotero-unavailable"),
+    t("zotero.problems.zotero-busy"),
+    t("zotero.list.failed"),
+    t("zotero.list.askOwner"),
+  ]
+    .map((text) => containing(text).source)
+    .join("|"),
+  "u",
+);
 
 const NO_ACCESS_FOR_MEMBERS = `${t("zotero.unavailable.access-ended")} ${t("zotero.list.askOwner")}`;
 

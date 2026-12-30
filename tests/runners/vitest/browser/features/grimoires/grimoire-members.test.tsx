@@ -18,8 +18,6 @@ import type { GrimoirePeople } from "@/domain/features/grimoires/membership.ts";
 import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
 import { GrimoireMembers } from "@/web/features/grimoires/grimoire-members.tsx";
 
-const REMOVE_OWNER = /remove morgan/iu;
-
 const OWNER = { id: sampleUserId(), displayName: "Morgan" };
 const MEMBER = { id: sampleUserId(), displayName: "Rae" };
 const INVITEE = {
@@ -67,7 +65,9 @@ describe("grimoire members", () => {
       await renderInSite(members());
       const list = page.getByRole(...named("list", t("grimoireMembers.peopleLabel")));
 
-      await expect.element(list.getByText("Morgan (you)")).toBeVisible();
+      await expect
+        .element(list.getByText(t("grimoireMembers.you", { name: OWNER.displayName })))
+        .toBeVisible();
       await expect.element(list.getByText(t("grimoireMembers.owner"))).toBeVisible();
       await expect.element(list.getByText("Rae")).toBeVisible();
       await expect.element(list.getByText(INVITEE.displayName)).toBeVisible();
@@ -80,7 +80,11 @@ describe("grimoire members", () => {
         )
         .toBeVisible();
       await expect
-        .element(page.getByRole(...named("button", REMOVE_OWNER)))
+        .element(
+          page.getByRole(
+            ...named("button", t("grimoireMembers.removeLabel", { name: OWNER.displayName })),
+          ),
+        )
         .not.toBeInTheDocument();
 
       const email = page.getByRole(...named("textbox", t("grimoireMembers.emailLabel")));
@@ -90,7 +94,10 @@ describe("grimoire members", () => {
 
       const [owner, member, invited] = list.getByRole("listitem").elements();
 
-      expect(owner).toHaveProperty("textContent", expect.stringContaining("Morgan (you)"));
+      expect(owner).toHaveProperty(
+        "textContent",
+        expect.stringContaining(t("grimoireMembers.you", { name: OWNER.displayName })),
+      );
       expect(member).toHaveProperty("textContent", expect.stringContaining("Rae"));
       expect(invited).toHaveProperty("textContent", expect.stringContaining(INVITEE.displayName));
     });
@@ -107,9 +114,7 @@ describe("grimoire members", () => {
         .element(
           page
             .getByRole("alertdialog")
-            .getByText(
-              `${MEMBER.displayName} loses access to this grimoire’s passages. What they wrote stays. Anyone in the grimoire can invite them again.`,
-            ),
+            .getByText(t("grimoireMembers.removeConfirm", { name: MEMBER.displayName })),
         )
         .toBeVisible();
       expect(remove).not.toHaveBeenCalled();
@@ -118,11 +123,15 @@ describe("grimoire members", () => {
     test.for([
       {
         removed: "invitation" as const,
-        said: `Withdrew ${INVITEE.displayName}’s invitation.`,
+        said: t("grimoireMembers.removed.invitation", {
+          name: INVITEE.displayName,
+        }),
       },
       {
         removed: "member" as const,
-        said: `Removed ${INVITEE.displayName} from this grimoire.`,
+        said: t("grimoireMembers.removed.member", {
+          name: INVITEE.displayName,
+        }),
       },
     ])("withdrawing says that the $removed is gone", async ({ removed, said }) => {
       remove.mockResolvedValue({ kind: "saved", removed });
@@ -152,7 +161,9 @@ describe("grimoire members", () => {
 
       await expect
         .element(
-          page.getByRole("status").filter({ hasText: `You left the grimoire “${GRIMOIRE_NAME}”.` }),
+          page.getByRole("status").filter({
+            hasText: t("grimoireMembers.left", { name: GRIMOIRE_NAME }),
+          }),
         )
         .toBeVisible();
     });

@@ -19,6 +19,7 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
+import { SPLIT_PARTS } from "@/shared/constants/passages.ts";
 import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";
 
 const GRIMOIRE_ID = sampleGrimoireId();
@@ -26,7 +27,7 @@ const PASSAGE = samplePassage({
   id: samplePassageId(),
   name: "Errands",
 });
-const status = page.getByRole("status").filter({ hasText: "split into" });
+const status = page.getByRole("status").filter({ hasText: t("taskWords.taskSplit", { count: 3 }) });
 const SHOP = "Buy flour, yeast and salt";
 const SHOP_TASK = sampleTask({ id: sampleTaskId(), text: SHOP });
 
@@ -108,7 +109,7 @@ describe("the Split dialog", () => {
     });
     await expect.element(dialog).not.toBeInTheDocument();
     await expect.element(actions()).toHaveFocus();
-    await expect.element(status).toHaveTextContent("Task split into 3 tasks.");
+    await expect.element(status).toBeVisible();
   });
 
   test("a second press while the split saves sends nothing", async () => {
@@ -173,7 +174,7 @@ describe("the Split dialog", () => {
     await expect.element(part(20)).toHaveValue("Buy salt");
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent("1 pasted line wasn’t added. You can split a task into at most 20 tasks.");
+      .toHaveTextContent(t("taskWords.split.notAdded", { count: 1, max: SPLIT_PARTS.max }));
 
     field(2).setSelectionRange(0, 0);
     pasteText(part(2), lines(3));
@@ -184,9 +185,7 @@ describe("the Split dialog", () => {
     await expect.element(part(20)).toHaveValue("Buy salt");
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent(
-        "2 pasted lines weren’t added. You can split a task into at most 20 tasks.",
-      );
+      .toHaveTextContent(t("taskWords.split.notAdded", { count: 2, max: SPLIT_PARTS.max }));
   });
 
   test("a refused split says why in the dialog and keeps the parts", async () => {

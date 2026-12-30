@@ -103,7 +103,7 @@ export const Saved = meta.story({
   play: async (context: PlayContext): Promise<void> => {
     await toPassages(context);
     await press(context, t("quickAdd.save"));
-    await screen.findByText("Added to Tasks in Life.");
+    await screen.findByText(t("quickAdd.savedToPassage", { passage: "Tasks", grimoire: "Life" }));
   },
 });
 

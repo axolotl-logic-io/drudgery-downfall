@@ -3,6 +3,7 @@ import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
 import { click, revisit, select } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { pinnedPassage } from "#tests/runners/playwright/shared/stored-passages-test-kit.ts";
+import { STARTING_PASSAGE } from "#tests/shared/create-grimoire-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 
@@ -23,8 +24,8 @@ test.describe("moving a task", () => {
     const settings = header.getByRole(...named("button", t("grimoire.settings")));
     await click(
       page
-        .getByRole(...named("region", t("passages.kinds.task")))
-        .getByRole(...named("link", t("passages.kinds.task"))),
+        .getByRole(...named("region", STARTING_PASSAGE))
+        .getByRole(...named("link", STARTING_PASSAGE)),
     );
     const back = page
       .getByRole(...named("navigation", t("site.breadcrumbs")))
@@ -32,7 +33,7 @@ test.describe("moving a task", () => {
     await expect(back).toBeVisible();
     await expect(settings).toHaveCount(0);
     await expect(header.getByRole(...named("button", t("passages.settings")))).toBeVisible();
-    const tasks = page.getByRole(...named("list", t("passages.kinds.task")));
+    const tasks = page.getByRole(...named("list", STARTING_PASSAGE));
     const taskRow = tasks.getByRole("listitem").filter({ hasText: task.text });
     const actions = taskRow.getByRole(
       ...named("button", t("passages.actions", { text: task.text })),

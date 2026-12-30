@@ -86,8 +86,8 @@ describe("essay outline", () => {
 
     await expect.element(outline).toMatchTextContent(MARKS_FIRST);
     await expect.element(page.getByText(t("essay.lastEdited"))).toBeInTheDocument();
-    await expect.element(outline.getByText("2 ¶")).toBeVisible();
-    await expect.element(outline.getByText("0 ¶")).toBeVisible();
+    await expect.element(outline.getByText(t("essay.sectionCount", { count: 2 }))).toBeVisible();
+    await expect.element(outline.getByText(t("essay.sectionCount", { count: 0 }))).toBeVisible();
 
     const firstParagraph = outline.getByRole("listitem").filter({ hasText: FIRST.content });
 
@@ -212,7 +212,7 @@ describe("essay outline", () => {
     await expect
       .element(name)
       .toHaveAccessibleDescription(
-        `${t("forms.characterLimit", { max: PASSAGE_WORD_MAX })} Use a shorter name, of at most 80 characters.`,
+        `${t("forms.characterLimit", { max: PASSAGE_WORD_MAX })} ${t("essay.sectionNameProblem", { problem: "tooLong", max: PASSAGE_WORD_MAX })}`,
       );
     await expect.element(name).toHaveValue(long);
     await expect.element(name).toHaveFocus();

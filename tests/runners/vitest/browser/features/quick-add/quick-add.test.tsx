@@ -74,7 +74,9 @@ describe("the Quick Add dialog", () => {
 
       await expect
         .element(dialog.getByRole(...named("status", "")))
-        .toHaveTextContent(`Added to Sketches in ${FOX_GRIMOIRE.name}.`);
+        .toHaveTextContent(
+          t("quickAdd.savedToPassage", { passage: "Sketches", grimoire: FOX_GRIMOIRE.name }),
+        );
       expect(saveAction).toHaveBeenCalledExactlyOnceWith({
         grimoireId: FOX_GRIMOIRE.id,
         passageId: SKETCHES_ID,

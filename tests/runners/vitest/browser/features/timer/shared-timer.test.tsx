@@ -27,14 +27,14 @@ test("plays the shared timer's sounds and not the reader's own", async () => {
       <SharedTimer account={OTHER_ACCOUNT} initial={{ revision: 1, schedule: SHARED }} />
     </CurrentTimerProvider>,
   );
-  await expect.element(phaseHeading("Work")).toBeVisible();
+  await expect.element(phaseHeading("work")).toBeVisible();
 
   moveTo(minutesAfter(OWN, OWN.workMinutes));
   await settled();
   expect(played()).toStrictEqual([]);
 
   moveTo(minutesAfter(SHARED, SHARED.workMinutes));
-  await expect.element(phaseHeading("Break")).toBeVisible();
+  await expect.element(phaseHeading("break")).toBeVisible();
   await settled();
   expect(played()).toStrictEqual(effects("break-begins"));
 });
