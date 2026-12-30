@@ -25,4 +25,18 @@ test.describe("starting a grimoire", () => {
     await expect(newPassage).toBeVisible();
     await expect(newPassage).not.toBeFocused();
   });
+
+  test("leaves the dialog closed for someone who goes back", async ({ account, page }) => {
+    await logIn(page, account, "/grimoires");
+    const start = page.getByRole(...named("button", t("newGrimoire.open")));
+    await click(start);
+    const dialog = page.getByRole(...named("dialog", t("newGrimoire.title")));
+    await fill(dialog.getByRole(...named("textbox", t("newGrimoire.nameLabel"))), "Fox den");
+    await click(dialog.getByRole(...named("button", t("newGrimoire.start"))));
+    await expect(page.getByRole(...named("heading", "Fox den", { level: 1 }))).toBeVisible();
+
+    await page.goBack();
+    await expect(start).toBeVisible();
+    await expect(dialog).toBeHidden();
+  });
 });

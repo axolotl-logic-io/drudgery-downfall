@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { nameProblem, nameRefusal } from "@/actions/features/accounts/name-problem.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import { textField } from "@/actions/shared/text-field.ts";
-import type { FormState } from "@/domain/shared/form-state.ts";
+import type { ActionProblem } from "@/domain/shared/action-result.ts";
 import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
 import { localPath } from "@/server/features/accounts/local-path.ts";
 import { checkUserName } from "@/server/features/accounts/user-name.ts";
@@ -18,9 +18,7 @@ import {
 } from "@/shared/constants/routes.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
-type ContinueState = FormState<never, "invalid" | "error">;
-
-async function continueSignInAction(formData: FormData): Promise<ContinueState> {
+async function continueSignInAction(formData: FormData): Promise<ActionProblem> {
   const t = await getTranslations();
   const token = textField(formData, "token");
   const name = checkUserName(textField(formData, "name"));
@@ -28,7 +26,7 @@ async function continueSignInAction(formData: FormData): Promise<ContinueState> 
   const destination = localPath(formData.get(SIGN_IN_DESTINATION_PARAMETER));
   return await refuseAppError(
     () =>
-      recordAction("account.sign-in", async (record): Promise<ContinueState> => {
+      recordAction("account.sign-in", async (record): Promise<ActionProblem> => {
         // Only the form for a new account asks for a name.
         if (formData.has("name")) {
           record.named("account.finish-signup");
@@ -41,10 +39,7 @@ async function continueSignInAction(formData: FormData): Promise<ContinueState> 
         if (authentication.kind === "needs-name") {
           record.named("account.finish-signup");
           record.refused(nameRefusal(name));
-          return {
-            kind: "invalid",
-            message: nameProblem(t, name),
-          };
+          return { kind: "problem", text: nameProblem(t, name), field: "name" };
         }
         if (authentication.kind !== "authenticated") {
           record.refused("expired-link");
@@ -58,7 +53,7 @@ async function continueSignInAction(formData: FormData): Promise<ContinueState> 
         }
         return redirect(destination ?? HOME_PATH);
       }),
-    (message) => ({ kind: "error", message }),
+    (text) => ({ kind: "problem", text }),
     t("linkPage.continueFailed"),
   );
 }

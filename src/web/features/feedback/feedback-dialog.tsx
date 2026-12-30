@@ -2,9 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { type ChangeEvent, type JSX, type SubmitEvent, useRef, useState } from "react";
-import type { ActionResult } from "@/domain/shared/action-result.ts";
+import type { ActionResult, ShownProblem } from "@/domain/shared/action-result.ts";
 import { FEEDBACK_MAX } from "@/shared/constants/feedback.ts";
-import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
 import { DialogActions } from "@/web/base/dialog-actions.tsx";
 import { TextArea } from "@/web/base/field-control.tsx";
@@ -12,8 +11,7 @@ import { FieldHint } from "@/web/base/field-hint.tsx";
 import { FormDialog } from "@/web/base/form-dialog.tsx";
 import { Alert } from "@/web/base/form-message.tsx";
 import { useFieldIds } from "@/web/base/use-field-ids.ts";
-import { useNotification } from "@/web/shared/use-notification.ts";
-import { useRequest } from "@/web/shared/use-request.ts";
+import { useAction } from "@/web/shared/use-action.ts";
 
 const FEEDBACK_ROWS = 6;
 
@@ -23,12 +21,11 @@ function FeedbackDialog({
   readonly sendAction: (feedback: string) => Promise<ActionResult>;
 }): JSX.Element {
   const t = useTranslations();
-  const notify = useNotification();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [missing, setMissing] = useState(false);
-  const [problem, setProblem] = useState<string | undefined>();
-  const { busy, request } = useRequest(t("feedback.failed"), setProblem);
+  const [problem, setProblem] = useState<ShownProblem | undefined>();
+  const { busy, start } = useAction(t("feedback.failed"), { onProblem: setProblem });
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const count = t("forms.characterCount", {
     current: text.length,
@@ -46,13 +43,6 @@ function FeedbackDialog({
     setText(event.target.value);
     setMissing(false);
   }
-  async function send(feedback: string): Promise<void> {
-    if (await request(() => sendAction(feedback))) {
-      changeOpen(false);
-      setText("");
-      notify(t("feedback.sent"));
-    }
-  }
   function submit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
     if (busy) {
@@ -64,7 +54,13 @@ function FeedbackDialog({
       fieldRef.current?.focus();
       return;
     }
-    reportAsyncEventFailure(send(feedback));
+    start(() => sendAction(feedback), {
+      onSaved: () => {
+        changeOpen(false);
+        setText("");
+      },
+      notice: t("feedback.sent"),
+    });
   }
 
   return (
@@ -103,7 +99,7 @@ function FeedbackDialog({
             </Alert>
           )}
         </div>
-        {problem !== undefined && <Alert>{problem}</Alert>}
+        {problem !== undefined && <Alert>{problem.text}</Alert>}
         <DialogActions>
           <Button busy={busy} type="submit">
             {t(busy ? "feedback.sending" : "feedback.send")}

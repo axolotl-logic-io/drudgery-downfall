@@ -14,6 +14,7 @@ import {
 } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { taskIdentity } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
 import { morningTasks } from "#tests/runners/vitest/server/shared/streak-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
@@ -147,7 +148,7 @@ const REFUSALS: readonly Refusal[] = [
     does: "a malformed snooze",
     action: "task.snooze",
     reason: "invalid-input",
-    run: () => changeSnoozesAction({ kind: MARKED }),
+    run: () => changeSnoozesAction(sentRequest({ kind: MARKED })),
   },
   {
     does: "marking a missing task",
@@ -167,25 +168,25 @@ const REFUSALS: readonly Refusal[] = [
     does: "a malformed mark",
     action: "task.mark-period",
     reason: "invalid-input",
-    run: () => markTaskPeriodAction({ date: MARKED }),
+    run: () => markTaskPeriodAction(sentRequest({ date: MARKED })),
   },
   {
     does: "a malformed start",
     action: "timer.start",
     reason: "invalid-input",
-    run: () => startCurrentTimerAction({ account: MARKED }),
+    run: () => startCurrentTimerAction(sentRequest({ account: MARKED })),
   },
   {
     does: "a malformed stop",
     action: "timer.stop",
     reason: "invalid-input",
-    run: () => stopCurrentTimerAction({ account: MARKED }),
+    run: () => stopCurrentTimerAction(sentRequest({ account: MARKED })),
   },
   {
     does: "a malformed pin",
     action: "home.move-pin",
     reason: "invalid-input",
-    run: () => changeHomePinAction({ kind: MARKED }),
+    run: () => changeHomePinAction(sentRequest({ kind: MARKED })),
   },
 ];
 
@@ -273,7 +274,7 @@ describe("task and timer actions on Home", () => {
         action: "timer.start",
         run: () => startCurrentTimerAction({ account: owner.id, durations: DURATIONS }),
       },
-      { action: "task.snooze", run: () => changeSnoozesAction(MARKED) },
+      { action: "task.snooze", run: () => changeSnoozesAction(sentRequest(MARKED)) },
     ] as const) {
       // biome-ignore lint/performance/noAwaitInLoops: Each count follows the last request.
       const before = await signedOutCount(action, "refused");

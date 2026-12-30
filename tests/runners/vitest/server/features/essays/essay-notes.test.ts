@@ -3,6 +3,7 @@ import { testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { sharedGrimoire } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
@@ -227,7 +228,9 @@ describe("essay notes", () => {
         { text: "Forged" },
         { createdAt: "2001-01-01 00:00:00+00" },
         { signature: "" },
-      ].map((change) => saveEssayNoteAction({ ...address, undo: { ...undo, ...change } })),
+      ].map((change) =>
+        saveEssayNoteAction(sentRequest({ ...address, undo: { ...undo, ...change } })),
+      ),
     );
 
     expect(forged).toStrictEqual(forged.map(() => refused));

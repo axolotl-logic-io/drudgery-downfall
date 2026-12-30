@@ -10,12 +10,12 @@ import { CADENCES } from "@/shared/constants/streaks.ts";
 import { EmptyText } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { useSettling } from "@/web/base/use-hydrated.ts";
-import { useGrimoireAction } from "@/web/features/grimoires/use-grimoire-action.ts";
 import { useBrowserToday } from "@/web/features/home/use-browser-today.ts";
 import { HomeTaskAdd } from "@/web/features/passages/home-task-add.tsx";
 import { usePassageChangeAction } from "@/web/features/passages/use-passage-changes.ts";
 import { CadenceSection } from "@/web/features/streaks/cadence-section.tsx";
 import type { Mark } from "@/web/features/streaks/mark.ts";
+import { useAction } from "@/web/shared/use-action.ts";
 
 function marked(grimoires: readonly StreakGrimoire[], change: Mark): readonly StreakGrimoire[] {
   return grimoires.map((each) => {
@@ -37,15 +37,13 @@ function RecurringTasks({
   const [shown, showMark] = useOptimistic(grimoires, marked);
   const today = useBrowserToday();
   const settling = useSettling();
-  const { start } = useGrimoireAction(markTaskPeriodAction, t("home.markFailed"));
+  const { start } = useAction(t("home.markFailed"));
   const changes = usePassageChangeAction();
-  const { report } = changes;
   function onMark(change: Mark): void {
-    start(change, {
+    start(() => markTaskPeriodAction(change), {
       show: () => {
         showMark(change);
       },
-      report,
     });
   }
 

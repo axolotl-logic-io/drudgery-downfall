@@ -46,6 +46,15 @@ async function actionRows(user: UserId): Promise<ActionRow[]> {
   return rows;
 }
 
+/**
+ * Waits until the clock moves. An action refused before it reads the database
+ * can start in the same millisecond as the next one, and rows sort by time.
+ */
+async function nextMoment(): Promise<void> {
+  const now = Date.now();
+  await vi.waitUntil(() => Date.now() > now, { interval: 1 });
+}
+
 async function settled(act: () => unknown): Promise<void> {
   try {
     await act();
@@ -89,4 +98,15 @@ async function signedOutCount(action: ActionName): Promise<number> {
 }
 
 export type { ActionRow, Expected };
-export { actionRows, failed, failNextWrite, MARK, refused, rowOf, saved, settled, signedOutCount };
+export {
+  actionRows,
+  failed,
+  failNextWrite,
+  MARK,
+  nextMoment,
+  refused,
+  rowOf,
+  saved,
+  settled,
+  signedOutCount,
+};

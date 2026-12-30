@@ -107,10 +107,11 @@ describe("a Zotero List passage's name", () => {
     await signIn(owner);
 
     await expect(
-      createZoteroPassageAction({}, formOf({ grimoireId, collectionKey })),
+      createZoteroPassageAction({ kind: "idle" }, formOf({ grimoireId, collectionKey })),
     ).resolves.toMatchObject({
       draft: { collectionKey },
-      error: "Thesis already has a passage named Tasks.",
+      kind: "problem",
+      text: "Thesis already has a passage named Tasks.",
     });
     expect((await readPassages(owner.id, grimoireId)).map(({ name }) => name)).toStrictEqual([
       "Tasks",
@@ -128,8 +129,9 @@ describe("a Zotero List passage's name", () => {
     await expect(
       saveZoteroPassageSettingsAction(formOf({ grimoireId, passageId, name: "  tasks  " })),
     ).resolves.toMatchObject({
-      draft: { name: "  tasks  " },
-      error: "Thesis already has a passage named Tasks.",
+      kind: "problem",
+      text: "Thesis already has a passage named Tasks.",
+      field: "name",
     });
     expect((await zoteroPassageOf(owner, grimoire)).passage.name).toBe("Reading");
   });

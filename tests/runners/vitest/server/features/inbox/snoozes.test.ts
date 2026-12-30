@@ -11,6 +11,7 @@ import {
   TOKYO,
   TOKYO_MIDNIGHT,
 } from "#tests/runners/vitest/server/shared/streak-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
@@ -147,10 +148,10 @@ describe("snoozing a task", () => {
       text: t("inbox.unavailable"),
     });
     await expect(
-      changeSnoozesAction({ kind: "snooze", grimoireId: grimoire.id }),
+      changeSnoozesAction(sentRequest({ kind: "snooze", grimoireId: grimoire.id })),
     ).resolves.toStrictEqual({ kind: "problem", text: t("inbox.failed") });
     await expect(
-      changeSnoozesAction({ ...snoozeOf(morning), number: HUGE_NUMBER }),
+      changeSnoozesAction(sentRequest({ ...snoozeOf(morning), number: HUGE_NUMBER })),
     ).resolves.toStrictEqual({ kind: "problem", text: t("inbox.failed") });
   });
 });

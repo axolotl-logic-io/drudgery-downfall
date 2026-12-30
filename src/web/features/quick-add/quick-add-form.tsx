@@ -8,13 +8,13 @@ import type {
   QuickAddRequest,
   SavedQuickAdd,
 } from "@/domain/features/quick-add/quick-add.ts";
+import type { ShownProblem } from "@/domain/shared/action-result.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { PASSAGE_WORD_MAX, TASK_LINE_MAX } from "@/shared/constants/passages.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { DialogStepForm } from "@/web/base/dialog-steps.tsx";
 import { Alert } from "@/web/base/form-message.tsx";
-import type { Outcome } from "@/web/features/grimoires/use-grimoire-action.ts";
 import type { ValidateText } from "@/web/features/passages/task-editor.ts";
 import { usePassageChangeAction } from "@/web/features/passages/use-passage-changes.ts";
 import { useTaskText } from "@/web/features/passages/use-task-text.ts";
@@ -28,6 +28,7 @@ import {
   type RepeatChoice,
 } from "@/web/features/quick-add/quick-add-steps.ts";
 import { TaskStep } from "@/web/features/quick-add/task-step.tsx";
+import type { ActionNotice, ActionOutcome } from "@/web/shared/use-action.ts";
 
 function validateQuickAdd(t: Translate, text: string): ReturnType<ValidateText> {
   const checked = TASK_TEXT.safeParse(text);
@@ -68,7 +69,8 @@ function QuickAddForm({
   step,
   onStep,
   onPassageMade,
-  run,
+  onSave,
+  clearNotice,
   busy,
 }: {
   readonly grimoires: readonly QuickAddGrimoire[];
@@ -76,7 +78,11 @@ function QuickAddForm({
   readonly step: QuickAddStep;
   readonly onStep: (step: QuickAddStep) => void;
   readonly onPassageMade: (grimoire: GrimoireId, passage: ListPassage) => void;
-  readonly run: (request: QuickAddRequest, outcome: Outcome<SavedQuickAdd>) => Promise<boolean>;
+  readonly onSave: (
+    request: QuickAddRequest,
+    outcome: ActionOutcome<SavedQuickAdd>,
+  ) => Promise<boolean>;
+  readonly clearNotice: () => void;
   readonly busy: boolean;
 }): JSX.Element {
   const t = useTranslations();
@@ -96,13 +102,8 @@ function QuickAddForm({
     check: checkNewName,
     reset: resetNewName,
   } = useTaskText((entered) => validatePassageName(t, entered));
-  const { report } = usePassageChangeAction();
-  useEffect(
-    () => (): void => {
-      report({});
-    },
-    [report],
-  );
+  const { noticeOf } = usePassageChangeAction();
+  useEffect(() => clearNotice, [clearNotice]);
   const grimoire = grimoires.find(({ id }) => id === chosenGrimoire);
   const passages = (grimoire?.passages ?? []).filter(
     ({ type }) => type === "task" || (repeat === ONE_OFF && !checkedOff),
@@ -151,10 +152,9 @@ function QuickAddForm({
     { passageName, at }: Destination,
     checkedText: string,
   ): Promise<void> {
-    report({});
     setProblem(undefined);
     const place = { grimoire: grimoireName, passage: passageName };
-    const wasSaved = await run(
+    const wasSaved = await onSave(
       {
         grimoireId: id,
         ...at,
@@ -163,18 +163,21 @@ function QuickAddForm({
         ...(checkedOff && { checkedOff: true }),
       },
       {
-        savedStatus: checkedOff
-          ? t("quickAdd.savedCheckedOff", place)
-          : t("quickAdd.savedToPassage", place),
-        keep: ({ newPassage }: SavedQuickAdd): void => {
+        onSaved: ({ newPassage }: SavedQuickAdd): void => {
           if (newPassage !== undefined) {
             onPassageMade(id, newPassage);
             setChosenPassage(newPassage.id);
             resetNewName();
           }
         },
-        formProblem: setProblem,
-        report,
+        onProblem: (refusal: ShownProblem): void => {
+          setProblem(refusal.text);
+        },
+        notice: (saved: SavedQuickAdd): ActionNotice =>
+          noticeOf(
+            checkedOff ? t("quickAdd.savedCheckedOff", place) : t("quickAdd.savedToPassage", place),
+            saved,
+          ),
       },
     );
     if (wasSaved) {

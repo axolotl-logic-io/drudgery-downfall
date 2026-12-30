@@ -1,19 +1,20 @@
 "use server";
 
-import { getTranslations } from "next-intl/server";
 import { z } from "zod";
-import { recordedAction } from "@/actions/shared/recorded-action.ts";
-import { recordRefusedInput, requestedPlace } from "@/actions/shared/requested-action.ts";
-import { TASK_ID, type TaskId } from "@/domain/features/passages/task.ts";
-import { type SavedTallyDay, TALLY_AMOUNT } from "@/domain/features/tallies/tally.ts";
-import type { ActionResult } from "@/domain/shared/action-result.ts";
-import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
-import { requireUser } from "@/server/features/accounts/current-user.ts";
 import {
-  type TallyRefusal,
-  type TallyResult,
-  writeTallyDay,
-} from "@/server/features/tallies/tally-writes.ts";
+  type UserAction,
+  type UserActionContext,
+  userAction,
+} from "@/actions/shared/user-action.ts";
+import { TASK_ID, type TaskId } from "@/domain/features/passages/task.ts";
+import {
+  type SavedTallyDay,
+  TALLY_AMOUNT,
+  type TallyChange,
+} from "@/domain/features/tallies/tally.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
+import { GRIMOIRE_ID, type GrimoireId } from "@/domain/shared/ids.ts";
+import { type TallyRefusal, writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
 import { AMOUNT_DECIMAL_PLACES, AMOUNT_WHOLE_DIGITS } from "@/shared/constants/tallies.ts";
 
 const INCREMENT_REQUEST = z.object({
@@ -31,68 +32,54 @@ const SET_REQUEST = z.object({
   total: TALLY_AMOUNT,
 });
 
-async function tallyWrite<Input extends { readonly id: TaskId }>(
-  action: "tally.add" | "tally.undo-add" | "tally.set-day",
-  schema: z.ZodType<Input>,
-  request: unknown,
-  write: (user: UserId, input: Input) => Promise<TallyResult>,
+const MESSAGES = {
+  failed: "tallies.saveFailed",
+  invalid: "passages.changeProblems.invalid",
+} as const;
+
+async function saveTallyDay(
+  { t, user, record, refuse }: UserActionContext,
+  grimoireId: GrimoireId,
+  change: TallyChange & { readonly id: TaskId },
 ): Promise<ActionResult<SavedTallyDay>> {
-  const t = await getTranslations();
-  return await recordedAction(
-    action,
-    async (record): Promise<ActionResult<SavedTallyDay>> => {
-      record.at(requestedPlace(request));
-      if (action === "tally.add") {
-        record.combine();
-      }
-      const input = schema.safeParse(request);
-      if (!input.success) {
-        recordRefusedInput(record, "invalid-input");
-        return {
-          kind: "problem",
-          text: t("passages.changeProblems.invalid"),
-        };
-      }
-      record.at({ taskId: input.data.id });
-      const { id: user } = await requireUser();
-      record.by(user);
-      const result = await write(user, input.data);
-      if (typeof result === "string") {
-        const refusal: TallyRefusal = result;
-        record.refused(refusal);
-        return {
-          kind: "problem",
-          text: t(`tallies.problems.${refusal}`, {
-            whole: AMOUNT_WHOLE_DIGITS,
-            decimals: AMOUNT_DECIMAL_PLACES,
-          }),
-        };
-      }
-      return result;
-    },
-    t("tallies.saveFailed"),
-  );
+  record.at({ taskId: change.id });
+  const result = await writeTallyDay(user.id, grimoireId, change);
+  if (typeof result !== "string") {
+    return result;
+  }
+  const refusal: TallyRefusal = result;
+  const text = t(`tallies.problems.${refusal}`, {
+    whole: AMOUNT_WHOLE_DIGITS,
+    decimals: AMOUNT_DECIMAL_PLACES,
+  });
+  return refuse(refusal, text);
 }
 
-async function incrementTallyAction(request: unknown): Promise<ActionResult<SavedTallyDay>> {
-  return await tallyWrite("tally.add", INCREMENT_REQUEST, request, (user, change) =>
-    writeTallyDay(user, change.grimoireId, { ...change, kind: "increment" }),
-  );
-}
+const incrementTallyAction: UserAction<
+  z.infer<typeof INCREMENT_REQUEST>,
+  ActionResult<SavedTallyDay>
+> = userAction(
+  { name: "tally.add", schema: INCREMENT_REQUEST, isCombined: true, ...MESSAGES },
+  (context, { grimoireId, ...change }) =>
+    saveTallyDay(context, grimoireId, { ...change, kind: "increment" }),
+);
 
-async function undoIncrementAction(request: unknown): Promise<ActionResult<SavedTallyDay>> {
-  return await tallyWrite("tally.undo-add", UNDO_REQUEST, request, (user, change) =>
-    writeTallyDay(user, change.grimoireId, {
-      ...change,
-      kind: "undo-increment",
-    }),
-  );
-}
+const undoIncrementAction: UserAction<
+  z.infer<typeof UNDO_REQUEST>,
+  ActionResult<SavedTallyDay>
+> = userAction(
+  { name: "tally.undo-add", schema: UNDO_REQUEST, ...MESSAGES },
+  (context, { grimoireId, ...change }) =>
+    saveTallyDay(context, grimoireId, { ...change, kind: "undo-increment" }),
+);
 
-async function setTallyDayAction(request: unknown): Promise<ActionResult<SavedTallyDay>> {
-  return await tallyWrite("tally.set-day", SET_REQUEST, request, (user, change) =>
-    writeTallyDay(user, change.grimoireId, { ...change, kind: "set" }),
-  );
-}
+const setTallyDayAction: UserAction<
+  z.infer<typeof SET_REQUEST>,
+  ActionResult<SavedTallyDay>
+> = userAction(
+  { name: "tally.set-day", schema: SET_REQUEST, ...MESSAGES },
+  (context, { grimoireId, ...change }) =>
+    saveTallyDay(context, grimoireId, { ...change, kind: "set" }),
+);
 
 export { incrementTallyAction, setTallyDayAction, undoIncrementAction };

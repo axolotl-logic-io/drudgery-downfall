@@ -138,8 +138,9 @@ describe("sign-up links", () => {
     const token = await emailedLoginToken(email);
 
     await expect(continueSignInAction(continueForm(token, name))).resolves.toStrictEqual({
-      kind: "invalid",
-      message: t("account.nameProblems.multi-line"),
+      kind: "problem",
+      field: "name",
+      text: t("account.nameProblems.multi-line"),
     });
     await expect(confirm(token, { ...MABEL, name: checkUserName(name) })).resolves.toBe(
       "needs-name",

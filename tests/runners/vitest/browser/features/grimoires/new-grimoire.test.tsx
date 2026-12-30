@@ -6,6 +6,7 @@ import {
   fieldState,
   refusedField,
 } from "#tests/runners/vitest/browser/shared/refused-field-test-kit.ts";
+import { errorPassedOn } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
@@ -80,14 +81,11 @@ test("a name over the limit stays in the field, which says how to fix it", async
 
 async function startThenRedirect(path: string): Promise<void> {
   vi.mocked(startGrimoireAction).mockImplementationOnce(() => redirect(path, RedirectType.push));
-  await render(<NewGrimoire />);
-  await page.getByRole("button").click();
-  await name().fill("Fox den");
-  await userEvent.keyboard("{Enter}");
-}
-
-function newGrimoire(): Locator {
-  return page.getByRole(...named("button", t("newGrimoire.open")));
+  await errorPassedOn(<NewGrimoire />, async () => {
+    await page.getByRole("button").click();
+    await name().fill("Fox den");
+    await userEvent.keyboard("{Enter}");
+  });
 }
 
 async function openGrimoire(): Promise<Locator> {
@@ -106,8 +104,6 @@ async function openGrimoire(): Promise<Locator> {
 test("the page of a grimoire just started focuses New passage", async () => {
   await startThenRedirect(STARTED);
 
-  await expect.element(newGrimoire()).toBeEnabled();
-
   const newPassage = await openGrimoire();
 
   await expect.element(newPassage).toHaveFocus();
@@ -115,8 +111,6 @@ test("the page of a grimoire just started focuses New passage", async () => {
 
 test("the page being left does not use up the focus meant for the next page", async () => {
   await startThenRedirect(STARTED);
-
-  await expect.element(newGrimoire()).toBeEnabled();
 
   usePathname.mockReturnValue(GRIMOIRES_PATH);
   await render(<PassageArrival />);
@@ -128,8 +122,6 @@ test("the page being left does not use up the focus meant for the next page", as
 
 test("a redirect to sign in leaves focus alone on the next grimoire opened", async () => {
   await startThenRedirect(`${SIGN_IN_PATH}?next=%2Fgrimoires`);
-
-  await expect.element(newGrimoire()).toBeEnabled();
 
   const newPassage = await openGrimoire();
 

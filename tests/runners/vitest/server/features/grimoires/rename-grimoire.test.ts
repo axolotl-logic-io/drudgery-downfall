@@ -44,6 +44,7 @@ describe("renaming a grimoire", () => {
     ).resolves.toStrictEqual({
       kind: "problem",
       text: "Keep the grimoire name on one line.",
+      field: "name",
     });
     expect((await getGrimoire(her.id, grimoire.id))?.name).toBe(grimoire.name);
   });

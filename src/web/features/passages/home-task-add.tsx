@@ -15,7 +15,7 @@ function HomeTaskAdd({
   action: { run, busy },
 }: {
   readonly passages: StreakTaskPassages;
-  readonly action: Omit<PassageChangeAction, "report">;
+  readonly action: Pick<PassageChangeAction, "run" | "busy">;
 }): JSX.Element | null {
   const t = useTranslations();
   const [picked, setPicked] = useState<string | undefined>();
@@ -66,7 +66,7 @@ function HomeTaskAdd({
           { grimoireId, passageId, change: { kind: "add", ...draft } },
           {
             formProblem: refuse,
-            savedStatus: t("home.taskAdded", {
+            status: t("home.taskAdded", {
               text: draft.text,
               grimoire: grimoireName,
               passage: name,

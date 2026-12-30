@@ -17,16 +17,15 @@ import { Button } from "@/web/base/button.tsx";
 import { TextField } from "@/web/base/field.tsx";
 import { Alert } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
+import { formProblems } from "@/web/shared/form-problems.ts";
 import { useFormAction } from "@/web/shared/use-form-action.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
 import { useNotification } from "@/web/shared/use-notification.ts";
 
-type NameState = FormState<unknown, "invalid" | "error">;
+const IDLE: FormState = { kind: "idle" };
 
-const IDLE: NameState = { kind: "idle" };
-
-function saveFailed(t: Translate): NameState {
-  return { kind: "error", message: t("account.nameFailed") };
+function saveFailed(t: Translate): FormState {
+  return { kind: "problem", text: t("account.nameFailed") };
 }
 
 function NameEditor({
@@ -44,11 +43,11 @@ function NameEditor({
   const [draft, setDraft] = useState(name ?? "");
   const fieldRef = useRef<HTMLInputElement>(null);
   const focusNext = useNextFocus();
-  async function save(previous: NameState, sent: FormData): Promise<NameState> {
+  async function save(previous: FormState, sent: FormData): Promise<FormState> {
     const result = await setNameAction(previous, sent);
     if (result.kind === "saved") {
       onSaved();
-    } else if (result.kind === "invalid") {
+    } else if (formProblems(result).fieldProblem !== undefined) {
       focusNext(() => fieldRef.current);
     }
     return result;
@@ -72,11 +71,11 @@ function NameEditor({
     },
     [focus],
   );
-  const error: string | undefined = state.kind === "invalid" ? state.message : undefined;
+  const { fieldProblem, formProblem } = formProblems(state);
   return (
     <Stack as="form" {...form} gap={3}>
       <TextField
-        error={error}
+        error={fieldProblem}
         hint={t("account.nameHint", { max: USER_NAME_MAX })}
         label={t("account.nameLabel")}
         name="name"
@@ -87,7 +86,7 @@ function NameEditor({
         type="text"
         value={draft}
       />
-      {state.kind === "error" && <Alert>{state.message}</Alert>}
+      {formProblem !== undefined && <Alert>{formProblem}</Alert>}
       <div className="flex flex-wrap gap-2">
         <Button busy={busy} type="submit">
           {t("account.saveName")}

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { t } from "#tests/shared/site-text.ts";
 import {
   savedPassage,
@@ -32,10 +33,10 @@ describe("the changes sent from a passage", () => {
       change: { kind: "place", id: first.id, before: second.id },
     };
 
-    await expect(changeTaskAction(placement)).resolves.toMatchObject({
+    await expect(changeTaskAction(sentRequest(placement))).resolves.toMatchObject({
       kind: "saved",
     });
-    await expect(changeTaskAction(placement)).resolves.toStrictEqual({
+    await expect(changeTaskAction(sentRequest(placement))).resolves.toStrictEqual({
       kind: "saved",
     });
     await expect(
@@ -70,7 +71,7 @@ describe("the changes sent from a passage", () => {
       change: { kind: "remove", id: second.id },
     };
 
-    await expect(changeTaskAction(removal)).resolves.toMatchObject({
+    await expect(changeTaskAction(sentRequest(removal))).resolves.toMatchObject({
       kind: "saved",
     });
     await expect(readTasksNow(owner.id, grimoireId, source.id)).resolves.toStrictEqual([]);
@@ -108,7 +109,7 @@ describe("the changes sent from a passage", () => {
       change: { kind: "add", text: "buy flour", cadence: "daily" },
     };
 
-    await expect(changeTaskAction(add)).resolves.toStrictEqual({
+    await expect(changeTaskAction(sentRequest(add))).resolves.toStrictEqual({
       kind: "problem",
       text: "“Buy flour” is already in this passage.",
     });
@@ -118,7 +119,7 @@ describe("the changes sent from a passage", () => {
       change: { kind: "check", id: flour, checkedOff: true },
     });
 
-    await expect(changeTaskAction(add)).resolves.toStrictEqual({
+    await expect(changeTaskAction(sentRequest(add))).resolves.toStrictEqual({
       kind: "problem",
       text: "“Buy flour” is already checked off.",
     });
@@ -216,7 +217,7 @@ describe("the changes sent from a passage", () => {
           { kind: "edit", id, text: "a".repeat(TASK_LINE_MAX + 1) },
           { kind: "split", id, texts: ["Buy flour", "Buy\nyeast"] },
           { kind: "split", id, texts: ["Buy flour"] },
-        ].map((change) => changeTaskAction({ ...target, change })),
+        ].map((change) => changeTaskAction(sentRequest({ ...target, change }))),
       ),
     ).resolves.toStrictEqual(
       [
@@ -242,11 +243,13 @@ describe("the changes sent from a passage", () => {
     await signIn(owner);
 
     await expect(
-      changeTaskAction({
-        grimoireId: grimoire.id,
-        passageId,
-        change: { kind: "juggle" },
-      }),
+      changeTaskAction(
+        sentRequest({
+          grimoireId: grimoire.id,
+          passageId,
+          change: { kind: "juggle" },
+        }),
+      ),
     ).resolves.toMatchObject({
       kind: "problem",
       text: t("passages.changeProblems.invalid"),

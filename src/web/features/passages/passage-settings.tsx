@@ -1,22 +1,24 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type JSX, type ReactNode, type RefObject, useRef, useState } from "react";
+import {
+  type JSX,
+  type ReactNode,
+  type RefObject,
+  type SubmitEvent,
+  useRef,
+  useState,
+} from "react";
 import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import { removeZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
 import { saveZoteroPassageSettingsAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
-import {
-  LIST_PASSAGE_KIND,
-  type PassageFormResult,
-  type PassageId,
-} from "@/domain/features/passages/passage.ts";
-import type { ActionResult } from "@/domain/shared/action-result.ts";
+import { LIST_PASSAGE_KIND, type PassageId } from "@/domain/features/passages/passage.ts";
+import type { ActionResult, ShownProblem } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID, type GrimoireId } from "@/domain/shared/ids.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
-import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
 import { DialogActions, DialogCancel } from "@/web/base/dialog-actions.tsx";
 import { NativeSelectField, TextField } from "@/web/base/field.tsx";
@@ -35,18 +37,11 @@ import type {
 } from "@/web/features/passages/passage-settings-contract.ts";
 import { PassageSettingsRemove } from "@/web/features/passages/passage-settings-remove.tsx";
 import { CheckableFields } from "@/web/features/zotero/checkable-fields.tsx";
-import { useFormAction } from "@/web/shared/use-form-action.ts";
+import { useAction } from "@/web/shared/use-action.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
-import { useNotification } from "@/web/shared/use-notification.ts";
-import { useRequest } from "@/web/shared/use-request.ts";
 
-interface FormState {
-  readonly error?: string;
-  readonly nameProblem?: string;
-}
-
-function savePassageSettings(t: Translate, sent: FormData): Promise<PassageFormResult> {
-  function send(): Promise<PassageFormResult> {
+function savePassageSettings(t: Translate, sent: FormData): Promise<ActionResult> {
+  function send(): Promise<ActionResult> {
     return savePassageAction(sent);
   }
   const destination = GRIMOIRE_ID.safeParse(sent.get("destination")).data;
@@ -76,7 +71,7 @@ function SettingsDialog({
   readonly nameHint?: string;
   readonly closeLabel?: string;
   readonly focusRef?: RefObject<HTMLInputElement | null>;
-  readonly action: (sent: FormData) => Promise<PassageFormResult>;
+  readonly action: (sent: FormData) => Promise<ActionResult>;
   readonly removal?: Pick<Parameters<typeof PassageSettingsRemove>[0], "label" | "copy"> & {
     readonly remove: () => Promise<ActionResult>;
   };
@@ -84,35 +79,37 @@ function SettingsDialog({
 }): JSX.Element {
   const t = useTranslations();
   const [open, setOpen] = useState(false);
-  const [dismissed, setDismissed] = useState<FormState | undefined>();
+  const [problem, setProblem] = useState<ShownProblem | undefined>();
   const nameRef = useRef<HTMLInputElement>(null);
   const focusNext = useNextFocus();
-  const notify = useNotification();
-  const { busy: removing, request } = useRequest(t("passages.removeFailed"));
-  async function save(_previous: FormState, sent: FormData): Promise<FormState> {
-    const result = await action(sent);
-    if (result.kind === "saved") {
-      notify(t("passages.saved"));
-      setOpen(false);
-      return {};
-    }
-    if (result.kind === "name-problem") {
-      focusNext(() => nameRef.current);
-    }
-    return result;
-  }
-  function current(answer: FormState): FormState {
-    return answer === dismissed ? {} : answer;
-  }
-  const { state, form, busy } = useFormAction(save, {}, (previous) => ({
-    ...current(previous),
-    error: t("passages.saveFailed"),
-  }));
-  const { error, nameProblem } = current(state);
+  const { busy, start: startSaving } = useAction(t("passages.saveFailed"), {
+    onProblem: setProblem,
+  });
+  const { busy: removing, start: startRemoving } = useAction(t("passages.removeFailed"));
   const isBusy = busy || removing;
+  const isNameRefused = problem?.field === "name";
+  function save(event: SubmitEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    if (isBusy) {
+      return;
+    }
+    const sent = new FormData(event.currentTarget);
+    startSaving(() => action(sent), {
+      onSaved: () => {
+        setOpen(false);
+      },
+      onProblem: (refusal: ShownProblem): void => {
+        setProblem(refusal);
+        if (refusal.field === "name") {
+          focusNext(() => nameRef.current);
+        }
+      },
+      notice: t("passages.saved"),
+    });
+  }
   function changeOpen(isOpen: boolean): void {
     if (isOpen) {
-      setDismissed(state);
+      setProblem(undefined);
     }
     setOpen(isOpen);
   }
@@ -130,7 +127,7 @@ function SettingsDialog({
       trigger={<Button variant="icon" icon="settings" label={t("passages.settings")} />}
     >
       <Stack gap={3}>
-        <form {...form} className="grid gap-3" aria-label={t("passages.settings")}>
+        <form className="grid gap-3" aria-label={t("passages.settings")} onSubmit={save}>
           <input name="grimoireId" type="hidden" value={grimoireId} />
           <input name="passageId" type="hidden" value={passageId} />
           <TextField
@@ -140,10 +137,10 @@ function SettingsDialog({
             name="name"
             defaultValue={name}
             required={true}
-            error={nameProblem}
+            error={isNameRefused ? problem.text : undefined}
           />
           {children}
-          {error !== undefined && <Alert>{error}</Alert>}
+          {problem !== undefined && !isNameRefused && <Alert>{problem.text}</Alert>}
           <DialogActions>
             <DialogCancel disabled={isBusy}>{t("passages.cancel")}</DialogCancel>
             <Button type="submit" busy={busy}>
@@ -156,7 +153,7 @@ function SettingsDialog({
             label={removal.label}
             copy={removal.copy}
             onConfirm={(): void => {
-              reportAsyncEventFailure(request(removal.remove));
+              startRemoving(removal.remove);
             }}
             busy={removing}
           />
@@ -170,7 +167,7 @@ function EssaySettingsDialog({ essay, title, wordGoal }: EssaySettings): JSX.Ele
   const t = useTranslations();
   const { grimoireId, essayId } = essay;
   const goalRef = useRef<HTMLInputElement>(null);
-  function save(sent: FormData): Promise<PassageFormResult> {
+  function save(sent: FormData): Promise<ActionResult> {
     return savePassageSettings(t, sent);
   }
   return (
@@ -228,7 +225,7 @@ function ZoteroSettingsDialog({
         },
         remove: (): Promise<ActionResult> =>
           announceOn(grimoirePath(grimoireId), t("zotero.settings.removed"), () =>
-            removeZoteroPassageAction(grimoireId, passage.id),
+            removeZoteroPassageAction({ grimoireId, passageId: passage.id }),
           ),
       }}
     >
@@ -241,7 +238,7 @@ function ZoteroSettingsDialog({
 function ListSettingsDialog(settings: ListPassageSettings): JSX.Element {
   const t = useTranslations();
   const { grimoireId, passage } = settings;
-  function save(sent: FormData): Promise<PassageFormResult> {
+  function save(sent: FormData): Promise<ActionResult> {
     return savePassageSettings(t, sent);
   }
   return (

@@ -4,6 +4,7 @@ import { expectRedirect } from "#tests/runners/vitest/server/shared/navigation-t
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { t } from "#tests/shared/site-text.ts";
 import {
   readEssayNotes,
@@ -53,19 +54,19 @@ describe("a request that can't be read", () => {
   test("answers each action's problem", async () => {
     await signIn(await testUser());
 
-    await expect(saveParagraphAction({})).resolves.toStrictEqual({
+    await expect(saveParagraphAction(sentRequest({}))).resolves.toStrictEqual({
       kind: "problem",
       text: t("essay.paragraphFailed"),
     });
-    await expect(changeOutlineAction(undefined)).resolves.toStrictEqual({
+    await expect(changeOutlineAction(sentRequest(undefined))).resolves.toStrictEqual({
       kind: "problem",
       text: t("essay.failed"),
     });
-    await expect(saveEssayNoteAction(null)).resolves.toStrictEqual({
+    await expect(saveEssayNoteAction(sentRequest(null))).resolves.toStrictEqual({
       kind: "problem",
       text: t("essay.notes.problem", { max: NOTE_MAX }),
     });
-    await expect(removeEssayAction("essay")).resolves.toStrictEqual({
+    await expect(removeEssayAction(sentRequest("essay"))).resolves.toStrictEqual({
       kind: "problem",
       text: t("essay.essayUnavailable"),
     });

@@ -3,8 +3,8 @@
 import { useTranslations } from "next-intl";
 import { type ChangeEvent, type JSX, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import type { NoteAnswer } from "@/domain/features/essays/essay-note.ts";
+import type { ShownProblem } from "@/domain/shared/action-result.ts";
 import { NOTE_MAX } from "@/shared/constants/notes.ts";
-import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
 import { TextArea } from "@/web/base/field-control.tsx";
 import { FieldHint } from "@/web/base/field-hint.tsx";
@@ -12,25 +12,28 @@ import { Alert } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { Heading } from "@/web/base/typography.tsx";
 import { useFieldIds } from "@/web/base/use-field-ids.ts";
+import { useAction } from "@/web/shared/use-action.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
-import { useRequest } from "@/web/shared/use-request.ts";
 
 const NOTE_ROWS = 3;
 
 function NoteEditor({
   onSave,
   initial,
+  saved,
   onClose,
 }: {
   readonly onSave: (text: string, newer?: string) => Promise<NoteAnswer>;
   readonly initial: string;
+  /** Says that the note was saved. */
+  readonly saved: string;
   readonly onClose: () => void;
 }): JSX.Element {
   const t = useTranslations();
   const [text, setText] = useState(initial);
-  const [problem, setProblem] = useState<string | undefined>();
+  const [problem, setProblem] = useState<ShownProblem | undefined>();
   const [newer, setNewer] = useState<string | undefined>();
-  const { busy: saving, request } = useRequest(t("essay.notes.failed"), setProblem);
+  const { busy: saving, start } = useAction(t("essay.notes.failed"), { onProblem: setProblem });
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const focusNext = useNextFocus(!saving);
   useEffect(() => {
@@ -41,17 +44,16 @@ function NoteEditor({
     setProblem(undefined);
   }
   function save(): void {
-    reportAsyncEventFailure(
-      request(async () => {
+    start(
+      async () => {
         const result = await onSave(text, newer);
-        if (result.kind === "saved") {
-          onClose();
-        } else if (result.latest !== undefined) {
+        if (result.kind === "problem" && result.latest !== undefined) {
           setNewer(result.latest);
           focusNext(() => fieldRef.current);
         }
         return result;
-      }),
+      },
+      { onSaved: onClose, notice: saved },
     );
   }
   function cancelOnEscape(event: KeyboardEvent<HTMLTextAreaElement>): void {
@@ -63,7 +65,7 @@ function NoteEditor({
   }
   const { hintId, errorId, wiring } = useFieldIds({
     hint: t("essay.notes.hint"),
-    error: problem,
+    error: problem?.text,
   });
   let saveLabel: string = t("essay.notes.save");
   if (saving) {
@@ -105,7 +107,7 @@ function NoteEditor({
       </div>
       {problem !== undefined && (
         <Alert id={errorId} variant="inline">
-          {problem}
+          {problem.text}
         </Alert>
       )}
     </Stack>

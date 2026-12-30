@@ -88,14 +88,16 @@ describe("an essay's word goal, saved with the passage's settings", () => {
     await Promise.all(
       ["0", "1.5", String(ESSAY_WORD_GOAL_MAX + 1)].map(async (wordGoal): Promise<void> => {
         await expect(savePassageAction(formOf({ ...fields, wordGoal }))).resolves.toMatchObject({
-          error: t("essay.invalidWordGoal", { max: ESSAY_WORD_GOAL_MAX }),
+          kind: "problem",
+          field: "wordGoal",
+          text: t("essay.invalidWordGoal", { max: ESSAY_WORD_GOAL_MAX }),
         });
       }),
     );
     await signIn(outsider);
 
     await expect(savePassageAction(formOf({ ...fields, wordGoal: "1500" }))).resolves.toMatchObject(
-      { error: t("passages.unavailable") },
+      { kind: "problem", text: t("passages.unavailable") },
     );
     await expect(readEssayExport(owner.id, address)).resolves.toMatchObject({
       title: "A chair",

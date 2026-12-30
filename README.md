@@ -103,6 +103,14 @@ tests/
   shared/           helpers for every runner
 ```
 
+### Write a Server Action
+
+1. Wrap the action in `userAction` from `src/actions/shared/user-action.ts`. If the action receives a form's `FormData`, use `userFormAction` from the same file.
+2. Give it a name for the analytics, a Zod schema for the request, and the text to show when it fails. The wrapper checks the request, finds the signed-in user, and records what happened.
+3. Return `{ kind: "saved" }`, with any details that the component needs. For a problem, return what `refuse` gives you.
+
+To call the action from a component, use `useAction` from `src/web/shared/use-action.ts`. It sends the request, says whether it is busy, and shows the problem or the notice. If a form has to work before JavaScript loads, use `useFormAction` from `src/web/shared/use-form-action.ts` instead.
+
 ## Use the command line
 
 The `drudgery` command signs in to the site as you. Anyone with an account can use it.

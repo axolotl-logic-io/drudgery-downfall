@@ -3,30 +3,27 @@ import { type RefObject, useRef, useState } from "react";
 import { changeOutlineAction } from "@/actions/features/essays/essay-actions.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { OutlineChange } from "@/domain/features/essays/outline.ts";
-import type { ParagraphDraft } from "@/web/features/essays/use-paragraph-draft.ts";
-import { attempt } from "@/web/shared/attempt.ts";
+import type { ShownProblem } from "@/domain/shared/action-result.ts";
+import { useAction } from "@/web/shared/use-action.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
-import { useActionStart, type useNotification } from "@/web/shared/use-notification.ts";
 
 interface ParagraphMove {
   readonly moveRef: RefObject<HTMLButtonElement | null>;
   readonly openMove: () => void;
   readonly moving: boolean;
+  readonly moveBusy: boolean;
   readonly moveProblem: string | undefined;
   readonly closeMove: () => void;
   readonly restoreMoveFocus: () => undefined;
   readonly submitMove: (change: OutlineChange) => void;
 }
 
-function useParagraphMove(
-  address: EssayAddress,
-  show: ReturnType<typeof useNotification>,
-  { busy, startSave }: Pick<ParagraphDraft, "busy" | "startSave">,
-): ParagraphMove {
+function useParagraphMove(address: EssayAddress, isSaving: boolean): ParagraphMove {
   const t = useTranslations();
-  const startAction = useActionStart();
   const [moving, setMoving] = useState(false);
-  const [moveProblem, setMoveProblem] = useState<string>();
+  const [moveProblem, setMoveProblem] = useState<ShownProblem | undefined>();
+  const { busy: moveBusy, start } = useAction(t("essay.failed"), { onProblem: setMoveProblem });
+  const busy = isSaving || moveBusy;
   const moveRef = useRef<HTMLButtonElement>(null);
   const focusNext = useNextFocus(!busy);
   function openMove(): void {
@@ -43,21 +40,12 @@ function useParagraphMove(
     if (busy) {
       return;
     }
-    setMoveProblem(undefined);
-    startAction();
-    startSave(async () => {
-      const result = await attempt(() => changeOutlineAction({ ...address, change }));
-      if (result === "failed") {
-        setMoveProblem(t("essay.failed"));
-        return;
-      }
-      if (result.kind !== "saved") {
-        setMoveProblem(result.text ?? t("essay.failed"));
-        return;
-      }
-      focusNext(() => moveRef.current);
-      setMoving(false);
-      show(t("essay.moved"));
+    start(() => changeOutlineAction({ ...address, change }), {
+      onSaved: () => {
+        focusNext(() => moveRef.current);
+        setMoving(false);
+      },
+      notice: t("essay.moved"),
     });
   }
 
@@ -65,7 +53,8 @@ function useParagraphMove(
     moveRef,
     openMove,
     moving,
-    moveProblem,
+    moveBusy,
+    moveProblem: moveProblem?.text,
     closeMove,
     restoreMoveFocus,
     submitMove,

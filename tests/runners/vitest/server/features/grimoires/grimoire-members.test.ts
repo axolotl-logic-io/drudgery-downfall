@@ -8,6 +8,7 @@ import {
 import { expectRedirect } from "#tests/runners/vitest/server/shared/navigation-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { t } from "#tests/shared/site-text.ts";
 import {
   accountOf,
@@ -182,11 +183,13 @@ describe("grimoire members", () => {
   test("malformed requests are answered", async () => {
     await signIn(await testUser());
 
-    await expect(removeFromGrimoireAction({ grimoireId: "fox" })).resolves.toMatchObject({
+    await expect(
+      removeFromGrimoireAction(sentRequest({ grimoireId: "fox" })),
+    ).resolves.toMatchObject({
       kind: "problem",
     });
     await expect(
-      inviteToGrimoireAction({ grimoireId: "fox", email: testAddress() }),
+      inviteToGrimoireAction(sentRequest({ grimoireId: "fox", email: testAddress() })),
     ).resolves.toStrictEqual({
       kind: "problem",
       text: t("grimoire.unavailable"),

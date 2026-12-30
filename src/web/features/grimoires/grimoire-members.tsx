@@ -3,11 +3,13 @@
 import { useTranslations } from "next-intl";
 import { type JSX, useId, useRef } from "react";
 import { removeFromGrimoireAction } from "@/actions/features/grimoires/membership-actions.ts";
-import type { GrimoirePeople, GrimoirePerson } from "@/domain/features/grimoires/membership.ts";
-import type { ActionResult } from "@/domain/shared/action-result.ts";
+import type {
+  GrimoirePeople,
+  GrimoirePerson,
+  RemovedPerson,
+} from "@/domain/features/grimoires/membership.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
-import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { FolioDivider } from "@/web/base/folio-divider.tsx";
 import { FolioSection } from "@/web/base/folio-section.tsx";
 import { EmptyText } from "@/web/base/form-message.tsx";
@@ -17,9 +19,8 @@ import { Stack } from "@/web/base/stack.tsx";
 import { InviteForm } from "@/web/features/grimoires/grimoire-invite-form.tsx";
 import { PersonRow } from "@/web/features/grimoires/grimoire-person-row.tsx";
 import { announceOn } from "@/web/features/passages/arrival-note.ts";
+import { useAction } from "@/web/shared/use-action.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
-import { useNotification } from "@/web/shared/use-notification.ts";
-import { useRequest } from "@/web/shared/use-request.ts";
 
 function GrimoireMembers({
   viewer,
@@ -34,37 +35,25 @@ function GrimoireMembers({
   };
 }): JSX.Element {
   const t = useTranslations();
-  const { busy, request } = useRequest(t("grimoireMembers.removeFailed"));
+  const { busy, start } = useAction(t("grimoireMembers.removeFailed"));
   const focusNext = useNextFocus(!busy);
-  const notify = useNotification();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const peopleId = useId();
   function removePerson({ id, displayName }: GrimoirePerson): void {
     focusNext(() => headingRef.current);
     const removal = { grimoireId: grimoire.id, person: id };
     if (id === viewer) {
-      reportAsyncEventFailure(
-        request(() =>
-          announceOn(GRIMOIRES_PATH, t("grimoireMembers.left", { name: grimoire.name }), () =>
-            removeFromGrimoireAction(removal),
-          ),
+      start(() =>
+        announceOn(GRIMOIRES_PATH, t("grimoireMembers.left", { name: grimoire.name }), () =>
+          removeFromGrimoireAction(removal),
         ),
       );
       return;
     }
-    reportAsyncEventFailure(
-      request(async (): Promise<ActionResult> => {
-        const result = await removeFromGrimoireAction(removal);
-        if (result.kind === "saved") {
-          notify(
-            t(`grimoireMembers.removed.${result.removed}`, {
-              name: displayName,
-            }),
-          );
-        }
-        return result;
-      }),
-    );
+    start(() => removeFromGrimoireAction(removal), {
+      notice: ({ removed }: RemovedPerson): string =>
+        t(`grimoireMembers.removed.${removed}`, { name: displayName }),
+    });
   }
   const rows = [
     { person: people.owner, role: "owner" as const },

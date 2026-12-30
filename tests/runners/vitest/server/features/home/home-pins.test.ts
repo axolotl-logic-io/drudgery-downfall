@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import { readHomePins } from "#tests/runners/vitest/server/shared/home-reads-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
 import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
@@ -103,7 +104,7 @@ describe("the pins on Home", () => {
     const { her } = await twoUsers();
 
     await expect(
-      changeHomePinAction({ kind: "pin", id: "attic", pinned: true }),
+      changeHomePinAction(sentRequest({ kind: "pin", id: "attic", pinned: true })),
     ).resolves.toStrictEqual({ kind: "problem", text: t("home.pinFailed") });
     await expect(readHomePins(her.id)).resolves.toStrictEqual([]);
   });

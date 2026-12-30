@@ -1,14 +1,11 @@
 "use server";
 
-import { getTranslations } from "next-intl/server";
 import { z } from "zod";
-import { pinAction } from "@/actions/shared/pin-action.ts";
-import { refuseInput } from "@/actions/shared/refuse-input.ts";
+import { type UserAction, userAction } from "@/actions/shared/user-action.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { pinChange } from "@/domain/features/passages/passage-pin-layout.ts";
-import type { ActionResult } from "@/domain/shared/action-result.ts";
-import { GRIMOIRE_ID, type GrimoireId } from "@/domain/shared/ids.ts";
-import { requireUser } from "@/server/features/accounts/current-user.ts";
+import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/domain/shared/ids.ts";
+import type { PinResult } from "@/domain/shared/pins.ts";
 import {
   pinGrimoire,
   placeGrimoirePin,
@@ -17,53 +14,47 @@ import {
 import { PINNED_PASSAGES_MAX } from "@/shared/constants/grimoires.ts";
 
 const CHANGE = pinChange<GrimoireId>(GRIMOIRE_ID);
-const SHOW_ARGUMENTS = z.object({
+const PASSAGES_REQUEST = z.object({
   grimoireId: GRIMOIRE_ID,
-  passageIds: PASSAGE_ID.array().max(PINNED_PASSAGES_MAX),
+  passageIds: PASSAGE_ID.array().max(PINNED_PASSAGES_MAX).readonly(),
 });
 
-async function changeGrimoirePinAction(change: unknown): Promise<ActionResult> {
-  const t = await getTranslations();
-  const { data } = CHANGE.safeParse(change);
-  if (data === undefined) {
-    return await refuseInput("grimoire.move-pin", t("grimoiresPage.failed"));
+type GrimoirePinChange = z.infer<typeof CHANGE>;
+
+function changePin(user: UserId, change: GrimoirePinChange): Promise<PinResult> {
+  if (change.kind === "pin") {
+    return pinGrimoire(user, change.id, change.pinned);
   }
-  return await pinAction(
-    "grimoire.move-pin",
-    async (record) => {
-      const user = await requireUser();
-      record.by(user.id);
-      record.at({ grimoireId: data.id });
-      if (data.kind === "pin") {
-        record.named(data.pinned ? "grimoire.pin" : "grimoire.unpin");
-        return await pinGrimoire(user.id, data.id, data.pinned);
-      }
-      const { id: grimoireId, target, edge } = data;
-      return await placeGrimoirePin(user.id, { grimoireId, target, edge });
-    },
-    t("grimoiresPage.failed"),
-  );
+  const { id: grimoireId, target, edge } = change;
+  return placeGrimoirePin(user, { grimoireId, target, edge });
 }
 
-async function setGrimoirePinPassagesAction(
-  grimoireId: string,
-  passageIds: readonly string[],
-): Promise<ActionResult> {
-  const t = await getTranslations();
-  const input = SHOW_ARGUMENTS.safeParse({ grimoireId, passageIds }).data;
-  if (input === undefined) {
-    return await refuseInput("grimoire.choose-pinned-passages", t("grimoiresPage.failed"));
-  }
-  return await pinAction(
-    "grimoire.choose-pinned-passages",
-    async (record) => {
-      const user = await requireUser();
-      record.by(user.id);
-      record.at({ grimoireId: input.grimoireId });
-      return await setGrimoirePinPassages(user.id, input.grimoireId, input.passageIds);
-    },
-    t("grimoiresPage.failed"),
-  );
-}
+const changeGrimoirePinAction: UserAction<GrimoirePinChange> = userAction(
+  { name: "grimoire.move-pin", schema: CHANGE, failed: "grimoiresPage.failed" },
+  async ({ t, user, record, refuse }, change) => {
+    record.at({ grimoireId: change.id });
+    if (change.kind === "pin") {
+      record.named(change.pinned ? "grimoire.pin" : "grimoire.unpin");
+    }
+    if ((await changePin(user.id, change)) === "missing") {
+      return refuse("missing", t("grimoiresPage.failed"));
+    }
+    return { kind: "saved" };
+  },
+);
+
+const setGrimoirePinPassagesAction: UserAction<z.infer<typeof PASSAGES_REQUEST>> = userAction(
+  {
+    name: "grimoire.choose-pinned-passages",
+    schema: PASSAGES_REQUEST,
+    failed: "grimoiresPage.failed",
+  },
+  async ({ t, user, refuse }, { grimoireId, passageIds }) => {
+    if ((await setGrimoirePinPassages(user.id, grimoireId, passageIds)) === "missing") {
+      return refuse("missing", t("grimoiresPage.failed"));
+    }
+    return { kind: "saved" };
+  },
+);
 
 export { changeGrimoirePinAction, setGrimoirePinPassagesAction };

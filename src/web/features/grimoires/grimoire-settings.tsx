@@ -6,7 +6,7 @@ import { changeGrimoireStatusAction } from "@/actions/features/grimoires/grimoir
 import { renameGrimoireAction } from "@/actions/features/grimoires/rename-grimoire-action.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
-import type { ActionResult } from "@/domain/shared/action-result.ts";
+import type { ShownProblem } from "@/domain/shared/action-result.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
 import { DialogActions, DialogCancel } from "@/web/base/dialog-actions.tsx";
@@ -18,8 +18,7 @@ import {
   grimoireNameInput,
   refuseGrimoireName,
 } from "@/web/features/grimoires/grimoire-name-input.ts";
-import { useNotification } from "@/web/shared/use-notification.ts";
-import { useRequest } from "@/web/shared/use-request.ts";
+import { useAction } from "@/web/shared/use-action.ts";
 
 const STATUS_CONTROL = {
   active: {
@@ -71,31 +70,37 @@ function GrimoireSettings({
   const t = useTranslations();
   const settingsRef = useRef<HTMLButtonElement>(null);
   const [editing, setEditing] = useState(false);
-  const notify = useNotification();
-  const [problem, setProblem] = useState<string | undefined>();
-  const { busy: renaming, request } = useRequest(t("grimoire.nameFailed"), setProblem);
-  const [statusProblem, setStatusProblem] = useState<string | undefined>();
-  const { busy: changingStatus, request: requestStatus } = useRequest(
+  const [problem, setProblem] = useState<ShownProblem | undefined>();
+  const {
+    busy: renaming,
+    run,
+    clearNotice: clearRenamed,
+  } = useAction(t("grimoire.nameFailed"), { onProblem: setProblem });
+  const [statusProblem, setStatusProblem] = useState<ShownProblem | undefined>();
+  const {
+    busy: changingStatus,
+    start: startStatus,
+    clearNotice: clearStatus,
+  } = useAction(
     t("grimoireStatus.failed"),
-    status === "active" ? setStatusProblem : undefined,
+    status === "active" ? { onProblem: setStatusProblem } : {},
   );
   const pending = renaming || changingStatus;
   function changeOpen(shouldOpen: boolean): void {
     if (shouldOpen) {
-      notify(undefined);
+      clearRenamed();
+      clearStatus();
       setProblem(undefined);
       setStatusProblem(undefined);
     }
     setEditing(shouldOpen);
   }
   async function rename(form: FormData, field: HTMLInputElement | null): Promise<void> {
-    const isSaved = await request(async (): Promise<ActionResult> => {
-      const result = await renameGrimoireAction(form);
-      if (result.kind === "saved") {
-        notify(t("grimoire.nameSaved"));
+    const isSaved = await run(() => renameGrimoireAction(form), {
+      onSaved: () => {
         setEditing(false);
-      }
-      return result;
+      },
+      notice: t("grimoire.nameSaved"),
     });
     if (!isSaved) {
       field?.focus();
@@ -108,7 +113,7 @@ function GrimoireSettings({
     }
     const refusedName = refuseGrimoireName(t, event.currentTarget);
     if (refusedName !== undefined) {
-      setProblem(refusedName);
+      setProblem({ kind: "problem", text: refusedName, field: "name" });
       return;
     }
     reportAsyncEventFailure(
@@ -122,22 +127,15 @@ function GrimoireSettings({
     return field === null;
   }, []);
   function changeStatus(next: GrimoireStatus): void {
-    reportAsyncEventFailure(
-      requestStatus(async (): Promise<ActionResult> => {
-        const result = await changeGrimoireStatusAction({
-          grimoireId: id,
-          status: next,
-        });
-        if (result.kind === "saved") {
-          notify(t(STATUS_CONTROL[next].saved));
-          setEditing(false);
-          if (next === "active") {
-            settingsRef.current?.focus({ preventScroll: true });
-          }
+    startStatus(() => changeGrimoireStatusAction({ grimoireId: id, status: next }), {
+      onSaved: () => {
+        setEditing(false);
+        if (next === "active") {
+          settingsRef.current?.focus({ preventScroll: true });
         }
-        return result;
-      }),
-    );
+      },
+      notice: t(STATUS_CONTROL[next].saved),
+    });
   }
   function deleteGrimoire(): void {
     changeStatus("deleted");
@@ -172,7 +170,7 @@ function GrimoireSettings({
           <GrimoireNameField
             label={t("grimoire.nameLabel")}
             defaultValue={name}
-            error={problem}
+            error={problem?.text}
             readOnly={pending}
           />
           <DialogActions>
@@ -187,7 +185,7 @@ function GrimoireSettings({
             status="deleted"
             busy={changingStatus}
             disabled={renaming}
-            problem={statusProblem}
+            problem={statusProblem?.text}
             onChange={deleteGrimoire}
           />
         )}

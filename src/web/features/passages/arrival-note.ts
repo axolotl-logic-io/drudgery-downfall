@@ -66,4 +66,4 @@ function takeArrival(location: string): Arrival | undefined {
   return kept;
 }
 
-export { announceOn, focusStarted, isHandledByNext, takeArrival };
+export { announceOn, focusStarted, takeArrival };

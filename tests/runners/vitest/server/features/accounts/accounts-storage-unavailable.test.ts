@@ -48,8 +48,8 @@ describe("account actions while the database is unreachable", () => {
   test("saving a name or a time zone answers with the storage message", async () => {
     (await sessionCookies()).set(await heldSessionCookie());
     const refused = {
-      kind: "error",
-      message: t("problems.cases.database-unreachable"),
+      kind: "problem",
+      text: t("problems.cases.database-unreachable"),
     };
 
     await expect(setNameAction({ kind: "idle" }, formOf({ name: "Mabel" }))).resolves.toStrictEqual(

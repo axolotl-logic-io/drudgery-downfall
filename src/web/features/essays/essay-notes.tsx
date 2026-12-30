@@ -4,18 +4,20 @@ import { useTranslations } from "next-intl";
 import { type JSX, useRef, useState } from "react";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
-import type { EssayNote, NoteAnswer, RemovedNote } from "@/domain/features/essays/essay-note.ts";
-import type { ActionResult } from "@/domain/shared/action-result.ts";
-import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
+import type {
+  EssayNote,
+  NoteAnswer,
+  RemovedNote,
+  SavedNote,
+} from "@/domain/features/essays/essay-note.ts";
 import { Button } from "@/web/base/button.tsx";
 import { EmptyText } from "@/web/base/form-message.tsx";
 import { LocalTime } from "@/web/base/local-time.tsx";
 import { NoteEditor } from "@/web/features/notes/note-editor.tsx";
 import { NoteBody, NoteEntry, NoteList } from "@/web/features/notes/note-list.tsx";
 import { noteExcerpt } from "@/web/shared/features/notes/note-excerpt.ts";
+import { type ActionNotice, useAction } from "@/web/shared/use-action.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
-import { useNotification } from "@/web/shared/use-notification.ts";
-import { useRequest } from "@/web/shared/use-request.ts";
 
 const ADD = "add";
 
@@ -81,12 +83,8 @@ function EssayNotes({
 }): JSX.Element {
   const t = useTranslations();
   const [editor, setEditor] = useState<EssayNote | "new" | undefined>(undefined);
-  const show = useNotification();
-  function report(problem: string | undefined): void {
-    show(problem, { error: true });
-  }
-  const { busy: removing, request } = useRequest(t("essay.notes.removeFailed"), report);
-  const { request: requestUndo } = useRequest(t("essay.notes.restoreFailed"), report);
+  const { busy: removing, start: startRemoving } = useAction(t("essay.notes.removeFailed"));
+  const { run: runRestore } = useAction(t("essay.notes.restoreFailed"));
   const rootRef = useRef<HTMLDivElement>(null);
   const busy = editor !== undefined || removing;
   const focusNext = useNextFocus(!busy);
@@ -104,62 +102,42 @@ function EssayNotes({
     refocus(editor === undefined || editor === "new" ? ADD : editor.id);
     setEditor(undefined);
   }
-  async function save(text: string, newer?: string): Promise<NoteAnswer> {
-    let id: string | undefined;
-    let opened: string | undefined;
-    let message: string = t("essay.notes.added");
-    if (editor !== undefined && editor !== "new") {
-      ({ id } = editor);
-      opened = newer ?? editor.text;
-      message = t("essay.notes.saved");
+  function save(text: string, newer?: string): Promise<NoteAnswer> {
+    if (editor === undefined || editor === "new") {
+      return saveEssayNoteAction({ ...address, text });
     }
-    const result = await saveEssayNoteAction({ ...address, id, opened, text });
-    if (result.kind === "saved") {
-      show(message);
-    }
-    return result;
+    return saveEssayNoteAction({
+      ...address,
+      id: editor.id,
+      opened: newer ?? editor.text,
+      text,
+    });
   }
-  async function restoreNote(undo: RemovedNote): Promise<ActionResult> {
-    const result = await saveEssayNoteAction({ ...address, undo });
-    if (result.kind === "saved") {
-      show(t("essay.notes.restored"));
-    }
-    return result;
+  function didRestore(undo: RemovedNote): Promise<boolean> {
+    return runRestore(() => saveEssayNoteAction({ ...address, undo }), {
+      notice: t("essay.notes.restored"),
+    });
   }
   function remove(note: EssayNote): void {
     const { id } = note;
     const at = notes.indexOf(note);
     refocus(id);
-    reportAsyncEventFailure(
-      request(async () => {
-        const result = await saveEssayNoteAction({
-          ...address,
-          id,
-          text: "",
-        });
-        if (result.kind === "saved") {
-          refocus((notes[at + 1] ?? notes[at - 1])?.id ?? ADD);
-          const { undo } = result;
-          show(
-            t("essay.notes.removed"),
-            undo && {
-              action: {
-                label: t("essay.undo"),
-                run: (): Promise<boolean> => requestUndo(() => restoreNote(undo)),
-              },
-            },
-          );
-        }
-        return result;
+    startRemoving(() => saveEssayNoteAction({ ...address, id, text: "" }), {
+      onSaved: () => {
+        refocus((notes[at + 1] ?? notes[at - 1])?.id ?? ADD);
+      },
+      notice: ({ undo }: SavedNote): ActionNotice => ({
+        message: t("essay.notes.removed"),
+        undo: undo && ((): Promise<boolean> => didRestore(undo)),
       }),
-    );
+    });
   }
-  function form(initial: string): JSX.Element {
-    return <NoteEditor initial={initial} onSave={save} onClose={stop} />;
+  function form(initial: string, saved: string): JSX.Element {
+    return <NoteEditor initial={initial} saved={saved} onSave={save} onClose={stop} />;
   }
   function row(note: EssayNote): JSX.Element {
     if (editor !== undefined && editor !== "new" && editor.id === note.id) {
-      return <NoteEntry key={note.id}>{form(note.text)}</NoteEntry>;
+      return <NoteEntry key={note.id}>{form(note.text, t("essay.notes.saved"))}</NoteEntry>;
     }
     return (
       <EssayNoteRow key={note.id} note={note} busy={busy} onEdit={setEditor} onRemove={remove} />
@@ -167,7 +145,7 @@ function EssayNotes({
   }
   const top =
     editor === "new" ? (
-      form("")
+      form("", t("essay.notes.added"))
     ) : (
       <Button
         variant="secondary"

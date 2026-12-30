@@ -3,41 +3,32 @@
 import { useTranslations } from "next-intl";
 import { type JSX, type SubmitEvent, useId, useRef, useState } from "react";
 import { inviteToGrimoireAction } from "@/actions/features/grimoires/membership-actions.ts";
-import type { ActionResult } from "@/domain/shared/action-result.ts";
+import type { SavedAction, ShownProblem } from "@/domain/shared/action-result.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { AddBox, AddBoxError, AddBoxField, AddBoxHint, AddBoxRow } from "@/web/base/add-box.tsx";
-import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
+import { useAction } from "@/web/shared/use-action.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
-import { useNotification } from "@/web/shared/use-notification.ts";
-import { useRequest } from "@/web/shared/use-request.ts";
 
 function InviteForm({ grimoireId }: { readonly grimoireId: GrimoireId }): JSX.Element {
   const t = useTranslations();
-  const [problem, setProblem] = useState<string | undefined>();
-  const { busy, request } = useRequest(t("grimoireMembers.inviteFailed"), setProblem);
+  const [problem, setProblem] = useState<ShownProblem | undefined>();
+  const { busy, start } = useAction(t("grimoireMembers.inviteFailed"), { onProblem: setProblem });
   const focusNext = useNextFocus(!busy);
-  const notify = useNotification();
   const emailRef = useRef<HTMLInputElement>(null);
   function submit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
     const form = event.currentTarget;
     const email = emailRef.current?.value.trim() ?? "";
-    notify(undefined);
     focusNext(() => emailRef.current);
-    reportAsyncEventFailure(
-      request(async (): Promise<ActionResult> => {
-        const result = await inviteToGrimoireAction({ grimoireId, email });
-        if (result.kind === "saved") {
-          notify(result.message);
-        }
-        return result;
-      }).then((saved) => {
-        if (saved && emailRef.current?.value.trim() === email) {
+    start(() => inviteToGrimoireAction({ grimoireId, email }), {
+      onSaved: () => {
+        if (emailRef.current?.value.trim() === email) {
           form.reset();
         }
-      }),
-    );
+      },
+      notice: ({ message }: SavedAction): string | undefined => message,
+    });
   }
   const hintId = useId();
   const errorId = useId();
@@ -62,7 +53,7 @@ function InviteForm({ grimoireId }: { readonly grimoireId: GrimoireId }): JSX.El
         </Button>
       </AddBoxRow>
       <AddBoxHint id={hintId}>{t("grimoireMembers.emailHint")}</AddBoxHint>
-      {problem !== undefined && <AddBoxError id={errorId}>{problem}</AddBoxError>}
+      {problem !== undefined && <AddBoxError id={errorId}>{problem.text}</AddBoxError>}
     </AddBox>
   );
 }

@@ -89,9 +89,9 @@ describe("a passage's settings", () => {
   test("a name over the limit stays in the field, which says how to fix it", async () => {
     const long = "f".repeat(PASSAGE_WORD_MAX + 1);
     vi.mocked(savePassageAction).mockResolvedValueOnce({
-      kind: "name-problem",
-      draft: { name: long, type: "task" },
-      nameProblem: "Use a shorter name, of at most 80 characters.",
+      kind: "problem",
+      text: "Use a shorter name, of at most 80 characters.",
+      field: "name",
     });
     await openSettings(passage());
     const name = page.getByRole(...named("textbox", t("passages.fields.name")));

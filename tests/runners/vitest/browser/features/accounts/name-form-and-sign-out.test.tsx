@@ -32,8 +32,9 @@ describe("the name form", () => {
   test("a name over the limit stays in the field, which says how to fix it", async () => {
     const long = "f".repeat(USER_NAME_MAX + 1);
     vi.mocked(setNameAction).mockResolvedValueOnce({
-      kind: "invalid",
-      message: t("account.nameProblems.too-long", { max: USER_NAME_MAX }),
+      kind: "problem",
+      text: t("account.nameProblems.too-long", { max: USER_NAME_MAX }),
+      field: "name",
     });
     await retype(nameField(), long);
     await button(t("account.saveName")).click();
@@ -52,7 +53,7 @@ describe("the name form", () => {
     {
       answer: "a failure",
       reply: (): ReturnType<typeof setNameAction> =>
-        Promise.resolve({ kind: "error", message: t("account.nameFailed") }),
+        Promise.resolve({ kind: "problem", text: t("account.nameFailed") }),
     },
     {
       answer: "no answer",

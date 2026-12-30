@@ -13,12 +13,9 @@ import { Icon } from "@/web/base/icon.tsx";
 import { Medallion } from "@/web/base/medallion.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { Heading } from "@/web/base/typography.tsx";
-import {
-  useGrimoireAction,
-  useGrimoireActionNotification,
-} from "@/web/features/grimoires/use-grimoire-action.ts";
 import { EditableTask } from "@/web/features/priorities/editable-task.tsx";
 import { TaskRanking } from "@/web/features/priorities/task-ranking.tsx";
+import { useAction } from "@/web/shared/use-action.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
 
 const SCORES = { win: "1–0", draw: "½–½", loss: "0–1" } as const;
@@ -67,8 +64,7 @@ function Contender({
 
 function PriorityMatch({ pair }: { readonly pair: PriorityPair | null }): JSX.Element {
   const t = useTranslations();
-  const report = useGrimoireActionNotification();
-  const { start, busy } = useGrimoireAction(ratePairAction, t("priorities.failed"));
+  const { start, busy } = useAction(t("priorities.failed"));
   const settledRef = useRef<HTMLHeadingElement>(null);
   const focusNext = useNextFocus(pair === null);
   if (pair === null) {
@@ -99,7 +95,7 @@ function PriorityMatch({ pair }: { readonly pair: PriorityPair | null }): JSX.El
             key={result}
             onClick={(): void => {
               focusNext(() => settledRef.current);
-              start({ first: first.id, second: second.id, result }, { report });
+              start(() => ratePairAction({ first: first.id, second: second.id, result }));
             }}
             variant="secondary"
           >
