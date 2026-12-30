@@ -49,12 +49,31 @@ test("shows how often each task is done, and on which days", async () => {
   const weekly = page.getByRole(...named("table", t("cadence.weekly.heading")));
 
   await expect
-    .element(daily.getByRole(...named("img", `${STRETCH}: done on 40 of 52 Mondays`)))
+    .element(
+      daily.getByRole(
+        ...named(
+          "img",
+          t("consistency.daily.circle", { task: STRETCH, done: 40, of: 52, weekday: "Monday" }),
+        ),
+      ),
+    )
     .toBeVisible();
   await expect.element(daily.getByText("4.4×")).toBeVisible();
   await expect.element(daily.getByText(t("consistency.up", { amount: "1.4" }))).toBeVisible();
   await expect
-    .element(weekly.getByRole(...named("img", "Send the note: done on a Tuesday in 0 of 52 weeks")))
+    .element(
+      weekly.getByRole(
+        ...named(
+          "img",
+          t("consistency.weekly.circle", {
+            task: FALLING.text,
+            done: 0,
+            of: 52,
+            weekday: "Tuesday",
+          }),
+        ),
+      ),
+    )
     .toBeVisible();
   await expect.element(weekly.getByText(t("consistency.down", { amount: "1.1" }))).toBeVisible();
   await expect.element(page.getByText(t("consistency.monthly.tooNew", { count: 3 }))).toBeVisible();

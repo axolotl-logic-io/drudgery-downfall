@@ -40,7 +40,9 @@ test.describe("adding a task with Quick Add", () => {
     const dialog = await quickAdd.open(page);
     await quickAdd.addToNewPassage(dialog, "Mix the slip", "Studio");
     const status = dialog.getByRole("status");
-    await expect(status).toHaveText(`Added to Studio in ${grimoire.name}.`);
+    await expect(status).toHaveText(
+      t("quickAdd.savedToPassage", { passage: "Studio", grimoire: grimoire.name }),
+    );
     await quickAdd.add(dialog, "Wedge the clay", "Studio");
     await expect(quickAdd.text(dialog)).toHaveValue("");
     await revisit(page, "reload");

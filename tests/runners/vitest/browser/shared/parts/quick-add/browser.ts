@@ -77,7 +77,9 @@ async function savedTo(passageName: string, grimoireName: string): Promise<void>
   await shown(
     dialog()
       .getByRole("status")
-      .filter({ hasText: `Added to ${passageName} in ${grimoireName}.` }),
+      .filter({
+        hasText: t("quickAdd.savedToPassage", { passage: passageName, grimoire: grimoireName }),
+      }),
   );
 }
 
