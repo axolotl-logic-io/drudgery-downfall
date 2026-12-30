@@ -12,11 +12,11 @@
 | `ajv`                                     | 8.20.0   | Denial of service through `$data` (GHSA-2g4f-4pwh-qvx6).                                             |
 | `esbuild` 0.27.3 to 0.28.0                | 0.28.2   | The development server can expose files on Windows (GHSA-g7r4-m6w7-qqqr).                            |
 | `js-yaml`                                 | 4.3.2    | Denial of service from merge keys (GHSA-2883-xcg3-v3hh).                                             |
-| `minimatch` 7 to 11.0.0                   | 11.0.10  | Denial of service from patterns. No version 10 fixes GHSA-g3hv-75wg-m249.                            |
+| `minimatch` 7 to 11.0.24                  | 11.0.25  | Denial of service from patterns (GHSA-p9q2-3w37-w9wr). No version 10 fixes GHSA-g3hv-75wg-m249.      |
 | `path-to-regexp` 6                        | 6.3.0    | Denial of service from routes (GHSA-9wv6-86v2-598j).                                                 |
 | `path-to-regexp` 8                        | 8.4.2    | Denial of service from routes (GHSA-j3q9-mxjg-w52f).                                                 |
 | `smol-toml`                               | 1.9.1    | Denial of service from TOML files (GHSA-r4xh-jqrq-34v2).                                             |
-| `tar`                                     | 8.1.7    | Extraction outside the target folder and denial of service. Version 7 has no complete fix.           |
+| `tar`                                     | 8.2.2    | Extraction outside the target folder and denial of service. Version 7 has no complete fix.           |
 | `undici` below 6.29.1                     | 6.29.1   | HTTP, TLS and WebSocket advisories. Version 5 has no complete fix.                                   |
 | `zod` below 4.6.6                         | 4.6.7    | Memory exhaustion from large collections (GHSA-mrhx-c7xc-m3w5). Version 3 has no fix.                |
 
