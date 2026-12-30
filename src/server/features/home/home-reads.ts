@@ -7,6 +7,7 @@ import type {
   UsualPlace,
 } from "@/domain/features/inbox/inbox-task.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
+import type { TaskYear } from "@/domain/features/streaks/consistency.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
@@ -27,6 +28,7 @@ import {
   checkOffsColumn,
   RECURRING_COLUMN,
   toStreakGrimoires,
+  toTaskYears,
 } from "@/server/features/streaks/streak-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
@@ -44,6 +46,7 @@ import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 interface Home {
   readonly pins: readonly HomePin[];
   readonly streaks: readonly StreakGrimoire[];
+  readonly taskYears: readonly TaskYear[];
   readonly oneOffs: readonly OneOffTask[];
   readonly snoozes: readonly InboxTaskAddress[];
   readonly usualPlaces: readonly UsualPlace[];
@@ -85,6 +88,7 @@ async function readHome(user: UserId, at?: Date): Promise<Home> {
       return {
         pins: homePins(row.pins),
         streaks: toStreakGrimoires(row),
+        taskYears: toTaskYears(row.checkOffs),
         oneOffs: row.oneOffs,
         snoozes: row.snoozes,
         usualPlaces: row.usualPlaces,

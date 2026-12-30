@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import preview from "#.storybook/preview.tsx";
+import { CONSISTENCY } from "#storybook/shared/consistency.ts";
 import { INBOX_TASKS, PARTLY_SNOOZED_TASKS } from "#storybook/shared/inbox.ts";
 import { MOVE_GRIMOIRES, STREAK_PASSAGES } from "#storybook/shared/passages.ts";
 import { STREAK_GRIMOIRES } from "#storybook/shared/streaks.ts";
@@ -19,6 +20,7 @@ import {
   InboxTasks,
   UnsnoozeTasks,
 } from "@/web/features/inbox/inbox-tasks.tsx";
+import { ConsistencyMonitor } from "@/web/features/streaks/consistency-monitor.tsx";
 import { RecurringTasks } from "@/web/features/streaks/recurring-tasks.tsx";
 
 const CHECKING_OFF_STEPS = 40;
@@ -59,6 +61,10 @@ const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
       />
     ),
   },
+  consistency: {
+    detail: undefined,
+    body: <ConsistencyMonitor tasks={CONSISTENCY} />,
+  },
   inbox: {
     detail: <UnsnoozeTasks />,
     body: <HomeInbox moveGrimoires={MOVE_GRIMOIRES} />,
@@ -69,7 +75,8 @@ const DEFAULT_PINS: readonly HomePin[] = [
   { id: "vitals", row: 0 },
   { id: "fight", row: 0 },
   { id: "recurring", row: 1 },
-  { id: "inbox", row: 2 },
+  { id: "consistency", row: 2 },
+  { id: "inbox", row: 3 },
 ];
 
 const meta = preview.meta({

@@ -84,6 +84,7 @@ vi.mock(import("@/server/features/home/home-reads.ts"), async () => {
       Promise.resolve({
         pins: EVERY_HOME_PIN,
         streaks: [],
+        taskYears: [],
         oneOffs: [],
         snoozes: [],
         usualPlaces: [],

@@ -45,7 +45,11 @@ describe("a grimoire's streak history", () => {
       today: "2026-03-10",
       timeZone: "UTC",
       checkOffs: expect.arrayContaining([
-        { number: stretch.taskNumber, dates: ["2026-03-09", "2026-03-10"] },
+        {
+          number: stretch.taskNumber,
+          dates: ["2026-03-09", "2026-03-10"],
+          earlierStreak: 0,
+        },
       ]),
     });
     await expect(recurringTasksOf(owner, grimoire, NOW)).resolves.toStrictEqual(
@@ -104,7 +108,7 @@ describe("a grimoire's streak history", () => {
       cadence: "weekly",
       checkOffs: ["2026-03-08T16:00:00Z"],
       midnight: NEW_YORK_MONDAY,
-      before: { today: "2026-03-08", dates: ["2026-03-08"] },
+      before: { today: "2026-03-08", dates: ["2026-03-02"] },
       after: "2026-03-09",
       again: "2026-03-09T04:00:00Z",
       last: { at: "2026-03-15T16:00:00Z", today: "2026-03-15" },
@@ -163,6 +167,7 @@ describe("a grimoire's streak history", () => {
     expect(history?.checkOffs).toContainEqual({
       number: stretch.taskNumber,
       dates: ["2026-03-09", "2026-03-10"],
+      earlierStreak: 0,
     });
     await expect(historyOf(stranger, grimoire, NOW)).resolves.toBeUndefined();
     await expect(
@@ -235,7 +240,11 @@ describe("the streaks Home reads", () => {
         timeZone: "UTC",
         today: "2026-03-10",
         checkOffs: [
-          { number: first.stretch.taskNumber, dates: ["2026-03-10"] },
+          {
+            number: first.stretch.taskNumber,
+            dates: ["2026-03-10"],
+            earlierStreak: 0,
+          },
         ],
       },
       {
@@ -243,7 +252,11 @@ describe("the streaks Home reads", () => {
         timeZone: "Asia/Tokyo",
         today: "2026-03-11",
         checkOffs: [
-          { number: second.stretch.taskNumber, dates: ["2026-03-11"] },
+          {
+            number: second.stretch.taskNumber,
+            dates: ["2026-03-11"],
+            earlierStreak: 0,
+          },
         ],
       },
     ]);

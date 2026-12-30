@@ -24,6 +24,7 @@
 /* biome-ignore lint/nursery/useLayeredStyles: Combobox styles declare their own base layer. */
 @import "../web/base/field.css";
 @import "../web/features/grimoires/grimoire-layout.css" layer(theme);
+@import "../web/features/streaks/consistency-table.css" layer(theme);
 @import "../web/features/streaks/streak-table.css" layer(theme);
 @import "../web/features/zotero/zotero-layout.css" layer(theme);
 

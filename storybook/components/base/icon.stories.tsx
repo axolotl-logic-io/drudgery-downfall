@@ -7,6 +7,7 @@ type IconName = ComponentProps<typeof Icon>["name"];
 const ICON_NAMES: { readonly [Name in IconName]: Name } = {
   alert: "alert",
   grip: "grip",
+  chart: "chart",
   check: "check",
   filter: "filter",
   "move-task": "move-task",
@@ -35,7 +36,9 @@ const ICON_NAMES: { readonly [Name in IconName]: Name } = {
   people: "people",
   trash: "trash",
   swords: "swords",
+  "arrow-down": "arrow-down",
   "arrow-right": "arrow-right",
+  "arrow-up": "arrow-up",
   "book-open": "book-open",
   lock: "lock",
   bury: "bury",
