@@ -7,9 +7,7 @@ describe("grimoire text", () => {
     [1, 2, "1 passage · 2 open tasks · today"],
     [2, 1, "2 passages · 1 open task · today"],
   ] as const)("contents counts %i and %i", ([passages, tasks, text]) => {
-    expect(
-      t("grimoiresPage.contents", { passages, tasks, activity: "today" }),
-    ).toBe(text);
+    expect(t("grimoiresPage.contents", { passages, tasks, activity: "today" })).toBe(text);
   });
 
   test.for([
@@ -17,9 +15,7 @@ describe("grimoire text", () => {
     [{ kind: "shared" }, "Fox den (shared)"],
     [{ kind: "joined", owner: "Rowan" }, "Fox den (shared by Rowan)"],
   ] as const)("option for a grimoire that is %j", ([sharing, text]) => {
-    expect(
-      grimoireOption(t, { id: "fox-den", name: "Fox den", sharing }).label,
-    ).toBe(text);
+    expect(grimoireOption(t, { id: "fox-den", name: "Fox den", sharing }).label).toBe(text);
   });
 
   test.for([

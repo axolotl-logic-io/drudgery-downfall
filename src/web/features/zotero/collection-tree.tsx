@@ -18,10 +18,7 @@ function CollectionTree({
   const treeId = useId();
   return (
     <ul
-      className={mergeClasses(
-        "m-0 list-disc p-0 [&>li]:marker:text-transparent",
-        nested && "ps-5",
-      )}
+      className={mergeClasses("m-0 list-disc p-0 [&>li]:marker:text-transparent", nested && "ps-5")}
     >
       {nodes.map((node, index) => (
         <li key={node.key}>
@@ -49,11 +46,7 @@ function CollectionTree({
             )}
           </label>
           {node.children.length > 0 && (
-            <CollectionTree
-              nodes={node.children}
-              chosen={chosen}
-              nested={true}
-            />
+            <CollectionTree nodes={node.children} chosen={chosen} nested={true} />
           )}
         </li>
       ))}

@@ -8,11 +8,7 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 
 test.describe("adding a task with Quick Add", () => {
-  test("saves it in the chosen passage, and not in Tasks", async ({
-    account,
-    page,
-    testData,
-  }) => {
+  test("saves it in the chosen passage, and not in Tasks", async ({ account, page, testData }) => {
     const grimoire = await testData.grimoire("Pottery");
     await pinnedPassage(account, grimoire.id, {
       name: "Sketches",
@@ -22,9 +18,7 @@ test.describe("adding a task with Quick Add", () => {
     await logIn(page, account, `/grimoires/${grimoire.id}`);
     const dialog = await quickAdd.open(page);
     await quickAdd.add(dialog, note, "Sketches");
-    await expect(dialog.getByRole("status")).toHaveText(
-      `Added to Sketches in ${grimoire.name}.`,
-    );
+    await expect(dialog.getByRole("status")).toHaveText(`Added to Sketches in ${grimoire.name}.`);
     await expect(quickAdd.text(dialog)).toHaveValue("");
     await revisit(page, "reload");
     const sketches = page.getByRole(...named("list", "Sketches"));
@@ -49,8 +43,6 @@ test.describe("adding a task with Quick Add", () => {
     await revisit(page, "reload");
     await page.getByRole(...named("link", "Studio")).click();
     await expect(page.getByText("Mix the slip", { exact: true })).toBeVisible();
-    await expect(
-      page.getByText("Wedge the clay", { exact: true }),
-    ).toBeVisible();
+    await expect(page.getByText("Wedge the clay", { exact: true })).toBeVisible();
   });
 });

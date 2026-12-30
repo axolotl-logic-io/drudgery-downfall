@@ -1,9 +1,5 @@
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
-import {
-  DAYS_PER_WEEK,
-  MONTHS_PER_YEAR,
-  WEEKS_PER_YEAR,
-} from "@/shared/constants/time.ts";
+import { DAYS_PER_WEEK, MONTHS_PER_YEAR, WEEKS_PER_YEAR } from "@/shared/constants/time.ts";
 
 const DAYS_PER_AVERAGE = 30;
 const MONTHS_PER_QUARTER = 3;

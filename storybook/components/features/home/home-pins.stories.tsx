@@ -16,18 +16,12 @@ import { Vitals } from "@/web/features/health/vitals.tsx";
 import { HomePins } from "@/web/features/home/home-pins.tsx";
 import type { HomeWidgetView } from "@/web/features/home/home-widget-view.ts";
 import { HomeInbox } from "@/web/features/inbox/home-inbox.tsx";
-import {
-  InboxTasks,
-  UnsnoozeTasks,
-} from "@/web/features/inbox/inbox-tasks.tsx";
+import { InboxTasks, UnsnoozeTasks } from "@/web/features/inbox/inbox-tasks.tsx";
 import { ConsistencyMonitor } from "@/web/features/streaks/consistency-monitor.tsx";
 import { RecurringTasks } from "@/web/features/streaks/recurring-tasks.tsx";
 
 const CHECKING_OFF_STEPS = 40;
-const EXPERIENCE = experienceOf(
-  { ...NO_EVENTS, "checking-off": CHECKING_OFF_STEPS },
-  0,
-);
+const EXPERIENCE = experienceOf({ ...NO_EVENTS, "checking-off": CHECKING_OFF_STEPS }, 0);
 
 const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
   vitals: {
@@ -54,12 +48,7 @@ const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
     detail: t("taskWords.taskCount", {
       count: STREAK_GRIMOIRES.flatMap(({ tasks }) => tasks).length,
     }),
-    body: (
-      <RecurringTasks
-        grimoires={STREAK_GRIMOIRES}
-        taskPassages={STREAK_PASSAGES}
-      />
-    ),
+    body: <RecurringTasks grimoires={STREAK_GRIMOIRES} taskPassages={STREAK_PASSAGES} />,
   },
   consistency: {
     detail: undefined,

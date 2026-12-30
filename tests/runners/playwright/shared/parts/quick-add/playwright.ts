@@ -1,11 +1,7 @@
 import { type Locator, type Page, test } from "@playwright/test";
 import { openDialog } from "#tests/runners/playwright/shared/open-dialog-test-kit.ts";
 import { sitePanel } from "#tests/runners/playwright/shared/parts/site-panel/playwright.ts";
-import {
-  check,
-  click,
-  fill,
-} from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { check, click, fill } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { quickAddPassageName } from "#tests/shared/parts/quick-add/names.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
@@ -35,11 +31,7 @@ async function open(page: Page): Promise<Locator> {
   return await openDialog("quickAdd.open", trigger(panel), dialog(page));
 }
 
-async function prepare(
-  panel: Locator,
-  value: string,
-  passageName: string,
-): Promise<void> {
+async function prepare(panel: Locator, value: string, passageName: string): Promise<void> {
   await test.step("quickAdd.prepare", async () => {
     await fill(text(panel), value);
     await click(panel.getByRole(...named("button", t("quickAdd.toGrimoire"))));
@@ -48,31 +40,20 @@ async function prepare(
   });
 }
 
-async function add(
-  panel: Locator,
-  value: string,
-  passageName: string,
-): Promise<void> {
+async function add(panel: Locator, value: string, passageName: string): Promise<void> {
   await test.step("quickAdd.add", async () => {
     await prepare(panel, value, passageName);
     await click(submitButton(panel));
   });
 }
 
-async function addToNewPassage(
-  panel: Locator,
-  value: string,
-  passageName: string,
-): Promise<void> {
+async function addToNewPassage(panel: Locator, value: string, passageName: string): Promise<void> {
   await test.step("quickAdd.addToNewPassage", async () => {
     await fill(text(panel), value);
     await click(panel.getByRole(...named("button", t("quickAdd.toGrimoire"))));
     await click(panel.getByRole(...named("button", t("quickAdd.toPassage"))));
     await check(panel.getByRole(...named("radio", t("quickAdd.newPassage"))));
-    await fill(
-      panel.getByRole(...named("textbox", t("passages.fields.name"))),
-      passageName,
-    );
+    await fill(panel.getByRole(...named("textbox", t("passages.fields.name"))), passageName);
     await click(submitButton(panel));
   });
 }

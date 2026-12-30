@@ -1,12 +1,7 @@
 import type { ComponentType, JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import {
-  OPEN_TASK,
-  RECURRING_TASK,
-  TALLIES,
-  TASKS,
-} from "#storybook/shared/passages.ts";
+import { OPEN_TASK, RECURRING_TASK, TALLIES, TASKS } from "#storybook/shared/passages.ts";
 import { SEVEN_DAY_TALLY, TALLY_TODAY } from "#storybook/shared/tallies.ts";
 import { CompactTaskRow } from "@/web/features/passages/compact-task-row.tsx";
 

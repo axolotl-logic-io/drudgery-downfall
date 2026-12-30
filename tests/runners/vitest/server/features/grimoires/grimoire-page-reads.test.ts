@@ -4,16 +4,10 @@ import { lifetimesOf } from "#tests/runners/vitest/server/shared/read-cache-test
 import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
-import {
-  savedPassage,
-  testData,
-} from "#tests/shared/test-database/data-test-kit.ts";
+import { savedPassage, testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import {
-  bookBib,
-  zoteroGrimoire,
-} from "#tests/shared/zotero/zotero-test-kit.ts";
+import { bookBib, zoteroGrimoire } from "#tests/shared/zotero/zotero-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts";
@@ -92,10 +86,7 @@ async function fullGrimoire(size: number): Promise<FullGrimoire> {
 }
 
 const VIEWS: [string, (full: FullGrimoire) => GrimoireView][] = [
-  [
-    "its Overview",
-    (): GrimoireView => ({ section: "overview", citing: false }),
-  ],
+  ["its Overview", (): GrimoireView => ({ section: "overview", citing: false })],
   ["its Members", (): GrimoireView => ({ section: "members", citing: false })],
   [
     "a task passage",
@@ -158,25 +149,17 @@ async function isKeptToMidnight(
   { owner, grimoireId }: FullGrimoire,
   view: GrimoireView,
 ): Promise<boolean> {
-  const lifetimes = await lifetimesOf(() =>
-    readGrimoirePage(owner.id, grimoireId, view),
-  );
+  const lifetimes = await lifetimesOf(() => readGrimoirePage(owner.id, grimoireId, view));
   return lifetimes.some(
     (each) =>
-      typeof each === "object" &&
-      each.expire !== undefined &&
-      each.expire <= SECONDS_PER_DAY,
+      typeof each === "object" && each.expire !== undefined && each.expire <= SECONDS_PER_DAY,
   );
 }
 
 describe("the read of a grimoire's page", () => {
   test.for(VIEWS)("shows all that %s holds", async ([, viewOf]) => {
     const full = await fullGrimoire(MANY);
-    const page = await readGrimoirePage(
-      full.owner.id,
-      full.grimoireId,
-      viewOf(full),
-    );
+    const page = await readGrimoirePage(full.owner.id, full.grimoireId, viewOf(full));
 
     expect(sizeOf(page)).toBe(MANY);
   });
@@ -185,9 +168,10 @@ describe("the read of a grimoire's page", () => {
     const full = await fullGrimoire(1);
 
     const kept = await Promise.all(
-      VIEWS.map(([name, viewOf]) => [name, viewOf(full)] as const).map(
-        async ([name, view]) => [name, await isKeptToMidnight(full, view)],
-      ),
+      VIEWS.map(([name, viewOf]) => [name, viewOf(full)] as const).map(async ([name, view]) => [
+        name,
+        await isKeptToMidnight(full, view),
+      ]),
     );
 
     expect(Object.fromEntries(kept)).toStrictEqual({
@@ -207,9 +191,7 @@ describe("the read of a grimoire's page", () => {
 
     await expect(
       Promise.all(
-        VIEWS.map(([, viewOf]) =>
-          readGrimoirePage(outsider.id, full.grimoireId, viewOf(full)),
-        ),
+        VIEWS.map(([, viewOf]) => readGrimoirePage(outsider.id, full.grimoireId, viewOf(full))),
       ),
     ).resolves.toStrictEqual(VIEWS.map(() => undefined));
   });
@@ -245,8 +227,6 @@ describe("the read of a grimoire", () => {
     const { her, herData } = await twoUsers();
     const grimoire = await herData.grimoire("Low-poly fox");
 
-    await expect(
-      getGrimoire(her.id, grimoire.id.toUpperCase()),
-    ).resolves.toStrictEqual(grimoire);
+    await expect(getGrimoire(her.id, grimoire.id.toUpperCase())).resolves.toStrictEqual(grimoire);
   });
 });

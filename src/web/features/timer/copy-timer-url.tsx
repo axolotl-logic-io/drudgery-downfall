@@ -11,9 +11,7 @@ import { sharedTimerPath } from "@/web/shared/features/timer/shared-timer-path.t
 function CopyTimerUrl({ account }: { readonly account: UserId }): JSX.Element {
   const t = useTranslations();
   const hydrated = useIsHydrated();
-  const url = hydrated
-    ? new URL(sharedTimerPath(account), globalThis.location.origin).href
-    : "";
+  const url = hydrated ? new URL(sharedTimerPath(account), globalThis.location.origin).href : "";
   const { copy } = useCopyUrl(url, t("timer.copyTimerUrlFailed", { url }));
   return (
     <Button variant="row" icon="link" disabled={url === ""} onClick={copy}>

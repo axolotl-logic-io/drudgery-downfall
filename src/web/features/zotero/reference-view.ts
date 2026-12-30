@@ -14,12 +14,8 @@ function referencesInView(
   const searched =
     search.trim() === ""
       ? references
-      : references.filter((reference) =>
-          doesEntryMatch(reference.entry, search),
-        );
-  const inView = isHidingChecked
-    ? searched.filter(({ checked }) => !checked)
-    : searched;
+      : references.filter((reference) => doesEntryMatch(reference.entry, search));
+  const inView = isHidingChecked ? searched.filter(({ checked }) => !checked) : searched;
   return { searched, inView };
 }
 

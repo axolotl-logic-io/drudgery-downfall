@@ -4,11 +4,7 @@ import type {
   NodePlace,
   OutlineNode,
 } from "@/domain/features/essays/outline.ts";
-import {
-  moveOutline,
-  outlineBranch,
-  outlineChildren,
-} from "@/shared/features/essays/outline.ts";
+import { moveOutline, outlineBranch, outlineChildren } from "@/shared/features/essays/outline.ts";
 import { wordCount } from "@/shared/features/essays/prose.ts";
 
 type OutlineDialogMode =
@@ -51,9 +47,7 @@ function siblingMoves(
       moves.set(id, {
         up: previous && { parentId, before: previous.id },
         down:
-          index < siblings.length - 1
-            ? { parentId, before: siblings[index + 2]?.id }
-            : undefined,
+          index < siblings.length - 1 ? { parentId, before: siblings[index + 2]?.id } : undefined,
       });
     }
   }
@@ -74,10 +68,7 @@ function outlineView(
     if (node.kind === "paragraph") {
       paragraphs = 1;
     }
-    paragraphCounts.set(
-      node.parentId,
-      (paragraphCounts.get(node.parentId) ?? 0) + paragraphs,
-    );
+    paragraphCounts.set(node.parentId, (paragraphCounts.get(node.parentId) ?? 0) + paragraphs);
   }
   const moves = siblingMoves(nodes);
   const depths = depthsInView(nodes, folded);
@@ -126,11 +117,7 @@ function foldsShowing(
 ): ReadonlySet<string> {
   const next = new Set(folded);
   const byId = new Map(nodes.map((node) => [node.id, node]));
-  for (
-    let parent = parentId;
-    parent !== null;
-    parent = byId.get(parent)?.parentId ?? null
-  ) {
+  for (let parent = parentId; parent !== null; parent = byId.get(parent)?.parentId ?? null) {
     next.delete(parent);
   }
   return next;

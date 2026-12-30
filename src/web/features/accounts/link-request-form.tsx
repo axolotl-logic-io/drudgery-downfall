@@ -26,10 +26,7 @@ function emailToShow(state: LinkRequestState): string {
   return state.email;
 }
 
-function sendFailed(
-  t: Translate,
-  previous: LinkRequestState,
-): LinkRequestState {
+function sendFailed(t: Translate, previous: LinkRequestState): LinkRequestState {
   return {
     kind: "error",
     message: t("login.sendFailed"),
@@ -37,11 +34,7 @@ function sendFailed(
   };
 }
 
-function statusOf(
-  t: Translate,
-  state: LinkRequestState,
-  isPending: boolean,
-): string {
+function statusOf(t: Translate, state: LinkRequestState, isPending: boolean): string {
   if (isPending) {
     return t("login.sending");
   }
@@ -54,15 +47,10 @@ function statusOf(
 function LinkRequestForm({
   action,
 }: {
-  readonly action: (
-    state: LinkRequestState,
-    formData: FormData,
-  ) => Promise<LinkRequestState>;
+  readonly action: (state: LinkRequestState, formData: FormData) => Promise<LinkRequestState>;
 }): JSX.Element {
   const t = useTranslations();
-  const { state, form, busy } = useFormAction(action, IDLE, (previous) =>
-    sendFailed(t, previous),
-  );
+  const { state, form, busy } = useFormAction(action, IDLE, (previous) => sendFailed(t, previous));
   const [edited, setEdited] = useState<boolean>(false);
   function edit(): void {
     setEdited(true);
@@ -71,13 +59,7 @@ function LinkRequestForm({
     setEdited(false);
   }
   return (
-    <Stack
-      as="form"
-      {...form}
-      onInput={edit}
-      onSubmitCapture={beginSubmission}
-      gap={4}
-    >
+    <Stack as="form" {...form} onInput={edit} onSubmitCapture={beginSubmission} gap={4}>
       <TextField
         autoComplete="email"
         defaultValue={emailToShow(state)}

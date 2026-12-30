@@ -13,10 +13,7 @@ describe("the Prioritize page's breadcrumbs", () => {
     await expect(
       headerBreadcrumbs({ id, isPrioritizeOn: true }, ["priorities"]),
     ).resolves.toStrictEqual({
-      breadcrumbs: [
-        { label: t("home.heading"), href: "/" },
-        { label: t("priorities.heading") },
-      ],
+      breadcrumbs: [{ label: t("home.heading"), href: "/" }, { label: t("priorities.heading") }],
     });
   });
 });

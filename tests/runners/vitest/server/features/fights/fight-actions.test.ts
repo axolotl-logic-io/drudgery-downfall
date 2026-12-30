@@ -24,9 +24,7 @@ describe("a fight change of an unknown kind", () => {
   test("is refused without writing", async () => {
     signInAs(SIGNED_IN_USER);
 
-    await expect(
-      changeFightAction({ kind: "befriend", fight: FIGHT_ID }),
-    ).resolves.toStrictEqual({
+    await expect(changeFightAction({ kind: "befriend", fight: FIGHT_ID })).resolves.toStrictEqual({
       kind: "problem",
       text: t("fights.unavailable"),
     });
@@ -43,9 +41,7 @@ describe("a fight change that can't be saved", () => {
     });
     vi.mocked(changeFight).mockRejectedValueOnce(refused);
 
-    await expect(
-      changeFightAction({ kind: "flee", fight: FIGHT_ID }),
-    ).resolves.toStrictEqual({
+    await expect(changeFightAction({ kind: "flee", fight: FIGHT_ID })).resolves.toStrictEqual({
       kind: "problem",
       text: t("problems.cases.database-unreachable"),
     });

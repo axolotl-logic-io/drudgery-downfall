@@ -39,9 +39,7 @@ const TOO_LARGE = "1".repeat(TOO_MANY_DIGITS);
 const SAVED = { kind: "saved", date: TALLY_GRIMOIRE.today } as const;
 const status = page.getByRole("status").filter({ hasText: t("tallies.saved") });
 
-const CONTENTS = TALLY_GRIMOIRE.tallies.map(({ id, text }) =>
-  sampleTask({ id, text }),
-);
+const CONTENTS = TALLY_GRIMOIRE.tallies.map(({ id, text }) => sampleTask({ id, text }));
 
 function card(text: string): Locator {
   return page.getByRole("listitem").filter({ has: page.getByText(text) });
@@ -92,14 +90,10 @@ describe("a tally passage", () => {
     expect(days.getByRole("listitem").elements()).toHaveLength(TALLY_DAYS);
     await expect.element(days.getByText("Mon 23: 1,500.5")).toBeInTheDocument();
     await expect.element(days.getByText("Sat 21: −12")).toBeInTheDocument();
-    await expect
-      .element(card(BOOKS).getByText(`0${t("tallies.today")}`))
-      .toBeVisible();
+    await expect.element(card(BOOKS).getByText(`0${t("tallies.today")}`)).toBeVisible();
     await expect.element(page.getByRole("checkbox")).not.toBeInTheDocument();
 
-    await words
-      .getByRole(...named("button", t("passages.actions", { text: WORDS })))
-      .click();
+    await words.getByRole(...named("button", t("passages.actions", { text: WORDS }))).click();
 
     await expect
       .element(page.getByRole(...named("menuitem", t("tallyWords.removeTask"))))
@@ -109,9 +103,7 @@ describe("a tally passage", () => {
   test("the page, a tally's menu and its dialogs call it a tally", async () => {
     vi.mocked(changeTaskAction).mockResolvedValueOnce({ kind: "saved" });
     await renderPassage();
-    await expect
-      .element(page.getByRole(...named("textbox", "Add tally")))
-      .toBeVisible();
+    await expect.element(page.getByRole(...named("textbox", "Add tally"))).toBeVisible();
 
     const actions = card(WORDS).getByRole(
       ...named("button", t("passages.actions", { text: WORDS })),
@@ -134,9 +126,7 @@ describe("a tally passage", () => {
     await page.getByRole(...named("menuitem", "Edit tally")).click();
     const edit = page.getByRole(...named("dialog", "Edit tally"));
 
-    await expect
-      .element(edit.getByRole(...named("textbox", "Tally")))
-      .toHaveValue(WORDS);
+    await expect.element(edit.getByRole(...named("textbox", "Tally"))).toHaveValue(WORDS);
 
     await edit.getByRole(...named("button", t("passages.cancel"))).click();
     await actions.click();
@@ -185,9 +175,7 @@ describe("a tally passage", () => {
       .getByRole(...named("button", t("tallies.incrementOne", { name: WORDS })))
       .click();
     await page
-      .getByRole(
-        ...named("spinbutton", t("tallies.incrementBy", { tally: WORDS })),
-      )
+      .getByRole(...named("spinbutton", t("tallies.incrementBy", { tally: WORDS })))
       .fill("2.75");
     await card(WORDS)
       .getByRole(...named("button", t("tallies.add")))
@@ -200,15 +188,11 @@ describe("a tally passage", () => {
     await expect(undo.called).resolves.toStrictEqual([
       { grimoireId: GRIMOIRE_ID, id: WORDS_ID, date, amount: "2.75" },
     ]);
-    await expect
-      .element(card(WORDS).getByText("Mon 23: 1,497.75"))
-      .toBeInTheDocument();
+    await expect.element(card(WORDS).getByText("Mon 23: 1,497.75")).toBeInTheDocument();
 
     undo.answer({ ...SAVED, date });
 
-    await expect
-      .element(page.getByText(t("passages.undoneChange")))
-      .toBeVisible();
+    await expect.element(page.getByText(t("passages.undoneChange"))).toBeVisible();
     await expect
       .element(page.getByRole(...named("button", t("passages.undo"))))
       .not.toBeInTheDocument();
@@ -258,11 +242,7 @@ describe("a tally passage", () => {
     await edit.click();
 
     await expect
-      .element(
-        page.getByRole(
-          ...named("spinbutton", t("tallies.todayTotal", { tally: WORDS })),
-        ),
-      )
+      .element(page.getByRole(...named("spinbutton", t("tallies.todayTotal", { tally: WORDS }))))
       .toHaveFocus();
 
     await card(WORDS)
@@ -286,13 +266,9 @@ describe("a tally passage", () => {
     await card(WORDS)
       .getByRole(...named("button", t("passages.actions", { text: WORDS })))
       .click();
-    await page
-      .getByRole(...named("menuitem", t("tallyWords.removeTask")))
-      .click();
+    await page.getByRole(...named("menuitem", t("tallyWords.removeTask"))).click();
     await remove.called;
-    await view.rerender(
-      shownPassage(CONTENTS.filter(({ id }) => id !== WORDS_ID)),
-    );
+    await view.rerender(shownPassage(CONTENTS.filter(({ id }) => id !== WORDS_ID)));
     remove.answer({ kind: "saved" });
 
     await expect.element(card(WORDS)).not.toBeInTheDocument();

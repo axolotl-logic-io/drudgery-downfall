@@ -28,21 +28,14 @@ function titleOf(circle: number): CircleTitle {
   return (reached ?? CIRCLE_TITLES[0]).title;
 }
 
-function experienceFrom(
-  event: Event,
-  counts: EventCounts,
-  slayingExperience: number,
-): number {
+function experienceFrom(event: Event, counts: EventCounts, slayingExperience: number): number {
   if (event === "slaying") {
     return slayingExperience;
   }
   return counts[event] * EVENT_KIND_WEIGHTS[event];
 }
 
-function experienceOf(
-  counts: EventCounts,
-  slayingExperience: number,
-): Experience {
+function experienceOf(counts: EventCounts, slayingExperience: number): Experience {
   const experience = EVENTS.reduce(
     (total, event) => total + experienceFrom(event, counts, slayingExperience),
     0,

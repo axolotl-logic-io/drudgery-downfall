@@ -6,10 +6,7 @@ import { checkOffAt } from "#tests/runners/vitest/server/shared/stored-check-off
 import { historyOf } from "#tests/runners/vitest/server/shared/streak-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
-import {
-  addInvitee,
-  addMember,
-} from "#tests/shared/stored-members-test-kit.ts";
+import { addInvitee, addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { readTasksNow } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
@@ -24,8 +21,7 @@ import { twoGrimoires } from "./two-grimoires-test-kit.ts";
 
 describe("moving a task to another grimoire", () => {
   test("both grimoires must be open and the destination must be Active", async () => {
-    const { owner, origin, destination, tasks, incoming, task } =
-      await twoGrimoires();
+    const { owner, origin, destination, tasks, incoming, task } = await twoGrimoires();
     const member = await testUser();
     await addMember(owner, origin.id, member);
     await addInvitee(owner, destination.id, member);
@@ -45,14 +41,13 @@ describe("moving a task to another grimoire", () => {
     await expect(
       writePassageContents(owner.id, origin.id, tasks.id, change),
     ).resolves.toMatchObject({ kind: "inactive" });
-    await expect(
-      readTasksNow(owner.id, origin.id, tasks.id),
-    ).resolves.toMatchObject([{ id: task.id }]);
+    await expect(readTasksNow(owner.id, origin.id, tasks.id)).resolves.toMatchObject([
+      { id: task.id },
+    ]);
   });
 
   test("is refused when the destination has a task with its text", async () => {
-    const { owner, origin, destination, tasks, incoming, task } =
-      await twoGrimoires();
+    const { owner, origin, destination, tasks, incoming, task } = await twoGrimoires();
     const taken = await testData(owner).task(destination, task.text);
 
     await expect(
@@ -67,34 +62,30 @@ describe("moving a task to another grimoire", () => {
       text: task.text,
       checkedOff: false,
     });
-    await expect(
-      readTasksNow(owner.id, origin.id, tasks.id),
-    ).resolves.toMatchObject([{ id: task.id }]);
-    await expect(
-      readTasksNow(owner.id, destination.id, incoming.id),
-    ).resolves.toMatchObject([{ id: taken.id }]);
+    await expect(readTasksNow(owner.id, origin.id, tasks.id)).resolves.toMatchObject([
+      { id: task.id },
+    ]);
+    await expect(readTasksNow(owner.id, destination.id, incoming.id)).resolves.toMatchObject([
+      { id: taken.id },
+    ]);
   });
 
   test("changes who sees the task and expires both passages", async () => {
-    const { owner, origin, destination, tasks, incoming, task } =
-      await twoGrimoires();
-    const [mover, oldMember, newMember] = await Promise.all([
-      testUser(),
-      testUser(),
-      testUser(),
-    ]);
+    const { owner, origin, destination, tasks, incoming, task } = await twoGrimoires();
+    const [mover, oldMember, newMember] = await Promise.all([testUser(), testUser(), testUser()]);
     await addMember(owner, origin.id, mover);
     await addMember(owner, destination.id, mover);
     await addMember(owner, origin.id, oldMember);
     await addMember(owner, destination.id, newMember);
     const following = await testData(owner).task(origin, "Renew the passport");
 
-    await expect(
-      readTasksNow(oldMember.id, origin.id, tasks.id),
-    ).resolves.toMatchObject([{ id: task.id }, { id: following.id }]);
-    await expect(
-      readTasksNow(newMember.id, destination.id, incoming.id),
-    ).resolves.toStrictEqual([]);
+    await expect(readTasksNow(oldMember.id, origin.id, tasks.id)).resolves.toMatchObject([
+      { id: task.id },
+      { id: following.id },
+    ]);
+    await expect(readTasksNow(newMember.id, destination.id, incoming.id)).resolves.toStrictEqual(
+      [],
+    );
 
     await expect(
       expiredReads(
@@ -112,20 +103,19 @@ describe("moving a task to another grimoire", () => {
         () => readTasksNow(newMember.id, destination.id, incoming.id),
       ),
     ).resolves.toStrictEqual([true, true]);
-    await expect(
-      readTasksNow(oldMember.id, origin.id, tasks.id),
-    ).resolves.toMatchObject([{ id: following.id }]);
-    await expect(
-      readTasksNow(oldMember.id, destination.id, incoming.id),
-    ).resolves.toStrictEqual([]);
-    await expect(
-      readTasksNow(newMember.id, destination.id, incoming.id),
-    ).resolves.toMatchObject([{ id: task.id }]);
+    await expect(readTasksNow(oldMember.id, origin.id, tasks.id)).resolves.toMatchObject([
+      { id: following.id },
+    ]);
+    await expect(readTasksNow(oldMember.id, destination.id, incoming.id)).resolves.toStrictEqual(
+      [],
+    );
+    await expect(readTasksNow(newMember.id, destination.id, incoming.id)).resolves.toMatchObject([
+      { id: task.id },
+    ]);
   });
 
   test("keeps a recurring check-off's streak and experience, and counts only in the original fight", async () => {
-    const { owner, origin, destination, tasks, incoming, task } =
-      await twoGrimoires("weekly");
+    const { owner, origin, destination, tasks, incoming, task } = await twoGrimoires("weekly");
     const fightStart = new Date(Date.now() - MS_PER_MINUTE);
     const member = await testUser();
     await addMember(owner, destination.id, member);
@@ -147,9 +137,7 @@ describe("moving a task to another grimoire", () => {
       "The fight and check-off are present",
     );
 
-    expect(original.fight.hitPointsLeft).toBeLessThan(
-      original.fight.monster.hitPoints,
-    );
+    expect(original.fight.hitPointsLeft).toBeLessThan(original.fight.monster.hitPoints);
 
     const moved = await writePassageContents(owner.id, origin.id, tasks.id, {
       kind: "move",
@@ -161,10 +149,7 @@ describe("moving a task to another grimoire", () => {
     requireTestCondition(moved.kind === "saved", "The task was moved");
 
     await expect(
-      getDb()
-        .select({ version: passages.version })
-        .from(passages)
-        .where(eq(passages.id, tasks.id)),
+      getDb().select({ version: passages.version }).from(passages).where(eq(passages.id, tasks.id)),
     ).resolves.toStrictEqual([{ version: moved.version }]);
 
     const afterMove = new Date(Date.now() + MS_PER_MINUTE);
@@ -176,14 +161,10 @@ describe("moving a task to another grimoire", () => {
     expect(oldFight.fight?.hitPointsLeft).toBe(original.fight.hitPointsLeft);
     expect(newFight.fight?.hitPointsLeft).toBe(GNOME.hitPoints);
 
-    await expect(
-      historyOf(member, destination, afterMove),
-    ).resolves.toMatchObject({
+    await expect(historyOf(member, destination, afterMove)).resolves.toMatchObject({
       checkOffs: [{ number: 2, dates: checkOff.dates }],
     });
-    await expect(
-      readTasksNow(member.id, destination.id, incoming.id),
-    ).resolves.toMatchObject([
+    await expect(readTasksNow(member.id, destination.id, incoming.id)).resolves.toMatchObject([
       { text: "Review flashcards" },
       {
         id: task.id,
@@ -261,8 +242,7 @@ describe("moving a task to another grimoire", () => {
   });
 
   test("ends the open Undo of the task's edit", async () => {
-    const { owner, origin, destination, tasks, incoming, task } =
-      await twoGrimoires();
+    const { owner, origin, destination, tasks, incoming, task } = await twoGrimoires();
     const edited = await writePassageContents(owner.id, origin.id, tasks.id, {
       kind: "edit",
       id: task.id,
@@ -283,8 +263,8 @@ describe("moving a task to another grimoire", () => {
         version: edited.version,
       }),
     ).resolves.toStrictEqual({ kind: "unchanged" });
-    await expect(
-      readTasksNow(owner.id, destination.id, incoming.id),
-    ).resolves.toMatchObject([{ id: task.id, text: "Buy a dictionary" }]);
+    await expect(readTasksNow(owner.id, destination.id, incoming.id)).resolves.toMatchObject([
+      { id: task.id, text: "Buy a dictionary" },
+    ]);
   });
 });

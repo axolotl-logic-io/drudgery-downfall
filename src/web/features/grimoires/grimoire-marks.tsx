@@ -16,9 +16,7 @@ function GrimoireMarks({
     <>
       <GrimoireSharingMark sharing={grimoire.sharing} />
       {resting === true && <FinderTag>{t("grimoiresPage.resting")}</FinderTag>}
-      {grimoire.status === "deleted" && (
-        <FinderTag>{t("grimoireStatus.deletedTag")}</FinderTag>
-      )}
+      {grimoire.status === "deleted" && <FinderTag>{t("grimoireStatus.deletedTag")}</FinderTag>}
     </>
   );
 }

@@ -11,9 +11,6 @@
 }
 
 @theme inline {
-  --spacing-combobox: min(
-    var(--available-width),
-    max(var(--anchor-width), 12rem)
-  );
+  --spacing-combobox: min(var(--available-width), max(var(--anchor-width), 12rem));
   --spacing-combobox-options: min(var(--available-height), 16rem);
 }

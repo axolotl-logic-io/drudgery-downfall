@@ -33,9 +33,7 @@ describe("tasks that Quick Add checks off or repeats", () => {
         text: "Wedge the clay",
         checkedOff: true,
       }),
-    ).resolves.toStrictEqual(
-      savedWithHistory(grimoire.id, passageId, AFTER_TWO_ADDS),
-    );
+    ).resolves.toStrictEqual(savedWithHistory(grimoire.id, passageId, AFTER_TWO_ADDS));
     await expect(
       saveQuickAddAction({
         grimoireId: grimoire.id,
@@ -45,15 +43,11 @@ describe("tasks that Quick Add checks off or repeats", () => {
       }),
     ).resolves.toStrictEqual(savedWithHistory(grimoire.id, counts.id, 1));
 
-    await expect(
-      readTasksNow(owner.id, grimoire.id, passageId),
-    ).resolves.toMatchObject([
+    await expect(readTasksNow(owner.id, grimoire.id, passageId)).resolves.toMatchObject([
       { text: "Wedge the clay", taskNumber: 2, checkedOff: true },
       { text: "Buy glaze", taskNumber: 1, checkedOff: false },
     ]);
-    await expect(
-      readTasksNow(owner.id, grimoire.id, counts.id),
-    ).resolves.toMatchObject([
+    await expect(readTasksNow(owner.id, grimoire.id, counts.id)).resolves.toMatchObject([
       {
         text: "Glazed pots",
         taskNumber: null,
@@ -75,10 +69,7 @@ describe("tasks that Quick Add checks off or repeats", () => {
     ).resolves.toMatchObject({
       kind: "saved",
       passage: {
-        tasks: [
-          { text: "Wedge the clay", checkedOff: false },
-          { text: "Buy glaze" },
-        ],
+        tasks: [{ text: "Wedge the clay", checkedOff: false }, { text: "Buy glaze" }],
       },
     });
     expect((await readExperience(owner.id)).counts).toStrictEqual({
@@ -102,19 +93,15 @@ describe("tasks that Quick Add checks off or repeats", () => {
       checkedOff: true,
     };
 
-    await expect(
-      saveQuickAddAction({ ...request, passageId }),
-    ).resolves.toStrictEqual(savedWithHistory(grimoire.id, passageId, 2));
-    await expect(
-      readTasksNow(owner.id, grimoire.id, passageId),
-    ).resolves.toMatchObject([task]);
+    await expect(saveQuickAddAction({ ...request, passageId })).resolves.toStrictEqual(
+      savedWithHistory(grimoire.id, passageId, 2),
+    );
+    await expect(readTasksNow(owner.id, grimoire.id, passageId)).resolves.toMatchObject([task]);
     await expect(
       getDb()
         .select({ cadence: events.checkOffCadence })
         .from(events)
-        .where(
-          and(eq(events.userId, owner.id), eq(events.event, "checking-off")),
-        ),
+        .where(and(eq(events.userId, owner.id), eq(events.event, "checking-off"))),
     ).resolves.toStrictEqual([{ cadence: "weekly" }]);
 
     const saved = await saveQuickAddAction({
@@ -126,18 +113,18 @@ describe("tasks that Quick Add checks off or repeats", () => {
       "No passage was made",
     );
 
-    await expect(
-      readTasksNow(owner.id, grimoire.id, saved.newPassage.id),
-    ).resolves.toMatchObject([task]);
+    await expect(readTasksNow(owner.id, grimoire.id, saved.newPassage.id)).resolves.toMatchObject([
+      task,
+    ]);
 
     await writeAndReadPassage(owner.id, grimoire.id, passageId, {
       kind: "undo",
       version: 2,
     });
 
-    await expect(
-      readTasksNow(owner.id, grimoire.id, passageId),
-    ).resolves.toMatchObject([{ ...task, checkedOff: false }]);
+    await expect(readTasksNow(owner.id, grimoire.id, passageId)).resolves.toMatchObject([
+      { ...task, checkedOff: false },
+    ]);
   });
 
   test("a repeating task is refused in a tally passage", async () => {
@@ -155,8 +142,6 @@ describe("tasks that Quick Add checks off or repeats", () => {
         cadence: "daily",
       }),
     ).resolves.toMatchObject({ kind: "problem" });
-    await expect(
-      readTasksNow(owner.id, grimoire.id, counts.id),
-    ).resolves.toStrictEqual([]);
+    await expect(readTasksNow(owner.id, grimoire.id, counts.id)).resolves.toStrictEqual([]);
   });
 });

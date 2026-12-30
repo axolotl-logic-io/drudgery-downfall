@@ -14,20 +14,12 @@ import {
   movingTasks,
   relocatedTasks,
 } from "@/server/features/passages/passage-moves.ts";
-import {
-  type NameConflict,
-  nameConflict,
-} from "@/server/features/passages/passage-names.ts";
+import { type NameConflict, nameConflict } from "@/server/features/passages/passage-names.ts";
 import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
-import {
-  orNull,
-  type Row,
-  readObject,
-  readStatement,
-} from "@/server/shared/db/read-rows.ts";
+import { orNull, type Row, readObject, readStatement } from "@/server/shared/db/read-rows.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
 interface PassageEdit {
@@ -50,9 +42,7 @@ const SAVED_PASSAGE: SQL<Passage> = readObject(PASSAGE_FIELDS);
 
 const SAVED_FIELDS = {
   conflict: sql<NameConflict | null>`(select to_json(conflict) from conflict)`,
-  passage: orNull(
-    sql`(select saved from passage)`.mapWith(SAVED_PASSAGE.decoder),
-  ),
+  passage: orNull(sql`(select saved from passage)`.mapWith(SAVED_PASSAGE.decoder)),
 } as const;
 
 function savedPassage(row: Row<typeof SAVED_FIELDS> | undefined): SavedPassage {
@@ -215,10 +205,7 @@ async function savePassage(
   settings: NamedPassageSettings,
   { passageId, destination = grimoireId }: PassageEdit = {},
 ): Promise<SavedPassage> {
-  if (
-    destination !== grimoireId &&
-    (passageId === undefined || settings.type === "essay")
-  ) {
+  if (destination !== grimoireId && (passageId === undefined || settings.type === "essay")) {
     return { kind: "invalid" };
   }
   const save = { user, grimoireId, destination };

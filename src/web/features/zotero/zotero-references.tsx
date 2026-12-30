@@ -19,16 +19,10 @@ import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
 import { FormStatus } from "@/web/base/form-message.tsx";
 import { ReorderableList } from "@/web/base/reorderable-list.tsx";
-import {
-  PassageEmpty,
-  PassageSection,
-} from "@/web/features/passages/passage-heading.tsx";
+import { PassageEmpty, PassageSection } from "@/web/features/passages/passage-heading.tsx";
 import { REFERENCE_LIST } from "@/web/features/zotero/reference-classes.ts";
 import { ReferenceRow } from "@/web/features/zotero/reference-row.tsx";
-import {
-  referencesInView,
-  splitReferences,
-} from "@/web/features/zotero/reference-view.ts";
+import { referencesInView, splitReferences } from "@/web/features/zotero/reference-view.ts";
 import { useRequest } from "@/web/shared/use-request.ts";
 
 function FilterStatus({
@@ -91,11 +85,7 @@ function ZoteroReferences({
   >(undefined);
   const targetRef = useRef<HTMLButtonElement>(null);
   const movedFocusRef = useRef<typeof requestedFocus>(undefined);
-  const { searched, inView } = referencesInView(
-    references,
-    search,
-    hideChecked,
-  );
+  const { searched, inView } = referencesInView(references, search, hideChecked);
   const { open, buried } = splitReferences(inView);
   const save = useCallback(
     (change: ReferenceChange): Promise<boolean> =>
@@ -125,14 +115,9 @@ function ZoteroReferences({
   );
   let noMatch: ReactNode;
   if (searched.length === 0 && search.trim() !== "") {
-    noMatch = (
-      <PassageEmpty>
-        {t("zotero.list.noMatch", { text: search.trim() })}
-      </PassageEmpty>
-    );
+    noMatch = <PassageEmpty>{t("zotero.list.noMatch", { text: search.trim() })}</PassageEmpty>;
   }
-  const onMove: typeof move | undefined =
-    search.trim() !== "" || hideChecked ? undefined : move;
+  const onMove: typeof move | undefined = search.trim() !== "" || hideChecked ? undefined : move;
   const readyFocus: typeof requestedFocus =
     requestedFocus !== undefined &&
     references.some(
@@ -169,11 +154,7 @@ function ZoteroReferences({
         onClear={onClearFilter}
       />
       {open.length > 0 && (
-        <ReorderableList
-          label={label}
-          className={REFERENCE_LIST}
-          onMove={onMove}
-        >
+        <ReorderableList label={label} className={REFERENCE_LIST} onMove={onMove}>
           {open.map(row)}
         </ReorderableList>
       )}
@@ -185,10 +166,7 @@ function ZoteroReferences({
       )}
       {buried.length > 0 && (
         <PassageSection title={t("zotero.list.buried")} count={buried.length}>
-          <ReorderableList
-            label={t("zotero.list.buried")}
-            className={REFERENCE_LIST}
-          >
+          <ReorderableList label={t("zotero.list.buried")} className={REFERENCE_LIST}>
             {buried.map(row)}
           </ReorderableList>
         </PassageSection>

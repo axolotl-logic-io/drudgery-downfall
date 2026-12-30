@@ -19,10 +19,7 @@ import {
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
-import {
-  type ActionRecord,
-  recordAction,
-} from "@/server/features/analytics/record-action.ts";
+import { type ActionRecord, recordAction } from "@/server/features/analytics/record-action.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { ESSAY_WORD_GOAL_MAX } from "@/shared/constants/essays.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
@@ -36,11 +33,7 @@ const PASSAGE_FORM = NAMED_PASSAGE_SETTINGS.extend({
 
 type PassageDraft = Readonly<Record<string, string>>;
 
-function passageAction({
-  grimoireId,
-  passageId,
-  destination,
-}: Partial<PassageDraft>): ActionName {
+function passageAction({ grimoireId, passageId, destination }: Partial<PassageDraft>): ActionName {
   if (passageId === undefined) {
     return "passage.create";
   }
@@ -117,9 +110,7 @@ async function saveForm(
       record.refused("missing");
       return { kind: "problem", draft, error: t("passages.unavailable") };
     default:
-      record.refused(
-        outcome.kind === "invalid" ? "invalid-input" : outcome.kind,
-      );
+      record.refused(outcome.kind === "invalid" ? "invalid-input" : outcome.kind);
       return {
         kind: "problem",
         draft,

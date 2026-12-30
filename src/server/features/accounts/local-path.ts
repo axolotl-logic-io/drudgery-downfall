@@ -16,9 +16,7 @@ function localPath(value: unknown): string | undefined {
 }
 
 function carriedDestination(query: string): string | undefined {
-  const [destination, duplicate] = new URLSearchParams(query).getAll(
-    SIGN_IN_DESTINATION_PARAMETER,
-  );
+  const [destination, duplicate] = new URLSearchParams(query).getAll(SIGN_IN_DESTINATION_PARAMETER);
   if (duplicate !== undefined) {
     return undefined;
   }
@@ -35,9 +33,7 @@ function destinationFrom(address: string): string | undefined {
   return localPath(path);
 }
 
-function requestedDestination(
-  requestHeaders: Pick<Headers, "get">,
-): string | undefined {
+function requestedDestination(requestHeaders: Pick<Headers, "get">): string | undefined {
   return destinationFrom(requestHeaders.get(PAGE_ADDRESS_HEADER) ?? "");
 }
 

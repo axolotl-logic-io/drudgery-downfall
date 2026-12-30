@@ -8,10 +8,7 @@ import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { Heading } from "@/web/base/typography.tsx";
 import { CompactTaskRow } from "@/web/features/passages/compact-task-row.tsx";
 import { shownTasks } from "@/web/features/passages/passage-filters.ts";
-import type {
-  PassageData,
-  PassageDialog,
-} from "@/web/features/passages/passage-view.ts";
+import type { PassageData, PassageDialog } from "@/web/features/passages/passage-view.ts";
 import { returnFocus } from "@/web/features/passages/return-focus.ts";
 import { TaskDialog } from "@/web/features/passages/task-dialog.tsx";
 import { usePassageChanges } from "@/web/features/passages/use-passage-changes.ts";
@@ -56,11 +53,7 @@ function GrimoireCardTasks({
         className={mergeClasses("min-w-0 px-3 pt-1 pb-2", className)}
       >
         {heading === true && (
-          <Heading
-            as="h4"
-            className="grimoire-card-passage-heading"
-            size="group"
-          >
+          <Heading as="h4" className="grimoire-card-passage-heading" size="group">
             {passage.name}
             {passage.type === "task" && (
               <>

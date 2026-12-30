@@ -84,10 +84,7 @@ function ActionsMenu({
     </Menu.Positioner>
   );
   const host = useCallback(
-    (
-      isOpen: boolean,
-      { trigger: anchor }: Menu.Root.ChangeEventDetails,
-    ): void => {
+    (isOpen: boolean, { trigger: anchor }: Menu.Root.ChangeEventDetails): void => {
       if (portal === true && isOpen) {
         const dialog = anchor?.closest<HTMLElement>("[role=dialog]");
         const dialogPortal: HTMLElement | null | undefined =
@@ -110,13 +107,7 @@ function ActionsMenu({
       <Menu.Trigger
         render={
           trigger ?? (
-            <Button
-              variant="icon"
-              icon="more"
-              ref={triggerRef}
-              label={label}
-              disabled={disabled}
-            />
+            <Button variant="icon" icon="more" ref={triggerRef} label={label} disabled={disabled} />
           )
         }
       />
@@ -176,10 +167,7 @@ function MenuCheck({
   checked = false,
   children,
   ...props
-}: Omit<
-  ComponentProps<typeof Menu.CheckboxItem>,
-  "render" | "className" | "checked"
-> & {
+}: Omit<ComponentProps<typeof Menu.CheckboxItem>, "render" | "className" | "checked"> & {
   readonly checked?: boolean;
 }): JSX.Element {
   const mark: ComponentProps<typeof CheckSquare>["mark"] =
@@ -208,11 +196,7 @@ function MenuLink({
   readonly onSelect?: (() => void) | undefined;
 }): JSX.Element {
   return (
-    <Menu.LinkItem
-      render={<Link href={href} />}
-      className={menuRow()}
-      onClick={onSelect}
-    >
+    <Menu.LinkItem render={<Link href={href} />} className={menuRow()} onClick={onSelect}>
       <Icon name={icon} tone="primary" />
       {children}
     </Menu.LinkItem>

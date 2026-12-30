@@ -89,18 +89,14 @@ describe("the facts of a user's activity", () => {
       })
       .where(eq(users.id, owner.id));
 
-    expect((await readActivity(owner.id, NOW)).fight?.monster.id).toBe(
-      GLUTTON.id,
-    );
+    expect((await readActivity(owner.id, NOW)).fight?.monster.id).toBe(GLUTTON.id);
   });
 
   test("takes one statement, however much there is to read", async () => {
     const { owner, grimoire, floss } = await fixedMorning();
     const newcomer = await testUser();
 
-    await expect(
-      statementsOf(() => readActivityNow(newcomer.id)),
-    ).resolves.toHaveLength(1);
+    await expect(statementsOf(() => readActivityNow(newcomer.id))).resolves.toHaveLength(1);
 
     await seedFight(owner, GLUTTON.id, HEALTH_SINCE);
     const { essayId } = await testEssay(owner.id, grimoire.id, "Rivers");
@@ -113,9 +109,7 @@ describe("the facts of a user's activity", () => {
       kind: "save",
       endsChange: true,
     });
-    await getDb()
-      .insert(events)
-      .values({ userId: owner.id, event: "writing", source: essayId });
+    await getDb().insert(events).values({ userId: owner.id, event: "writing", source: essayId });
     await testData(owner).grimoire("Evening");
     await checkOffAt(
       owner,
@@ -125,8 +119,6 @@ describe("the facts of a user's activity", () => {
       { at: NOW, timeZone: "UTC", cadence: "daily" },
     );
 
-    await expect(
-      statementsOf(() => readActivityNow(owner.id)),
-    ).resolves.toHaveLength(1);
+    await expect(statementsOf(() => readActivityNow(owner.id))).resolves.toHaveLength(1);
   });
 });

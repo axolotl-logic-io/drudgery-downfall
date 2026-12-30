@@ -2,18 +2,11 @@ import type { Breadcrumb as SentryBreadcrumb } from "@sentry/browser";
 import type { Breadcrumb } from "@/domain/features/analytics/error-report.ts";
 import type { RoutePattern } from "@/domain/features/analytics/route-pattern.ts";
 import { systemNow } from "@/shared/clock.ts";
-import {
-  ANALYTICS_PATH,
-  BREADCRUMBS_MAX,
-  ERRORS_PATH,
-} from "@/shared/constants/analytics.ts";
+import { ANALYTICS_PATH, BREADCRUMBS_MAX, ERRORS_PATH } from "@/shared/constants/analytics.ts";
 import { OTHER_ROUTE } from "@/shared/constants/route-patterns.ts";
 import { routePattern } from "@/shared/features/analytics/route-pattern.ts";
 
-const TRACKING_PATHS: ReadonlySet<string> = new Set([
-  ANALYTICS_PATH,
-  ERRORS_PATH,
-]);
+const TRACKING_PATHS: ReadonlySet<string> = new Set([ANALYTICS_PATH, ERRORS_PATH]);
 
 interface ErrorSteps {
   readonly addClick: () => void;
@@ -28,9 +21,7 @@ function readAddress(address: unknown): URL | undefined {
 }
 
 function routeOf(address: URL): RoutePattern {
-  return address.origin === location.origin
-    ? routePattern(address.pathname)
-    : OTHER_ROUTE;
+  return address.origin === location.origin ? routePattern(address.pathname) : OTHER_ROUTE;
 }
 
 // What happened before an error. Sentry's own list would hold full addresses,
@@ -39,9 +30,7 @@ function createErrorSteps(): ErrorSteps {
   let steps: Breadcrumb[] = [];
 
   function add(step: Omit<Breadcrumb, "at">): void {
-    steps = [...steps, { ...step, at: systemNow().toISOString() }].slice(
-      -BREADCRUMBS_MAX,
-    );
+    steps = [...steps, { ...step, at: systemNow().toISOString() }].slice(-BREADCRUMBS_MAX);
   }
 
   function addPage(from: unknown, to: unknown): void {

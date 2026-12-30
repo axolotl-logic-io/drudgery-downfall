@@ -51,14 +51,10 @@ function errorCount(number: number): ErrorCount {
 const HEALTH: HealthReport = {
   since: "2026-06-03",
   errorTotals: { all: 57, new: 3 },
-  signedInErrors: Array.from({ length: ERRORS }, (_, index) =>
-    errorCount(index + 1),
-  ),
+  signedInErrors: Array.from({ length: ERRORS }, (_, index) => errorCount(index + 1)),
   signedOutErrors: [],
   failedActions: [],
-  slowPages: [
-    { route: "/timer", metric: "CLS", value: 0.31, limit: 0.1, loads: 9 },
-  ],
+  slowPages: [{ route: "/timer", metric: "CLS", value: 0.31, limit: 0.1, loads: 9 }],
 };
 
 function reportOn(startsOn: string | null, views: number): UseReport {
@@ -134,9 +130,7 @@ beforeEach(async () => {
   vi.setSystemTime(NOW);
   vi.stubGlobal("fetch", site);
   site.mockReset();
-  site.mockImplementation((url) =>
-    Promise.resolve(Response.json(answerFor(url))),
-  );
+  site.mockImplementation((url) => Promise.resolve(Response.json(answerFor(url))));
   await keepSignIn(SITE, {
     accessToken: "access",
     accessEndsAtMs: Number.MAX_SAFE_INTEGER,
@@ -145,9 +139,7 @@ beforeEach(async () => {
 });
 
 function openDashboard(): ReturnType<typeof openTerminal> {
-  return openTerminal(
-    createElement(Dashboard, { site: "example.test", start: START }),
-  );
+  return openTerminal(createElement(Dashboard, { site: "example.test", start: START }));
 }
 
 describe(Dashboard, () => {
@@ -185,18 +177,14 @@ describe(Dashboard, () => {
     await vi.waitFor(() => {
       expect(screen()).toContain("with test accounts");
     });
-    expect(askedFor()).toContain(
-      `${CLI_USAGE_PATH}?since=90d&period=week&tests=`,
-    );
+    expect(askedFor()).toContain(`${CLI_USAGE_PATH}?since=90d&period=week&tests=`);
     expect(screen()).toContain("with admins, with test accounts");
     press("a");
     await vi.waitFor(() => {
       expect(screen()).toContain("without admins, with test accounts");
     });
     await vi.waitFor(() => {
-      expect(askedFor()).toContain(
-        `${CLI_USAGE_PATH}?since=90d&period=week&tests=&no-admins=`,
-      );
+      expect(askedFor()).toContain(`${CLI_USAGE_PATH}?since=90d&period=week&tests=&no-admins=`);
     });
   });
 

@@ -37,28 +37,23 @@ describe("the form that asks for a sign-in link", () => {
       outcome: "fails",
       answer: { kind: "error", message: t("login.sendFailed"), email: EMAIL },
     },
-  ])(
-    "its button keeps focus while the request runs and once it $outcome",
-    async ({ answer }) => {
-      const action = vi.fn<ComponentProps<typeof LinkRequestForm>["action"]>();
-      const request = holdAction(action);
-      await render(<LinkRequestForm action={action} />);
-      const send = page.getByRole(...named("button", t("login.send")));
-      await page
-        .getByRole(...named("textbox", t("login.emailLabel")))
-        .fill(EMAIL);
-      await send.click();
-      await request.called;
+  ])("its button keeps focus while the request runs and once it $outcome", async ({ answer }) => {
+    const action = vi.fn<ComponentProps<typeof LinkRequestForm>["action"]>();
+    const request = holdAction(action);
+    await render(<LinkRequestForm action={action} />);
+    const send = page.getByRole(...named("button", t("login.send")));
+    await page.getByRole(...named("textbox", t("login.emailLabel"))).fill(EMAIL);
+    await send.click();
+    await request.called;
 
-      await expect.element(page.getByText(t("login.sending"))).toBeVisible();
-      await expect.element(send).toHaveFocus();
+    await expect.element(page.getByText(t("login.sending"))).toBeVisible();
+    await expect.element(send).toHaveFocus();
 
-      await userEvent.keyboard("{Enter}");
-      request.answer(answer);
+    await userEvent.keyboard("{Enter}");
+    request.answer(answer);
 
-      await expect.element(page.getByText(answer.message)).toBeVisible();
-      await expect.element(send).toHaveFocus();
-      expect(action).toHaveBeenCalledTimes(1);
-    },
-  );
+    await expect.element(page.getByText(answer.message)).toBeVisible();
+    await expect.element(send).toHaveFocus();
+    expect(action).toHaveBeenCalledTimes(1);
+  });
 });

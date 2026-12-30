@@ -13,9 +13,7 @@ const REQUEST = z.object({
   grimoireId: GRIMOIRE_ID.optional(),
 });
 
-async function readSprintWordsAction(
-  request: unknown,
-): Promise<SprintWords | undefined> {
+async function readSprintWordsAction(request: unknown): Promise<SprintWords | undefined> {
   const user = await currentUser();
   const input = REQUEST.safeParse(request).data;
   if (input === undefined || user?.id !== input.account) {

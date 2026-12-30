@@ -4,9 +4,7 @@ import { ProblemPanel } from "@/web/base/problem-panel.tsx";
 
 function PageNotFound({ message }: { readonly message: string }): JSX.Element {
   const t = useTranslations();
-  return (
-    <ProblemPanel heading={t("problems.notFoundHeading")} message={message} />
-  );
+  return <ProblemPanel heading={t("problems.notFoundHeading")} message={message} />;
 }
 
 export { PageNotFound };

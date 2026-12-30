@@ -53,9 +53,7 @@ describe("the Inbox on Home", () => {
     const undo = holdAction(vi.mocked(changeSnoozesAction));
     snooze.answer({ kind: "saved" });
 
-    await expect
-      .element(page.getByText(`Snoozed “${SKETCH}” until tomorrow.`))
-      .toBeVisible();
+    await expect.element(page.getByText(`Snoozed “${SKETCH}” until tomorrow.`)).toBeVisible();
 
     await button(t("passages.undo")).click();
 
@@ -65,9 +63,7 @@ describe("the Inbox on Home", () => {
 
     undo.answer({ kind: "saved" });
 
-    await expect
-      .element(page.getByText(`“${SKETCH}” is back in your Inbox.`))
-      .toBeVisible();
+    await expect.element(page.getByText(`“${SKETCH}” is back in your Inbox.`)).toBeVisible();
   });
 
   test.for([
@@ -81,24 +77,18 @@ describe("the Inbox on Home", () => {
       await button(t("inbox.snoozeTask", { text: snoozed })).click();
 
       await expect.element(checkbox(snoozed)).not.toBeInTheDocument();
-      await expect
-        .element(button(t("inbox.snoozeTask", { text: next })))
-        .toHaveFocus();
+      await expect.element(button(t("inbox.snoozeTask", { text: next }))).toHaveFocus();
 
       snooze.answer({ kind: "saved" });
     },
   );
 
   test("a snooze that can't be saved says so and keeps the task", async () => {
-    vi.mocked(changeSnoozesAction).mockRejectedValueOnce(
-      new TypeError("Failed to fetch"),
-    );
+    vi.mocked(changeSnoozesAction).mockRejectedValueOnce(new TypeError("Failed to fetch"));
     await renderInSite(homeInbox(AWAKE));
     await button(t("inbox.snoozeTask", { text: SKETCH })).click();
 
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(t("inbox.failed"));
+    await expect.element(page.getByRole("alert")).toHaveTextContent(t("inbox.failed"));
     await expect.element(sketch()).toBeVisible();
   });
 
@@ -112,9 +102,7 @@ describe("the Inbox on Home", () => {
 
     snooze.answer({ kind: "problem", text: t("inbox.failed") });
 
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(t("inbox.failed"));
+    await expect.element(page.getByRole("alert")).toHaveTextContent(t("inbox.failed"));
   });
 
   test("checking off a recurring task marks it done today and moves the focus to the next checkbox, without a notification", async () => {
@@ -145,15 +133,10 @@ describe("the Inbox on Home", () => {
     await expect
       .element(row(SKETCH).getByRole(...repeats))
       .toHaveTextContent(t("cadence.daily.label"));
-    await expect
-      .element(row(FERN.text).getByRole(...repeats))
-      .not.toBeInTheDocument();
+    await expect.element(row(FERN.text).getByRole(...repeats)).not.toBeInTheDocument();
     await expect
       .element(row(FERN.text).getByRole(...named("link", place)))
-      .toHaveAttribute(
-        "href",
-        grimoirePath(STREAK_GRIMOIRE.grimoire.id, STREAK_PASSAGE.id),
-      );
+      .toHaveAttribute("href", grimoirePath(STREAK_GRIMOIRE.grimoire.id, STREAK_PASSAGE.id));
   });
 
   test("every control in a row is large enough to tap", async () => {
@@ -168,9 +151,7 @@ describe("the Inbox on Home", () => {
     await renderInSite(homeInbox(TWO_AWAKE));
     await editButton(FERN.text).click();
     const dialog = page.getByRole(...named("dialog", t("taskWords.editTask")));
-    await dialog
-      .getByRole(...named("textbox", t("taskWords.task")))
-      .fill("Water the fern");
+    await dialog.getByRole(...named("textbox", t("taskWords.task"))).fill("Water the fern");
     await dialog.getByRole(...named("button", t("passages.saveEdit"))).click();
 
     await expect(edit.called).resolves.toStrictEqual([
@@ -201,31 +182,24 @@ describe("the Inbox on Home", () => {
       item: t("taskWords.move.menu"),
       title: t("taskWords.move.title"),
     },
-  ])(
-    "a task's menu opens the dialog to $action it",
-    async ({ item, title }) => {
-      await renderInSite(homeInbox(TWO_AWAKE));
-      const menu = button(t("passages.actions", { text: FERN.text }));
-      await menu.click();
-      await page.getByRole(...named("menuitem", item)).click();
+  ])("a task's menu opens the dialog to $action it", async ({ item, title }) => {
+    await renderInSite(homeInbox(TWO_AWAKE));
+    const menu = button(t("passages.actions", { text: FERN.text }));
+    await menu.click();
+    await page.getByRole(...named("menuitem", item)).click();
 
-      await expect
-        .element(page.getByRole(...named("dialog", title)))
-        .toBeVisible();
+    await expect.element(page.getByRole(...named("dialog", title))).toBeVisible();
 
-      await userEvent.keyboard("{Escape}");
+    await userEvent.keyboard("{Escape}");
 
-      await expect.element(menu).toHaveFocus();
-    },
-  );
+    await expect.element(menu).toHaveFocus();
+  });
 
   test("a task's menu can remove it", async () => {
     const remove = holdAction(vi.mocked(changeTaskAction));
     await renderInSite(homeInbox(TWO_AWAKE));
     await button(t("passages.actions", { text: FERN.text })).click();
-    await page
-      .getByRole(...named("menuitem", t("taskWords.removeTask")))
-      .click();
+    await page.getByRole(...named("menuitem", t("taskWords.removeTask"))).click();
 
     await expect(remove.called).resolves.toStrictEqual([
       {
@@ -242,9 +216,7 @@ describe("the Inbox on Home", () => {
     await renderInSite(homeInbox(AWAKE));
     await page.getByText(SKETCH, { exact: true }).click();
 
-    await expect
-      .element(page.getByRole(...named("dialog", t("taskWords.editTask"))))
-      .toBeVisible();
+    await expect.element(page.getByRole(...named("dialog", t("taskWords.editTask")))).toBeVisible();
 
     await userEvent.keyboard("{Escape}");
 
@@ -274,15 +246,11 @@ describe("the Inbox on Home", () => {
   });
 
   test("a check-off that can't be saved says so and keeps the task", async () => {
-    vi.mocked(changeTaskAction).mockRejectedValueOnce(
-      new TypeError("Failed to fetch"),
-    );
+    vi.mocked(changeTaskAction).mockRejectedValueOnce(new TypeError("Failed to fetch"));
     await renderInSite(homeInbox(TWO_AWAKE));
     await checkbox(FERN.text).click();
 
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(t("passages.changeFailed"));
+    await expect.element(page.getByRole("alert")).toHaveTextContent(t("passages.changeFailed"));
     await expect.element(checkbox(FERN.text)).toBeVisible();
   });
 });

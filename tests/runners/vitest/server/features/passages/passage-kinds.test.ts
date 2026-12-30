@@ -1,10 +1,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
-import {
-  inTurn,
-  lockGrimoire,
-} from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
+import { inTurn, lockGrimoire } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { checkOffAt } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
 import { savedPassage } from "#tests/shared/test-database/data-test-kit.ts";
 import type { NamedPassageSettings } from "@/domain/features/passages/passage.ts";
@@ -41,10 +38,7 @@ describe("a passage that changes kind", () => {
       { passageId: passage.id },
     );
 
-    const [row] = await getDb()
-      .select()
-      .from(passages)
-      .where(eq(passages.id, passage.id));
+    const [row] = await getDb().select().from(passages).where(eq(passages.id, passage.id));
 
     expect(row).toMatchObject({
       name: "Practice",
@@ -95,8 +89,7 @@ describe("a passage that changes kind", () => {
             kind: "add",
             text: "Run",
           }),
-        () =>
-          savePassage(owner.id, origin.id, settings, { passageId: tasks.id }),
+        () => savePassage(owner.id, origin.id, settings, { passageId: tasks.id }),
       ),
     ).resolves.toMatchObject([
       { value: { kind: "saved" } },
@@ -117,12 +110,7 @@ describe("a passage that changes kind", () => {
     });
 
     await expect(
-      savePassage(
-        owner.id,
-        origin.id,
-        { name: "Draft", type: "task" },
-        { passageId: essay.id },
-      ),
+      savePassage(owner.id, origin.id, { name: "Draft", type: "task" }, { passageId: essay.id }),
     ).resolves.toStrictEqual({ kind: "missing" });
     await expect(
       savePassage(

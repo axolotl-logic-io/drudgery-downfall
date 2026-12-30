@@ -11,14 +11,9 @@ interface LoaderContext {
   readonly addDependency: (path: string) => void;
 }
 
-export default function patchNextCache(
-  this: LoaderContext,
-  source: string,
-): string {
+export default function patchNextCache(this: LoaderContext, source: string): string {
   if (!source.includes(`const nextVersion = "${VERSION}";`)) {
-    throw new Error(
-      `Review the Next.js ${VERSION} cache patch before upgrading`,
-    );
+    throw new Error(`Review the Next.js ${VERSION} cache patch before upgrading`);
   }
   let format = "commonjs";
   if (ESM_PATH.test(this.resourcePath)) {
@@ -43,9 +38,7 @@ export default function patchNextCache(
       .map((line) => line.slice(1))
       .join("\n");
     if (patched.split(before).length !== 2) {
-      throw new Error(
-        `Next.js ${VERSION} ${format} cache wrapper no longer matches the patch`,
-      );
+      throw new Error(`Next.js ${VERSION} ${format} cache wrapper no longer matches the patch`);
     }
     patched = patched.replace(before, after);
   }

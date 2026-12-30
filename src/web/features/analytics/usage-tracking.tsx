@@ -5,25 +5,15 @@ import { useReportWebVitals } from "next/web-vitals";
 import { useEffect, useRef } from "react";
 import { routePattern } from "@/shared/features/analytics/route-pattern.ts";
 import { pageLoadRoute } from "@/web/features/analytics/page-load.ts";
-import {
-  countHiddenForms,
-  watchForms,
-} from "@/web/features/analytics/usage-forms.ts";
+import { countHiddenForms, watchForms } from "@/web/features/analytics/usage-forms.ts";
 import { usagePlace } from "@/web/features/analytics/usage-place.ts";
-import {
-  sendUsage,
-  startUsage,
-  stopUsage,
-} from "@/web/features/analytics/usage-queue.ts";
+import { sendUsage, startUsage, stopUsage } from "@/web/features/analytics/usage-queue.ts";
 import { recordUsage } from "@/web/features/analytics/usage-recorder.ts";
 
 type SpeedReport = Parameters<Parameters<typeof useReportWebVitals>[0]>[0];
 
 // These measure a later visit, not the load of the page.
-const LATER_VISITS: ReadonlySet<string> = new Set([
-  "back-forward-cache",
-  "soft-navigation",
-]);
+const LATER_VISITS: ReadonlySet<string> = new Set(["back-forward-cache", "soft-navigation"]);
 
 // Next keeps the first function that it gets, so this stays outside the
 // component.

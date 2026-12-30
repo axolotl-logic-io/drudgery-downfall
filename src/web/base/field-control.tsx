@@ -1,18 +1,10 @@
 import type { ComponentProps, JSX, ReactNode } from "react";
-import {
-  ARROW_CONTROL,
-  FIELD_CONTROL,
-} from "@/web/base/field-control-classes.ts";
+import { ARROW_CONTROL, FIELD_CONTROL } from "@/web/base/field-control-classes.ts";
 import { Icon } from "@/web/base/icon.tsx";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
 
-function TextInput({
-  className = "",
-  ...props
-}: ComponentProps<"input">): JSX.Element {
-  return (
-    <input {...props} className={mergeClasses(FIELD_CONTROL, className)} />
-  );
+function TextInput({ className = "", ...props }: ComponentProps<"input">): JSX.Element {
+  return <input {...props} className={mergeClasses(FIELD_CONTROL, className)} />;
 }
 
 const TEXT_VARIANTS = {
@@ -35,11 +27,7 @@ function TextArea({
   );
 }
 
-function SelectArrow({
-  children,
-}: {
-  readonly children: ReactNode;
-}): JSX.Element {
+function SelectArrow({ children }: { readonly children: ReactNode }): JSX.Element {
   return (
     <div className="relative w-full min-w-0">
       {children}
@@ -66,12 +54,7 @@ function NativeSelect({
     <SelectArrow>
       <select
         {...props}
-        className={mergeClasses(
-          FIELD_CONTROL,
-          ARROW_CONTROL,
-          "truncate",
-          className,
-        )}
+        className={mergeClasses(FIELD_CONTROL, ARROW_CONTROL, "truncate", className)}
       >
         {options.map(({ value, label }) => (
           <option key={value} value={value}>

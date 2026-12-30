@@ -25,8 +25,7 @@ function AddBoxRow({
     <div
       className={mergeClasses(
         "grid grid-cols-control-row items-center gap-2.5",
-        cadence === true &&
-          "@container max-sm:[&>input]:col-span-2 sm:grid-cols-add-box-cadence",
+        cadence === true && "@container max-sm:[&>input]:col-span-2 sm:grid-cols-add-box-cadence",
       )}
     >
       <Icon className="mx-1" name={icon} tone="primary" />
@@ -35,9 +34,7 @@ function AddBoxRow({
   );
 }
 
-function AddBoxField(
-  props: Omit<ComponentProps<"input">, "className">,
-): JSX.Element {
+function AddBoxField(props: Omit<ComponentProps<"input">, "className">): JSX.Element {
   return (
     <input
       {...props}
@@ -46,15 +43,11 @@ function AddBoxField(
   );
 }
 
-function AddBoxHint(
-  props: Omit<ComponentProps<"p">, "className">,
-): JSX.Element {
+function AddBoxHint(props: Omit<ComponentProps<"p">, "className">): JSX.Element {
   return <p {...props} className="mt-4 text-sm text-muted" />;
 }
 
-function AddBoxError(
-  props: Pick<ComponentProps<typeof Alert>, "id" | "children">,
-): JSX.Element {
+function AddBoxError(props: Pick<ComponentProps<typeof Alert>, "id" | "children">): JSX.Element {
   return <Alert {...props} className="mt-4" variant="inline" />;
 }
 

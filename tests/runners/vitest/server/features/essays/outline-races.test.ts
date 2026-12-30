@@ -23,11 +23,7 @@ const ALL_WORDS = 6;
 
 type Write = () => Promise<unknown>;
 
-async function undoRemoval(
-  user: UserId,
-  address: EssayAddress,
-  id: NodeId,
-): Promise<void> {
+async function undoRemoval(user: UserId, address: EssayAddress, id: NodeId): Promise<void> {
   const [node] = await getDb()
     .select({ removal: outlineNodes.removal })
     .from(outlineNodes)
@@ -37,10 +33,7 @@ async function undoRemoval(
   await changeOutline(user, address, { kind: "undo", id, removal });
 }
 
-async function outline(
-  user: UserId,
-  address: EssayAddress,
-): Promise<[string, NodeId | null][]> {
+async function outline(user: UserId, address: EssayAddress): Promise<[string, NodeId | null][]> {
   const { nodes } = await readEssayOutline(user, address);
   return nodes.map((node) => {
     if (node.kind === "section") {
@@ -57,43 +50,40 @@ describe("a save and a move of its paragraph", () => {
   }>([
     { earlier: "move", inOrder: (move: Write, save: Write) => [move, save] },
     { earlier: "save", inOrder: (move: Write, save: Write) => [save, move] },
-  ])(
-    "keep the new text in the new place when the $earlier goes first",
-    async ({ inOrder }) => {
-      const { owner, member, address, first } = await sharedEssay("It rained.");
-      const records = await addSection(owner.id, address, "Records");
-      savedParagraph(
-        await saveParagraph(owner.id, address, {
-          text: "Ledgers.",
-          place: { kind: "inside", id: records },
+  ])("keep the new text in the new place when the $earlier goes first", async ({ inOrder }) => {
+    const { owner, member, address, first } = await sharedEssay("It rained.");
+    const records = await addSection(owner.id, address, "Records");
+    savedParagraph(
+      await saveParagraph(owner.id, address, {
+        text: "Ledgers.",
+        place: { kind: "inside", id: records },
+      }),
+    );
+    const writes = inOrder(
+      () =>
+        changeOutline(owner.id, address, {
+          kind: "move",
+          id: first.id,
+          to: { parentId: records },
         }),
-      );
-      const writes = inOrder(
-        () =>
-          changeOutline(owner.id, address, {
-            kind: "move",
-            id: first.id,
-            to: { parentId: records },
-          }),
-        () =>
-          saveParagraph(member.id, address, {
-            id: first.id,
-            version: first.version,
-            text: "It rained for days.",
-          }),
-      );
+      () =>
+        saveParagraph(member.id, address, {
+          id: first.id,
+          version: first.version,
+          text: "It rained for days.",
+        }),
+    );
 
-      await expect(writeInTurn(address, ...writes)).resolves.toMatchObject([
-        { kind: "saved" },
-        { kind: "saved" },
-      ]);
-      await expect(outline(owner.id, address)).resolves.toStrictEqual([
-        ["Records", null],
-        ["Ledgers.", records],
-        ["It rained for days.", records],
-      ]);
-    },
-  );
+    await expect(writeInTurn(address, ...writes)).resolves.toMatchObject([
+      { kind: "saved" },
+      { kind: "saved" },
+    ]);
+    await expect(outline(owner.id, address)).resolves.toStrictEqual([
+      ["Records", null],
+      ["Ledgers.", records],
+      ["It rained for days.", records],
+    ]);
+  });
 });
 
 async function essayWithSection(): Promise<
@@ -116,8 +106,7 @@ async function essayWithSection(): Promise<
 
 describe("a save and a removal of its section", () => {
   test("refuses the save after the removal, and Undo brings back the old text", async () => {
-    const { owner, member, address, first, records, inside } =
-      await essayWithSection();
+    const { owner, member, address, first, records, inside } = await essayWithSection();
 
     const [, ...saves] = await writeInTurn(
       address,
@@ -136,9 +125,7 @@ describe("a save and a removal of its section", () => {
     );
 
     expect(saves).toStrictEqual([{ kind: "missing" }, { kind: "missing" }]);
-    await expect(outline(owner.id, address)).resolves.toStrictEqual([
-      [first.text, null],
-    ]);
+    await expect(outline(owner.id, address)).resolves.toStrictEqual([[first.text, null]]);
     await expect(countedWords(address)).resolves.toBe(PREFACE_WORDS);
 
     await undoRemoval(owner.id, address, records);
@@ -151,8 +138,7 @@ describe("a save and a removal of its section", () => {
   });
 
   test("keep the new text, and count its words out and in again, when the save goes first", async () => {
-    const { owner, member, address, first, records, inside } =
-      await essayWithSection();
+    const { owner, member, address, first, records, inside } = await essayWithSection();
     const text = "Water rose a whole foot.";
 
     await writeInTurn(
@@ -236,9 +222,7 @@ describe("changes that insert at the same place", () => {
     const shown = nodes.map(({ name, text: content }) => name ?? content);
     const added = ["Floods", "Droughts", "New.", "Split."];
 
-    expect(nodes.map(({ position }) => position)).toStrictEqual([
-      ...nodes.keys(),
-    ]);
+    expect(nodes.map(({ position }) => position)).toStrictEqual([...nodes.keys()]);
     expect([shown[0], shown.at(-1)]).toStrictEqual(["One.", "Two."]);
     expect(shown).toHaveLength(added.length + 2);
     expect(new Set(shown.slice(1, -1))).toStrictEqual(new Set(added));

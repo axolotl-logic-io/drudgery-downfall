@@ -1,10 +1,6 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import {
-  CURRENT_PARAGRAPH,
-  INTRO_PARAGRAPH,
-  NEXT_PARAGRAPH,
-} from "#storybook/shared/essays.ts";
+import { CURRENT_PARAGRAPH, INTRO_PARAGRAPH, NEXT_PARAGRAPH } from "#storybook/shared/essays.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { ContextParagraph } from "@/web/features/essays/paragraph-context.tsx";
 

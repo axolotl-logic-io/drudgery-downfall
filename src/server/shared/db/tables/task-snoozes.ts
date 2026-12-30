@@ -18,10 +18,7 @@ const taskSnoozes = pgTable(
     snoozedOn: date("snoozed_on", { mode: "string" }).notNull(),
   },
   (table) => [
-    uniqueIndex("task_snoozes_user_id_task_id_idx").on(
-      table.userId,
-      table.taskId,
-    ),
+    uniqueIndex("task_snoozes_user_id_task_id_idx").on(table.userId, table.taskId),
     index("task_snoozes_task_id_idx").on(table.taskId),
   ],
 );

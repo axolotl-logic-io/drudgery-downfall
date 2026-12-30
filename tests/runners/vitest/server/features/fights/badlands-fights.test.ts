@@ -10,11 +10,7 @@ import {
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { checkOffAt } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import {
-  GLUTTON,
-  GNOME,
-  sampleMonster,
-} from "#tests/shared/fight-view-test-kit.ts";
+import { GLUTTON, GNOME, sampleMonster } from "#tests/shared/fight-view-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
@@ -35,23 +31,19 @@ describe("a fight in the Badlands", () => {
       return readBadlands(owner.id);
     }
 
-    await expect(
-      changeFight(owner.id, { kind: "start", monster: GLUTTON.id }),
-    ).resolves.toBe("unavailable");
+    await expect(changeFight(owner.id, { kind: "start", monster: GLUTTON.id })).resolves.toBe(
+      "unavailable",
+    );
 
     await expect(
-      doesWriteExpireRead(read, () =>
-        changeFight(owner.id, { kind: "start", monster: GNOME.id }),
-      ),
+      doesWriteExpireRead(read, () => changeFight(owner.id, { kind: "start", monster: GNOME.id })),
     ).resolves.toBe(true);
 
     const { fight } = await read();
     requireTestCondition(fight !== undefined, "The fight did not start");
 
     await expect(
-      doesWriteExpireRead(read, () =>
-        changeFight(owner.id, { kind: "flee", fight: fight.id }),
-      ),
+      doesWriteExpireRead(read, () => changeFight(owner.id, { kind: "flee", fight: fight.id })),
     ).resolves.toBe(true);
     await expect(
       doesWriteExpireRead(read, () =>
@@ -63,20 +55,12 @@ describe("a fight in the Badlands", () => {
   test("an uncheck leaves an earlier slaying as it was", async () => {
     const morningGrimoire = await gluttonMorning();
     const { owner, grimoire, floss } = morningGrimoire;
-    const moments = Array.from(
-      { length: Math.ceil(GLUTTON.hitPoints / 2) },
-      (_, index) => ({
-        at: new Date(`${addDays("2026-03-08", index)}T12:00:00Z`),
-        timeZone: "UTC",
-        cadence: DAILY,
-      }),
-    );
-    await checkOffAt(
-      owner,
-      grimoire,
-      { id: floss.id, number: floss.taskNumber ?? 0 },
-      ...moments,
-    );
+    const moments = Array.from({ length: Math.ceil(GLUTTON.hitPoints / 2) }, (_, index) => ({
+      at: new Date(`${addDays("2026-03-08", index)}T12:00:00Z`),
+      timeZone: "UTC",
+      cadence: DAILY,
+    }));
+    await checkOffAt(owner, grimoire, { id: floss.id, number: floss.taskNumber ?? 0 }, ...moments);
     const slain = await readActivityNow(owner.id);
 
     expect(slain.fightResult?.outcome).toBe("slaying");
@@ -131,10 +115,7 @@ describe("word damage in the Badlands", () => {
       { id, version, text: "draft" },
       new Date(midnight.getTime() + cutHour * MS_PER_HOUR),
     );
-    requireTestCondition(
-      cut.kind === "saved" && cut.current !== undefined,
-      "The cut did not save",
-    );
+    requireTestCondition(cut.kind === "saved" && cut.current !== undefined, "The cut did not save");
     const rewrite = await saveParagraph(
       owner.id,
       address,

@@ -5,9 +5,7 @@ import { transformSync } from "oxc-transform-react";
 
 const DASHBOARD_CODE = /\/src\/cli\/drudgery-dashboard\/.+\.tsx?$/u;
 
-function load(
-  ...[url, context, nextLoad]: Parameters<LoadHookSync>
-): ReturnType<LoadHookSync> {
+function load(...[url, context, nextLoad]: Parameters<LoadHookSync>): ReturnType<LoadHookSync> {
   if (!DASHBOARD_CODE.test(url)) {
     return nextLoad(url, context);
   }

@@ -1,9 +1,4 @@
-import {
-  type Command,
-  command,
-  commandGroup,
-  type Parser,
-} from "@/cli/base/command.ts";
+import { type Command, command, commandGroup, type Parser } from "@/cli/base/command.ts";
 import { printFeedback } from "@/cli/drudgery/features/feedback/print-feedback.ts";
 import {
   type ExportChoices,
@@ -31,15 +26,11 @@ const FEEDBACK_COMMANDS: readonly Command[] = [
             output: OUTPUT_OPTION,
           }),
         run: (typed: ExportChoices) =>
-          saveExport(
-            { subject: "feedback", path: CLI_FEEDBACK_EXPORT_PATH },
-            typed,
-          ),
+          saveExport({ subject: "feedback", path: CLI_FEEDBACK_EXPORT_PATH }, typed),
       }),
       command({
         command: "read",
-        describe:
-          "Show the feedback that you sent while signed in, newest first",
+        describe: "Show the feedback that you sent while signed in, newest first",
         builder: (parser: Parser) =>
           parser.options({
             all: {
@@ -49,8 +40,7 @@ const FEEDBACK_COMMANDS: readonly Command[] = [
             since: {
               type: "string",
               requiresArg: true,
-              describe:
-                "Start at a date such as 2026-06-01, or this many days ago, such as 30d",
+              describe: "Start at a date such as 2026-06-01, or this many days ago, such as 30d",
             },
             "include-tests": {
               ...WHO_OPTIONS["include-tests"],

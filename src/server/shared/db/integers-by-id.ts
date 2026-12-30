@@ -5,10 +5,7 @@ function integersById(
   numbers: Iterable<readonly [id: string, number: number | null]>,
 ): SQL {
   const cases = sql.join(
-    Array.from(
-      numbers,
-      ([id, number]) => sql`when ${id}::uuid then ${number}::integer`,
-    ),
+    Array.from(numbers, ([id, number]) => sql`when ${id}::uuid then ${number}::integer`),
     sql` `,
   );
   return sql`case ${idColumn} ${cases} end`;

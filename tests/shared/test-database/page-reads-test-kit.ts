@@ -4,10 +4,7 @@ import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
 import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
 import type { EssayOutline } from "@/domain/features/essays/essay-outline.ts";
 import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
-import type {
-  ParagraphEditorView,
-  ParagraphTarget,
-} from "@/domain/features/essays/paragraph.ts";
+import type { ParagraphEditorView, ParagraphTarget } from "@/domain/features/essays/paragraph.ts";
 import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts";
 import type { GrimoirePeople } from "@/domain/features/grimoires/membership.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
@@ -31,10 +28,7 @@ import {
 } from "@/server/features/grimoires/grimoire-page-reads.ts";
 import type { outlineSummary } from "@/shared/features/essays/outline.ts";
 
-type SectionOf<Kind extends GrimoireSection["kind"]> = Extract<
-  GrimoireSection,
-  { kind: Kind }
->;
+type SectionOf<Kind extends GrimoireSection["kind"]> = Extract<GrimoireSection, { kind: Kind }>;
 
 async function sectionAt(
   user: UserId,
@@ -83,10 +77,7 @@ async function readGrimoireTallies(
   return (await readPassageSummaries(user, grimoireId))?.tallies;
 }
 
-async function readPassages(
-  user: UserId,
-  grimoireId: GrimoireId,
-): Promise<Passage[]> {
+async function readPassages(user: UserId, grimoireId: GrimoireId): Promise<Passage[]> {
   const overview = await overviewOf(user, grimoireId);
   return overview?.folio.passages.map(({ passage }) => passage) ?? [];
 }
@@ -187,10 +178,7 @@ async function readGrimoireZoteroReferences(
   );
 }
 
-async function readEssayOutline(
-  user: UserId,
-  address: EssayAddress,
-): Promise<EssayOutline> {
+async function readEssayOutline(user: UserId, address: EssayAddress): Promise<EssayOutline> {
   const section = await essayAt(user, address);
   if (section === undefined) {
     return { nodes: [], previews: {}, lastEdited: undefined, wordGoal: null };
@@ -232,10 +220,7 @@ async function readEssayTools(
   return essayTools(section.essay);
 }
 
-async function readEssayNotes(
-  user: UserId,
-  address: EssayAddress,
-): Promise<readonly EssayNote[]> {
+async function readEssayNotes(user: UserId, address: EssayAddress): Promise<readonly EssayNote[]> {
   return (await essayAt(user, address))?.essay.notes ?? [];
 }
 

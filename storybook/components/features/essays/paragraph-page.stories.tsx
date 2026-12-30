@@ -53,12 +53,7 @@ const meta = preview.meta({ component: ParagraphPage, args: ARGS });
 export const Editing = meta.story({});
 
 export const Removed = meta.story({
-  render: () => (
-    <StoryState<ParagraphEditorView | undefined>
-      initial={VIEW}
-      view={removablePage}
-    />
-  ),
+  render: () => <StoryState<ParagraphEditorView | undefined> initial={VIEW} view={removablePage} />,
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(canvas.getByRole("button", { name: REMOVE }));
     await canvas.findByRole("alert");

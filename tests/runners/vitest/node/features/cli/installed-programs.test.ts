@@ -10,20 +10,17 @@ describe("an installed program", () => {
     ["drudgery", "drudgery login"],
     ["drudgery-dashboard", "--include-tests"],
     ["drudgery-simulation", "drudgery-simulation prioritize"],
-  ] as const)(
-    "%s starts from another folder",
-    async ([program, help], { signal }) => {
-      const folder = scratchDirectory("installed-program");
-      const link = join(folder, program);
-      await symlink(join(ROOT, "src/cli", program, "main.ts"), link);
+  ] as const)("%s starts from another folder", async ([program, help], { signal }) => {
+    const folder = scratchDirectory("installed-program");
+    const link = join(folder, program);
+    await symlink(join(ROOT, "src/cli", program, "main.ts"), link);
 
-      const { stdout, stderr } = await subprocesses().run(link, ["help"], {
-        cwd: folder,
-        signal,
-      });
+    const { stdout, stderr } = await subprocesses().run(link, ["help"], {
+      cwd: folder,
+      signal,
+    });
 
-      expect(stderr).toBe("");
-      expect(stdout).toContain(help);
-    },
-  );
+    expect(stderr).toBe("");
+    expect(stdout).toContain(help);
+  });
 });

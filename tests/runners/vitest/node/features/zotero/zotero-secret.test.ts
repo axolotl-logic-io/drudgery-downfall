@@ -27,9 +27,9 @@ describe("encryption of Zotero credentials", () => {
       token,
     });
 
-    await expect(
-      openZoteroSecret(stored, { kind: "authorization", owner, token }),
-    ).resolves.toBe(secret);
+    await expect(openZoteroSecret(stored, { kind: "authorization", owner, token })).resolves.toBe(
+      secret,
+    );
     await expect(
       openZoteroSecret(stored, { kind: "authorization", owner: other, token }),
     ).rejects.toThrow(ZoteroSecretError);
@@ -40,9 +40,9 @@ describe("encryption of Zotero credentials", () => {
         token: "other-token",
       }),
     ).rejects.toThrow(ZoteroSecretError);
-    await expect(
-      openZoteroSecret(stored, { kind: "connection", owner }),
-    ).rejects.toThrow(ZoteroSecretError);
+    await expect(openZoteroSecret(stored, { kind: "connection", owner })).rejects.toThrow(
+      ZoteroSecretError,
+    );
   });
 
   test("a stored secret can still be opened", async () => {
@@ -50,10 +50,10 @@ describe("encryption of Zotero credentials", () => {
     const owner = USER_ID.parse("018f0000-0000-7000-8000-000000000001");
 
     await expect(
-      openZoteroSecret(
-        "enc:v1:bEvvEl85uxWmknBd.3i_4L144l4cttdSLcmQqBnwXFhGpX5_4CLA",
-        { kind: "connection", owner },
-      ),
+      openZoteroSecret("enc:v1:bEvvEl85uxWmknBd.3i_4L144l4cttdSLcmQqBnwXFhGpX5_4CLA", {
+        kind: "connection",
+        owner,
+      }),
     ).resolves.toBe("an-api-key");
   });
 
@@ -62,15 +62,11 @@ describe("encryption of Zotero credentials", () => {
     const context = { kind: "connection", owner: sampleUserId() } as const;
     const stored = await sealZoteroSecret("api-key", context);
 
-    await expect(
-      openZoteroSecret(stored.slice(0, -1), context),
-    ).rejects.toThrow(ZoteroSecretError);
+    await expect(openZoteroSecret(stored.slice(0, -1), context)).rejects.toThrow(ZoteroSecretError);
 
     vi.stubEnv("SESSION_SECRET", "another-session-secret-for-zotero-tests");
 
-    await expect(openZoteroSecret(stored, context)).rejects.toThrow(
-      ZoteroSecretError,
-    );
+    await expect(openZoteroSecret(stored, context)).rejects.toThrow(ZoteroSecretError);
   });
 
   test.for([
@@ -89,9 +85,7 @@ describe("encryption of Zotero credentials", () => {
       const stored = await sealZoteroSecret("secret", context);
 
       expect(stored).toMatch(SEALED_WITH_KEY_SECRET);
-      await expect(openZoteroSecret(earlier, context)).resolves.toBe(
-        "earlier-secret",
-      );
+      await expect(openZoteroSecret(earlier, context)).resolves.toBe("earlier-secret");
 
       vi.stubEnv("SESSION_SECRET", "another-session-secret-for-zotero-tests");
 
@@ -99,9 +93,7 @@ describe("encryption of Zotero credentials", () => {
 
       vi.stubEnv("ZOTERO_KEY_SECRET", undefined);
 
-      await expect(openZoteroSecret(stored, context)).rejects.toThrow(
-        ZoteroSecretError,
-      );
+      await expect(openZoteroSecret(stored, context)).rejects.toThrow(ZoteroSecretError);
     },
   );
 });

@@ -33,10 +33,7 @@ export default async function StreamTimerPage({
       </TimerLinkPage>
     );
   }
-  const [shared, query] = await Promise.all([
-    readSharedTimer(account),
-    searchParams,
-  ]);
+  const [shared, query] = await Promise.all([readSharedTimer(account), searchParams]);
   return (
     <SharedTimer
       key={account}

@@ -11,8 +11,7 @@ import {
 import { openPool } from "@/server/shared/db/client.ts";
 import { isOpsEnvironment, nonempty, readOpsSettings } from "./environment.ts";
 
-const USAGE =
-  "Usage: mise run ops:seal-zotero-keys production|preview|development [--count]";
+const USAGE = "Usage: mise run ops:seal-zotero-keys production|preview|development [--count]";
 const SEALED = /^enc:/u;
 
 interface StoredKey {
@@ -31,10 +30,7 @@ async function storedKeys(pool: Pool): Promise<StoredKey[]> {
   }));
 }
 
-async function openKey({
-  owner,
-  stored,
-}: StoredKey): Promise<string | undefined> {
+async function openKey({ owner, stored }: StoredKey): Promise<string | undefined> {
   try {
     return await openZoteroSecret(stored, { kind: "connection", owner });
   } catch (error) {
@@ -45,10 +41,7 @@ async function openKey({
   }
 }
 
-async function sealKey(
-  pool: Pool,
-  key: StoredKey,
-): Promise<"sealed" | "changed" | "unreadable"> {
+async function sealKey(pool: Pool, key: StoredKey): Promise<"sealed" | "changed" | "unreadable"> {
   const { owner, stored } = key;
   const apiKey = await openKey(key);
   if (apiKey === undefined) {
@@ -56,11 +49,7 @@ async function sealKey(
   }
   const { rowCount } = await pool.query(
     "update zotero_connections set api_key = $1 where user_id = $2 and api_key = $3",
-    [
-      await sealZoteroSecret(apiKey, { kind: "connection", owner }),
-      owner,
-      stored,
-    ],
+    [await sealZoteroSecret(apiKey, { kind: "connection", owner }), owner, stored],
   );
   return rowCount === 1 ? "sealed" : "changed";
 }
@@ -68,9 +57,7 @@ async function sealKey(
 async function sealKeys(pool: Pool): Promise<void> {
   const keys = await storedKeys(pool);
   const done = keys.filter(({ stored }) => isSealedWithKeySecret(stored));
-  const opened = (await Promise.all(done.map(openKey))).filter(
-    (apiKey) => apiKey !== undefined,
-  );
+  const opened = (await Promise.all(done.map(openKey))).filter((apiKey) => apiKey !== undefined);
   if (done.length > 0 && opened.length === 0) {
     console.error(
       "Nothing changed: this ZOTERO_KEY_SECRET opens no key that the site sealed with its own. Check that they are the same.",
@@ -79,18 +66,14 @@ async function sealKeys(pool: Pool): Promise<void> {
     return;
   }
   const outcomes = await Promise.all(
-    keys
-      .filter(({ stored }) => !isSealedWithKeySecret(stored))
-      .map((key) => sealKey(pool, key)),
+    keys.filter(({ stored }) => !isSealedWithKeySecret(stored)).map((key) => sealKey(pool, key)),
   );
   function count(outcome: (typeof outcomes)[number]): number {
     return outcomes.filter((each) => each === outcome).length;
   }
   console.log(`Sealed with ZOTERO_KEY_SECRET now: ${count("sealed")}`);
   console.log(`Sealed with ZOTERO_KEY_SECRET before: ${opened.length}`);
-  console.log(
-    `Changed by the site meanwhile, so run this again: ${count("changed")}`,
-  );
+  console.log(`Changed by the site meanwhile, so run this again: ${count("changed")}`);
   console.log(
     `Left, because these secrets can't open them: ${count("unreadable") + done.length - opened.length}`,
   );
@@ -99,9 +82,7 @@ async function sealKeys(pool: Pool): Promise<void> {
 async function countKeys(pool: Pool): Promise<void> {
   const keys = await storedKeys(pool);
   const plain = keys.filter(({ stored }) => !SEALED.test(stored)).length;
-  const done = keys.filter(({ stored }) =>
-    isSealedWithKeySecret(stored),
-  ).length;
+  const done = keys.filter(({ stored }) => isSealedWithKeySecret(stored)).length;
   console.log(`Plain text: ${plain}`);
   console.log(`Sealed with SESSION_SECRET: ${keys.length - plain - done}`);
   console.log(`Sealed with ZOTERO_KEY_SECRET: ${done}`);
@@ -110,10 +91,7 @@ async function countKeys(pool: Pool): Promise<void> {
 async function run(args: readonly string[]): Promise<void> {
   const [environment, flag, ...extra] = args;
   const isCounting = flag === "--count";
-  if (
-    !(isOpsEnvironment(environment) && (flag === undefined || isCounting)) ||
-    extra.length > 0
-  ) {
+  if (!(isOpsEnvironment(environment) && (flag === undefined || isCounting)) || extra.length > 0) {
     console.error(USAGE);
     process.exitCode = 2;
     return;
@@ -128,9 +106,7 @@ async function run(args: readonly string[]): Promise<void> {
     for (const name of ["SESSION_SECRET", "ZOTERO_KEY_SECRET"]) {
       const value = nonempty(variables[name]);
       if (value === undefined) {
-        console.error(
-          `${file} has no ${name}. If Vercel hides its value, add it to the file.`,
-        );
+        console.error(`${file} has no ${name}. If Vercel hides its value, add it to the file.`);
         process.exitCode = 1;
         return;
       }

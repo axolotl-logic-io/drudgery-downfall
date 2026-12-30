@@ -23,10 +23,7 @@ async function saveFeedback({
   headers,
   now,
 }: SentFeedback): Promise<"saved" | "limited"> {
-  const sender =
-    user === undefined
-      ? `client:${clientKeyFromHeaders(headers)}`
-      : `account:${user}`;
+  const sender = user === undefined ? `client:${clientKeyFromHeaders(headers)}` : `account:${user}`;
   return await withAppErrors(
     "saveFeedback",
     async () => {
@@ -34,9 +31,7 @@ async function saveFeedback({
       if (count === "limited") {
         return "limited";
       }
-      await getDb()
-        .insert(feedback)
-        .values({ text, userId: user, sentAt: now });
+      await getDb().insert(feedback).values({ text, userId: user, sentAt: now });
       return "saved";
     },
     user,

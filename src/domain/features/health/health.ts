@@ -1,7 +1,4 @@
-import type {
-  Experience,
-  RecordedEventKind,
-} from "@/domain/features/experience/experience.ts";
+import type { Experience, RecordedEventKind } from "@/domain/features/experience/experience.ts";
 import type { FeedbackTotals } from "@/domain/features/experience/feedback-totals.ts";
 import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
 import type {
@@ -11,10 +8,7 @@ import type {
   FightOutcome,
   SavedResult,
 } from "@/domain/features/fights/fight.ts";
-import type {
-  DamageKinds,
-  Monster,
-} from "@/domain/features/fights/monsters.ts";
+import type { DamageKinds, Monster } from "@/domain/features/fights/monsters.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import type { WORD_FIELDS } from "@/server/features/health/word-fact-reads.ts";

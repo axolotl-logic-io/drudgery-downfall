@@ -46,11 +46,7 @@ function keepRead(
     return;
   }
   const own = ownReads.map((read) => ownReadTag(user, read));
-  const tags = new Set([
-    accountTag(user),
-    ...own,
-    ...grimoires.map(grimoireTag),
-  ]);
+  const tags = new Set([accountTag(user), ...own, ...grimoires.map(grimoireTag)]);
   if (tags.size > MAX_TAGS) {
     cacheTag(accountTag(user), ...own, WIDE_READ_TAG);
   } else {
@@ -92,10 +88,7 @@ function expireReads({ accounts = [], grimoires = [] }: Changed): void {
   if (!isNextServer()) {
     return;
   }
-  const tags = new Set([
-    ...accounts.map(accountTag),
-    ...grimoires.map(grimoireTag),
-  ]);
+  const tags = new Set([...accounts.map(accountTag), ...grimoires.map(grimoireTag)]);
   if (tags.size > 0) {
     tags.add(WIDE_READ_TAG);
   }
@@ -111,11 +104,7 @@ function expireOwnRead(user: UserId, read: OwnRead): void {
   revalidateTag(ownReadTag(user, read), { expire: 0 });
 }
 
-function expireAfterWrite(
-  user: UserId,
-  isSaved: boolean,
-  changed: OwnRead | Changed,
-): void {
+function expireAfterWrite(user: UserId, isSaved: boolean, changed: OwnRead | Changed): void {
   if (!isSaved) {
     expireReads({ accounts: [user] });
   } else if (typeof changed === "string") {
@@ -126,11 +115,4 @@ function expireAfterWrite(
 }
 
 export type { Changed, OwnRead };
-export {
-  expireAfterWrite,
-  expireOwnRead,
-  expireReads,
-  keepOwnRead,
-  keepRead,
-  tagUserRead,
-};
+export { expireAfterWrite, expireOwnRead, expireReads, keepOwnRead, keepRead, tagUserRead };

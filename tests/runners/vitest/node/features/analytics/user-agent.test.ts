@@ -1,8 +1,5 @@
 import { describe, expect, test } from "vitest";
-import {
-  browserName,
-  deviceKind,
-} from "@/shared/features/analytics/user-agent.ts";
+import { browserName, deviceKind } from "@/shared/features/analytics/user-agent.ts";
 
 const SAMPLES = [
   [

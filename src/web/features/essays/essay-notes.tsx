@@ -4,22 +4,14 @@ import { useTranslations } from "next-intl";
 import { type JSX, useRef, useState } from "react";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
-import type {
-  EssayNote,
-  NoteAnswer,
-  RemovedNote,
-} from "@/domain/features/essays/essay-note.ts";
+import type { EssayNote, NoteAnswer, RemovedNote } from "@/domain/features/essays/essay-note.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
 import { EmptyText } from "@/web/base/form-message.tsx";
 import { LocalTime } from "@/web/base/local-time.tsx";
 import { NoteEditor } from "@/web/features/notes/note-editor.tsx";
-import {
-  NoteBody,
-  NoteEntry,
-  NoteList,
-} from "@/web/features/notes/note-list.tsx";
+import { NoteBody, NoteEntry, NoteList } from "@/web/features/notes/note-list.tsx";
 import { noteExcerpt } from "@/web/shared/features/notes/note-excerpt.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
 import { useNotification } from "@/web/shared/use-notification.ts";
@@ -88,21 +80,13 @@ function EssayNotes({
   readonly notes: readonly EssayNote[];
 }): JSX.Element {
   const t = useTranslations();
-  const [editor, setEditor] = useState<EssayNote | "new" | undefined>(
-    undefined,
-  );
+  const [editor, setEditor] = useState<EssayNote | "new" | undefined>(undefined);
   const show = useNotification();
   function report(problem: string | undefined): void {
     show(problem, { error: true });
   }
-  const { busy: removing, request } = useRequest(
-    t("essay.notes.removeFailed"),
-    report,
-  );
-  const { request: requestUndo } = useRequest(
-    t("essay.notes.restoreFailed"),
-    report,
-  );
+  const { busy: removing, request } = useRequest(t("essay.notes.removeFailed"), report);
+  const { request: requestUndo } = useRequest(t("essay.notes.restoreFailed"), report);
   const rootRef = useRef<HTMLDivElement>(null);
   const busy = editor !== undefined || removing;
   const focusNext = useNextFocus(!busy);
@@ -161,8 +145,7 @@ function EssayNotes({
             undo && {
               action: {
                 label: t("essay.undo"),
-                run: (): Promise<boolean> =>
-                  requestUndo(() => restoreNote(undo)),
+                run: (): Promise<boolean> => requestUndo(() => restoreNote(undo)),
               },
             },
           );
@@ -179,13 +162,7 @@ function EssayNotes({
       return <NoteEntry key={note.id}>{form(note.text)}</NoteEntry>;
     }
     return (
-      <EssayNoteRow
-        key={note.id}
-        note={note}
-        busy={busy}
-        onEdit={setEditor}
-        onRemove={remove}
-      />
+      <EssayNoteRow key={note.id} note={note} busy={busy} onEdit={setEditor} onRemove={remove} />
     );
   }
   const top =
@@ -205,13 +182,9 @@ function EssayNotes({
     );
   const list =
     notes.length > 0 ? (
-      <NoteList aria-label={t("essay.notes.heading")}>
-        {notes.map(row)}
-      </NoteList>
+      <NoteList aria-label={t("essay.notes.heading")}>{notes.map(row)}</NoteList>
     ) : (
-      <EmptyText>
-        {t("essay.notes.empty", { button: t("essay.notes.add") })}
-      </EmptyText>
+      <EmptyText>{t("essay.notes.empty", { button: t("essay.notes.add") })}</EmptyText>
     );
   return (
     <div className="grid min-w-0 gap-4" ref={rootRef}>

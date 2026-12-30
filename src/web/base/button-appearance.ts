@@ -50,8 +50,7 @@ const MOTION =
 const SELECTED =
   "[&:is([aria-pressed=true],[data-selected=true])]:border-primary [&:is([aria-pressed=true],[data-selected=true])]:bg-[color-mix(in_oklab,var(--primary)_18%,var(--surface))] [&:is([aria-pressed=true],[data-selected=true])]:text-foreground [&:is([aria-pressed=true],[data-selected=true])]:shadow-[inset_0_2px_3px_var(--action-edge)]";
 const PAPER = "border-line bg-surface text-action-ink";
-const PAPER_SHADOW =
-  "usable:hover:shadow-[var(--action-paper-edge),var(--action-hover-shadow)]";
+const PAPER_SHADOW = "usable:hover:shadow-[var(--action-paper-edge),var(--action-hover-shadow)]";
 const LEFT_ALIGNED = "w-full justify-start py-1.5 text-start";
 const ROW_HIGHLIGHT =
   "usable:hover:bg-row-highlight usable:data-highlighted:bg-row-highlight usable:aria-checked:bg-row-highlight";
@@ -76,8 +75,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   cell: "focus-visible:-outline-offset-(--focus-offset) w-full min-w-0 appearance-none p-0 font-body font-medium text-foreground text-sm tabular-nums",
 };
 
-const DANGER: Record<DangerVariant, string> &
-  Partial<Record<ButtonVariant, string>> = {
+const DANGER: Record<DangerVariant, string> & Partial<Record<ButtonVariant, string>> = {
   primary: "[--button-fill:var(--danger)] [--button-ink:var(--on-danger)]",
   secondary: "text-danger usable:hover:border-danger usable:hover:text-danger",
   icon: "usable:hover:border-danger usable:hover:text-danger usable:active:border-danger usable:active:text-danger",
@@ -91,8 +89,7 @@ const COMPACT =
 const ATTACHED =
   "w-full shrink-0 rounded-t-none border-t-0 px-2 text-sm focus-visible:-outline-offset-(--focus-offset)";
 
-const DOCKED =
-  "max-sm:flex-col max-sm:gap-0 max-sm:px-0.5 max-sm:text-xs max-sm:whitespace-nowrap";
+const DOCKED = "max-sm:flex-col max-sm:gap-0 max-sm:px-0.5 max-sm:text-xs max-sm:whitespace-nowrap";
 
 function buttonAppearance({
   variant = "primary",
@@ -115,8 +112,7 @@ function buttonAppearance({
     }
   }
 
-  const danger: string | undefined =
-    tone === "danger" ? DANGER[variant] : undefined;
+  const danger: string | undefined = tone === "danger" ? DANGER[variant] : undefined;
   return {
     className: mergeClasses(
       BUTTON_BASE,

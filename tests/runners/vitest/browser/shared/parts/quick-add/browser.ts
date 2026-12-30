@@ -1,9 +1,6 @@
 import { type Locator, page } from "vitest/browser";
 import { sitePanel } from "#tests/runners/vitest/browser/shared/parts/site-panel/browser.ts";
-import {
-  click,
-  shown,
-} from "#tests/runners/vitest/browser/shared/stable/browser.ts";
+import { click, shown } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { quickAddPassageName } from "#tests/shared/parts/quick-add/names.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
@@ -11,9 +8,7 @@ import type { ListPassageKind } from "@/domain/features/passages/passage.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 
 function trigger(): Locator {
-  return sitePanel
-    .dialog()
-    .getByRole(...named("button", t("quickAdd.panelItem")));
+  return sitePanel.dialog().getByRole(...named("button", t("quickAdd.panelItem")));
 }
 
 function dialog(): Locator {
@@ -25,8 +20,7 @@ function text(): Locator {
 }
 
 function repeat(choice: Cadence | "oneOff"): Locator {
-  const name =
-    choice === "oneOff" ? t("cadence.oneOff") : t(`cadence.${choice}.label`);
+  const name = choice === "oneOff" ? t("cadence.oneOff") : t(`cadence.${choice}.label`);
   return dialog().getByRole(...named("radio", name));
 }
 
@@ -79,10 +73,7 @@ async function toPassages(value: string): Promise<void> {
   await shown(submitButton());
 }
 
-async function savedTo(
-  passageName: string,
-  grimoireName: string,
-): Promise<void> {
+async function savedTo(passageName: string, grimoireName: string): Promise<void> {
   await shown(
     dialog()
       .getByRole("status")

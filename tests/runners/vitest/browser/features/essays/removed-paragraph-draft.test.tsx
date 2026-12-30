@@ -39,14 +39,10 @@ describe("a paragraph's page", () => {
 
   test("keeps an unsaved draft and links back to the essay when someone else removes the paragraph", async () => {
     const draft = "The roads flooded, and the bridge went with them.";
-    const back = page.getByRole(
-      ...named("link", t("essay.backToEssay", { title: PASSAGE.name })),
-    );
+    const back = page.getByRole(...named("link", t("essay.backToEssay", { title: PASSAGE.name })));
     mockEssayPage(PASSAGE, { nodes: [PARAGRAPH] });
     const { rerender } = await render(await paragraphPage());
-    await page
-      .getByRole(...named("textbox", t("essay.paragraphText")))
-      .fill(draft);
+    await page.getByRole(...named("textbox", t("essay.paragraphText"))).fill(draft);
 
     await expect.element(page.getByText(draft)).toBeVisible();
     await expect.element(back).not.toBeInTheDocument();

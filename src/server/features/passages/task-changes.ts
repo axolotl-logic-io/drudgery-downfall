@@ -9,21 +9,14 @@ import {
   type SavedChange,
   saveTaskChange,
 } from "@/server/features/passages/passage-inverse.ts";
-import {
-  makeRoomAfter,
-  NEXT_TASK,
-} from "@/server/features/passages/task-places.ts";
+import { makeRoomAfter, NEXT_TASK } from "@/server/features/passages/task-places.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { CHECKED_OFF_NOW } from "@/server/shared/db/grimoire-today.ts";
-import type {
-  LockedTask,
-  PassageAddress,
-} from "@/server/shared/db/grimoire-write-lock.ts";
+import type { LockedTask, PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
 import { taskOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 
-type RefusedChange =
-  "missing" | "inactive" | "invalid" | "equal-parts" | "unchanged";
+type RefusedChange = "missing" | "inactive" | "invalid" | "equal-parts" | "unchanged";
 
 interface DuplicateTask {
   readonly kind: "duplicate";
@@ -31,10 +24,7 @@ interface DuplicateTask {
   readonly checkedOff: boolean;
 }
 
-type ChangeOf<Kind extends TaskChange["kind"]> = Extract<
-  TaskChange,
-  { kind: Kind }
->;
+type ChangeOf<Kind extends TaskChange["kind"]> = Extract<TaskChange, { kind: Kind }>;
 
 function hasTextIn(
   passageId: PassageAddress["passageId"],
@@ -100,10 +90,7 @@ async function editTask(
   if (text === task.text && recurrence === undefined) {
     return "unchanged";
   }
-  const hasText =
-    text === task.text
-      ? sql`false`
-      : hasTextIn(task.passageId, [text], [task.id]);
+  const hasText = text === task.text ? sql`false` : hasTextIn(task.passageId, [text], [task.id]);
   if (recurrence !== undefined) {
     await saveEndedFights(tx, fighters);
   }
@@ -140,10 +127,7 @@ async function removeTask(
     .delete(tasks)
     .where(and(eq(tasks.id, task.id), taskOpenTo(user)))
     .returning({
-      saved:
-        sql`jsonb_strip_nulls(jsonb_build_object('neighbour', ${NEXT_TASK}))`.as(
-          "saved",
-        ),
+      saved: sql`jsonb_strip_nulls(jsonb_build_object('neighbour', ${NEXT_TASK}))`.as("saved"),
     });
   return await saveTaskChange(tx, user, task, {
     inverse: { kind: "remove", before: task },

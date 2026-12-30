@@ -5,9 +5,7 @@ import type { PendingGrimoire } from "@/domain/features/grimoires/membership.ts"
 import type { UserId } from "@/domain/shared/ids.ts";
 import { readGrimoireIndex } from "@/server/features/grimoires/grimoire-index-reads.ts";
 
-async function readGrimoireEntries(
-  user: UserId,
-): Promise<readonly GrimoireEntry[]> {
+async function readGrimoireEntries(user: UserId): Promise<readonly GrimoireEntry[]> {
   return (await readGrimoireIndex(user)).entries;
 }
 
@@ -15,9 +13,7 @@ async function readGrimoirePins(user: UserId): Promise<readonly GrimoirePin[]> {
   return (await readGrimoireIndex(user)).pinned.map(({ pin }) => pin);
 }
 
-async function listPendingGrimoires(
-  user: UserId,
-): Promise<readonly PendingGrimoire[]> {
+async function listPendingGrimoires(user: UserId): Promise<readonly PendingGrimoire[]> {
   return (await readGrimoireIndex(user)).pending;
 }
 
@@ -28,9 +24,4 @@ async function listGrimoires(user: UserId): Promise<Grimoire[]> {
     .toSorted((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 }
 
-export {
-  listGrimoires,
-  listPendingGrimoires,
-  readGrimoireEntries,
-  readGrimoirePins,
-};
+export { listGrimoires, listPendingGrimoires, readGrimoireEntries, readGrimoirePins };

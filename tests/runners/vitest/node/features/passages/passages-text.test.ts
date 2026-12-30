@@ -1,8 +1,5 @@
 import { describe, expect, test } from "vitest";
-import {
-  samplePassageId,
-  sampleTaskId,
-} from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { samplePassageId, sampleTaskId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import type { TaskChange } from "@/domain/features/passages/task.ts";
 import { changeStatus } from "@/web/features/passages/change-status.ts";
@@ -49,11 +46,7 @@ describe("passage text", () => {
   });
 
   test.for([
-    [
-      "plain",
-      "In Life it becomes task #9.",
-      "It will lose its task number when moved to Words.",
-    ],
+    ["plain", "In Life it becomes task #9.", "It will lose its task number when moved to Words."],
     [
       "checkedOff",
       "In Life it becomes task #9. Its checkmark comes with it.",

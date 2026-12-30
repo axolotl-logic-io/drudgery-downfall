@@ -4,14 +4,8 @@ import { openGrimoire } from "@/server/features/experience/check-off-parts.ts";
 import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { unsavedFighters } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
-import {
-  CHECKED_OFF_NOW,
-  checkOffDay,
-} from "@/server/shared/db/grimoire-today.ts";
-import {
-  lockedGrimoires,
-  peopleOf,
-} from "@/server/shared/db/grimoire-write-lock.ts";
+import { CHECKED_OFF_NOW, checkOffDay } from "@/server/shared/db/grimoire-today.ts";
+import { lockedGrimoires, peopleOf } from "@/server/shared/db/grimoire-write-lock.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 
 interface Relocation {

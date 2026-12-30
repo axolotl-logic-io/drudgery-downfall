@@ -1,9 +1,6 @@
 import { clientKeyFromHeaders } from "@/server/features/accounts/client-key.ts";
 import { linkOrigin } from "@/server/features/accounts/emailed-link.ts";
-import {
-  countRequest,
-  type RateLimit,
-} from "@/server/features/accounts/rate-limits.ts";
+import { countRequest, type RateLimit } from "@/server/features/accounts/rate-limits.ts";
 import { readSmallText } from "@/server/features/analytics/small-json.ts";
 import { cliAuth } from "@/server/features/cli/cli-auth.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
@@ -112,20 +109,12 @@ async function isLimited(
   { headers, now }: { readonly headers: Headers; readonly now: Date },
 ): Promise<boolean> {
   const answer = await withAppErrors("countCliAuthRequest", () =>
-    countRequest(
-      `cli-auth:${path}:${clientKeyFromHeaders(headers)}`,
-      limit,
-      now,
-    ),
+    countRequest(`cli-auth:${path}:${clientKeyFromHeaders(headers)}`, limit, now),
   );
   return answer === "limited";
 }
 
-async function answerPost(
-  path: string,
-  request: Request,
-  now: Date,
-): Promise<Response> {
+async function answerPost(path: string, request: Request, now: Date): Promise<Response> {
   const post = Object.hasOwn(POSTS, path) ? POSTS[path] : undefined;
   if (post === undefined) {
     return new Response(null, { status: HTTP_STATUS.notFound });
@@ -135,9 +124,7 @@ async function answerPost(
   }
   const body = await readSmallText(request, BODY_MAX_BYTES);
   const form =
-    body.kind === "read"
-      ? allowedParameters(new URLSearchParams(body.value), post)
-      : undefined;
+    body.kind === "read" ? allowedParameters(new URLSearchParams(body.value), post) : undefined;
   if (form === undefined) {
     return oauthError(HTTP_STATUS.badRequest, "invalid_request");
   }
@@ -153,8 +140,7 @@ async function answerPost(
     status: response.status,
     headers: {
       ...NO_STORE,
-      "Content-Type":
-        response.headers.get("content-type") ?? "application/json",
+      "Content-Type": response.headers.get("content-type") ?? "application/json",
     },
   });
 }
@@ -169,10 +155,7 @@ async function answerCliAuthPost(
     return await answerPost(`${CLI_AUTH_PATH}/${path.join("/")}`, request, now);
   } catch (error) {
     if (error instanceof AppError) {
-      return oauthError(
-        HTTP_STATUS.serviceUnavailable,
-        "temporarily_unavailable",
-      );
+      return oauthError(HTTP_STATUS.serviceUnavailable, "temporarily_unavailable");
     }
     throw error;
   }
@@ -198,10 +181,7 @@ function approvalFrom(location: string | null): Approval {
 async function checkedApproval(request: Request, now: Date): Promise<Approval> {
   const { headers, url } = request;
   const query = allowedParameters(new URL(url).searchParams, AUTHORIZE);
-  if (
-    query === undefined ||
-    (await isLimited(CLI_AUTHORIZE_PATH, AUTHORIZE, { headers, now }))
-  ) {
+  if (query === undefined || (await isLimited(CLI_AUTHORIZE_PATH, AUTHORIZE, { headers, now }))) {
     return { kind: "refused" };
   }
   // Without this, someone who approved once would never be asked again.
@@ -220,10 +200,7 @@ async function checkedApproval(request: Request, now: Date): Promise<Approval> {
  * Checks what the CLI asked for when it opened the browser. The answer says
  * what to ask the person, or where to send an error that the CLI should get.
  */
-async function startCliApproval(
-  request: Request,
-  now: Date,
-): Promise<Approval> {
+async function startCliApproval(request: Request, now: Date): Promise<Approval> {
   try {
     return await checkedApproval(request, now);
   } catch (error) {

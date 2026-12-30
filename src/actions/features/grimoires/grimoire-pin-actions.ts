@@ -52,10 +52,7 @@ async function setGrimoirePinPassagesAction(
   const t = await getTranslations();
   const input = SHOW_ARGUMENTS.safeParse({ grimoireId, passageIds }).data;
   if (input === undefined) {
-    return await refuseInput(
-      "grimoire.choose-pinned-passages",
-      t("grimoiresPage.failed"),
-    );
+    return await refuseInput("grimoire.choose-pinned-passages", t("grimoiresPage.failed"));
   }
   return await pinAction(
     "grimoire.choose-pinned-passages",
@@ -63,11 +60,7 @@ async function setGrimoirePinPassagesAction(
       const user = await requireUser();
       record.by(user.id);
       record.at({ grimoireId: input.grimoireId });
-      return await setGrimoirePinPassages(
-        user.id,
-        input.grimoireId,
-        input.passageIds,
-      );
+      return await setGrimoirePinPassages(user.id, input.grimoireId, input.passageIds);
     },
     t("grimoiresPage.failed"),
   );

@@ -4,15 +4,8 @@ import { dropDatabase, resetDatabase } from "#scripts/db/local-databases.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { closeDb, getDb } from "@/server/shared/db/client.ts";
-import {
-  errorEvents,
-  errorGroups,
-} from "@/server/shared/db/tables/tracked-errors.ts";
-import {
-  actionEvents,
-  pageSpeeds,
-  pageViews,
-} from "@/server/shared/db/tables/usage-events.ts";
+import { errorEvents, errorGroups } from "@/server/shared/db/tables/tracked-errors.ts";
+import { actionEvents, pageSpeeds, pageViews } from "@/server/shared/db/tables/usage-events.ts";
 import { usageTotals } from "@/server/shared/db/tables/usage-totals.ts";
 
 // The totals cover every row in the database, so these tests can't share one

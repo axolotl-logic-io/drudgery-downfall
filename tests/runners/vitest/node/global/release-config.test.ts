@@ -57,9 +57,7 @@ describe("release configuration", () => {
     expect(triggers(release)).toStrictEqual(["push"]);
     expect(at(release, "on", "push", "branches")).toStrictEqual(["main"]);
     expect(textAt(release, "jobs", "release", "if")).toBe("");
-    expect(textAt(release, "jobs", "release", "environment")).toBe(
-      "production",
-    );
+    expect(textAt(release, "jobs", "release", "environment")).toBe("production");
 
     const checkouts = stepsOf(release, "release").filter((step) =>
       textAt(step, "uses").startsWith("actions/checkout@"),
@@ -80,21 +78,13 @@ describe("release configuration", () => {
       .map((step) => textAt(step, "id"))
       .filter((id) => id !== "");
 
-    expect(stages).toStrictEqual([
-      "build",
-      "check",
-      "migrate",
-      "promote",
-      "smoke",
-    ]);
+    expect(stages).toStrictEqual(["build", "check", "migrate", "promote", "smoke"]);
     expect(textAt(stepOf(release, "release", "id", "migrate"), "if")).toBe("");
   });
 
   test("same-repository pull requests into main, except Dependabot's, deploy and smoke-test a preview", () => {
     expect(triggers(preview)).toStrictEqual(["pull_request"]);
-    expect(at(preview, "on", "pull_request", "branches")).toStrictEqual([
-      "main",
-    ]);
+    expect(at(preview, "on", "pull_request", "branches")).toStrictEqual(["main"]);
     expect(textAt(preview, "jobs", "preview", "environment")).toBe("preview");
 
     const condition = textAt(preview, "jobs", "preview", "if");
@@ -102,9 +92,7 @@ describe("release configuration", () => {
     expect(condition).toContain(
       "github.event.pull_request.head.repo.full_name == github.repository",
     );
-    expect(condition).toContain(
-      "github.event.pull_request.user.login != 'dependabot[bot]'",
-    );
+    expect(condition).toContain("github.event.pull_request.user.login != 'dependabot[bot]'");
     expect(condition).toContain("github.actor != 'dependabot[bot]'");
     expect(textAt(preview, "concurrency", "cancel-in-progress")).toBe("true");
 
@@ -116,9 +104,9 @@ describe("release configuration", () => {
   });
 
   test("only the preview's smoke test leaves out the database", () => {
-    expect(
-      textAt(stepOf(preview, "preview", "name", "Smoke test"), "run"),
-    ).toContain("--without-database");
+    expect(textAt(stepOf(preview, "preview", "name", "Smoke test"), "run")).toContain(
+      "--without-database",
+    );
     expect(textAt(stepOf(release, "release", "id", "smoke"), "run")).toBe(
       'mise run release:smoke -- "https://$PRODUCTION_HOST"',
     );
@@ -144,9 +132,7 @@ describe("release configuration", () => {
       .map((step) => textAt(step, "run"))
       .filter((run) => run.includes("npm ci"));
 
-    expect(installs).toStrictEqual([
-      expect.stringContaining("--ignore-scripts"),
-    ]);
+    expect(installs).toStrictEqual([expect.stringContaining("--ignore-scripts")]);
   });
 
   test("the Vercel build is plain next build", () => {
@@ -161,10 +147,7 @@ describe("release failure reports", () => {
     { workflow: preview, job: "preview" },
   ])("every $job step finishes before the job limit", ({ workflow, job }) => {
     const deployment = at(workflow, "jobs", job);
-    requireTestCondition(
-      isMapping(deployment),
-      `The workflow has no ${job} job`,
-    );
+    requireTestCondition(isMapping(deployment), `The workflow has no ${job} job`);
     const jobLimit = minutes(deployment);
 
     expect(jobLimit).toBeGreaterThan(0);
@@ -172,14 +155,10 @@ describe("release failure reports", () => {
     let sum = 0;
     for (const step of stepsOf(workflow, job)) {
       const name =
-        ["name", "uses", "run"]
-          .map((key) => textAt(step, key))
-          .find((text) => text !== "") ?? "";
+        ["name", "uses", "run"].map((key) => textAt(step, key)).find((text) => text !== "") ?? "";
       const stepLimit = minutes(step);
 
-      expect(stepLimit, `step ${name} has no timeout-minutes`).toBeGreaterThan(
-        0,
-      );
+      expect(stepLimit, `step ${name} has no timeout-minutes`).toBeGreaterThan(0);
       expect(stepLimit).toBeLessThan(jobLimit);
 
       sum += stepLimit;

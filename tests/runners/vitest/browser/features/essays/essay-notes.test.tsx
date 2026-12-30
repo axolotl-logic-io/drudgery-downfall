@@ -28,12 +28,7 @@ const UNDO: RemovedNote = {
 };
 
 function notesView(texts: readonly string[]): React.JSX.Element {
-  return (
-    <EssayNotes
-      address={ADDRESS}
-      notes={NOTES.filter(({ text }) => texts.includes(text))}
-    />
-  );
+  return <EssayNotes address={ADDRESS} notes={NOTES.filter(({ text }) => texts.includes(text))} />;
 }
 
 function noteButton(text: string, name: "editNote" | "removeNote"): Locator {
@@ -63,24 +58,21 @@ describe("an essay's notes", () => {
       where: "Add a note, after the only one",
       target: page.getByRole(...named("button", t("essay.notes.add"))),
     },
-  ])(
-    "removing a note by keyboard moves the focus to $where",
-    async ({ of, removed, target }) => {
-      const save = holdAction(vi.mocked(saveEssayNoteAction));
-      const view = await renderInSite(notesView(of));
-      const button = noteButton(removed, "removeNote");
-      button.element().focus();
-      await userEvent.keyboard("{Enter}");
-      await save.called;
+  ])("removing a note by keyboard moves the focus to $where", async ({ of, removed, target }) => {
+    const save = holdAction(vi.mocked(saveEssayNoteAction));
+    const view = await renderInSite(notesView(of));
+    const button = noteButton(removed, "removeNote");
+    button.element().focus();
+    await userEvent.keyboard("{Enter}");
+    await save.called;
 
-      await expect.element(button).toBeDisabled();
+    await expect.element(button).toBeDisabled();
 
-      await view.rerender(notesView(of.filter((text) => text !== removed)));
-      save.answer({ kind: "saved" });
+    await view.rerender(notesView(of.filter((text) => text !== removed)));
+    save.answer({ kind: "saved" });
 
-      await expect.element(target).toHaveFocus();
-    },
-  );
+    await expect.element(target).toHaveFocus();
+  });
 
   test("a refused removal says why and keeps the focus on its note", async () => {
     const save = holdAction(vi.mocked(saveEssayNoteAction));
@@ -90,15 +82,11 @@ describe("an essay's notes", () => {
     await save.called;
     save.answer({ kind: "problem", text: t("essay.notes.unavailable") });
 
-    await expect
-      .element(page.getByText(t("essay.notes.unavailable")))
-      .toBeVisible();
+    await expect.element(page.getByText(t("essay.notes.unavailable"))).toBeVisible();
 
     const note = page.getByRole("listitem").filter({ hasText: "Second" });
 
-    await expect
-      .poll(() => note.element().contains(document.activeElement))
-      .toBe(true);
+    await expect.poll(() => note.element().contains(document.activeElement)).toBe(true);
   });
 
   test("a removed note can be put back with Undo", async () => {
@@ -106,31 +94,23 @@ describe("an essay's notes", () => {
     const view = await renderInSite(notesView(["First", "Second"]));
     await noteButton("Second", "removeNote").click();
 
-    await expect(save.called).resolves.toStrictEqual([
-      { ...ADDRESS, id: "Second", text: "" },
-    ]);
+    await expect(save.called).resolves.toStrictEqual([{ ...ADDRESS, id: "Second", text: "" }]);
 
     await view.rerender(notesView(["First"]));
     save.answer({ kind: "saved", undo: UNDO });
 
-    await expect
-      .element(page.getByText(t("essay.notes.removed")))
-      .toBeVisible();
+    await expect.element(page.getByText(t("essay.notes.removed"))).toBeVisible();
 
     const undo = page.getByRole(...named("button", t("essay.undo")));
     const lost = holdAction(vi.mocked(saveEssayNoteAction));
     await undo.click();
 
-    await expect(lost.called).resolves.toStrictEqual([
-      { ...ADDRESS, undo: UNDO },
-    ]);
+    await expect(lost.called).resolves.toStrictEqual([{ ...ADDRESS, undo: UNDO }]);
 
     await view.rerender(notesView(["First", "Second"]));
     lost.answer({ kind: "saved" });
 
-    await expect
-      .element(page.getByText(t("essay.notes.restored")))
-      .toBeVisible();
+    await expect.element(page.getByText(t("essay.notes.restored"))).toBeVisible();
     await expect.element(undo).not.toBeInTheDocument();
   });
 
@@ -142,9 +122,7 @@ describe("an essay's notes", () => {
     await noteButton("First", "removeNote").click();
     await page.getByRole(...named("button", t("essay.undo"))).click();
 
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(t("essay.notes.restoreFailed"));
+    await expect.element(page.getByRole("alert")).toHaveTextContent(t("essay.notes.restoreFailed"));
   });
 
   test("adding and editing a note save it and say so", async () => {
@@ -195,9 +173,7 @@ describe("an essay's notes", () => {
     const refused = holdAction(vi.mocked(saveEssayNoteAction));
     await renderInSite(notesView(["First"]));
     await noteButton("First", "editNote").click();
-    await page
-      .getByRole(...named("textbox", t("essay.notes.field")))
-      .fill("Mine");
+    await page.getByRole(...named("textbox", t("essay.notes.field"))).fill("Mine");
     const save = page.getByRole(...named("button", t("essay.notes.save")));
     await save.click();
     await refused.called;
@@ -219,9 +195,7 @@ describe("an essay's notes", () => {
     await userEvent.keyboard("!");
     refused.answer({ kind: "problem", text: t("essay.notes.unavailable") });
 
-    await expect
-      .element(page.getByText(t("essay.notes.unavailable")))
-      .toBeVisible();
+    await expect.element(page.getByText(t("essay.notes.unavailable"))).toBeVisible();
     await expect.element(field).toHaveFocus();
     await expect.element(field).toHaveValue("Mine");
   });
@@ -232,16 +206,12 @@ describe("an essay's notes", () => {
     const field = page.getByRole(...named("textbox", t("essay.notes.field")));
     await field.fill("Mine");
     const request = { ...ADDRESS, id: "First", text: "Mine" };
-    const saveAnyway = page.getByRole(
-      ...named("button", t("essay.saveAnyway")),
-    );
+    const saveAnyway = page.getByRole(...named("button", t("essay.saveAnyway")));
 
     const first = holdAction(vi.mocked(saveEssayNoteAction));
     await page.getByRole(...named("button", t("essay.notes.save"))).click();
 
-    await expect(first.called).resolves.toStrictEqual([
-      { ...request, opened: "First" },
-    ]);
+    await expect(first.called).resolves.toStrictEqual([{ ...request, opened: "First" }]);
 
     first.answer({
       kind: "problem",
@@ -249,26 +219,18 @@ describe("an essay's notes", () => {
       latest: "Theirs",
     });
 
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(t("essay.notes.changed"));
-    await expect
-      .element(page.getByText("Theirs", { exact: true }))
-      .toBeVisible();
+    await expect.element(page.getByRole("alert")).toHaveTextContent(t("essay.notes.changed"));
+    await expect.element(page.getByText("Theirs", { exact: true })).toBeVisible();
     await expect.element(field).toHaveValue("Mine");
     await expect.element(field).toHaveFocus();
     await expect
       .element(field)
-      .toHaveAccessibleDescription(
-        `${t("essay.notes.hint")} ${t("essay.notes.changed")}`,
-      );
+      .toHaveAccessibleDescription(`${t("essay.notes.hint")} ${t("essay.notes.changed")}`);
 
     const second = holdAction(vi.mocked(saveEssayNoteAction));
     await saveAnyway.click();
 
-    await expect(second.called).resolves.toStrictEqual([
-      { ...request, opened: "Theirs" },
-    ]);
+    await expect(second.called).resolves.toStrictEqual([{ ...request, opened: "Theirs" }]);
 
     second.answer({
       kind: "problem",
@@ -281,9 +243,7 @@ describe("an essay's notes", () => {
     const third = holdAction(vi.mocked(saveEssayNoteAction));
     await saveAnyway.click();
 
-    await expect(third.called).resolves.toStrictEqual([
-      { ...request, opened: "Theirs again" },
-    ]);
+    await expect(third.called).resolves.toStrictEqual([{ ...request, opened: "Theirs again" }]);
 
     third.answer({ kind: "saved" });
 

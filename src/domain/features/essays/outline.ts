@@ -14,8 +14,7 @@ const CONTENT = z.discriminatedUnion("kind", [
 ]);
 type NodeContent = z.infer<typeof CONTENT>;
 
-type OutlineNode = NodeContent &
-  Pick<Row<typeof NODE_FIELDS>, "id" | "parentId">;
+type OutlineNode = NodeContent & Pick<Row<typeof NODE_FIELDS>, "id" | "parentId">;
 
 const DESTINATION = z.object({
   parentId: NODE_ID.nullable(),
@@ -42,12 +41,5 @@ const OUTLINE_CHANGE = z.discriminatedUnion("kind", [
 ]);
 type OutlineChange = z.infer<typeof OUTLINE_CHANGE>;
 
-export type {
-  Destination,
-  NodeContent,
-  NodeId,
-  NodePlace,
-  OutlineChange,
-  OutlineNode,
-};
+export type { Destination, NodeContent, NodeId, NodePlace, OutlineChange, OutlineNode };
 export { CONTENT, NODE_ID, NODE_PLACE, OUTLINE_CHANGE, PARAGRAPH_TEXT };

@@ -5,19 +5,10 @@ import type { GrimoirePin } from "@/domain/features/grimoires/grimoire-pin.ts";
 import type { PendingGrimoire } from "@/domain/features/grimoires/membership.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
-import {
-  type FolioRow,
-  folioColumn,
-} from "@/server/features/grimoires/folio-columns.ts";
-import {
-  type Folio,
-  toFolio,
-} from "@/server/features/grimoires/folio-reads.ts";
+import { type FolioRow, folioColumn } from "@/server/features/grimoires/folio-columns.ts";
+import { type Folio, toFolio } from "@/server/features/grimoires/folio-reads.ts";
 import { lastActive } from "@/server/features/grimoires/grimoire-activity.ts";
-import {
-  GRIMOIRE_FIELDS,
-  toGrimoire,
-} from "@/server/features/grimoires/grimoire-reads.ts";
+import { GRIMOIRE_FIELDS, toGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import { SHARING_COLUMNS } from "@/server/features/grimoires/grimoire-sharing.ts";
 import {
   type PendingRows,
@@ -26,19 +17,9 @@ import {
 } from "@/server/features/grimoires/pending-invitation-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
-import {
-  keepReadToday,
-  secondsToMidnight,
-} from "@/server/shared/db/grimoire-read-cache.ts";
-import {
-  checkedOffOnDate,
-  dateInTimeZone,
-} from "@/server/shared/db/grimoire-today.ts";
-import {
-  grimoireOpenTo,
-  passageOpenTo,
-  taskOpenTo,
-} from "@/server/shared/db/owner-scope.ts";
+import { keepReadToday, secondsToMidnight } from "@/server/shared/db/grimoire-read-cache.ts";
+import { checkedOffOnDate, dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
+import { grimoireOpenTo, passageOpenTo, taskOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { readWhen } from "@/server/shared/db/read-rows.ts";
 import { grimoirePins } from "@/server/shared/db/tables/grimoire-pins.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
@@ -134,11 +115,7 @@ async function readIndexRows(user: UserId): Promise<IndexRow[]> {
       .innerJoin(grimoires, eq(grimoires.id, grimoirePins.grimoireId))
       .innerJoin(users, eq(users.id, grimoires.userId))
       .where(
-        and(
-          eq(grimoirePins.userId, user),
-          eq(grimoires.status, "active"),
-          grimoireOpenTo(user),
-        ),
+        and(eq(grimoirePins.userId, user), eq(grimoires.status, "active"), grimoireOpenTo(user)),
       ),
   );
   return await db

@@ -1,8 +1,5 @@
 import { describe, expect, test } from "vitest";
-import {
-  addSection,
-  sharedEssay,
-} from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
+import { addSection, sharedEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import {
   forgetSessionCookie,
   signIn,
@@ -120,11 +117,7 @@ const OUTLINE_CASES: Cases = [
       to: { parentId: inner },
     }),
   ],
-  [
-    "change of an unknown kind",
-    refused(OUTLINE, "invalid-input"),
-    (): object => ({ kind: MARK }),
-  ],
+  ["change of an unknown kind", refused(OUTLINE, "invalid-input"), (): object => ({ kind: MARK })],
 ];
 
 describe(changeOutlineAction, () => {
@@ -274,10 +267,7 @@ describe("an essay's writes that can't be saved", () => {
       const { owner, address, place, first } = await essay();
       const before = (await actionRows(owner.id)).length;
       const text = `${MARK} lost`;
-      const change =
-        "change" in fields
-          ? { ...fields.change, id: first.id, text }
-          : undefined;
+      const change = "change" in fields ? { ...fields.change, id: first.id, text } : undefined;
       const request = { ...address, text, change };
       await failNextWrite(action === NOTE ? "insert" : "transaction");
       await act(request);

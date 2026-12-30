@@ -13,10 +13,7 @@ import {
   signIn,
 } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { addInvitee } from "#tests/shared/stored-members-test-kit.ts";
-import {
-  testAddress,
-  testUser,
-} from "#tests/shared/test-database/user-test-kit.ts";
+import { testAddress, testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changeGrimoireStatusAction } from "@/actions/features/grimoires/grimoire-actions.ts";
 import {
   answerInvitationAction,
@@ -24,12 +21,7 @@ import {
   removeFromGrimoireAction,
 } from "@/actions/features/grimoires/membership-actions.ts";
 import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
-import {
-  type Case,
-  place,
-  rename,
-  start,
-} from "./grimoire-actions-test-kit.ts";
+import { type Case, place, rename, start } from "./grimoire-actions-test-kit.ts";
 
 const CHANGES: readonly Case[] = [
   {
@@ -40,45 +32,37 @@ const CHANGES: readonly Case[] = [
   {
     does: "changing the status",
     action: "grimoire.change-status",
-    run: ({ grimoireId }) =>
-      changeGrimoireStatusAction({ grimoireId, status: "deleted" }),
+    run: ({ grimoireId }) => changeGrimoireStatusAction({ grimoireId, status: "deleted" }),
   },
   {
     does: "inviting",
     action: "grimoire.invite",
-    run: ({ grimoireId }) =>
-      inviteToGrimoireAction({ grimoireId, email: testAddress() }),
+    run: ({ grimoireId }) => inviteToGrimoireAction({ grimoireId, email: testAddress() }),
   },
   {
     does: "removing a member",
     action: "grimoire.remove-member",
-    run: ({ grimoireId, member }) =>
-      removeFromGrimoireAction({ grimoireId, person: member.id }),
+    run: ({ grimoireId, member }) => removeFromGrimoireAction({ grimoireId, person: member.id }),
   },
 ];
 
 describe("grimoire actions", () => {
-  test.for(CHANGES)(
-    "$does saves the person who did it, and where",
-    async ({ action, run }) => {
-      const found = await place();
+  test.for(CHANGES)("$does saves the person who did it, and where", async ({ action, run }) => {
+    const found = await place();
 
-      await expect(run(found)).resolves.toMatchObject({ kind: "saved" });
-      await expect(takeSavedActions(found.owner)).resolves.toStrictEqual([
-        savedAction(action, "saved", null, { grimoireId: found.grimoireId }),
-      ]);
-      await expect(takeSavedActions(found.member)).resolves.toStrictEqual([]);
-    },
-  );
+    await expect(run(found)).resolves.toMatchObject({ kind: "saved" });
+    await expect(takeSavedActions(found.owner)).resolves.toStrictEqual([
+      savedAction(action, "saved", null, { grimoireId: found.grimoireId }),
+    ]);
+    await expect(takeSavedActions(found.member)).resolves.toStrictEqual([]);
+  });
 
   test.for(CHANGES)(
     "$does saves a failure when the change can't be saved",
     async ({ action, run }) => {
       const found = await place();
       spyOnErrorLog();
-      await whileChangesFail(() =>
-        expect(run(found)).resolves.toMatchObject({ kind: "problem" }),
-      );
+      await whileChangesFail(() => expect(run(found)).resolves.toMatchObject({ kind: "problem" }));
 
       await expect(takeSavedActions(found.owner)).resolves.toStrictEqual([
         savedAction(action, "failed", "database-unreachable", {
@@ -96,9 +80,7 @@ describe("grimoire actions", () => {
     const grimoireId = saved?.grimoireId ?? null;
 
     expect(others).toStrictEqual([]);
-    expect(saved).toStrictEqual(
-      savedAction("grimoire.create", "saved", null, { grimoireId }),
-    );
+    expect(saved).toStrictEqual(savedAction("grimoire.create", "saved", null, { grimoireId }));
     expect(grimoireId).not.toBeNull();
     expect(opened).toBe(`${GRIMOIRES_PATH}/${grimoireId}`);
 
@@ -115,17 +97,11 @@ describe("grimoire actions", () => {
     await addInvitee(owner, grimoireId, outsider);
     await signIn(outsider);
     spyOnErrorLog();
-    await whileChangesFail(() =>
-      answerInvitationAction({ grimoireId, accept: true }),
-    );
+    await whileChangesFail(() => answerInvitationAction({ grimoireId, accept: true }));
 
     // The grimoire isn't open to someone who hasn't joined it.
     await expect(takeSavedActions(outsider)).resolves.toStrictEqual([
-      savedAction(
-        "grimoire.answer-invitation",
-        "failed",
-        "database-unreachable",
-      ),
+      savedAction("grimoire.answer-invitation", "failed", "database-unreachable"),
     ]);
 
     await answerInvitationAction({ grimoireId, accept: true });
@@ -139,9 +115,7 @@ describe("grimoire actions", () => {
   test("leaving a grimoire is saved before the redirect", async () => {
     const { member, grimoireId } = await place();
     await signIn(member);
-    await redirectOf(() =>
-      removeFromGrimoireAction({ grimoireId, person: member.id }),
-    );
+    await redirectOf(() => removeFromGrimoireAction({ grimoireId, person: member.id }));
 
     // By the time the row is saved, the grimoire is closed to them.
     await expect(takeSavedActions(member)).resolves.toStrictEqual([
@@ -157,9 +131,7 @@ describe("grimoire actions", () => {
       const before = await signedOutCount(action, "refused");
       await redirectOf(() => run(found));
 
-      await expect(signedOutCount(action, "refused")).resolves.toBeGreaterThan(
-        before,
-      );
+      await expect(signedOutCount(action, "refused")).resolves.toBeGreaterThan(before);
     }
 
     await expect(takeSavedActions(found.owner)).resolves.toStrictEqual([]);

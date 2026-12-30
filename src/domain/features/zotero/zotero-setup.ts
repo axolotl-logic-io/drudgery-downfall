@@ -17,10 +17,7 @@ type ZoteroSetup =
   | {
       readonly kind: "connected";
       readonly connection: ZoteroConnection;
-      readonly collections:
-        | readonly CollectionNode[]
-        | "too-many"
-        | "unavailable";
+      readonly collections: readonly CollectionNode[] | "too-many" | "unavailable";
     };
 
 const ZOTERO_OUTCOME = z.enum([

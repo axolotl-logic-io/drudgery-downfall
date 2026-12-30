@@ -15,10 +15,7 @@ import { invitationWithLink } from "@/server/features/grimoires/invitation-link.
 import { lockAccountForWrite } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { grimoireInvitationTo } from "@/server/shared/db/owner-scope.ts";
-import {
-  expireAfterWrite,
-  expireReads,
-} from "@/server/shared/db/read-cache.ts";
+import { expireAfterWrite, expireReads } from "@/server/shared/db/read-cache.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
 import {
   grimoireInvitations,
@@ -41,10 +38,7 @@ type AcceptLinkResult =
   | { readonly kind: "sign-in-link"; readonly link: SignInLink }
   | { readonly kind: "missing" };
 
-async function lockInvitingGrimoire(
-  tx: Transaction,
-  invitation: SQL | undefined,
-): Promise<void> {
+async function lockInvitingGrimoire(tx: Transaction, invitation: SQL | undefined): Promise<void> {
   await tx
     .select({ id: grimoires.id })
     .from(grimoires)

@@ -12,12 +12,7 @@ interface GoalProgressProps {
   readonly unit: "words" | "paragraphs";
 }
 
-function GoalProgress({
-  label,
-  count,
-  goal,
-  unit,
-}: GoalProgressProps): JSX.Element {
+function GoalProgress({ label, count, goal, unit }: GoalProgressProps): JSX.Element {
   const t = useTranslations();
   const goalAmount = t(`essay.${unit}`, { count: goal });
   const remaining = goal - count;
@@ -70,12 +65,7 @@ function EssayGoalProgress({
   const t = useTranslations();
   return (
     <div className={mergeClasses("grid grid-cols-2 gap-3", className)}>
-      <GoalProgress
-        label={t("essay.wordGoal")}
-        count={words}
-        goal={wordGoal}
-        unit="words"
-      />
+      <GoalProgress label={t("essay.wordGoal")} count={words} goal={wordGoal} unit="words" />
       <GoalProgress
         label={t("essay.paragraphGoal")}
         count={paragraphs}

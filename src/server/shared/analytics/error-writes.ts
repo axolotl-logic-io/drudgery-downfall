@@ -6,10 +6,7 @@ import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
-import {
-  errorEvents,
-  errorGroups,
-} from "@/server/shared/db/tables/tracked-errors.ts";
+import { errorEvents, errorGroups } from "@/server/shared/db/tables/tracked-errors.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { readReleaseIfSet } from "@/server/shared/env.ts";
 
@@ -62,9 +59,7 @@ function accountRow(account: UserId | undefined): SQL {
 }
 
 function isFrom(account: UserId | undefined): SQL {
-  return account === undefined
-    ? sql`user_id is null`
-    : sql`user_id = ${account}`;
+  return account === undefined ? sql`user_id is null` : sql`user_id = ${account}`;
 }
 
 // Two first saves of one problem meet at the unique fingerprint, and the
@@ -98,10 +93,7 @@ async function saveGroup(
 
 // The lock keeps the grimoire until the row is saved, because the row can't
 // point to one that just went.
-function openGrimoire(
-  account: UserId | undefined,
-  id: GrimoireId | undefined,
-): SQL {
+function openGrimoire(account: UserId | undefined, id: GrimoireId | undefined): SQL {
   if (account === undefined || id === undefined) {
     return sql`null::uuid`;
   }
@@ -157,10 +149,7 @@ async function insertEvent(
 }
 
 // Every save takes its groups in the same order, so two saves can't deadlock.
-async function insertErrors(
-  tx: Transaction,
-  reports: readonly CountedReport[],
-): Promise<void> {
+async function insertErrors(tx: Transaction, reports: readonly CountedReport[]): Promise<void> {
   const [first, ...rest] = reports;
   if (first === undefined) {
     return;

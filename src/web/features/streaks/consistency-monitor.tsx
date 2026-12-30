@@ -35,10 +35,7 @@ function ConsistencyMonitor({
           {t("consistency.everyTime")}
         </span>
         <span className="flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="w-4 shrink-0 border-t-2 border-primary"
-          />
+          <span aria-hidden="true" className="w-4 shrink-0 border-t-2 border-primary" />
           {t("consistency.lineKey")}
         </span>
       </div>

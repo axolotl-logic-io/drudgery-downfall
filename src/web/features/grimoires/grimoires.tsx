@@ -2,13 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import {
-  type JSX,
-  type ReactNode,
-  useEffect,
-  useState,
-  useTransition,
-} from "react";
+import { type JSX, type ReactNode, useEffect, useState, useTransition } from "react";
 import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
 import type {
   GrimoiresBrowsing,
@@ -38,9 +32,7 @@ function GrimoiresContent({
   readonly search: string;
 }): JSX.Element {
   const t = useTranslations();
-  const [browsed, setBrowsed] = useState<GrimoiresBrowsing | undefined>(
-    browsing,
-  );
+  const [browsed, setBrowsed] = useState<GrimoiresBrowsing | undefined>(browsing);
   if (browsing !== undefined && browsing !== browsed) {
     setBrowsed(browsing);
   }
@@ -61,11 +53,7 @@ function GrimoiresContent({
     isLoading = true;
   } else {
     content = (
-      <GrimoiresBrowse
-        entries={browsed.entries}
-        savedPins={browsed.pins}
-        folios={browsed.folios}
-      />
+      <GrimoiresBrowse entries={browsed.entries} savedPins={browsed.pins} folios={browsed.folios} />
     );
   }
   return (
@@ -120,12 +108,7 @@ function Grimoires({ browsing, found, query }: GrimoiresProps): JSX.Element {
         value={value}
         onValueChange={write}
       />
-      <GrimoiresContent
-        browsing={browsing}
-        found={found}
-        query={query}
-        search={search}
-      />
+      <GrimoiresContent browsing={browsing} found={found} query={query} search={search} />
     </Stack>
   );
 }

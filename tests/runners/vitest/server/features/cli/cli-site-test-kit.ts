@@ -1,23 +1,12 @@
-import {
-  createServer,
-  type IncomingMessage,
-  type Server,
-  type ServerResponse,
-} from "node:http";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { join } from "node:path";
 import { text } from "node:stream/consumers";
 import { NextRequest } from "next/server";
 import { afterAll, beforeAll, beforeEach, vi } from "vitest";
 import { formOf } from "#tests/runners/vitest/server/shared/form-test-kit.ts";
 import { redirectOf } from "#tests/runners/vitest/server/shared/navigation-test-kit.ts";
-import {
-  sessionCookies,
-  signIn,
-} from "#tests/runners/vitest/server/shared/session-test-kit.ts";
-import {
-  type Printed,
-  runTyped,
-} from "#tests/runners/vitest/shared/program-test-kit.ts";
+import { sessionCookies, signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
+import { type Printed, runTyped } from "#tests/runners/vitest/shared/program-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { scratchDirectory } from "#tests/shared/scratch-directory.mts";
 import { answerCliAction } from "@/actions/features/accounts/cli-actions.ts";
@@ -26,17 +15,11 @@ import { GET as readError } from "@/app/api/cli/analytics/errors/[groupId]/route
 import { GET as readExport } from "@/app/api/cli/analytics/export/route.ts";
 import { GET as readHealth } from "@/app/api/cli/analytics/health/route.ts";
 import { GET as readUsage } from "@/app/api/cli/analytics/usage/route.ts";
-import {
-  POST as answerPost,
-  GET as startApproval,
-} from "@/app/api/cli/auth/[...path]/route.ts";
+import { POST as answerPost, GET as startApproval } from "@/app/api/cli/auth/[...path]/route.ts";
 import { GET as readFeedbackExport } from "@/app/api/cli/feedback/export/route.ts";
 import { GET as readFeedback } from "@/app/api/cli/feedback/route.ts";
 import { ACCOUNT_COMMANDS } from "@/cli/drudgery/features/accounts/commands.ts";
-import {
-  keepSignIn,
-  signInWithBrowser,
-} from "@/cli/drudgery/features/accounts/sign-in.ts";
+import { keepSignIn, signInWithBrowser } from "@/cli/drudgery/features/accounts/sign-in.ts";
 import { ANALYTICS_COMMANDS } from "@/cli/drudgery/features/analytics/commands.ts";
 import { FEEDBACK_COMMANDS } from "@/cli/drudgery/features/feedback/commands.ts";
 import type { SignIn } from "@/cli/shared/saved-sign-in.ts";
@@ -59,15 +42,14 @@ import {
 
 type CliAnswer = keyof typeof CLI_ANSWERS;
 
-const GETS: Readonly<Record<string, (request: Request) => Promise<Response>>> =
-  {
-    [CLI_ACCOUNT_PATH]: readAccount,
-    [CLI_EXPORT_PATH]: readExport,
-    [CLI_FEEDBACK_EXPORT_PATH]: readFeedbackExport,
-    [CLI_FEEDBACK_PATH]: readFeedback,
-    [CLI_HEALTH_PATH]: readHealth,
-    [CLI_USAGE_PATH]: readUsage,
-  };
+const GETS: Readonly<Record<string, (request: Request) => Promise<Response>>> = {
+  [CLI_ACCOUNT_PATH]: readAccount,
+  [CLI_EXPORT_PATH]: readExport,
+  [CLI_FEEDBACK_EXPORT_PATH]: readFeedbackExport,
+  [CLI_FEEDBACK_PATH]: readFeedback,
+  [CLI_HEALTH_PATH]: readHealth,
+  [CLI_USAGE_PATH]: readUsage,
+};
 
 function lastPart(path: string): string {
   return path.slice(path.lastIndexOf("/") + 1);
@@ -86,15 +68,10 @@ async function answerTo(request: NextRequest): Promise<Response> {
     return await readError(request, { params: Promise.resolve({ groupId }) });
   }
   const get = GETS[pathname];
-  return get === undefined
-    ? new Response(null, { status: 404 })
-    : await get(request);
+  return get === undefined ? new Response(null, { status: 404 }) : await get(request);
 }
 
-async function requestFrom(
-  origin: string,
-  incoming: IncomingMessage,
-): Promise<NextRequest> {
+async function requestFrom(origin: string, incoming: IncomingMessage): Promise<NextRequest> {
   const { headers, method = "GET", url = "/" } = incoming;
   const sent = new Headers();
   for (const [name, value] of Object.entries(headers)) {
@@ -167,18 +144,13 @@ function savedSignInFile(): string {
 async function openInBrowser(address: string): Promise<string> {
   const response = await fetch(address, { redirect: "manual" });
   const [cookie = ""] = response.headers.getSetCookie();
-  const value = decodeURIComponent(
-    cookie.slice(cookie.indexOf("=") + 1).split(";")[0] ?? "",
-  );
+  const value = decodeURIComponent(cookie.slice(cookie.indexOf("=") + 1).split(";")[0] ?? "");
   (await sessionCookies()).set(CLI_APPROVAL_COOKIE, value);
   return response.headers.get("location") ?? "";
 }
 
 /** Answers the page in the browser. The test session is the browser's. */
-async function answerInBrowser(
-  address: string,
-  answer: CliAnswer = "approve",
-): Promise<void> {
+async function answerInBrowser(address: string, answer: CliAnswer = "approve"): Promise<void> {
   await openInBrowser(address);
   const request = (await sessionCookies()).get(CLI_APPROVAL_COOKIE)?.value;
   const back = await redirectOf(() =>
@@ -216,10 +188,7 @@ async function signInToCli(origin: string, user: User): Promise<SignIn> {
 
 /** Runs what a person types, and returns what the command prints. */
 function drudgery(...args: readonly string[]): Promise<Printed> {
-  return runTyped(
-    [...ACCOUNT_COMMANDS, ...ANALYTICS_COMMANDS, ...FEEDBACK_COMMANDS],
-    args,
-  );
+  return runTyped([...ACCOUNT_COMMANDS, ...ANALYTICS_COMMANDS, ...FEEDBACK_COMMANDS], args);
 }
 
 export {

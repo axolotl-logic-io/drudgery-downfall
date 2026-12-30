@@ -1,8 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import {
-  readDatabaseUrl,
-  readDatabaseUrlForTooling,
-} from "@/server/shared/env.ts";
+import { readDatabaseUrl, readDatabaseUrlForTooling } from "@/server/shared/env.ts";
 
 const DATABASE = "postgres://db.example.test/site";
 
@@ -29,14 +26,11 @@ test.for([
   ["verify-ca", "verify-full"],
   ["verify-full", "verify-full"],
   ["disable", "disable"],
-] as const)(
-  "a database URL with sslmode=%s is read with %s",
-  ([written, read]) => {
-    expect(withMode(written).flatMap(readBoth)).toStrictEqual(
-      withMode(read).flatMap((url) => [url, url]),
-    );
-  },
-);
+] as const)("a database URL with sslmode=%s is read with %s", ([written, read]) => {
+  expect(withMode(written).flatMap(readBoth)).toStrictEqual(
+    withMode(read).flatMap((url) => [url, url]),
+  );
+});
 
 test("a database URL without an SSL mode is read as it is", () => {
   expect(readBoth(DATABASE)).toStrictEqual([DATABASE, DATABASE]);

@@ -12,10 +12,7 @@ import {
   renderInSite,
 } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { retype } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import {
-  sampleGrimoireId,
-  samplePassageId,
-} from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { sampleGrimoireId, samplePassageId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { samplePassage } from "#tests/shared/passage-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
@@ -72,14 +69,7 @@ function essay(): JSX.Element {
 }
 
 function passage(): JSX.Element {
-  return (
-    <PassageSettings
-      grimoireId={GRIMOIRE_ID}
-      passage={TASKS}
-      grimoires={[]}
-      count={0}
-    />
-  );
+  return <PassageSettings grimoireId={GRIMOIRE_ID} passage={TASKS} grimoires={[]} count={0} />;
 }
 
 function button(name: string): Locator {
@@ -127,30 +117,20 @@ describe("a passage's settings", () => {
         count={TASK_COUNT}
       />,
     );
-    await page
-      .getByRole(...named("combobox", t("passages.fields.grimoire")))
-      .click();
+    await page.getByRole(...named("combobox", t("passages.fields.grimoire"))).click();
     await page.getByRole(...named("option", LIFE.name)).click();
 
     await expect
-      .element(
-        page.getByText("Tasks and its 3 tasks will leave Travel for Life."),
-      )
+      .element(page.getByText("Tasks and its 3 tasks will leave Travel for Life."))
       .toBeVisible();
   });
 
   test("typing an essay's word goal previews its paragraph goal", async () => {
     await openSettings(essay());
-    await page
-      .getByRole(...named("spinbutton", t("essay.wordGoal")))
-      .fill(String(WORD_GOAL));
+    await page.getByRole(...named("spinbutton", t("essay.wordGoal"))).fill(String(WORD_GOAL));
 
     await expect
-      .element(
-        page.getByText(
-          "Paragraph goal · 8 paragraphs at 150 words each, rounded up.",
-        ),
-      )
+      .element(page.getByText("Paragraph goal · 8 paragraphs at 150 words each, rounded up."))
       .toBeVisible();
   });
 
@@ -183,9 +163,7 @@ describe("a passage's settings", () => {
 
   test("the grimoire says that an essay was removed once it opens", async () => {
     const home = grimoirePath(GRIMOIRE_ID);
-    vi.mocked(removeEssayAction).mockImplementationOnce(() =>
-      redirect(home, RedirectType.push),
-    );
+    vi.mocked(removeEssayAction).mockImplementationOnce(() => redirect(home, RedirectType.push));
     await errorPassedOn(essay(), async () => {
       await button(t("passages.settings")).click();
       await button(t("essay.removeEssay")).click();
@@ -204,9 +182,7 @@ describe("a passage's settings", () => {
 
 describe("a settings request that gets no answer", () => {
   function removalFailure(): Locator {
-    return page
-      .getByRole("alert")
-      .filter({ hasText: t("passages.removeFailed") });
+    return page.getByRole("alert").filter({ hasText: t("passages.removeFailed") });
   }
 
   test("keeps the draft when saving gets no answer", async () => {
@@ -217,9 +193,7 @@ describe("a settings request that gets no answer", () => {
     await button(t("passages.save")).click();
 
     await expect
-      .element(
-        page.getByRole("alert").filter({ hasText: t("passages.saveFailed") }),
-      )
+      .element(page.getByRole("alert").filter({ hasText: t("passages.saveFailed") }))
       .toBeVisible();
     await expect.element(name).toHaveValue("Errands");
   });
@@ -248,9 +222,7 @@ describe("a settings request that gets no answer", () => {
       .element(confirm)
       .toMatchTextContent(t("zotero.settings.removeConfirm.description"));
 
-    await confirm
-      .getByRole(...named("button", t("zotero.settings.removeConfirm.confirm")))
-      .click();
+    await confirm.getByRole(...named("button", t("zotero.settings.removeConfirm.confirm"))).click();
 
     await expect.element(removalFailure()).toBeVisible();
     await expect.element(remove).toBeEnabled();

@@ -1,9 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import {
-  NoteBody,
-  NoteEntry,
-  NoteList,
-} from "@/web/features/notes/note-list.tsx";
+import { NoteBody, NoteEntry, NoteList } from "@/web/features/notes/note-list.tsx";
 
 const NOTES = [
   {

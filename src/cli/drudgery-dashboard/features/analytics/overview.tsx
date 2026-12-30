@@ -6,10 +6,7 @@ import {
   columnWidth,
 } from "@/cli/drudgery-dashboard/base/column-chart.ts";
 import { usePosition } from "@/cli/drudgery-dashboard/base/use-position.ts";
-import {
-  type Measure,
-  measuresOf,
-} from "@/cli/drudgery-dashboard/features/analytics/measures.ts";
+import { type Measure, measuresOf } from "@/cli/drudgery-dashboard/features/analytics/measures.ts";
 import type { Reports } from "@/cli/drudgery-dashboard/features/analytics/reports.ts";
 import type { HealthReport } from "@/domain/features/analytics/reports.ts";
 
@@ -46,11 +43,7 @@ interface MeasureChartProps {
   readonly size: ChartSize;
 }
 
-function MeasureChart({
-  measure,
-  starts,
-  size,
-}: MeasureChartProps): JSX.Element {
+function MeasureChart({ measure, starts, size }: MeasureChartProps): JSX.Element {
   const peak = String(Math.max(1, ...measure.values));
   const columns = Math.max(1, size.columns - peak.length - GAP.length);
   // When there are more bars than columns, the oldest go.
@@ -65,9 +58,7 @@ function MeasureChart({
       {columnChart(values, { columns, rows: size.rows }).map((line, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a chart's line has no other name
         <Text key={index} wrap="truncate">
-          <Text dimColor={true}>
-            {`${(index === 0 ? peak : "").padStart(peak.length)}${GAP}`}
-          </Text>
+          <Text dimColor={true}>{`${(index === 0 ? peak : "").padStart(peak.length)}${GAP}`}</Text>
           <Text color={CHART_COLOR}>{line}</Text>
         </Text>
       ))}
@@ -93,13 +84,8 @@ function Overview({ reports, period, size }: OverviewProps): JSX.Element {
   const position = usePosition({ count: measures.length, page: 1 });
   const chosen = measures[position];
   const nameWidth = Math.max(...measures.map(({ name }) => name.length));
-  const totalWidth = Math.max(
-    ...measures.map(({ total }) => String(total).length),
-  );
-  const chartRows = Math.min(
-    TALLEST_CHART,
-    size.rows - measures.length - OTHER_ROWS,
-  );
+  const totalWidth = Math.max(...measures.map(({ total }) => String(total).length));
+  const chartRows = Math.min(TALLEST_CHART, size.rows - measures.length - OTHER_ROWS);
   return (
     <Box flexDirection="column">
       {measures.map(({ name, total, values }) => (
@@ -117,10 +103,7 @@ function Overview({ reports, period, size }: OverviewProps): JSX.Element {
       </Box>
       {chosen !== undefined && chartRows >= LOWEST_CHART ? (
         <Box flexDirection="column" marginTop={1}>
-          <Text
-            bold={true}
-            wrap="truncate"
-          >{`${chosen.name} by ${period}`}</Text>
+          <Text bold={true} wrap="truncate">{`${chosen.name} by ${period}`}</Text>
           <MeasureChart
             measure={chosen}
             size={{ columns: size.columns, rows: chartRows }}

@@ -27,9 +27,9 @@ describe("the pins on Home", () => {
     await expect(
       changeHomePinAction({ kind: "pin", id: "fight", pinned: true }),
     ).resolves.toStrictEqual({ kind: "saved" });
-    await expect(
-      changeHomePins(her.id, { kind: "pin", id: "vitals", pinned: true }),
-    ).resolves.toBe("unchanged");
+    await expect(changeHomePins(her.id, { kind: "pin", id: "vitals", pinned: true })).resolves.toBe(
+      "unchanged",
+    );
     await expect(
       changeHomePinAction({ kind: "pin", id: "vitals", pinned: false }),
     ).resolves.toStrictEqual({ kind: "saved" });
@@ -55,8 +55,7 @@ describe("the pins on Home", () => {
     await expect(
       doesWriteExpireRead(
         () => readActivityNow(her.id),
-        () =>
-          changeHomePins(her.id, { kind: "pin", id: "vitals", pinned: true }),
+        () => changeHomePins(her.id, { kind: "pin", id: "vitals", pinned: true }),
       ),
     ).resolves.toBe(false);
     await expect(
@@ -97,9 +96,7 @@ describe("the pins on Home", () => {
 
     await changeHomePins(her.id, { kind: "pin", id: "fight", pinned: true });
 
-    expect(pinRows(await readHomePins(her.id))).toStrictEqual([
-      ["vitals", "fight"],
-    ]);
+    expect(pinRows(await readHomePins(her.id))).toStrictEqual([["vitals", "fight"]]);
   });
 
   test("a change that names no section of Home is refused", async () => {

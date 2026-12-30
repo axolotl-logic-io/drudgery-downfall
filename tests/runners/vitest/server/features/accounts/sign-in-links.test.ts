@@ -25,12 +25,10 @@ describe("sign-in links", () => {
     const token = await emailedLoginToken(user.email);
     const after = Date.now();
 
-    await expect(
-      readSignInLink(token, new Date(before + LIFETIME_MS - 1)),
-    ).resolves.toStrictEqual({ needsName: false });
-    await expect(
-      readSignInLink(token, new Date(after + LIFETIME_MS)),
-    ).resolves.toBeUndefined();
+    await expect(readSignInLink(token, new Date(before + LIFETIME_MS - 1))).resolves.toStrictEqual({
+      needsName: false,
+    });
+    await expect(readSignInLink(token, new Date(after + LIFETIME_MS))).resolves.toBeUndefined();
   });
 
   test("a link's page sends as many queries for an address without an account as for one with an account", async () => {
@@ -58,10 +56,7 @@ describe("sign-in links", () => {
 
     await expect(readSignInLink(token, new Date())).resolves.toBeUndefined();
 
-    await expectRedirect(
-      () => continueSignInAction(continueForm(token)),
-      SIGN_IN_LINK_PATH,
-    );
+    await expectRedirect(() => continueSignInAction(continueForm(token)), SIGN_IN_LINK_PATH);
   });
 
   test("signing in keeps what the account's grimoires' readers have read", async () => {

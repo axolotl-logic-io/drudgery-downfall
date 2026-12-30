@@ -33,9 +33,7 @@ export const Failed = meta.story({
       canvas.getByRole("textbox", { name: t("account.nameLabel") }),
       "Maren Ashford",
     );
-    await userEvent.click(
-      canvas.getByRole("button", { name: t("account.saveName") }),
-    );
+    await userEvent.click(canvas.getByRole("button", { name: t("account.saveName") }));
     await canvas.findByRole("alert");
   },
 });

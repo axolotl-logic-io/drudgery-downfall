@@ -41,11 +41,7 @@ function shareOf(user: UserId, now: Date): SQL {
   `;
 }
 
-async function takeShareOut(
-  tx: Transaction,
-  user: UserId,
-  now: Date,
-): Promise<void> {
+async function takeShareOut(tx: Transaction, user: UserId, now: Date): Promise<void> {
   await tx.execute(sql`
     ${shareOf(user, now)}
     update ${usageTotals} as totals
@@ -63,11 +59,7 @@ async function takeShareOut(
   `);
 }
 
-async function putShareBack(
-  tx: Transaction,
-  user: UserId,
-  now: Date,
-): Promise<void> {
+async function putShareBack(tx: Transaction, user: UserId, now: Date): Promise<void> {
   await tx.execute(sql`
     ${shareOf(user, now)}
     insert into ${usageTotals} as totals

@@ -2,9 +2,7 @@
 
 import { createContext, use, useEffect } from "react";
 
-const ZoteroSetupBusyContext = createContext<
-  ((busy: boolean) => void) | undefined
->(undefined);
+const ZoteroSetupBusyContext = createContext<((busy: boolean) => void) | undefined>(undefined);
 ZoteroSetupBusyContext.displayName = "Zotero Setup Busy";
 
 function useReportSetupBusy(isBusy: boolean): void {

@@ -38,20 +38,12 @@ const events = pgTable(
     checkOffCadence: text("check_off_cadence", {
       enum: CADENCES,
     }),
-    gainedAt: timestamp("gained_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
-    recordedAt: timestamp("recorded_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    gainedAt: timestamp("gained_at", { withTimezone: true }).notNull().defaultNow(),
+    recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     index("events_user_id_event_idx").on(table.userId, table.event),
-    index("events_grimoire_id_event_source_idx").on(
-      table.grimoireId,
-      table.event,
-      table.source,
-    ),
+    index("events_grimoire_id_event_source_idx").on(table.grimoireId, table.event, table.source),
     check(
       "events_check_off_cadence_valid",
       sql`${table.checkOffCadence} is null or ${isOneOf(table.checkOffCadence, CADENCES)}`,
@@ -71,10 +63,7 @@ const sharedHealing = pgTable(
       .references(() => events.id, { onDelete: "cascade" }),
   },
   (table) => [
-    uniqueIndex("shared_healing_user_id_event_id_idx").on(
-      table.userId,
-      table.eventId,
-    ),
+    uniqueIndex("shared_healing_user_id_event_id_idx").on(table.userId, table.eventId),
     index("shared_healing_event_id_idx").on(table.eventId),
   ],
 );

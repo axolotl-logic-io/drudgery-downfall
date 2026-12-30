@@ -5,11 +5,7 @@ function within(position: number, count: number): number {
   return Math.max(0, Math.min(position, count - 1));
 }
 
-function moved(
-  key: Key,
-  position: number,
-  { count, page }: PositionLimits,
-): number {
+function moved(key: Key, position: number, { count, page }: PositionLimits): number {
   if (key.upArrow) {
     return position - 1;
   }
@@ -38,9 +34,7 @@ interface PositionLimits {
 function usePosition(limits: PositionLimits, start = 0): number {
   const [position, setPosition] = useState<number>(start);
   useInput((_input, key) => {
-    setPosition((before) =>
-      within(moved(key, within(before, limits.count), limits), limits.count),
-    );
+    setPosition((before) => within(moved(key, within(before, limits.count), limits), limits.count));
   });
   // A refresh can make the list shorter.
   return within(position, limits.count);

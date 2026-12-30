@@ -8,10 +8,7 @@ import {
   type SavedChange,
   saveTaskChange,
 } from "@/server/features/passages/passage-inverse.ts";
-import {
-  hasRestoredText,
-  reversalOf,
-} from "@/server/features/passages/reverse-task.ts";
+import { hasRestoredText, reversalOf } from "@/server/features/passages/reverse-task.ts";
 import {
   type ChangeOf,
   type DuplicateTask,
@@ -79,9 +76,7 @@ function readInverse(user: UserId, stored: unknown): Inverse | undefined {
   }
   const { data, error } = PASSAGE_INVERSE.safeParse(stored);
   if (error !== undefined) {
-    const issues = error.issues.map(
-      ({ path, code }) => `${path.join(".")}: ${code}`,
-    );
+    const issues = error.issues.map(({ path, code }) => `${path.join(".")}: ${code}`);
     logFailure(
       "app-error",
       "unreadable-inverse",

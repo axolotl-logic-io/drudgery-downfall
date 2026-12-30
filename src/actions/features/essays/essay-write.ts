@@ -2,10 +2,7 @@ import { getTranslations } from "next-intl/server";
 import type { z } from "zod";
 import { recordedAction } from "@/actions/shared/recorded-action.ts";
 import { requestedPlace } from "@/actions/shared/requested-action.ts";
-import type {
-  ActionName,
-  ActionReason,
-} from "@/domain/features/analytics/usage-event.ts";
+import type { ActionName, ActionReason } from "@/domain/features/analytics/usage-event.ts";
 import type { ActionProblem } from "@/domain/shared/action-result.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
@@ -21,25 +18,14 @@ interface EssayWrite<Input, Result> {
     readonly reason: ActionReason;
   };
   readonly failed: string;
-  readonly run: (
-    user: UserId,
-    input: Input,
-    record: ActionRecord,
-  ) => Promise<Result>;
+  readonly run: (user: UserId, input: Input, record: ActionRecord) => Promise<Result>;
 }
 
 // Being signed out answers here instead of redirecting, which would lose
 // unsaved text.
 async function essayWrite<Input, Result>(
   request: unknown,
-  {
-    action,
-    isAutosave,
-    schema,
-    invalid,
-    failed,
-    run,
-  }: EssayWrite<Input, Result>,
+  { action, isAutosave, schema, invalid, failed, run }: EssayWrite<Input, Result>,
 ): Promise<Result | ActionProblem> {
   const t = await getTranslations();
   return await recordedAction(

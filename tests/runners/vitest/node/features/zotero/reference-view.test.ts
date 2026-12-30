@@ -1,9 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { reference } from "#tests/runners/vitest/shared/zotero/reference-test-kit.ts";
-import {
-  referencesInView,
-  withReferenceChange,
-} from "@/web/features/zotero/reference-view.ts";
+import { referencesInView, withReferenceChange } from "@/web/features/zotero/reference-view.ts";
 
 describe("the references in view", () => {
   test("hiding checked references hides one once it is marked, among those a search finds", () => {
@@ -50,8 +47,6 @@ describe("the order of references while a move saves", () => {
       order: all,
     },
   ])("moves a reference $place", ({ before, order }) => {
-    expect(
-      withReferenceChange(all, { kind: "move", id: ulysses.id, before }),
-    ).toStrictEqual(order);
+    expect(withReferenceChange(all, { kind: "move", id: ulysses.id, before })).toStrictEqual(order);
   });
 });

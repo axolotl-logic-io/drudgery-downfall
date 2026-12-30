@@ -8,10 +8,7 @@ import {
   type ExportRequest,
   exportDownload,
 } from "@/server/shared/export/export-download.ts";
-import {
-  EVERYONE_EXPORT_NOTES,
-  OWN_EXPORT_NOTES,
-} from "@/shared/constants/export-file.ts";
+import { EVERYONE_EXPORT_NOTES, OWN_EXPORT_NOTES } from "@/shared/constants/export-file.ts";
 import { exportFileName } from "@/shared/export-file-name.ts";
 
 interface AnalyticsExportRequest extends ExportRequest {
@@ -31,15 +28,12 @@ async function checkedExport({
   if (answer === "limited") {
     return "limited";
   }
-  const isAllowed =
-    !isEveryone || (await readAnalyticsSettingsNow(user)).isAdmin;
+  const isAllowed = !isEveryone || (await readAnalyticsSettingsNow(user)).isAdmin;
   return isAllowed ? "allowed" : "refused";
 }
 
 /** Starts a download of the analytics records, or says why it can't. */
-function exportResponse(
-  request: AnalyticsExportRequest,
-): Promise<Response | ExportRefusal> {
+function exportResponse(request: AnalyticsExportRequest): Promise<Response | ExportRefusal> {
   const { user, isEveryone, now } = request;
   const owner = isEveryone ? "everyone" : user;
   return exportDownload(user, {

@@ -16,10 +16,7 @@ import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 
 const LONG_AGO = new Date("2024-01-01T12:00:00Z");
 
-async function repeatingSince(
-  since: Date,
-  cadence?: Cadence,
-): Promise<Morning> {
+async function repeatingSince(since: Date, cadence?: Cadence): Promise<Morning> {
   const found = await morning(cadence);
   await addedAt(found.grimoire, since);
   return found;
@@ -42,9 +39,7 @@ async function checkOffOn(
 
 async function yearOf({
   owner,
-}: Morning): Promise<
-  Pick<TaskYear, "oldest" | "recent" | "weekdays"> | undefined
-> {
+}: Morning): Promise<Pick<TaskYear, "oldest" | "recent" | "weekdays"> | undefined> {
   const [year] = await readTaskYears(owner.id, NOW);
   return (
     year && {
@@ -89,19 +84,16 @@ describe("a recurring task's year", () => {
     { cadence: "weekly", date: "2026-03-02", weekdays: [0, 1, 0, 0, 0, 0, 0] },
     { cadence: "monthly", date: "2026-02-01", weekdays: [0, 1, 0, 0, 0, 0, 0] },
     { cadence: "daily", date: "2026-03-09", weekdays: [1, 0, 0, 0, 0, 0, 0] },
-  ] as const)(
-    "a late $cadence mark is for its own period",
-    async ({ cadence, date, weekdays }) => {
-      const found = await repeatingSince(LONG_AGO, cadence);
-      await fromHome(found.owner, found, true, { now: NOW, date });
+  ] as const)("a late $cadence mark is for its own period", async ({ cadence, date, weekdays }) => {
+    const found = await repeatingSince(LONG_AGO, cadence);
+    await fromHome(found.owner, found, true, { now: NOW, date });
 
-      await expect(yearOf(found)).resolves.toStrictEqual({
-        weekdays,
-        recent: [1],
-        oldest: 1,
-      });
-    },
-  );
+    await expect(yearOf(found)).resolves.toStrictEqual({
+      weekdays,
+      recent: [1],
+      oldest: 1,
+    });
+  });
 
   test("two check-offs in one week count once, on the first day", async () => {
     const found = await repeatingSince(LONG_AGO, "weekly");

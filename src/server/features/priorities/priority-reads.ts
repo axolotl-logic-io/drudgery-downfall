@@ -1,9 +1,6 @@
 import { and, desc, eq, not, or, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
-import type {
-  PriorityPair,
-  RankedTask,
-} from "@/domain/features/priorities/priority-pair.ts";
+import type { PriorityPair, RankedTask } from "@/domain/features/priorities/priority-pair.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { ONE_OFF_FIELDS } from "@/server/features/inbox/one-off-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
@@ -18,28 +15,17 @@ import {
   openGrimoires,
 } from "@/server/shared/db/open-grimoires.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
-import {
-  decodeField,
-  readObject,
-  readRows,
-  selectNamed,
-} from "@/server/shared/db/read-rows.ts";
+import { decodeField, readObject, readRows, selectNamed } from "@/server/shared/db/read-rows.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { priorityMatches } from "@/server/shared/db/tables/priority-matches.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
-import {
-  NEW_PRIORITY,
-  SETTLED_DEVIATION,
-} from "@/shared/constants/priorities.ts";
+import { NEW_PRIORITY, SETTLED_DEVIATION } from "@/shared/constants/priorities.ts";
 
 const IS_UNFINISHED = or(tasks.recurring, not(tasks.checkedOff));
 
 const TASK = readObject(ONE_OFF_FIELDS);
 
-const ITEMS = activeTasks(
-  selectNamed({ id: tasks.id, task: TASK }),
-  IS_UNFINISHED,
-);
+const ITEMS = activeTasks(selectNamed({ id: tasks.id, task: TASK }), IS_UNFINISHED);
 
 function ratedItems(user: UserId): SQL {
   return sql`(
@@ -83,12 +69,7 @@ function latest(user: UserId, value: "rating" | "volatility"): SQL<number> {
   const saved = new QueryBuilder()
     .select({ value: priorityMatches[value] })
     .from(priorityMatches)
-    .where(
-      and(
-        eq(priorityMatches.userId, user),
-        eq(priorityMatches.itemId, tasks.id),
-      ),
-    )
+    .where(and(eq(priorityMatches.userId, user), eq(priorityMatches.itemId, tasks.id)))
     .orderBy(desc(priorityMatches.id))
     .limit(1);
   return sql`coalesce((${saved}), ${NEW_PRIORITY[value]})`;

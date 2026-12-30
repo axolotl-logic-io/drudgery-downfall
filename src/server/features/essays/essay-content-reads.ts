@@ -27,11 +27,7 @@ import {
 } from "@/server/features/essays/essay-nodes.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
-import {
-  type Row,
-  readObject,
-  readRows,
-} from "@/server/shared/db/read-rows.ts";
+import { type Row, readObject, readRows } from "@/server/shared/db/read-rows.ts";
 import {
   essayCitations,
   essayNotes,
@@ -63,18 +59,11 @@ const ESSAY_NOTE_FIELDS = {
   createdAt: essayNotes.createdAt,
 } as const;
 
-const NODES: SQL<EssayContentRow["nodes"]> = readRows(
-  SHOWN_NODE_FIELDS,
-  (select) =>
-    select
-      .from(outlineNodes)
-      .where(
-        and(
-          eq(outlineNodes.essayId, passages.id),
-          isNull(outlineNodes.removal),
-        ),
-      )
-      .orderBy(asc(outlineNodes.position), asc(outlineNodes.id)),
+const NODES: SQL<EssayContentRow["nodes"]> = readRows(SHOWN_NODE_FIELDS, (select) =>
+  select
+    .from(outlineNodes)
+    .where(and(eq(outlineNodes.essayId, passages.id), isNull(outlineNodes.removal)))
+    .orderBy(asc(outlineNodes.position), asc(outlineNodes.id)),
 );
 
 const CITATIONS: SQL<readonly StoredCitation[]> = readRows(
@@ -83,12 +72,7 @@ const CITATIONS: SQL<readonly StoredCitation[]> = readRows(
     select
       .from(outlineNodes)
       .innerJoin(essayCitations, eq(essayCitations.nodeId, outlineNodes.id))
-      .where(
-        and(
-          eq(outlineNodes.essayId, passages.id),
-          isNull(outlineNodes.removal),
-        ),
-      )
+      .where(and(eq(outlineNodes.essayId, passages.id), isNull(outlineNodes.removal)))
       .orderBy(asc(essayCitations.id)),
 );
 
@@ -139,10 +123,7 @@ function daysColumn(today: SQL<string>): SQL<EssayContent["days"]> {
   );
 }
 
-function essayContentColumn(
-  user: UserId,
-  isCiting: boolean,
-): SQL<EssayContentRow> {
+function essayContentColumn(user: UserId, isCiting: boolean): SQL<EssayContentRow> {
   const today = dateInTimeZone(databaseInstant(), sql`${users.timeZone}`);
   return readObject({
     wordGoal: passages.essayWordGoal,

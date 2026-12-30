@@ -1,24 +1,13 @@
 import { expect, type Page } from "@playwright/test";
-import {
-  type NewDevice,
-  test,
-} from "#tests/runners/playwright/shared/fixtures.ts";
+import { type NewDevice, test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
-import {
-  click,
-  open,
-  revisit,
-} from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { click, open, revisit } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { signInPath } from "@/server/features/accounts/local-path.ts";
 
-async function anotherBrowser(
-  newDevice: NewDevice,
-  account: User,
-  address: string,
-): Promise<Page> {
+async function anotherBrowser(newDevice: NewDevice, account: User, address: string): Promise<Page> {
   const other = await (await newDevice()).newPage();
   await logIn(other, account, address);
   return other;
@@ -27,11 +16,7 @@ async function anotherBrowser(
 const SECURITY_PATH = "/settings#security";
 
 test.describe("signing out", () => {
-  test("signing out ends only this browser's session", async ({
-    account,
-    newDevice,
-    page,
-  }) => {
+  test("signing out ends only this browser's session", async ({ account, newDevice, page }) => {
     await logIn(page, account, SECURITY_PATH);
     const other = await anotherBrowser(newDevice, account, "/grimoires");
 
@@ -63,14 +48,10 @@ test.describe("signing out", () => {
     const other = await anotherBrowser(newDevice, account, "/grimoires");
 
     await test.step("this browser shows the sign-in page", async () => {
-      await click(
-        page.getByRole(...named("button", t("account.signOutEverywhere"))),
-      );
+      await click(page.getByRole(...named("button", t("account.signOutEverywhere"))));
       await click(
         page
-          .getByRole(
-            ...named("alertdialog", t("account.signOutEverywhereTitle")),
-          )
+          .getByRole(...named("alertdialog", t("account.signOutEverywhereTitle")))
           .getByRole(...named("button", t("account.signOutEverywhere"))),
       );
 

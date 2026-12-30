@@ -69,11 +69,7 @@ describe(saveError, () => {
 
   test("raises a count for repeats that wait together", async () => {
     const name = newErrorName();
-    await Promise.all([
-      saveError(report(name)),
-      saveError(report(name)),
-      saveError(report(name)),
-    ]);
+    await Promise.all([saveError(report(name)), saveError(report(name)), saveError(report(name))]);
     const rows = await savedErrors(name);
 
     expect(rows.map(({ event }) => event.count)).toStrictEqual([3]);
@@ -92,10 +88,7 @@ describe(saveError, () => {
     expect(transaction).toHaveBeenCalledTimes(1);
     await expect(savedErrors(name)).resolves.toHaveLength(50);
     expect(print.mock.calls).toStrictEqual([
-      [
-        "[tracking-error] dropped in saveError",
-        expect.stringContaining("10 were dropped"),
-      ],
+      ["[tracking-error] dropped in saveError", expect.stringContaining("10 were dropped")],
     ]);
   });
 
@@ -147,9 +140,7 @@ describe(insertErrors, () => {
     const counts = (await savedErrors(name)).map(({ event }) => event.count);
 
     expect(counts).toHaveLength(21);
-    expect(
-      counts.toSorted((left, right) => right - left).slice(0, 2),
-    ).toStrictEqual([4, 1]);
+    expect(counts.toSorted((left, right) => right - left).slice(0, 2)).toStrictEqual([4, 1]);
   });
 
   test("refuses new groups past the day's limit, but not known ones", async () => {
@@ -157,9 +148,7 @@ describe(insertErrors, () => {
     const known = newErrorName();
     const refused = newErrorName();
     await insert(counted(known, { at }));
-    await insert(
-      ...Array.from({ length: 199 }, () => counted(newErrorName(), { at })),
-    );
+    await insert(...Array.from({ length: 199 }, () => counted(newErrorName(), { at })));
     await insert(counted(known, { at }), counted(refused, { at }));
 
     await expect(savedErrors(known)).resolves.toHaveLength(2);
@@ -169,20 +158,14 @@ describe(insertErrors, () => {
   test("leaves out breadcrumbs when the account turned analytics off", async () => {
     const name = newErrorName();
     const [on, off] = [await testUser(), await testUser()];
-    await getDb()
-      .update(users)
-      .set({ isAnalyticsOn: false })
-      .where(eq(users.id, off.id));
+    await getDb().update(users).set({ isAnalyticsOn: false }).where(eq(users.id, off.id));
     await insert(
       ...[on.id, off.id, undefined].map((account) =>
         counted(name, { account, breadcrumbs: BREADCRUMBS }),
       ),
     );
     const saved = new Map(
-      (await savedErrors(name)).map(({ event }) => [
-        event.userId,
-        event.breadcrumbs,
-      ]),
+      (await savedErrors(name)).map(({ event }) => [event.userId, event.breadcrumbs]),
     );
 
     expect(saved).toStrictEqual(
@@ -199,15 +182,10 @@ describe(insertErrors, () => {
     const { her, herData, other } = await twoUsers();
     const { id: grimoireId } = await herData.grimoire();
     await insert(
-      ...[her.id, other.id, undefined].map((account) =>
-        counted(name, { account, grimoireId }),
-      ),
+      ...[her.id, other.id, undefined].map((account) => counted(name, { account, grimoireId })),
     );
     const saved = new Map(
-      (await savedErrors(name)).map(({ event }) => [
-        event.userId,
-        event.grimoireId,
-      ]),
+      (await savedErrors(name)).map(({ event }) => [event.userId, event.grimoireId]),
     );
 
     expect(saved.get(her.id)).toBe(grimoireId);
@@ -219,15 +197,9 @@ describe(insertErrors, () => {
     const name = newErrorName();
     const { id } = await testUser();
     const pageLoadId = crypto.randomUUID();
-    await insert(
-      counted(name, { account: id, pageLoadId }),
-      counted(name, { pageLoadId }),
-    );
+    await insert(counted(name, { account: id, pageLoadId }), counted(name, { pageLoadId }));
     const saved = new Map(
-      (await savedErrors(name)).map(({ event }) => [
-        event.userId,
-        event.pageLoadId,
-      ]),
+      (await savedErrors(name)).map(({ event }) => [event.userId, event.pageLoadId]),
     );
 
     expect(saved).toStrictEqual(

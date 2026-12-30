@@ -8,10 +8,7 @@ import {
 } from "@/server/features/accounts/rate-limits.ts";
 import { emailSignInLink } from "@/server/features/accounts/sessions.ts";
 import { recordAction } from "@/server/features/analytics/record-action.ts";
-import {
-  EmailError,
-  type EmailProblem,
-} from "@/server/shared/email/email-failure.ts";
+import { EmailError, type EmailProblem } from "@/server/shared/email/email-failure.ts";
 import { withholdEmail } from "@/server/shared/email/withheld-email.ts";
 import { databaseErrorCase } from "@/server/shared/errors/database-errors.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
@@ -33,10 +30,7 @@ function unsentProblem(error: unknown): EmailProblem {
   return "our-bug";
 }
 
-async function emailLink(
-  address: string,
-  destination: string | undefined,
-): Promise<void> {
+async function emailLink(address: string, destination: string | undefined): Promise<void> {
   try {
     await recordAction("account.send-sign-in-email", async (record) => {
       await emailSignInLink(address, destination);

@@ -35,9 +35,7 @@ function router(): AppRouter {
 }
 
 const usePathname = vi.fn<() => string>(() => "/");
-const useSearchParams = vi.fn<() => ReadonlyURLSearchParams>(
-  () => new ReadonlyURLSearchParams(),
-);
+const useSearchParams = vi.fn<() => ReadonlyURLSearchParams>(() => new ReadonlyURLSearchParams());
 
 export {
   createRouter,

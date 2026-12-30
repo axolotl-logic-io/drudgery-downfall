@@ -40,30 +40,20 @@ function CreateForm({
   readonly shared: boolean;
 }): JSX.Element {
   const t = useTranslations();
-  const { state, form, busy } = useFormAction(
-    createZoteroPassageAction,
-    {},
-    (previous) => ({
-      ...previous,
-      error: t("grimoireOverview.newPassage.failed"),
-    }),
-  );
+  const { state, form, busy } = useFormAction(createZoteroPassageAction, {}, (previous) => ({
+    ...previous,
+    error: t("grimoireOverview.newPassage.failed"),
+  }));
   useReportSetupBusy(busy);
   const { collectionKey, checkable } = state.draft ?? {};
   const problem = state.error;
-  const createLabel: string = busy
-    ? t("zotero.setup.creating")
-    : t("zotero.setup.create");
+  const createLabel: string = busy ? t("zotero.setup.creating") : t("zotero.setup.create");
   return (
     <Stack as="form" {...form} gap={3} aria-label={t("zotero.setup.title")}>
       <input name="grimoireId" type="hidden" value={grimoireId} />
       <ol className="m-0 flex list-none flex-col p-0">
         <ConnectedStep username={username} />
-        <SetupStep
-          numeral="ii"
-          state="now"
-          title={t("zotero.setup.steps.collection")}
-        >
+        <SetupStep numeral="ii" state="now" title={t("zotero.setup.steps.collection")}>
           <Stack as="fieldset" gap={1}>
             <legend className="sr-only">{t("zotero.setup.collection")}</legend>
             <FieldHint>{t("zotero.setup.collectionHint")}</FieldHint>
@@ -79,9 +69,7 @@ function CreateForm({
       {shared === true && <Notice>{t("zotero.setup.shared")}</Notice>}
       {problem !== undefined && <Alert>{problem}</Alert>}
       <DialogStepFoot>
-        <DialogCancel disabled={busy}>
-          {t("grimoireOverview.newPassage.cancel")}
-        </DialogCancel>
+        <DialogCancel disabled={busy}>{t("grimoireOverview.newPassage.cancel")}</DialogCancel>
         <Button type="submit" busy={busy}>
           {createLabel}
         </Button>
@@ -114,14 +102,8 @@ function WaitingSteps({
     );
   } else {
     connect = (
-      <SetupStep
-        numeral="i"
-        state="now"
-        title={t("zotero.setup.steps.connect")}
-      >
-        {setup.kind === "not-configured" && (
-          <Notice>{t("zotero.setup.notConfigured")}</Notice>
-        )}
+      <SetupStep numeral="i" state="now" title={t("zotero.setup.steps.connect")}>
+        {setup.kind === "not-configured" && <Notice>{t("zotero.setup.notConfigured")}</Notice>}
         {setup.kind === "not-connected" && (
           <>
             <FieldHint>{t("zotero.setup.connectHint")}</FieldHint>
@@ -141,11 +123,7 @@ function WaitingSteps({
     <>
       <ol className="m-0 flex list-none flex-col p-0">
         {connect}
-        <SetupStep
-          numeral="ii"
-          state={collectionState}
-          title={t("zotero.setup.steps.collection")}
-        >
+        <SetupStep numeral="ii" state={collectionState} title={t("zotero.setup.steps.collection")}>
           {collection}
         </SetupStep>
         <SetupStep numeral="iii" state="later" title={<CheckmarksTitle />} />
@@ -191,9 +169,7 @@ function ZoteroSetupPanel({
         </p>
       )}
       {outcome === "failed" && <Alert>{t("zotero.setup.connectFailed")}</Alert>}
-      {outcome === "access-ended" && (
-        <Alert>{t("zotero.setup.importProblems.access-ended")}</Alert>
-      )}
+      {outcome === "access-ended" && <Alert>{t("zotero.setup.importProblems.access-ended")}</Alert>}
       <ConnectProblem outcome={outcome} />
       {steps}
     </Stack>

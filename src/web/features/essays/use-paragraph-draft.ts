@@ -1,11 +1,6 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import {
-  type TransitionStartFunction,
-  useRef,
-  useState,
-  useTransition,
-} from "react";
+import { type TransitionStartFunction, useRef, useState, useTransition } from "react";
 import { saveParagraphAction } from "@/actions/features/essays/essay-actions.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
@@ -29,18 +24,11 @@ import {
 import { useParagraphViewport } from "@/web/features/essays/use-paragraph-viewport.ts";
 import { noteSavedWords } from "@/web/features/essays/use-saved-words.ts";
 import { attempt } from "@/web/shared/attempt.ts";
-import {
-  essayPath,
-  paragraphPath,
-} from "@/web/shared/features/essays/essay-path.ts";
+import { essayPath, paragraphPath } from "@/web/shared/features/essays/essay-path.ts";
 import { useFocusReturn } from "@/web/shared/use-focus-return.ts";
-import {
-  useActionStart,
-  type useNotification,
-} from "@/web/shared/use-notification.ts";
+import { useActionStart, type useNotification } from "@/web/shared/use-notification.ts";
 
-type Destination =
-  LeaveTarget | { readonly kind: "previous" | "next"; readonly id: NodeId };
+type Destination = LeaveTarget | { readonly kind: "previous" | "next"; readonly id: NodeId };
 
 interface SaveIntent {
   readonly join?: boolean;
@@ -57,9 +45,7 @@ function saveProblem(
 }
 
 function paragraphGone(t: Translate, target: ParagraphTarget): string {
-  return "id" in target
-    ? t("essay.paragraphUnavailable")
-    : t("essay.paragraphPlaceUnavailable");
+  return "id" in target ? t("essay.paragraphUnavailable") : t("essay.paragraphPlaceUnavailable");
 }
 
 interface ParagraphDraft {
@@ -108,9 +94,7 @@ function useParagraphDraft(
   const back = essayPath(address);
   const [saved, setSaved] = useState(view.current);
   const [draft, setDraft] = useState(view.current?.text ?? "");
-  const [conflict, setConflict] = useState<ParagraphConflict | undefined>(
-    undefined,
-  );
+  const [conflict, setConflict] = useState<ParagraphConflict | undefined>(undefined);
   const [problem, setProblem] = useState<string>();
   const [busy, startSave] = useTransition();
   const returnFocusTo = useFocusReturn(!busy);
@@ -121,8 +105,7 @@ function useParagraphDraft(
     originals: saved?.citations ?? [],
   });
   const { fieldRef, citationChanges, clearCitations } = citationEditor;
-  const hasUnsavedChanges =
-    draft !== (saved?.text ?? "") || citationChanges.length > 0;
+  const hasUnsavedChanges = draft !== (saved?.text ?? "") || citationChanges.length > 0;
   function takeSaved(current: ParagraphEditorView["current"]): void {
     setSaved(current);
     clearCitations();
@@ -175,23 +158,16 @@ function useParagraphDraft(
     setProblem(undefined);
     startAction();
     startSave(async () => {
-      const change = paragraphWrite(
-        target,
-        saved?.id,
-        version ?? saved?.version,
-        {
-          text: draft,
-          join: request.join,
-          citations: citationChanges,
-        },
-      );
+      const change = paragraphWrite(target, saved?.id, version ?? saved?.version, {
+        text: draft,
+        join: request.join,
+        citations: citationChanges,
+      });
       if (change === undefined) {
         refuse(paragraphGone(t, target));
         return;
       }
-      const result = await attempt(() =>
-        saveParagraphAction({ ...address, change }),
-      );
+      const result = await attempt(() => saveParagraphAction({ ...address, change }));
       if (result === "failed") {
         refuse(t("essay.paragraphFailed"));
         return;
@@ -280,8 +256,7 @@ function useParagraphDraft(
 
   return {
     draft,
-    canSave:
-      (hasUnsavedChanges || saved === undefined) && conflict === undefined,
+    canSave: (hasUnsavedChanges || saved === undefined) && conflict === undefined,
     busy,
     startSave,
     conflict,

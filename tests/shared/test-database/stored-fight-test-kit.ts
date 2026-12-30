@@ -50,18 +50,15 @@ async function seedFight(
         .values({ userId: user.id, name: "Garden" })
         .returning({ id: grimoires.id });
       await tx.insert(events).values(
-        Array.from(
-          { length: sheet.hitPoints },
-          (): typeof events.$inferInsert => ({
-            userId: user.id,
-            event: "checking-off",
-            grimoireId: grimoire?.id,
-            source: crypto.randomUUID(),
-            gainedAt: slainAt,
-            recordedAt: slainAt,
-            checkOffCadence: "daily",
-          }),
-        ),
+        Array.from({ length: sheet.hitPoints }, (): typeof events.$inferInsert => ({
+          userId: user.id,
+          event: "checking-off",
+          grimoireId: grimoire?.id,
+          source: crypto.randomUUID(),
+          gainedAt: slainAt,
+          recordedAt: slainAt,
+          checkOffCadence: "daily",
+        })),
       );
     }
     return id;

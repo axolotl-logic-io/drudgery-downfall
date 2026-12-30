@@ -14,19 +14,10 @@ interface DevelopmentServer {
   readonly appUrl: string;
 }
 
-async function lockedServer(
-  root: string,
-): Promise<DevelopmentServer | undefined> {
+async function lockedServer(root: string): Promise<DevelopmentServer | undefined> {
   try {
-    const lock: unknown = JSON.parse(
-      await readFile(join(root, ".next/dev/lock"), "utf8"),
-    );
-    if (
-      typeof lock === "object" &&
-      lock !== null &&
-      "pid" in lock &&
-      "appUrl" in lock
-    ) {
+    const lock: unknown = JSON.parse(await readFile(join(root, ".next/dev/lock"), "utf8"));
+    if (typeof lock === "object" && lock !== null && "pid" in lock && "appUrl" in lock) {
       const { pid, appUrl } = lock;
       if (
         typeof pid === "number" &&
@@ -56,10 +47,7 @@ async function isCheckoutServer(pid: number, root: string): Promise<boolean> {
   const title = await subprocess
     .run("ps", ["-p", pidText, "-o", "command="], { allowFailure: true })
     .catch(() => undefined);
-  if (
-    title?.status !== 0 ||
-    !title.stdout.trimStart().startsWith(NEXT_SERVER_TITLE)
-  ) {
+  if (title?.status !== 0 || !title.stdout.trimStart().startsWith(NEXT_SERVER_TITLE)) {
     return false;
   }
   const cwd = await realpath(root);
@@ -78,9 +66,7 @@ async function isCheckoutServer(pid: number, root: string): Promise<boolean> {
   return result?.status === 0 && result.stdout.split("\n").includes(`n${cwd}`);
 }
 
-async function runningDevelopmentServer(
-  root: string,
-): Promise<DevelopmentServer | undefined> {
+async function runningDevelopmentServer(root: string): Promise<DevelopmentServer | undefined> {
   const server = await lockedServer(root);
   if (server !== undefined && (await isCheckoutServer(server.pid, root))) {
     return server;
@@ -88,10 +74,7 @@ async function runningDevelopmentServer(
   return undefined;
 }
 
-function signalServer(
-  pid: number,
-  signal: NodeJS.Signals | 0,
-): "signalled" | "gone" {
+function signalServer(pid: number, signal: NodeJS.Signals | 0): "signalled" | "gone" {
   try {
     process.kill(pid, signal);
     return "signalled";

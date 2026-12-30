@@ -24,24 +24,22 @@ async function statementsOf(work: () => Promise<unknown>): Promise<string[]> {
 
 function failStatements(pattern: RegExp): { readonly mockRestore: () => void } {
   const send = pg.Client.prototype.query;
-  return vi
-    .spyOn(pg.Client.prototype, "query")
-    .mockImplementation(function query(
-      this: pg.Client,
-      ...args: readonly unknown[]
-    ) {
-      if (pattern.test(textOf(args[0]))) {
-        const error = Object.assign(new Error("Connection refused"), {
-          code: "ECONNREFUSED",
-        });
-        const done = args.at(-1);
-        if (typeof done === "function") {
-          return done(error);
-        }
-        return Promise.reject(error);
+  return vi.spyOn(pg.Client.prototype, "query").mockImplementation(function query(
+    this: pg.Client,
+    ...args: readonly unknown[]
+  ) {
+    if (pattern.test(textOf(args[0]))) {
+      const error = Object.assign(new Error("Connection refused"), {
+        code: "ECONNREFUSED",
+      });
+      const done = args.at(-1);
+      if (typeof done === "function") {
+        return done(error);
       }
-      return Reflect.apply(send, this, args);
-    });
+      return Promise.reject(error);
+    }
+    return Reflect.apply(send, this, args);
+  });
 }
 
 export { failStatements, statementsOf };

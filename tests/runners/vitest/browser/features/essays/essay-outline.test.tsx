@@ -85,15 +85,11 @@ describe("essay outline", () => {
     await intro.click();
 
     await expect.element(outline).toMatchTextContent(MARKS_FIRST);
-    await expect
-      .element(page.getByText(t("essay.lastEdited")))
-      .toBeInTheDocument();
+    await expect.element(page.getByText(t("essay.lastEdited"))).toBeInTheDocument();
     await expect.element(outline.getByText("2 ¶")).toBeVisible();
     await expect.element(outline.getByText("0 ¶")).toBeVisible();
 
-    const firstParagraph = outline
-      .getByRole("listitem")
-      .filter({ hasText: FIRST.content });
+    const firstParagraph = outline.getByRole("listitem").filter({ hasText: FIRST.content });
 
     await expect.element(firstParagraph.getByText("4")).toBeVisible();
 
@@ -111,16 +107,12 @@ describe("essay outline", () => {
       text: t("essay.destinationMissing"),
     });
 
-    await expect
-      .element(page.getByRole("alert"))
-      .toMatchTextContent(t("essay.destinationMissing"));
+    await expect.element(page.getByRole("alert")).toMatchTextContent(t("essay.destinationMissing"));
     await expect.element(outline).toMatchTextContent(MARKS_FIRST);
     await expect.element(handle).toHaveFocus();
 
     const floods = page.getByRole(...named("button", FLOODS.name));
-    const dropTarget = outline
-      .getByRole("listitem")
-      .filter({ hasText: FLOODS.name });
+    const dropTarget = outline.getByRole("listitem").filter({ hasText: FLOODS.name });
     await floods.click();
     const refused = holdAction(vi.mocked(changeOutlineAction));
     await userEvent.dragAndDrop(handle, dropTarget);
@@ -137,9 +129,7 @@ describe("essay outline", () => {
         to: { parentId: FLOODS.id },
       },
     });
-    await expect
-      .element(page.getByRole("alert"))
-      .toMatchTextContent(t("essay.destinationMissing"));
+    await expect.element(page.getByRole("alert")).toMatchTextContent(t("essay.destinationMissing"));
     await expect.element(floods).toHaveAttribute("aria-expanded", "false");
     await expect.element(outline).toMatchTextContent(MARKS_FIRST);
     await expect.element(handle).toHaveFocus();
@@ -148,9 +138,7 @@ describe("essay outline", () => {
     await userEvent.dragAndDrop(handle, dropTarget);
     await drag.called;
 
-    await reopened.rerender(
-      shown([INTRO, FIRST, FLOODS, { ...SECOND, parentId: FLOODS.id }]),
-    );
+    await reopened.rerender(shown([INTRO, FIRST, FLOODS, { ...SECOND, parentId: FLOODS.id }]));
     drag.answer({ kind: "saved" });
 
     await expect.element(page.getByText(t("essay.moved"))).toBeInTheDocument();
@@ -164,9 +152,7 @@ describe("essay outline", () => {
     await renderInSite(shown());
     const floods = page.getByRole(...named("button", FLOODS.name));
     page
-      .getByRole(
-        ...named("button", t("reorder.reorder", { text: SECOND.content })),
-      )
+      .getByRole(...named("button", t("reorder.reorder", { text: SECOND.content })))
       .element()
       .focus();
     await userEvent.keyboard("{ArrowUp}");
@@ -184,32 +170,23 @@ describe("essay outline", () => {
   test.for([
     { choice: FLOODS.name, parentId: FLOODS.id },
     { choice: t("essay.noSection"), parentId: null },
-  ])(
-    "the move dialog moves a paragraph to $choice",
-    async ({ choice, parentId }) => {
-      const move = holdAction(vi.mocked(changeOutlineAction));
-      await renderInSite(shown());
-      await page
-        .getByRole(
-          ...named("button", t("essay.actions", { node: FIRST.content })),
-        )
-        .click();
-      await page.getByRole(...named("menuitem", t("essay.moveTo"))).click();
-      const dialog = page.getByRole(...named("dialog", t("essay.moveTo")));
-      await dialog
-        .getByRole(...named("combobox", t("essay.destination")))
-        .click();
-      await page.getByRole(...named("option", choice)).click();
-      await dialog.getByRole(...named("button", t("essay.save"))).click();
-      const [request] = await move.called;
-      move.answer({ kind: "saved" });
+  ])("the move dialog moves a paragraph to $choice", async ({ choice, parentId }) => {
+    const move = holdAction(vi.mocked(changeOutlineAction));
+    await renderInSite(shown());
+    await page.getByRole(...named("button", t("essay.actions", { node: FIRST.content }))).click();
+    await page.getByRole(...named("menuitem", t("essay.moveTo"))).click();
+    const dialog = page.getByRole(...named("dialog", t("essay.moveTo")));
+    await dialog.getByRole(...named("combobox", t("essay.destination"))).click();
+    await page.getByRole(...named("option", choice)).click();
+    await dialog.getByRole(...named("button", t("essay.save"))).click();
+    const [request] = await move.called;
+    move.answer({ kind: "saved" });
 
-      expect(request).toMatchObject({
-        change: { kind: "move", id: FIRST.id, to: { parentId } },
-      });
-      await expect.element(dialog).not.toBeInTheDocument();
-    },
-  );
+    expect(request).toMatchObject({
+      change: { kind: "move", id: FIRST.id, to: { parentId } },
+    });
+    await expect.element(dialog).not.toBeInTheDocument();
+  });
 
   test("a refused section name shows on its field, and Cancel closes the dialog", async () => {
     const change = vi.mocked(changeOutlineAction);
@@ -251,20 +228,14 @@ describe("essay outline", () => {
     await renderInSite(shown());
     await page.getByRole(...named("button", t("essay.section"))).click();
     const dialog = page.getByRole(...named("dialog", t("essay.addSection")));
-    await dialog
-      .getByRole(...named("textbox", t("essay.sectionName")))
-      .fill("Levees");
+    await dialog.getByRole(...named("textbox", t("essay.sectionName"))).fill("Levees");
     await dialog.getByRole(...named("button", t("essay.save"))).click();
     await add.called;
 
-    await expect
-      .element(dialog.getByRole(...named("button", t("essay.cancel"))))
-      .toBeDisabled();
+    await expect.element(dialog.getByRole(...named("button", t("essay.cancel")))).toBeDisabled();
 
     add.answer({ kind: "saved" });
 
-    await expect
-      .element(page.getByText(t("essay.sectionAdded")))
-      .toBeInTheDocument();
+    await expect.element(page.getByText(t("essay.sectionAdded"))).toBeInTheDocument();
   });
 });

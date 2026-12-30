@@ -4,10 +4,7 @@ import { tableText } from "@/cli/base/table.ts";
 import { ChosenRows } from "@/cli/drudgery-dashboard/base/chosen-rows.tsx";
 import type { ChartSize } from "@/cli/drudgery-dashboard/base/column-chart.ts";
 import { usePosition } from "@/cli/drudgery-dashboard/base/use-position.ts";
-import type {
-  Details,
-  ReportTable,
-} from "@/cli/drudgery-dashboard/features/analytics/tables.ts";
+import type { Details, ReportTable } from "@/cli/drudgery-dashboard/features/analytics/tables.ts";
 
 // The sentence about the table, a blank line, and the column headings.
 const OTHER_ROWS = 3;
@@ -21,12 +18,7 @@ interface TableViewProps {
 }
 
 /** One of the reports, as a table that scrolls. */
-function TableView({
-  table,
-  size,
-  firstChosen,
-  onOpen,
-}: TableViewProps): JSX.Element {
+function TableView({ table, size, firstChosen, onOpen }: TableViewProps): JSX.Element {
   const { about, headings, rows, details } = table;
   const height = Math.max(1, size.rows - OTHER_ROWS);
   const chosen = usePosition({ count: rows.length, page: height }, firstChosen);
@@ -48,12 +40,7 @@ function TableView({
         {rows.length === 0 ? (
           <Text>None.</Text>
         ) : (
-          <ChosenRows
-            chosen={chosen}
-            heading={heading}
-            height={height}
-            rows={lines}
-          />
+          <ChosenRows chosen={chosen} heading={heading} height={height} rows={lines} />
         )}
       </Box>
     </Box>

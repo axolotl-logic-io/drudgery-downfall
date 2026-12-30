@@ -2,10 +2,7 @@ import { useTranslations } from "next-intl";
 import { type RefObject, useOptimistic, useRef, useState } from "react";
 import { changeOutlineAction } from "@/actions/features/essays/essay-actions.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
-import type {
-  EssayOutline,
-  SavedOutline,
-} from "@/domain/features/essays/essay-outline.ts";
+import type { EssayOutline, SavedOutline } from "@/domain/features/essays/essay-outline.ts";
 import type {
   Destination,
   NodeId,

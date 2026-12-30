@@ -18,9 +18,7 @@ type Requests = MockInstance<typeof fetch>;
 function serverAnswers(isRecording: boolean): Requests {
   return vi
     .spyOn(globalThis, "fetch")
-    .mockImplementation(() =>
-      Promise.resolve(Response.json({ recording: isRecording })),
-    );
+    .mockImplementation(() => Promise.resolve(Response.json({ recording: isRecording })));
 }
 
 // What is recorded while the page is hidden goes out at once.
@@ -39,25 +37,13 @@ function sentBodies(requests: Requests): string[] {
 }
 
 function sentReports(requests: Requests): UsageReport[] {
-  return sentBodies(requests).map((body) =>
-    USAGE_REPORT.parse(JSON.parse(body)),
-  );
+  return sentBodies(requests).map((body) => USAGE_REPORT.parse(JSON.parse(body)));
 }
 
-function sentItems(
-  requests: Requests,
-  ...kinds: readonly UsageItem["kind"][]
-): UsageItem[] {
+function sentItems(requests: Requests, ...kinds: readonly UsageItem["kind"][]): UsageItem[] {
   return sentReports(requests)
     .flatMap(({ entries }) => entries.map(({ item }) => item))
     .filter(({ kind }) => kinds.includes(kind));
 }
 
-export {
-  FORM_LABELS,
-  hidePage,
-  sentBodies,
-  sentItems,
-  sentReports,
-  serverAnswers,
-};
+export { FORM_LABELS, hidePage, sentBodies, sentItems, sentReports, serverAnswers };

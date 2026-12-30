@@ -2,15 +2,8 @@ import { asc, eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { emailedInvitationToken } from "#tests/runners/vitest/server/shared/grimoire-members-test-kit.ts";
 import { emailedLoginToken } from "#tests/runners/vitest/server/shared/sign-in-link-test-kit.ts";
-import {
-  accountOf,
-  invite,
-  ownerWithTwoGrimoires,
-} from "#tests/shared/stored-members-test-kit.ts";
-import {
-  testAddress,
-  testUser,
-} from "#tests/shared/test-database/user-test-kit.ts";
+import { accountOf, invite, ownerWithTwoGrimoires } from "#tests/shared/stored-members-test-kit.ts";
+import { testAddress, testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
 import { checkUserName } from "@/server/features/accounts/user-name.ts";
 import { getDb } from "@/server/shared/db/client.ts";

@@ -3,10 +3,7 @@ import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { RecordedEvent } from "@/domain/features/health/health.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { writingEssay } from "@/server/features/essays/word-gains.ts";
-import {
-  type AccountFacts,
-  recordedKind,
-} from "@/server/features/health/account-fact-reads.ts";
+import { type AccountFacts, recordedKind } from "@/server/features/health/account-fact-reads.ts";
 import { ME } from "@/server/features/health/account-parts.ts";
 import { eventOwnedBy } from "@/server/shared/db/owner-scope.ts";
 import { type Row, readRows } from "@/server/shared/db/read-rows.ts";
@@ -51,16 +48,11 @@ function eventsColumn(user: UserId): SQL<readonly EventRow[]> {
     .innerJoin(events, eq(events.id, sharedHealing.eventId))
     .where(and(eq(sharedHealing.userId, user), isRecent));
   return readRows(EVENT_FIELDS, (select) =>
-    select
-      .from(own.unionAll(shared).as("events"))
-      .orderBy(events.gainedAt, events.id),
+    select.from(own.unionAll(shared).as("events")).orderBy(events.gainedAt, events.id),
   );
 }
 
-function eventFactsOf(
-  rows: readonly EventRow[],
-  { timeZone, open }: AccountFacts,
-): EventFacts {
+function eventFactsOf(rows: readonly EventRow[], { timeZone, open }: AccountFacts): EventFacts {
   const own: RecordedEvent[] = [];
   const receivedHealing: Date[] = [];
   const grimoireIds: GrimoireId[] = [];
@@ -81,8 +73,7 @@ function eventFactsOf(
       scope = row.earnedGrimoireId;
       source = row.earnedSource;
     }
-    const grimoireTimeZone: string | undefined =
-      scope === null ? undefined : open.get(scope);
+    const grimoireTimeZone: string | undefined = scope === null ? undefined : open.get(scope);
     own.push({
       id,
       event,

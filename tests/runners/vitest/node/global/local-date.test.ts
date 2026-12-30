@@ -8,9 +8,7 @@ describe(localDate, () => {
     expect(localDate(moment, "UTC")).toBe("2026-11-20");
     expect(localDate(moment, "America/Los_Angeles")).toBe("2026-11-19");
     expect(localDate(moment, "Pacific/Auckland")).toBe("2026-11-20");
-    expect(
-      localDate(new Date("2026-11-20T12:00:00Z"), "Pacific/Auckland"),
-    ).toBe("2026-11-21");
+    expect(localDate(new Date("2026-11-20T12:00:00Z"), "Pacific/Auckland")).toBe("2026-11-21");
   });
 });
 

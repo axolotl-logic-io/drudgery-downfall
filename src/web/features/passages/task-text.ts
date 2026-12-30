@@ -1,7 +1,4 @@
-function hasSameText(
-  { text }: { readonly text: string },
-  entry: string,
-): boolean {
+function hasSameText({ text }: { readonly text: string }, entry: string): boolean {
   return text.toLocaleLowerCase() === entry.toLocaleLowerCase();
 }
 

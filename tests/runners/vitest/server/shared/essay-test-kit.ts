@@ -6,10 +6,7 @@ import { readEssayOutline } from "#tests/shared/test-database/page-reads-test-ki
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
-import type {
-  ParagraphResult,
-  ParagraphView,
-} from "@/domain/features/essays/paragraph.ts";
+import type { ParagraphResult, ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
@@ -30,20 +27,14 @@ async function testEssay(
   return { grimoireId, essayId: essay.id };
 }
 
-async function addSection(
-  user: UserId,
-  address: EssayAddress,
-  name: string,
-): Promise<NodeId> {
+async function addSection(user: UserId, address: EssayAddress, name: string): Promise<NodeId> {
   await changeOutline(user, address, {
     place: { kind: "end" },
     kind: "add",
     node: { kind: "section", name },
   });
   const { nodes } = await readEssayOutline(user, address);
-  const added = nodes.find(
-    (node) => node.kind === "section" && node.name === name,
-  );
+  const added = nodes.find((node) => node.kind === "section" && node.name === name);
   requireTestCondition(added !== undefined, "The section was not added");
   return added.id;
 }
@@ -68,12 +59,7 @@ async function sharedEssay(
   const { owner, member, grimoire } = await sharedGrimoire();
   const address = await testEssay(owner.id, grimoire.id, "River records");
   const first = savedParagraph(
-    await saveParagraph(
-      owner.id,
-      address,
-      { place: { kind: "end" }, text },
-      at,
-    ),
+    await saveParagraph(owner.id, address, { place: { kind: "end" }, text }, at),
   );
   return { owner, member, address, first };
 }
@@ -83,22 +69,11 @@ async function countedWords({ essayId }: EssayAddress): Promise<number> {
     .select()
     .from(essayWordChanges)
     .where(eq(essayWordChanges.essayId, essayId));
-  return changes.reduce(
-    (sum, { wordsBefore, wordsAfter }) => sum + wordsAfter - wordsBefore,
-    0,
-  );
+  return changes.reduce((sum, { wordsBefore, wordsAfter }) => sum + wordsAfter - wordsBefore, 0);
 }
 
-function lockEssay(
-  tx: Transaction,
-  { essayId }: EssayAddress,
-): Promise<unknown> {
-  return tx
-    .select()
-    .from(passages)
-    .where(eq(passages.id, essayId))
-    .for("update")
-    .execute();
+function lockEssay(tx: Transaction, { essayId }: EssayAddress): Promise<unknown> {
+  return tx.select().from(passages).where(eq(passages.id, essayId)).for("update").execute();
 }
 
 async function writeInTurn(
@@ -114,12 +89,4 @@ async function writeInTurn(
   });
 }
 
-export {
-  addSection,
-  countedWords,
-  lockEssay,
-  savedParagraph,
-  sharedEssay,
-  testEssay,
-  writeInTurn,
-};
+export { addSection, countedWords, lockEssay, savedParagraph, sharedEssay, testEssay, writeInTurn };

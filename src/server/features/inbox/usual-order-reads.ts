@@ -2,11 +2,7 @@ import { and, eq, gte, lt, type SQL, sql } from "drizzle-orm";
 import type { UsualPlace } from "@/domain/features/inbox/inbox-task.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { checkOffDay } from "@/server/shared/db/grimoire-today.ts";
-import {
-  CLOCK,
-  inActiveGrimoire,
-  OPEN_GRIMOIRES,
-} from "@/server/shared/db/open-grimoires.ts";
+import { CLOCK, inActiveGrimoire, OPEN_GRIMOIRES } from "@/server/shared/db/open-grimoires.ts";
 import { readRowsSql, selectNamed } from "@/server/shared/db/read-rows.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
@@ -33,10 +29,7 @@ function checkOffTimes(user: UserId): SQL {
     at: sql`min(${events.gainedAt})`,
   })
     .from(events)
-    .innerJoin(
-      OPEN_GRIMOIRES.table,
-      eq(events.grimoireId, OPEN_GRIMOIRES.columns.id),
-    )
+    .innerJoin(OPEN_GRIMOIRES.table, eq(events.grimoireId, OPEN_GRIMOIRES.columns.id))
     .innerJoin(
       tasks,
       and(

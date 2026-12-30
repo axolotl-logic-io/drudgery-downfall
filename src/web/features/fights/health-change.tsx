@@ -15,10 +15,7 @@ function HealthChange({
 }): JSX.Element {
   return (
     <li
-      className={mergeClasses(
-        "font-bold whitespace-nowrap tabular-nums",
-        CHANGE_TONE[kind],
-      )}
+      className={mergeClasses("font-bold whitespace-nowrap tabular-nums", CHANGE_TONE[kind])}
       data-kind={kind}
     >
       {children}

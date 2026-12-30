@@ -28,9 +28,7 @@ const MANY_SESSIONS = 6;
 const ANY = /^(?!begin|commit|rollback)/iu;
 const WRITE = /^\s*(?:with|delete|update|insert)\b/iu;
 
-function signedParts(
-  cookie: { readonly value: string } | undefined,
-): [string, string] {
+function signedParts(cookie: { readonly value: string } | undefined): [string, string] {
   const [token = "", signature = ""] = (cookie?.value ?? "").split(".");
   return [token, signature];
 }
@@ -118,30 +116,27 @@ describe("signing out", () => {
       cookie: "is not a session's",
       forge: (): string => "nonsense",
     },
-  ])(
-    "a cookie that $cookie ends no session, and is cleared",
-    async ({ forge }) => {
-      const [user, other] = await Promise.all([testUser(), testUser()]);
-      const cookies = await sessionCookies();
-      await signIn(other);
-      const [, otherSignature] = signedParts(cookies.get(SESSION_COOKIE_NAME));
-      await signIn(user);
-      const real = cookies.get(SESSION_COOKIE_NAME);
-      requireTestCondition(real !== undefined, "Missing session");
-      const [token, signature] = signedParts(real);
-      cookies.set({ ...real, value: forge(token, signature, otherSignature) });
+  ])("a cookie that $cookie ends no session, and is cleared", async ({ forge }) => {
+    const [user, other] = await Promise.all([testUser(), testUser()]);
+    const cookies = await sessionCookies();
+    await signIn(other);
+    const [, otherSignature] = signedParts(cookies.get(SESSION_COOKIE_NAME));
+    await signIn(user);
+    const real = cookies.get(SESSION_COOKIE_NAME);
+    requireTestCondition(real !== undefined, "Missing session");
+    const [token, signature] = signedParts(real);
+    cookies.set({ ...real, value: forge(token, signature, otherSignature) });
 
-      await expect(currentUser()).resolves.toBeUndefined();
+    await expect(currentUser()).resolves.toBeUndefined();
 
-      await expectRedirect(signOutAction, SIGN_IN_PATH);
+    await expectRedirect(signOutAction, SIGN_IN_PATH);
 
-      expect(cookies.get(SESSION_COOKIE_NAME)).toBeUndefined();
+    expect(cookies.get(SESSION_COOKIE_NAME)).toBeUndefined();
 
-      cookies.set(real);
+    cookies.set(real);
 
-      await expect(currentUser()).resolves.toStrictEqual(user);
-    },
-  );
+    await expect(currentUser()).resolves.toStrictEqual(user);
+  });
 
   test("each sign-out sends the same statements, however many sessions there are", async () => {
     async function signOutWith(action: () => unknown): Promise<void> {
@@ -153,9 +148,7 @@ describe("signing out", () => {
       await Promise.all(Array.from({ length: sessions }, () => signIn(user)));
       const here = await statementsOf(() => signOutWith(signOutAction));
       await signIn(user);
-      const everywhere = await statementsOf(() =>
-        signOutWith(signOutEverywhereAction),
-      );
+      const everywhere = await statementsOf(() => signOutWith(signOutEverywhereAction));
       return [here, everywhere];
     }
     const withOne = await statementsWith(1);
@@ -206,9 +199,7 @@ describe("signing out", () => {
       await expectRedirect(signOutAction, SIGN_IN_PATH);
       await afterTasksDone();
 
-      expect(
-        log.mock.calls.map(([message]: readonly unknown[]) => message),
-      ).toStrictEqual([
+      expect(log.mock.calls.map(([message]: readonly unknown[]) => message)).toStrictEqual([
         "[app-error] database-unreachable in sessionUser",
         "[app-error] database-unreachable in endSession",
         "[tracking-error] unsaved in countSignedOut",

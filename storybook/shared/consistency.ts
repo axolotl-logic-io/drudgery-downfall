@@ -1,8 +1,5 @@
 import { TASK_ID } from "@/domain/features/passages/task.ts";
-import type {
-  TaskConsistency,
-  TaskYear,
-} from "@/domain/features/streaks/consistency.ts";
+import type { TaskConsistency, TaskYear } from "@/domain/features/streaks/consistency.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { tasksConsistency } from "@/rules/features/streaks/consistency.ts";
@@ -78,18 +75,16 @@ function streaksOf(
   return {
     grimoire,
     history: { today: TODAY, timeZone: "America/New_York", checkOffs: [] },
-    tasks: samples.map(
-      ({ id, text, cadence, since = LAST_YEAR, latest }, place) => ({
-        id: TASK_ID.parse(id),
-        number: place + 1,
-        text,
-        cadence,
-        done: latest.endsWith("x"),
-        createdAt: since,
-        recurringSince: since,
-        passage: TASKS,
-      }),
-    ),
+    tasks: samples.map(({ id, text, cadence, since = LAST_YEAR, latest }, place) => ({
+      id: TASK_ID.parse(id),
+      number: place + 1,
+      text,
+      cadence,
+      done: latest.endsWith("x"),
+      createdAt: since,
+      recurringSince: since,
+      passage: TASKS,
+    })),
   };
 }
 
@@ -98,9 +93,7 @@ function yearsOf(
   samples: readonly Sample[],
 ): readonly TaskYear[] {
   return samples.map(({ latest, weekdays }, place) => {
-    const recent = [...latest]
-      .toReversed()
-      .flatMap((mark, age) => (mark === "x" ? [age] : []));
+    const recent = [...latest].toReversed().flatMap((mark, age) => (mark === "x" ? [age] : []));
     return {
       grimoireId,
       number: place + 1,

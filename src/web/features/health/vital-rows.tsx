@@ -39,16 +39,8 @@ function VitalLabel({
   );
 }
 
-function VitalValue({
-  children,
-}: {
-  readonly children: ReactNode;
-}): JSX.Element {
-  return (
-    <span className="text-end text-sm whitespace-nowrap tabular-nums">
-      {children}
-    </span>
-  );
+function VitalValue({ children }: { readonly children: ReactNode }): JSX.Element {
+  return <span className="text-end text-sm whitespace-nowrap tabular-nums">{children}</span>;
 }
 
 export { VitalLabel, VitalRows, VitalValue };

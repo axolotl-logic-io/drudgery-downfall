@@ -1,18 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import {
-  type ChangeEvent,
-  type JSX,
-  type SubmitEvent,
-  useEffect,
-  useState,
-} from "react";
-import {
-  type ListPassage,
-  PASSAGE_WORD,
-  TASK_TEXT,
-} from "@/domain/features/passages/passage.ts";
+import { type ChangeEvent, type JSX, type SubmitEvent, useEffect, useState } from "react";
+import { type ListPassage, PASSAGE_WORD, TASK_TEXT } from "@/domain/features/passages/passage.ts";
 import type {
   QuickAddGrimoire,
   QuickAddRequest,
@@ -20,10 +10,7 @@ import type {
 } from "@/domain/features/quick-add/quick-add.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import type { Translate } from "@/i18n/translate.ts";
-import {
-  PASSAGE_WORD_MAX,
-  TASK_LINE_MAX,
-} from "@/shared/constants/passages.ts";
+import { PASSAGE_WORD_MAX, TASK_LINE_MAX } from "@/shared/constants/passages.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { DialogStepForm } from "@/web/base/dialog-steps.tsx";
 import { Alert } from "@/web/base/form-message.tsx";
@@ -42,10 +29,7 @@ import {
 } from "@/web/features/quick-add/quick-add-steps.ts";
 import { TaskStep } from "@/web/features/quick-add/task-step.tsx";
 
-function validateQuickAdd(
-  t: Translate,
-  text: string,
-): ReturnType<ValidateText> {
+function validateQuickAdd(t: Translate, text: string): ReturnType<ValidateText> {
   const checked = TASK_TEXT.safeParse(text);
   if (!checked.success) {
     const [issue] = checked.error.issues;
@@ -59,10 +43,7 @@ function validateQuickAdd(
   return { text: checked.data };
 }
 
-function validatePassageName(
-  t: Translate,
-  name: string,
-): ReturnType<ValidateText> {
+function validatePassageName(t: Translate, name: string): ReturnType<ValidateText> {
   const checked = PASSAGE_WORD.safeParse(name);
   if (!checked.success) {
     const [issue] = checked.error.issues;
@@ -78,9 +59,7 @@ function validatePassageName(
 
 interface Destination {
   readonly passageName: string;
-  readonly at:
-    | { readonly passageId: ListPassage["id"] }
-    | { readonly newPassage: string };
+  readonly at: { readonly passageId: ListPassage["id"] } | { readonly newPassage: string };
 }
 
 function QuickAddForm({
@@ -97,22 +76,17 @@ function QuickAddForm({
   readonly step: QuickAddStep;
   readonly onStep: (step: QuickAddStep) => void;
   readonly onPassageMade: (grimoire: GrimoireId, passage: ListPassage) => void;
-  readonly run: (
-    request: QuickAddRequest,
-    outcome: Outcome<SavedQuickAdd>,
-  ) => Promise<boolean>;
+  readonly run: (request: QuickAddRequest, outcome: Outcome<SavedQuickAdd>) => Promise<boolean>;
   readonly busy: boolean;
 }): JSX.Element {
   const t = useTranslations();
   const [chosenGrimoire, setChosenGrimoire] = useState(grimoireId);
-  const [chosenPassage, setChosenPassage] = useState<
-    PassageChoice | undefined
-  >();
+  const [chosenPassage, setChosenPassage] = useState<PassageChoice | undefined>();
   const [repeat, setRepeat] = useState<RepeatChoice>(ONE_OFF);
   const [checkedOff, setCheckedOff] = useState<boolean>(false);
   const [problem, setProblem] = useState<string | undefined>();
-  const { text, invalid, inputRef, write, check, reset } = useTaskText(
-    (entered) => validateQuickAdd(t, entered),
+  const { text, invalid, inputRef, write, check, reset } = useTaskText((entered) =>
+    validateQuickAdd(t, entered),
   );
   const {
     text: newName,
@@ -136,8 +110,7 @@ function QuickAddForm({
   const passageChoice: PassageChoice =
     chosenPassage === NEW_PASSAGE
       ? NEW_PASSAGE
-      : ((passages.find(({ id }) => id === chosenPassage) ?? passages[0])?.id ??
-        NEW_PASSAGE);
+      : ((passages.find(({ id }) => id === chosenPassage) ?? passages[0])?.id ?? NEW_PASSAGE);
 
   function chooseGrimoire(id: GrimoireId): void {
     setChosenGrimoire(id);
@@ -262,9 +235,7 @@ function QuickAddForm({
           grimoireName={grimoire.name}
           passages={passages}
           hint={
-            passages.length < grimoire.passages.length
-              ? t("quickAdd.onlyTaskPassages")
-              : undefined
+            passages.length < grimoire.passages.length ? t("quickAdd.onlyTaskPassages") : undefined
           }
           chosen={passageChoice}
           onChoose={choosePassage}

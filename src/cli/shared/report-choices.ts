@@ -68,17 +68,8 @@ interface Sender {
 }
 
 function accountText({ userId, isTestAccount }: Sender): string {
-  return isTestAccount
-    ? `${userId ?? "-"} (test account)`
-    : (userId ?? "signed out");
+  return isTestAccount ? `${userId ?? "-"} (test account)` : (userId ?? "signed out");
 }
 
 export type { ReportChoices };
-export {
-  accountText,
-  REPORT_PROBLEMS,
-  reportHeading,
-  reportQuery,
-  WHO_OPTIONS,
-  whoCounts,
-};
+export { accountText, REPORT_PROBLEMS, reportHeading, reportQuery, WHO_OPTIONS, whoCounts };

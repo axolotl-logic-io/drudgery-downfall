@@ -8,15 +8,9 @@ import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import { EmptyText } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { Heading, TextLink } from "@/web/base/typography.tsx";
-import {
-  RepeatBadge,
-  TaskToggle,
-} from "@/web/features/passages/task-row-parts.tsx";
+import { RepeatBadge, TaskToggle } from "@/web/features/passages/task-row-parts.tsx";
 import { useKeptFocus } from "@/web/features/passages/use-kept-focus.ts";
-import {
-  runIn,
-  usePassageChangeAction,
-} from "@/web/features/passages/use-passage-changes.ts";
+import { runIn, usePassageChangeAction } from "@/web/features/passages/use-passage-changes.ts";
 import type { TaskRuns } from "@/web/features/passages/use-task-runs.ts";
 import { withCheck } from "@/web/features/passages/with-check.ts";
 import { EditableTask } from "@/web/features/priorities/editable-task.tsx";
@@ -42,9 +36,7 @@ function RankedRow({
   return (
     <li className="flex min-w-0 items-center gap-x-1 py-1">
       <TaskToggle task={task} busy={false} onSave={onSave} />
-      <span className="min-w-6 text-end text-sm text-muted tabular-nums">
-        {formatCount(rank)}
-      </span>
+      <span className="min-w-6 text-end text-sm text-muted tabular-nums">{formatCount(rank)}</span>
       <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
           <EditableTask task={task} variant="item" />
@@ -77,21 +69,14 @@ function RankedRow({
   );
 }
 
-function TaskRanking({
-  tasks,
-}: {
-  readonly tasks: readonly RankedTask[];
-}): JSX.Element {
+function TaskRanking({ tasks }: { readonly tasks: readonly RankedTask[] }): JSX.Element {
   const t = useTranslations();
   const headingId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [shown, showCheck] = useOptimistic(tasks, withCheck<RankedTask>);
   const { run } = usePassageChangeAction();
   const keepFocus = useKeptFocus(() => headingRef.current);
-  function didSave(
-    { grimoire, passage }: RankedTask,
-    change: TaskChange,
-  ): Promise<boolean> {
+  function didSave({ grimoire, passage }: RankedTask, change: TaskChange): Promise<boolean> {
     keepFocus(change);
     return runIn(grimoire.id, run)(passage.id, change, {
       show: (): void => {
@@ -117,9 +102,7 @@ function TaskRanking({
                 key={task.id}
                 task={task}
                 rank={index + 1}
-                onSave={(change: TaskChange): Promise<boolean> =>
-                  didSave(task, change)
-                }
+                onSave={(change: TaskChange): Promise<boolean> => didSave(task, change)}
               />
             ))}
           </ol>

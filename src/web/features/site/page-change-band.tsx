@@ -35,11 +35,7 @@ function isBusyOnServer(): boolean {
   return false;
 }
 
-function PageChangeBand({
-  children,
-}: {
-  readonly children: ReactNode;
-}): JSX.Element {
+function PageChangeBand({ children }: { readonly children: ReactNode }): JSX.Element {
   const t = useTranslations();
   const bandRef = useRef<HTMLElement>(null);
   const settling = useSettling();
@@ -74,13 +70,8 @@ function PageChangeBand({
     [setChangingPage],
   );
 
-  const loadingElsewhere = useSyncExternalStore(
-    subscribeToBusy,
-    isBusyElsewhere,
-    isBusyOnServer,
-  );
-  const animating: "" | undefined =
-    changingPage || loadingElsewhere ? "" : undefined;
+  const loadingElsewhere = useSyncExternalStore(subscribeToBusy, isBusyElsewhere, isBusyOnServer);
+  const animating: "" | undefined = changingPage || loadingElsewhere ? "" : undefined;
 
   return (
     <>
@@ -99,9 +90,7 @@ function PageChangeBand({
         className="pointer-events-none absolute inset-x-0 bottom-(--line-width) z-1 h-trail-loading overflow-hidden peer-data-loading/band:after:block peer-data-loading/band:after:h-full peer-data-loading/band:after:w-trail-loading-mark peer-data-loading/band:after:bg-header-gold motion-safe:peer-data-loading/band:after:animate-trail-loading"
         role="status"
       >
-        <span className="sr-only">
-          {changingPage === true && t("site.loading")}
-        </span>
+        <span className="sr-only">{changingPage === true && t("site.loading")}</span>
       </div>
     </>
   );

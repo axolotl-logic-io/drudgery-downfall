@@ -1,37 +1,24 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import {
-  NODE_ID,
-  type NodeId,
-  type OutlineNode,
-} from "@/domain/features/essays/outline.ts";
+import { NODE_ID, type NodeId, type OutlineNode } from "@/domain/features/essays/outline.ts";
 import { useIsHydrated } from "@/web/base/use-hydrated.ts";
 import { foldsShowing } from "@/web/features/essays/outline-view.ts";
-import {
-  createBrowserPreferences,
-  parsePreferenceJson,
-} from "@/web/shared/browser-preferences.ts";
+import { createBrowserPreferences, parsePreferenceJson } from "@/web/shared/browser-preferences.ts";
 
 const NO_FOLDS: ReadonlySet<string> = new Set<string>();
 
 const preferences = createBrowserPreferences<ReadonlySet<string>>(
-  (stored) =>
-    new Set(NODE_ID.array().safeParse(parsePreferenceJson(stored)).data ?? []),
+  (stored) => new Set(NODE_ID.array().safeParse(parsePreferenceJson(stored)).data ?? []),
 );
 
 interface OutlineFolds {
   readonly folds: ReadonlySet<string>;
   readonly toggle: (id: NodeId) => void;
-  readonly openTo: (
-    nodes: readonly OutlineNode[],
-    parentId: NodeId | null,
-  ) => void;
+  readonly openTo: (nodes: readonly OutlineNode[], parentId: NodeId | null) => void;
 }
 
 function useOutlineFolds(key: string): OutlineFolds {
   const isHydrated = useIsHydrated();
-  const [chosen, setChosen] = useState<ReadonlySet<string> | undefined>(
-    undefined,
-  );
+  const [chosen, setChosen] = useState<ReadonlySet<string> | undefined>(undefined);
   const folds =
     chosen === undefined && isHydrated
       ? preferences.decode(preferences.snapshot(key))
@@ -52,10 +39,7 @@ function useOutlineFolds(key: string): OutlineFolds {
     }
     keep(next);
   }
-  function openTo(
-    nodes: readonly OutlineNode[],
-    parentId: NodeId | null,
-  ): void {
+  function openTo(nodes: readonly OutlineNode[], parentId: NodeId | null): void {
     keep(foldsShowing(latestRef.current, nodes, parentId));
   }
   return { folds, toggle, openTo };

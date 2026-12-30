@@ -25,11 +25,7 @@ export const WithSidePanel = meta.story({
     <HeaderPanelProvider>
       <PageHeader
         panel={<SitePanel links={<SiteLinks signedIn={true} />} />}
-        trail={
-          <TrailBand
-            items={[...THESIS_TRAIL, { label: "Botanical Sources" }]}
-          />
-        }
+        trail={<TrailBand items={[...THESIS_TRAIL, { label: "Botanical Sources" }]} />}
         showTimerPanel={false}
       />
       <EssayPanel {...PANEL_ESSAY}>

@@ -36,11 +36,7 @@ async function savedFile(file: string): Promise<z.infer<typeof FILE>> {
   return FILE.parse(JSON.parse(await readFile(file, "utf8")));
 }
 
-async function saveFeedback(
-  userId: UserId | null,
-  text: string,
-  day: string,
-): Promise<void> {
+async function saveFeedback(userId: UserId | null, text: string, day: string): Promise<void> {
   await getDb()
     .insert(feedback)
     .values({ userId, text, sentAt: new Date(`${day}T12:00:00Z`) });
@@ -93,10 +89,7 @@ describe("drudgery feedback export", () => {
 
   test("saves everyone's feedback only for an admin", async () => {
     const [ada, ben] = [await testUser(), await testUser()];
-    await getDb()
-      .update(users)
-      .set({ isTestAccount: true })
-      .where(eq(users.id, ben.id));
+    await getDb().update(users).set({ isTestAccount: true }).where(eq(users.id, ben.id));
     await saveFeedback(ben.id, "From Ben", "2026-06-08");
     await saveFeedback(null, "From a visitor", "2026-06-09");
     const folder = scratchDirectory("cli-feedback-all");
@@ -130,10 +123,7 @@ describe("drudgery feedback export", () => {
     const ada = await testUser();
     await makeAdmin(ada.id);
     await signInToCli(site.origin(), ada);
-    await getDb()
-      .update(users)
-      .set({ isAdmin: false })
-      .where(eq(users.id, ada.id));
+    await getDb().update(users).set({ isAdmin: false }).where(eq(users.id, ada.id));
     const file = join(scratchDirectory("cli-feedback-former"), "all.json");
 
     await expect(exportTo(file, "--all")).resolves.toMatchObject({
@@ -189,10 +179,7 @@ Feedback:
     await saveFeedback(ada.id, "From Ada", "2026-06-08");
     await saveFeedback(ben.id, "From Ben", "2026-06-08");
     await saveFeedback(null, "From a visitor", "2026-06-08");
-    await getDb()
-      .update(users)
-      .set({ isTestAccount: true })
-      .where(eq(users.id, ben.id));
+    await getDb().update(users).set({ isTestAccount: true }).where(eq(users.id, ben.id));
     await signInToCli(site.origin(), ada);
     await expect(drudgery("feedback", "read", "--all")).resolves.toStrictEqual({
       status: 1,
@@ -203,9 +190,7 @@ Feedback:
     await makeAdmin(ada.id);
     await signInToCli(site.origin(), ada);
     const usual = await drudgery("feedback", "read", "--all");
-    expect(usual.stdout).toContain(
-      "From any time, with admins, without test accounts",
-    );
+    expect(usual.stdout).toContain("From any time, with admins, without test accounts");
     expect(usual.stdout).toContain("From Ada");
     expect(usual.stdout).toContain("Account: signed out");
     expect(usual.stdout).not.toContain("From Ben");
@@ -232,9 +217,7 @@ Feedback:
     expect(stdout).toContain("Since 2026-06-08 (UTC)\n");
     expect(stdout).toContain("After");
     expect(stdout).not.toContain("Before");
-    await expect(
-      drudgery("feedback", "read", "--since", "2026-06-11"),
-    ).resolves.toMatchObject({
+    await expect(drudgery("feedback", "read", "--since", "2026-06-11")).resolves.toMatchObject({
       status: 1,
       stderr:
         "--since takes a date such as 2026-06-01, or a number of days such as 30d. It can't be in the future.\n",

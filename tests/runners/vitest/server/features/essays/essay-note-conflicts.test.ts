@@ -17,10 +17,7 @@ describe("essay note conflicts", () => {
     await signIn(owner);
     await saveEssayNoteAction({ ...address, text: "Opened" });
     const [note] = await readEssayNotes(owner.id, address);
-    function edit(
-      opened: string,
-      text: string,
-    ): ReturnType<typeof saveEssayNoteAction> {
+    function edit(opened: string, text: string): ReturnType<typeof saveEssayNoteAction> {
       return saveEssayNoteAction({ ...address, id: note?.id, opened, text });
     }
     function changedTo(latest: string): object {
@@ -37,9 +34,7 @@ describe("essay note conflicts", () => {
       doesWriteExpireRead(
         () => readEssayNotes(member.id, address),
         async () => {
-          await expect(edit("Opened", "Member's")).resolves.toStrictEqual(
-            changedTo("Owner's"),
-          );
+          await expect(edit("Opened", "Member's")).resolves.toStrictEqual(changedTo("Owner's"));
         },
       ),
     ).resolves.toBe(false);
@@ -48,18 +43,14 @@ describe("essay note conflicts", () => {
     await edit("Owner's", "Owner's second");
     await signIn(member);
 
-    await expect(edit("Owner's", "Member's")).resolves.toStrictEqual(
-      changedTo("Owner's second"),
-    );
+    await expect(edit("Owner's", "Member's")).resolves.toStrictEqual(changedTo("Owner's second"));
     await expect(readEssayNotes(owner.id, address)).resolves.toMatchObject([
       { text: "Owner's second" },
     ]);
     await expect(edit("Owner's second", "Member's")).resolves.toStrictEqual({
       kind: "saved",
     });
-    await expect(readEssayNotes(owner.id, address)).resolves.toMatchObject([
-      { text: "Member's" },
-    ]);
+    await expect(readEssayNotes(owner.id, address)).resolves.toMatchObject([{ text: "Member's" }]);
   });
 
   test("an edit saves when the note has the new text already, and can't empty a note", async () => {
@@ -89,8 +80,6 @@ describe("essay note conflicts", () => {
       kind: "problem",
       text: t("essay.notes.problem", { max: NOTE_MAX }),
     });
-    await expect(readEssayNotes(owner.id, address)).resolves.toStrictEqual([
-      note,
-    ]);
+    await expect(readEssayNotes(owner.id, address)).resolves.toStrictEqual([note]);
   });
 });

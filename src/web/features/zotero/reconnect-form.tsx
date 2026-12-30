@@ -25,9 +25,7 @@ function ReconnectForm({
   readonly label: string;
 }): JSX.Element {
   const t = useTranslations();
-  const { state, form, busy } = useFormAction(connectZoteroAction, {}, () =>
-    connectUnsent(t),
-  );
+  const { state, form, busy } = useFormAction(connectZoteroAction, {}, () => connectUnsent(t));
   useReportSetupBusy(busy);
   const problem = state.error;
   return (

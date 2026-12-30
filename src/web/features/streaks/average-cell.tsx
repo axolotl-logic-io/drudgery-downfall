@@ -19,11 +19,7 @@ function linePath(line: readonly number[]): string {
     .join(" ");
 }
 
-function AverageLine({
-  line,
-}: {
-  readonly line: readonly number[];
-}): JSX.Element {
+function AverageLine({ line }: { readonly line: readonly number[] }): JSX.Element {
   return (
     <svg
       aria-hidden="true"
@@ -80,9 +76,7 @@ function AverageCell({
         {t.rich(`consistency.${cadence}.rate`, {
           average: formatTenths(average),
           often: (text: ReactNode) => <strong>{text}</strong>,
-          unit: (text: ReactNode) => (
-            <span className="text-xs text-muted">{text}</span>
-          ),
+          unit: (text: ReactNode) => <span className="text-xs text-muted">{text}</span>,
         })}
       </span>
       {change !== undefined && (

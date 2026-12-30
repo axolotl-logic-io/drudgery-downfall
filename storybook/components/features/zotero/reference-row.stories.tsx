@@ -9,9 +9,7 @@ import { ReferenceRow } from "@/web/features/zotero/reference-row.tsx";
 
 const onMove = fn(() => Promise.resolve(true));
 
-function referenceThat(
-  isFound: (reference: ZoteroReference) => boolean,
-): ZoteroReference {
+function referenceThat(isFound: (reference: ZoteroReference) => boolean): ZoteroReference {
   const reference = POPULATED_ZOTERO.references.find(isFound);
   if (reference === undefined) {
     throw new Error("The Zotero samples have no such reference.");

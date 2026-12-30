@@ -66,9 +66,7 @@ describe("a Zotero List passage that can't reach its collection", () => {
         doesWriteExpireRead(
           () => zoteroPassageOf(owner, grimoire),
           async () => {
-            await expect(disconnectZotero(owner.id)).resolves.toBe(
-              "key-unreadable",
-            );
+            await expect(disconnectZotero(owner.id)).resolves.toBe("key-unreadable");
           },
         ),
       ).resolves.toBe(true);
@@ -93,9 +91,7 @@ describe("a Zotero List passage that can't reach its collection", () => {
     const { owner, username, grimoireId, passageId, collectionKey } = grimoire;
     const { references } = await zoteroPassageOf(owner, grimoire);
     const emma = await referenceBy(grimoire, "Austen");
-    const readEssay = await citedParagraph(grimoire, [
-      { id: emma.id, ownText: "Austen 7" },
-    ]);
+    const readEssay = await citedParagraph(grimoire, [{ id: emma.id, ownText: "Austen 7" }]);
 
     await expect(
       doesWriteExpireRead(
@@ -103,17 +99,13 @@ describe("a Zotero List passage that can't reach its collection", () => {
         () => disconnectZotero(owner.id),
       ),
     ).resolves.toBe(true);
-    expect((await zoteroPassageOf(member, grimoire)).unavailable).toBe(
-      "access-ended",
-    );
+    expect((await zoteroPassageOf(member, grimoire)).unavailable).toBe("access-ended");
     await expect(sync(grimoire)).resolves.toBe("access-ended");
 
     await connectZotero(owner, zoteroUsername());
 
     await expect(sync(grimoire)).resolves.toBe("other-account");
-    expect((await zoteroPassageOf(owner, grimoire)).unavailable).toBe(
-      "other-account",
-    );
+    expect((await zoteroPassageOf(owner, grimoire)).unavailable).toBe("other-account");
 
     await connectZotero(owner, username);
     await steerZotero(username, { kind: "delete-collection", collectionKey });
@@ -127,9 +119,7 @@ describe("a Zotero List passage that can't reach its collection", () => {
 
     await expect(
       doesWriteExpireRead(readEssay, async () => {
-        await expect(
-          removeZoteroPassage(owner.id, grimoireId, passageId),
-        ).resolves.toBe("removed");
+        await expect(removeZoteroPassage(owner.id, grimoireId, passageId)).resolves.toBe("removed");
       }),
     ).resolves.toBe(true);
 
@@ -139,8 +129,6 @@ describe("a Zotero List passage that can't reach its collection", () => {
     expect(essay?.current?.citations).toMatchObject([
       { referenceId: null, text: "Austen 7", entry: emma.entry },
     ]);
-    expect(
-      (await readPassages(owner.id, grimoireId)).map(({ id }) => id),
-    ).not.toContain(passageId);
+    expect((await readPassages(owner.id, grimoireId)).map(({ id }) => id)).not.toContain(passageId);
   });
 });

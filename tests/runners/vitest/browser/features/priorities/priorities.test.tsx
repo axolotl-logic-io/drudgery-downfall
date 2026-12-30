@@ -23,9 +23,7 @@ describe("the Prioritize page", () => {
       .element(page.getByRole(...named("heading", t("priorities.question"))))
       .toBeVisible();
 
-    await page
-      .getByRole(...named("button", t("priorities.results.loss")))
-      .click();
+    await page.getByRole(...named("button", t("priorities.results.loss"))).click();
 
     await expect(rating.called).resolves.toStrictEqual([
       { first: FERN.id, second: FOX.id, result: "loss" },

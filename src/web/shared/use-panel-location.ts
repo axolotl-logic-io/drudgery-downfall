@@ -1,15 +1,8 @@
 "use client";
 
-import {
-  type ReadonlyURLSearchParams,
-  usePathname,
-  useSearchParams,
-} from "next/navigation";
+import { type ReadonlyURLSearchParams, usePathname, useSearchParams } from "next/navigation";
 
-function panelLocation(
-  pathname: string | null,
-  search: ReadonlyURLSearchParams | null,
-): string {
+function panelLocation(pathname: string | null, search: ReadonlyURLSearchParams | null): string {
   return `${pathname ?? ""}?${search?.toString() ?? ""}`;
 }
 

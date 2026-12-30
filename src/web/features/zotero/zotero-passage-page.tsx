@@ -35,13 +35,9 @@ function SyncBar({
   const { busy: syncing, request } = useRequest(t("zotero.list.syncFailed"));
   const { passage } = zotero;
   function sync(): void {
-    reportAsyncEventFailure(
-      request(() => syncZoteroPassageAction(grimoireId, passage.id)),
-    );
+    reportAsyncEventFailure(request(() => syncZoteroPassageAction(grimoireId, passage.id)));
   }
-  const label: string = syncing
-    ? t("zotero.list.syncing")
-    : t("zotero.list.sync");
+  const label: string = syncing ? t("zotero.list.syncing") : t("zotero.list.sync");
   return (
     <div className="flex flex-wrap items-center gap-3">
       {owner === true && (
@@ -50,8 +46,7 @@ function SyncBar({
         </Button>
       )}
       <FieldHint className="ms-auto">
-        {t("zotero.list.lastSynced")}{" "}
-        <LocalTime dateTime={zotero.syncedAt} detail="minute" />
+        {t("zotero.list.lastSynced")} <LocalTime dateTime={zotero.syncedAt} detail="minute" />
       </FieldHint>
     </div>
   );
@@ -67,16 +62,12 @@ function syncProblem(
   }
   if (!isOwner) {
     const reason =
-      unavailable === null
-        ? t("zotero.list.failed")
-        : t(`zotero.unavailable.${unavailable}`);
+      unavailable === null ? t("zotero.list.failed") : t(`zotero.unavailable.${unavailable}`);
     return `${reason} ${t("zotero.list.askOwner")}`;
   }
   const texts: string[] = [];
   if (unavailable !== null) {
-    texts.push(
-      t(`zotero.problems.${unavailable}`, { max: MOST_ZOTERO_OBJECTS }),
-    );
+    texts.push(t(`zotero.problems.${unavailable}`, { max: MOST_ZOTERO_OBJECTS }));
   }
   if (lastSyncProblem !== null && lastSyncProblem !== unavailable) {
     texts.push(
@@ -96,9 +87,7 @@ function PassageNotices({
   const t = useTranslations();
   const { unavailable, passage } = zotero;
   const problem = syncProblem(t, zotero, owner);
-  const reconnect =
-    owner &&
-    (unavailable === "access-ended" || unavailable === "other-account");
+  const reconnect = owner && (unavailable === "access-ended" || unavailable === "other-account");
   return (
     <>
       {problem !== undefined && <Notice>{problem}</Notice>}
@@ -136,10 +125,7 @@ function ZoteroPassagePage({
   }
   const { passage, checkable } = zotero;
   const hideChecked = checkable && filter;
-  const [references, showChange] = useOptimistic(
-    zotero.references,
-    withReferenceChange,
-  );
+  const [references, showChange] = useOptimistic(zotero.references, withReferenceChange);
 
   const empty: string = owner
     ? t("zotero.list.empty", { button: t("zotero.list.sync") })
@@ -147,18 +133,9 @@ function ZoteroPassagePage({
   return (
     <PageWorkspace inset="padded" gap={4}>
       <SyncBar grimoireId={grimoireId} zotero={zotero} owner={owner} />
-      <PassageNotices
-        grimoireId={grimoireId}
-        zotero={zotero}
-        owner={owner}
-        outcome={outcome}
-      />
+      <PassageNotices grimoireId={grimoireId} zotero={zotero} owner={owner} outcome={outcome} />
       <div className="flex items-center gap-2">
-        <SearchField
-          label={t("zotero.list.search")}
-          value={search}
-          onValueChange={setSearch}
-        />
+        <SearchField label={t("zotero.list.search")} value={search} onValueChange={setSearch} />
         {checkable === true && (
           <Button
             variant="secondary"

@@ -3,10 +3,7 @@ import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { MarkChange } from "@/domain/features/streaks/streaks.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { addPeriods, periodOf } from "@/rules/features/streaks/streaks.ts";
-import {
-  newCheckOff,
-  openGrimoire,
-} from "@/server/features/experience/check-off-parts.ts";
+import { newCheckOff, openGrimoire } from "@/server/features/experience/check-off-parts.ts";
 import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { checkOff } from "@/server/features/passages/check-off-writes.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
@@ -62,10 +59,7 @@ async function markWithin(
     const { passageId } = task;
     return { kind: "saved", change: { passageId, version: saved.version } };
   }
-  if (
-    period > current ||
-    period < addPeriods(today, cadence, 1 - STREAK_TABLE_PERIODS)
-  ) {
+  if (period > current || period < addPeriods(today, cadence, 1 - STREAK_TABLE_PERIODS)) {
     return { kind: "out-of-range" };
   }
   await saveEndedFights(tx, fighters);

@@ -17,11 +17,7 @@ import { readTasksNow, startingPassages } from "./page-reads-test-kit.ts";
 
 interface TestData {
   readonly grimoire: (name?: string, createdAt?: Date) => Promise<Grimoire>;
-  readonly task: (
-    grimoire: Grimoire,
-    text: string,
-    cadence?: Cadence,
-  ) => Promise<Task>;
+  readonly task: (grimoire: Grimoire, text: string, cadence?: Cadence) => Promise<Task>;
 }
 
 async function testGrimoire(
@@ -40,18 +36,14 @@ async function testGrimoire(
   return { ...grimoire, createdAt };
 }
 
-async function savedPassage(
-  ...save: Parameters<typeof savePassage>
-): Promise<Passage> {
+async function savedPassage(...save: Parameters<typeof savePassage>): Promise<Passage> {
   const saved = await savePassage(...save);
   requireTestCondition(saved.kind === "saved", "The passage was not saved");
   return saved.passage;
 }
 
 async function writeAndReadPassage(
-  ...[user, grimoireId, passageId, change]: Parameters<
-    typeof writePassageContents
-  >
+  ...[user, grimoireId, passageId, change]: Parameters<typeof writePassageContents>
 ): Promise<
   Awaited<ReturnType<typeof writePassageContents>> & {
     readonly passage?: {
@@ -60,12 +52,7 @@ async function writeAndReadPassage(
     };
   }
 > {
-  const written = await writePassageContents(
-    user,
-    grimoireId,
-    passageId,
-    change,
-  );
+  const written = await writePassageContents(user, grimoireId, passageId, change);
   if (written.kind !== "saved") {
     return written;
   }
@@ -96,11 +83,8 @@ function testData(user: User): TestData {
   return {
     grimoire: (name?: string, createdAt?: Date): Promise<Grimoire> =>
       testGrimoire(user.id, name ?? "Test grimoire", createdAt),
-    task: (
-      grimoire: Grimoire,
-      text: string,
-      cadence?: Cadence,
-    ): Promise<Task> => testTask(user.id, grimoire, text, cadence),
+    task: (grimoire: Grimoire, text: string, cadence?: Cadence): Promise<Task> =>
+      testTask(user.id, grimoire, text, cadence),
   };
 }
 

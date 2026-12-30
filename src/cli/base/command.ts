@@ -65,11 +65,7 @@ function withCommands(parser: Parser, commands: readonly Command[]): Parser {
 }
 
 /** Commands that share a first word, such as "analytics". */
-function commandGroup({
-  command: word,
-  describe,
-  commands,
-}: GroupParts): Command {
+function commandGroup({ command: word, describe, commands }: GroupParts): Command {
   return (parser: Parser) => {
     parser.command(
       word,

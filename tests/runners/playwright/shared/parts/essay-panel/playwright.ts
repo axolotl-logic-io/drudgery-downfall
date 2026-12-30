@@ -7,20 +7,13 @@ import type { SiteMessages } from "@/i18n/translate.ts";
 async function open(page: Page): Promise<void> {
   await test.step("essayPanel.open", async () => {
     await click(page.getByRole(...named("button", t("essayPanel.open"))));
-    await expect(
-      page.getByRole(...named("button", t("essayPanel.close"))),
-    ).toBeVisible();
+    await expect(page.getByRole(...named("button", t("essayPanel.close")))).toBeVisible();
   });
 }
 
-async function show(
-  page: Page,
-  tab: keyof SiteMessages["essayPanel"]["tabNames"],
-): Promise<void> {
+async function show(page: Page, tab: keyof SiteMessages["essayPanel"]["tabNames"]): Promise<void> {
   await test.step(`essayPanel.show ${tab}`, async () => {
-    const folder = page.getByRole(
-      ...named("tab", t(`essayPanel.tabNames.${tab}`)),
-    );
+    const folder = page.getByRole(...named("tab", t(`essayPanel.tabNames.${tab}`)));
     await click(folder);
     await expect(folder).toHaveAttribute("aria-selected", "true");
   });

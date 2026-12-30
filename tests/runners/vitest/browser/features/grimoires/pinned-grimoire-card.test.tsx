@@ -88,11 +88,7 @@ describe("a pinned grimoire's card", () => {
       );
 
       await expect
-        .element(
-          section.getByRole(
-            ...named("button", t("grimoiresPage.addTo", { name })),
-          ),
-        )
+        .element(section.getByRole(...named("button", t("grimoiresPage.addTo", { name }))))
         .toBeVisible();
     },
   );
@@ -110,9 +106,7 @@ describe("a pinned grimoire's card", () => {
       )
       .click();
 
-    await expect
-      .element(page.getByRole(...named("menuitemcheckbox", "Tasks")))
-      .toBeChecked();
+    await expect.element(page.getByRole(...named("menuitemcheckbox", "Tasks"))).toBeChecked();
     expect(
       page
         .getByRole("menuitemcheckbox")

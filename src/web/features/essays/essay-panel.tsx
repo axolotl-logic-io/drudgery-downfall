@@ -42,9 +42,7 @@ function EssayPanel({
     | undefined
   >(undefined);
   const open =
-    choice !== undefined && (isWide || choice.location === location)
-      ? choice.expanded
-      : false;
+    choice !== undefined && (isWide || choice.location === location) ? choice.expanded : false;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [slides, setSlides] = useState(false);
   usePanelLayout("essay", open, slides);

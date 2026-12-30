@@ -4,12 +4,10 @@ import { mergeClasses } from "@/web/base/merge-classes.ts";
 type ProgressTone = "primary" | "experience" | "reached";
 
 const TONES: Readonly<Record<ProgressTone, string>> = {
-  primary:
-    "bg-primary/15 [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-value]:bg-primary",
+  primary: "bg-primary/15 [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-value]:bg-primary",
   experience:
     "bg-(--experience-track) [&::-moz-progress-bar]:bg-experience [&::-webkit-progress-value]:bg-experience",
-  reached:
-    "bg-primary/15 [&::-moz-progress-bar]:bg-heal [&::-webkit-progress-value]:bg-heal",
+  reached: "bg-primary/15 [&::-moz-progress-bar]:bg-heal [&::-webkit-progress-value]:bg-heal",
 };
 
 function ProgressBar({

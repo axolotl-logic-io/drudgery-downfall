@@ -24,10 +24,7 @@ import {
   grimoireNameInput,
   refuseGrimoireName,
 } from "@/web/features/grimoires/grimoire-name-input.ts";
-import {
-  focusStarted,
-  isHandledByNext,
-} from "@/web/features/passages/arrival-note.ts";
+import { focusStarted, isHandledByNext } from "@/web/features/passages/arrival-note.ts";
 import { useActionStart } from "@/web/shared/use-notification.ts";
 
 interface Entered {
@@ -80,9 +77,7 @@ function NewGrimoire(): JSX.Element {
           text: t("newGrimoire.failed"),
         };
         try {
-          refusal = await focusStarted(() =>
-            startGrimoireAction({ ...details, submissionId }),
-          );
+          refusal = await focusStarted(() => startGrimoireAction({ ...details, submissionId }));
         } catch (error) {
           if (isHandledByNext(error)) {
             refusal = undefined;
@@ -112,13 +107,7 @@ function NewGrimoire(): JSX.Element {
       onOpenChange={changeOpen}
       initialFocus={grimoireNameInput}
       trigger={
-        <Button
-          busy={starting}
-          className="shrink-0"
-          size="sm"
-          variant="secondary"
-          icon="plus"
-        >
+        <Button busy={starting} className="shrink-0" size="sm" variant="secondary" icon="plus">
           {t("newGrimoire.open")}
         </Button>
       }

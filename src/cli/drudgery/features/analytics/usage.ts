@@ -1,10 +1,7 @@
 import type { CommandAnswer } from "@/cli/base/command.ts";
 import { type Cell, sectionText } from "@/cli/base/table.ts";
 import { readUsage } from "@/cli/shared/read-usage.ts";
-import {
-  type ReportChoices,
-  reportHeading,
-} from "@/cli/shared/report-choices.ts";
+import { type ReportChoices, reportHeading } from "@/cli/shared/report-choices.ts";
 import type { UseReport } from "@/domain/features/analytics/reports.ts";
 
 interface PeriodRow {
@@ -29,24 +26,14 @@ function periodSection<Row extends PeriodRow>(
 
 function usageText(report: UseReport): string {
   return [
-    periodSection(
-      "Active accounts",
-      ["Accounts"],
-      report.activeAccounts,
-      ({ accounts }) => [accounts],
-    ),
+    periodSection("Active accounts", ["Accounts"], report.activeAccounts, ({ accounts }) => [
+      accounts,
+    ]),
     periodSection(
       "Actions",
       ["Action", "Saved", "Refused", "Failed", "Abandoned", "Accounts"],
       report.actions,
-      (row) => [
-        row.action,
-        row.saved,
-        row.refused,
-        row.failed,
-        row.abandoned,
-        row.accounts,
-      ],
+      (row) => [row.action, row.saved, row.refused, row.failed, row.abandoned, row.accounts],
     ),
     periodSection(
       "Pages",
@@ -58,14 +45,7 @@ function usageText(report: UseReport): string {
       "Fights",
       ["Monster", "Fights", "Slain", "Defeated", "Fled", "Accounts"],
       report.fights,
-      (row) => [
-        row.monster,
-        row.fights,
-        row.slain,
-        row.defeated,
-        row.fled,
-        row.accounts,
-      ],
+      (row) => [row.monster, row.fights, row.slain, row.defeated, row.fled, row.accounts],
     ),
   ].join("\n\n");
 }

@@ -1,9 +1,6 @@
 import { afterEach } from "vitest";
 import { setViewport } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import {
-  NARROWEST_VIEWPORT,
-  sidewaysScrolls,
-} from "#tests/shared/sideways-scroll-test-kit.ts";
+import { NARROWEST_VIEWPORT, sidewaysScrolls } from "#tests/shared/sideways-scroll-test-kit.ts";
 
 afterEach(async ({ task }) => {
   if (task.result?.state === "fail") {

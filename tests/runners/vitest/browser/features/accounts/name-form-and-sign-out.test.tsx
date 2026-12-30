@@ -59,21 +59,16 @@ describe("the name form", () => {
       reply: (): ReturnType<typeof setNameAction> =>
         Promise.reject(new TypeError("Failed to fetch")),
     },
-  ])(
-    "$answer is announced and keeps the name, and Save takes focus back",
-    async ({ reply }) => {
-      vi.mocked(setNameAction).mockImplementationOnce(reply);
-      await nameField().fill("Waddles");
-      await button(t("account.saveName")).click();
+  ])("$answer is announced and keeps the name, and Save takes focus back", async ({ reply }) => {
+    vi.mocked(setNameAction).mockImplementationOnce(reply);
+    await nameField().fill("Waddles");
+    await button(t("account.saveName")).click();
 
-      await expect
-        .element(page.getByRole("alert"))
-        .toHaveTextContent(t("account.nameFailed"));
-      await expect.element(nameField()).toBeValid();
-      await expect.element(nameField()).toHaveValue("Waddles");
-      await expect.element(button(t("account.saveName"))).toHaveFocus();
-    },
-  );
+    await expect.element(page.getByRole("alert")).toHaveTextContent(t("account.nameFailed"));
+    await expect.element(nameField()).toBeValid();
+    await expect.element(nameField()).toHaveValue("Waddles");
+    await expect.element(button(t("account.saveName"))).toHaveFocus();
+  });
 
   test("a name that failed to save can be saved on the next try", async () => {
     vi.mocked(setNameAction)
@@ -87,9 +82,7 @@ describe("the name form", () => {
     await button(t("account.saveName")).click();
 
     await expect.element(button(t("account.rename"))).toHaveFocus();
-    await expect
-      .element(page.getByRole("status"))
-      .toHaveTextContent(t("account.nameSaved"));
+    await expect.element(page.getByRole("status")).toHaveTextContent(t("account.nameSaved"));
   });
 
   test("pressing Escape drops the draft and goes back to Rename", async () => {
@@ -120,18 +113,14 @@ describe("the Sign out buttons", () => {
     vi.mocked(signOutAction).mockImplementation(() => redirect("/login"));
 
     await expect(
-      errorPassedOn(<SignOutButtons />, () =>
-        button(t("account.signOut")).click(),
-      ),
+      errorPassedOn(<SignOutButtons />, () => button(t("account.signOut")).click()),
     ).resolves.toMatchObject({ message: "NEXT_REDIRECT" });
   });
 
   test("cancelling signs nothing out", async () => {
     await render(<SignOutButtons />);
     await button(t("account.signOutEverywhere")).click();
-    const dialog = page.getByRole(
-      ...named("alertdialog", t("account.signOutEverywhereTitle")),
-    );
+    const dialog = page.getByRole(...named("alertdialog", t("account.signOutEverywhereTitle")));
     await dialog.getByRole(...named("button", t("account.cancel"))).click();
 
     await expect.element(dialog).not.toBeInTheDocument();

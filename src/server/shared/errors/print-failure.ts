@@ -3,10 +3,7 @@ import { postgresDetails } from "./database-errors.ts";
 
 const MAX_DESCRIBED_DEPTH = 4;
 
-function describeError(
-  error: unknown,
-  depth: number,
-): Readonly<Record<string, unknown>> {
+function describeError(error: unknown, depth: number): Readonly<Record<string, unknown>> {
   if (!(error instanceof Error)) {
     return { value: String(error) };
   }
@@ -30,21 +27,12 @@ function describeError(
   };
 }
 
-type FailureLabel =
-  "app-error" | "email-error" | "tracking-error" | "zotero-error";
+type FailureLabel = "app-error" | "email-error" | "tracking-error" | "zotero-error";
 
 // This only writes to the console. The database client and the tracking writes
 // use it, because saving their failures would need the database again.
-function printFailure(
-  label: FailureLabel,
-  kind: string,
-  operation: string,
-  error: unknown,
-): void {
-  console.error(
-    `[${label}] ${kind} in ${operation}`,
-    JSON.stringify(describeError(error, 0)),
-  );
+function printFailure(label: FailureLabel, kind: string, operation: string, error: unknown): void {
+  console.error(`[${label}] ${kind} in ${operation}`, JSON.stringify(describeError(error, 0)));
 }
 
 export type { FailureLabel };

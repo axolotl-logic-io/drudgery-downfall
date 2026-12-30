@@ -47,9 +47,7 @@ describe("who can export analytics", () => {
     "a request that another site or an address bar starts is refused and not counted: %j",
     async (headers) => {
       await twoUsers();
-      const refused = await Promise.all(
-        Array.from({ length: 6 }, () => askForExport("", headers)),
-      );
+      const refused = await Promise.all(Array.from({ length: 6 }, () => askForExport("", headers)));
 
       expect(refused.map(({ status }) => status)).toStrictEqual(
         Array.from({ length: 6 }, () => 403),
@@ -71,8 +69,7 @@ describe("who can export analytics", () => {
 
     expect(Object.fromEntries(response.headers)).toMatchObject({
       "cache-control": "private, no-store",
-      "content-disposition":
-        'attachment; filename="drudgery-downfall-analytics-2026-06-10.json"',
+      "content-disposition": 'attachment; filename="drudgery-downfall-analytics-2026-06-10.json"',
       "content-type": "application/json",
     });
   });
@@ -97,9 +94,7 @@ describe("who can export analytics", () => {
   test("a second export has to wait for the first, and isn't counted", async () => {
     await twoUsers();
     const first = await askForExport();
-    const during = await Promise.all(
-      Array.from({ length: 6 }, () => exportStatus()),
-    );
+    const during = await Promise.all(Array.from({ length: 6 }, () => exportStatus()));
 
     expect(during).toStrictEqual(Array.from({ length: 6 }, () => 503));
 
@@ -117,9 +112,7 @@ describe("who can export analytics", () => {
     }
     await signIn(await testUser());
 
-    expect(running.map(({ status }) => status)).toStrictEqual(
-      running.map(() => 200),
-    );
+    expect(running.map(({ status }) => status)).toStrictEqual(running.map(() => 200));
     await expect(exportStatus()).resolves.toBe(503);
 
     await Promise.all(running.map(({ body }) => body?.cancel()));
@@ -177,9 +170,7 @@ describe("who can export analytics", () => {
     }
 
     expect(
-      file.errors
-        .filter(({ groupId }) => groupId === group)
-        .map(({ userId }) => userId),
+      file.errors.filter(({ groupId }) => groupId === group).map(({ userId }) => userId),
     ).toHaveLength(3);
     expect(file.errors).toContainEqual(
       expect.objectContaining({
@@ -199,13 +190,9 @@ describe("who can export analytics", () => {
     expect(text).not.toContain("fingerprint-");
     expect(Object.keys(file.explanation.fields)).toStrictEqual(
       expect.arrayContaining(
-        [
-          file.actions,
-          file.pageViews,
-          file.pageSpeeds,
-          file.errors,
-          file.totals,
-        ].flatMap((rows) => Object.keys(rows?.[0] ?? {})),
+        [file.actions, file.pageViews, file.pageSpeeds, file.errors, file.totals].flatMap((rows) =>
+          Object.keys(rows?.[0] ?? {}),
+        ),
       ),
     );
   });

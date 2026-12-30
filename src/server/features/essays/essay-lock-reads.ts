@@ -1,47 +1,22 @@
-import {
-  and,
-  eq,
-  exists,
-  getTableColumns,
-  inArray,
-  or,
-  type SQL,
-  sql,
-} from "drizzle-orm";
+import { and, eq, exists, getTableColumns, inArray, or, type SQL, sql } from "drizzle-orm";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
 import type { ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
-import {
-  type StoredCitation,
-  workKey,
-} from "@/server/features/essays/citation-reads.ts";
+import { type StoredCitation, workKey } from "@/server/features/essays/citation-reads.ts";
 import {
   outlineNode,
   STORED_NODE_FIELDS,
   type StoredNode,
 } from "@/server/features/essays/essay-nodes.ts";
-import {
-  type EssayWrite,
-  essayScope,
-} from "@/server/features/essays/essay-scope.ts";
+import { type EssayWrite, essayScope } from "@/server/features/essays/essay-scope.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
-import {
-  type Row,
-  readRowsSql,
-  readStatement,
-} from "@/server/shared/db/read-rows.ts";
-import {
-  essayCitations,
-  outlineNodes,
-} from "@/server/shared/db/tables/essays.ts";
+import { type Row, readRowsSql, readStatement } from "@/server/shared/db/read-rows.ts";
+import { essayCitations, outlineNodes } from "@/server/shared/db/tables/essays.ts";
 import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import {
-  zoteroPassages,
-  zoteroReferences,
-} from "@/server/shared/db/tables/zotero.ts";
+import { zoteroPassages, zoteroReferences } from "@/server/shared/db/tables/zotero.ts";
 
 type CitationSource = Omit<StoredCitation, "id" | "nodeId" | "ownText">;
 
@@ -62,10 +37,7 @@ interface LockedEssay {
 const CITATION_SOURCE_FIELDS = {
   referenceId: zoteroReferences.id,
   referenceHref: zoteroReferences.href,
-  workKey: workKey(
-    sql`cited_passages.zotero_user_id`,
-    zoteroReferences.itemKey,
-  ),
+  workKey: workKey(sql`cited_passages.zotero_user_id`, zoteroReferences.itemKey),
   worksCited: zoteroReferences.entry,
   defaultText: sql`${zoteroReferences.defaultCitationText}`.mapWith(
     zoteroReferences.defaultCitationText,
@@ -74,9 +46,7 @@ const CITATION_SOURCE_FIELDS = {
 
 const NO_ROWS: SQL<readonly never[]> = sql<readonly never[]>`'[]'::json`;
 
-function nodesColumn({
-  essayId,
-}: EssayAddress): SQL<readonly Row<typeof STORED_NODE_FIELDS>[]> {
+function nodesColumn({ essayId }: EssayAddress): SQL<readonly Row<typeof STORED_NODE_FIELDS>[]> {
   return readRowsSql(
     STORED_NODE_FIELDS,
     (columns) => sql`
@@ -119,10 +89,7 @@ function citationsColumn(
   );
 }
 
-function citedPassages(
-  { grimoireId }: EssayAddress,
-  { references }: ParagraphReads,
-): SQL {
+function citedPassages({ grimoireId }: EssayAddress, { references }: ParagraphReads): SQL {
   if (references.length === 0) {
     return sql``;
   }
@@ -184,11 +151,7 @@ const OUTLINE_ONLY: ParagraphReads = {
   join: false,
 };
 
-async function lockRows({
-  tx,
-  user,
-  address,
-}: EssayWrite): Promise<"locked" | "missing"> {
+async function lockRows({ tx, user, address }: EssayWrite): Promise<"locked" | "missing"> {
   const { rows } = await tx.execute(sql`
     with grimoire as (
       select ${grimoires.id}, ${grimoires.userId} from ${grimoires}

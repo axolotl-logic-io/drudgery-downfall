@@ -1,27 +1,13 @@
 import { type SQL, sql } from "drizzle-orm";
-import {
-  firstKeptDay,
-  startOfUtcDay,
-} from "@/server/features/analytics/counted-rows.ts";
+import { firstKeptDay, startOfUtcDay } from "@/server/features/analytics/counted-rows.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
-import {
-  errorEvents,
-  errorGroups,
-} from "@/server/shared/db/tables/tracked-errors.ts";
-import {
-  actionEvents,
-  pageSpeeds,
-  pageViews,
-} from "@/server/shared/db/tables/usage-events.ts";
+import { errorEvents, errorGroups } from "@/server/shared/db/tables/tracked-errors.ts";
+import { actionEvents, pageSpeeds, pageViews } from "@/server/shared/db/tables/usage-events.ts";
 
 const ROWS_PER_BATCH = 5000;
 
-type EventTable =
-  | typeof actionEvents
-  | typeof errorEvents
-  | typeof pageSpeeds
-  | typeof pageViews;
+type EventTable = typeof actionEvents | typeof errorEvents | typeof pageSpeeds | typeof pageViews;
 
 function deletedRows(table: EventTable, before: SQL): SQL {
   return sql`
@@ -34,10 +20,7 @@ function deletedRows(table: EventTable, before: SQL): SQL {
 
 // Call this only after every finished period has its totals. A row this old is
 // always in a finished day, week and month.
-async function deleteOldRows(
-  tx: Transaction,
-  now: Date,
-): Promise<"finished" | "more-left"> {
+async function deleteOldRows(tx: Transaction, now: Date): Promise<"finished" | "more-left"> {
   const before = databaseInstant(firstKeptDay(now));
   const { rows } = await tx.execute<{ readonly most: number }>(sql`
     with actions as (${deletedRows(actionEvents, before)}),

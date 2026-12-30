@@ -27,11 +27,4 @@ function writingEssay(source: string): string | undefined {
   return source.split(":")[0];
 }
 
-export {
-  changeDay,
-  dayHigh,
-  dayTotal,
-  WORD_DELTA,
-  writingEssay,
-  writingSource,
-};
+export { changeDay, dayHigh, dayTotal, WORD_DELTA, writingEssay, writingSource };

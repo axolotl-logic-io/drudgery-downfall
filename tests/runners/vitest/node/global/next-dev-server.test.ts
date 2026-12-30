@@ -10,25 +10,22 @@ describe("next dev", () => {
     "the development server on %s serves public files and the sign-in page without a file change",
     { timeout: DEV_SERVER_TEST_TIMEOUT_MS },
     async (hostname, { signal }) => {
-      await withDevelopmentServer(
-        { hostname, signal },
-        async (origin): Promise<void> => {
-          const response = await fetch(`${origin}${PUBLIC_FILE}`, {
-            signal,
-          });
+      await withDevelopmentServer({ hostname, signal }, async (origin): Promise<void> => {
+        const response = await fetch(`${origin}${PUBLIC_FILE}`, {
+          signal,
+        });
 
-          expect(response.ok).toBe(true);
+        expect(response.ok).toBe(true);
 
-          const login = await fetch(`${origin}/login`, {
-            redirect: "manual",
-            signal,
-          });
+        const login = await fetch(`${origin}/login`, {
+          redirect: "manual",
+          signal,
+        });
 
-          expect(login.status).toBe(HTTP_STATUS.ok);
+        expect(login.status).toBe(HTTP_STATUS.ok);
 
-          expect(await login.text()).toContain(">Email me a link</button>");
-        },
-      );
+        expect(await login.text()).toContain(">Email me a link</button>");
+      });
     },
   );
 });

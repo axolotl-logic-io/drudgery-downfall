@@ -9,10 +9,7 @@ import { FOX_GRIMOIRE } from "./grimoire-samples.ts";
 
 type EssaySection = Extract<GrimoireSection, { kind: "essay" }>;
 
-function mockGrimoirePage(
-  section: GrimoireSection,
-  grimoire: Grimoire = FOX_GRIMOIRE,
-): void {
+function mockGrimoirePage(section: GrimoireSection, grimoire: Grimoire = FOX_GRIMOIRE): void {
   vi.mocked(readGrimoirePage).mockResolvedValue({ grimoire, section });
 }
 

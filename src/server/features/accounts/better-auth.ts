@@ -7,10 +7,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import type { UserId } from "@/domain/shared/ids.ts";
-import {
-  linkOrigin,
-  newToken,
-} from "@/server/features/accounts/emailed-link.ts";
+import { linkOrigin, newToken } from "@/server/features/accounts/emailed-link.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 import { signInLinkEmail } from "@/server/features/accounts/sign-in-link-email.ts";
 import { hexHmacSha256, hexSha256 } from "@/server/shared/crypto.ts";
@@ -28,26 +25,17 @@ import { databaseErrorCase } from "@/server/shared/errors/database-errors.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
 import { systemNow } from "@/shared/clock.ts";
 import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
-import {
-  SIGN_IN_DESTINATION_PARAMETER,
-  SIGN_IN_LINK_PATH,
-} from "@/shared/constants/routes.ts";
-import {
-  SECONDS_PER_DAY,
-  SECONDS_PER_MINUTE,
-} from "@/shared/constants/time.ts";
+import { SIGN_IN_DESTINATION_PARAMETER, SIGN_IN_LINK_PATH } from "@/shared/constants/routes.ts";
+import { SECONDS_PER_DAY, SECONDS_PER_MINUTE } from "@/shared/constants/time.ts";
 
 const SESSION_DAYS = 30;
 const SIGN_IN_LINK_PREFIX = "magic-link:";
-const LINK_EMAIL: SQL<string | null> =
-  sql`case when ${verifications.value} is json object
+const LINK_EMAIL: SQL<string | null> = sql`case when ${verifications.value} is json object
   then lower(btrim(${verifications.value}::json ->> 'email')) end`;
 const SECRET_PURPOSE = "better-auth secret";
 
 const START_SESSION_BODY = z.object({ userId: z.uuid() });
-const LINK_METADATA = z
-  .object({ destination: z.string().optional() })
-  .optional();
+const LINK_METADATA = z.object({ destination: z.string().optional() }).optional();
 
 const startSession = createAuthEndpoint(
   "/start-session",
@@ -74,9 +62,7 @@ async function deleteSession(token: string): Promise<UserId | undefined> {
     .delete(sessions)
     .where(eq(sessions.token, token))
     .returning({ user: sessions.userId, expiresAt: sessions.expiresAt });
-  return ended !== undefined && ended.expiresAt > systemNow()
-    ? ended.user
-    : undefined;
+  return ended !== undefined && ended.expiresAt > systemNow() ? ended.user : undefined;
 }
 
 const endSession = createAuthEndpoint(
@@ -84,20 +70,12 @@ const endSession = createAuthEndpoint(
   { method: "POST", requireHeaders: true, metadata: { SERVER_ONLY: true } },
   async (ctx) => {
     const { authCookies, secret } = ctx.context;
-    const token = await ctx.getSignedCookie(
-      authCookies.sessionToken.name,
-      secret,
-    );
+    const token = await ctx.getSignedCookie(authCookies.sessionToken.name, secret);
     if (typeof token === "string" && token !== "") {
       try {
         return ctx.json({ user: await deleteSession(token) });
       } catch (error) {
-        logFailure(
-          "app-error",
-          databaseErrorCase(error) ?? "unknown",
-          "endSession",
-          error,
-        );
+        logFailure("app-error", databaseErrorCase(error) ?? "unknown", "endSession", error);
       }
     }
     return ctx.json({ user: undefined });
@@ -152,11 +130,7 @@ type AuthOptions = Omit<BetterAuthOptions, "user"> & {
 
 const FAILED_SESSION_READ = "INTERNAL_SERVER_ERROR";
 
-function logBetterAuth(
-  level: string,
-  message: string,
-  ...details: readonly unknown[]
-): void {
+function logBetterAuth(level: string, message: string, ...details: readonly unknown[]): void {
   if (message === FAILED_SESSION_READ) {
     return;
   }
@@ -178,10 +152,7 @@ const SITE_AUTH_TABLES: {
   sessionRelations,
 };
 
-const SITE_AUTH_OPTIONS: Omit<
-  AuthOptions,
-  "secret" | "baseURL" | "database" | "plugins"
-> = {
+const SITE_AUTH_OPTIONS: Omit<AuthOptions, "secret" | "baseURL" | "database" | "plugins"> = {
   logger: { log: logBetterAuth },
   telemetry: { enabled: false },
   rateLimit: { enabled: false },

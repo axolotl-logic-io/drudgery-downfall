@@ -23,15 +23,8 @@ import {
 } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import {
-  errorEvents,
-  errorGroups,
-} from "@/server/shared/db/tables/tracked-errors.ts";
-import {
-  actionEvents,
-  pageSpeeds,
-  pageViews,
-} from "@/server/shared/db/tables/usage-events.ts";
+import { errorEvents, errorGroups } from "@/server/shared/db/tables/tracked-errors.ts";
+import { actionEvents, pageSpeeds, pageViews } from "@/server/shared/db/tables/usage-events.ts";
 import { PAGE_ROWS } from "@/server/shared/export/export-parts.ts";
 import { EXPORT_ENDING } from "@/shared/constants/export-file.ts";
 
@@ -39,9 +32,7 @@ const ERROR_ROWS = /^declare .*"error_events"/su;
 const SECTIONS = ["actions", "pageViews", "pageSpeeds", "errors"] as const;
 
 function columnsOf(table: Table, ...leftOut: readonly string[]): Set<string> {
-  return new Set(Object.keys(getTableColumns(table))).difference(
-    new Set(leftOut),
-  );
+  return new Set(Object.keys(getTableColumns(table))).difference(new Set(leftOut));
 }
 
 function fieldsOf(rows: ExportFile["actions"]): Set<string> {
@@ -61,9 +52,7 @@ describe("the export of a person's own records", () => {
     const file = await readExport();
 
     expect(file.accountId).toBe(her.id);
-    expect(SECTIONS.map((name) => file[name].length)).toStrictEqual([
-      1, 1, 1, 1,
-    ]);
+    expect(SECTIONS.map((name) => file[name].length)).toStrictEqual([1, 1, 1, 1]);
     expect(file.totals).toBeUndefined();
     expect(JSON.stringify(file)).not.toContain(other.id);
     expect(file.actions[0]).toMatchObject({
@@ -91,33 +80,19 @@ describe("the export of a person's own records", () => {
 
     const file = await readExport();
 
-    expect(fieldsOf(file.actions)).toStrictEqual(
-      columnsOf(actionEvents, "userId"),
-    );
-    expect(fieldsOf(file.pageViews)).toStrictEqual(
-      columnsOf(pageViews, "userId"),
-    );
-    expect(fieldsOf(file.pageSpeeds)).toStrictEqual(
-      columnsOf(pageSpeeds, "userId"),
-    );
+    expect(fieldsOf(file.actions)).toStrictEqual(columnsOf(actionEvents, "userId"));
+    expect(fieldsOf(file.pageViews)).toStrictEqual(columnsOf(pageViews, "userId"));
+    expect(fieldsOf(file.pageSpeeds)).toStrictEqual(columnsOf(pageSpeeds, "userId"));
     expect(fieldsOf(file.errors)).toStrictEqual(
       columnsOf(errorEvents, "userId").union(
-        columnsOf(
-          errorGroups,
-          "id",
-          "fingerprint",
-          "firstSeenAt",
-          "lastSeenAt",
-        ),
+        columnsOf(errorGroups, "id", "fingerprint", "firstSeenAt", "lastSeenAt"),
       ),
     );
 
     const explained = Object.keys(file.explanation.fields);
 
     expect(explained).toStrictEqual(
-      expect.arrayContaining(
-        SECTIONS.flatMap((name) => [...fieldsOf(file[name])]),
-      ),
+      expect.arrayContaining(SECTIONS.flatMap((name) => [...fieldsOf(file[name])])),
     );
   });
 
@@ -156,9 +131,7 @@ describe("the export of a person's own records", () => {
       new Set(saved.map(({ id }) => id)),
     );
     // Three tables without rows, and three pages and the end of this one.
-    expect(statements.filter((text) => text.startsWith("fetch"))).toHaveLength(
-      7,
-    );
+    expect(statements.filter((text) => text.startsWith("fetch"))).toHaveLength(7);
   });
 
   test("leaves out a row that is saved while the file is being made", async () => {

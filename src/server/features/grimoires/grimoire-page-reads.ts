@@ -3,19 +3,11 @@ import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts";
 import type { GrimoirePeople } from "@/domain/features/grimoires/membership.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
-import {
-  CONTENT_OF,
-  LIST_PASSAGE_KIND,
-  type Passage,
-} from "@/domain/features/passages/passage.ts";
+import { CONTENT_OF, LIST_PASSAGE_KIND, type Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
-import {
-  GRIMOIRE_ID,
-  type GrimoireId,
-  type UserId,
-} from "@/domain/shared/ids.ts";
+import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import {
   type EssayContent,
@@ -23,38 +15,20 @@ import {
   toEssayContent,
 } from "@/server/features/essays/essay-content-reads.ts";
 import { folioColumn } from "@/server/features/grimoires/folio-columns.ts";
-import {
-  type Folio,
-  toFolio,
-} from "@/server/features/grimoires/folio-reads.ts";
-import {
-  GRIMOIRE_FIELDS,
-  toGrimoire,
-} from "@/server/features/grimoires/grimoire-reads.ts";
+import { type Folio, toFolio } from "@/server/features/grimoires/folio-reads.ts";
+import { GRIMOIRE_FIELDS, toGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import { SHARING_COLUMNS } from "@/server/features/grimoires/grimoire-sharing.ts";
-import {
-  peopleColumn,
-  toGrimoirePeople,
-} from "@/server/features/grimoires/membership-reads.ts";
-import {
-  movesColumn,
-  toMoveChoices,
-} from "@/server/features/passages/passage-move-reads.ts";
+import { peopleColumn, toGrimoirePeople } from "@/server/features/grimoires/membership-reads.ts";
+import { movesColumn, toMoveChoices } from "@/server/features/passages/passage-move-reads.ts";
 import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import { tasksColumn } from "@/server/features/passages/task-reads.ts";
 import { tallyColumn } from "@/server/features/tallies/tally-reads.ts";
-import {
-  toZoteroPassage,
-  zoteroColumn,
-} from "@/server/features/zotero/zotero-passage-reads.ts";
+import { toZoteroPassage, zoteroColumn } from "@/server/features/zotero/zotero-passage-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { secondsToMidnight } from "@/server/shared/db/grimoire-read-cache.ts";
 import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
-import {
-  grimoireOpenTo,
-  passageOpenTo,
-} from "@/server/shared/db/owner-scope.ts";
+import { grimoireOpenTo, passageOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
 import { readObject, readWhen } from "@/server/shared/db/read-rows.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
@@ -98,19 +72,11 @@ interface GrimoirePage {
   readonly section: GrimoireSection;
 }
 
-const TODAY: SQL<string> = dateInTimeZone(
-  databaseInstant(),
-  sql`${users.timeZone}`,
-);
+const TODAY: SQL<string> = dateInTimeZone(databaseInstant(), sql`${users.timeZone}`);
 
-const DATED: ReadonlySet<GrimoireSection["kind"]> = new Set([
-  "overview",
-  "list",
-  "essay",
-]);
+const DATED: ReadonlySet<GrimoireSection["kind"]> = new Set(["overview", "list", "essay"]);
 
-type ValueOf<F extends (...parameters: never) => SQL> =
-  ReturnType<F>["_"]["type"];
+type ValueOf<F extends (...parameters: never) => SQL> = ReturnType<F>["_"]["type"];
 
 interface Content {
   readonly people: ValueOf<typeof peopleColumn> | null;

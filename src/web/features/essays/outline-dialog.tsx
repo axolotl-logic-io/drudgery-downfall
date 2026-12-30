@@ -10,10 +10,7 @@ import {
 } from "@/domain/features/essays/outline.ts";
 import { PASSAGE_WORD } from "@/domain/features/passages/passage.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
-import {
-  outlineBranch,
-  outlineChildren,
-} from "@/shared/features/essays/outline.ts";
+import { outlineBranch, outlineChildren } from "@/shared/features/essays/outline.ts";
 import { Button } from "@/web/base/button.tsx";
 import { DialogActions, DialogCancel } from "@/web/base/dialog-actions.tsx";
 import { SelectField, TextField } from "@/web/base/field.tsx";

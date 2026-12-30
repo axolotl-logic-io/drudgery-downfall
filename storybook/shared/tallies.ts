@@ -3,9 +3,7 @@ import { TASK_ID } from "@/domain/features/passages/task.ts";
 import type { Tally } from "@/domain/features/tallies/tally.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 
-const TALLY_PASSAGE_ID = PASSAGE_ID.parse(
-  "44444444-4444-4444-8444-444444444401",
-);
+const TALLY_PASSAGE_ID = PASSAGE_ID.parse("44444444-4444-4444-8444-444444444401");
 const TALLY_TODAY: LocalDate = "2026-12-19";
 
 const SEVEN_DAY_TALLY: Tally = {

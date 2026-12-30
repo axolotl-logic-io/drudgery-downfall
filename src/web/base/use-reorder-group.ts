@@ -1,24 +1,12 @@
 "use client";
 
-import {
-  createContext,
-  type RefObject,
-  use,
-  useCallback,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { createContext, type RefObject, use, useCallback, useMemo, useRef, useState } from "react";
 import { type Drop, type Point, rowAt } from "@/web/base/placement-target.ts";
 
 interface ReorderZone {
   readonly key: string;
   readonly area: RefObject<HTMLElement | null>;
-  readonly transfer: (
-    id: string,
-    to: string,
-    before: string | undefined,
-  ) => Promise<boolean>;
+  readonly transfer: (id: string, to: string, before: string | undefined) => Promise<boolean>;
 }
 
 interface Zone {
@@ -35,29 +23,20 @@ interface Crossing {
 interface ReorderGroupState {
   readonly over: Crossing | undefined;
   readonly join: (key: string, zone: Zone) => () => void;
-  readonly cross: (
-    from: string,
-    dragged: string,
-    point: Point,
-  ) => Crossing | undefined;
+  readonly cross: (from: string, dragged: string, point: Point) => Crossing | undefined;
   readonly end: () => void;
   readonly arrive: (zone: string, id: string | undefined) => void;
   readonly arriving: (zone: string) => string | undefined;
 }
 
-const ReorderGroupContext = createContext<ReorderGroupState | undefined>(
-  undefined,
-);
+const ReorderGroupContext = createContext<ReorderGroupState | undefined>(undefined);
 ReorderGroupContext.displayName = "ReorderGroup";
 
 function isInside(box: DOMRect, { x, y }: Point): boolean {
   return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
 }
 
-function isSameCrossing(
-  a: Crossing | undefined,
-  b: Crossing | undefined,
-): boolean {
+function isSameCrossing(a: Crossing | undefined, b: Crossing | undefined): boolean {
   return (
     a?.zone === b?.zone &&
     a?.dragged === b?.dragged &&
@@ -96,9 +75,7 @@ function crossingAt(
 
 function useReorderGroupState(): ReorderGroupState {
   const zonesRef = useRef(new Map<string, Zone>());
-  const arrivalRef = useRef<
-    { readonly zone: string; readonly id: string } | undefined
-  >(undefined);
+  const arrivalRef = useRef<{ readonly zone: string; readonly id: string } | undefined>(undefined);
   const [over, setOver] = useState<Crossing | undefined>(undefined);
   const join = useCallback((key: string, zone: Zone): (() => void) => {
     zonesRef.current.set(key, zone);
@@ -108,19 +85,16 @@ function useReorderGroupState(): ReorderGroupState {
       }
     };
   }, []);
-  const cross = useCallback(
-    (from: string, dragged: string, point: Point): Crossing | undefined => {
-      const found = crossingAt(zonesRef.current, from, dragged, point);
-      setOver((previous) => {
-        if (isSameCrossing(previous, found)) {
-          return previous;
-        }
-        return found;
-      });
+  const cross = useCallback((from: string, dragged: string, point: Point): Crossing | undefined => {
+    const found = crossingAt(zonesRef.current, from, dragged, point);
+    setOver((previous) => {
+      if (isSameCrossing(previous, found)) {
+        return previous;
+      }
       return found;
-    },
-    [],
-  );
+    });
+    return found;
+  }, []);
   const end = useCallback((): void => {
     setOver(undefined);
   }, []);
@@ -153,9 +127,4 @@ function useHasCrossingInto(zone: string): boolean {
 }
 
 export type { Crossing, ReorderZone };
-export {
-  ReorderGroupContext,
-  useHasCrossingInto,
-  useReorderGroup,
-  useReorderGroupState,
-};
+export { ReorderGroupContext, useHasCrossingInto, useReorderGroup, useReorderGroupState };

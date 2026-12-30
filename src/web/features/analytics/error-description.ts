@@ -1,9 +1,6 @@
 import { unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
-import type {
-  BROWSER_ERRORS,
-  Breadcrumb,
-} from "@/domain/features/analytics/error-report.ts";
+import type { BROWSER_ERRORS, Breadcrumb } from "@/domain/features/analytics/error-report.ts";
 import { ERROR_NAME_MAX } from "@/shared/constants/analytics.ts";
 import { cleanStack } from "@/shared/features/analytics/clean-stack.ts";
 import { cleanText } from "@/shared/features/analytics/clean-text.ts";
@@ -14,8 +11,7 @@ type SentErrors = z.input<typeof BROWSER_ERRORS>;
 type SentError = SentErrors["errors"][number];
 
 const DIGEST_FORM = /^[\w-]{1,80}(?:@E\d{1,10})?$/u;
-const GRIMOIRE_PAGE =
-  /^\/grimoires\/(?<grimoireId>[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})\/?$/iu;
+const GRIMOIRE_PAGE = /^\/grimoires\/(?<grimoireId>[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})\/?$/iu;
 const FIRST_ADDRESS = /(?<scheme>[a-z][a-z\d+.-]*):\/\//iu;
 const EXTENSION_SCHEME = /-extension$|^webkit-masked-url$|^user-?script$/iu;
 

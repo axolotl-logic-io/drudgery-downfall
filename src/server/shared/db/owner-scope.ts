@@ -26,12 +26,7 @@ function grimoireOpenTo(user: UserId): SQL {
     new QueryBuilder()
       .select({ grimoireId: grimoireMembers.grimoireId })
       .from(grimoireMembers)
-      .where(
-        and(
-          eq(grimoireMembers.grimoireId, grimoires.id),
-          eq(grimoireMembers.userId, user),
-        ),
-      ),
+      .where(and(eq(grimoireMembers.grimoireId, grimoires.id), eq(grimoireMembers.userId, user))),
   )})`;
 }
 

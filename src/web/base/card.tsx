@@ -27,18 +27,10 @@ function Card({
   readonly as?: ElementType;
   readonly className?: string;
 }): JSX.Element {
-  return (
-    <Tag
-      {...props}
-      className={mergeClasses(CARD_STYLE, TONES[tone], className)}
-    />
-  );
+  return <Tag {...props} className={mergeClasses(CARD_STYLE, TONES[tone], className)} />;
 }
 
-function CardHeader({
-  className,
-  ...props
-}: ComponentPropsWithRef<"div">): JSX.Element {
+function CardHeader({ className, ...props }: ComponentPropsWithRef<"div">): JSX.Element {
   return (
     <div
       {...props}
@@ -50,10 +42,7 @@ function CardHeader({
   );
 }
 
-function CardBody({
-  className,
-  ...props
-}: ComponentPropsWithRef<"div">): JSX.Element {
+function CardBody({ className, ...props }: ComponentPropsWithRef<"div">): JSX.Element {
   return <div {...props} className={mergeClasses("min-w-0 p-3", className)} />;
 }
 

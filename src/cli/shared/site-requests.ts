@@ -2,10 +2,7 @@ import type { z } from "zod";
 import { CommandError } from "@/cli/base/command-error.ts";
 import { siteOrigin } from "@/cli/shared/settings.ts";
 import { accessToken, SIGNED_OUT } from "@/cli/shared/sign-in-server.ts";
-import {
-  CLI_PROBLEM_ANSWER,
-  type CliProblem,
-} from "@/domain/features/accounts/cli-account.ts";
+import { CLI_PROBLEM_ANSWER, type CliProblem } from "@/domain/features/accounts/cli-account.ts";
 
 const REQUEST_MS = 90_000;
 const NO_CONNECTION = "The site can't be reached. Try again.";
@@ -49,12 +46,7 @@ interface SiteRequest extends ReadOptions {
 }
 
 /** Asks the site as the person who signed in. */
-async function askSite({
-  path,
-  query,
-  words = {},
-  signal,
-}: SiteRequest): Promise<Response> {
+async function askSite({ path, query, words = {}, signal }: SiteRequest): Promise<Response> {
   const origin = siteOrigin();
   const url = new URL(path, origin);
   url.search = query?.toString() ?? "";
@@ -65,8 +57,7 @@ async function askSite({
     response = await fetch(url, {
       headers,
       redirect: "error",
-      signal:
-        signal === undefined ? timeout : AbortSignal.any([timeout, signal]),
+      signal: signal === undefined ? timeout : AbortSignal.any([timeout, signal]),
     });
   } catch (error) {
     throw new CommandError(NO_CONNECTION, { cause: error });

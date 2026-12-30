@@ -10,10 +10,7 @@ import {
   stopCurrentTimerAction,
 } from "@/actions/features/timer/current-timer-actions.ts";
 import type { CurrentTimer } from "@/domain/features/timer/current-timer.ts";
-import {
-  readCurrentTimer,
-  readSharedTimer,
-} from "@/server/features/timer/current-timer-reads.ts";
+import { readCurrentTimer, readSharedTimer } from "@/server/features/timer/current-timer-reads.ts";
 import {
   startCurrentTimer,
   stopCurrentTimer,
@@ -51,10 +48,7 @@ describe("the timer an account saved", () => {
 describe("starting a timer", () => {
   test("adds it to the history, unless it changes nothing", async () => {
     const { id } = await testUser();
-    function start(
-      durations: typeof FIRST,
-      atMs: number,
-    ): Promise<CurrentTimer> {
+    function start(durations: typeof FIRST, atMs: number): Promise<CurrentTimer> {
       return startCurrentTimer(id, durations, () => atMs);
     }
 
@@ -63,9 +57,11 @@ describe("starting a timer", () => {
     const third = await start(THIRD, LAST_MS);
 
     await expect(start(THIRD, LAST_MS)).resolves.toStrictEqual(third);
-    expect(
-      (await readCurrentTimer(id)).history.map(({ fromMs }) => fromMs),
-    ).toStrictEqual([START_MS, NEXT_MS, LAST_MS]);
+    expect((await readCurrentTimer(id)).history.map(({ fromMs }) => fromMs)).toStrictEqual([
+      START_MS,
+      NEXT_MS,
+      LAST_MS,
+    ]);
   });
 
   test("a start that another one overtakes starts from what it saved", async () => {
@@ -85,10 +81,7 @@ describe("starting a timer", () => {
 
     const [settled] = await writeWhileHeld(
       async (tx, startWrites) => {
-        await tx
-          .update(accountTimers)
-          .set(overtaking)
-          .where(eq(accountTimers.userId, id));
+        await tx.update(accountTimers).set(overtaking).where(eq(accountTimers.userId, id));
         await startWrites();
       },
       () => startCurrentTimer(id, THIRD, () => LAST_MS),
@@ -131,9 +124,7 @@ describe("starting a timer", () => {
 
     await expect(readCurrentTimer(id)).resolves.toStrictEqual({
       revision: 5,
-      history: [
-        { schedule: { ...FIRST, startMs: START_MS }, fromMs: START_MS },
-      ],
+      history: [{ schedule: { ...FIRST, startMs: START_MS }, fromMs: START_MS }],
     });
   });
 
@@ -160,9 +151,7 @@ describe("starting a timer", () => {
       kind: "problem",
       text: t("timer.startFailed"),
     });
-    await expect(readCurrentTimer(other.id)).resolves.toStrictEqual(
-      EMPTY_TIMER,
-    );
+    await expect(readCurrentTimer(other.id)).resolves.toStrictEqual(EMPTY_TIMER);
   });
 });
 
@@ -189,14 +178,9 @@ describe("stopping a timer", () => {
       schedule: null,
     });
 
-    await expect(
-      startCurrentTimer(id, FIRST, () => LAST_MS),
-    ).resolves.toStrictEqual({
+    await expect(startCurrentTimer(id, FIRST, () => LAST_MS)).resolves.toStrictEqual({
       revision: 3,
-      history: [
-        first,
-        { schedule: { ...FIRST, startMs: LAST_MS }, fromMs: LAST_MS },
-      ],
+      history: [first, { schedule: { ...FIRST, startMs: LAST_MS }, fromMs: LAST_MS }],
     });
   });
 
@@ -213,10 +197,7 @@ describe("stopping a timer", () => {
     await stopCurrentTimer(id, revision, () => LAST_MS);
     const restarted = await startCurrentTimer(id, SECOND, () => NEXT_MS);
 
-    expect(restarted.history.map(({ fromMs }) => fromMs)).toStrictEqual([
-      START_MS,
-      LAST_MS,
-    ]);
+    expect(restarted.history.map(({ fromMs }) => fromMs)).toStrictEqual([START_MS, LAST_MS]);
     await expect(readCurrentTimer(id)).resolves.toStrictEqual(restarted);
   });
 
@@ -225,9 +206,7 @@ describe("stopping a timer", () => {
     await startCurrentTimer(id, FIRST, () => START_MS);
     const second = await startCurrentTimer(id, SECOND, () => NEXT_MS);
 
-    await expect(stopCurrentTimer(id, 1, () => LAST_MS)).resolves.toStrictEqual(
-      second,
-    );
+    await expect(stopCurrentTimer(id, 1, () => LAST_MS)).resolves.toStrictEqual(second);
     await expect(readCurrentTimer(id)).resolves.toStrictEqual(second);
   });
 
@@ -241,10 +220,7 @@ describe("stopping a timer", () => {
 
     const [settled] = await writeWhileHeld(
       async (tx, startWrites) => {
-        await tx
-          .update(accountTimers)
-          .set(overtaking)
-          .where(eq(accountTimers.userId, id));
+        await tx.update(accountTimers).set(overtaking).where(eq(accountTimers.userId, id));
         await startWrites();
       },
       () => stopCurrentTimer(id, 1, () => LAST_MS),
@@ -274,9 +250,9 @@ describe("stopping a timer", () => {
       revision: 2,
       schedule: null,
     });
-    await expect(
-      stopCurrentTimerAction({ account: other.id, revision: 1 }),
-    ).resolves.toStrictEqual({ kind: "problem", text: t("timer.stopFailed") });
+    await expect(stopCurrentTimerAction({ account: other.id, revision: 1 })).resolves.toStrictEqual(
+      { kind: "problem", text: t("timer.stopFailed") },
+    );
     await expect(readCurrentTimer(other.id)).resolves.toStrictEqual(running);
   });
 });

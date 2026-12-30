@@ -19,10 +19,7 @@ import { TaskDialogs } from "@/web/features/passages/task-dialogs.tsx";
 import type { Refuse } from "@/web/features/passages/task-draft.ts";
 import { TaskRow } from "@/web/features/passages/task-row.tsx";
 import { useKeptFocus } from "@/web/features/passages/use-kept-focus.ts";
-import {
-  type PassageChangeAction,
-  runIn,
-} from "@/web/features/passages/use-passage-changes.ts";
+import { type PassageChangeAction, runIn } from "@/web/features/passages/use-passage-changes.ts";
 import type { TaskRuns } from "@/web/features/passages/use-task-runs.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
 
@@ -109,10 +106,7 @@ function Inbox({
   const [dialog, setDialog] = useState<InboxDialog | undefined>();
   const focusNext = useNextFocus();
   const keepFocus = useKeptFocus(() => rootRef.current);
-  function focusAfter(
-    task: InboxTask,
-    control: "[data-snooze]" | "input",
-  ): void {
+  function focusAfter(task: InboxTask, control: "[data-snooze]" | "input"): void {
     const index = awake.indexOf(task);
     const next = awake[index + 1] ?? awake[index - 1];
     focusNext(() =>
@@ -123,11 +117,7 @@ function Inbox({
           ),
     );
   }
-  function didSave(
-    task: InboxTask,
-    change: TaskChange,
-    refuse?: Refuse,
-  ): Promise<boolean> {
+  function didSave(task: InboxTask, change: TaskChange, refuse?: Refuse): Promise<boolean> {
     if (change.kind === "check") {
       focusAfter(task, "input");
       return onCheckOff(task);
@@ -183,10 +173,7 @@ function Inbox({
         <TaskDialogs
           dialog={dialog.choice}
           passage={dialog.task.passage}
-          passageHref={grimoirePath(
-            dialog.task.grimoire.id,
-            dialog.task.passage.id,
-          )}
+          passageHref={grimoirePath(dialog.task.grimoire.id, dialog.task.passage.id)}
           contents={NO_CONTENTS}
           grimoireId={dialog.task.grimoire.id}
           moveGrimoires={moveGrimoires}

@@ -30,11 +30,7 @@ async function prefer(user: User, winner: Task, loser: Task): Promise<void> {
   requireTestCondition(outcome === "saved", "The result was not saved");
 }
 
-async function checkOff(
-  user: User,
-  grimoire: Grimoire,
-  { id }: Task,
-): Promise<void> {
+async function checkOff(user: User, grimoire: Grimoire, { id }: Task): Promise<void> {
   const { tasks } = await startingPassages(user.id, grimoire.id);
   const { kind } = await writePassageContents(user.id, grimoire.id, tasks.id, {
     kind: "check",
@@ -92,9 +88,7 @@ describe("the ranking of tasks", () => {
     expect(first).toMatchObject({ id: fox.id });
     expect(first?.rating).toBeGreaterThan(rating);
     expect(first?.volatility).not.toBe(volatility);
-    expect(second?.rating).toBeGreaterThan(
-      first?.rating ?? Number.POSITIVE_INFINITY,
-    );
+    expect(second?.rating).toBeGreaterThan(first?.rating ?? Number.POSITIVE_INFINITY);
     expect(last?.rating).toBeLessThan(rating);
   });
 
@@ -121,15 +115,11 @@ describe("the ranking of tasks", () => {
     const den = await data.task(grimoire, "Sweep the den", "daily");
     await checkOff(user, grimoire, fern);
 
-    await expect(rankingOf(user)).resolves.toMatchObject([
-      { id: den.id, checkedOff: false },
-    ]);
+    await expect(rankingOf(user)).resolves.toMatchObject([{ id: den.id, checkedOff: false }]);
 
     await checkOff(user, grimoire, den);
 
-    await expect(rankingOf(user)).resolves.toMatchObject([
-      { id: den.id, checkedOff: true },
-    ]);
+    await expect(rankingOf(user)).resolves.toMatchObject([{ id: den.id, checkedOff: true }]);
   });
 
   test("leaves out the tasks of a deleted grimoire", async () => {

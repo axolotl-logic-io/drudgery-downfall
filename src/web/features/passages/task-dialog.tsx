@@ -7,10 +7,7 @@ import type { Task, TaskChange } from "@/domain/features/passages/task.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { changeStatus } from "@/web/features/passages/change-status.ts";
 import type { Refuse, TaskDraft } from "@/web/features/passages/task-draft.ts";
-import {
-  type ValidateText,
-  validateNewText,
-} from "@/web/features/passages/task-editor.ts";
+import { type ValidateText, validateNewText } from "@/web/features/passages/task-editor.ts";
 import { TaskFormDialog } from "@/web/features/passages/task-form-dialog.tsx";
 import type { PassageChanges } from "@/web/features/passages/use-passage-changes.ts";
 import { itemWords } from "@/web/shared/features/passages/item-words.ts";

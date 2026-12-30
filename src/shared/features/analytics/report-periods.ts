@@ -26,11 +26,7 @@ function periodStart(day: Date, period: TotalPeriod): Date {
  * leaves out the ones that nobody used the site in. Its first week can start
  * before the report does.
  */
-function periodStarts(
-  since: string,
-  until: Date,
-  period: ChartPeriod,
-): readonly string[] {
+function periodStarts(since: string, until: Date, period: ChartPeriod): readonly string[] {
   const starts: string[] = [];
   let start = periodStart(new Date(since), period);
   while (start <= until) {

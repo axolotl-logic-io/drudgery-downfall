@@ -78,8 +78,7 @@ describe("bottom notification", () => {
   });
 
   test("after the address changes, shows a late problem but no late confirmation", async () => {
-    const requested =
-      Promise.withResolvers<ReturnType<typeof useNotification>>();
+    const requested = Promise.withResolvers<ReturnType<typeof useNotification>>();
     const requester = <Requester label={SAVE} onRequest={requested.resolve} />;
     const { rerender } = await renderInSite(requester);
     await page.getByRole(...named("button", SAVE)).click();

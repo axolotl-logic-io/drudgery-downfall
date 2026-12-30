@@ -30,9 +30,7 @@ export const SaveFails = meta.story({
     })),
   },
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
-    await userEvent.click(
-      canvas.getByRole("button", { name: t("essay.notes.save") }),
-    );
+    await userEvent.click(canvas.getByRole("button", { name: t("essay.notes.save") }));
     await expect(await canvas.findByRole("alert")).toHaveTextContent(TOO_LONG);
   },
 });
@@ -46,9 +44,7 @@ export const Changed = meta.story({
     })),
   },
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
-    await userEvent.click(
-      canvas.getByRole("button", { name: t("essay.notes.save") }),
-    );
+    await userEvent.click(canvas.getByRole("button", { name: t("essay.notes.save") }));
     await expect(await canvas.findByText(NEWER_TEXT)).toBeVisible();
   },
 });

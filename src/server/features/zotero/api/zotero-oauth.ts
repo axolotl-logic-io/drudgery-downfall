@@ -8,10 +8,7 @@ import {
   textOf,
 } from "@/server/features/zotero/api/zotero-request.ts";
 import { hmac, randomText } from "@/server/shared/crypto.ts";
-import {
-  readZoteroClientIfSet,
-  readZoteroOrigins,
-} from "@/server/shared/env.ts";
+import { readZoteroClientIfSet, readZoteroOrigins } from "@/server/shared/env.ts";
 import { systemNow } from "@/shared/clock.ts";
 import { MS_PER_SECOND } from "@/shared/constants/time.ts";
 
@@ -42,8 +39,7 @@ const KEY_RESPONSE = z.object({
 function percent(value: string): string {
   return encodeURIComponent(value).replace(
     UNRESERVED_EXTRA,
-    (mark: string): string =>
-      `%${mark.charCodeAt(0).toString(HEX).toUpperCase()}`,
+    (mark: string): string => `%${mark.charCodeAt(0).toString(HEX).toUpperCase()}`,
   );
 }
 
@@ -99,18 +95,11 @@ function signedHeader(
     .map(([name, value]) => `${name}=${value}`)
     .join("&");
   const base = ["POST", percent(url), percent(normalized)].join("&");
-  const signature = hmac(
-    "sha1",
-    `${percent(secret)}&${percent(tokenSecret)}`,
-    base,
-  ).toString("base64");
-  const signed: (readonly [string, string])[] = [
-    ...all,
-    ["oauth_signature", signature],
-  ];
-  const fields = signed.map(
-    ([name, value]) => `${percent(name)}="${percent(value)}"`,
+  const signature = hmac("sha1", `${percent(secret)}&${percent(tokenSecret)}`, base).toString(
+    "base64",
   );
+  const signed: (readonly [string, string])[] = [...all, ["oauth_signature", signature]];
+  const fields = signed.map(([name, value]) => `${percent(name)}="${percent(value)}"`);
   return `OAuth ${fields.join(", ")}`;
 }
 
@@ -132,10 +121,7 @@ async function tokenRequest(
   return new URLSearchParams(await textOf(operation, response));
 }
 
-function tokensOf(
-  operation: string,
-  body: URLSearchParams,
-): z.infer<typeof TOKEN_RESPONSE> {
+function tokensOf(operation: string, body: URLSearchParams): z.infer<typeof TOKEN_RESPONSE> {
   return parsed(operation, TOKEN_RESPONSE, {
     oauthToken: body.get("oauth_token"),
     oauthTokenSecret: body.get("oauth_token_secret"),
@@ -153,11 +139,7 @@ async function startAuthorization(
   const operation = "startAuthorization";
   const tokens = tokensOf(
     operation,
-    await tokenRequest(
-      { operation, path: "/oauth/request" },
-      [["oauth_callback", callback]],
-      "",
-    ),
+    await tokenRequest({ operation, path: "/oauth/request" }, [["oauth_callback", callback]], ""),
   );
   const authorize = new URL(`${readZoteroOrigins().oauth}/oauth/authorize`);
   authorize.searchParams.set("oauth_token", tokens.oauthToken);
@@ -198,15 +180,11 @@ async function finishAuthorization({
   return tokens.oauthTokenSecret;
 }
 
-async function readAccess(
-  apiKey: string,
-): Promise<ZoteroAccess | "no-library"> {
+async function readAccess(apiKey: string): Promise<ZoteroAccess | "no-library"> {
   const operation = "readAccess";
-  const response = await send(
-    operation,
-    `${readZoteroOrigins().api}/keys/current`,
-    { headers: apiHeaders(apiKey) },
-  );
+  const response = await send(operation, `${readZoteroOrigins().api}/keys/current`, {
+    headers: apiHeaders(apiKey),
+  });
   const {
     userID: userId,
     username,

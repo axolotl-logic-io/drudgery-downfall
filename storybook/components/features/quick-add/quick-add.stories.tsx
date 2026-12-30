@@ -3,10 +3,7 @@ import preview from "#.storybook/preview.tsx";
 import { type PlayContext, playOpen } from "#storybook/shared/play-open.ts";
 import { GRIMOIRES } from "#storybook/shared/quick-add.ts";
 import { t } from "#tests/shared/site-text.ts";
-import type {
-  QuickAddGrimoires,
-  SavedQuickAdd,
-} from "@/domain/features/quick-add/quick-add.ts";
+import type { QuickAddGrimoires, SavedQuickAdd } from "@/domain/features/quick-add/quick-add.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { QuickAdd } from "@/web/features/quick-add/quick-add.tsx";
 
@@ -38,10 +35,7 @@ async function press({ userEvent }: PlayContext, name: string): Promise<void> {
   await userEvent.click(await dialog.findByRole("button", { name }));
 }
 
-async function choose(
-  { userEvent }: PlayContext,
-  name: RegExp | string,
-): Promise<void> {
+async function choose({ userEvent }: PlayContext, name: RegExp | string): Promise<void> {
   await userEvent.click(await screen.findByRole("radio", { name }));
 }
 
@@ -100,9 +94,7 @@ export const NewPassage = meta.story({
 
 export const FirstPassage = meta.story({
   args: {
-    loadAction: fn(() =>
-      offer(GRIMOIRES.map((grimoire) => ({ ...grimoire, passages: [] }))),
-    ),
+    loadAction: fn(() => offer(GRIMOIRES.map((grimoire) => ({ ...grimoire, passages: [] })))),
   },
   play: toPassages,
 });

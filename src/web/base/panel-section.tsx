@@ -23,11 +23,7 @@ function PanelRule(): JSX.Element {
   );
 }
 
-function PanelRows({
-  children,
-}: {
-  readonly children: ReactNode;
-}): JSX.Element {
+function PanelRows({ children }: { readonly children: ReactNode }): JSX.Element {
   return (
     <div className="divide-y divide-line-row overflow-hidden rounded-action border border-line bg-surface [&>*]:rounded-none [&>*]:focus-visible:-outline-offset-(--focus-offset)">
       {children}

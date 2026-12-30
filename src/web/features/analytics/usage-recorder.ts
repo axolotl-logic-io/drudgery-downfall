@@ -1,8 +1,5 @@
 import { z } from "zod";
-import {
-  USAGE_ITEM,
-  type UsageItem,
-} from "@/domain/features/analytics/usage-report.ts";
+import { USAGE_ITEM, type UsageItem } from "@/domain/features/analytics/usage-report.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { pageLoadId } from "@/web/features/analytics/page-load.ts";
 import { isUsageOn, queueUsage } from "@/web/features/analytics/usage-queue.ts";
@@ -73,9 +70,7 @@ async function record(item: UsageItem): Promise<void> {
     recorder ??= newRecorder();
     const { page, track } = await recorder;
     const properties = { usage: { mark: pageLoadId(), item } };
-    await (item.kind === "view"
-      ? page(properties)
-      : track(item.kind, properties));
+    await (item.kind === "view" ? page(properties) : track(item.kind, properties));
   } catch {
     // Tracking stays silent.
   }

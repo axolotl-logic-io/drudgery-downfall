@@ -1,8 +1,5 @@
 import { z } from "zod";
-import type {
-  ActionProblem,
-  SavedAction,
-} from "@/domain/shared/action-result.ts";
+import type { ActionProblem, SavedAction } from "@/domain/shared/action-result.ts";
 import type { ESSAY_NOTE_FIELDS } from "@/server/features/essays/essay-content-reads.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
 

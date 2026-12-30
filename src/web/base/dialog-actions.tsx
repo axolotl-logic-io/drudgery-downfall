@@ -18,10 +18,7 @@ function DialogActions({
       " tall:sticky tall:bottom-0 tall:z-(--z-sticky-control) tall:-mb-2 tall:bg-surface tall:pb-2";
   }
   return (
-    <div
-      className={layout}
-      data-dialog-actions={sticky === true ? "sticky" : undefined}
-    >
+    <div className={layout} data-dialog-actions={sticky === true ? "sticky" : undefined}>
       {children}
     </div>
   );

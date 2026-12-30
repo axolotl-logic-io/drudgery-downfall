@@ -9,13 +9,7 @@ import { getDb } from "@/server/shared/db/client.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { localDate, startOfDate } from "@/shared/local-date.ts";
-import {
-  addedAt,
-  fromHome,
-  type Morning,
-  morning,
-  NOW,
-} from "./morning-test-kit.ts";
+import { addedAt, fromHome, type Morning, morning, NOW } from "./morning-test-kit.ts";
 
 const TASK_AGE_DAYS = 20;
 
@@ -25,26 +19,16 @@ interface MissedMorning extends Morning {
 
 async function twoDailyTasks(): Promise<MissedMorning> {
   const found = await morning();
-  const floss = await testData(found.owner).task(
-    found.grimoire,
-    "Floss",
-    "daily",
-  );
+  const floss = await testData(found.owner).task(found.grimoire, "Floss", "daily");
   return { ...found, floss };
 }
 
 async function healthFrom(user: User, since: Date): Promise<void> {
-  await getDb()
-    .update(users)
-    .set({ healthSince: since })
-    .where(eq(users.id, user.id));
+  await getDb().update(users).set({ healthSince: since }).where(eq(users.id, user.id));
 }
 
 function healthFromTwoDaysAgo(user: User): Promise<void> {
-  return healthFrom(
-    user,
-    startOfDate(localDate(daysFromNow(-2), "UTC"), "UTC"),
-  );
+  return healthFrom(user, startOfDate(localDate(daysFromNow(-2), "UTC"), "UTC"));
 }
 
 async function missedMorning(): Promise<MissedMorning> {

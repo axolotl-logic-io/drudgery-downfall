@@ -11,10 +11,7 @@ import {
   EXPORT_USERS_ALL,
   EXPORT_USERS_PARAMETER,
 } from "@/shared/constants/export-file.ts";
-import {
-  type ExportSubject,
-  exportFileName,
-} from "@/shared/export-file-name.ts";
+import { type ExportSubject, exportFileName } from "@/shared/export-file-name.ts";
 
 const OUTPUT_OPTION = {
   alias: "o",
@@ -25,8 +22,7 @@ const OUTPUT_OPTION = {
 } as const;
 // The records are about people, so only this computer account can read them.
 const FILE_MODE = 0o600;
-const STOPPED =
-  "The download stopped before the end, so nothing was saved. Try again.";
+const STOPPED = "The download stopped before the end, so nothing was saved. Try again.";
 
 interface SiteExport {
   readonly subject: ExportSubject;
@@ -67,16 +63,13 @@ async function download(response: Response, file: string): Promise<void> {
     throw new CommandError(STOPPED);
   }
   try {
-    await response.body.pipeTo(
-      Writable.toWeb(createWriteStream(file, { mode: FILE_MODE })),
-    );
+    await response.body.pipeTo(Writable.toWeb(createWriteStream(file, { mode: FILE_MODE })));
   } catch (error) {
     // Only a problem with the file has the name of a system call.
     const isFileProblem = error instanceof Error && "syscall" in error;
-    throw new CommandError(
-      isFileProblem ? `The file can't be saved. ${error.message}` : STOPPED,
-      { cause: error },
-    );
+    throw new CommandError(isFileProblem ? `The file can't be saved. ${error.message}` : STOPPED, {
+      cause: error,
+    });
   }
   if (!(await isWhole(file))) {
     throw new CommandError(STOPPED);
@@ -89,9 +82,7 @@ async function saveExport(
   { all, output }: ExportChoices,
 ): Promise<CommandAnswer> {
   const isEveryone = all === true;
-  const file = resolve(
-    output ?? exportFileName(subject, isEveryone, systemNow()),
-  );
+  const file = resolve(output ?? exportFileName(subject, isEveryone, systemNow()));
   if (await isTaken(file)) {
     throw new CommandError(
       `There is already a file at ${file}. To use another name, add --output FILE.`,
@@ -99,9 +90,7 @@ async function saveExport(
   }
   const response = await askSite({
     path,
-    query: new URLSearchParams(
-      isEveryone ? { [EXPORT_USERS_PARAMETER]: EXPORT_USERS_ALL } : {},
-    ),
+    query: new URLSearchParams(isEveryone ? { [EXPORT_USERS_PARAMETER]: EXPORT_USERS_ALL } : {}),
   });
   // The file gets its name only when it is whole.
   const partial = `${file}.part`;

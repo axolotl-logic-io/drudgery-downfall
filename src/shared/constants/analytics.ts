@@ -10,13 +10,7 @@ const SPEED_METRICS = ["LCP", "INP", "CLS", "FCP", "TTFB"] as const;
 
 const TOTAL_PERIODS = ["day", "week", "month"] as const;
 
-const TOTAL_KINDS = [
-  "action",
-  "page",
-  "error",
-  "active-accounts",
-  "signed-out",
-] as const;
+const TOTAL_KINDS = ["action", "page", "error", "active-accounts", "signed-out"] as const;
 
 // usage_totals has no empty columns, so a kind without a name or an outcome
 // uses this.

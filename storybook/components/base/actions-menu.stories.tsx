@@ -19,10 +19,7 @@ const meta = preview.meta({
 
 export const RowActions = meta.story({
   render: () => (
-    <ActionsMenu
-      heading="Water the seedlings"
-      label="Actions for Water the seedlings"
-    >
+    <ActionsMenu heading="Water the seedlings" label="Actions for Water the seedlings">
       <MenuAction icon="pencil" onSelect={fn()}>
         Edit
       </MenuAction>

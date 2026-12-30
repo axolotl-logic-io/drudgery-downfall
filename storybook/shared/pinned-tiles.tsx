@@ -6,9 +6,7 @@ import { PIN_ROWS } from "./pins.ts";
 
 const onPin = fn();
 
-function pinnedTiles(
-  order: readonly string[],
-): ComponentProps<typeof PinnedTiles>["tiles"] {
+function pinnedTiles(order: readonly string[]): ComponentProps<typeof PinnedTiles>["tiles"] {
   return PIN_ROWS.filter(({ id }) => order.includes(id))
     .toSorted((one, two) => order.indexOf(one.id) - order.indexOf(two.id))
     .map((row) => ({

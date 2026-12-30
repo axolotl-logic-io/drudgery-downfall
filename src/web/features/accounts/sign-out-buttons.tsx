@@ -20,13 +20,9 @@ function signOutFailed(t: Translate): string {
 
 function SignOutButtons(): JSX.Element {
   const t = useTranslations();
-  const here = useFormAction<string | undefined>(signOutAction, undefined, () =>
+  const here = useFormAction<string | undefined>(signOutAction, undefined, () => signOutFailed(t));
+  const everywhere = useFormAction<string | undefined>(signOutEverywhereAction, undefined, () =>
     signOutFailed(t),
-  );
-  const everywhere = useFormAction<string | undefined>(
-    signOutEverywhereAction,
-    undefined,
-    () => signOutFailed(t),
   );
   const everywhereFormRef = useRef<HTMLFormElement>(null);
   function signOutEverywhere(): void {

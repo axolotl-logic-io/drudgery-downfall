@@ -10,12 +10,7 @@ import {
   type TokenEndpointResponseHelpers,
 } from "openid-client";
 import { CommandError } from "@/cli/base/command-error.ts";
-import {
-  readSignIn,
-  type SignIn,
-  saveSignIn,
-  withSignInLock,
-} from "@/cli/shared/saved-sign-in.ts";
+import { readSignIn, type SignIn, saveSignIn, withSignInLock } from "@/cli/shared/saved-sign-in.ts";
 import { systemNowMs } from "@/shared/clock.ts";
 import {
   CLI_AUTH_PATH,
@@ -55,9 +50,7 @@ function signInServer(origin: string): Configuration {
   return server;
 }
 
-function signInFrom(
-  answer: TokenEndpointResponse & TokenEndpointResponseHelpers,
-): SignIn {
+function signInFrom(answer: TokenEndpointResponse & TokenEndpointResponseHelpers): SignIn {
   const seconds = answer.expiresIn();
   if (answer.refresh_token === undefined || seconds === undefined) {
     throw new CommandError(NO_ANSWER);
@@ -84,9 +77,7 @@ function isFresh({ accessEndsAtMs }: SignIn): boolean {
 
 async function refreshed(origin: string, saved: SignIn): Promise<SignIn> {
   try {
-    const next = signInFrom(
-      await refreshTokenGrant(signInServer(origin), saved.refreshToken),
-    );
+    const next = signInFrom(await refreshTokenGrant(signInServer(origin), saved.refreshToken));
     await saveSignIn(origin, next);
     return next;
   } catch (error) {
@@ -110,9 +101,7 @@ async function accessToken(origin: string): Promise<string> {
     if (latest === undefined) {
       throw new CommandError(SIGNED_OUT);
     }
-    return isFresh(latest)
-      ? latest.accessToken
-      : (await refreshed(origin, latest)).accessToken;
+    return isFresh(latest) ? latest.accessToken : (await refreshed(origin, latest)).accessToken;
   });
 }
 

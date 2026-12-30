@@ -11,37 +11,20 @@ async function readHomePins(user: UserId): Promise<readonly HomePin[]> {
   return (await readHome(user)).pins;
 }
 
-async function readStreakGrimoires(
-  user: UserId,
-  at?: Date,
-): Promise<readonly StreakGrimoire[]> {
+async function readStreakGrimoires(user: UserId, at?: Date): Promise<readonly StreakGrimoire[]> {
   return (await readHome(user, at)).streaks;
 }
 
-async function readTaskYears(
-  user: UserId,
-  at?: Date,
-): Promise<readonly TaskYear[]> {
+async function readTaskYears(user: UserId, at?: Date): Promise<readonly TaskYear[]> {
   return (await readHome(user, at)).taskYears;
 }
 
-async function readInbox(
-  user: UserId,
-  at?: Date,
-): Promise<readonly InboxTask[]> {
+async function readInbox(user: UserId, at?: Date): Promise<readonly InboxTask[]> {
   return inboxTasks(await readHome(user, at));
 }
 
-async function readStreakTaskPassages(
-  user: UserId,
-): Promise<StreakTaskPassages> {
+async function readStreakTaskPassages(user: UserId): Promise<StreakTaskPassages> {
   return (await readHome(user)).taskPassages;
 }
 
-export {
-  readHomePins,
-  readInbox,
-  readStreakGrimoires,
-  readStreakTaskPassages,
-  readTaskYears,
-};
+export { readHomePins, readInbox, readStreakGrimoires, readStreakTaskPassages, readTaskYears };

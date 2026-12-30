@@ -1,17 +1,8 @@
 "use client";
 
-import {
-  type ComponentPropsWithoutRef,
-  type JSX,
-  type ReactNode,
-  use,
-} from "react";
+import { type ComponentPropsWithoutRef, type JSX, type ReactNode, use } from "react";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
-import {
-  MAX_ROW_INDENT_DEPTH,
-  ROW_INDENTS,
-  type TileEdge,
-} from "@/web/base/placement-target.ts";
+import { MAX_ROW_INDENT_DEPTH, ROW_INDENTS, type TileEdge } from "@/web/base/placement-target.ts";
 import { ReorderContext } from "@/web/base/reorder-context.ts";
 
 function ReorderableItem({

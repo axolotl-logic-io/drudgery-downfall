@@ -2,34 +2,21 @@ import type { Fight } from "@/domain/features/fights/fight.ts";
 import type { ActivityReplay } from "@/domain/features/health/health.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { replayActivity } from "@/rules/features/health/health.ts";
-import {
-  fightsColumn,
-  fightsOf,
-} from "@/server/features/fights/fight-reads.ts";
+import { fightsColumn, fightsOf } from "@/server/features/fights/fight-reads.ts";
 import {
   ACTIVE_ESSAYS_COLUMN,
   accountFactsOf,
   countsColumn,
   OPEN_COLUMN,
 } from "@/server/features/health/account-fact-reads.ts";
-import {
-  accountParts,
-  ME,
-  type ReplayMoment,
-} from "@/server/features/health/account-parts.ts";
-import {
-  eventFactsOf,
-  eventsColumn,
-} from "@/server/features/health/event-fact-reads.ts";
+import { accountParts, ME, type ReplayMoment } from "@/server/features/health/account-parts.ts";
+import { eventFactsOf, eventsColumn } from "@/server/features/health/event-fact-reads.ts";
 import {
   CHECK_OFF_DAY_PARTS,
   tasksColumn,
   watchedTasksOf,
 } from "@/server/features/health/task-fact-reads.ts";
-import {
-  WORD_GAIN_PARTS,
-  wordsColumn,
-} from "@/server/features/health/word-fact-reads.ts";
+import { WORD_GAIN_PARTS, wordsColumn } from "@/server/features/health/word-fact-reads.ts";
 import type { Database } from "@/server/shared/db/client.ts";
 import { MS_PER_SECOND } from "@/shared/constants/time.ts";
 import { addDays, localDate, startOfDate } from "@/shared/local-date.ts";
@@ -48,11 +35,7 @@ async function replayFrom(
   moment: ReplayMoment,
 ): Promise<ReplayRead> {
   const [row] = await db
-    .with(
-      ...accountParts(user, moment),
-      ...CHECK_OFF_DAY_PARTS,
-      ...WORD_GAIN_PARTS,
-    )
+    .with(...accountParts(user, moment), ...CHECK_OFF_DAY_PARTS, ...WORD_GAIN_PARTS)
     .select({
       account: ME.columns,
       counts: countsColumn(user),
@@ -67,12 +50,7 @@ async function replayFrom(
   if (row === undefined) {
     throw new Error("The activity's facts came back empty");
   }
-  const account = accountFactsOf(
-    row.account,
-    row.counts,
-    row.open,
-    row.activeEssays,
-  );
+  const account = accountFactsOf(row.account, row.counts, row.open, row.activeEssays);
   const { now, open } = account;
   const fights = fightsOf(row.fights, now);
   const { grimoireIds, ...recorded } = eventFactsOf(row.events, account);

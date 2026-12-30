@@ -16,10 +16,7 @@ import {
 } from "@/cli/drudgery/features/accounts/sign-in.ts";
 import { siteOrigin } from "@/cli/shared/settings.ts";
 import { readSite } from "@/cli/shared/site-requests.ts";
-import {
-  CLI_ACCOUNT,
-  type CliAccount,
-} from "@/domain/features/accounts/cli-account.ts";
+import { CLI_ACCOUNT, type CliAccount } from "@/domain/features/accounts/cli-account.ts";
 import { CLI_ACCOUNT_PATH, CLI_DAYS } from "@/shared/constants/cli.ts";
 
 interface LoginChoice {
@@ -47,9 +44,7 @@ function showInBrowser(address: string): void {
 }
 
 function showCode(address: string, code = ""): void {
-  printNote(
-    `In any browser, go to:\n${address}\nThen enter this code: ${code}`,
-  );
+  printNote(`In any browser, go to:\n${address}\nThen enter this code: ${code}`);
 }
 
 async function login(shouldUseCode: boolean): Promise<CommandAnswer> {

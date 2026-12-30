@@ -8,10 +8,7 @@ import {
   TOLERANCE,
   VOLATILITY_CHANGE,
 } from "@/rules/features/priorities/priority-rating.ts";
-import {
-  NEW_PRIORITY,
-  SETTLED_DEVIATION,
-} from "@/shared/constants/priorities.ts";
+import { NEW_PRIORITY, SETTLED_DEVIATION } from "@/shared/constants/priorities.ts";
 
 interface Parameter {
   readonly name: string;

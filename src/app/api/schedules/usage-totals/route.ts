@@ -13,8 +13,6 @@ export async function POST(request: Request): Promise<Response> {
   const now = new Date();
   const results = [await deleteEndedCliTokens(now), await keepUsageTotals(now)];
   return new Response(null, {
-    status: results.includes("failed")
-      ? HTTP_STATUS.internalServerError
-      : HTTP_STATUS.noContent,
+    status: results.includes("failed") ? HTTP_STATUS.internalServerError : HTTP_STATUS.noContent,
   });
 }

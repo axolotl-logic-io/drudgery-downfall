@@ -1,9 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import {
-  NativeSelect,
-  TextArea,
-  TextInput,
-} from "@/web/base/field-control.tsx";
+import { NativeSelect, TextArea, TextInput } from "@/web/base/field-control.tsx";
 
 const NOTE =
   "Press the specimens flat before the ink dries.\nLabel each sheet with the date and place.";

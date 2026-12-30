@@ -60,8 +60,7 @@ function ShowsMenu({
   if (text === "") {
     text = t("grimoiresPage.noPassages");
   }
-  const trigger =
-    shown.length === 1 ? text : t("grimoiresPage.showing", { names: text });
+  const trigger = shown.length === 1 ? text : t("grimoiresPage.showing", { names: text });
   return (
     <ActionsMenu
       label={t("grimoiresPage.shows")}
@@ -146,29 +145,19 @@ function PinnedGrimoireCard({
       href={overviewHref}
       as="h3"
       leading={<GrimoireSeal grimoire={grimoire} />}
-      details={
-        folio !== undefined && (
-          <ShowsMenu folio={folio} shown={shown} onSave={save} />
-        )
-      }
+      details={folio !== undefined && <ShowsMenu folio={folio} shown={shown} onSave={save} />}
       place="grimoire-card"
       onPin={onPin}
     >
       <div className="grid min-w-0 flex-1 grid-cols-1 content-start @folio:grid-cols-2">
         {shown.map((shownPassage) => {
           const { passage, href, content } = shownPassage;
-          const columns = mergeClasses(
-            "min-w-0",
-            shown.length === 1 && "col-span-full",
-          );
+          const columns = mergeClasses("min-w-0", shown.length === 1 && "col-span-full");
           switch (content.kind) {
             case "essay":
             case "zotero":
               return (
-                <div
-                  key={passage.id}
-                  className={mergeClasses(columns, "px-3 py-2 text-sm")}
-                >
+                <div key={passage.id} className={mergeClasses(columns, "px-3 py-2 text-sm")}>
                   <Link
                     href={href}
                     className="inline-flex min-h-target items-center font-heading hover:underline"

@@ -1,16 +1,10 @@
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
-import type {
-  PassagePin,
-  PinEdge,
-} from "@/domain/features/passages/passage-pin-layout.ts";
+import type { PassagePin, PinEdge } from "@/domain/features/passages/passage-pin-layout.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import type { PinResult } from "@/domain/shared/pins.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
-import {
-  lockedGrimoires,
-  lockGrimoires,
-} from "@/server/shared/db/grimoire-write-lock.ts";
+import { lockedGrimoires, lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
 import { integersById } from "@/server/shared/db/integers-by-id.ts";
 import { passageOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { writePins } from "@/server/shared/db/pin-write.ts";
@@ -39,11 +33,7 @@ function pinPassage(
       .select({ id: passages.id, pinnedPosition: passages.pinnedPosition })
       .from(passages)
       .where(
-        and(
-          eq(passages.grimoireId, grimoireId),
-          eq(passages.id, passageId),
-          passageOpenTo(user),
-        ),
+        and(eq(passages.grimoireId, grimoireId), eq(passages.id, passageId), passageOpenTo(user)),
       );
     const { rows } = await tx.execute<{ saved: boolean }>(sql`
       with passage as (${found}),
@@ -94,9 +84,7 @@ async function lockPins(
       return [{ id, position, pinnedPosition, row }];
     })
     .toSorted(
-      (one, other) =>
-        one.pinnedPosition - other.pinnedPosition ||
-        one.position - other.position,
+      (one, other) => one.pinnedPosition - other.pinnedPosition || one.position - other.position,
     )
     .map(({ id, row }) => ({ id, row }));
 }
@@ -118,10 +106,7 @@ function placePinnedPassage(
   return writePins("placePinnedPassage", user, changed, async (tx) => {
     const pins = await lockPins(tx, user, grimoireId);
     const ids = pins.map(({ id }) => id);
-    if (
-      !ids.includes(passageId) ||
-      (target !== undefined && !ids.includes(target))
-    ) {
+    if (!ids.includes(passageId) || (target !== undefined && !ids.includes(target))) {
       return "missing";
     }
     const arranged = withPinChange(pins, {
@@ -136,10 +121,7 @@ function placePinnedPassage(
       passageOpenTo(user),
     );
     if (arranged === pins) {
-      const still = await tx
-        .select({ id: passages.id })
-        .from(passages)
-        .where(open);
+      const still = await tx.select({ id: passages.id }).from(passages).where(open);
       if (still.length === 0) {
         return "missing";
       }

@@ -14,11 +14,7 @@ import { Button } from "@/web/base/button.tsx";
 import { NativeSelect } from "@/web/base/field-control.tsx";
 import type { Icon } from "@/web/base/icon.tsx";
 import type { TileEdge } from "@/web/base/placement-target.ts";
-import {
-  type Reorder,
-  ReorderContext,
-  type ReorderTile,
-} from "@/web/base/reorder-context.ts";
+import { type Reorder, ReorderContext, type ReorderTile } from "@/web/base/reorder-context.ts";
 
 const TILE_EDGES: readonly {
   readonly edge: TileEdge;
@@ -64,13 +60,8 @@ function TilePlacementControls({
   }
   return (
     <fieldset className="flex min-w-0 flex-wrap items-center gap-y-1 rounded-control border border-primary bg-field px-2">
-      <legend className="sr-only">
-        {t("reorder.reorder", { text: source.label })}
-      </legend>
-      <label
-        className="flex min-w-0 flex-1 basis-48 items-center gap-2 text-sm"
-        htmlFor={selectId}
-      >
+      <legend className="sr-only">{t("reorder.reorder", { text: source.label })}</legend>
+      <label className="flex min-w-0 flex-1 basis-48 items-center gap-2 text-sm" htmlFor={selectId}>
         <span className="shrink-0">{t("reorder.relativeTo")}</span>
         <NativeSelect
           id={selectId}
@@ -117,15 +108,7 @@ function TilePlacementButton({
     onPlace(target.id, edge);
   }
   const name = t(`reorder.place.${edge}`, { text: target.label });
-  return (
-    <Button
-      variant="icon"
-      icon={icon}
-      label={name}
-      onClick={choose}
-      onKeyDown={onKeyDown}
-    />
-  );
+  return <Button variant="icon" icon={icon} label={name} onClick={choose} onKeyDown={onKeyDown} />;
 }
 
 export { TilePlacement };

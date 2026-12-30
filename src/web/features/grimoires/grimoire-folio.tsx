@@ -5,18 +5,12 @@ import type { ComponentProps, JSX } from "react";
 import { changePassagePinAction } from "@/actions/features/passages/passage-pin-actions.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
-import type {
-  PassagePin,
-  PinChange,
-} from "@/domain/features/passages/passage-pin-layout.ts";
+import type { PassagePin, PinChange } from "@/domain/features/passages/passage-pin-layout.ts";
 import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { NO_MOVE_GRIMOIRES } from "@/shared/constants/grimoires.ts";
-import {
-  pinRows,
-  withPinChange,
-} from "@/shared/features/passages/passage-pin-layout.ts";
+import { pinRows, withPinChange } from "@/shared/features/passages/passage-pin-layout.ts";
 import type { PassageSummary } from "@/shared/features/passages/passage-summary.ts";
 import { ReorderGroup } from "@/web/base/reorder-group.tsx";
 import { EssayPassageSection } from "@/web/features/essays/essay-passage-section.tsx";
@@ -164,9 +158,7 @@ function GrimoireOverview({
         passages={passages}
         pins={pins.map(({ id }) => id)}
         onPin={pin}
-        newPassage={
-          <NewPassageDialog grimoireId={grimoireId} zotero={newPassageZotero} />
-        }
+        newPassage={<NewPassageDialog grimoireId={grimoireId} zotero={newPassageZotero} />}
       />
     </>
   );

@@ -63,9 +63,9 @@ describe("an essay's word goal, saved with the passage's settings", () => {
     await expect(readEssayTools(member.id, address)).resolves.toMatchObject({
       wordGoal: 2000,
     });
-    await expect(
-      savePassageAction(formOf({ ...renamed, wordGoal: "" })),
-    ).resolves.toStrictEqual({ kind: "saved" });
+    await expect(savePassageAction(formOf({ ...renamed, wordGoal: "" }))).resolves.toStrictEqual({
+      kind: "saved",
+    });
     await expect(readEssayOutline(member.id, address)).resolves.toMatchObject({
       wordGoal: null,
     });
@@ -86,21 +86,17 @@ describe("an essay's word goal, saved with the passage's settings", () => {
     };
     await signIn(owner);
     await Promise.all(
-      ["0", "1.5", String(ESSAY_WORD_GOAL_MAX + 1)].map(
-        async (wordGoal): Promise<void> => {
-          await expect(
-            savePassageAction(formOf({ ...fields, wordGoal })),
-          ).resolves.toMatchObject({
-            error: t("essay.invalidWordGoal", { max: ESSAY_WORD_GOAL_MAX }),
-          });
-        },
-      ),
+      ["0", "1.5", String(ESSAY_WORD_GOAL_MAX + 1)].map(async (wordGoal): Promise<void> => {
+        await expect(savePassageAction(formOf({ ...fields, wordGoal }))).resolves.toMatchObject({
+          error: t("essay.invalidWordGoal", { max: ESSAY_WORD_GOAL_MAX }),
+        });
+      }),
     );
     await signIn(outsider);
 
-    await expect(
-      savePassageAction(formOf({ ...fields, wordGoal: "1500" })),
-    ).resolves.toMatchObject({ error: t("passages.unavailable") });
+    await expect(savePassageAction(formOf({ ...fields, wordGoal: "1500" }))).resolves.toMatchObject(
+      { error: t("passages.unavailable") },
+    );
     await expect(readEssayExport(owner.id, address)).resolves.toMatchObject({
       title: "A chair",
     });

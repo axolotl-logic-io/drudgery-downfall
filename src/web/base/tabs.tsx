@@ -44,11 +44,7 @@ function Tab({
   return (
     <Tabs.Tab
       {...props}
-      className={mergeClasses(
-        BUTTON_BASE,
-        "min-w-0 px-1 font-medium",
-        TAB_STYLE[variant],
-      )}
+      className={mergeClasses(BUTTON_BASE, "min-w-0 px-1 font-medium", TAB_STYLE[variant])}
     />
   );
 }

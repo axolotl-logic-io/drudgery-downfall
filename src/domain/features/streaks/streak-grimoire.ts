@@ -1,7 +1,4 @@
-import type {
-  TaskHistory,
-  TrackedTask,
-} from "@/domain/features/streaks/streaks.ts";
+import type { TaskHistory, TrackedTask } from "@/domain/features/streaks/streaks.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 
 interface StreakGrimoire {

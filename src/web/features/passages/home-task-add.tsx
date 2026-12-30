@@ -6,10 +6,7 @@ import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-p
 import { Button } from "@/web/base/button.tsx";
 import { SelectControl } from "@/web/base/field.tsx";
 import type { Refuse, TaskDraft } from "@/web/features/passages/task-draft.ts";
-import {
-  type ValidateText,
-  validateTaskText,
-} from "@/web/features/passages/task-editor.ts";
+import { type ValidateText, validateTaskText } from "@/web/features/passages/task-editor.ts";
 import { TaskFormDialog } from "@/web/features/passages/task-form-dialog.tsx";
 import type { PassageChangeAction } from "@/web/features/passages/use-passage-changes.ts";
 
@@ -25,8 +22,7 @@ function HomeTaskAdd({
   function validate(text: string): ReturnType<ValidateText> {
     return validateTaskText(t, text);
   }
-  const passage =
-    choices.find(({ id }) => id === (picked ?? defaultId)) ?? choices[0];
+  const passage = choices.find(({ id }) => id === (picked ?? defaultId)) ?? choices[0];
   if (passage === undefined) {
     return null;
   }

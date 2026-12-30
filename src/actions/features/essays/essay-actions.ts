@@ -11,16 +11,10 @@ import {
   requestedPlace,
 } from "@/actions/shared/requested-action.ts";
 import type { ActionReason } from "@/domain/features/analytics/usage-event.ts";
-import {
-  type NoteAnswer,
-  REMOVED_NOTE,
-} from "@/domain/features/essays/essay-note.ts";
+import { type NoteAnswer, REMOVED_NOTE } from "@/domain/features/essays/essay-note.ts";
 import type { SavedOutline } from "@/domain/features/essays/essay-outline.ts";
 import { OUTLINE_CHANGE } from "@/domain/features/essays/outline.ts";
-import {
-  PARAGRAPH_WRITE,
-  type ParagraphAnswer,
-} from "@/domain/features/essays/paragraph.ts";
+import { PARAGRAPH_WRITE, type ParagraphAnswer } from "@/domain/features/essays/paragraph.ts";
 import { NOTE_TEXT } from "@/domain/features/notes/plain-note.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
@@ -34,10 +28,7 @@ import {
   removeEssayNote,
   restoreEssayNote,
 } from "@/server/features/essays/essay-note-writes.ts";
-import {
-  changeOutline,
-  removeEssay,
-} from "@/server/features/essays/essay-writes.ts";
+import { changeOutline, removeEssay } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { systemNow } from "@/shared/clock.ts";
 import { NOTE_MAX } from "@/shared/constants/notes.ts";
@@ -97,9 +88,7 @@ function outlineProblem(
   return { text: t("essay.failed"), reason: "invalid-input" };
 }
 
-async function changeOutlineAction(
-  request: unknown,
-): Promise<ActionResult<SavedOutline>> {
+async function changeOutlineAction(request: unknown): Promise<ActionResult<SavedOutline>> {
   const t = await getTranslations();
   return await essayWrite(request, {
     action: "essay.change-outline",
@@ -225,22 +214,12 @@ async function saveEssayNoteAction(request: unknown): Promise<NoteAnswer> {
     schema: NOTE_REQUEST,
     invalid: () => ({
       text: t("essay.notes.problem", { max: NOTE_MAX }),
-      reason: TYPED_NOTE.safeParse(request).success
-        ? "invalid-text"
-        : "invalid-input",
+      reason: TYPED_NOTE.safeParse(request).success ? "invalid-text" : "invalid-input",
     }),
     failed: t("essay.notes.changeFailed"),
-    run: (
-      user: UserId,
-      input: NoteRequest,
-      record: ActionRecord,
-    ): Promise<NoteAnswer> => saveNote(t, user, input, record),
+    run: (user: UserId, input: NoteRequest, record: ActionRecord): Promise<NoteAnswer> =>
+      saveNote(t, user, input, record),
   });
 }
 
-export {
-  changeOutlineAction,
-  removeEssayAction,
-  saveEssayNoteAction,
-  saveParagraphAction,
-};
+export { changeOutlineAction, removeEssayAction, saveEssayNoteAction, saveParagraphAction };

@@ -49,9 +49,7 @@ describe("essay export", () => {
 
     await expect(
       doesWriteExpireRead(read, async () => {
-        expect(
-          (await saveParagraph(owner.id, address, { id, version, text })).kind,
-        ).toBe("saved");
+        expect((await saveParagraph(owner.id, address, { id, version, text })).kind).toBe("saved");
       }),
     ).resolves.toBe(true);
 
@@ -66,19 +64,10 @@ describe("essay export", () => {
       ],
       worksCited: [{ key: "library:barry", entry: worksCited }],
     });
+    await expect(readEssayExport(stranger.id, address)).resolves.toBeUndefined();
+    await expect(readParagraphEditor(owner.id, address, { id })).resolves.toStrictEqual(before);
     await expect(
-      readEssayExport(stranger.id, address),
-    ).resolves.toBeUndefined();
-    await expect(
-      readParagraphEditor(owner.id, address, { id }),
-    ).resolves.toStrictEqual(before);
-    await expect(
-      getDb()
-        .select()
-        .from(essayCitations)
-        .where(eq(essayCitations.id, citation)),
-    ).resolves.toMatchObject([
-      { referenceId: null, ownText: "Barry 112", defaultText: "Barry" },
-    ]);
+      getDb().select().from(essayCitations).where(eq(essayCitations.id, citation)),
+    ).resolves.toMatchObject([{ referenceId: null, ownText: "Barry 112", defaultText: "Barry" }]);
   });
 });

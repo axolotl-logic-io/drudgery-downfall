@@ -1,15 +1,9 @@
 import { useCallback, useTransition } from "react";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { answer } from "@/web/shared/answer.ts";
-import {
-  useActionStart,
-  useNotification,
-} from "@/web/shared/use-notification.ts";
+import { useActionStart, useNotification } from "@/web/shared/use-notification.ts";
 
-type SendRequest = (
-  send: () => Promise<ActionResult>,
-  show?: () => void,
-) => Promise<boolean>;
+type SendRequest = (send: () => Promise<ActionResult>, show?: () => void) => Promise<boolean>;
 
 function useRequest(
   failed: string,

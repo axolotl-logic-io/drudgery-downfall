@@ -11,8 +11,7 @@ function siteOrigin(): string {
   const { DRUDGERY_SITE = SITE } = env;
   const url = URL.parse(DRUDGERY_SITE);
   const isSafe =
-    url?.protocol === "https:" ||
-    (url?.protocol === "http:" && LOCAL_HOSTS.has(url.hostname));
+    url?.protocol === "https:" || (url?.protocol === "http:" && LOCAL_HOSTS.has(url.hostname));
   if (url === null || !isSafe || url.href !== `${url.origin}/`) {
     throw new CommandError(
       "DRUDGERY_SITE must be an address such as https://example.com, without a path.",
@@ -23,8 +22,7 @@ function siteOrigin(): string {
 
 function settingsFolder(): string {
   const { XDG_CONFIG_HOME = "" } = env;
-  const parent =
-    XDG_CONFIG_HOME === "" ? join(homedir(), ".config") : XDG_CONFIG_HOME;
+  const parent = XDG_CONFIG_HOME === "" ? join(homedir(), ".config") : XDG_CONFIG_HOME;
   return join(parent, "drudgery");
 }
 

@@ -5,11 +5,7 @@ const LINE_BREAKS = /\s+/gu;
 const FALLBACK_NAME = "Zotero List";
 
 function passageNameOf(collectionName: string): string {
-  const name = collectionName
-    .replace(LINE_BREAKS, " ")
-    .trim()
-    .slice(0, PASSAGE_WORD_MAX)
-    .trim();
+  const name = collectionName.replace(LINE_BREAKS, " ").trim().slice(0, PASSAGE_WORD_MAX).trim();
   return PASSAGE_WORD.safeParse(name).data ?? FALLBACK_NAME;
 }
 

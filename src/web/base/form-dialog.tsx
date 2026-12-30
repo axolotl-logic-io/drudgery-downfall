@@ -1,13 +1,7 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import type {
-  ComponentProps,
-  FocusEvent,
-  JSX,
-  ReactElement,
-  ReactNode,
-} from "react";
+import type { ComponentProps, FocusEvent, JSX, ReactElement, ReactNode } from "react";
 import { Button } from "@/web/base/button.tsx";
 import { DialogSurface } from "@/web/base/dialog-surface.tsx";
 import { useDialogPortal } from "@/web/base/use-dialog-portal.ts";
@@ -31,9 +25,7 @@ function revealFocusedControl(event: FocusEvent<HTMLDivElement>): void {
 function willFieldHandleEscape(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLElement &&
-    ((target instanceof HTMLInputElement &&
-      target.type === "search" &&
-      target.value !== "") ||
+    ((target instanceof HTMLInputElement && target.type === "search" && target.value !== "") ||
       (target.getAttribute("role") === "combobox" &&
         target.getAttribute("aria-expanded") === "true"))
   );
@@ -67,22 +59,16 @@ function FormDialog({
   open?: boolean | undefined;
   onOpenChange?: ((open: boolean) => void) | undefined;
   onClosed?: (() => void) | undefined;
-  initialFocus?:
-    | ((popup: HTMLDivElement) => boolean | HTMLElement | null | undefined)
-    | undefined;
+  initialFocus?: ((popup: HTMLDivElement) => boolean | HTMLElement | null | undefined) | undefined;
   finalFocus?: (() => boolean | HTMLElement | null | undefined) | undefined;
 }): JSX.Element {
   const { triggerRef, container, changeOpen } = useDialogPortal(onOpenChange);
-  function handleOpenChange(
-    shouldOpen: boolean,
-    details: Dialog.Root.ChangeEventDetails,
-  ): void {
+  function handleOpenChange(shouldOpen: boolean, details: Dialog.Root.ChangeEventDetails): void {
     if (
       !shouldOpen &&
       ((details.reason === "outside-press" && closeDisabled === true) ||
         (details.reason === "escape-key" &&
-          (closeDisabled === true ||
-            willFieldHandleEscape(details.event.target))))
+          (closeDisabled === true || willFieldHandleEscape(details.event.target))))
     ) {
       details.cancel();
       return;
@@ -100,9 +86,7 @@ function FormDialog({
       onOpenChange={handleOpenChange}
       onOpenChangeComplete={finishOpenChange}
     >
-      {trigger !== undefined && (
-        <Dialog.Trigger render={trigger} ref={triggerRef} />
-      )}
+      {trigger !== undefined && <Dialog.Trigger render={trigger} ref={triggerRef} />}
       <Dialog.Portal container={container}>
         <DialogSurface
           title={title}
@@ -110,12 +94,7 @@ function FormDialog({
           close={
             <Dialog.Close
               render={
-                <Button
-                  variant="icon"
-                  icon="close"
-                  label={closeLabel}
-                  disabled={closeDisabled}
-                />
+                <Button variant="icon" icon="close" label={closeLabel} disabled={closeDisabled} />
               }
             />
           }

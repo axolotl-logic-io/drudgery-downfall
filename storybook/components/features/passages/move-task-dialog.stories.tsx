@@ -1,24 +1,17 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
 import { expect, fn, screen } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import {
-  MOVE_GRIMOIRES,
-  OPEN_TASK,
-  TASKS,
-  THESIS_ID,
-} from "#storybook/shared/passages.ts";
+import { MOVE_GRIMOIRES, OPEN_TASK, TASKS, THESIS_ID } from "#storybook/shared/passages.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { TaskMoveDialog } from "@/web/features/passages/move-task-dialog.tsx";
 import type { PassageChanges } from "@/web/features/passages/use-passage-changes.ts";
 
 const PROBLEM: string = t("passages.changeProblems.missing");
 
-const refuse = fn(
-  (...[, , outcome]: Parameters<PassageChanges["runOn"]>): Promise<boolean> => {
-    outcome?.formProblem?.(PROBLEM);
-    return Promise.resolve(false);
-  },
-);
+const refuse = fn((...[, , outcome]: Parameters<PassageChanges["runOn"]>): Promise<boolean> => {
+  outcome?.formProblem?.(PROBLEM);
+  return Promise.resolve(false);
+});
 
 const meta = preview.meta({
   component: TaskMoveDialog,
@@ -46,9 +39,7 @@ export const NoDestination = meta.story({
 
 export const MoveProblem = meta.story({
   args: { changes: { busy: false, runOn: refuse } },
-  play: async ({
-    userEvent,
-  }: Pick<StoryContext, "userEvent">): Promise<void> => {
+  play: async ({ userEvent }: Pick<StoryContext, "userEvent">): Promise<void> => {
     await userEvent.click(
       await screen.findByRole("button", {
         name: t("taskWords.move.title"),

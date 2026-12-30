@@ -3,10 +3,7 @@ import { join } from "node:path";
 import process from "node:process";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { devOrigin } from "#scripts/development/dev-address.ts";
-import {
-  ensureScratchDirectory,
-  scratchDirectory,
-} from "#tests/shared/scratch-directory.mts";
+import { ensureScratchDirectory, scratchDirectory } from "#tests/shared/scratch-directory.mts";
 
 test("the development address ignores a lock whose process ID now belongs to another program", async () => {
   const checkout = scratchDirectory("dev-address");

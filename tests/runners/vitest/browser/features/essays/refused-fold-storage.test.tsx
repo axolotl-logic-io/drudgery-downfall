@@ -20,11 +20,9 @@ const SECTION: OutlineNode = {
 
 describe("essay folds", () => {
   test("a section folds and opens when the browser refuses to store it", async () => {
-    const write = vi
-      .spyOn(Storage.prototype, "setItem")
-      .mockImplementation(() => {
-        throw new DOMException("Full", "QuotaExceededError");
-      });
+    const write = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("Full", "QuotaExceededError");
+    });
     await render(
       <EssayPage
         address={{
@@ -45,10 +43,7 @@ describe("essay folds", () => {
       await section.click();
 
       await expect.element(section).toHaveAttribute("aria-expanded", "false");
-      expect(write).toHaveBeenCalledWith(
-        expect.any(String),
-        JSON.stringify([SECTION.id]),
-      );
+      expect(write).toHaveBeenCalledWith(expect.any(String), JSON.stringify([SECTION.id]));
 
       await section.click();
 

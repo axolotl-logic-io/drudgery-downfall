@@ -25,9 +25,7 @@ export const Private = meta.story({});
 
 export const Shared = meta.story({
   args: {
-    items: [
-      grimoireOverviewBreadcrumb(t, { ...THESIS, sharing: { kind: "shared" } }),
-    ],
+    items: [grimoireOverviewBreadcrumb(t, { ...THESIS, sharing: { kind: "shared" } })],
   },
 });
 

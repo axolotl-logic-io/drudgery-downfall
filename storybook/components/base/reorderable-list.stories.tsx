@@ -8,16 +8,9 @@ import { ReorderableItem } from "@/web/base/reorderable-item.tsx";
 import { ReorderableList } from "@/web/base/reorderable-list.tsx";
 import { TilePlacement } from "@/web/base/tile-placement.tsx";
 
-function rows(
-  order: readonly string[],
-  change: (next: readonly string[]) => void,
-): JSX.Element {
+function rows(order: readonly string[], change: (next: readonly string[]) => void): JSX.Element {
   return (
-    <ReorderableList
-      className="flex flex-col"
-      label="Tasks"
-      onMove={reorderBy(order, change)}
-    >
+    <ReorderableList className="flex flex-col" label="Tasks" onMove={reorderBy(order, change)}>
       {order.map((text) => (
         <ReorderableItem
           className="flex items-center gap-2 border-b border-line-row py-1"
@@ -32,10 +25,7 @@ function rows(
   );
 }
 
-function tiles(
-  order: readonly string[],
-  change: (next: readonly string[]) => void,
-): JSX.Element {
+function tiles(order: readonly string[], change: (next: readonly string[]) => void): JSX.Element {
   return (
     <ReorderableList
       className="grid grid-cols-2 gap-3"

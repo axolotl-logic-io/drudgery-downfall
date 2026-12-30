@@ -24,9 +24,7 @@ const meta = preview.meta({
     ...PANEL_ESSAY,
     children: (
       <div className="rounded-box border border-line bg-field p-6">
-        <p className="text-sm text-muted">
-          The Essay panel opens beside the essay.
-        </p>
+        <p className="text-sm text-muted">The Essay panel opens beside the essay.</p>
       </div>
     ),
   },

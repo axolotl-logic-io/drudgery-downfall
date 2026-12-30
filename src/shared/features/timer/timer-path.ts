@@ -2,11 +2,7 @@ import type { Route } from "next";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { TIMER_PATH } from "@/shared/constants/timer.ts";
 
-function timerPath({
-  workMinutes,
-  breakMinutes,
-  startMs,
-}: TimerSchedule): Route {
+function timerPath({ workMinutes, breakMinutes, startMs }: TimerSchedule): Route {
   return `${TIMER_PATH}/${workMinutes}/${breakMinutes}/${startMs}`;
 }
 

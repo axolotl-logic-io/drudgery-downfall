@@ -6,11 +6,7 @@ import { formatCount } from "@/web/shared/utils/count.ts";
 
 const COUNT_SEPARATOR = "·";
 
-function PassageEmpty({
-  children,
-}: {
-  readonly children: ReactNode;
-}): JSX.Element {
+function PassageEmpty({ children }: { readonly children: ReactNode }): JSX.Element {
   return (
     <div className="px-2.5 py-3">
       <EmptyText>{children}</EmptyText>
@@ -37,8 +33,7 @@ function PassageSection({
             <span className="flex items-baseline gap-2">
               {title}
               <span className="shrink-0 font-body font-normal text-muted">
-                <span aria-hidden={true}>{COUNT_SEPARATOR}</span>{" "}
-                <span>{formatCount(count)}</span>
+                <span aria-hidden={true}>{COUNT_SEPARATOR}</span> <span>{formatCount(count)}</span>
               </span>
             </span>
           </Heading>

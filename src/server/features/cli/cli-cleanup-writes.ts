@@ -14,12 +14,8 @@ async function deleteEndedCliTokens(now: Date): Promise<"done" | "failed"> {
   try {
     await withAppErrors("deleteEndedCliTokens", async () => {
       const db = getDb();
-      await db
-        .delete(oauthAccessTokens)
-        .where(lt(oauthAccessTokens.expiresAt, now));
-      await db
-        .delete(oauthRefreshTokens)
-        .where(lt(oauthRefreshTokens.expiresAt, now));
+      await db.delete(oauthAccessTokens).where(lt(oauthAccessTokens.expiresAt, now));
+      await db.delete(oauthRefreshTokens).where(lt(oauthRefreshTokens.expiresAt, now));
       await db.delete(deviceCodes).where(lt(deviceCodes.expiresAt, now));
     });
     return "done";

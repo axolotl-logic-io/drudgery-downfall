@@ -51,13 +51,7 @@ function ParagraphDock({
         {t("essay.previous")}
       </Button>
       <ContextSheet busy={busy} />
-      <Button
-        size="sm"
-        docked={true}
-        disabled={busy}
-        onClick={onOpenPicker}
-        icon="sparkle"
-      >
+      <Button size="sm" docked={true} disabled={busy} onClick={onOpenPicker} icon="sparkle">
         {t("essay.cite")}
       </Button>
       <Button

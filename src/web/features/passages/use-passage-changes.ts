@@ -33,26 +33,16 @@ interface PassageChanges {
 }
 
 interface PassageChangeAction extends Omit<PassageChanges, "runOn"> {
-  readonly run: (
-    request: PassageChangeRequest,
-    outcome?: Outcome,
-  ) => Promise<boolean>;
+  readonly run: (request: PassageChangeRequest, outcome?: Outcome) => Promise<boolean>;
   readonly report: (feedback: Feedback<SavedPassageChange>) => void;
 }
 
 function usePassageChangeAction(): PassageChangeAction {
   const t = useTranslations();
   const show = useNotification();
-  const { run: save, busy } = useGrimoireAction(
-    changeTaskAction,
-    t("passages.changeFailed"),
-  );
+  const { run: save, busy } = useGrimoireAction(changeTaskAction, t("passages.changeFailed"));
   const report = useCallback(
-    function reportChange({
-      status,
-      problem,
-      saved,
-    }: Feedback<SavedPassageChange>): void {
+    function reportChange({ status, problem, saved }: Feedback<SavedPassageChange>): void {
       const history = saved?.historyRequest;
       if (history === undefined || status === undefined) {
         show(problem ?? status, { error: problem !== undefined });
@@ -80,19 +70,13 @@ function usePassageChangeAction(): PassageChangeAction {
   return { run, busy, report };
 }
 
-function runIn(
-  grimoireId: GrimoireId,
-  run: PassageChangeAction["run"],
-): PassageChanges["runOn"] {
+function runIn(grimoireId: GrimoireId, run: PassageChangeAction["run"]): PassageChanges["runOn"] {
   return (
     passageId: Passage["id"],
     change: TaskChange,
     { show, status, formProblem }: ChangeShown = {},
   ): Promise<boolean> =>
-    run(
-      { grimoireId, passageId, change },
-      { savedStatus: status, formProblem, show },
-    );
+    run({ grimoireId, passageId, change }, { savedStatus: status, formProblem, show });
 }
 
 function usePassageChanges(grimoireId: GrimoireId): PassageChanges {

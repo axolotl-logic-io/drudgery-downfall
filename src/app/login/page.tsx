@@ -18,9 +18,7 @@ export default async function SignInPage({
   const { zotero } = await searchParams;
   return (
     <SignInPanel intro={t("login.intro")}>
-      {zotero === "signed-out" && (
-        <Notice>{t("zotero.setup.signedOut")}</Notice>
-      )}
+      {zotero === "signed-out" && <Notice>{t("zotero.setup.signedOut")}</Notice>}
       <LinkRequestForm action={requestSignInLinkAction} />
     </SignInPanel>
   );

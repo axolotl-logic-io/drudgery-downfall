@@ -13,9 +13,7 @@ describe(runDashboard, () => {
   });
 
   test("refuses an option that it lacks", async () => {
-    const { status, stderr } = await printedBy(() =>
-      runDashboard(["--since", "5d"]),
-    );
+    const { status, stderr } = await printedBy(() => runDashboard(["--since", "5d"]));
     expect(status).toBe(2);
     expect(stderr).toContain("drudgery-dashboard help");
   });

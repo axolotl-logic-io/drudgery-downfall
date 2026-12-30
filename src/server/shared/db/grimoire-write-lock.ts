@@ -4,16 +4,10 @@ import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
-import {
-  type AccountLock,
-  unsavedFighters,
-} from "@/server/shared/db/account-write-lock.ts";
+import { type AccountLock, unsavedFighters } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
-import {
-  dateInTimeZone,
-  TASK_COLUMNS,
-} from "@/server/shared/db/grimoire-today.ts";
+import { dateInTimeZone, TASK_COLUMNS } from "@/server/shared/db/grimoire-today.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
@@ -26,11 +20,7 @@ function lockedGrimoires(
   strength: AccountLock = "key share",
 ): WithSubqueryWithSelection<typeof grimoires._.columns, "grimoire"> {
   // The array makes Postgres lock the account before the first grimoire.
-  const locked = tx
-    .select({ id: users.id })
-    .from(users)
-    .where(eq(users.id, user))
-    .for(strength);
+  const locked = tx.select({ id: users.id }).from(users).where(eq(users.id, user)).for(strength);
   return tx.$with("grimoire").as(
     tx
       .select()
@@ -47,10 +37,7 @@ function lockedGrimoires(
   );
 }
 
-function peopleOf(
-  ids: readonly GrimoireId[],
-  source: SQL = sql`select null`,
-): SQL {
+function peopleOf(ids: readonly GrimoireId[], source: SQL = sql`select null`): SQL {
   return sql`
     select user_id from grimoires where id in ${[...ids]}
     union all
@@ -87,10 +74,7 @@ async function lockGrimoires(
     })
     .from(grimoire);
   const statuses = new Map(locked.map(({ id, status }) => [id, status]));
-  if (
-    ids.every((id) => statuses.has(id)) &&
-    active.every((id) => statuses.get(id) === "active")
-  ) {
+  if (ids.every((id) => statuses.has(id)) && active.every((id) => statuses.get(id) === "active")) {
     return locked[0]?.fighters ?? [];
   }
   return "missing";

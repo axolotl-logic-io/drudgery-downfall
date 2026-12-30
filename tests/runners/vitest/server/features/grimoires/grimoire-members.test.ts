@@ -18,10 +18,7 @@ import {
 } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
-import {
-  testAddress,
-  testUser,
-} from "#tests/shared/test-database/user-test-kit.ts";
+import { testAddress, testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changeGrimoireStatusAction } from "@/actions/features/grimoires/grimoire-actions.ts";
 import {
   inviteToGrimoireAction,
@@ -104,9 +101,9 @@ describe("grimoire members", () => {
       name,
       status: "deleted",
     });
-    await expect(
-      inviteToGrimoireAction({ grimoireId: grimoire.id, email }),
-    ).resolves.toMatchObject({ kind: "saved" });
+    await expect(inviteToGrimoireAction({ grimoireId: grimoire.id, email })).resolves.toMatchObject(
+      { kind: "saved" },
+    );
 
     const invitee = await accountOf(email);
 
@@ -148,9 +145,7 @@ describe("grimoire members", () => {
     const removal = { grimoireId: grimoire.id, person: member.id };
     await removeFromGrimoire(owner.id, removal);
 
-    await expect(removeFromGrimoire(owner.id, removal)).resolves.toBe(
-      "missing",
-    );
+    await expect(removeFromGrimoire(owner.id, removal)).resolves.toBe("missing");
   });
 
   test("removing or inviting when it is too late refreshes what the member sees", async () => {
@@ -187,9 +182,9 @@ describe("grimoire members", () => {
   test("malformed requests are answered", async () => {
     await signIn(await testUser());
 
-    await expect(
-      removeFromGrimoireAction({ grimoireId: "fox" }),
-    ).resolves.toMatchObject({ kind: "problem" });
+    await expect(removeFromGrimoireAction({ grimoireId: "fox" })).resolves.toMatchObject({
+      kind: "problem",
+    });
     await expect(
       inviteToGrimoireAction({ grimoireId: "fox", email: testAddress() }),
     ).resolves.toStrictEqual({

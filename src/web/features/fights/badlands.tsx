@@ -8,10 +8,7 @@ import { canHit } from "@/rules/features/fights/monsters.ts";
 import type { BadlandsView } from "@/shared/features/fights/badlands-view.ts";
 import { Notice } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
-import {
-  LockedCard,
-  MonsterCard,
-} from "@/web/features/fights/monster-card.tsx";
+import { LockedCard, MonsterCard } from "@/web/features/fights/monster-card.tsx";
 import { MonsterMedallion } from "@/web/features/fights/monster-details.tsx";
 import {
   useGrimoireAction,
@@ -23,10 +20,7 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
   const t = useTranslations();
   const { fight, needsHealing, work, withinReach, lockedCircles } = view;
   const report = useGrimoireActionNotification();
-  const { start, busy } = useGrimoireAction(
-    changeFightAction,
-    t("fights.unavailable"),
-  );
+  const { start, busy } = useGrimoireAction(changeFightAction, t("fights.unavailable"));
   const [chosen, setChosen] = useState<MonsterId | undefined>(undefined);
   const [startedFight, setStartedFight] = useState(false);
   const focusFightText = useCallback(
@@ -61,10 +55,7 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
           </span>
         </Notice>
       )}
-      <ul
-        aria-label={t("fights.monstersLabel")}
-        className="grid grid-cols-badlands-monsters gap-4"
-      >
+      <ul aria-label={t("fights.monstersLabel")} className="grid grid-cols-badlands-monsters gap-4">
         {withinReach.map((row) => {
           const reason: string | undefined =
             fightChoice !== undefined && !canHit(row.monster, work)
@@ -90,8 +81,7 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
       </ul>
       {needsHealing === true && (
         <p className="text-sm wrap-anywhere text-muted">
-          {t("fights.noHealth")}{" "}
-          {t("home.canPin", { widget: t("home.widgets.recurring.name") })}
+          {t("fights.noHealth")} {t("home.canPin", { widget: t("home.widgets.recurring.name") })}
         </p>
       )}
       <p className="mt-2 border-t border-line-row pt-2 text-xs text-muted">

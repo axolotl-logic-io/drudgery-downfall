@@ -1,18 +1,12 @@
 import { describe, expect, test } from "vitest";
-import {
-  savedParagraph,
-  testEssay,
-} from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
+import { savedParagraph, testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import {
   checkOffAt,
   taskIdentity,
 } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import {
-  addInvitee,
-  addMember,
-} from "#tests/shared/stored-members-test-kit.ts";
+import { addInvitee, addMember } from "#tests/shared/stored-members-test-kit.ts";
 import {
   savedPassage,
   testData,
@@ -25,16 +19,10 @@ import {
   startingPassages,
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import {
-  bookBib,
-  zoteroGrimoire,
-} from "#tests/shared/zotero/zotero-test-kit.ts";
+import { bookBib, zoteroGrimoire } from "#tests/shared/zotero/zotero-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
-import type {
-  ListPassageKind,
-  Passage,
-} from "@/domain/features/passages/passage.ts";
+import type { ListPassageKind, Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { searchGrimoires } from "@/server/features/grimoires/grimoire-search-reads.ts";
@@ -60,12 +48,10 @@ async function addTask(
   passage: Passage,
   { text }: { readonly text: string },
 ): Promise<Task> {
-  const { passage: saved } = await writeAndReadPassage(
-    owner.id,
-    grimoire.id,
-    passage.id,
-    { kind: "add", text },
-  );
+  const { passage: saved } = await writeAndReadPassage(owner.id, grimoire.id, passage.id, {
+    kind: "add",
+    text,
+  });
   const task = saved?.tasks.find((each) => each.text === text);
   requireTestCondition(task !== undefined, "Task was not saved");
   return task;
@@ -92,12 +78,7 @@ describe("search across a user's grimoires", () => {
     const plans = await addPassage(owner, grimoire, "Rain plans", "task");
     const first = await addTask(owner, grimoire, plans, { text: "Rain dance" });
     const second = await addTask(owner, grimoire, plans, { text: "Rain walk" });
-    const tallyPassage = await addPassage(
-      owner,
-      grimoire,
-      "Rain totals",
-      "tally",
-    );
+    const tallyPassage = await addPassage(owner, grimoire, "Rain totals", "tally");
     const tally = await addTask(owner, grimoire, tallyPassage, {
       text: "Rain drops",
     });
@@ -154,32 +135,25 @@ describe("search across a user's grimoires", () => {
       { passage: { id: passageId, type: "zotero-collection" }, matches: [] },
       { passage: { id: essay.essayId, type: "essay" }, matches: [] },
     ]);
-    await expect(searchGrimoires(owner.id, "orchard")).resolves.toStrictEqual(
-      NOTHING_FOUND,
-    );
+    await expect(searchGrimoires(owner.id, "orchard")).resolves.toStrictEqual(NOTHING_FOUND);
   });
 
   test.for([
     { pattern: "%", otherText: "Save 100" },
     { pattern: "_", otherText: "Save 10x" },
     { pattern: "\\", otherText: "Save 10%" },
-  ])(
-    "treats $pattern literally in names and task text",
-    async ({ pattern, otherText }) => {
-      const owner = await testUser();
-      const grimoire = await testData(owner).grimoire();
-      const literal = `Save 10${pattern}`;
-      const exact = await addPassage(owner, grimoire, literal, "task");
-      const other = await addPassage(owner, grimoire, otherText, "task");
-      const match = await addTask(owner, grimoire, exact, { text: literal });
-      await addTask(owner, grimoire, other, { text: other.name });
-      const results = await searchGrimoires(owner.id, pattern);
+  ])("treats $pattern literally in names and task text", async ({ pattern, otherText }) => {
+    const owner = await testUser();
+    const grimoire = await testData(owner).grimoire();
+    const literal = `Save 10${pattern}`;
+    const exact = await addPassage(owner, grimoire, literal, "task");
+    const other = await addPassage(owner, grimoire, otherText, "task");
+    const match = await addTask(owner, grimoire, exact, { text: literal });
+    await addTask(owner, grimoire, other, { text: other.name });
+    const results = await searchGrimoires(owner.id, pattern);
 
-      expect(results.passages).toMatchObject([
-        { passage: { id: exact.id }, matches: [match.id] },
-      ]);
-    },
-  );
+    expect(results.passages).toMatchObject([{ passage: { id: exact.id }, matches: [match.id] }]);
+  });
 
   test("groups across grimoires open to the user", async () => {
     const [viewer, owner] = await Promise.all([testUser(), testUser()]);
@@ -261,9 +235,7 @@ describe("search across a user's grimoires", () => {
         tallies: undefined,
       },
     ]);
-    expect(passages[0]?.tallies).toStrictEqual(
-      await readGrimoireTallies(owner.id, old.id),
-    );
+    expect(passages[0]?.tallies).toStrictEqual(await readGrimoireTallies(owner.id, old.id));
     expect(passages.map(({ moveGrimoires }) => moveGrimoires)).toStrictEqual([
       await readMoveGrimoires(owner.id, old.id),
       await readMoveGrimoires(owner.id, garden.id),
@@ -272,14 +244,8 @@ describe("search across a user's grimoires", () => {
 
   test("finds grimoires by name, the newest activity first, and marks those that rest", async () => {
     const owner = await testUser();
-    const resting = await testData(owner).grimoire(
-      "Fern garden",
-      daysFromNow(DAYS_TO_REST),
-    );
-    const recent = await testData(owner).grimoire(
-      "FERN walk",
-      daysFromNow(DAYS_TO_STAY),
-    );
+    const resting = await testData(owner).grimoire("Fern garden", daysFromNow(DAYS_TO_REST));
+    const recent = await testData(owner).grimoire("FERN walk", daysFromNow(DAYS_TO_STAY));
     await testData(owner).grimoire("Moss");
 
     const { grimoires } = await searchGrimoires(owner.id, "fern");

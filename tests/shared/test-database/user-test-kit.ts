@@ -31,9 +31,7 @@ async function createTestAccount(email: string): Promise<User> {
 }
 
 async function testUser(): Promise<User> {
-  const user = await createTestAccount(
-    `server-${crypto.randomUUID()}@example.test`,
-  );
+  const user = await createTestAccount(`server-${crypto.randomUUID()}@example.test`);
   madeUsers.push(user);
   return user;
 }
@@ -62,9 +60,7 @@ async function deleteTestUsers(): Promise<void> {
   const ids = made.map(({ id }) => id);
   await getDb().delete(grimoires).where(inArray(grimoires.userId, ids));
   await getDb().delete(users).where(inArray(users.id, ids));
-  await Promise.all(
-    made.map(({ email }) => endRateLimitWindowsFor({ address: email })),
-  );
+  await Promise.all(made.map(({ email }) => endRateLimitWindowsFor({ address: email })));
 }
 
 export { deleteTestUsers, findUserByEmail, testAddress, testUser };

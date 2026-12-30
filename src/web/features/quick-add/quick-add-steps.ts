@@ -3,11 +3,7 @@ import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 
 type QuickAddStep = "task" | "grimoire" | "passage";
 
-const QUICK_ADD_STEPS: readonly QuickAddStep[] = [
-  "task",
-  "grimoire",
-  "passage",
-];
+const QUICK_ADD_STEPS: readonly QuickAddStep[] = ["task", "grimoire", "passage"];
 
 const NEW_PASSAGE = "new";
 type PassageChoice = PassageId | typeof NEW_PASSAGE;

@@ -1,17 +1,10 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
-import {
-  isDevelopmentEnvironment,
-  isPlaywrightBuild,
-} from "@/server/shared/env.ts";
-import {
-  cliApprovalPolicy,
-  securityHeaders,
-} from "@/server/shared/security-headers.ts";
+import { isDevelopmentEnvironment, isPlaywrightBuild } from "@/server/shared/env.ts";
+import { cliApprovalPolicy, securityHeaders } from "@/server/shared/security-headers.ts";
 import { CLI_APPROVE_PATH, CLI_CALLBACK_HOST } from "@/shared/constants/cli.ts";
 
-const NEXT_CACHE_WRAPPER =
-  /next\/dist\/(?:esm\/)?server\/use-cache\/use-cache-wrapper\.js$/u;
+const NEXT_CACHE_WRAPPER = /next\/dist\/(?:esm\/)?server\/use-cache\/use-cache-wrapper\.js$/u;
 
 const withNextIntl = createNextIntlPlugin();
 
@@ -28,16 +21,12 @@ const nextConfig: NextConfig = {
       },
       {
         source: CLI_APPROVE_PATH,
-        headers: [
-          cliApprovalPolicy(isDevelopmentEnvironment(), CLI_CALLBACK_HOST),
-        ],
+        headers: [cliApprovalPolicy(isDevelopmentEnvironment(), CLI_CALLBACK_HOST)],
       },
     ]);
   },
   redirects(): ReturnType<NonNullable<NextConfig["redirects"]>> {
-    return Promise.resolve([
-      { source: "/library", destination: "/grimoires", permanent: true },
-    ]);
+    return Promise.resolve([{ source: "/library", destination: "/grimoires", permanent: true }]);
   },
   cacheComponents: true,
   partialPrefetching: false,

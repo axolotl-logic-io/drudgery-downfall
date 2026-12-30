@@ -25,24 +25,21 @@ describe("sign in link", () => {
 
     const account = await findUserByEmail(address);
 
-    requireTestCondition(
-      account !== undefined,
-      "The invited account was saved",
-    );
+    requireTestCondition(account !== undefined, "The invited account was saved");
 
     expect(account.accountState).toBe("invited");
     await expect(listGrimoires(account.id)).resolves.toStrictEqual([]);
-    await expect(
-      readSignInLink(tokenOf(link), new Date()),
-    ).resolves.toStrictEqual({ needsName: true });
+    await expect(readSignInLink(tokenOf(link), new Date())).resolves.toStrictEqual({
+      needsName: true,
+    });
   });
 
   test("an existing account keeps its state, and its link signs it in", async () => {
     const user = await testUser();
     const link = await createSignInLink(readDatabaseUrl(), ORIGIN, user.email);
 
-    await expect(
-      readSignInLink(tokenOf(link), new Date()),
-    ).resolves.toStrictEqual({ needsName: false });
+    await expect(readSignInLink(tokenOf(link), new Date())).resolves.toStrictEqual({
+      needsName: false,
+    });
   });
 });

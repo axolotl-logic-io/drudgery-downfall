@@ -1,16 +1,10 @@
 import { type Locator, page } from "vitest/browser";
-import {
-  click,
-  settled,
-  shown,
-} from "#tests/runners/vitest/browser/shared/stable/browser.ts";
+import { click, settled, shown } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 
 function trigger(): Locator {
-  return page.getByRole(
-    ...named("button", t("essayPanel.open"), { includeHidden: true }),
-  );
+  return page.getByRole(...named("button", t("essayPanel.open"), { includeHidden: true }));
 }
 
 function closeButton(): Locator {
@@ -30,9 +24,7 @@ function sidebar(): Locator {
 }
 
 function frame(): HTMLDialogElement {
-  const element = document.querySelector(
-    ".essay-panel-layout > dialog[data-side-panel]",
-  );
+  const element = document.querySelector(".essay-panel-layout > dialog[data-side-panel]");
   if (!(element instanceof HTMLDialogElement)) {
     throw new Error("The Essay panel is not in the page");
   }

@@ -4,11 +4,7 @@ import { useTranslations } from "next-intl";
 import type { JSX } from "react";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import {
-  RepeatBadge,
-  TaskTitle,
-  TaskToggle,
-} from "@/web/features/passages/task-row-parts.tsx";
+import { RepeatBadge, TaskTitle, TaskToggle } from "@/web/features/passages/task-row-parts.tsx";
 import type { TaskRuns } from "@/web/features/passages/use-task-runs.ts";
 import { CompactTally } from "@/web/features/tallies/tally-card.tsx";
 import type { TallyOf } from "@/web/features/tallies/use-tally-cards.ts";
@@ -42,13 +38,7 @@ function CompactTaskRow({
           {t("grimoiresPage.taskNumber", { number: taskNumber })}
         </span>
       )}
-      <TaskTitle
-        task={task}
-        passage={passage}
-        busy={busy}
-        className="flex-1"
-        onEdit={onEdit}
-      />
+      <TaskTitle task={task} passage={passage} busy={busy} className="flex-1" onEdit={onEdit} />
       <RepeatBadge task={task} />
       {card !== undefined && <CompactTally {...card} />}
     </li>

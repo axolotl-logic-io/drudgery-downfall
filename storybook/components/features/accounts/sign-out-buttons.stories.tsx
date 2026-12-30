@@ -16,11 +16,7 @@ export const Failed = meta.story({
     mocked(signOutAction).mockRejectedValueOnce(new Error("No answer"));
   },
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
-    await userEvent.click(
-      canvas.getByRole("button", { name: t("account.signOut") }),
-    );
-    await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      t("account.signOutFailed"),
-    );
+    await userEvent.click(canvas.getByRole("button", { name: t("account.signOut") }));
+    await expect(await canvas.findByRole("alert")).toHaveTextContent(t("account.signOutFailed"));
   },
 });

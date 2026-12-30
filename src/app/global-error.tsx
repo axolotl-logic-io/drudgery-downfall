@@ -22,10 +22,7 @@ export default function GlobalError({
   readonly retry: () => void;
 }): JSX.Element {
   return (
-    <html
-      className={mergeClasses(THEME_FONT_VARIABLES, "h-full antialiased")}
-      lang="en"
-    >
+    <html className={mergeClasses(THEME_FONT_VARIABLES, "h-full antialiased")} lang="en">
       <body className="flex min-h-full flex-col">
         <SiteTextProvider>
           <SiteTitle />

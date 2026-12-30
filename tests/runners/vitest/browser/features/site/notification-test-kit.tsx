@@ -76,11 +76,7 @@ function FormExample({
   readonly label: string;
   readonly send: Send;
 }): JSX.Element {
-  const { form } = useFormAction<ActionResult>(
-    send,
-    { kind: "saved" },
-    (previous) => previous,
-  );
+  const { form } = useFormAction<ActionResult>(send, { kind: "saved" }, (previous) => previous);
   return (
     <form {...form}>
       <Button type="submit">{label}</Button>

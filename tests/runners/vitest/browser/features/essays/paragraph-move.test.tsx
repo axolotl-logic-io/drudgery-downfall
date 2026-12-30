@@ -48,9 +48,7 @@ describe("moving a paragraph from its editor", () => {
     const { rerender } = await renderInSite(editor(FLOODS));
     const open = page.getByRole(...named("button", t("essay.moveTo")));
     await open.click();
-    const destination = page.getByRole(
-      ...named("combobox", t("essay.destination")),
-    );
+    const destination = page.getByRole(...named("combobox", t("essay.destination")));
 
     await expect.element(destination).toHaveFocus();
     await expect.element(destination).toHaveValue(FLOODS.name);
@@ -79,8 +77,6 @@ describe("moving a paragraph from its editor", () => {
 
     await rerender(editor(AFTERMATH));
 
-    await expect
-      .element(page.getByRole(...named("heading", AFTERMATH.name)))
-      .toBeVisible();
+    await expect.element(page.getByRole(...named("heading", AFTERMATH.name))).toBeVisible();
   });
 });

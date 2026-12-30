@@ -57,9 +57,7 @@ function isBareJsSpecifier(source: string): boolean {
 }
 
 function isAppFile(importer: string, root: string): boolean {
-  return (
-    importer.startsWith(`${root}/`) && !importer.includes("/node_modules/")
-  );
+  return importer.startsWith(`${root}/`) && !importer.includes("/node_modules/");
 }
 
 function isListed(source: string, { include, exclude }: DepLists): boolean {
@@ -68,9 +66,7 @@ function isListed(source: string, { include, exclude }: DepLists): boolean {
   );
   return (
     isIncluded ||
-    (exclude ?? []).some(
-      (entry) => source === entry || source.startsWith(`${entry}/`),
-    )
+    (exclude ?? []).some((entry) => source === entry || source.startsWith(`${entry}/`))
   );
 }
 
@@ -98,10 +94,7 @@ function missingDepCheck(environment: Environment): Plugin | false {
       ) {
         return;
       }
-      const message = missingDepMessage(
-        source,
-        importer.slice(config.root.length + 1),
-      );
+      const message = missingDepMessage(source, importer.slice(config.root.length + 1));
       logger.error(message);
       throw new Error(message);
     },

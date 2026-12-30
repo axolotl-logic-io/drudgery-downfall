@@ -2,15 +2,8 @@ import { sql } from "drizzle-orm";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { getDb, inTransaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
-import {
-  errorEvents,
-  errorGroups,
-} from "@/server/shared/db/tables/tracked-errors.ts";
-import {
-  actionEvents,
-  pageSpeeds,
-  pageViews,
-} from "@/server/shared/db/tables/usage-events.ts";
+import { errorEvents, errorGroups } from "@/server/shared/db/tables/tracked-errors.ts";
+import { actionEvents, pageSpeeds, pageViews } from "@/server/shared/db/tables/usage-events.ts";
 
 interface TrackedRowCounts extends Record<string, unknown> {
   readonly actions: number;
@@ -19,12 +12,8 @@ interface TrackedRowCounts extends Record<string, unknown> {
   readonly errors: number;
 }
 
-async function countTrackedRows(
-  user: UserId,
-  before?: Date,
-): Promise<TrackedRowCounts> {
-  const isEarlier =
-    before === undefined ? sql`` : sql`and at < ${databaseInstant(before)}`;
+async function countTrackedRows(user: UserId, before?: Date): Promise<TrackedRowCounts> {
+  const isEarlier = before === undefined ? sql`` : sql`and at < ${databaseInstant(before)}`;
   const own = sql`user_id = ${user} ${isEarlier}`;
   const { rows } = await getDb().execute<TrackedRowCounts>(sql`
     select

@@ -14,11 +14,7 @@ import { POST } from "@/app/api/analytics/route.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import {
-  actionEvents,
-  pageSpeeds,
-  pageViews,
-} from "@/server/shared/db/tables/usage-events.ts";
+import { actionEvents, pageSpeeds, pageViews } from "@/server/shared/db/tables/usage-events.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
 const PAGE_LOAD_ID = "0f3b8d0e-52a1-4a35-9d0c-4b1f2a6c7d88";
@@ -26,10 +22,7 @@ const PHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) Mobile";
 const HOME_VIEW = { msAgo: 0, item: { kind: "view", route: "/" } };
 const SAME_SITE = { "sec-fetch-site": "same-origin", "user-agent": PHONE };
 
-function send(
-  body: unknown,
-  headers: Record<string, string> = SAME_SITE,
-): Promise<Response> {
+function send(body: unknown, headers: Record<string, string> = SAME_SITE): Promise<Response> {
   return POST(
     new Request("https://site.example.test/api/analytics", {
       method: "POST",
@@ -53,9 +46,7 @@ async function signedIn(): Promise<User> {
   return user;
 }
 
-async function viewsOf(
-  user: UserId,
-): Promise<(typeof pageViews.$inferSelect)[]> {
+async function viewsOf(user: UserId): Promise<(typeof pageViews.$inferSelect)[]> {
   await afterTasksDone();
   return await getDb()
     .select()
@@ -66,21 +57,13 @@ async function viewsOf(
 
 async function speedsOf(user: UserId): Promise<string[]> {
   await afterTasksDone();
-  const rows = await getDb()
-    .select()
-    .from(pageSpeeds)
-    .where(eq(pageSpeeds.userId, user));
+  const rows = await getDb().select().from(pageSpeeds).where(eq(pageSpeeds.userId, user));
   return rows.map(({ metric, value }) => `${metric} ${value}`).toSorted();
 }
 
-async function actionsOf(
-  user: UserId,
-): Promise<(typeof actionEvents.$inferSelect)[]> {
+async function actionsOf(user: UserId): Promise<(typeof actionEvents.$inferSelect)[]> {
   await afterTasksDone();
-  return await getDb()
-    .select()
-    .from(actionEvents)
-    .where(eq(actionEvents.userId, user));
+  return await getDb().select().from(actionEvents).where(eq(actionEvents.userId, user));
 }
 
 describe(POST, () => {
@@ -128,9 +111,7 @@ describe(POST, () => {
       },
     );
 
-    await expect(viewsOf(her.id)).resolves.toMatchObject([
-      { route: "/", grimoireId: null },
-    ]);
+    await expect(viewsOf(her.id)).resolves.toMatchObject([{ route: "/", grimoireId: null }]);
     await expect(actionsOf(her.id)).resolves.toMatchObject([
       { action: "form.abandon", grimoireId: null },
     ]);
@@ -171,10 +152,7 @@ describe(POST, () => {
     const { id } = await signedIn();
     await sendEntries(speed("CLS", 0.1));
     await afterTasksDone();
-    await getDb()
-      .update(users)
-      .set({ isAnalyticsOn: false })
-      .where(eq(users.id, id));
+    await getDb().update(users).set({ isAnalyticsOn: false }).where(eq(users.id, id));
     const response = await sendEntries(HOME_VIEW, speed("CLS", 0.2));
 
     await expect(response.json()).resolves.toStrictEqual({ recording: false });
@@ -186,20 +164,15 @@ describe(POST, () => {
     const { id } = await signedIn();
     const holding = Promise.withResolvers<void>();
     const { transaction } = getDb();
-    const spy = vi
-      .spyOn(getDb(), "transaction")
-      .mockImplementation(async (...args) => {
-        await holding.promise;
-        return await transaction.apply(getDb(), args);
-      });
+    const spy = vi.spyOn(getDb(), "transaction").mockImplementation(async (...args) => {
+      await holding.promise;
+      return await transaction.apply(getDb(), args);
+    });
     const response = await sendEntries(HOME_VIEW, speed("CLS", 0.1), {
       msAgo: 0,
       item: { kind: "action", action: "form.abandon" },
     });
-    await getDb()
-      .update(users)
-      .set({ isAnalyticsOn: false })
-      .where(eq(users.id, id));
+    await getDb().update(users).set({ isAnalyticsOn: false }).where(eq(users.id, id));
     holding.resolve();
     await afterTasksDone();
     const saves = spy.mock.calls.length;
@@ -298,10 +271,7 @@ describe(POST, () => {
     ["an unknown kind", { kind: "click" }],
     ["a server action", { kind: "action", action: "task.add" }],
     ["typed text", { kind: "action", action: "form.abandon", text: "Wash" }],
-    [
-      "an unknown metric",
-      { kind: "speed", route: "/", metric: "FID", value: 1 },
-    ],
+    ["an unknown metric", { kind: "speed", route: "/", metric: "FID", value: 1 }],
     ["a huge speed", { kind: "speed", route: "/", metric: "LCP", value: 1e9 }],
   ])("refuses an entry with %s", async (_name, item) => {
     const { id } = await signedIn();

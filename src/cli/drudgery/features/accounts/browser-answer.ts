@@ -37,18 +37,11 @@ async function waitForBrowser(state: string): Promise<BrowserAnswer> {
   const listening = Promise.withResolvers<undefined>();
   const server = createServer((request, response) => {
     const url = URL.parse(request.url ?? "", `http://${CLI_CALLBACK_HOST}`);
-    if (
-      url?.pathname !== CLI_CALLBACK_PATH ||
-      url.searchParams.get("state") !== state
-    ) {
+    if (url?.pathname !== CLI_CALLBACK_PATH || url.searchParams.get("state") !== state) {
       show(response, HTTP_STATUS.notFound, "Not found");
       return;
     }
-    show(
-      response,
-      HTTP_STATUS.ok,
-      url.searchParams.has("code") ? APPROVED : DECLINED,
-    );
+    show(response, HTTP_STATUS.ok, url.searchParams.has("code") ? APPROVED : DECLINED);
     resolve(url);
   });
   server.once("error", listening.reject);

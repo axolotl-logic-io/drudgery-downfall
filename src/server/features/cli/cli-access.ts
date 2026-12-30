@@ -1,20 +1,11 @@
 import { and, eq, gt, isNull } from "drizzle-orm";
-import type {
-  CliAccount,
-  CliProblem,
-} from "@/domain/features/accounts/cli-account.ts";
+import type { CliAccount, CliProblem } from "@/domain/features/accounts/cli-account.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { countRequest } from "@/server/features/accounts/rate-limits.ts";
 import { hashCliToken } from "@/server/features/cli/cli-auth.ts";
-import {
-  type CliPermission,
-  canHavePermission,
-} from "@/server/features/cli/cli-permissions.ts";
+import { type CliPermission, canHavePermission } from "@/server/features/cli/cli-permissions.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import {
-  oauthAccessTokens,
-  oauthClients,
-} from "@/server/shared/db/tables/oauth.ts";
+import { oauthAccessTokens, oauthClients } from "@/server/shared/db/tables/oauth.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 import { AppError } from "@/shared/app-error.ts";
@@ -47,20 +38,13 @@ function cliAnswer(value: object): Response {
 }
 
 function cliProblem(problem: CliProblem): Response {
-  return Response.json(
-    { problem },
-    { status: PROBLEM_STATUS[problem], headers: NO_STORE },
-  );
+  return Response.json({ problem }, { status: PROBLEM_STATUS[problem], headers: NO_STORE });
 }
 
 // The token stands for the account as it is now, so someone who stops being an
 // admin loses that access at once. Cookies never count here.
-async function cliUser(
-  headers: Headers,
-  now: Date,
-): Promise<CliUser | undefined> {
-  const { token } =
-    BEARER.exec(headers.get("authorization") ?? "")?.groups ?? {};
+async function cliUser(headers: Headers, now: Date): Promise<CliUser | undefined> {
+  const { token } = BEARER.exec(headers.get("authorization") ?? "")?.groups ?? {};
   if (token === undefined) {
     return undefined;
   }
@@ -76,10 +60,7 @@ async function cliUser(
       })
       .from(oauthAccessTokens)
       .innerJoin(users, eq(users.id, oauthAccessTokens.userId))
-      .innerJoin(
-        oauthClients,
-        eq(oauthClients.clientId, oauthAccessTokens.clientId),
-      )
+      .innerJoin(oauthClients, eq(oauthClients.clientId, oauthAccessTokens.clientId))
       .where(
         and(
           eq(oauthAccessTokens.token, hash),

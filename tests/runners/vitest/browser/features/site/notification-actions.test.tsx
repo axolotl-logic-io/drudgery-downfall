@@ -10,18 +10,11 @@ import {
 } from "#tests/runners/vitest/browser/shared/inbox-test-kit.tsx";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { settled } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import {
-  FERN,
-  SKETCH,
-} from "#tests/runners/vitest/browser/shared/streak-grimoire-samples.ts";
+import { FERN, SKETCH } from "#tests/runners/vitest/browser/shared/streak-grimoire-samples.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
-import {
-  FormExample,
-  NotificationExample,
-  RequestExample,
-} from "./notification-test-kit.tsx";
+import { FormExample, NotificationExample, RequestExample } from "./notification-test-kit.tsx";
 
 const SAVE = "Save task";
 const SAVED = "Task added.";
@@ -53,29 +46,26 @@ describe("a notification when the next action starts", () => {
   test.for([
     ["a request", RequestExample],
     ["a form", FormExample],
-  ] as const)(
-    "closes for %s from elsewhere on the page, before the answer",
-    async ([, Other]) => {
-      const send = vi.fn<() => Promise<ActionResult>>();
-      const other = holdAction(send);
-      await renderInSite(
-        <>
-          {EXAMPLE}
-          <Other label={OTHER} send={send} />
-        </>,
-      );
-      await button(SAVE).click();
+  ] as const)("closes for %s from elsewhere on the page, before the answer", async ([, Other]) => {
+    const send = vi.fn<() => Promise<ActionResult>>();
+    const other = holdAction(send);
+    await renderInSite(
+      <>
+        {EXAMPLE}
+        <Other label={OTHER} send={send} />
+      </>,
+    );
+    await button(SAVE).click();
 
-      await expect.element(page.getByText(SAVED)).toBeVisible();
+    await expect.element(page.getByText(SAVED)).toBeVisible();
 
-      await button(OTHER).click();
-      await other.called;
+    await button(OTHER).click();
+    await other.called;
 
-      await expect.element(page.getByText(SAVED)).not.toBeInTheDocument();
+    await expect.element(page.getByText(SAVED)).not.toBeInTheDocument();
 
-      other.answer({ kind: "saved" });
-    },
-  );
+    other.answer({ kind: "saved" });
+  });
 
   test("unsnoozing closes the snooze's Undo", async () => {
     vi.mocked(changeSnoozesAction).mockResolvedValueOnce({ kind: "saved" });
@@ -122,9 +112,7 @@ describe("a notification when the next action starts", () => {
     snooze.answer({ kind: "problem" });
     unsnooze.answer({ kind: "saved" });
 
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(t("inbox.failed"));
+    await expect.element(page.getByRole("alert")).toHaveTextContent(t("inbox.failed"));
   });
 
   test("selecting Undo replaces its notification, and closing the answer returns the focus to the page", async () => {
@@ -139,9 +127,7 @@ describe("a notification when the next action starts", () => {
 
     await undo().click();
 
-    await expect
-      .element(page.getByText(t("inbox.unsnoozed", { text: FERN.text })))
-      .toBeVisible();
+    await expect.element(page.getByText(t("inbox.unsnoozed", { text: FERN.text }))).toBeVisible();
 
     await button(t("site.closeNotification")).click();
 

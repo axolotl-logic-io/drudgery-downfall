@@ -6,12 +6,7 @@ function FieldHint({
   className = "",
   ...props
 }: ComponentProps<"p"> & { readonly as?: "p" | "figcaption" }): JSX.Element {
-  return (
-    <Element
-      {...props}
-      className={mergeClasses("text-muted text-sm", className)}
-    />
-  );
+  return <Element {...props} className={mergeClasses("text-muted text-sm", className)} />;
 }
 
 export { FieldHint };

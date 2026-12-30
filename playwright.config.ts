@@ -62,9 +62,7 @@ const OWN_SERVER_LISTENING =
 const FAKE_ZOTERO_LISTENING =
   /ZOTERO_API_ORIGIN=(?<zotero_api_origin>\S+) ZOTERO_OAUTH_ORIGIN=(?<zotero_oauth_origin>\S+)/u;
 function testWebServers(): NonNullable<PlaywrightTestConfig["webServer"]> {
-  const serverEmailEnvironment = emailFromAddressEnvironment(
-    readEmailFromAddress(),
-  );
+  const serverEmailEnvironment = emailFromAddressEnvironment(readEmailFromAddress());
   const site = {
     command: "bash scripts/test-env/start-playwright-site.sh",
     wait: { stdout: OWN_SERVER_LISTENING },

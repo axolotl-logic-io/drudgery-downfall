@@ -23,9 +23,7 @@ function CliAccess({
           ))}
         </ul>
       </Stack>
-      <p className="text-sm text-muted">
-        {t("cli.duration", { days: CLI_DAYS })}
-      </p>
+      <p className="text-sm text-muted">{t("cli.duration", { days: CLI_DAYS })}</p>
     </Stack>
   );
 }

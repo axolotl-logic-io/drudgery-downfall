@@ -3,10 +3,7 @@ import {
   type MissedMorning,
   missedMorning,
 } from "#tests/runners/vitest/server/shared/health-morning-test-kit.ts";
-import {
-  addedAt,
-  fromPassage,
-} from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
+import { addedAt, fromPassage } from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
 import {
   checkOffAt,
   taskIdentity,
@@ -44,10 +41,7 @@ async function outcomeFor({ id }: User): Promise<Outcome> {
   return { fightResult, health, feedback };
 }
 
-function bothOutcomes({
-  owner,
-  member,
-}: FinishedFights): Promise<readonly [Outcome, Outcome]> {
+function bothOutcomes({ owner, member }: FinishedFights): Promise<readonly [Outcome, Outcome]> {
   return Promise.all([outcomeFor(owner), outcomeFor(member)]);
 }
 
@@ -67,8 +61,7 @@ function withCheckOffs(
       ...feedback,
       healing: feedback.healing + healed * HEALING,
       checkOffs: feedback.checkOffs + earned,
-      experience:
-        feedback.experience + earned * EVENT_KIND_WEIGHTS["checking-off"],
+      experience: feedback.experience + earned * EVENT_KIND_WEIGHTS["checking-off"],
     },
   };
 }
@@ -85,11 +78,7 @@ async function finishedFights(): Promise<FinishedFights> {
     .where(eq(grimoireMembers.userId, member.id));
   await addedAt(grimoire, memberSince);
   await seedFight(member, GLUTTON.id, memberSince);
-  const fight = await seedFight(
-    owner,
-    GLUTTON.id,
-    daysFromNow(-OWNER_FIGHT_DAYS),
-  );
+  const fight = await seedFight(owner, GLUTTON.id, daysFromNow(-OWNER_FIGHT_DAYS));
   const hitsBeforeTheLast = Math.floor(GLUTTON.hitPoints / 2);
   await checkOffAt(
     owner,
@@ -107,8 +96,7 @@ async function finishedFights(): Promise<FinishedFights> {
   const [owners, members] = await bothOutcomes(finished);
 
   requireTestCondition(
-    owners.fightResult?.outcome === "slaying" &&
-      members.fightResult?.outcome === "defeated",
+    owners.fightResult?.outcome === "slaying" && members.fightResult?.outcome === "defeated",
     "The fights have not ended",
   );
 

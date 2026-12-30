@@ -2,10 +2,7 @@ import { type SQLWrapper, sql } from "drizzle-orm";
 import type { CitationChange } from "@/domain/features/essays/citation.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
 import type { StoredCitation } from "@/server/features/essays/citation-reads.ts";
-import type {
-  CitationSource,
-  LockedEssay,
-} from "@/server/features/essays/essay-lock-reads.ts";
+import type { CitationSource, LockedEssay } from "@/server/features/essays/essay-lock-reads.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { essayCitations } from "@/server/shared/db/tables/essays.ts";
 import {
@@ -32,9 +29,7 @@ function withoutLostMarkers(
   changes: readonly CitationChange[] = [],
 ): string[] {
   const picked = new Set(
-    changes
-      .filter(({ referenceId }) => referenceId !== undefined)
-      .map(({ id }) => id),
+    changes.filter(({ referenceId }) => referenceId !== undefined).map(({ id }) => id),
   );
   return texts
     .map((text) =>
@@ -63,8 +58,7 @@ function arrangeCitations(
   );
   if (
     [...changeById.values()].some(
-      ({ referenceId }) =>
-        referenceId !== undefined && !references.has(referenceId),
+      ({ referenceId }) => referenceId !== undefined && !references.has(referenceId),
     )
   ) {
     return undefined;
@@ -107,19 +101,14 @@ function arrangeCitations(
   return {
     drafts: drafts.map(({ id, content }) => ({
       id,
-      content: content.replace(CITATION_MARKER, (marker: string) =>
-        cite(marker, id),
-      ),
+      content: content.replace(CITATION_MARKER, (marker: string) => cite(marker, id)),
     })),
     citations,
     changed,
   };
 }
 
-function citationWrites(
-  tx: Transaction,
-  citations: readonly StoredCitation[],
-): SQLWrapper[] {
+function citationWrites(tx: Transaction, citations: readonly StoredCitation[]): SQLWrapper[] {
   if (citations.length === 0) {
     return [];
   }

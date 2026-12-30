@@ -60,10 +60,7 @@ function editor(target: ParagraphTarget = { id: PARAGRAPH.id }): JSX.Element {
 
 async function moveToSection(): Promise<void> {
   await page.getByRole(...named("button", t("essay.moveTo"))).click();
-  await chooseOption(
-    page.getByRole(...named("combobox", t("essay.destination"))),
-    SECTION.name,
-  );
+  await chooseOption(page.getByRole(...named("combobox", t("essay.destination"))), SECTION.name);
   await page
     .getByRole(...named("dialog", t("essay.moveTo")))
     .getByRole(...named("button", t("essay.save")))
@@ -84,8 +81,7 @@ describe("a refused paragraph save", () => {
     },
     {
       why: "finds the user signed out",
-      answer: () =>
-        Promise.resolve({ kind: "problem", text: t("essay.signedOut") }),
+      answer: () => Promise.resolve({ kind: "problem", text: t("essay.signedOut") }),
       problem: t("essay.signedOut"),
     },
     {
@@ -99,23 +95,20 @@ describe("a refused paragraph save", () => {
       target: { place: { kind: "after", id: PARAGRAPH.id } },
       problem: t("essay.paragraphPlaceUnavailable"),
     },
-  ])(
-    "that $why says so and keeps the text",
-    async ({ answer, target, problem }) => {
-      vi.mocked(saveParagraphAction).mockImplementationOnce(async () => {
-        await nextRenderingUpdate();
-        return await answer();
-      });
-      await render(editor(target));
-      await field.fill(DRAFT);
-      await save.click();
+  ])("that $why says so and keeps the text", async ({ answer, target, problem }) => {
+    vi.mocked(saveParagraphAction).mockImplementationOnce(async () => {
+      await nextRenderingUpdate();
+      return await answer();
+    });
+    await render(editor(target));
+    await field.fill(DRAFT);
+    await save.click();
 
-      await expect.element(page.getByRole("alert")).toHaveTextContent(problem);
-      await expect.element(field).toHaveTextContent(DRAFT);
-      await expect.element(save).toBeEnabled();
-      await expect.element(save).toHaveFocus();
-    },
-  );
+    await expect.element(page.getByRole("alert")).toHaveTextContent(problem);
+    await expect.element(field).toHaveTextContent(DRAFT);
+    await expect.element(save).toBeEnabled();
+    await expect.element(save).toHaveFocus();
+  });
 
   test("from Next puts the focus in the text", async () => {
     const saving = holdAction(vi.mocked(saveParagraphAction));
@@ -141,15 +134,11 @@ describe("a refused paragraph save", () => {
     await field.fill(DRAFT);
     await save.click();
 
-    await expect
-      .element(page.getByRole(...named("heading", t("essay.savedText"))))
-      .toHaveFocus();
+    await expect.element(page.getByRole(...named("heading", t("essay.savedText")))).toHaveFocus();
   });
 
   test("goes on to Next when it is a redirect", async () => {
-    vi.mocked(saveParagraphAction).mockImplementationOnce(() =>
-      redirect("/sign-in"),
-    );
+    vi.mocked(saveParagraphAction).mockImplementationOnce(() => redirect("/sign-in"));
 
     await expect(
       errorPassedOn(editor(), async () => {
@@ -168,9 +157,7 @@ describe("a refused paragraph move", () => {
     await moveToSection();
     const dialog = page.getByRole(...named("dialog", t("essay.moveTo")));
 
-    await expect
-      .element(dialog.getByRole("alert"))
-      .toHaveTextContent(t("essay.failed"));
+    await expect.element(dialog.getByRole("alert")).toHaveTextContent(t("essay.failed"));
 
     await dialog.getByRole(...named("button", t("essay.cancel"))).click();
 
@@ -178,14 +165,10 @@ describe("a refused paragraph move", () => {
   });
 
   test("goes on to Next when it is a redirect", async () => {
-    vi.mocked(changeOutlineAction).mockImplementationOnce(() =>
-      redirect("/sign-in"),
-    );
+    vi.mocked(changeOutlineAction).mockImplementationOnce(() => redirect("/sign-in"));
 
-    await expect(errorPassedOn(editor(), moveToSection)).resolves.toMatchObject(
-      {
-        message: "NEXT_REDIRECT",
-      },
-    );
+    await expect(errorPassedOn(editor(), moveToSection)).resolves.toMatchObject({
+      message: "NEXT_REDIRECT",
+    });
   });
 });

@@ -65,12 +65,7 @@ async function changeTask(
   }
   const user = await requireUser();
   record.by(user.id);
-  const written = await writePassageContents(
-    user.id,
-    grimoireId,
-    passageId,
-    change,
-  );
+  const written = await writePassageContents(user.id, grimoireId, passageId, change);
   if (change.kind === "place" && written.kind === "unchanged") {
     return { kind: "saved" };
   }
@@ -79,9 +74,7 @@ async function changeTask(
   }
   if (written.kind === "duplicate") {
     const already =
-      change.kind === "move"
-        ? "passages.alreadyThere"
-        : "grimoireOverview.adder.already";
+      change.kind === "move" ? "passages.alreadyThere" : "grimoireOverview.adder.already";
     return {
       kind: "problem",
       text: t(already, {
@@ -96,11 +89,7 @@ async function changeTask(
       text: t(`passages.changeProblems.${written.kind}`),
     };
   }
-  if (
-    change.kind === "move" ||
-    change.kind === "place" ||
-    change.kind === "undo"
-  ) {
+  if (change.kind === "move" || change.kind === "place" || change.kind === "undo") {
     return { kind: "saved" };
   }
   return savedPassageChange({ grimoireId, passageId }, written.version);

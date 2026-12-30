@@ -12,11 +12,7 @@ import {
   type GrimoireSection,
   readGrimoirePage,
 } from "@/server/features/grimoires/grimoire-page-reads.ts";
-import {
-  GRIMOIRES_PATH,
-  GRIMOIRES_SEGMENT,
-  HOME_PATH,
-} from "@/shared/constants/routes.ts";
+import { GRIMOIRES_PATH, GRIMOIRES_SEGMENT, HOME_PATH } from "@/shared/constants/routes.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import {
   type GrimoireDestination,
@@ -56,10 +52,7 @@ function siteBreadcrumbs(t: Translate): SiteBreadcrumbs {
   };
 }
 
-function publicBreadcrumbs(
-  t: Translate,
-  path: readonly string[],
-): readonly HeaderBreadcrumb[] {
+function publicBreadcrumbs(t: Translate, path: readonly string[]): readonly HeaderBreadcrumb[] {
   const { timer, credits } = siteBreadcrumbs(t);
   if (path.length === 1 && path[0] === "credits") {
     return [credits];
@@ -108,11 +101,7 @@ async function headerBreadcrumbs(
     return { breadcrumbs: [] };
   }
   return {
-    breadcrumbs: sectionBreadcrumbs(
-      await getTranslations(),
-      section,
-      user.isPrioritizeOn,
-    ),
+    breadcrumbs: sectionBreadcrumbs(await getTranslations(), section, user.isPrioritizeOn),
   };
 }
 
@@ -175,11 +164,7 @@ async function grimoireTrail(
     return { breadcrumbs: [] };
   }
   return {
-    breadcrumbs: grimoireBreadcrumbs(
-      await getTranslations(),
-      page,
-      destination,
-    ),
+    breadcrumbs: grimoireBreadcrumbs(await getTranslations(), page, destination),
     grimoireId: page.grimoire.id,
     hasEssayPanel: page.section.kind === "essay",
   };
@@ -194,19 +179,13 @@ function grimoireBreadcrumbs(
   if (section.kind === "overview" || section.kind === "missing") {
     return [home, grimoires, { label: grimoire.name, overview: grimoire }];
   }
-  const trail = [
-    home,
-    grimoires,
-    { label: grimoire.name, href: grimoirePath(grimoire.id) },
-  ];
+  const trail = [home, grimoires, { label: grimoire.name, href: grimoirePath(grimoire.id) }];
   if (section.kind === "members") {
     return [...trail, { label: t("grimoireMembers.heading") }];
   }
   const { passage } = section;
   const inside =
-    section.kind === "essay"
-      ? essayPageHeading(t, section.essay, target, exporting)
-      : undefined;
+    section.kind === "essay" ? essayPageHeading(t, section.essay, target, exporting) : undefined;
   if (inside !== undefined) {
     return [
       ...trail,
@@ -218,10 +197,7 @@ function grimoireBreadcrumbs(
   if (settings === undefined) {
     return [...trail, { label: passage.name }];
   }
-  return [
-    ...trail,
-    { label: passage.name, passage: { id: passage.id, settings } },
-  ];
+  return [...trail, { label: passage.name, passage: { id: passage.id, settings } }];
 }
 
 export type { HeaderTrail };

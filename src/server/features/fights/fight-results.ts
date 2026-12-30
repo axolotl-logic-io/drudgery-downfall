@@ -27,10 +27,7 @@ async function endedFights(
   return [...ended, ...(await endedFights(tx, others))];
 }
 
-async function saveEndedFights(
-  tx: Transaction,
-  people: readonly UserId[],
-): Promise<void> {
+async function saveEndedFights(tx: Transaction, people: readonly UserId[]): Promise<void> {
   const ended = await endedFights(tx, people);
   if (ended.length === 0) {
     return;

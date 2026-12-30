@@ -4,9 +4,7 @@ import { localDatabase } from "#scripts/db/database-names.mts";
 import { resetDatabase } from "#scripts/db/local-databases.ts";
 import { startTestClock } from "#tests/runners/vitest/server/shared/server-clock-test-kit.ts";
 
-export default async function setup(
-  project: TestProject,
-): Promise<() => Promise<void>> {
+export default async function setup(project: TestProject): Promise<() => Promise<void>> {
   const database = localDatabase("server");
   const hold = await holdDatabase(database);
   try {

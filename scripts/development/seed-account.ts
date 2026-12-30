@@ -1,12 +1,6 @@
 import { eq } from "drizzle-orm";
-import {
-  LARGE,
-  seedSite,
-} from "#tests/runners/playwright/global/seeded-site-test-kit.ts";
-import {
-  deleteTestUsers,
-  findUserByEmail,
-} from "#tests/shared/test-database/user-test-kit.ts";
+import { LARGE, seedSite } from "#tests/runners/playwright/global/seeded-site-test-kit.ts";
+import { deleteTestUsers, findUserByEmail } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { saveUserName } from "@/server/features/accounts/user-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
@@ -22,10 +16,7 @@ async function fillAccount(account: User): Promise<void> {
   await seedSite(account, LARGE);
 }
 
-async function insertAccount({
-  email,
-  name,
-}: NewAccount): Promise<User | undefined> {
+async function insertAccount({ email, name }: NewAccount): Promise<User | undefined> {
   const inserted = await getDb()
     .insert(users)
     .values({ email, name, accountState: "signed_up" })

@@ -61,10 +61,7 @@ function ReferenceRow({
       </ReferenceEntry>
       <span>
         <ReorderHandle id={reference.id} text={text} />
-        <ActionsMenu
-          label={t("zotero.list.actions", { entry: text })}
-          triggerRef={actionsRef}
-        >
+        <ActionsMenu label={t("zotero.list.actions", { entry: text })} triggerRef={actionsRef}>
           <MenuAction icon={burialIcon} onSelect={bury}>
             {burialLabel}
           </MenuAction>

@@ -6,10 +6,7 @@ import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 
 // Reads the new accounts from the statement's signed_up part.
-function firstGrimoireParts(
-  tx: Transaction,
-  t: Translate,
-): readonly [WithSubquery, WithSubquery] {
+function firstGrimoireParts(tx: Transaction, t: Translate): readonly [WithSubquery, WithSubquery] {
   return [
     tx.$with("first_grimoire", {}).as(sql`
       insert into ${grimoires} (user_id, name)

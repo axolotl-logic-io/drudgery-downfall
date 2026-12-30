@@ -14,15 +14,9 @@ import { HeldRoom } from "@/web/base/held-room.tsx";
 import { Icon } from "@/web/base/icon.tsx";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { TextLink } from "@/web/base/typography.tsx";
-import {
-  FIGHT_HEADING_CLASSES,
-  FIGHT_LABEL_CLASSES,
-} from "@/web/features/fights/fight-classes.ts";
+import { FIGHT_HEADING_CLASSES, FIGHT_LABEL_CLASSES } from "@/web/features/fights/fight-classes.ts";
 import { FightPortrait } from "@/web/features/fights/fight-portrait.tsx";
-import {
-  FightHitPoints,
-  FightStatSheet,
-} from "@/web/features/fights/fight-stats.tsx";
+import { FightHitPoints, FightStatSheet } from "@/web/features/fights/fight-stats.tsx";
 import { HealthChange } from "@/web/features/fights/health-change.tsx";
 import { useFlee } from "@/web/features/fights/use-flee.ts";
 import { STREAKS_ID } from "@/web/features/streaks/streaks-id.ts";
@@ -43,19 +37,12 @@ function ResultEffects({
     return null;
   }
   return (
-    <ul
-      aria-label={t("fights.effects")}
-      className="mt-1 flex flex-wrap gap-x-3 text-sm"
-    >
+    <ul aria-label={t("fights.effects")} className="mt-1 flex flex-wrap gap-x-3 text-sm">
       {experience > 0 && (
-        <HealthChange kind="experience">
-          {t("experience.worth", { experience })}
-        </HealthChange>
+        <HealthChange kind="experience">{t("experience.worth", { experience })}</HealthChange>
       )}
       {health < 0 && (
-        <HealthChange kind="damage">
-          {t("fights.healthLost", { amount: -health })}
-        </HealthChange>
+        <HealthChange kind="damage">{t("fights.healthLost", { amount: -health })}</HealthChange>
       )}
     </ul>
   );
@@ -75,11 +62,7 @@ function OutcomeBadge({ outcome }: Pick<FightResult, "outcome">): JSX.Element {
   );
 }
 
-function FightOutcome({
-  result,
-}: {
-  readonly result: FightResult;
-}): JSX.Element {
+function FightOutcome({ result }: { readonly result: FightResult }): JSX.Element {
   const t = useTranslations();
   return (
     <>
@@ -91,18 +74,11 @@ function FightOutcome({
   );
 }
 
-function FightProgress({
-  fight,
-}: {
-  readonly fight: FightInProgress;
-}): JSX.Element {
+function FightProgress({ fight }: { readonly fight: FightInProgress }): JSX.Element {
   return (
     <>
       <div className="mt-2">
-        <FightHitPoints
-          hitPointsLeft={fight.hitPointsLeft}
-          monster={fight.monster}
-        />
+        <FightHitPoints hitPointsLeft={fight.hitPointsLeft} monster={fight.monster} />
       </div>
       <FightStatSheet monster={fight.monster} />
     </>
@@ -149,9 +125,7 @@ interface FightCardProps {
   readonly view: Pick<FightView, "fight" | "result" | "needsHealing">;
 }
 
-function FightCardContents({
-  view: { fight, result, needsHealing },
-}: FightCardProps): JSX.Element {
+function FightCardContents({ view: { fight, result, needsHealing } }: FightCardProps): JSX.Element {
   const t = useTranslations();
   const headingId = useId();
   const { busy, flee, headingRef } = useFlee(fight);
@@ -186,20 +160,13 @@ function FightCardContents({
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-x-2">
-            <h4
-              className={FIGHT_HEADING_CLASSES}
-              id={headingId}
-              ref={headingRef}
-              tabIndex={-1}
-            >
+            <h4 className={FIGHT_HEADING_CLASSES} id={headingId} ref={headingRef} tabIndex={-1}>
               {monster.name}
             </h4>
             {shown !== undefined && <OutcomeBadge outcome={shown.outcome} />}
           </div>
           <p className={FIGHT_LABEL_CLASSES}>
-            {shown === undefined
-              ? t("home.widgets.fight.name")
-              : t("fights.resultHeading")}
+            {shown === undefined ? t("home.widgets.fight.name") : t("fights.resultHeading")}
           </p>
         </>
       )}

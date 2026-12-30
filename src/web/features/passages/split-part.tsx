@@ -8,10 +8,7 @@ import { FIELD_CONTROL } from "@/web/base/field-control-classes.ts";
 import { Alert } from "@/web/base/form-message.tsx";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { useFieldIds } from "@/web/base/use-field-ids.ts";
-import type {
-  Part,
-  SplitParts,
-} from "@/web/features/passages/use-split-parts.ts";
+import type { Part, SplitParts } from "@/web/features/passages/use-split-parts.ts";
 import type { itemWords } from "@/web/shared/features/passages/item-words.ts";
 import { formatCount } from "@/web/shared/utils/count.ts";
 
@@ -63,10 +60,7 @@ function SplitPart({
   }
   return (
     <li className="relative grid grid-cols-split-part items-start gap-x-2 gap-y-1">
-      <span
-        className="col-start-1 flex h-target items-center justify-center"
-        aria-hidden="true"
-      >
+      <span className="col-start-1 flex h-target items-center justify-center" aria-hidden="true">
         <span className="grid size-7 place-items-center rounded-full border border-line bg-surface font-heading text-sm leading-none font-semibold text-accent">
           {formatCount(number)}
         </span>

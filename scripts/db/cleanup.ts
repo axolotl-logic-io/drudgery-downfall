@@ -2,11 +2,7 @@ import process from "node:process";
 import { reportUsage } from "#scripts/development/steps.ts";
 import { ROOT } from "#scripts/repository-root.mts";
 import { developmentDatabase, type LocalDatabase } from "./database-names.mts";
-import {
-  abandonedDatabases,
-  dropDatabase,
-  WrongServerError,
-} from "./local-databases.ts";
+import { abandonedDatabases, dropDatabase, WrongServerError } from "./local-databases.ts";
 
 const DROP_FLAG = "--drop";
 
@@ -24,10 +20,7 @@ async function cleanUpDatabases(
 }
 
 async function cleanUp(shouldDrop: boolean): Promise<void> {
-  const abandoned = await cleanUpDatabases(
-    developmentDatabase(ROOT),
-    shouldDrop,
-  );
+  const abandoned = await cleanUpDatabases(developmentDatabase(ROOT), shouldDrop);
   for (const { name, checkout } of abandoned) {
     if (shouldDrop) {
       console.log(`Dropped ${name}: ${checkout} no longer exists.`);

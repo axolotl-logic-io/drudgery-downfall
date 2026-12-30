@@ -5,10 +5,7 @@ import type { ParagraphTarget } from "@/domain/features/essays/paragraph.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
-import {
-  ZOTERO_OUTCOME,
-  type ZoteroOutcome,
-} from "@/domain/features/zotero/zotero-setup.ts";
+import { ZOTERO_OUTCOME, type ZoteroOutcome } from "@/domain/features/zotero/zotero-setup.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
@@ -46,10 +43,7 @@ import { ZoteroSetupPanel } from "@/web/features/zotero/zotero-setup.tsx";
 
 const OVERVIEW: GrimoireView = { section: "overview", citing: false };
 
-type SectionOf<Kind extends GrimoireSection["kind"]> = Extract<
-  GrimoireSection,
-  { kind: Kind }
->;
+type SectionOf<Kind extends GrimoireSection["kind"]> = Extract<GrimoireSection, { kind: Kind }>;
 
 function paragraphKey(essayId: PassageId, target: ParagraphTarget): string {
   if ("id" in target) {
@@ -107,18 +101,10 @@ async function overviewOf(
         pins={folio.pins}
         passages={folio.passages.toSorted(
           (left, right) =>
-            Number(left.passage.type === "essay") -
-            Number(right.passage.type === "essay"),
+            Number(left.passage.type === "essay") - Number(right.passage.type === "essay"),
         )}
         tallies={folio.tallies}
-        newPassageZotero={
-          await newPassageSetup(
-            user,
-            grimoire,
-            zotero.isSettingUp,
-            zotero.outcome,
-          )
-        }
+        newPassageZotero={await newPassageSetup(user, grimoire, zotero.isSettingUp, zotero.outcome)}
       />
     </PageWorkspace>
   );
@@ -138,12 +124,7 @@ function essayPage(
   const view: ReturnType<typeof paragraphEditor> =
     target === undefined ? undefined : paragraphEditor(essay, target);
   const outline = view === undefined && (
-    <EssayPage
-      key={essayId}
-      address={address}
-      viewer={user}
-      outline={essayOutline(essay)}
-    />
+    <EssayPage key={essayId} address={address} viewer={user} outline={essayOutline(essay)} />
   );
   if (target === undefined) {
     return <>{outline}</>;
@@ -187,13 +168,7 @@ async function sectionContent(
         outcome: zoteroOutcome,
       });
     case "members":
-      return (
-        <GrimoireMembers
-          viewer={user}
-          people={section.people}
-          grimoire={grimoire}
-        />
-      );
+      return <GrimoireMembers viewer={user} people={section.people} grimoire={grimoire} />;
     case "essay":
       return essayPage(user, grimoireId, section, destination);
     case "zotero":
@@ -246,11 +221,7 @@ export async function generateMetadata({
     searchParams,
     requireUser(),
   ]);
-  const page = await readDestination(
-    user,
-    grimoireId,
-    grimoireDestination(query),
-  );
+  const page = await readDestination(user, grimoireId, grimoireDestination(query));
   return { title: t("site.pageTitle", { page: titleOf(t, page) }) };
 }
 

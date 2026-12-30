@@ -19,10 +19,7 @@ function SearchHighlight({
     const end = at + needle.length;
     parts.push(
       text.slice(from, at),
-      <mark
-        className="rounded-bar bg-search-hit px-px text-foreground"
-        key={at}
-      >
+      <mark className="rounded-bar bg-search-hit px-px text-foreground" key={at}>
         {text.slice(at, end)}
       </mark>,
     );

@@ -63,9 +63,7 @@ async function runExport(
       );
       break;
     case "word": {
-      const { exportWord } = await import(
-        "@/web/features/essays/export-word.ts"
-      );
+      const { exportWord } = await import("@/web/features/essays/export-word.ts");
       const paper = await exportWord(blocks);
       if (isWanted()) {
         saveDownload(paper, filename);
@@ -124,12 +122,7 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
     setPreparing(format === "word");
     let hasFailed = false;
     try {
-      await runExport(
-        format,
-        blocks,
-        filename,
-        () => requestRef.current === attempt,
-      );
+      await runExport(format, blocks, filename, () => requestRef.current === attempt);
     } catch {
       hasFailed = true;
     }
@@ -172,9 +165,7 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
           {t("essay.sectionHeadings")}
         </label>
         {essay.omitted.length > 0 && (
-          <Notice>
-            {t("essay.sectionsOmitted", { names: essay.omitted.join(", ") })}
-          </Notice>
+          <Notice>{t("essay.sectionsOmitted", { names: essay.omitted.join(", ") })}</Notice>
         )}
         {FORMATS.map((name) => (
           <Tabs.Panel
@@ -183,11 +174,7 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
             className="max-h-export-preview min-w-0 overflow-auto wrap-anywhere focus-visible:-outline-offset-(--focus-offset)"
           >
             {format === name && (
-              <ExportPreview
-                blocks={blocks}
-                format={name}
-                previewRef={previewRef}
-              />
+              <ExportPreview blocks={blocks} format={name} previewRef={previewRef} />
             )}
           </Tabs.Panel>
         ))}

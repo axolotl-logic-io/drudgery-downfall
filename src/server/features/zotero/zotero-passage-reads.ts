@@ -4,21 +4,10 @@ import type { Passage } from "@/domain/features/passages/passage.ts";
 import { WORKS_CITED_ENTRY } from "@/domain/features/zotero/zotero.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import {
-  zoteroPassageOpenTo,
-  zoteroReferenceOpenTo,
-} from "@/server/shared/db/owner-scope.ts";
-import {
-  orNull,
-  type Row,
-  readObject,
-  readRows,
-} from "@/server/shared/db/read-rows.ts";
+import { zoteroPassageOpenTo, zoteroReferenceOpenTo } from "@/server/shared/db/owner-scope.ts";
+import { orNull, type Row, readObject, readRows } from "@/server/shared/db/read-rows.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
-import {
-  zoteroPassages,
-  zoteroReferences,
-} from "@/server/shared/db/tables/zotero.ts";
+import { zoteroPassages, zoteroReferences } from "@/server/shared/db/tables/zotero.ts";
 
 const REFERENCE_SUMMARY_FIELDS = {
   id: zoteroReferences.id,
@@ -48,12 +37,7 @@ function zoteroColumn(user: UserId): SQL<ZoteroRow | null> {
   const references = readRows(REFERENCE_FIELDS, (select) =>
     select
       .from(zoteroReferences)
-      .where(
-        and(
-          eq(zoteroReferences.passageId, passages.id),
-          zoteroReferenceOpenTo(user),
-        ),
-      )
+      .where(and(eq(zoteroReferences.passageId, passages.id), zoteroReferenceOpenTo(user)))
       .orderBy(zoteroReferences.position, zoteroReferences.id),
   );
   const passage = readObject({ ...ZOTERO_FIELDS, references });
@@ -70,10 +54,7 @@ function zoteroColumn(user: UserId): SQL<ZoteroRow | null> {
   return orNull(sql`${found}`.mapWith(passage.decoder));
 }
 
-function toZoteroPassage(
-  passage: Passage,
-  row: ZoteroRow | null,
-): ZoteroPassage {
+function toZoteroPassage(passage: Passage, row: ZoteroRow | null): ZoteroPassage {
   if (row === null) {
     throw new Error("The Zotero List's read came back empty");
   }

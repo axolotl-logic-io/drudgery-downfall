@@ -5,10 +5,7 @@ import type {
   MonsterDamage,
   MonsterSlayings,
 } from "@/domain/features/experience/feedback-totals.ts";
-import type {
-  DamageKinds,
-  MonsterId,
-} from "@/domain/features/fights/monsters.ts";
+import type { DamageKinds, MonsterId } from "@/domain/features/fights/monsters.ts";
 import type {
   ActivityEntry,
   ActivityFacts,
@@ -23,18 +20,14 @@ import {
   newBattle,
   type Player,
 } from "@/rules/features/health/battle.ts";
-import {
-  activeTasks,
-  wordsByDay,
-} from "@/rules/features/health/midnight-damage.ts";
+import { activeTasks, wordsByDay } from "@/rules/features/health/midnight-damage.ts";
 import { replayTimeline } from "@/rules/features/health/replay-timeline.ts";
 
 function badlandsFightWorkOf(facts: ActivityFacts): DamageKinds {
   const tasks = activeTasks(facts.tasks);
   return {
     recurring: tasks.filter(({ cadence }) => cadence !== undefined).length,
-    oneOff: tasks.filter(({ cadence, done }) => cadence === undefined && !done)
-      .length,
+    oneOff: tasks.filter(({ cadence, done }) => cadence === undefined && !done).length,
     words: facts.activeEssays,
   };
 }
@@ -71,10 +64,7 @@ function workTotals(
   };
 }
 
-function replayActivity(
-  facts: ActivityFacts,
-  counts: EventCounts,
-): ActivityReplay {
+function replayActivity(facts: ActivityFacts, counts: EventCounts): ActivityReplay {
   const { timeZone } = facts;
   const entries: ActivityEntry[] = [];
   const player: Player = {

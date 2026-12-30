@@ -1,10 +1,7 @@
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import type { ActionName } from "@/domain/features/analytics/usage-event.ts";
 import type { ActionProblem } from "@/domain/shared/action-result.ts";
-import {
-  type ActionRecord,
-  recordAction,
-} from "@/server/features/analytics/record-action.ts";
+import { type ActionRecord, recordAction } from "@/server/features/analytics/record-action.ts";
 
 /**
  * Runs an action and records how it ended. A known fault becomes a problem that

@@ -1,15 +1,7 @@
-import {
-  type Command,
-  command,
-  commandGroup,
-  type Parser,
-} from "@/cli/base/command.ts";
+import { type Command, command, commandGroup, type Parser } from "@/cli/base/command.ts";
 import { errorDetails } from "@/cli/drudgery/features/analytics/error-details.ts";
 import { health } from "@/cli/drudgery/features/analytics/health.ts";
-import {
-  PERIOD_OPTION,
-  REPORT_OPTIONS,
-} from "@/cli/drudgery/features/analytics/report-options.ts";
+import { PERIOD_OPTION, REPORT_OPTIONS } from "@/cli/drudgery/features/analytics/report-options.ts";
 import { usage } from "@/cli/drudgery/features/analytics/usage.ts";
 import {
   type ExportChoices,
@@ -29,8 +21,7 @@ const ANALYTICS_COMMANDS: readonly Command[] = [
     commands: [
       command({
         command: "export",
-        describe:
-          "Save the actions, page views, page speeds, and errors stored for your account",
+        describe: "Save the actions, page views, page speeds, and errors stored for your account",
         builder: (parser: Parser) =>
           parser.options({
             all: {
@@ -61,10 +52,8 @@ const ANALYTICS_COMMANDS: readonly Command[] = [
       }),
       command({
         command: "usage",
-        describe:
-          "Show active accounts, actions, pages, and fights. Admins only",
-        builder: (parser: Parser) =>
-          parser.options({ ...REPORT_OPTIONS, period: PERIOD_OPTION }),
+        describe: "Show active accounts, actions, pages, and fights. Admins only",
+        builder: (parser: Parser) => parser.options({ ...REPORT_OPTIONS, period: PERIOD_OPTION }),
         run: usage,
       }),
     ],

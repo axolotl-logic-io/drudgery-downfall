@@ -2,10 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { type JSX, type MouseEvent, type ReactNode, useRef } from "react";
-import type {
-  AnswerInvitation,
-  PendingGrimoire,
-} from "@/domain/features/grimoires/membership.ts";
+import type { AnswerInvitation, PendingGrimoire } from "@/domain/features/grimoires/membership.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
@@ -44,8 +41,7 @@ function PendingRow({
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control border border-s-3 border-line border-s-rubric bg-field px-3 py-2 text-sm">
       <SectionLabel>{t("invitations.notice")}</SectionLabel>
       <span className="min-w-0 grow basis-48 wrap-anywhere">
-        {t("invitations.invitedBy", { name: grimoire.invitedBy })}{" "}
-        <strong>{grimoire.name}</strong>
+        {t("invitations.invitedBy", { name: grimoire.invitedBy })} <strong>{grimoire.name}</strong>
       </span>
       <span className="flex flex-wrap gap-2">
         <Button
@@ -68,20 +64,14 @@ function PendingRow({
   );
 }
 
-function answered(
-  t: Translate,
-  grimoire: PendingGrimoire,
-  reply: InvitationReply,
-): ReactNode {
+function answered(t: Translate, grimoire: PendingGrimoire, reply: InvitationReply): ReactNode {
   if (reply !== "accept") {
     return t("invitations.declined", { name: grimoire.name });
   }
   return (
     <>
       {t("invitations.accepted", { name: grimoire.name })}{" "}
-      <TextLink href={grimoirePath(grimoire.grimoireId)}>
-        {t("invitations.open")}
-      </TextLink>
+      <TextLink href={grimoirePath(grimoire.grimoireId)}>{t("invitations.open")}</TextLink>
     </>
   );
 }

@@ -3,15 +3,8 @@
 import { useTranslations } from "next-intl";
 import { type JSX, useId } from "react";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
-import {
-  HOME_WIDGET,
-  type HomePin,
-  type HomeWidget,
-} from "@/domain/features/home/home-pins.ts";
-import {
-  pinRows,
-  withPinChange,
-} from "@/shared/features/passages/passage-pin-layout.ts";
+import { HOME_WIDGET, type HomePin, type HomeWidget } from "@/domain/features/home/home-pins.ts";
+import { pinRows, withPinChange } from "@/shared/features/passages/passage-pin-layout.ts";
 import { Card, CardBody } from "@/web/base/card.tsx";
 import { FolioSection } from "@/web/base/folio-section.tsx";
 import { Icon } from "@/web/base/icon.tsx";
@@ -27,9 +20,7 @@ const PLACE = "home-table";
 const RECURRING: HomeWidget = "recurring";
 const FIGHT: HomeWidget = "fight";
 
-const ICONS: Readonly<
-  Record<HomeWidget, "chart" | "heart" | "list-task" | "repeat" | "swords">
-> = {
+const ICONS: Readonly<Record<HomeWidget, "chart" | "heart" | "list-task" | "repeat" | "swords">> = {
   vitals: "heart",
   fight: "swords",
   recurring: "repeat",
@@ -83,9 +74,7 @@ function HomePins({
                       <Icon name={ICONS[id]} tone="primary" />
                     </span>
                   }
-                  details={
-                    <span className="min-w-0 text-sm text-muted">{detail}</span>
-                  }
+                  details={<span className="min-w-0 text-sm text-muted">{detail}</span>}
                 >
                   {id === FIGHT ? body : <CardBody>{body}</CardBody>}
                 </PinnedCard>
@@ -105,13 +94,7 @@ function HomePins({
             id,
             name: t(`home.widgets.${id}.name`),
             glyph: (
-              <span
-                id={
-                  id === RECURRING && !isRecurringPinned
-                    ? STREAKS_ID
-                    : undefined
-                }
-              >
+              <span id={id === RECURRING && !isRecurringPinned ? STREAKS_ID : undefined}>
                 <Icon name={ICONS[id]} />
               </span>
             ),

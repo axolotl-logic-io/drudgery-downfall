@@ -25,11 +25,7 @@
   --color-header-gold: var(--header-gold);
 
   --color-action-ink: var(--action-ink);
-  --color-row-highlight: color-mix(
-    in oklab,
-    var(--primary) 12%,
-    var(--surface)
-  );
+  --color-row-highlight: color-mix(in oklab, var(--primary) 12%, var(--surface));
   --color-search-hit: var(--search-hit);
   --font-action: var(--action-font);
   --radius-action: var(--action-radius);
@@ -134,11 +130,7 @@
     --header-gold: rgb(190 162 104);
     --highlight-ink: rgb(255 255 255);
     --health-ink: var(--danger);
-    --experience-track: color-mix(
-      in oklab,
-      var(--experience-ink) 14%,
-      transparent
-    );
+    --experience-track: color-mix(in oklab, var(--experience-ink) 14%, transparent);
     --health-track: color-mix(in oklab, var(--health-ink) 14%, transparent);
     --search-hit: color-mix(in oklab, var(--header-gold) 40%, transparent);
     --rubric: rgb(226 196 132);
@@ -167,12 +159,7 @@
       transparent,
       color-mix(in oklab, var(--primary) 5%, transparent)
     );
-    --panel-separator: linear-gradient(
-      to right,
-      transparent,
-      var(--line),
-      transparent
-    );
+    --panel-separator: linear-gradient(to right, transparent, var(--line), transparent);
     --panel-separator-size: 1px;
 
     --body-font: var(--typeface-source-serif-4);
@@ -198,8 +185,7 @@
     --rule-width: 1px;
     --control-radius: 2px;
     --box-radius: 3px;
-    --control-shadow: 0 2px 0
-      color-mix(in oklab, var(--shadow) 22%, transparent);
+    --control-shadow: 0 2px 0 color-mix(in oklab, var(--shadow) 22%, transparent);
     --raised-shadow:
       0 10px 28px -8px color-mix(in oklab, var(--shadow) 35%, transparent),
       0 2px 6px color-mix(in oklab, var(--shadow) 15%, transparent);
@@ -216,15 +202,12 @@
     --action-small-size: 2rem;
     --action-transition: 120ms;
     --action-edge: color-mix(in oklab, var(--shadow) 30%, transparent);
-    --action-highlight: inset 0 1px 0
-      color-mix(in oklab, var(--highlight-ink) 28%, transparent);
+    --action-highlight: inset 0 1px 0 color-mix(in oklab, var(--highlight-ink) 28%, transparent);
     --action-fill-edge: inset 0 -2px 0 var(--action-edge);
-    --action-paper-edge: inset 0 -2px 0
-      color-mix(in oklab, var(--line) 35%, transparent);
+    --action-paper-edge: inset 0 -2px 0 color-mix(in oklab, var(--line) 35%, transparent);
     --action-shadow: 0 1px 2px var(--action-edge);
     --action-hover-shadow: 0 5px 12px var(--action-edge);
-    --action-pressed-shadow: inset 0 2px 4px
-      color-mix(in oklab, var(--shadow) 40%, transparent);
+    --action-pressed-shadow: inset 0 2px 4px color-mix(in oklab, var(--shadow) 40%, transparent);
 
     --frame-width: var(--line-width);
     --frame-inset: 3px;
@@ -246,9 +229,7 @@
 @layer elements {
   body {
     background-color: var(--background);
-    background-image:
-      linear-gradient(var(--page-veil), var(--page-veil)),
-      var(--page-decoration);
+    background-image: linear-gradient(var(--page-veil), var(--page-veil)), var(--page-decoration);
     background-size: auto, max(100vw, 100lvh);
     color: var(--foreground);
     font-family: var(--body-font);

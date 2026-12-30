@@ -1,13 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
-import type {
-  PassageId,
-  PassageNameConflict,
-} from "@/domain/features/passages/passage.ts";
+import type { PassageId, PassageNameConflict } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
-import {
-  type NameConflict,
-  nameConflict,
-} from "@/server/features/passages/passage-names.ts";
+import { type NameConflict, nameConflict } from "@/server/features/passages/passage-names.ts";
 import type { ZoteroItem } from "@/server/features/zotero/api/zotero-library.ts";
 import type { FoundCollection } from "@/server/features/zotero/zotero-sync-writes.ts";
 import { referenceParts } from "@/server/features/zotero/zotero-synced-rows.ts";
@@ -15,10 +9,7 @@ import { passageNameOf } from "@/server/features/zotero/zotero-values.ts";
 import { lockOwnedGrimoire } from "@/server/features/zotero/zotero-write-locks.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { passageOwnedBy } from "@/server/shared/db/owner-scope.ts";
-import {
-  expireAfterWrite,
-  expireReads,
-} from "@/server/shared/db/read-cache.ts";
+import { expireAfterWrite, expireReads } from "@/server/shared/db/read-cache.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
@@ -40,12 +31,7 @@ async function addPassage(
   grimoireId: GrimoireId,
   { items, syncedAt, ...source }: ImportedCollection,
 ): Promise<AddedPassage> {
-  const locked = await lockOwnedGrimoire(
-    tx,
-    owner,
-    grimoireId,
-    "no key update",
-  );
+  const locked = await lockOwnedGrimoire(tx, owner, grimoireId, "no key update");
   if (locked === "missing") {
     return { kind: "missing" };
   }

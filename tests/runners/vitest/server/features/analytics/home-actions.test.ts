@@ -22,10 +22,7 @@ import {
   startCurrentTimerAction,
   stopCurrentTimerAction,
 } from "@/actions/features/timer/current-timer-actions.ts";
-import type {
-  ActionName,
-  ActionReason,
-} from "@/domain/features/analytics/usage-event.ts";
+import type { ActionName, ActionReason } from "@/domain/features/analytics/usage-event.ts";
 import { localDate } from "@/shared/local-date.ts";
 
 interface Case {
@@ -102,8 +99,7 @@ const CHANGES: readonly Case[] = [
   {
     does: "starting a timer",
     action: "timer.start",
-    run: ({ owner }) =>
-      startCurrentTimerAction({ account: owner.id, durations: DURATIONS }),
+    run: ({ owner }) => startCurrentTimerAction({ account: owner.id, durations: DURATIONS }),
   },
   {
     does: "stopping a timer",
@@ -135,8 +131,7 @@ const FAILURES: readonly Case[] = [
   {
     does: "starting a timer",
     action: "timer.start",
-    run: ({ owner }) =>
-      startCurrentTimerAction({ account: owner.id, durations: DURATIONS }),
+    run: ({ owner }) => startCurrentTimerAction({ account: owner.id, durations: DURATIONS }),
   },
 ];
 
@@ -206,12 +201,7 @@ describe("task and timer actions on Home", () => {
 
     await expect(run(morning)).resolves.toMatchObject({ kind: "saved" });
     await expect(takeSavedActions(morning.owner)).resolves.toStrictEqual([
-      savedAction(
-        action,
-        "saved",
-        null,
-        isPlaced ? { grimoireId: morning.grimoire.id } : {},
-      ),
+      savedAction(action, "saved", null, isPlaced ? { grimoireId: morning.grimoire.id } : {}),
     ]);
   });
 
@@ -229,22 +219,14 @@ describe("task and timer actions on Home", () => {
     ]);
   });
 
-  test.for(REFUSALS)(
-    "$does saves $reason",
-    async ({ action, reason, isPlaced, run }) => {
-      const morning = await signedInMorning();
+  test.for(REFUSALS)("$does saves $reason", async ({ action, reason, isPlaced, run }) => {
+    const morning = await signedInMorning();
 
-      await expect(run(morning)).resolves.toMatchObject({ kind: "problem" });
-      await expect(takeSavedActions(morning.owner)).resolves.toStrictEqual([
-        savedAction(
-          action,
-          "refused",
-          reason,
-          isPlaced ? { grimoireId: morning.grimoire.id } : {},
-        ),
-      ]);
-    },
-  );
+    await expect(run(morning)).resolves.toMatchObject({ kind: "problem" });
+    await expect(takeSavedActions(morning.owner)).resolves.toStrictEqual([
+      savedAction(action, "refused", reason, isPlaced ? { grimoireId: morning.grimoire.id } : {}),
+    ]);
+  });
 
   test.for(FAILURES)(
     "$does saves a failure when the change can't be saved",
@@ -289,8 +271,7 @@ describe("task and timer actions on Home", () => {
     for (const { action, run } of [
       {
         action: "timer.start",
-        run: () =>
-          startCurrentTimerAction({ account: owner.id, durations: DURATIONS }),
+        run: () => startCurrentTimerAction({ account: owner.id, durations: DURATIONS }),
       },
       { action: "task.snooze", run: () => changeSnoozesAction(MARKED) },
     ] as const) {
@@ -298,9 +279,7 @@ describe("task and timer actions on Home", () => {
       const before = await signedOutCount(action, "refused");
 
       await expect(run()).resolves.toMatchObject({ kind: "problem" });
-      await expect(signedOutCount(action, "refused")).resolves.toBeGreaterThan(
-        before,
-      );
+      await expect(signedOutCount(action, "refused")).resolves.toBeGreaterThan(before);
     }
 
     await expect(takeSavedActions(owner)).resolves.toStrictEqual([]);

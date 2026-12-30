@@ -2,10 +2,7 @@ import { type SQL, sql } from "drizzle-orm";
 import { LIST_PASSAGE_KIND } from "@/domain/features/passages/passage.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import {
-  newCheckOff,
-  openGrimoire,
-} from "@/server/features/experience/check-off-parts.ts";
+import { newCheckOff, openGrimoire } from "@/server/features/experience/check-off-parts.ts";
 import {
   SAVED_ROW,
   type SavedChange,
@@ -20,10 +17,7 @@ import {
 } from "@/server/features/passages/task-changes.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
-import {
-  lockPassage,
-  type PassageAddress,
-} from "@/server/shared/db/grimoire-write-lock.ts";
+import { lockPassage, type PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
 import { readStatement } from "@/server/shared/db/read-rows.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 

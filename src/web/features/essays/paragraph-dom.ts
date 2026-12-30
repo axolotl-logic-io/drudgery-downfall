@@ -96,28 +96,20 @@ function selectedRange(field: HTMLElement): Range | undefined {
     return undefined;
   }
   const range = selection.getRangeAt(0);
-  return field.contains(range.commonAncestorContainer)
-    ? range.cloneRange()
-    : undefined;
+  return field.contains(range.commonAncestorContainer) ? range.cloneRange() : undefined;
 }
 
 function dropRange(field: HTMLDivElement, x: number, y: number): Range {
-  const documentWithCaret: Partial<Pick<Document, "caretPositionFromPoint">> =
-    document;
+  const documentWithCaret: Partial<Pick<Document, "caretPositionFromPoint">> = document;
   const point = documentWithCaret.caretPositionFromPoint?.(x, y);
   const range = document.createRange();
-  if (
-    point === undefined ||
-    point === null ||
-    !field.contains(point.offsetNode)
-  ) {
+  if (point === undefined || point === null || !field.contains(point.offsetNode)) {
     range.selectNodeContents(field);
     range.collapse(false);
     return range;
   }
   const { offsetNode: node, offset } = point;
-  const element: Element | null =
-    node instanceof Element ? node : node.parentElement;
+  const element: Element | null = node instanceof Element ? node : node.parentElement;
   const chip = element?.closest("[data-marker]");
   if (chip !== undefined && chip !== null && field.contains(chip)) {
     range.setStartAfter(chip);

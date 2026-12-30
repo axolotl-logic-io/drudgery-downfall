@@ -6,10 +6,7 @@ import {
   lockGrimoire,
   writeWhileHeld,
 } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
-import {
-  fromHome,
-  fromPassage,
-} from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
+import { fromHome, fromPassage } from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
 import {
   checkedByMember,
   checkOffsIn,
@@ -67,9 +64,7 @@ describe("a check-off by one member", () => {
 
     await checkedByMember(shared, true);
 
-    await expect(checkOffsIn(grimoire)).resolves.toStrictEqual([
-      { by: member.id, healed: null },
-    ]);
+    await expect(checkOffsIn(grimoire)).resolves.toStrictEqual([{ by: member.id, healed: null }]);
   });
 });
 
@@ -96,9 +91,9 @@ describe("two check-offs of one task", () => {
     ]);
 
     await expect(checkOffsIn(grimoire)).resolves.toHaveLength(left);
-    await expect(
-      readTasksNow(owner.id, grimoire.id, passageId),
-    ).resolves.toMatchObject([{ id: stretch.id, checkedOff: done }]);
+    await expect(readTasksNow(owner.id, grimoire.id, passageId)).resolves.toMatchObject([
+      { id: stretch.id, checkedOff: done },
+    ]);
   });
 });
 
@@ -106,13 +101,11 @@ describe("a check-off that waits", () => {
   test.for([
     {
       row: "the member's account",
-      lock: (tx: Transaction, { member }: SharedTask) =>
-        lockAccount(tx, member.id),
+      lock: (tx: Transaction, { member }: SharedTask) => lockAccount(tx, member.id),
     },
     {
       row: "the grimoire",
-      lock: (tx: Transaction, { grimoire }: SharedTask) =>
-        lockGrimoire(tx, grimoire.id),
+      lock: (tx: Transaction, { grimoire }: SharedTask) => lockGrimoire(tx, grimoire.id),
     },
   ])("for $row holds nothing that comes after it", async ({ lock }) => {
     const shared = await sharedTask();

@@ -1,9 +1,6 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import {
-  LIFE_ENTRY,
-  THESIS_ENTRY,
-} from "#storybook/shared/grimoire-entries.ts";
+import { LIFE_ENTRY, THESIS_ENTRY } from "#storybook/shared/grimoire-entries.ts";
 import { PASSAGES } from "#storybook/shared/grimoires.ts";
 import { LIFE_ID, TASKS, THESIS_ID } from "#storybook/shared/passages.ts";
 import type { GrimoireFolio } from "@/shared/features/grimoires/grimoires-view.ts";

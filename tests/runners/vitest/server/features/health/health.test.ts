@@ -13,11 +13,7 @@ import {
   markFloss,
   missedMorning,
 } from "#tests/runners/vitest/server/shared/health-morning-test-kit.ts";
-import {
-  addedAt,
-  fromPassage,
-  NOW,
-} from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
+import { addedAt, fromPassage, NOW } from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { checkOffAt } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
@@ -54,12 +50,8 @@ describe("a user's health", () => {
     await markFloss(morningGrimoire, "2026-03-09", true);
     const activity = await readActivity(owner.id, NOW);
 
-    expect(activity.health).toBe(
-      MAX_HEALTH - (2 * 2 - 1) * GLUTTON.missedRecurring + 2 * HEALING,
-    );
-    expect(activity.fight?.hitPointsLeft).toBe(
-      GLUTTON.hitPoints - 2 * CHECK_OFF_DAMAGE,
-    );
+    expect(activity.health).toBe(MAX_HEALTH - (2 * 2 - 1) * GLUTTON.missedRecurring + 2 * HEALING);
+    expect(activity.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints - 2 * CHECK_OFF_DAMAGE);
   });
 
   test("a check-off for an earlier day earns, hits and takes back that day's damage, until it is unchecked", async () => {
@@ -73,12 +65,8 @@ describe("a user's health", () => {
     await markFloss(morningGrimoire, addDays(today, -2), true);
     let activity = await readActivity(owner.id, NOW);
 
-    expect(activity.health).toBe(
-      damaged + 2 * (GLUTTON.missedRecurring + HEALING),
-    );
-    expect(activity.fight?.hitPointsLeft).toBe(
-      GLUTTON.hitPoints - 2 * CHECK_OFF_DAMAGE,
-    );
+    expect(activity.health).toBe(damaged + 2 * (GLUTTON.missedRecurring + HEALING));
+    expect(activity.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints - 2 * CHECK_OFF_DAMAGE);
     expect((await readExperience(owner.id)).experience).toBe(
       experience + 2 * EVENT_KIND_WEIGHTS["checking-off"],
     );
@@ -119,21 +107,15 @@ describe("a user's health", () => {
       readActivity(member.id, NOW),
     ]);
 
-    expect(activity.health).toBe(
-      ownerBefore.health + GLUTTON.missedRecurring + HEALING,
-    );
-    expect(theirs.health).toBe(
-      memberBefore.health + GLUTTON.missedRecurring + HEALING,
-    );
+    expect(activity.health).toBe(ownerBefore.health + GLUTTON.missedRecurring + HEALING);
+    expect(theirs.health).toBe(memberBefore.health + GLUTTON.missedRecurring + HEALING);
     expect(activity.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints);
     expect(theirs.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints - 2);
 
     await markFloss(morningGrimoire, "2026-03-09", false);
 
     expect((await readActivity(owner.id, NOW)).health).toBe(ownerBefore.health);
-    expect((await readActivity(member.id, NOW)).health).toBe(
-      memberBefore.health,
-    );
+    expect((await readActivity(member.id, NOW)).health).toBe(memberBefore.health);
   });
 
   test("unchecking takes back healing outside a fight", async () => {
@@ -181,10 +163,7 @@ describe("a user's health", () => {
         () => readActivityNow(member.id),
         async () => {
           const unchecked = await fromPassage(owner, morningGrimoire, false);
-          requireTestCondition(
-            unchecked.kind === "saved",
-            "The task was unchecked",
-          );
+          requireTestCondition(unchecked.kind === "saved", "The task was unchecked");
           ({ version } = unchecked);
         },
       ),

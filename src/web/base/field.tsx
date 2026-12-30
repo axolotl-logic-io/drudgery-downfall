@@ -10,26 +10,14 @@ import {
   useCallback,
   useState,
 } from "react";
-import {
-  NativeSelect,
-  SelectArrow,
-  TextArea,
-  TextInput,
-} from "@/web/base/field-control.tsx";
-import {
-  ARROW_CONTROL,
-  FIELD_CONTROL,
-} from "@/web/base/field-control-classes.ts";
+import { NativeSelect, SelectArrow, TextArea, TextInput } from "@/web/base/field-control.tsx";
+import { ARROW_CONTROL, FIELD_CONTROL } from "@/web/base/field-control-classes.ts";
 import { FieldHint } from "@/web/base/field-hint.tsx";
 import { Alert } from "@/web/base/form-message.tsx";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { POPUP_SURFACE } from "@/web/base/popup-classes.ts";
 import { Stack } from "@/web/base/stack.tsx";
-import {
-  type ControlWiring,
-  type FieldWords,
-  useFieldIds,
-} from "@/web/base/use-field-ids.ts";
+import { type ControlWiring, type FieldWords, useFieldIds } from "@/web/base/use-field-ids.ts";
 
 type ControlProps<Tag extends "input" | "textarea" | "select"> = Omit<
   ComponentProps<Tag>,
@@ -72,13 +60,7 @@ interface SelectOption {
 
 type SelectProps = Omit<
   ComponentProps<"input">,
-  | "aria-label"
-  | "children"
-  | "defaultValue"
-  | "onChange"
-  | "ref"
-  | "type"
-  | "value"
+  "aria-label" | "children" | "defaultValue" | "onChange" | "ref" | "type" | "value"
 > & {
   readonly label: string;
   readonly value?: string | number | null | undefined;
@@ -117,9 +99,7 @@ function TextField(props: FieldProps & ControlProps<"input">): JSX.Element {
   return <Field {...props} control={TextInput} />;
 }
 
-function TextAreaField(
-  props: FieldProps & ControlProps<"textarea">,
-): JSX.Element {
+function TextAreaField(props: FieldProps & ControlProps<"textarea">): JSX.Element {
   return <Field {...props} control={TextArea} />;
 }
 
@@ -152,18 +132,11 @@ function SelectControl({
   ...input
 }: SelectProps): JSX.Element {
   const t = useTranslations();
-  const [popupContainer, setPopupContainer] = useState<HTMLElement | null>(
-    null,
-  );
+  const [popupContainer, setPopupContainer] = useState<HTMLElement | null>(null);
   const setInput = useCallback((element: HTMLInputElement | null): void => {
-    setPopupContainer(
-      element?.closest<HTMLElement>("dialog, [role=dialog]") ?? null,
-    );
+    setPopupContainer(element?.closest<HTMLElement>("dialog, [role=dialog]") ?? null);
   }, []);
-  function choose(
-    option: SelectOption | null,
-    details: Combobox.Root.ChangeEventDetails,
-  ): void {
+  function choose(option: SelectOption | null, details: Combobox.Root.ChangeEventDetails): void {
     if (option === null) {
       details.cancel();
       if (details.reason === "escape-key") {
@@ -173,10 +146,7 @@ function SelectControl({
     }
     onValueChange?.(optionValue(option));
   }
-  function edit(
-    _text: string,
-    details: Combobox.Root.ChangeEventDetails,
-  ): void {
+  function edit(_text: string, details: Combobox.Root.ChangeEventDetails): void {
     if (details.reason === "escape-key") {
       details.cancel();
     }
@@ -186,8 +156,7 @@ function SelectControl({
     options.find((option) => option.value === defaultValue) ??
     options.find((option) => option.disabled !== true) ??
     null;
-  const selection: SelectOption | null | undefined =
-    value === undefined ? undefined : selected;
+  const selection: SelectOption | null | undefined = value === undefined ? undefined : selected;
   return (
     <Combobox.Root
       items={options}
@@ -238,9 +207,7 @@ function SelectControl({
                 >
                   <span>{option.label}</span>
                   {option.description !== undefined && (
-                    <span className="text-xs font-normal text-muted">
-                      {option.description}
-                    </span>
+                    <span className="text-xs font-normal text-muted">{option.description}</span>
                   )}
                 </Combobox.Item>
               )}
@@ -259,10 +226,4 @@ function SelectField(
   return <Field {...labelled} control={ArrowSelect} />;
 }
 
-export {
-  NativeSelectField,
-  SelectControl,
-  SelectField,
-  TextAreaField,
-  TextField,
-};
+export { NativeSelectField, SelectControl, SelectField, TextAreaField, TextField };

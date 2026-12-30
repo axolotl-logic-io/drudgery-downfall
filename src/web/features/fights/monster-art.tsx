@@ -17,18 +17,9 @@ function MonsterArt({
   }
   const className = `block mask-contain mask-center mask-no-repeat supports-[mask:none]:bg-current ${MONSTER_MASK[monster.id]} ${sizing}`;
   if (label !== undefined) {
-    return (
-      <span
-        aria-label={label}
-        className={className}
-        data-monster={monster.id}
-        role="img"
-      />
-    );
+    return <span aria-label={label} className={className} data-monster={monster.id} role="img" />;
   }
-  return (
-    <span aria-hidden="true" className={className} data-monster={monster.id} />
-  );
+  return <span aria-hidden="true" className={className} data-monster={monster.id} />;
 }
 
 export { MonsterArt };

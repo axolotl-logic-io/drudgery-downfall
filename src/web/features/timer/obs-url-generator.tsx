@@ -20,11 +20,7 @@ import { TimerFace } from "@/web/features/timer/timer-display.tsx";
 import { useCopyUrl } from "@/web/features/timer/use-copy-url.ts";
 import { obsTimerPath } from "@/web/shared/features/timer/shared-timer-path.ts";
 
-function ObsPreview({
-  schedule,
-}: {
-  readonly schedule: TimerSchedule;
-}): JSX.Element {
+function ObsPreview({ schedule }: { readonly schedule: TimerSchedule }): JSX.Element {
   const t = useTranslations();
   const preview = timerPhaseAt(schedule, schedule.startMs);
   return (
@@ -83,18 +79,9 @@ function ObsUrlGenerator({
     >
       <div className="grid min-w-0 gap-4 md:grid-cols-2">
         <Stack gap={3}>
-          <TextAreaField
-            label={t("timer.obsUrl")}
-            readOnly={true}
-            rows={3}
-            value={url}
-          />
+          <TextAreaField label={t("timer.obsUrl")} readOnly={true} rows={3} value={url} />
           <DialogActions>
-            <Link
-              href={path}
-              onNavigate={close}
-              {...buttonAppearance({ variant: "secondary" })}
-            >
+            <Link href={path} onNavigate={close} {...buttonAppearance({ variant: "secondary" })}>
               {t("timer.obsOpen")}
             </Link>
             <Button disabled={url === ""} onClick={copy}>

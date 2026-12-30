@@ -26,8 +26,6 @@ describe("the time of a paragraph's conflict", () => {
     const time = page.getByText(ENGLISH);
 
     await expect.element(time).toBeVisible();
-    await expect
-      .element(time)
-      .toHaveTextContent(formatTime(SAVED_AT, "minute", undefined));
+    await expect.element(time).toHaveTextContent(formatTime(SAVED_AT, "minute", undefined));
   });
 });

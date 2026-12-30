@@ -3,10 +3,7 @@ import type { RemovedPerson } from "@/domain/features/grimoires/membership.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
-import {
-  grimoireInvitationOpenTo,
-  grimoireMemberOpenTo,
-} from "@/server/shared/db/owner-scope.ts";
+import { grimoireInvitationOpenTo, grimoireMemberOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { expireAfterWrite } from "@/server/shared/db/read-cache.ts";
 import {
   grimoireInvitations,

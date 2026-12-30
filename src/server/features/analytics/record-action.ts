@@ -76,10 +76,7 @@ function recordOf(facts: ActionFacts): ActionRecord {
 
 function isSaved(result: unknown): boolean {
   return (
-    typeof result === "object" &&
-    result !== null &&
-    "kind" in result &&
-    result.kind === "saved"
+    typeof result === "object" && result !== null && "kind" in result && result.kind === "saved"
   );
 }
 
@@ -96,11 +93,7 @@ function failureReason(error: unknown): ActionReason {
   return appErrorCaseOf(error) ?? "unknown";
 }
 
-function settle(
-  facts: ActionFacts,
-  outcome: ActionOutcome,
-  reason?: ActionReason,
-): void {
+function settle(facts: ActionFacts, outcome: ActionOutcome, reason?: ActionReason): void {
   facts.outcome = outcome;
   if (reason !== undefined) {
     facts.reason = reason;
@@ -112,11 +105,7 @@ function settleThrown(facts: ActionFacts, error: unknown): void {
     settle(facts, "failed", failureReason(error));
   } else if (facts.outcome === undefined) {
     // requireUser redirects someone who isn't signed in.
-    settle(
-      facts,
-      "refused",
-      facts.user === undefined ? "signed-out" : "unspecified",
-    );
+    settle(facts, "refused", facts.user === undefined ? "signed-out" : "unspecified");
   }
 }
 

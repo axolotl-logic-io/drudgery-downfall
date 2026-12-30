@@ -73,9 +73,7 @@ describe("page views", () => {
 
     hidePage();
 
-    await expect
-      .poll(() => sentItems(requests, "view"))
-      .toStrictEqual([HOME, SETTINGS]);
+    await expect.poll(() => sentItems(requests, "view")).toStrictEqual([HOME, SETTINGS]);
 
     const [report] = sentReports(requests);
 
@@ -111,9 +109,7 @@ test("reports the speed of the page that loaded, not of later visits", async () 
   // The test runner's frame loads "/".
   await expect
     .poll(() => sentItems(requests, "speed"))
-    .toStrictEqual([
-      { kind: "speed", metric: "LCP", value: 1200.5, route: "/" },
-    ]);
+    .toStrictEqual([{ kind: "speed", metric: "LCP", value: 1200.5, route: "/" }]);
 });
 
 describe("turning analytics off", () => {
@@ -135,9 +131,7 @@ describe("turning analytics off", () => {
   });
 
   test("a failed request changes nothing and isn't sent again", async () => {
-    const requests = serverAnswers(true).mockRejectedValueOnce(
-      new TypeError("Failed to fetch"),
-    );
+    const requests = serverAnswers(true).mockRejectedValueOnce(new TypeError("Failed to fetch"));
     hidePage();
     atPath("/");
     const screen = await renderInSite(<UsageTracking />);
@@ -145,15 +139,11 @@ describe("turning analytics off", () => {
     atPath("/settings");
     await screen.rerender(<UsageTracking />);
 
-    await expect
-      .poll(() => sentItems(requests, "view"))
-      .toStrictEqual([HOME, SETTINGS]);
+    await expect.poll(() => sentItems(requests, "view")).toStrictEqual([HOME, SETTINGS]);
   });
 
   test("a tab that was signed out records again once someone signs in", async () => {
-    const requests = serverAnswers(true).mockResolvedValueOnce(
-      new Response(null, { status: 401 }),
-    );
+    const requests = serverAnswers(true).mockResolvedValueOnce(new Response(null, { status: 401 }));
     hidePage();
     atPath("/login/link");
     const screen = await renderInSite(<UsageTracking />);
@@ -164,8 +154,6 @@ describe("turning analytics off", () => {
     atPath("/settings");
     await screen.rerender(<UsageTracking />);
 
-    await expect
-      .poll(() => sentItems(requests, "view").slice(1))
-      .toStrictEqual([HOME, SETTINGS]);
+    await expect.poll(() => sentItems(requests, "view").slice(1)).toStrictEqual([HOME, SETTINGS]);
   });
 });

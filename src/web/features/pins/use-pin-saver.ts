@@ -1,10 +1,7 @@
 "use client";
 
 import { useCallback, useLayoutEffect, useOptimistic, useRef } from "react";
-import type {
-  PinChange,
-  PinEdge,
-} from "@/domain/features/passages/passage-pin-layout.ts";
+import type { PinChange, PinEdge } from "@/domain/features/passages/passage-pin-layout.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { useRequest } from "@/web/shared/use-request.ts";
@@ -16,18 +13,10 @@ interface PinSaver<Id extends string, Pin, Change> {
     write: () => Promise<ActionResult>,
   ) => Promise<boolean>;
   readonly pin: (id: Id, isPinned: boolean) => void;
-  readonly move: (
-    id: string,
-    target: string | undefined,
-    edge?: PinEdge,
-  ) => Promise<boolean>;
+  readonly move: (id: string, target: string | undefined, edge?: PinEdge) => Promise<boolean>;
 }
 
-function usePinSaver<
-  Id extends string,
-  Pin extends { readonly id: Id },
-  Change = never,
->({
+function usePinSaver<Id extends string, Pin extends { readonly id: Id }, Change = never>({
   saved,
   reduce,
   write,
@@ -35,10 +24,7 @@ function usePinSaver<
   failed,
 }: {
   readonly saved: readonly Pin[];
-  readonly reduce: (
-    pins: readonly Pin[],
-    change: Change | PinChange<Id>,
-  ) => readonly Pin[];
+  readonly reduce: (pins: readonly Pin[], change: Change | PinChange<Id>) => readonly Pin[];
   readonly write: (change: PinChange<Id>) => Promise<ActionResult>;
   readonly place: string;
   readonly failed: string;
@@ -54,17 +40,12 @@ function usePinSaver<
     unpinnedRef.current = undefined;
     if (document.activeElement === document.body) {
       document
-        .querySelector<HTMLButtonElement>(
-          `[data-place="${place}"][data-pin-toggle="${id}"]`,
-        )
+        .querySelector<HTMLButtonElement>(`[data-place="${place}"][data-pin-toggle="${id}"]`)
         ?.focus();
     }
   });
   const save = useCallback(
-    (
-      change: Change | PinChange<Id>,
-      send: () => Promise<ActionResult>,
-    ): Promise<boolean> =>
+    (change: Change | PinChange<Id>, send: () => Promise<ActionResult>): Promise<boolean> =>
       request(send, () => {
         changePins(change);
       }),
@@ -78,11 +59,7 @@ function usePinSaver<
     reportAsyncEventFailure(save(change, () => write(change)));
   }
   const move = useCallback(
-    (
-      id: string,
-      target: string | undefined,
-      edge?: PinEdge,
-    ): Promise<boolean> => {
+    (id: string, target: string | undefined, edge?: PinEdge): Promise<boolean> => {
       const source = pins.find((each) => each.id === id)?.id;
       const destination = pins.find((each) => each.id === target)?.id;
       if (source === undefined || destination !== target) {

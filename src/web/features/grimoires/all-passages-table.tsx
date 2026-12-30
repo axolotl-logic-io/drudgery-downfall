@@ -26,10 +26,7 @@ function AllPassagesTable({
   const headingId = useId();
   return (
     <FolioSection aria-labelledby={headingId}>
-      <SectionHead
-        id={headingId}
-        title={t("grimoireOverview.allPassages.title")}
-      />
+      <SectionHead id={headingId} title={t("grimoireOverview.allPassages.title")} />
       {passages.length === 0 && (
         <Notice>
           {t("grimoireOverview.allPassages.none", {
@@ -52,9 +49,7 @@ function AllPassagesTable({
           }))}
         />
       )}
-      <div className="flex flex-wrap items-center justify-end gap-x-3">
-        {newPassage}
-      </div>
+      <div className="flex flex-wrap items-center justify-end gap-x-3">{newPassage}</div>
     </FolioSection>
   );
 }

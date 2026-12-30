@@ -4,15 +4,9 @@ import type {
   CitationChange,
   CitationReference,
 } from "@/domain/features/essays/citation.ts";
-import {
-  CITATION_MARKER,
-  citationMarker,
-} from "@/shared/features/essays/citation-marker.ts";
+import { CITATION_MARKER, citationMarker } from "@/shared/features/essays/citation-marker.ts";
 import { citationText } from "@/shared/features/essays/paragraph.ts";
-import {
-  focusParagraph,
-  paragraphCaret,
-} from "@/web/features/essays/paragraph-dom.ts";
+import { focusParagraph, paragraphCaret } from "@/web/features/essays/paragraph-dom.ts";
 
 type CitationSheetMode =
   | { readonly kind: "picker"; readonly marker?: string }
@@ -52,30 +46,23 @@ function useParagraphCitations({
   readonly onText: (text: string) => void;
 }): ParagraphCitations {
   const fieldRef = useRef<HTMLDivElement>(null);
-  const [citationDrafts, setCitationDrafts] = useState<
-    ReadonlyMap<string, CitationDraft>
-  >(() => new Map());
-  const [citationSheet, setCitationSheet] = useState<
-    CitationSheetMode | undefined
-  >(undefined);
+  const [citationDrafts, setCitationDrafts] = useState<ReadonlyMap<string, CitationDraft>>(
+    () => new Map(),
+  );
+  const [citationSheet, setCitationSheet] = useState<CitationSheetMode | undefined>(undefined);
   const caretRef = useRef<number | null>(null);
   const citationReturnRef = useRef<HTMLElement | null>(null);
   const focusAtRef = useRef<number | null>(null);
-  const draftMarkers = new Set(
-    Array.from(draft.matchAll(CITATION_MARKER), (match) => match[0]),
-  );
+  const draftMarkers = new Set(Array.from(draft.matchAll(CITATION_MARKER), (match) => match[0]));
   const citationChanges = [...citationDrafts]
     .filter(([marker]) => draftMarkers.has(marker))
     .map(([, { change }]) => change);
   const citations = new Map<string, Citation>([
-    ...originals.map((citation): [string, Citation] => [
-      citationMarker(citation.id),
+    ...originals.map((citation): [string, Citation] => [citationMarker(citation.id), citation]),
+    ...Array.from(citationDrafts, ([marker, { citation }]): [string, Citation] => [
+      marker,
       citation,
     ]),
-    ...Array.from(
-      citationDrafts,
-      ([marker, { citation }]): [string, Citation] => [marker, citation],
-    ),
   ]);
   function rememberCaret(offset: number): void {
     caretRef.current = offset;
@@ -146,9 +133,7 @@ function useParagraphCitations({
     if (activeMarker === undefined) {
       return;
     }
-    const original = originals.find(
-      ({ id }) => citationMarker(id) === activeMarker,
-    );
+    const original = originals.find(({ id }) => citationMarker(id) === activeMarker);
     setCitationDrafts((pendingCitations) => {
       const pending = pendingCitations.get(activeMarker);
       const currentCitation = pending?.citation ?? original;

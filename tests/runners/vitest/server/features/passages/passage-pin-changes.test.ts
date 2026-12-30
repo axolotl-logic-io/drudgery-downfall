@@ -15,19 +15,13 @@ import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
-import {
-  pinPassage,
-  placePinnedPassage,
-} from "@/server/features/passages/passage-pin-writes.ts";
+import { pinPassage, placePinnedPassage } from "@/server/features/passages/passage-pin-writes.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { readPins } from "./passage-pins-test-kit.ts";
 
 const MANY_PASSAGES = 8;
 
-async function pinnedIds(
-  user: User,
-  grimoireId: GrimoireId,
-): Promise<PassageId[]> {
+async function pinnedIds(user: User, grimoireId: GrimoireId): Promise<PassageId[]> {
   return (await readPins(user, grimoireId)).map(({ id }) => id);
 }
 
@@ -50,9 +44,7 @@ async function pinnedPassages(count: number): Promise<PinnedPassages> {
     ),
   );
   const passages = await readPassages(owner.id, grimoireId);
-  await Promise.all(
-    passages.map(({ id }) => pinPassage(owner.id, grimoireId, id, true)),
-  );
+  await Promise.all(passages.map(({ id }) => pinPassage(owner.id, grimoireId, id, true)));
   const pinned = await pinnedIds(owner, grimoireId);
   const [first] = pinned;
   const last = pinned.at(-1);
@@ -72,9 +64,9 @@ describe("a passage pin change", () => {
     await expect(
       expiredReads(
         async () => {
-          await expect(
-            pinPassage(owner.id, grimoireId, samplePassageId(), true),
-          ).resolves.toBe("missing");
+          await expect(pinPassage(owner.id, grimoireId, samplePassageId(), true)).resolves.toBe(
+            "missing",
+          );
         },
         () => readPins(owner, grimoireId),
         () => readPins(member, grimoireId),
@@ -91,12 +83,8 @@ describe("a passage pin change", () => {
           target: first,
         }),
       );
-      const unpin = await statementsOf(() =>
-        pinPassage(owner.id, grimoireId, first, false),
-      );
-      const pin = await statementsOf(() =>
-        pinPassage(owner.id, grimoireId, first, true),
-      );
+      const unpin = await statementsOf(() => pinPassage(owner.id, grimoireId, first, false));
+      const pin = await statementsOf(() => pinPassage(owner.id, grimoireId, first, true));
       const pinned = await pinnedIds(owner, grimoireId);
 
       expect(pinned).toHaveLength(count + 2);
@@ -134,10 +122,7 @@ describe("a passage pin change", () => {
       { status: "fulfilled", value: "missing" },
       { status: "fulfilled", value: "saved" },
     ]);
-    await expect(pinnedIds(owner, grimoireId)).resolves.toStrictEqual([
-      last,
-      second,
-    ]);
+    await expect(pinnedIds(owner, grimoireId)).resolves.toStrictEqual([last, second]);
   });
 
   test("a member removed while their move waits moves nothing", async () => {
@@ -161,9 +146,6 @@ describe("a passage pin change", () => {
         placePinnedPassage(member.id, grimoireId, { passageId: last }),
       ),
     ).resolves.toStrictEqual([{ status: "fulfilled", value: "missing" }]);
-    await expect(pinnedIds(owner, grimoireId)).resolves.toStrictEqual([
-      first,
-      last,
-    ]);
+    await expect(pinnedIds(owner, grimoireId)).resolves.toStrictEqual([first, last]);
   });
 });

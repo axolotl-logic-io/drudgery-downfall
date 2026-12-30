@@ -39,10 +39,7 @@ function checkedOffOnDate(date: SQL<string>): SQL<boolean> {
 
 const CHECKED_OFF_NOW: SQL<boolean> = checkedOffOnDate(GRIMOIRE_TODAY);
 
-type TaskColumns = Omit<
-  ReturnType<typeof getTableColumns<typeof tasks>>,
-  "checkedOff"
-> & {
+type TaskColumns = Omit<ReturnType<typeof getTableColumns<typeof tasks>>, "checkedOff"> & {
   readonly checkedOff: SQL<boolean>;
 };
 

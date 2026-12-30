@@ -1,11 +1,6 @@
 // Stored rows, emailed links and cookies hold these values, so a changed result
 // breaks them.
-import {
-  createHash,
-  createHmac,
-  randomBytes,
-  timingSafeEqual,
-} from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 function sha256(text: string): Buffer {
   return createHash("sha256").update(text).digest();
@@ -15,11 +10,7 @@ function hexSha256(text: string): string {
   return sha256(text).toString("hex");
 }
 
-function hmac(
-  algorithm: "sha1" | "sha256",
-  secret: string,
-  message: string,
-): Buffer<ArrayBuffer> {
+function hmac(algorithm: "sha1" | "sha256", secret: string, message: string): Buffer<ArrayBuffer> {
   return createHmac(algorithm, secret).update(message).digest();
 }
 

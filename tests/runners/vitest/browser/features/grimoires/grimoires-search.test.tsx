@@ -22,10 +22,7 @@ const NOTHING_FOUND = {
   found: { grimoires: [], passages: [] },
 };
 
-function matchOf(
-  type: ListPassageKind,
-  texts: readonly string[],
-): PassageMatch {
+function matchOf(type: ListPassageKind, texts: readonly string[]): PassageMatch {
   const contents = texts.map((text) => ({
     id: sampleTaskId(),
     text,
@@ -71,28 +68,19 @@ test("a link to Grimoires clears the search", async () => {
   await rerender(<Grimoires {...NOTHING_FOUND} query="fox" />);
 
   await expect
-    .element(
-      page
-        .getByRole("status")
-        .filter({ hasText: t("grimoiresPage.noMatches") }),
-    )
+    .element(page.getByRole("status").filter({ hasText: t("grimoiresPage.noMatches") }))
     .toBeVisible();
 
   await rerender(<Grimoires {...BROWSING} query="" />);
 
   await expect.element(field()).toHaveValue("");
-  await expect
-    .element(page.getByRole(...named("heading", t("grimoiresPage.all"))))
-    .toBeVisible();
+  await expect.element(page.getByRole(...named("heading", t("grimoiresPage.all")))).toBeVisible();
 });
 
 test.for([
   {
     found: "a task and two tallies",
-    passages: [
-      matchOf("task", ["Draw a fox"]),
-      matchOf("tally", ["Foxes seen", "Fox pages"]),
-    ],
+    passages: [matchOf("task", ["Draw a fox"]), matchOf("tally", ["Foxes seen", "Fox pages"])],
     count: "2 passages · 1 task · 2 tallies",
   },
   {
@@ -105,20 +93,11 @@ test.for([
     passages: [matchOf("task", ["Draw a fox"])],
     count: "1 passage · 1 task",
   },
-])(
-  "a search that finds $found counts each by its own name",
-  async ({ passages, count }) => {
-    await render(
-      <Grimoires
-        browsing={undefined}
-        found={{ grimoires: [], passages }}
-        query="fox"
-      />,
-    );
+])("a search that finds $found counts each by its own name", async ({ passages, count }) => {
+  await render(<Grimoires browsing={undefined} found={{ grimoires: [], passages }} query="fox" />);
 
-    await expect.element(page.getByText(count)).toBeVisible();
-  },
-);
+  await expect.element(page.getByText(count)).toBeVisible();
+});
 
 test("text typed while a search loads stays when its results arrive", async () => {
   const { rerender } = await render(<Grimoires {...BROWSING} query="" />);
@@ -138,38 +117,26 @@ test("clearing the search shows the grimoires again before they load", async () 
 
   await field().fill("");
 
-  await expect
-    .element(page.getByRole(...named("heading", t("grimoiresPage.all"))))
-    .toBeVisible();
+  await expect.element(page.getByRole(...named("heading", t("grimoiresPage.all")))).toBeVisible();
 });
 
 test("clearing a search opened from a link waits for the grimoires", async () => {
-  const { rerender } = await render(
-    <Grimoires {...NOTHING_FOUND} query="fox" />,
-  );
+  const { rerender } = await render(<Grimoires {...NOTHING_FOUND} query="fox" />);
 
   await field().fill("");
 
-  await expect
-    .element(page.getByText(t("grimoiresPage.loading")))
-    .toBeVisible();
+  await expect.element(page.getByText(t("grimoiresPage.loading"))).toBeVisible();
 
   await rerender(<Grimoires {...BROWSING} query="" />);
 
-  await expect
-    .element(page.getByRole(...named("heading", t("grimoiresPage.all"))))
-    .toBeVisible();
+  await expect.element(page.getByRole(...named("heading", t("grimoiresPage.all")))).toBeVisible();
 });
 
 test("without grimoires, a notice takes the place of the table", async () => {
   await render(<Grimoires {...BROWSING} query="" />);
 
   await expect
-    .element(
-      page.getByText(
-        t("grimoiresPage.none", { button: t("newGrimoire.open") }),
-      ),
-    )
+    .element(page.getByText(t("grimoiresPage.none", { button: t("newGrimoire.open") })))
     .toBeVisible();
   await expect.element(page.getByRole("table")).not.toBeInTheDocument();
 });

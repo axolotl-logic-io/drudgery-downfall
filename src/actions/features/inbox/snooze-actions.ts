@@ -4,10 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { recordedAction } from "@/actions/shared/recorded-action.ts";
 import { refuseInput } from "@/actions/shared/refuse-input.ts";
 import type { ActionName } from "@/domain/features/analytics/usage-event.ts";
-import {
-  SNOOZE_CHANGE,
-  type SnoozeChange,
-} from "@/domain/features/inbox/inbox-task.ts";
+import { SNOOZE_CHANGE, type SnoozeChange } from "@/domain/features/inbox/inbox-task.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { changeSnoozes } from "@/server/features/inbox/snooze-writes.ts";

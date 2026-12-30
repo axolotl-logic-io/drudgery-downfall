@@ -57,26 +57,13 @@ function quickAddHeader({
   },
 }: Partial<QuickAddInputs>): JSX.Element {
   const add = <QuickAdd loadAction={loadAction} saveAction={saveAction} />;
-  return (
-    <PageHeader
-      panel={<SitePanel links={<SiteLinks signedIn={true} quickAdd={add} />} />}
-    />
-  );
+  return <PageHeader panel={<SitePanel links={<SiteLinks signedIn={true} quickAdd={add} />} />} />;
 }
 
-async function openQuickAdd(
-  inputs: Partial<QuickAddInputs> = {},
-): Promise<void> {
+async function openQuickAdd(inputs: Partial<QuickAddInputs> = {}): Promise<void> {
   await renderInSite(quickAddHeader(inputs));
   await quickAdd.open();
 }
 
 export type { QuickAddInputs, QuickAddResult };
-export {
-  OTHER_GRIMOIRE,
-  openQuickAdd,
-  PLANS_ID,
-  SKETCHES_ID,
-  STUDIO_ID,
-  UNDOABLE,
-};
+export { OTHER_GRIMOIRE, openQuickAdd, PLANS_ID, SKETCHES_ID, STUDIO_ID, UNDOABLE };

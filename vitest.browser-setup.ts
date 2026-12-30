@@ -1,10 +1,7 @@
 import { beforeEach, vi } from "vitest";
 import { server } from "vitest/browser";
 import "@/app/globals.css";
-import {
-  reduceMotion,
-  setViewport,
-} from "#tests/runners/vitest/browser/shared/stable/browser.ts";
+import { reduceMotion, setViewport } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 
 vi.mock(import("next/navigation"), async (importOriginal) => ({
   ...(await importOriginal()),
@@ -24,10 +21,7 @@ vi.mock(
 const RUNNER_STYLE_ID = "vitest-tester-frame-fills-page";
 function keepRunnerPageStill(): void {
   const runner = window.parent.document;
-  if (
-    runner === document ||
-    runner.querySelector(`#${RUNNER_STYLE_ID}`) !== null
-  ) {
+  if (runner === document || runner.querySelector(`#${RUNNER_STYLE_ID}`) !== null) {
     return;
   }
   const style = runner.createElement("style");
@@ -44,9 +38,7 @@ const mediaPlay: unknown = Object.getOwnPropertyDescriptor(
 function isMediaPlay(value: unknown): value is HTMLMediaElement["play"] {
   return typeof value === "function";
 }
-HTMLMediaElement.prototype.play = function play(
-  this: HTMLMediaElement,
-): Promise<void> {
+HTMLMediaElement.prototype.play = function play(this: HTMLMediaElement): Promise<void> {
   this.muted = true;
   if (!isMediaPlay(mediaPlay)) {
     throw new Error("The browser does not implement HTMLMediaElement.play");
@@ -72,9 +64,7 @@ vi.mock(import("@/server/features/grimoires/grimoire-index-reads.ts"), () => ({
   ),
 }));
 vi.mock(import("@/server/features/grimoires/grimoire-search-reads.ts"), () => ({
-  searchGrimoires: vi.fn(() =>
-    Promise.resolve({ grimoires: [], passages: [], pending: [] }),
-  ),
+  searchGrimoires: vi.fn(() => Promise.resolve({ grimoires: [], passages: [], pending: [] })),
 }));
 
 vi.mock(import("@/server/features/home/home-reads.ts"), async () => {
@@ -100,7 +90,5 @@ vi.mock(import("@/server/features/grimoires/grimoire-page-reads.ts"), () => ({
 }));
 
 vi.mock(import("@/server/features/zotero/zotero-connection-reads.ts"), () => ({
-  readZoteroSetup: vi.fn(() =>
-    Promise.resolve({ kind: "not-connected" as const }),
-  ),
+  readZoteroSetup: vi.fn(() => Promise.resolve({ kind: "not-connected" as const })),
 }));

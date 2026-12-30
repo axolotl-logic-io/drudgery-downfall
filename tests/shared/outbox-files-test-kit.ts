@@ -23,10 +23,7 @@ const WITHHELD_EMAIL = z.object({
   withheldAt: z.iso.datetime(),
 });
 
-const OUTBOX_ENTRY = z.discriminatedUnion("kind", [
-  OUTBOX_EMAIL,
-  WITHHELD_EMAIL,
-]);
+const OUTBOX_ENTRY = z.discriminatedUnion("kind", [OUTBOX_EMAIL, WITHHELD_EMAIL]);
 
 type OutboxEmail = z.infer<typeof OUTBOX_EMAIL>;
 type OutboxEntry = z.infer<typeof OUTBOX_ENTRY>;
@@ -49,9 +46,7 @@ async function outboxEntriesTo(address: string): Promise<OutboxEntry[]> {
     names
       .filter((name) => name.endsWith(".json"))
       .map(async (name) =>
-        OUTBOX_ENTRY.parse(
-          JSON.parse(await readFile(join(directory, name), "utf8")),
-        ),
+        OUTBOX_ENTRY.parse(JSON.parse(await readFile(join(directory, name), "utf8"))),
       ),
   );
   return entries

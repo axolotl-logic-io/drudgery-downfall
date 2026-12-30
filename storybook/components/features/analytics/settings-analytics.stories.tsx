@@ -24,9 +24,7 @@ export const SwitchFailed = meta.story({
     mocked(setAnalyticsAction).mockRejectedValueOnce(new Error("No answer"));
   },
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
-    await userEvent.click(
-      canvas.getByRole("switch", { name: t("analytics.switchLabel") }),
-    );
+    await userEvent.click(canvas.getByRole("switch", { name: t("analytics.switchLabel") }));
     await canvas.findByRole("alert");
   },
 });

@@ -20,9 +20,7 @@ type MigrationState = "current" | "pending" | "diverged";
 // SET LOCAL ends with the transaction. A connection pooler would pass a
 // session's limit to the next client.
 
-async function appliedMigrations(
-  databaseUrl: string,
-): Promise<z.infer<typeof APPLIED_MIGRATIONS>> {
+async function appliedMigrations(databaseUrl: string): Promise<z.infer<typeof APPLIED_MIGRATIONS>> {
   const client = new pg.Client({
     connectionString: databaseUrl,
     connectionTimeoutMillis: DATABASE_TIMEOUT_MS,
@@ -37,11 +35,7 @@ async function appliedMigrations(
     await client.query("COMMIT");
     return APPLIED_MIGRATIONS.parse(rows);
   } catch (error) {
-    if (
-      error instanceof Error &&
-      "code" in error &&
-      error.code === UNDEFINED_TABLE
-    ) {
+    if (error instanceof Error && "code" in error && error.code === UNDEFINED_TABLE) {
       return [];
     }
     throw error;

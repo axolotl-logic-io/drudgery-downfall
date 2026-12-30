@@ -25,11 +25,7 @@ const CHANGES: readonly (readonly [
   expected: Expected,
   change: (page: Page) => object,
 ])[] = [
-  [
-    "add",
-    saved("task.add"),
-    (): object => ({ kind: "add", text: `${MARK} new` }),
-  ],
+  ["add", saved("task.add"), (): object => ({ kind: "add", text: `${MARK} new` })],
   [
     "add of a text that is there",
     refused("task.add", "duplicate"),
@@ -123,21 +119,13 @@ const CHANGES: readonly (readonly [
       before: second.id,
     }),
   ],
-  [
-    "remove",
-    saved("task.remove"),
-    ({ first }): object => ({ kind: "remove", id: first.id }),
-  ],
+  ["remove", saved("task.remove"), ({ first }): object => ({ kind: "remove", id: first.id })],
   [
     "remove of a task that is gone",
     refused("task.remove", "missing"),
     (): object => ({ kind: "remove", id: crypto.randomUUID() }),
   ],
-  [
-    "undo",
-    saved("task.undo-change"),
-    ({ version }): object => ({ kind: "undo", version }),
-  ],
+  ["undo", saved("task.undo-change"), ({ version }): object => ({ kind: "undo", version })],
   [
     "change of an unknown kind",
     refused("task.edit", "invalid-input"),
@@ -152,9 +140,7 @@ describe(changeTaskAction, () => {
     await signIn(owner);
 
     await expect(
-      rowOf(owner.id, () =>
-        changeTaskAction({ grimoireId, passageId, change: change(here) }),
-      ),
+      rowOf(owner.id, () => changeTaskAction({ grimoireId, passageId, change: change(here) })),
     ).resolves.toMatchObject({ ...expected, grimoireId, passageId, count: 1 });
   });
 
@@ -265,9 +251,9 @@ describe(changeTaskAction, () => {
       texts: [`${MARK} one`, `${MARK} two`],
     };
 
-    await expect(
-      changeTaskAction({ grimoireId, passageId, change }),
-    ).rejects.toThrow("NEXT_REDIRECT");
+    await expect(changeTaskAction({ grimoireId, passageId, change })).rejects.toThrow(
+      "NEXT_REDIRECT",
+    );
     await expect(actionRows(owner.id)).resolves.toStrictEqual([]);
     await expect(signedOutCount("task.split")).resolves.toBeGreaterThan(before);
   });

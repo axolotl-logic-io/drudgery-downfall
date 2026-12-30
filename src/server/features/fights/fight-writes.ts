@@ -3,10 +3,7 @@ import type { Fight, FightId } from "@/domain/features/fights/fight.ts";
 import type { MonsterId } from "@/domain/features/fights/monsters.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { canHit, monsterById } from "@/rules/features/fights/monsters.ts";
-import {
-  type ReplayRead,
-  replayFrom,
-} from "@/server/features/health/activity-replay.ts";
+import { type ReplayRead, replayFrom } from "@/server/features/health/activity-replay.ts";
 import { inTransaction, type Transaction } from "@/server/shared/db/client.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { fightRecords } from "@/server/shared/db/tables/fights.ts";
@@ -27,10 +24,7 @@ type FightChange =
       readonly fight: FightId;
     };
 
-function closingTime(
-  { id }: Fight,
-  results: ReplayRead["results"],
-): Date | undefined {
+function closingTime({ id }: Fight, results: ReplayRead["results"]): Date | undefined {
   const result = results.get(id);
   return result && new Date(result.endedAt.getTime() + 1);
 }
@@ -56,14 +50,9 @@ async function startFight(
     if (closedAt === undefined) {
       return "unavailable";
     }
-    await tx
-      .update(fightRecords)
-      .set({ closedAt })
-      .where(eq(fightRecords.id, openFight.id));
+    await tx.update(fightRecords).set({ closedAt }).where(eq(fightRecords.id, openFight.id));
   }
-  await tx
-    .insert(fightRecords)
-    .values({ userId: user, monster: monster.id, startedAt: now });
+  await tx.insert(fightRecords).values({ userId: user, monster: monster.id, startedAt: now });
   return "saved";
 }
 
@@ -91,10 +80,7 @@ async function changeOpenFight(
   ) {
     return "unavailable";
   }
-  await tx
-    .update(fightRecords)
-    .set({ fledAt: null, result: null })
-    .where(fight);
+  await tx.update(fightRecords).set({ fledAt: null, result: null }).where(fight);
   return "saved";
 }
 
@@ -119,8 +105,7 @@ function canRetryFightWrite(error: unknown): boolean {
   const conflict = postgresError(error);
   return (
     isTransactionConflict(error) ||
-    (conflict?.code === UNIQUE_VIOLATION &&
-      conflict.constraint === "fights_one_open_home_idx")
+    (conflict?.code === UNIQUE_VIOLATION && conflict.constraint === "fights_one_open_home_idx")
   );
 }
 
@@ -141,10 +126,7 @@ async function saveFightChange(
   }
 }
 
-async function changeFight(
-  user: UserId,
-  change: FightChange,
-): Promise<"saved" | "unavailable"> {
+async function changeFight(user: UserId, change: FightChange): Promise<"saved" | "unavailable"> {
   const saved = await withAppErrors(
     "changeFight",
     () => saveFightChange(user, change, FIGHT_WRITE_RETRIES),

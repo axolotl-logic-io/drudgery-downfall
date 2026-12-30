@@ -15,10 +15,7 @@ import {
   FIGHT_PORTRAIT_STRETCH_CLASSES,
 } from "@/web/features/fights/fight-classes.ts";
 import { FightPortrait } from "@/web/features/fights/fight-portrait.tsx";
-import {
-  FightHitPoints,
-  FightStatSheet,
-} from "@/web/features/fights/fight-stats.tsx";
+import { FightHitPoints, FightStatSheet } from "@/web/features/fights/fight-stats.tsx";
 import { useFlee } from "@/web/features/fights/use-flee.ts";
 
 const CARD_LAYOUT = "grid h-full grid-cols-row-leading overflow-hidden";
@@ -61,12 +58,7 @@ function MonsterCard({
       <Card as="div" className={CARD_LAYOUT} tone={tone}>
         <FightPortrait monster={monster} variant="sheet">
           {fighting !== undefined && (
-            <Button
-              attached={true}
-              busy={fleeing}
-              onClick={flee}
-              variant="secondary"
-            >
+            <Button attached={true} busy={fleeing} onClick={flee} variant="secondary">
               {t("fights.flee")}
             </Button>
           )}
@@ -88,11 +80,7 @@ function MonsterCard({
         </FightPortrait>
         <CardBody className="flex flex-col">
           <div className="flex flex-wrap items-center justify-between gap-x-2">
-            <h2
-              className={FIGHT_HEADING_CLASSES}
-              ref={headingRef}
-              tabIndex={-1}
-            >
+            <h2 className={FIGHT_HEADING_CLASSES} ref={headingRef} tabIndex={-1}>
               {monster.name}
             </h2>
             <p className="rounded-full border border-line bg-background px-2 text-xs leading-4.5 font-semibold text-foreground">
@@ -102,16 +90,10 @@ function MonsterCard({
           <p className={FIGHT_LABEL_CLASSES}>{label}</p>
           {fighting !== undefined && (
             <div className="mt-2">
-              <FightHitPoints
-                hitPointsLeft={fighting.hitPointsLeft}
-                monster={monster}
-              />
+              <FightHitPoints hitPointsLeft={fighting.hitPointsLeft} monster={monster} />
             </div>
           )}
-          <FightStatSheet
-            hitPoints={fighting === undefined}
-            monster={monster}
-          />
+          <FightStatSheet hitPoints={fighting === undefined} monster={monster} />
           {note !== undefined && (
             <p className="mt-auto pt-3 text-sm text-muted" id={noteId}>
               {note}
@@ -141,9 +123,7 @@ function LockedCard({ circle }: { readonly circle: number }): JSX.Element {
           <h2 className={mergeClasses(FIGHT_HEADING_CLASSES, "text-muted")}>
             {t("fights.locked")}
           </h2>
-          <p className={FIGHT_LABEL_CLASSES}>
-            {t("health.circle", { circle })}
-          </p>
+          <p className={FIGHT_LABEL_CLASSES}>{t("health.circle", { circle })}</p>
         </CardBody>
       </Card>
     </li>

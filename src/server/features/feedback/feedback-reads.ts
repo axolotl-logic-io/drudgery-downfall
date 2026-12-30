@@ -27,20 +27,13 @@ function isFrom(whose: UserId | EveryoneChoices): SQL | undefined {
     return eq(feedback.userId, whose);
   }
   return and(
-    whose.shouldIncludeTests
-      ? undefined
-      : or(isNull(users.id), eq(users.isTestAccount, false)),
-    whose.shouldIncludeAdmins
-      ? undefined
-      : or(isNull(users.id), eq(users.isAdmin, false)),
+    whose.shouldIncludeTests ? undefined : or(isNull(users.id), eq(users.isTestAccount, false)),
+    whose.shouldIncludeAdmins ? undefined : or(isNull(users.id), eq(users.isAdmin, false)),
   );
 }
 
 /** Reads the latest feedback, newest first. */
-async function readFeedback({
-  from,
-  whose,
-}: FeedbackChoices): Promise<FeedbackList> {
+async function readFeedback({ from, whose }: FeedbackChoices): Promise<FeedbackList> {
   const rows = await withAppErrors("readFeedback", () =>
     getDb()
       .select({
@@ -53,12 +46,7 @@ async function readFeedback({
       })
       .from(feedback)
       .leftJoin(users, eq(users.id, feedback.userId))
-      .where(
-        and(
-          isFrom(whose),
-          from === undefined ? undefined : gte(feedback.sentAt, from),
-        ),
-      )
+      .where(and(isFrom(whose), from === undefined ? undefined : gte(feedback.sentAt, from)))
       .orderBy(desc(feedback.sentAt), desc(feedback.id))
       .limit(FEEDBACK_SHOWN),
   );

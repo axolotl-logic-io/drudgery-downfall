@@ -1,13 +1,5 @@
 import { sql } from "drizzle-orm";
-import {
-  index,
-  jsonb,
-  pgTable,
-  text,
-  timestamp,
-  uniqueIndex,
-  uuid,
-} from "drizzle-orm/pg-core";
+import { index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type { FightId } from "@/domain/features/fights/fight.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { users } from "./users.ts";
@@ -29,9 +21,7 @@ const fightRecords = pgTable(
   },
   (table) => [
     index("fights_user_id_started_at_idx").on(table.userId, table.startedAt),
-    uniqueIndex("fights_one_open_home_idx")
-      .on(table.userId)
-      .where(sql`${table.closedAt} is null`),
+    uniqueIndex("fights_one_open_home_idx").on(table.userId).where(sql`${table.closedAt} is null`),
   ],
 );
 

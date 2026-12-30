@@ -10,10 +10,7 @@ import { Button } from "@/web/base/button.tsx";
 import { Icon } from "@/web/base/icon.tsx";
 import { ReorderHandle } from "@/web/base/reorder-handle.tsx";
 import { ReorderableItem } from "@/web/base/reorderable-item.tsx";
-import type {
-  OutlineDialogMode,
-  OutlineRow,
-} from "@/web/features/essays/outline-view.ts";
+import type { OutlineDialogMode, OutlineRow } from "@/web/features/essays/outline-view.ts";
 import { paragraphPath } from "@/web/shared/features/essays/essay-path.ts";
 import { formatCount } from "@/web/shared/utils/count.ts";
 
@@ -82,9 +79,7 @@ function EssayNode({
     size = formatCount(count);
     sizeLabel = t("essay.words", { count });
   }
-  const chevron: "chevron-right" | "chevron-down" = folded
-    ? "chevron-right"
-    : "chevron-down";
+  const chevron: "chevron-right" | "chevron-down" = folded ? "chevron-right" : "chevron-down";
   return (
     <ReorderableItem
       id={node.id}
@@ -97,16 +92,9 @@ function EssayNode({
     >
       <ReorderHandle id={node.id} text={label} disabled={busy} />
       {node.kind === "section" && (
-        <Button
-          variant="item"
-          className="min-w-0 flex-1"
-          aria-expanded={!folded}
-          onClick={fold}
-        >
+        <Button variant="item" className="min-w-0 flex-1" aria-expanded={!folded} onClick={fold}>
           <Icon name={chevron} tone="primary" />
-          <span className="font-heading font-semibold wrap-anywhere">
-            {label}
-          </span>
+          <span className="font-heading font-semibold wrap-anywhere">{label}</span>
         </Button>
       )}
       {node.kind === "paragraph" && (
@@ -122,22 +110,12 @@ function EssayNode({
         <span aria-hidden={true}>{size}</span>
         <span className="sr-only">{sizeLabel}</span>
       </span>
-      {marked === true && (
-        <span className="sr-only">{t("essay.lastEdited")}</span>
-      )}
+      {marked === true && <span className="sr-only">{t("essay.lastEdited")}</span>}
       <ActionsMenu label={t("essay.actions", { node: label })} disabled={busy}>
-        <MenuAction
-          icon="chevron-up"
-          disabled={up === undefined}
-          onSelect={moveUp}
-        >
+        <MenuAction icon="chevron-up" disabled={up === undefined} onSelect={moveUp}>
           {t("essay.up")}
         </MenuAction>
-        <MenuAction
-          icon="chevron-down"
-          disabled={down === undefined}
-          onSelect={moveDown}
-        >
+        <MenuAction icon="chevron-down" disabled={down === undefined} onSelect={moveDown}>
           {t("essay.down")}
         </MenuAction>
         <MenuAction icon="chevron-right" onSelect={moveTo}>

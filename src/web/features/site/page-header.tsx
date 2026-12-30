@@ -13,11 +13,7 @@ import {
 import { PanelLabel, PanelRule } from "@/web/base/panel-section.tsx";
 import { HeaderPanelControl } from "@/web/features/site/header-panel-control.tsx";
 import { PageChangeBand } from "@/web/features/site/page-change-band.tsx";
-import {
-  BADLANDS_PLACE,
-  GRIMOIRES_PLACE,
-  TIMER_PLACE,
-} from "@/web/features/site/places.ts";
+import { BADLANDS_PLACE, GRIMOIRES_PLACE, TIMER_PLACE } from "@/web/features/site/places.ts";
 import { PanelLink } from "@/web/features/site/site-panel.tsx";
 import { TimerPanel } from "@/web/features/timer/timer-panel.tsx";
 
@@ -120,10 +116,7 @@ function PageHeader({
   readonly timerFocus?: boolean;
 }): JSX.Element {
   return (
-    <header
-      className="sticky top-0 z-(--z-header) shadow-raised"
-      hidden={timerFocus}
-    >
+    <header className="sticky top-0 z-(--z-header) shadow-raised" hidden={timerFocus}>
       <PageChangeBand>
         {panel}
         {trail}

@@ -3,10 +3,7 @@ import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { samplePassage } from "#tests/shared/passage-test-kit.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
-import type {
-  TaskConsistency,
-  TaskYear,
-} from "@/domain/features/streaks/consistency.ts";
+import type { TaskConsistency, TaskYear } from "@/domain/features/streaks/consistency.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { tasksConsistency } from "@/rules/features/streaks/consistency.ts";
 
@@ -74,8 +71,7 @@ describe("the weekday circles", () => {
     const weekdays = [7, 6, 5, 4, 3, 2, 1];
 
     expect(
-      consistencyOf(cadence, LONG_AGO, { weekdays, recent: [1], oldest: 1 })
-        ?.weekdays,
+      consistencyOf(cadence, LONG_AGO, { weekdays, recent: [1], oldest: 1 })?.weekdays,
     ).toStrictEqual(weekdays.map((done) => ({ done, of })));
   });
 
@@ -88,9 +84,7 @@ describe("the weekday circles", () => {
   test("today counts once it is done", () => {
     const shares = consistencyOf("daily", TODAY, { recent: [0], oldest: 0 });
 
-    expect(shares?.weekdays.map(({ of }) => of)).toStrictEqual([
-      0, 1, 0, 0, 0, 0, 0,
-    ]);
+    expect(shares?.weekdays.map(({ of }) => of)).toStrictEqual([0, 1, 0, 0, 0, 0, 0]);
   });
 });
 
@@ -116,9 +110,10 @@ describe("the average", () => {
   test("a week that isn't finished is no miss", () => {
     const recent = ages(1, 16);
 
-    expect(
-      consistencyOf("weekly", LONG_AGO, { recent, oldest: 16 }),
-    ).toMatchObject({ average: 52 / 12, change: 0 });
+    expect(consistencyOf("weekly", LONG_AGO, { recent, oldest: 16 })).toMatchObject({
+      average: 52 / 12,
+      change: 0,
+    });
   });
 
   test("a task that nobody did has an average of none", () => {
@@ -141,8 +136,8 @@ describe("the average", () => {
   });
 
   test("squares filled in from before the task repeated count", () => {
-    expect(
-      consistencyOf("daily", TODAY, { recent: ages(0, 6), oldest: 6 }),
-    ).toMatchObject({ average: 7 });
+    expect(consistencyOf("daily", TODAY, { recent: ages(0, 6), oldest: 6 })).toMatchObject({
+      average: 7,
+    });
   });
 });

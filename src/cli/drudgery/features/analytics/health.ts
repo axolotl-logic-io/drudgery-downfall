@@ -1,39 +1,21 @@
 import type { CommandAnswer } from "@/cli/base/command.ts";
 import { sectionText } from "@/cli/base/table.ts";
 import { measured, readHealth } from "@/cli/shared/read-health.ts";
-import {
-  type ReportChoices,
-  reportHeading,
-} from "@/cli/shared/report-choices.ts";
-import type {
-  ErrorCount,
-  HealthReport,
-} from "@/domain/features/analytics/reports.ts";
+import { type ReportChoices, reportHeading } from "@/cli/shared/report-choices.ts";
+import type { ErrorCount, HealthReport } from "@/domain/features/analytics/reports.ts";
 
 const MESSAGE_SHOWN = 60;
 const SPACES = /\s+/gu;
 
 function shortened(message: string): string {
   const oneLine = message.replaceAll(SPACES, " ");
-  return oneLine.length > MESSAGE_SHOWN
-    ? `${oneLine.slice(0, MESSAGE_SHOWN)}...`
-    : oneLine;
+  return oneLine.length > MESSAGE_SHOWN ? `${oneLine.slice(0, MESSAGE_SHOWN)}...` : oneLine;
 }
 
 function errorsText(title: string, errors: readonly ErrorCount[]): string {
   return sectionText(
     title,
-    [
-      "ID",
-      "Error",
-      "Where",
-      "Source",
-      "Count",
-      "Accounts",
-      "First seen",
-      "New",
-      "Message",
-    ],
+    ["ID", "Error", "Where", "Source", "Count", "Accounts", "First seen", "New", "Message"],
     errors.map((error) => [
       error.id,
       error.name,

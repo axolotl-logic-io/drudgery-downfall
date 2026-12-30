@@ -46,8 +46,6 @@ export const SaveFails = meta.story({
         name: t("taskWords.split.submit", { count: PARTS.length }),
       }),
     );
-    await expect(await screen.findByRole("alert")).toHaveTextContent(
-      t("passages.changeFailed"),
-    );
+    await expect(await screen.findByRole("alert")).toHaveTextContent(t("passages.changeFailed"));
   },
 });

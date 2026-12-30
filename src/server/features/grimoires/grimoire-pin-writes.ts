@@ -125,10 +125,7 @@ function pinGrimoire(
   });
 }
 
-function placeGrimoirePin(
-  user: UserId,
-  placement: GrimoirePinPlacement,
-): Promise<PinResult> {
+function placeGrimoirePin(user: UserId, placement: GrimoirePinPlacement): Promise<PinResult> {
   const { grimoireId, target = grimoireId } = placement;
   const ids = [grimoireId, target];
   return changeGrimoirePin(user, ids, async (tx) => {
@@ -141,9 +138,7 @@ function placeGrimoirePin(
       .innerJoin(grimoires, eq(grimoires.id, grimoirePins.grimoireId))
       .where(eq(grimoirePins.userId, user))
       .orderBy(asc(grimoirePins.position));
-    if (
-      !ids.every((id) => pins.some((pin) => pin.open && pin.grimoireId === id))
-    ) {
+    if (!ids.every((id) => pins.some((pin) => pin.open && pin.grimoireId === id))) {
       return "missing";
     }
     const changes = changedPins(pins, placement);
@@ -182,18 +177,12 @@ function setGrimoirePinPassages(
 ): Promise<PinResult> {
   const chosen: PassageId[] = [...new Set(passageIds)];
   return changeGrimoirePin(user, [grimoireId], async (tx) => {
-    const ownPin = and(
-      eq(grimoirePins.userId, user),
-      eq(grimoirePins.grimoireId, grimoireId),
-    );
+    const ownPin = and(eq(grimoirePins.userId, user), eq(grimoirePins.grimoireId, grimoireId));
     const [pin] = await tx
       .select({
         found: tx.$count(
           passages,
-          and(
-            eq(passages.grimoireId, grimoireId),
-            inArray(passages.id, chosen),
-          ),
+          and(eq(passages.grimoireId, grimoireId), inArray(passages.id, chosen)),
         ),
       })
       .from(grimoirePins)

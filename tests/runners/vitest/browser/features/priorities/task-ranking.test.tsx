@@ -53,20 +53,15 @@ describe("the ranking on the Prioritize page", () => {
   test.for([
     { text: SKETCH, shown: ["1", "1,907", "0.089975"] },
     { text: FERN.text, shown: ["2", "1,093", "0.090030"] },
-  ])(
-    "shows the place, rating and volatility of “$text”",
-    async ({ text, shown }) => {
-      await renderInSite(<TaskRanking tasks={[TOP, NEXT]} />);
+  ])("shows the place, rating and volatility of “$text”", async ({ text, shown }) => {
+    await renderInSite(<TaskRanking tasks={[TOP, NEXT]} />);
 
-      await Promise.all(
-        shown.map((value) =>
-          expect
-            .element(row(text).getByText(value, { exact: true }))
-            .toBeVisible(),
-        ),
-      );
-    },
-  );
+    await Promise.all(
+      shown.map((value) =>
+        expect.element(row(text).getByText(value, { exact: true })).toBeVisible(),
+      ),
+    );
+  });
 
   test("checking off a task shows it checked at once, and saves it in its own passage", async () => {
     const check = holdAction(vi.mocked(changeTaskAction));
@@ -98,9 +93,7 @@ describe("the ranking on the Prioritize page", () => {
 
   test("when a checked-off task leaves the list, the focus moves to the next checkbox, then to the heading", async () => {
     vi.mocked(changeTaskAction).mockResolvedValue(SAVED);
-    const { rerender } = await renderInSite(
-      <TaskRanking tasks={[NEXT, TOP]} />,
-    );
+    const { rerender } = await renderInSite(<TaskRanking tasks={[NEXT, TOP]} />);
     await checkbox(FERN.text).click();
     await rerender(<TaskRanking tasks={[TOP]} />);
 
@@ -109,22 +102,16 @@ describe("the ranking on the Prioritize page", () => {
     await checkbox(SKETCH).click();
     await rerender(<TaskRanking tasks={[]} />);
 
-    await expect
-      .element(page.getByText(t("priorities.rankingEmpty")))
-      .toBeVisible();
+    await expect.element(page.getByText(t("priorities.rankingEmpty"))).toBeVisible();
     await expect.element(heading()).toHaveFocus();
   });
 
   test("a check-off that can't be saved says so and unchecks the task", async () => {
-    vi.mocked(changeTaskAction).mockRejectedValueOnce(
-      new TypeError("Failed to fetch"),
-    );
+    vi.mocked(changeTaskAction).mockRejectedValueOnce(new TypeError("Failed to fetch"));
     await renderInSite(<TaskRanking tasks={[NEXT]} />);
     await checkbox(FERN.text).click();
 
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(t("passages.changeFailed"));
+    await expect.element(page.getByRole("alert")).toHaveTextContent(t("passages.changeFailed"));
     await expect.element(checkbox(FERN.text)).not.toBeChecked();
   });
 
@@ -132,14 +119,10 @@ describe("the ranking on the Prioritize page", () => {
     await renderInSite(<TaskRanking tasks={[NEXT]} />);
     const label = t("taskWords.editTask");
     await page
-      .getByRole(
-        ...named("button", t("taskEdit.edit", { label, text: FERN.text })),
-      )
+      .getByRole(...named("button", t("taskEdit.edit", { label, text: FERN.text })))
       .click();
 
-    await expect
-      .element(page.getByRole(...named("dialog", label)))
-      .toBeVisible();
+    await expect.element(page.getByRole(...named("dialog", label))).toBeVisible();
   });
 
   test("every control in a row is large enough to tap", async () => {

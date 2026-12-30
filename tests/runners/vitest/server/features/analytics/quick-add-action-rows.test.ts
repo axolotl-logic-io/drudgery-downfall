@@ -41,9 +41,7 @@ describe(saveQuickAddAction, () => {
     await signIn(owner);
 
     await expect(
-      rowOf(owner.id, () =>
-        saveQuickAddAction({ grimoireId, passageId, ...fields(here) }),
-      ),
+      rowOf(owner.id, () => saveQuickAddAction({ grimoireId, passageId, ...fields(here) })),
     ).resolves.toMatchObject({ ...expected, grimoireId, passageId });
   });
 
@@ -72,14 +70,12 @@ describe(saveQuickAddAction, () => {
     const { owner, grimoireId, passageId } = await page();
     const before = await signedOutCount("task.quick-add");
 
-    await expect(
-      saveQuickAddAction({ grimoireId, passageId, text: MARK }),
-    ).rejects.toThrow("NEXT_REDIRECT");
+    await expect(saveQuickAddAction({ grimoireId, passageId, text: MARK })).rejects.toThrow(
+      "NEXT_REDIRECT",
+    );
     await saveQuickAddAction({ grimoireId, passageId, text: "" });
 
     await expect(actionRows(owner.id)).resolves.toStrictEqual([]);
-    await expect(signedOutCount("task.quick-add")).resolves.toBeGreaterThan(
-      before,
-    );
+    await expect(signedOutCount("task.quick-add")).resolves.toBeGreaterThan(before);
   });
 });

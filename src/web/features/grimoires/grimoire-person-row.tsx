@@ -65,10 +65,7 @@ function RemoveControl({
       {t("grimoireMembers.remove")}
     </Button>
   );
-  let copy: Pick<
-    ComponentProps<typeof ConfirmDialog>,
-    "title" | "description" | "confirmLabel"
-  > = {
+  let copy: Pick<ComponentProps<typeof ConfirmDialog>, "title" | "description" | "confirmLabel"> = {
     title: t("grimoireMembers.removeTitle", { name }),
     description: t("grimoireMembers.removeConfirm", { name }),
     confirmLabel: t("grimoireMembers.remove"),
@@ -125,13 +122,7 @@ function PersonRow({
           {t(`grimoireMembers.${role}`)}
         </span>
       </span>
-      <RemoveControl
-        busy={busy}
-        onRemove={onRemove}
-        person={person}
-        role={role}
-        viewer={viewer}
-      />
+      <RemoveControl busy={busy} onRemove={onRemove} person={person} role={role} viewer={viewer} />
     </li>
   );
 }

@@ -1,20 +1,13 @@
 import { and, eq } from "drizzle-orm";
 import type { GrimoireName } from "@/domain/features/grimoires/grimoire-name.ts";
 import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
-import {
-  GRIMOIRE_ID,
-  type GrimoireId,
-  type UserId,
-} from "@/domain/shared/ids.ts";
+import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/domain/shared/ids.ts";
 import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { hexSha256 } from "@/server/shared/crypto.ts";
 import { getDb, type Transaction } from "@/server/shared/db/client.ts";
 import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
-import {
-  expireAfterWrite,
-  expireReads,
-} from "@/server/shared/db/read-cache.ts";
+import { expireAfterWrite, expireReads } from "@/server/shared/db/read-cache.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
@@ -23,24 +16,16 @@ const UUID_HASH =
   /^(?<first>[\da-f]{8})(?<second>[\da-f]{4}).(?<version>[\da-f]{3}).(?<variant>[\da-f]{3})(?<last>[\da-f]{12}).*$/u;
 
 function submittedGrimoireId(owner: UserId, submissionId: string): GrimoireId {
-  const hex = hexSha256(
-    `start-grimoire:${owner}:${submissionId.toLowerCase()}`,
-  );
+  const hex = hexSha256(`start-grimoire:${owner}:${submissionId.toLowerCase()}`);
   return GRIMOIRE_ID.parse(
-    hex.replace(
-      UUID_HASH,
-      "$<first>-$<second>-8$<version>-8$<variant>-$<last>",
-    ),
+    hex.replace(UUID_HASH, "$<first>-$<second>-8$<version>-8$<variant>-$<last>"),
   );
 }
 
 async function startGrimoire(
   owner: UserId,
   name: GrimoireName,
-  {
-    submissionId,
-    motivation,
-  }: { readonly submissionId: string; readonly motivation?: string },
+  { submissionId, motivation }: { readonly submissionId: string; readonly motivation?: string },
 ): Promise<GrimoireId> {
   const id = submittedGrimoireId(owner, submissionId);
   await withAppErrors(

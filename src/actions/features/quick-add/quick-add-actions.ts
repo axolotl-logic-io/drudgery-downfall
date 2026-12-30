@@ -5,10 +5,7 @@ import { savedPassageChange } from "@/actions/features/passages/saved-passage-ch
 import { TASK_REASONS } from "@/actions/features/passages/task-reasons.ts";
 import { recordedAction } from "@/actions/shared/recorded-action.ts";
 import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
-import {
-  recordRefusedInput,
-  requestedPlace,
-} from "@/actions/shared/requested-action.ts";
+import { recordRefusedInput, requestedPlace } from "@/actions/shared/requested-action.ts";
 import {
   NEW_PASSAGE_QUICK_ADD,
   type NewPassageQuickAdd,
@@ -26,9 +23,7 @@ import { writePassageContents } from "@/server/features/passages/task-writes.ts"
 import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
 
 // This only reads, so it isn't one of the recorded actions.
-async function listQuickAddGrimoiresAction(): Promise<
-  ActionResult<QuickAddGrimoires>
-> {
+async function listQuickAddGrimoiresAction(): Promise<ActionResult<QuickAddGrimoires>> {
   const t = await getTranslations();
   return await refuseAppError(
     async (): Promise<ActionResult<QuickAddGrimoires>> => {
@@ -131,9 +126,7 @@ async function saveQuickAdd(
   return { kind: "problem", text: t("quickAdd.passageUnavailable") };
 }
 
-async function saveQuickAddAction(
-  request: unknown,
-): Promise<ActionResult<SavedQuickAdd>> {
+async function saveQuickAddAction(request: unknown): Promise<ActionResult<SavedQuickAdd>> {
   const t = await getTranslations();
   return await recordedAction(
     "task.quick-add",

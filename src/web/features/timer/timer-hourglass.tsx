@@ -1,10 +1,6 @@
 import { type JSX, useId } from "react";
 
-function TimerHourglass({
-  elapsedFraction,
-}: {
-  readonly elapsedFraction: number;
-}): JSX.Element {
+function TimerHourglass({ elapsedFraction }: { readonly elapsedFraction: number }): JSX.Element {
   const topId = useId();
   const bottomId = useId();
   const grainId = useId();
@@ -26,24 +22,12 @@ function TimerHourglass({
         <clipPath id={bottomId}>
           <path d="M115 210C66 256 48 292 48 347H182C182 292 164 256 115 210Z" />
         </clipPath>
-        <pattern
-          id={grainId}
-          width="7"
-          height="7"
-          patternUnits="userSpaceOnUse"
-        >
+        <pattern id={grainId} width="7" height="7" patternUnits="userSpaceOnUse">
           <rect className="fill-timer-sand" width="7" height="7" />
-          <path
-            className="stroke-background opacity-35"
-            strokeWidth="0.7"
-            d="M1 2h1m2 3h1"
-          />
+          <path className="stroke-background opacity-35" strokeWidth="0.7" d="M1 2h1m2 3h1" />
         </pattern>
       </defs>
-      <path
-        className="fill-header-gold"
-        d="M27 28h176v8H27ZM27 365h176v8H27Z"
-      />
+      <path className="fill-header-gold" d="M27 28h176v8H27ZM27 365h176v8H27Z" />
       <path
         className="fill-none stroke-line"
         strokeWidth="2"

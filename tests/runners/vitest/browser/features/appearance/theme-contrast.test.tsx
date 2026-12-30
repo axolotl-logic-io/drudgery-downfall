@@ -20,11 +20,7 @@ const TEXT_SURFACES = [
   "sidebar-surface",
   "secondary-surface",
 ];
-function pairs(
-  front: string,
-  backs: readonly string[],
-  minimum: number,
-): Pair[] {
+function pairs(front: string, backs: readonly string[], minimum: number): Pair[] {
   return backs.map((back) => ({ front, back, minimum }));
 }
 
@@ -44,11 +40,7 @@ const PAIRS: readonly Pair[] = [
   ...pairs("line", TEXT_SURFACES, BOUNDARY_CONTRAST),
   ...pairs("focus", TEXT_SURFACES, BOUNDARY_CONTRAST),
   ...pairs("header-gold", ["header-ink"], TEXT_CONTRAST),
-  ...pairs(
-    "monster-ink",
-    ["monster-portrait-glow", "monster-portrait-surface"],
-    BOUNDARY_CONTRAST,
-  ),
+  ...pairs("monster-ink", ["monster-portrait-glow", "monster-portrait-surface"], BOUNDARY_CONTRAST),
 ];
 
 const THIS_FILE = "theme-contrast.test.tsx";
@@ -102,9 +94,7 @@ describe("theme tokens", () => {
       const highlight = blend([color(surface), color("search-hit")]);
       const ratio = wcagContrast(color("foreground"), highlight);
 
-      expect(ratio, `a match on ${surface}`).toBeGreaterThanOrEqual(
-        TEXT_CONTRAST,
-      );
+      expect(ratio, `a match on ${surface}`).toBeGreaterThanOrEqual(TEXT_CONTRAST);
     }
   });
 });

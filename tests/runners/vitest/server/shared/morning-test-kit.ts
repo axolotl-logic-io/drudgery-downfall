@@ -32,11 +32,7 @@ async function morning(cadence: Cadence = "daily"): Promise<Morning> {
   return { owner, grimoire, passageId: passage.id, stretch };
 }
 
-async function addedAt(
-  grimoire: Grimoire,
-  moment: Date,
-  recurringSince = moment,
-): Promise<void> {
+async function addedAt(grimoire: Grimoire, moment: Date, recurringSince = moment): Promise<void> {
   await getDb()
     .update(tasks)
     .set({ createdAt: moment, recurringSince })
@@ -66,19 +62,10 @@ function fromHome(
   user: User,
   { grimoire, stretch }: Morning,
   isCheckedOff: boolean,
-  {
-    task = stretch,
-    now = new Date(),
-    date = localDate(now, "UTC"),
-  }: HomeMark = {},
+  { task = stretch, now = new Date(), date = localDate(now, "UTC") }: HomeMark = {},
 ): ReturnType<typeof markTaskPeriod> {
   const { number } = taskIdentity(task);
-  return markTaskPeriod(
-    user.id,
-    grimoire.id,
-    { number, date, done: isCheckedOff },
-    now,
-  );
+  return markTaskPeriod(user.id, grimoire.id, { number, date, done: isCheckedOff }, now);
 }
 
 export type { Morning };

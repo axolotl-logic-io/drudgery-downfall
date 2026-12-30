@@ -5,7 +5,5 @@ import type * as Program from "@/cli/drudgery-simulation/program.ts";
 
 // Node resolves static imports before it runs any code, so imports that use @/
 // have to wait until site-imports.mts has run.
-const { runSimulation }: typeof Program = await import(
-  "@/cli/drudgery-simulation/program.ts"
-);
+const { runSimulation }: typeof Program = await import("@/cli/drudgery-simulation/program.ts");
 await runSimulation(argv.slice(2));

@@ -11,11 +11,7 @@ import {
 } from "#tests/runners/vitest/server/shared/sign-in-link-test-kit.ts";
 import { failStatements } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import {
-  accountOf,
-  invite,
-  ownerWithTwoGrimoires,
-} from "#tests/shared/stored-members-test-kit.ts";
+import { accountOf, invite, ownerWithTwoGrimoires } from "#tests/shared/stored-members-test-kit.ts";
 import { testAddress } from "#tests/shared/test-database/user-test-kit.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
@@ -32,9 +28,9 @@ test("continuing from an invitation's link saves the new user's name and time zo
   const address = testAddress();
   const token = await emailedInvitationToken(owner, first.id, address);
 
-  await expect(
-    authenticateEmailedLink(token, DETAILS, new Date()),
-  ).resolves.toMatchObject({ kind: "authenticated" });
+  await expect(authenticateEmailedLink(token, DETAILS, new Date())).resolves.toMatchObject({
+    kind: "authenticated",
+  });
   await expect(accountOf(address)).resolves.toMatchObject({
     ...DETAILS,
     name: NAME,
@@ -52,11 +48,7 @@ describe("continuing from a sign-in link", () => {
     const shown = await tagsKeptBy(() => getGrimoire(owner.id, first.id));
     const other = await tagsKeptBy(() => getGrimoire(owner.id, second.id));
     const signUp = await tagsExpiredBy(async () =>
-      authenticateEmailedLink(
-        await emailedLoginToken(address),
-        DETAILS,
-        new Date(),
-      ),
+      authenticateEmailedLink(await emailedLoginToken(address), DETAILS, new Date()),
     );
 
     expect(signUp.isDisjointFrom(account)).toBe(false);
@@ -78,9 +70,7 @@ describe("continuing from a sign-in link", () => {
     const log = spyOnErrorLog();
     const failing = failStatements(SAVE_SESSION);
     try {
-      await expect(
-        continueSignInAction(continueForm(token, NAME)),
-      ).resolves.toStrictEqual({
+      await expect(continueSignInAction(continueForm(token, NAME))).resolves.toStrictEqual({
         kind: "error",
         message: t("problems.cases.database-unreachable"),
       });

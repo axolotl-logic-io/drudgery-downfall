@@ -19,10 +19,7 @@ function reasonOf(problem: string): ActionReason {
   }
 }
 
-function grimoireNameProblem(
-  t: Translate,
-  error: ZodError,
-): GrimoireNameProblem {
+function grimoireNameProblem(t: Translate, error: ZodError): GrimoireNameProblem {
   const problem = error.issues[0]?.message ?? "missing";
   return {
     text: t("grimoireName.nameProblem", { problem, max: GRIMOIRE_NAME_MAX }),

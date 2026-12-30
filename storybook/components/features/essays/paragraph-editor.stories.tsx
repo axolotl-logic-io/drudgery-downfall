@@ -9,26 +9,18 @@ import {
   SECTION_NODE,
   SECTIONS,
 } from "#storybook/shared/essays.ts";
-import type {
-  ParagraphEditorView,
-  ParagraphView,
-} from "@/domain/features/essays/paragraph.ts";
+import type { ParagraphEditorView, ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import { ParagraphEditor } from "@/web/features/essays/paragraph-editor.tsx";
 
-const PARAGRAPHS: readonly ParagraphView[] = [
-  INTRO_PARAGRAPH,
-  CURRENT_PARAGRAPH,
-  NEXT_PARAGRAPH,
-];
+const PARAGRAPHS: readonly ParagraphView[] = [INTRO_PARAGRAPH, CURRENT_PARAGRAPH, NEXT_PARAGRAPH];
 
-const SECTION_VIEW: Omit<ParagraphEditorView, "index" | "current" | "canJoin"> =
-  {
-    paragraphs: PARAGRAPHS,
-    section: SECTION_NODE.name,
-    sectionId: SECTION_ID,
-    sections: SECTIONS,
-    collections: CITATION_COLLECTIONS,
-  };
+const SECTION_VIEW: Omit<ParagraphEditorView, "index" | "current" | "canJoin"> = {
+  paragraphs: PARAGRAPHS,
+  section: SECTION_NODE.name,
+  sectionId: SECTION_ID,
+  sections: SECTIONS,
+  collections: CITATION_COLLECTIONS,
+};
 
 const meta = preview.meta({
   component: ParagraphEditor,

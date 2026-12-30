@@ -16,22 +16,14 @@ interface SplitParts {
   readonly formRef: RefObject<HTMLFormElement | null>;
   readonly parts: readonly Part[];
   readonly change: (key: number, text: string) => void;
-  readonly paste: (
-    key: number,
-    lines: readonly string[],
-    after: string,
-  ) => void;
+  readonly paste: (key: number, lines: readonly string[], after: string) => void;
   readonly notAdded: number;
   readonly add: () => void;
   readonly remove: (key: number) => void;
   readonly check: () => readonly string[] | undefined;
 }
 
-function useSplitParts({
-  onWrite,
-}: {
-  readonly onWrite: () => void;
-}): SplitParts {
+function useSplitParts({ onWrite }: { readonly onWrite: () => void }): SplitParts {
   const t = useTranslations();
   const formRef = useRef<HTMLFormElement>(null);
   const nextKeyRef = useRef<number>(SPLIT_PARTS.min);
@@ -42,9 +34,7 @@ function useSplitParts({
   const [notAdded, setNotAdded] = useState(0);
   function focusPart(key: number | undefined, caret?: number): void {
     focusNext(() => {
-      const field = formRef.current?.querySelector<HTMLInputElement>(
-        `[data-part="${key}"]`,
-      );
+      const field = formRef.current?.querySelector<HTMLInputElement>(`[data-part="${key}"]`);
       if (caret !== undefined) {
         field?.setSelectionRange(caret, caret);
       }
@@ -72,18 +62,13 @@ function useSplitParts({
     const later = parts.slice(index + 1).filter((part) => part.text !== "");
     const fitting = lines.slice(0, SPLIT_PARTS.max - index - later.length);
     const last = fitting.at(-1) ?? "";
-    const [first = "", ...rest] = [...fitting.slice(0, -1), last + after].map(
-      (line) => line.trimEnd(),
+    const [first = "", ...rest] = [...fitting.slice(0, -1), last + after].map((line) =>
+      line.trimEnd(),
     );
     const added = rest.map((line) => fresh(line));
     focusPart(added.at(-1)?.key ?? key, last.length);
     onWrite();
-    setParts([
-      ...parts.slice(0, index),
-      { key, text: first },
-      ...added,
-      ...later,
-    ]);
+    setParts([...parts.slice(0, index), { key, text: first }, ...added, ...later]);
     setNotAdded(lines.length - fitting.length);
   }
   function add(): void {

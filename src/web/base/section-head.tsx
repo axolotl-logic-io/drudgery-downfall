@@ -17,9 +17,7 @@ function SectionHead({
       <Heading {...props} as={as} size="part">
         {title}
       </Heading>
-      {detail !== undefined && (
-        <span className="text-xs text-muted">{detail}</span>
-      )}
+      {detail !== undefined && <span className="text-xs text-muted">{detail}</span>}
     </div>
   );
 }

@@ -1,10 +1,7 @@
 import { BROWSER_ERRORS } from "@/domain/features/analytics/error-report.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { saveBrowserErrors } from "@/server/features/analytics/browser-errors.ts";
-import {
-  isFromThisSite,
-  readSmallJson,
-} from "@/server/features/analytics/small-json.ts";
+import { isFromThisSite, readSmallJson } from "@/server/features/analytics/small-json.ts";
 import { countTrackingRequest } from "@/server/features/analytics/tracking-limits.ts";
 import { saveLater } from "@/server/shared/analytics/save-later.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
@@ -30,16 +27,12 @@ async function receive(request: Request): Promise<number> {
   if (body.kind === "too-large") {
     return HTTP_STATUS.contentTooLarge;
   }
-  const report = BROWSER_ERRORS.safeParse(
-    body.kind === "read" ? body.value : undefined,
-  );
+  const report = BROWSER_ERRORS.safeParse(body.kind === "read" ? body.value : undefined);
   if (!report.success) {
     return HTTP_STATUS.badRequest;
   }
   const userAgent = headers.get("user-agent") ?? "";
-  saveLater(() =>
-    saveBrowserErrors(report.data.errors, { account, userAgent, at }),
-  );
+  saveLater(() => saveBrowserErrors(report.data.errors, { account, userAgent, at }));
   return HTTP_STATUS.noContent;
 }
 

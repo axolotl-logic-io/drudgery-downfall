@@ -5,9 +5,7 @@ import { named } from "#tests/shared/stable/named.ts";
 
 async function syncZoteroPassage(page: Page): Promise<void> {
   await test.step("syncing the Zotero List passage", async () => {
-    const ready = page.getByRole(
-      ...named("button", t("zotero.list.sync"), { disabled: false }),
-    );
+    const ready = page.getByRole(...named("button", t("zotero.list.sync"), { disabled: false }));
     const passageUrl = new URL(page.url());
     const [reply] = await Promise.all([
       page.waitForResponse(async (response) => {

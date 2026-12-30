@@ -11,9 +11,7 @@ interface SiteCertificate {
   readonly key: Buffer;
 }
 
-async function createSiteCertificate(
-  runDirectory: string,
-): Promise<SiteCertificate> {
+async function createSiteCertificate(runDirectory: string): Promise<SiteCertificate> {
   await mkdir(runDirectory, { recursive: true, mode: 0o700 });
   const path = resolve(runDirectory, "localhost-cert.pem");
   const key = resolve(runDirectory, "localhost-key.pem");
@@ -37,10 +35,7 @@ async function createSiteCertificate(
       "-out",
       path,
     ]);
-    const [cert, privateKey] = await Promise.all([
-      readFile(path),
-      readFile(key),
-    ]);
+    const [cert, privateKey] = await Promise.all([readFile(path), readFile(key)]);
     return { path, cert, key: privateKey };
   } finally {
     await rm(key, { force: true });

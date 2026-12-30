@@ -80,12 +80,7 @@ function takeZoteroAuthorization(
     async (tx): Promise<ZoteroAuthorization | undefined> => {
       const [row] = await tx
         .delete(zoteroAuthorizations)
-        .where(
-          and(
-            eq(zoteroAuthorizations.token, token),
-            zoteroAuthorizationOwnedBy(owner),
-          ),
-        )
+        .where(and(eq(zoteroAuthorizations.token, token), zoteroAuthorizationOwnedBy(owner)))
         .returning({
           secret: zoteroAuthorizations.secret,
           returnTo: zoteroAuthorizations.returnTo,
@@ -155,12 +150,7 @@ async function saveZoteroConnection(
   );
   expireReads({ accounts: [owner] });
   if (earlierKey instanceof ZoteroSecretError) {
-    logFailure(
-      "zotero-error",
-      "key-not-revoked",
-      { operation, account: owner },
-      earlierKey,
-    );
+    logFailure("zotero-error", "key-not-revoked", { operation, account: owner }, earlierKey);
     return undefined;
   }
   return earlierKey;
@@ -177,9 +167,7 @@ async function endConnection(
   sealedKey?: string,
 ): Promise<EndedConnection | undefined> {
   const hasKey: SQL | undefined =
-    sealedKey === undefined
-      ? undefined
-      : eq(zoteroConnections.apiKey, sealedKey);
+    sealedKey === undefined ? undefined : eq(zoteroConnections.apiKey, sealedKey);
   const ended = tx
     .delete(zoteroConnections)
     .where(and(zoteroConnectionOwnedBy(owner), hasKey))
@@ -193,10 +181,7 @@ async function endConnection(
     .where(
       and(
         zoteroPassageOwnedBy(owner),
-        eq(
-          zoteroPassages.zoteroUserId,
-          sql`(select zotero_user_id from ended)`,
-        ),
+        eq(zoteroPassages.zoteroUserId, sql`(select zotero_user_id from ended)`),
       ),
     )
     .returning({ grimoireId: zoteroPassages.grimoireId });
@@ -212,10 +197,7 @@ async function endConnection(
   return rows[0];
 }
 
-async function endZoteroConnection(
-  owner: UserId,
-  sealedKey: string,
-): Promise<"ended" | "missing"> {
+async function endZoteroConnection(owner: UserId, sealedKey: string): Promise<"ended" | "missing"> {
   const ended = await writeTransaction(
     "endZoteroConnection",
     (tx) => endConnection(tx, owner, sealedKey),
@@ -228,9 +210,7 @@ async function endZoteroConnection(
   return "ended";
 }
 
-async function takeZoteroConnection(
-  owner: UserId,
-): Promise<string | undefined> {
+async function takeZoteroConnection(owner: UserId): Promise<string | undefined> {
   let apiKey: string | undefined;
   const ended = await writeTransaction(
     "takeZoteroConnection",

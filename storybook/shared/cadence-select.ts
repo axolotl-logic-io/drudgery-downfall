@@ -10,14 +10,9 @@ const CADENCE_OPTIONS: ComponentProps<typeof SelectField>["options"] = [
   { value: "monthly", label: "Once a month", disabled: true },
 ];
 
-async function openCadenceList({
-  canvas,
-  userEvent,
-}: PlayContext): Promise<void> {
+async function openCadenceList({ canvas, userEvent }: PlayContext): Promise<void> {
   await userEvent.click(canvas.getByRole("combobox", { name: "Cadence" }));
-  await expect(
-    await screen.findByRole("listbox", { name: "Cadence" }),
-  ).toBeVisible();
+  await expect(await screen.findByRole("listbox", { name: "Cadence" })).toBeVisible();
 }
 
 export { CADENCE_OPTIONS, openCadenceList };

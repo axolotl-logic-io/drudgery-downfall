@@ -6,14 +6,8 @@ import {
   addRemovedMember,
   sharedGrimoire,
 } from "#tests/shared/stored-members-test-kit.ts";
-import {
-  testData,
-  writeAndReadPassage,
-} from "#tests/shared/test-database/data-test-kit.ts";
-import {
-  readTasksNow,
-  startingPassages,
-} from "#tests/shared/test-database/page-reads-test-kit.ts";
+import { testData, writeAndReadPassage } from "#tests/shared/test-database/data-test-kit.ts";
+import { readTasksNow, startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
 import { tasksOf } from "./relocation-test-kit.ts";
@@ -29,11 +23,7 @@ describe("splitting a task", () => {
     const passageId = tasks.id;
     const data = testData(owner);
     const mix = await data.task(grimoire, "Mix");
-    const shop = await data.task(
-      grimoire,
-      "Shop for flour and yeast",
-      "weekly",
-    );
+    const shop = await data.task(grimoire, "Shop for flour and yeast", "weekly");
     const bake = await data.task(grimoire, "Bake");
     const split = {
       kind: "split" as const,
@@ -46,17 +36,9 @@ describe("splitting a task", () => {
       ),
     );
 
-    expect(outsiders.map(({ kind }) => kind)).toStrictEqual([
-      "missing",
-      "missing",
-    ]);
+    expect(outsiders.map(({ kind }) => kind)).toStrictEqual(["missing", "missing"]);
 
-    const saved = await writeAndReadPassage(
-      member.id,
-      grimoire.id,
-      passageId,
-      split,
-    );
+    const saved = await writeAndReadPassage(member.id, grimoire.id, passageId, split);
 
     expect(saved.passage?.tasks).toMatchObject([
       { id: mix.id, text: "Mix" },
@@ -88,9 +70,11 @@ describe("splitting into a text that is taken", () => {
       text: "Bake",
       checkedOff: false,
     });
-    await expect(
-      readTasksNow(owner.id, kit.grimoire.id, kit.passageId),
-    ).resolves.toStrictEqual([mix, proof, bake]);
+    await expect(readTasksNow(owner.id, kit.grimoire.id, kit.passageId)).resolves.toStrictEqual([
+      mix,
+      proof,
+      bake,
+    ]);
   });
 
   test("is refused when two parts share it", async () => {
@@ -109,12 +93,7 @@ describe("splitting into a text that is taken", () => {
       texts: ["Weigh", "Mix"],
     });
 
-    expect(tasks.map(({ text }) => text)).toStrictEqual([
-      "Weigh",
-      "Mix",
-      "Proof",
-      "Bake",
-    ]);
+    expect(tasks.map(({ text }) => text)).toStrictEqual(["Weigh", "Mix", "Proof", "Bake"]);
   });
 });
 
@@ -157,16 +136,14 @@ describe("undoing a split", () => {
     });
     const { tasks } = await savedChange(kit, { kind: "add", text: "mix" });
 
-    await expect(
-      kit.change({ kind: "undo", version: split.version }),
-    ).resolves.toStrictEqual({
+    await expect(kit.change({ kind: "undo", version: split.version })).resolves.toStrictEqual({
       kind: "duplicate",
       text: "mix",
       checkedOff: false,
     });
-    await expect(
-      readTasksNow(kit.owner.id, kit.grimoire.id, kit.passageId),
-    ).resolves.toStrictEqual(tasks);
+    await expect(readTasksNow(kit.owner.id, kit.grimoire.id, kit.passageId)).resolves.toStrictEqual(
+      tasks,
+    );
   });
 
   test("goes on when a part kept the earlier text", async () => {
@@ -193,8 +170,7 @@ describe("undoing a split", () => {
     {
       name: "another part is checked off",
       part: 1,
-      change: (id: TaskId) =>
-        ({ kind: "check", id, checkedOff: true }) as const,
+      change: (id: TaskId) => ({ kind: "check", id, checkedOff: true }) as const,
     },
   ])("is refused once $name", async ({ part, change }) => {
     const kit = await threeTasks();
@@ -207,11 +183,11 @@ describe("undoing a split", () => {
     requireTestCondition(changed !== undefined, "Missing part");
     const { tasks } = await savedChange(kit, change(changed.id));
 
-    await expect(
-      kit.change({ kind: "undo", version: split.version }),
-    ).resolves.toStrictEqual({ kind: "unchanged" });
-    await expect(
-      readTasksNow(kit.owner.id, kit.grimoire.id, kit.passageId),
-    ).resolves.toStrictEqual(tasks);
+    await expect(kit.change({ kind: "undo", version: split.version })).resolves.toStrictEqual({
+      kind: "unchanged",
+    });
+    await expect(readTasksNow(kit.owner.id, kit.grimoire.id, kit.passageId)).resolves.toStrictEqual(
+      tasks,
+    );
   });
 });

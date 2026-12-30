@@ -1,8 +1,4 @@
-import {
-  ANALYTICS_EXPORT_PATH,
-  BREADCRUMBS_MAX,
-  DAYS_KEPT,
-} from "@/shared/constants/analytics.ts";
+import { ANALYTICS_EXPORT_PATH, BREADCRUMBS_MAX, DAYS_KEPT } from "@/shared/constants/analytics.ts";
 
 const EXPORT_USERS_PARAMETER = "users";
 const EXPORT_USERS_ALL = "all";
@@ -18,25 +14,21 @@ const FIELD_MEANINGS: Readonly<Record<string, string>> = {
   lastAt: "The last time, for a record that counts repeats.",
   grimoireId: "The ID of the grimoire, if there was one and it still exists.",
   passageId: "The ID of the passage, if there was one and it still exists.",
-  source:
-    "Whether the site’s server or your browser recorded it: server or browser.",
+  source: "Whether the site’s server or your browser recorded it: server or browser.",
   action: "What you did, such as task.check-off.",
   outcome: "How it ended: saved, refused, failed, or abandoned.",
   reason: "A short code for why it didn’t work.",
   count: "How many times it happened.",
   combineKey: "A code that joins repeats of the same action into one record.",
-  durationMs:
-    "How long the server took, in milliseconds. For repeats, the slowest time.",
+  durationMs: "How long the server took, in milliseconds. For repeats, the slowest time.",
   release: "The version of the site that was running.",
   fightId: "The ID of your fight at that moment, or of your latest one.",
   monster: "The monster in that fight.",
   monsterHealth: "The monster’s health.",
   playerHealth: "Your health, from 0 to 100.",
-  fightState:
-    "fighting, or how your latest fight ended: slaying, defeated, or fled.",
+  fightState: "fighting, or how your latest fight ended: slaying, defeated, or fled.",
   fightEndedAt: "When your latest fight ended.",
-  pageLoadId:
-    "Records with the same ID come from one full load of the site in a tab.",
+  pageLoadId: "Records with the same ID come from one full load of the site in a tab.",
   route: "The kind of page, without its exact address.",
   device: "The kind of device: phone, tablet, or desktop.",
   metric:
@@ -49,15 +41,13 @@ const FIELD_MEANINGS: Readonly<Record<string, string>> = {
   digest: "A short code that the site’s framework gave the error.",
   browser: "The browser and its version.",
   stack: "Where in the site’s code the error happened.",
-  details:
-    "For a database error, the query without its values, and what refused it.",
+  details: "For a database error, the query without its values, and what refused it.",
   breadcrumbs: `Up to ${BREADCRUMBS_MAX} steps that came before the error.`,
 };
 
 const EVERYONE_FIELD_MEANINGS: Readonly<Record<string, string>> = {
   ...FIELD_MEANINGS,
-  userId:
-    "The ID of the account. It is empty for an error when nobody was signed in.",
+  userId: "The ID of the account. It is empty for an error when nobody was signed in.",
   isTestAccount: "Whether the account is a test account.",
   groupFirstSeenAt: "When the problem first happened to anyone.",
   groupLastSeenAt: "When the problem last happened to anyone.",

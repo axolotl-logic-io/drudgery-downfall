@@ -1,9 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { formOf } from "#tests/runners/vitest/server/shared/form-test-kit.ts";
-import {
-  currentUser,
-  requireUser,
-} from "#tests/runners/vitest/shared/current-user-test-kit.ts";
+import { currentUser, requireUser } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { signOutEverywhereAction } from "@/actions/features/accounts/settings-actions.ts";
 import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
@@ -67,34 +64,15 @@ describe("a session that can't be read", () => {
   });
 
   test.for([
-    [
-      "a Home pin",
-      (): Promise<ActionResult> =>
-        changeHomePinAction({ ...PIN, id: "vitals" }),
-    ],
-    [
-      "a grimoire pin",
-      (): Promise<ActionResult> => changeGrimoirePinAction({ ...PIN, id: ID }),
-    ],
-    [
-      "a pin's passages",
-      (): Promise<ActionResult> => setGrimoirePinPassagesAction(ID, []),
-    ],
-    [
-      "a snooze",
-      (): Promise<ActionResult> =>
-        changeSnoozesAction({ kind: "unsnooze-all" }),
-    ],
+    ["a Home pin", (): Promise<ActionResult> => changeHomePinAction({ ...PIN, id: "vitals" })],
+    ["a grimoire pin", (): Promise<ActionResult> => changeGrimoirePinAction({ ...PIN, id: ID })],
+    ["a pin's passages", (): Promise<ActionResult> => setGrimoirePinPassagesAction(ID, [])],
+    ["a snooze", (): Promise<ActionResult> => changeSnoozesAction({ kind: "unsnooze-all" })],
     [
       "an essay's removal",
-      (): Promise<ActionResult> =>
-        removeEssayAction({ grimoireId: ID, essayId: ID }),
+      (): Promise<ActionResult> => removeEssayAction({ grimoireId: ID, essayId: ID }),
     ],
-    [
-      "a fight",
-      (): Promise<ActionResult> =>
-        changeFightAction({ kind: "flee", fight: ID }),
-    ],
+    ["a fight", (): Promise<ActionResult> => changeFightAction({ kind: "flee", fight: ID })],
     [
       "a passage pin",
       (): Promise<ActionResult> =>
@@ -105,15 +83,8 @@ describe("a session that can't be read", () => {
       (): Promise<ActionResult> =>
         changeTaskAction({ ...PASSAGE, change: { kind: "remove", id: ID } }),
     ],
-    [
-      "Quick add's grimoires",
-      (): Promise<ActionResult> => listQuickAddGrimoiresAction(),
-    ],
-    [
-      "a quick add",
-      (): Promise<ActionResult> =>
-        saveQuickAddAction({ ...PASSAGE, text: "Sweep" }),
-    ],
+    ["Quick add's grimoires", (): Promise<ActionResult> => listQuickAddGrimoiresAction()],
+    ["a quick add", (): Promise<ActionResult> => saveQuickAddAction({ ...PASSAGE, text: "Sweep" })],
     [
       "a streak's mark",
       (): Promise<ActionResult> =>
@@ -126,8 +97,7 @@ describe("a session that can't be read", () => {
     ],
     [
       "a tally's increment",
-      (): Promise<ActionResult> =>
-        incrementTallyAction({ grimoireId: ID, id: ID, amount: "1" }),
+      (): Promise<ActionResult> => incrementTallyAction({ grimoireId: ID, id: ID, amount: "1" }),
     ],
     [
       "a tally's undo",
@@ -154,17 +124,10 @@ describe("a session that can't be read", () => {
     ],
     [
       "a timer's stop",
-      (): Promise<ActionResult> =>
-        stopCurrentTimerAction({ account: ID, revision: 1 }),
+      (): Promise<ActionResult> => stopCurrentTimerAction({ account: ID, revision: 1 }),
     ],
-    [
-      "a Zotero sync",
-      (): Promise<ActionResult> => syncZoteroPassageAction(ID, ID),
-    ],
-    [
-      "Zotero's disconnection",
-      (): Promise<ActionResult> => disconnectZoteroAction(),
-    ],
+    ["a Zotero sync", (): Promise<ActionResult> => syncZoteroPassageAction(ID, ID)],
+    ["Zotero's disconnection", (): Promise<ActionResult> => disconnectZoteroAction()],
   ] as const)("refuses %s with the failure's message", async ([, act]) => {
     await expect(act()).resolves.toStrictEqual({
       kind: "problem",
@@ -213,7 +176,5 @@ describe("a session that can't be read", () => {
 test("a signed-out action passes its redirect on", async () => {
   const redirect = failSessionRead("NEXT_REDIRECT;push;/login;307;");
 
-  await expect(changeHomePinAction({ ...PIN, id: "vitals" })).rejects.toBe(
-    redirect,
-  );
+  await expect(changeHomePinAction({ ...PIN, id: "vitals" })).rejects.toBe(redirect);
 });

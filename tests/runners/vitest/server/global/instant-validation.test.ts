@@ -37,10 +37,7 @@ describe("next dev's instant validation", () => {
       { path: "/badlands", content: t("fights.badlands") },
     ];
     const session = await newSessionCookie(account.id);
-    await getDb()
-      .update(sessions)
-      .set({ expiresAt: NEVER })
-      .where(eq(sessions.userId, account.id));
+    await getDb().update(sessions).set({ expiresAt: NEVER }).where(eq(sessions.userId, account.id));
 
     const { result, stdout, stderr } = await withDevelopmentServer(
       { hostname: "localhost", signal, logValidation: true },

@@ -1,10 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { inSiteFrame } from "#tests/runners/vitest/browser/shared/site-frame-test-kit.tsx";
-import {
-  effects,
-  listenForSounds,
-} from "#tests/runners/vitest/browser/shared/sound-test-kit.ts";
+import { effects, listenForSounds } from "#tests/runners/vitest/browser/shared/sound-test-kit.ts";
 import { settled } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { signOut } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
 import TimerPage from "@/app/timer/page.tsx";
@@ -28,12 +25,7 @@ describe("a guest's Timer page", () => {
     const clock = vi.spyOn(Date, "now").mockReturnValue(FIFTY_TEN.startMs);
     signOut();
     startBrowserTimer(FIFTY_TEN);
-    await render(
-      await inSiteFrame(
-        <TimerPage />,
-        await HeaderAt({ path: ["timer"], timerFocus }),
-      ),
-    );
+    await render(await inSiteFrame(<TimerPage />, await HeaderAt({ path: ["timer"], timerFocus })));
     await expect.element(phaseHeading("Work")).toBeVisible();
     expect(played()).toStrictEqual([]);
 

@@ -6,10 +6,7 @@ import type {
   StreakTaskPassages,
 } from "@/domain/features/streaks/streak-task-passages.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import {
-  inActiveGrimoire,
-  OPEN_GRIMOIRES,
-} from "@/server/shared/db/open-grimoires.ts";
+import { inActiveGrimoire, OPEN_GRIMOIRES } from "@/server/shared/db/open-grimoires.ts";
 import { eventOwnedBy, taskOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { readRows } from "@/server/shared/db/read-rows.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
@@ -27,18 +24,9 @@ const TASK_PASSAGES_COLUMN: SQL<readonly StreakTaskPassage[]> = readRows(
   (select) =>
     select
       .from(passages)
-      .innerJoin(
-        OPEN_GRIMOIRES.table,
-        eq(passages.grimoireId, OPEN_GRIMOIRES.columns.id),
-      )
-      .where(
-        and(inActiveGrimoire(passages.grimoireId), eq(passages.type, "task")),
-      )
-      .orderBy(
-        OPEN_GRIMOIRES.columns.createdAt,
-        OPEN_GRIMOIRES.columns.id,
-        passages.position,
-      ),
+      .innerJoin(OPEN_GRIMOIRES.table, eq(passages.grimoireId, OPEN_GRIMOIRES.columns.id))
+      .where(and(inActiveGrimoire(passages.grimoireId), eq(passages.type, "task")))
+      .orderBy(OPEN_GRIMOIRES.columns.createdAt, OPEN_GRIMOIRES.columns.id, passages.position),
 );
 
 function lastAddedColumn(user: UserId): SQL<PassageId | null> {
@@ -67,9 +55,4 @@ function toStreakTaskPassages(
   return { choices, defaultId: offered?.id };
 }
 
-export {
-  lastAddedColumn,
-  TASK_PASSAGE_FIELDS,
-  TASK_PASSAGES_COLUMN,
-  toStreakTaskPassages,
-};
+export { lastAddedColumn, TASK_PASSAGE_FIELDS, TASK_PASSAGES_COLUMN, toStreakTaskPassages };

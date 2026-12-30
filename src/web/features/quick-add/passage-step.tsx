@@ -8,10 +8,7 @@ import { Button } from "@/web/base/button.tsx";
 import { DialogChoice, DialogStepFoot } from "@/web/base/dialog-steps.tsx";
 import { TextField } from "@/web/base/field.tsx";
 import { FieldHint } from "@/web/base/field-hint.tsx";
-import {
-  NEW_PASSAGE,
-  type PassageChoice,
-} from "@/web/features/quick-add/quick-add-steps.ts";
+import { NEW_PASSAGE, type PassageChoice } from "@/web/features/quick-add/quick-add-steps.ts";
 
 function PassageStep({
   grimoireName,
@@ -99,10 +96,7 @@ function PassageStep({
           >
             {t("quickAdd.save")}
           </span>
-          <span
-            aria-hidden={!busy}
-            className="col-start-2 row-start-1 aria-hidden:invisible"
-          >
+          <span aria-hidden={!busy} className="col-start-2 row-start-1 aria-hidden:invisible">
             {t("quickAdd.saving")}
           </span>
         </Button>

@@ -1,7 +1,4 @@
-import {
-  EVENT_KIND_WEIGHTS,
-  WORDS_PER_EXPERIENCE,
-} from "@/data/features/experience/experience.ts";
+import { EVENT_KIND_WEIGHTS, WORDS_PER_EXPERIENCE } from "@/data/features/experience/experience.ts";
 import { HEALING, MAX_HEALTH } from "@/data/features/health/health.ts";
 import type {
   Fight,
@@ -41,10 +38,7 @@ interface Player {
   healing: number;
 }
 
-type WorkEntry = Extract<
-  ActivityEntry,
-  { readonly kind: "checking-off" | "word-save" }
->;
+type WorkEntry = Extract<ActivityEntry, { readonly kind: "checking-off" | "word-save" }>;
 
 function newBattle(fight: Fight): Battle {
   return {
@@ -55,10 +49,7 @@ function newBattle(fight: Fight): Battle {
 }
 
 function place(player: Player, entry: ActivityEntry): void {
-  const health = Math.min(
-    MAX_HEALTH,
-    Math.max(0, player.health + entry.health),
-  );
+  const health = Math.min(MAX_HEALTH, Math.max(0, player.health + entry.health));
   const gained = health - player.health;
   player.health = health;
   if (entry.health <= 0) {
@@ -97,12 +88,7 @@ function damageDealt({ damage }: Battle): number {
   return damage / DAMAGE_PER_POINT;
 }
 
-function endBattle(
-  player: Player,
-  battle: Battle,
-  outcome: FightOutcome,
-  at: Date,
-): void {
+function endBattle(player: Player, battle: Battle, outcome: FightOutcome, at: Date): void {
   const { id: fightId, monster, result } = battle.fight;
   battle.ended = result ?? {
     outcome,
@@ -122,11 +108,7 @@ function endBattle(
   battle.result = { ...ending, outcome, endedAt, health };
 }
 
-function takeDamage(
-  player: Player,
-  battle: Battle,
-  entry: MissedDamage | NightlyAttack,
-): void {
+function takeDamage(player: Player, battle: Battle, entry: MissedDamage | NightlyAttack): void {
   if (player.engaged.has(battle)) {
     battle.health += entry.health;
     place(player, entry);
@@ -187,10 +169,7 @@ function canCheckOffHit(
   );
 }
 
-function checkOffDamage(
-  monster: Monster,
-  cadence: Cadence | undefined,
-): number {
+function checkOffDamage(monster: Monster, cadence: Cadence | undefined): number {
   const { recurring, oneOff } = damageMultipliers(monster);
   if (cadence === undefined) {
     return oneOff * DAMAGE_PER_POINT;
@@ -207,8 +186,7 @@ function replayCheckOff(
   const reached = [...player.engaged].filter(({ fight }) =>
     canCheckOffHit(fight, event, counted, task),
   );
-  const health =
-    event.cadence !== undefined && at >= event.recordedAt ? HEALING : 0;
+  const health = event.cadence !== undefined && at >= event.recordedAt ? HEALING : 0;
   replayWork(
     player,
     {
@@ -222,11 +200,7 @@ function replayCheckOff(
   );
 }
 
-function replayWords(
-  player: Player,
-  { at, words, active }: EssayWords,
-  experience: number,
-): void {
+function replayWords(player: Player, { at, words, active }: EssayWords, experience: number): void {
   replayWork(
     player,
     { kind: "word-save", at, health: 0, experience },
@@ -240,8 +214,7 @@ function fightInProgress(battle: Battle): FightInProgress {
   return {
     id,
     monster,
-    hitPointsLeft:
-      (monster.hitPoints * DAMAGE_PER_POINT - battle.damage) / DAMAGE_PER_POINT,
+    hitPointsLeft: (monster.hitPoints * DAMAGE_PER_POINT - battle.damage) / DAMAGE_PER_POINT,
   };
 }
 

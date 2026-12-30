@@ -60,24 +60,16 @@ describe("an essay's rich text copy", () => {
     try {
       const pasted = page.elementLocator(root);
 
-      await expect
-        .element(pasted.getByText("River towns"))
-        .toHaveStyle({ textAlign: "center" });
-      await expect
-        .element(pasted.getByText("Floods"))
-        .toHaveStyle({ fontStyle: "italic" });
+      await expect.element(pasted.getByText("River towns")).toHaveStyle({ textAlign: "center" });
+      await expect.element(pasted.getByText("Floods")).toHaveStyle({ fontStyle: "italic" });
       await expect
         .element(pasted.getByText("The river rose each spring."))
         .toHaveStyle({ fontSize: "16px" });
       await expect
         .element(pasted.getByText(t("essay.worksCited")))
         .toHaveStyle({ textAlign: "center" });
-      await expect
-        .element(pasted.getByText("Delta Voices"))
-        .toHaveStyle({ fontStyle: "italic" });
-      await expect
-        .element(pasted.getByText("Lee, Ana. Delta Voices, 2004."))
-        .toBeVisible();
+      await expect.element(pasted.getByText("Delta Voices")).toHaveStyle({ fontStyle: "italic" });
+      await expect.element(pasted.getByText("Lee, Ana. Delta Voices, 2004.")).toBeVisible();
     } finally {
       root.remove();
     }

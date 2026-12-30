@@ -8,10 +8,7 @@ import { Notice } from "@/web/base/form-message.tsx";
 import { TimerDisplay } from "@/web/features/timer/timer-display.tsx";
 import { TimerLayout } from "@/web/features/timer/timer-layout.tsx";
 import { useAccountTimer } from "@/web/features/timer/use-account-timer.ts";
-import {
-  SHARED_SYNC_INTERVAL_MS,
-  useTimerSync,
-} from "@/web/features/timer/use-timer-sync.ts";
+import { SHARED_SYNC_INTERVAL_MS, useTimerSync } from "@/web/features/timer/use-timer-sync.ts";
 
 function SharedTimer({
   account,
@@ -27,9 +24,7 @@ function SharedTimer({
   const isOwnTimer = current?.account === account;
   const [received, setReceived] = useState(initial);
   function receive(update: SharedSchedule): void {
-    setReceived((previous) =>
-      previous.revision > update.revision ? previous : update,
-    );
+    setReceived((previous) => (previous.revision > update.revision ? previous : update));
   }
   // OBS opens the focus page and may be signed in, but it rarely gets focus.
   const isPolling = focus || !isOwnTimer;
@@ -43,9 +38,7 @@ function SharedTimer({
   return (
     <TimerLayout running={schedule !== null} focus={focus}>
       {schedule === null && <Notice>{t("timer.sharedWaiting")}</Notice>}
-      {schedule !== null && (
-        <TimerDisplay schedule={schedule} shared={!isOwnTimer} />
-      )}
+      {schedule !== null && <TimerDisplay schedule={schedule} shared={!isOwnTimer} />}
     </TimerLayout>
   );
 }

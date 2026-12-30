@@ -5,10 +5,7 @@ import { expireOwnRead } from "@/server/shared/db/read-cache.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
-async function saveIsAnalyticsOn(
-  owner: UserId,
-  isAnalyticsOn: boolean,
-): Promise<void> {
+async function saveIsAnalyticsOn(owner: UserId, isAnalyticsOn: boolean): Promise<void> {
   await withAppErrors("saveIsAnalyticsOn", () =>
     getDb().update(users).set({ isAnalyticsOn }).where(eq(users.id, owner)),
   );

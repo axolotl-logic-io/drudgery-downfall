@@ -1,15 +1,8 @@
 import { inArray } from "drizzle-orm";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import {
-  errorEvents,
-  errorGroups,
-} from "@/server/shared/db/tables/tracked-errors.ts";
-import {
-  actionEvents,
-  pageSpeeds,
-  pageViews,
-} from "@/server/shared/db/tables/usage-events.ts";
+import { errorEvents, errorGroups } from "@/server/shared/db/tables/tracked-errors.ts";
+import { actionEvents, pageSpeeds, pageViews } from "@/server/shared/db/tables/usage-events.ts";
 
 const madeGroups: string[] = [];
 
@@ -48,19 +41,13 @@ const ERROR_DETAILS = {
   count: 3,
 } as const;
 
-function saveError(
-  groupId: string,
-  userId: UserId | undefined,
-): Promise<unknown> {
+function saveError(groupId: string, userId: UserId | undefined): Promise<unknown> {
   return getDb()
     .insert(errorEvents)
     .values({ groupId, userId, ...ERROR_DETAILS });
 }
 
-async function saveAnalyticsRows(
-  userId: UserId,
-  groupId: string,
-): Promise<void> {
+async function saveAnalyticsRows(userId: UserId, groupId: string): Promise<void> {
   const pageLoadId = crypto.randomUUID();
   await getDb()
     .insert(actionEvents)
@@ -91,10 +78,4 @@ async function saveAnalyticsRows(
   await saveError(groupId, userId);
 }
 
-export {
-  deleteErrorGroups,
-  ERROR_DETAILS,
-  saveAnalyticsRows,
-  saveError,
-  saveErrorGroup,
-};
+export { deleteErrorGroups, ERROR_DETAILS, saveAnalyticsRows, saveError, saveErrorGroup };

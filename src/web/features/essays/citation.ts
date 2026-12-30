@@ -1,7 +1,4 @@
-import type {
-  CitationCollection,
-  CitationReference,
-} from "@/domain/features/essays/citation.ts";
+import type { CitationCollection, CitationReference } from "@/domain/features/essays/citation.ts";
 import { doesEntryMatch } from "@/web/features/zotero/entry-search.ts";
 
 function matchingReferences(
@@ -17,10 +14,7 @@ function matchingReferences(
   const groups = collections.map((collection) => ({
     ...collection,
     references: collection.references.filter((reference) => {
-      if (
-        seen.has(reference.work) ||
-        !doesEntryMatch(reference.entry, search)
-      ) {
+      if (seen.has(reference.work) || !doesEntryMatch(reference.entry, search)) {
         return false;
       }
       if (reference.buried) {
@@ -46,10 +40,7 @@ function matchingReferences(
   return {
     groups,
     buried,
-    buriedCount: buried.reduce(
-      (count, group) => count + group.references.length,
-      0,
-    ),
+    buriedCount: buried.reduce((count, group) => count + group.references.length, 0),
   };
 }
 

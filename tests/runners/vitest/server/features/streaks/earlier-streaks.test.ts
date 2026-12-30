@@ -4,10 +4,7 @@ import {
   checkOffAt,
   taskIdentity,
 } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
-import {
-  historyOf,
-  morningTasks,
-} from "#tests/runners/vitest/server/shared/streak-test-kit.ts";
+import { historyOf, morningTasks } from "#tests/runners/vitest/server/shared/streak-test-kit.ts";
 
 describe("the check-offs Home reads", () => {
   test.for([
@@ -27,13 +24,7 @@ describe("the check-offs Home reads", () => {
     },
     {
       cadence: "weekly",
-      days: [
-        "2025-12-28",
-        "2026-01-11",
-        "2026-01-18",
-        "2026-01-25",
-        "2026-01-26",
-      ],
+      days: ["2025-12-28", "2026-01-11", "2026-01-18", "2026-01-25", "2026-01-26"],
       dates: ["2026-01-26"],
       earlierStreak: 3,
     },

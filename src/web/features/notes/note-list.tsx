@@ -5,14 +5,8 @@ function NoteList(props: Omit<ComponentProps<"ol">, "className">): JSX.Element {
   return <Stack {...props} as="ol" gap={2} />;
 }
 
-function NoteEntry({
-  children,
-}: {
-  readonly children: ReactNode;
-}): JSX.Element {
-  return (
-    <li className="relative border-s border-header-gold ps-2.5">{children}</li>
-  );
+function NoteEntry({ children }: { readonly children: ReactNode }): JSX.Element {
+  return <li className="relative border-s border-header-gold ps-2.5">{children}</li>;
 }
 
 function NoteBody({

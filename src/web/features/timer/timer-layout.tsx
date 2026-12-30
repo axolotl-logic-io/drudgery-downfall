@@ -13,10 +13,7 @@ function TimerLayout({
   const viewport: "page" | undefined = running === true ? "page" : undefined;
   return (
     <div
-      className={mergeClasses(
-        "flex min-w-0 flex-col",
-        running && "h-timer-page",
-      )}
+      className={mergeClasses("flex min-w-0 flex-col", running && "h-timer-page")}
       data-timer-viewport={viewport}
       data-timer-focus={focus}
     >

@@ -4,10 +4,7 @@ import { useTranslations } from "next-intl";
 import type { JSX } from "react";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
-import type {
-  InboxTask,
-  SnoozeChange,
-} from "@/domain/features/inbox/inbox-task.ts";
+import type { InboxTask, SnoozeChange } from "@/domain/features/inbox/inbox-task.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
 import type { SavedAction } from "@/domain/shared/action-result.ts";
 import {
@@ -29,16 +26,10 @@ function HomeInbox({
   const { tasks, showChange, unsnoozeAll } = useInboxTasks();
   const notify = useNotification();
   const reportPlainly = useGrimoireActionNotification();
-  const { run: mark } = useGrimoireAction(
-    markTaskPeriodAction,
-    t("home.markFailed"),
-  );
+  const { run: mark } = useGrimoireAction(markTaskPeriodAction, t("home.markFailed"));
   const { run: checkOffOnce, report } = usePassageChangeAction();
   const changes = usePassageChangeAction();
-  const { start, run } = useGrimoireAction(
-    changeSnoozesAction,
-    t("inbox.failed"),
-  );
+  const { start, run } = useGrimoireAction(changeSnoozesAction, t("inbox.failed"));
 
   function didCheckOff(task: InboxTask): Promise<boolean> {
     const address = { grimoireId: task.grimoire.id, number: task.taskNumber };
@@ -48,10 +39,7 @@ function HomeInbox({
       },
     };
     if (task.kind === "recurring") {
-      return mark(
-        { ...address, date: task.today, done: true },
-        { ...outcome, report },
-      );
+      return mark({ ...address, date: task.today, done: true }, { ...outcome, report });
     }
     return checkOffOnce(
       {

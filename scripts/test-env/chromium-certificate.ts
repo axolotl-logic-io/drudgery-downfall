@@ -3,9 +3,7 @@ import { readFile } from "node:fs/promises";
 import { playwrightCertificatePath } from "./suite-environment.mts";
 
 async function chromiumCertificateArgument(): Promise<string> {
-  const certificate = new X509Certificate(
-    await readFile(playwrightCertificatePath()),
-  );
+  const certificate = new X509Certificate(await readFile(playwrightCertificatePath()));
   const publicKey = certificate.publicKey.export({
     format: "der",
     type: "spki",

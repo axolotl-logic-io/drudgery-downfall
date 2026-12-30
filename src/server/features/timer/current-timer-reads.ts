@@ -22,12 +22,7 @@ function timerOf(
   }
   const { data, error } = CURRENT_TIMER.safeParse(row);
   if (data === undefined) {
-    logFailure(
-      "app-error",
-      "unreadable",
-      { operation: "timerOf", account },
-      error,
-    );
+    logFailure("app-error", "unreadable", { operation: "timerOf", account }, error);
     return { ...EMPTY_TIMER, revision: row.revision };
   }
   return data;

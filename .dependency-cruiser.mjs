@@ -1,5 +1,4 @@
-const LAYERS =
-  "^src/(actions|app|cli|data|domain|i18n|rules|server|shared|web)/";
+const LAYERS = "^src/(actions|app|cli|data|domain|i18n|rules|server|shared|web)/";
 // Each program in cli/ is split by itself. cli/base/ and cli/shared/ hold what
 // the programs share.
 const PROGRAMS = "cli/(?:drudgery|drudgery-dashboard|drudgery-simulation)";
@@ -66,8 +65,7 @@ const SPLIT_COMMENT =
   "Move this module into its category's features/<feature>/ folder, or into shared/ when no feature owns it.";
 const SHARED_COMMENT =
   "Move this module into shared/features/<feature>/ or shared/constants/, or put it directly in shared/.";
-const PORTABLE_COMMENT =
-  "This module must be safe in the browser and on the server.";
+const PORTABLE_COMMENT = "This module must be safe in the browser and on the server.";
 const APP_COMMENT =
   "Move this implementation out of app/. Keep Next.js entry points and route assets here.";
 
@@ -91,15 +89,13 @@ export default {
     }),
     {
       name: "shared-below-features",
-      comment:
-        "A category's shared/ folder cannot import from its features/ folder.",
+      comment: "A category's shared/ folder cannot import from its features/ folder.",
       from: { path: `^src/(${SPLIT})/shared/` },
       to: { path: "^src/$1/features/" },
     },
     {
       name: "root-shared-below-features",
-      comment:
-        "Only shared/features/ can import from shared/features/ within shared/.",
+      comment: "Only shared/features/ can import from shared/features/ within shared/.",
       from: { path: "^src/shared/", pathNot: "^src/shared/features/" },
       to: { path: "^src/shared/features/" },
     },
@@ -116,19 +112,9 @@ export default {
     onlyFrom("cli/shared", FOR_PROGRAMS),
     onlyFrom("cli/drudgery", ["cli/drudgery", ...FOR_PROGRAMS]),
     onlyFrom("cli/drudgery/base", ["cli/base", "cli/drudgery/base"]),
-    onlyFrom("cli/drudgery-dashboard", [
-      "cli/drudgery-dashboard",
-      ...FOR_PROGRAMS,
-    ]),
-    onlyFrom("cli/drudgery-dashboard/base", [
-      "cli/base",
-      "cli/drudgery-dashboard/base",
-    ]),
-    onlyFrom("cli/drudgery-simulation", [
-      "cli/drudgery-simulation",
-      "rules",
-      ...FOR_PROGRAMS,
-    ]),
+    onlyFrom("cli/drudgery-dashboard", ["cli/drudgery-dashboard", ...FOR_PROGRAMS]),
+    onlyFrom("cli/drudgery-dashboard/base", ["cli/base", "cli/drudgery-dashboard/base"]),
+    onlyFrom("cli/drudgery-simulation", ["cli/drudgery-simulation", "rules", ...FOR_PROGRAMS]),
     {
       name: "cli-without-components",
       comment:
@@ -138,8 +124,7 @@ export default {
     },
     {
       name: "cli-stands-alone",
-      comment:
-        "The site cannot import from cli/. Move the shared code to domain/ or shared/.",
+      comment: "The site cannot import from cli/. Move the shared code to domain/ or shared/.",
       from: { path: "^src/", pathNot: "^src/cli/" },
       to: { path: "^src/cli/" },
     },
@@ -174,8 +159,7 @@ export default {
     },
     {
       name: "path-modules-use-types-only",
-      comment:
-        "A *-path.ts module can import the Route type, not Next.js code.",
+      comment: "A *-path.ts module can import the Route type, not Next.js code.",
       from: { path: PATH_MODULE },
       to: { path: UI_FRAMEWORK, dependencyTypesNot: ["type-only"] },
     },
@@ -200,16 +184,14 @@ export default {
     },
     {
       name: "actions-define-their-functions",
-      comment:
-        "Define the Server Action here. Keep helpers private to the action.",
+      comment: "Define the Server Action here. Keep helpers private to the action.",
       from: { path: "^src/actions/", pathNot: "^src/actions/shared/" },
       to: { dependencyTypes: ["export"] },
     },
 
     {
       name: "hooks-without-components",
-      comment:
-        "Hooks and browser helpers can import types and plain helpers, not components.",
+      comment: "Hooks and browser helpers can import types and plain helpers, not components.",
       from: { path: BROWSER_CODE },
       to: {
         path: "^src/web/.*[.][jt]sx$",
@@ -218,8 +200,7 @@ export default {
     },
     {
       name: "browser-code-without-server",
-      comment:
-        "Browser code must reach server-only operations through a Server Action.",
+      comment: "Browser code must reach server-only operations through a Server Action.",
       from: { path: BROWSER_CODE },
       to: {
         path: [SERVER_CODE, STORAGE, SERVER_PACKAGE],
@@ -227,8 +208,7 @@ export default {
     },
     {
       name: "browser-code-calls-actions",
-      comment:
-        "Browser code can import callable Server Actions only. Put shared types in domain/.",
+      comment: "Browser code can import callable Server Actions only. Put shared types in domain/.",
       from: { path: BROWSER_CODE },
       to: { path: "^src/actions/", dependencyTypes: ["type-only"] },
     },
@@ -249,8 +229,7 @@ export default {
     },
     {
       name: "rendering-without-browser-code",
-      comment:
-        'Render a "use client" component rather than importing a hook or browser helper.',
+      comment: 'Render a "use client" component rather than importing a hook or browser helper.',
       from: { path: "^src/app/", pathNot: ERROR_ENTRY },
       to: { path: BROWSER_CODE },
     },
@@ -279,10 +258,7 @@ export default {
       },
       to: {
         path: "^src/server/features/",
-        pathNot: [
-          "-reads[.]ts$",
-          "^src/server/features/accounts/(current-user|local-path)[.]ts$",
-        ],
+        pathNot: ["-reads[.]ts$", "^src/server/features/accounts/(current-user|local-path)[.]ts$"],
       },
     },
   ].map((rule) => ({ ...rule, severity: "error" })),

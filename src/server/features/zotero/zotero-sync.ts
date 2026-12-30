@@ -1,8 +1,5 @@
 import type { PassageId } from "@/domain/features/passages/passage.ts";
-import type {
-  ImportProblem,
-  SyncProblem,
-} from "@/domain/features/zotero/zotero.ts";
+import type { ImportProblem, SyncProblem } from "@/domain/features/zotero/zotero.ts";
 import type { Clock } from "@/domain/shared/clock.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { inWorksCitedOrder } from "@/server/features/zotero/api/works-cited.ts";
@@ -112,9 +109,7 @@ async function importZoteroCollection(
   grimoireId: GrimoireId,
   source: { readonly collectionKey: string; readonly checkable: boolean },
   now: Clock = systemNow,
-): Promise<
-  AddedPassage | { readonly kind: "problem"; readonly problem: ImportProblem }
-> {
+): Promise<AddedPassage | { readonly kind: "problem"; readonly problem: ImportProblem }> {
   const connection = await readImportConnection(owner, grimoireId);
   if (connection === "missing") {
     return { kind: "missing" };

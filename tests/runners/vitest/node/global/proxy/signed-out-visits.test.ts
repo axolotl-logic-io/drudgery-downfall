@@ -2,19 +2,13 @@ import { NextRequest } from "next/server";
 import { describe, expect, test } from "vitest";
 import { proxy } from "@/proxy.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
-import {
-  PAGE_ADDRESS_HEADER,
-  SIGN_IN_PATH,
-} from "@/shared/constants/routes.ts";
+import { PAGE_ADDRESS_HEADER, SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 
 const ORIGIN = "http://localhost";
 const TEMPORARY_REDIRECT = 307;
 const GRIMOIRE_PATH = "/grimoires/7b0e1a52-3c5d-4f0e-9a63-1d2f8f6c9b10";
 
-function visit(
-  address: string,
-  init?: ConstructorParameters<typeof NextRequest>[1],
-): Response {
+function visit(address: string, init?: ConstructorParameters<typeof NextRequest>[1]): Response {
   return proxy(new NextRequest(`${ORIGIN}${address}`, init));
 }
 
@@ -41,9 +35,7 @@ describe("signed-out visits", () => {
   });
 
   test("to an unsafe address keep no destination", () => {
-    expect(visit("//evil.example").headers.get("location")).toBe(
-      `${ORIGIN}/login`,
-    );
+    expect(visit("//evil.example").headers.get("location")).toBe(`${ORIGIN}/login`);
   });
 
   test.for([
@@ -67,9 +59,9 @@ describe("signed-out visits", () => {
       headers: { [PAGE_ADDRESS_HEADER]: "/badlands" },
     });
 
-    expect(
-      response.headers.get(`x-middleware-request-${PAGE_ADDRESS_HEADER}`),
-    ).toBe("/login?next=%2Fsettings");
+    expect(response.headers.get(`x-middleware-request-${PAGE_ADDRESS_HEADER}`)).toBe(
+      "/login?next=%2Fsettings",
+    );
   });
 
   test("answer the prefetch of a page's part with nothing", () => {

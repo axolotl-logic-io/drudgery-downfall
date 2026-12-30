@@ -24,12 +24,7 @@ function PassageSettingsRemove({
     <div className="flex flex-wrap items-center gap-3">
       <ConfirmDialog
         trigger={
-          <Button
-            className="justify-self-start"
-            variant="link"
-            tone="danger"
-            busy={busy}
-          >
+          <Button className="justify-self-start" variant="link" tone="danger" busy={busy}>
             {label}
           </Button>
         }

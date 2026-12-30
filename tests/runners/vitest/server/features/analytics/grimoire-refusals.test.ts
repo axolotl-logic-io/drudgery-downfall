@@ -25,12 +25,7 @@ import {
   INVITATIONS_PER_HOUR,
   MOTIVATION_MAX,
 } from "@/shared/constants/grimoires.ts";
-import {
-  type Case,
-  place,
-  rename,
-  start,
-} from "./grimoire-actions-test-kit.ts";
+import { type Case, place, rename, start } from "./grimoire-actions-test-kit.ts";
 
 interface Refusal extends Case {
   readonly reason: ActionReason;
@@ -100,8 +95,7 @@ const REFUSALS: readonly Refusal[] = [
     does: "the status of a missing grimoire",
     action: "grimoire.change-status",
     reason: "missing",
-    run: () =>
-      changeGrimoireStatusAction({ grimoireId: NOWHERE, status: "deleted" }),
+    run: () => changeGrimoireStatusAction({ grimoireId: NOWHERE, status: "deleted" }),
   },
   {
     does: "a malformed answer",
@@ -119,30 +113,26 @@ const REFUSALS: readonly Refusal[] = [
     does: "inviting an address that isn't one",
     action: "grimoire.invite",
     reason: "invalid-text",
-    run: ({ grimoireId }) =>
-      inviteToGrimoireAction({ grimoireId, email: MARKED }),
+    run: ({ grimoireId }) => inviteToGrimoireAction({ grimoireId, email: MARKED }),
   },
   {
     does: "a malformed invitation",
     action: "grimoire.invite",
     reason: "invalid-input",
-    run: () =>
-      inviteToGrimoireAction({ grimoireId: MARKED, email: testAddress() }),
+    run: () => inviteToGrimoireAction({ grimoireId: MARKED, email: testAddress() }),
   },
   {
     does: "inviting someone who is already in the grimoire",
     action: "grimoire.invite",
     reason: "duplicate",
     isPlaced: true,
-    run: ({ grimoireId, member }) =>
-      inviteToGrimoireAction({ grimoireId, email: member.email }),
+    run: ({ grimoireId, member }) => inviteToGrimoireAction({ grimoireId, email: member.email }),
   },
   {
     does: "inviting to a missing grimoire",
     action: "grimoire.invite",
     reason: "missing",
-    run: () =>
-      inviteToGrimoireAction({ grimoireId: NOWHERE, email: testAddress() }),
+    run: () => inviteToGrimoireAction({ grimoireId: NOWHERE, email: testAddress() }),
   },
   {
     does: "inviting too many people",
@@ -183,22 +173,14 @@ const REFUSALS: readonly Refusal[] = [
 ];
 
 describe("refused grimoire actions", () => {
-  test.for(REFUSALS)(
-    "$does saves $reason",
-    async ({ action, reason, isPlaced, run }) => {
-      const found = await place();
+  test.for(REFUSALS)("$does saves $reason", async ({ action, reason, isPlaced, run }) => {
+    const found = await place();
 
-      await expect(run(found)).resolves.toMatchObject({ kind: "problem" });
-      await expect(takeSavedActions(found.owner)).resolves.toStrictEqual([
-        savedAction(
-          action,
-          "refused",
-          reason,
-          isPlaced ? { grimoireId: found.grimoireId } : {},
-        ),
-      ]);
-      await expect(takeSavedActions(found.member)).resolves.toStrictEqual([]);
-      await expect(takeSavedActions(found.outsider)).resolves.toStrictEqual([]);
-    },
-  );
+    await expect(run(found)).resolves.toMatchObject({ kind: "problem" });
+    await expect(takeSavedActions(found.owner)).resolves.toStrictEqual([
+      savedAction(action, "refused", reason, isPlaced ? { grimoireId: found.grimoireId } : {}),
+    ]);
+    await expect(takeSavedActions(found.member)).resolves.toStrictEqual([]);
+    await expect(takeSavedActions(found.outsider)).resolves.toStrictEqual([]);
+  });
 });

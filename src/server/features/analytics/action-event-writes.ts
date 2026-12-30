@@ -15,11 +15,7 @@ import { countSignedOut } from "@/server/features/analytics/signed-out-count.ts"
 import { usageWrite } from "@/server/shared/analytics/tracking-write.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
-import {
-  grimoireOpenTo,
-  passageOpenTo,
-  taskOpenTo,
-} from "@/server/shared/db/owner-scope.ts";
+import { grimoireOpenTo, passageOpenTo, taskOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { fightRecords } from "@/server/shared/db/tables/fights.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
@@ -146,9 +142,7 @@ async function insertAction(
 async function saveAction(finished: FinishedAction): Promise<void> {
   const { user, action, outcome, at } = finished;
   if (user === undefined) {
-    await usageWrite("countSignedOut", (tx) =>
-      countSignedOut(tx, action, outcome, at),
-    );
+    await usageWrite("countSignedOut", (tx) => countSignedOut(tx, action, outcome, at));
     return;
   }
   const fight = await readFightSnapshot(user);

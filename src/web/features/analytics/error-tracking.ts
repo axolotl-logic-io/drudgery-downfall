@@ -8,10 +8,7 @@ import {
   globalHandlersIntegration,
   setCurrentClient,
 } from "@sentry/browser";
-import {
-  describeError,
-  isOurs,
-} from "@/web/features/analytics/error-description.ts";
+import { describeError, isOurs } from "@/web/features/analytics/error-description.ts";
 import { createErrorSender } from "@/web/features/analytics/error-sending.ts";
 import { createErrorSteps } from "@/web/features/analytics/error-steps.ts";
 
@@ -19,9 +16,7 @@ import { createErrorSteps } from "@/web/features/analytics/error-steps.ts";
 // because the transport below sends nothing.
 const UNUSED_ADDRESS = "https://unused@sentry.invalid/0";
 
-function sendNothing(): ReturnType<
-  ConstructorParameters<typeof BrowserClient>[0]["transport"]
-> {
+function sendNothing(): ReturnType<ConstructorParameters<typeof BrowserClient>[0]["transport"]> {
   return {
     send: () => Promise.resolve({}),
     flush: () => Promise.resolve(true),

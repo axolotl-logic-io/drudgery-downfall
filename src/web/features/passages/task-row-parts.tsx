@@ -52,9 +52,7 @@ function TaskToggle({
 }): JSX.Element {
   const t = useTranslations();
   function toggle(): void {
-    reportAsyncEventFailure(
-      onSave({ kind: "check", id, checkedOff: !checkedOff }),
-    );
+    reportAsyncEventFailure(onSave({ kind: "check", id, checkedOff: !checkedOff }));
   }
   return (
     <TaskCheck

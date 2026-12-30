@@ -34,25 +34,17 @@ async function SiteHeader({
         signedIn={true}
         isPrioritizeOn={user.isPrioritizeOn}
         quickAdd={
-          <QuickAdd
-            loadAction={listQuickAddGrimoiresAction}
-            saveAction={saveQuickAddAction}
-          />
+          <QuickAdd loadAction={listQuickAddGrimoiresAction} saveAction={saveQuickAddAction} />
         }
       />
     );
-    feedback = (
-      <ReportExperienceTotal snapshot={{ user: user.id, ...totals }} />
-    );
+    feedback = <ReportExperienceTotal snapshot={{ user: user.id, ...totals }} />;
   }
   return (
     <>
       <PageHeader
         panel={
-          <SitePanel
-            links={links}
-            feedback={<FeedbackDialog sendAction={sendFeedbackAction} />}
-          />
+          <SitePanel links={links} feedback={<FeedbackDialog sendAction={sendFeedbackAction} />} />
         }
         trail={trail}
         showTimerPanel={showTimerPanel}

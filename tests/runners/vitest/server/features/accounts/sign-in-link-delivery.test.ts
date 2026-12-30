@@ -46,8 +46,8 @@ describe("sign-in link delivery", () => {
     await requestAndFinish(user.email);
 
     await expect(emailsTo(user.email)).resolves.toStrictEqual([]);
-    expect(
-      errorLog.mock.calls.map(([message]: readonly unknown[]) => message),
-    ).toStrictEqual(["[email-error] retryable in emailSignInLink"]);
+    expect(errorLog.mock.calls.map(([message]: readonly unknown[]) => message)).toStrictEqual([
+      "[email-error] retryable in emailSignInLink",
+    ]);
   });
 });

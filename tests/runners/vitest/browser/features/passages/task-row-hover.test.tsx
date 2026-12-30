@@ -88,26 +88,23 @@ describe("hovering a task row", () => {
         />
       ),
     },
-  ])(
-    "in $name, only the title or the checkbox under the pointer changes",
-    async ({ shown }) => {
-      await reduceMotion();
-      await renderInSite(<ul>{shown}</ul>);
-      const before = backgrounds();
-      const border = boxBorder(checkbox());
+  ])("in $name, only the title or the checkbox under the pointer changes", async ({ shown }) => {
+    await reduceMotion();
+    await renderInSite(<ul>{shown}</ul>);
+    const before = backgrounds();
+    const border = boxBorder(checkbox());
 
-      await title().hover();
+    await title().hover();
 
-      expect(backgrounds().title).not.toBe(before.title);
-      expect(backgrounds().row).toBe(before.row);
-      expect(boxBorder(checkbox())).toBe(border);
+    expect(backgrounds().title).not.toBe(before.title);
+    expect(backgrounds().row).toBe(before.row);
+    expect(boxBorder(checkbox())).toBe(border);
 
-      await checkbox().hover();
+    await checkbox().hover();
 
-      expect(backgrounds()).toStrictEqual(before);
-      expect(boxBorder(checkbox())).not.toBe(border);
-    },
-  );
+    expect(backgrounds()).toStrictEqual(before);
+    expect(boxBorder(checkbox())).not.toBe(border);
+  });
 
   test("a square of a streak changes its border", async () => {
     await reduceMotion();

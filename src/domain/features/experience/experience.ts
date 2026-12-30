@@ -32,12 +32,5 @@ interface Experience {
   readonly nextCircleStart: number;
 }
 
-export type {
-  CircleTitle,
-  CircleTitleStart,
-  Event,
-  EventCounts,
-  Experience,
-  RecordedEventKind,
-};
+export type { CircleTitle, CircleTitleStart, Event, EventCounts, Experience, RecordedEventKind };
 export { EVENT_KIND };

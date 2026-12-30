@@ -1,8 +1,5 @@
 import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
-import type {
-  ActivityFacts,
-  RecordedEvent,
-} from "@/domain/features/health/health.ts";
+import type { ActivityFacts, RecordedEvent } from "@/domain/features/health/health.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import {
   type Battle,
@@ -26,12 +23,7 @@ const SAVED = 4;
 
 interface Happening {
   readonly at: Date;
-  readonly phase:
-    | typeof MIDNIGHT
-    | typeof ENDING
-    | typeof STARTING
-    | typeof WORKING
-    | typeof SAVED;
+  readonly phase: typeof MIDNIGHT | typeof ENDING | typeof STARTING | typeof WORKING | typeof SAVED;
   readonly tie?: string;
   readonly replay: () => void;
 }
@@ -44,12 +36,7 @@ function byTime(a: Happening, b: Happening): number {
   return order;
 }
 
-function countedAt({
-  cadence,
-  gainedAt,
-  recordedAt,
-  timeZone,
-}: RecordedEvent): Date {
+function countedAt({ cadence, gainedAt, recordedAt, timeZone }: RecordedEvent): Date {
   if (cadence === undefined) {
     return recordedAt;
   }
@@ -105,10 +92,7 @@ function writingKey(essay: string, at: Date): string {
   return `${essay} ${at.getTime()}`;
 }
 
-function wordSavesOf(
-  player: Player,
-  { events, words }: ActivityFacts,
-): readonly Happening[] {
+function wordSavesOf(player: Player, { events, words }: ActivityFacts): readonly Happening[] {
   const writing = new Map<string, number>();
   for (const { essay, recordedAt } of events) {
     if (essay === undefined) {
@@ -194,17 +178,14 @@ function replayTimeline(
     ...facts.receivedHealing.map((at) => healingAt(player, at)),
     ...checkOffsOf(player, facts),
     ...wordSavesOf(player, facts),
-    ...battles.flatMap((battle) =>
-      fightHappenings(player, battle, facts, words),
-    ),
+    ...battles.flatMap((battle) => fightHappenings(player, battle, facts, words)),
   ]
     .filter(({ at }) => at >= since && at <= now)
     .sort(byTime);
   for (const [index, { at, phase, replay }] of ordered.entries()) {
     replay();
     const next = ordered[index + 1];
-    const isPhaseOver =
-      next?.at.getTime() !== at.getTime() || next.phase !== phase;
+    const isPhaseOver = next?.at.getTime() !== at.getTime() || next.phase !== phase;
     if (isPhaseOver && player.health === 0) {
       for (const battle of player.engaged) {
         if (battle.fight.result === null) {

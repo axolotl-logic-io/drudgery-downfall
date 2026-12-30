@@ -1,9 +1,6 @@
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import type { TaskId } from "@/domain/features/passages/task.ts";
-import type {
-  SavedTallyDay,
-  TallyChange,
-} from "@/domain/features/tallies/tally.ts";
+import type { SavedTallyDay, TallyChange } from "@/domain/features/tallies/tally.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { GRIMOIRE_TODAY } from "@/server/shared/db/grimoire-today.ts";
 import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";

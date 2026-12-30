@@ -43,11 +43,7 @@ const PAGE_BAR =
 const MODAL_BAR = "absolute inset-x-0 bottom-0 z-(--z-dock) mx-auto max-w-lg";
 const DIALOG = "[role=dialog], [role=alertdialog], dialog";
 
-function NotificationProvider({
-  children,
-}: {
-  readonly children: ReactNode;
-}): JSX.Element {
+function NotificationProvider({ children }: { readonly children: ReactNode }): JSX.Element {
   const t = useTranslations();
   const location = usePanelLocation();
   const [visit, setVisit] = useState<Visit>(() => ({
@@ -74,9 +70,7 @@ function NotificationProvider({
         }
         return current;
       });
-      targetsRef.current = targetsRef.current.filter(
-        (item) => item !== element,
-      );
+      targetsRef.current = targetsRef.current.filter((item) => item !== element);
       setTarget(targetsRef.current.at(-1));
     };
   }, []);
@@ -85,8 +79,7 @@ function NotificationProvider({
       const opener = document.activeElement;
       const origin = targetsRef.current.at(-1);
       setVisit((current) => {
-        const isEmpty =
-          message === undefined || message === null || message === "";
+        const isEmpty = message === undefined || message === null || message === "";
         if (current.id !== id && (isEmpty || options?.error !== true)) {
           return current;
         }
@@ -176,10 +169,7 @@ function NotificationProvider({
 
   const position = target === undefined ? PAGE_BAR : MODAL_BAR;
   const bar = (
-    <div
-      className={mergeClasses("pointer-events-none", position)}
-      data-notification=""
-    >
+    <div className={mergeClasses("pointer-events-none", position)} data-notification="">
       <FormStatus
         variant="notification"
         error={entry?.error === true}

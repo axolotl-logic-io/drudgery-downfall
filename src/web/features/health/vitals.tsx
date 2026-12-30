@@ -5,11 +5,7 @@ import type { Experience } from "@/domain/features/experience/experience.ts";
 import { Icon } from "@/web/base/icon.tsx";
 import { CircleProgress } from "@/web/features/experience/circle-progress.tsx";
 import { HealthMeter } from "@/web/features/health/health-meter.tsx";
-import {
-  VitalLabel,
-  VitalRows,
-  VitalValue,
-} from "@/web/features/health/vital-rows.tsx";
+import { VitalLabel, VitalRows, VitalValue } from "@/web/features/health/vital-rows.tsx";
 import { formatCount } from "@/web/shared/utils/count.ts";
 
 function Vitals({
@@ -26,17 +22,10 @@ function Vitals({
         <Icon name="heart" tone="health" />
         {t("health.health")}
       </VitalLabel>
-      <HealthMeter
-        aria-label={t("health.health")}
-        max={MAX_HEALTH}
-        min={0}
-        value={health}
-      />
+      <HealthMeter aria-label={t("health.health")} max={MAX_HEALTH} min={0} value={health} />
       <VitalValue>
         <strong className="text-health">{formatCount(health)}</strong>{" "}
-        <span className="text-muted">
-          {t("health.outOf", { max: MAX_HEALTH })}
-        </span>
+        <span className="text-muted">{t("health.outOf", { max: MAX_HEALTH })}</span>
       </VitalValue>
       <VitalLabel>
         <Icon name="sparkle" tone="experience" />
@@ -44,9 +33,7 @@ function Vitals({
       </VitalLabel>
       <CircleProgress experience={experience} />
       <VitalValue>
-        <strong className="text-experience">
-          {formatCount(experience.experience)}
-        </strong>{" "}
+        <strong className="text-experience">{formatCount(experience.experience)}</strong>{" "}
         <span className="text-muted">{t("health.experienceUnit")}</span>
       </VitalValue>
     </VitalRows>

@@ -1,10 +1,7 @@
 import { asc, eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { missedMorning } from "#tests/runners/vitest/server/shared/health-morning-test-kit.ts";
-import {
-  inTurn,
-  lockAccount,
-} from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
+import { inTurn, lockAccount } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { FIGHT_ID, type FightId } from "@/domain/features/fights/fight.ts";
@@ -16,9 +13,7 @@ import { fightRecords } from "@/server/shared/db/tables/fights.ts";
 
 const START = { kind: "start", monster: GNOME.id } as const;
 
-function fightsOf(
-  user: UserId,
-): Promise<readonly (typeof fightRecords.$inferSelect)[]> {
+function fightsOf(user: UserId): Promise<readonly (typeof fightRecords.$inferSelect)[]> {
   return getDb()
     .select()
     .from(fightRecords)
@@ -75,9 +70,9 @@ describe("saving a fight change", () => {
       () => changeFight(user.id, START),
     );
 
-    expect(
-      new Set(settled.map((each) => each.status === "fulfilled" && each.value)),
-    ).toStrictEqual(new Set(["saved", "unavailable"]));
+    expect(new Set(settled.map((each) => each.status === "fulfilled" && each.value))).toStrictEqual(
+      new Set(["saved", "unavailable"]),
+    );
     await expect(fightsOf(user.id)).resolves.toHaveLength(fights);
   });
 
@@ -89,9 +84,7 @@ describe("saving a fight change", () => {
       doesWriteExpireRead(
         () => readActivityNow(user.id),
         async () => {
-          await expect(changeFight(user.id, START)).resolves.toBe(
-            "unavailable",
-          );
+          await expect(changeFight(user.id, START)).resolves.toBe("unavailable");
         },
       ),
     ).resolves.toBe(true);

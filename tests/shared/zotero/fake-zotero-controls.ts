@@ -60,11 +60,7 @@ function added<Value>(objects: Map<string, Value>, object: Value): string {
   return key;
 }
 
-async function control(
-  state: FakeState,
-  username: string,
-  body: unknown,
-): Promise<string> {
+async function control(state: FakeState, username: string, body: unknown): Promise<string> {
   const user = userNamed(state, username);
   const { collections, items } = user;
   const asked = CONTROL.parse(body);
@@ -95,9 +91,7 @@ async function control(
       }
       return "";
     case "count-keys":
-      return String(
-        [...state.keys.values()].filter((holder) => holder === user).length,
-      );
+      return String([...state.keys.values()].filter((holder) => holder === user).length);
     case "keep-keys":
       user.isKeepingKeys = asked.isKeeping;
       return "";

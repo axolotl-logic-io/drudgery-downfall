@@ -10,9 +10,7 @@ function firstControl(row: Element | undefined): HTMLElement | null {
   return row?.querySelector<HTMLElement>("input, button") ?? null;
 }
 
-function useKeptFocus(
-  fallback: () => HTMLElement | null,
-): (change: TaskChange) => void {
+function useKeptFocus(fallback: () => HTMLElement | null): (change: TaskChange) => void {
   const leavingRef = useRef<LeavingRow | undefined>(undefined);
   useLayoutEffect(() => {
     const leaving = leavingRef.current;

@@ -6,10 +6,7 @@ import type { Task } from "@/domain/features/passages/task.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import { TaskDialog } from "@/web/features/passages/task-dialog.tsx";
 import { TaskTitle } from "@/web/features/passages/task-row-parts.tsx";
-import {
-  runIn,
-  usePassageChangeAction,
-} from "@/web/features/passages/use-passage-changes.ts";
+import { runIn, usePassageChangeAction } from "@/web/features/passages/use-passage-changes.ts";
 
 const NO_CONTENTS: readonly Task[] = [];
 
@@ -25,13 +22,7 @@ function EditableTask({
   const [opener, setOpener] = useState<HTMLElement | undefined>();
   return (
     <>
-      <TaskTitle
-        task={task}
-        passage={passage}
-        busy={busy}
-        variant={variant}
-        onEdit={setOpener}
-      />
+      <TaskTitle task={task} passage={passage} busy={busy} variant={variant} onEdit={setOpener} />
       {opener !== undefined && (
         <TaskDialog
           task={task}

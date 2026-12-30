@@ -9,9 +9,7 @@ async function isGrimoirePageNotFound(grimoireId: string): Promise<boolean> {
     searchParams: Promise.resolve({}),
   });
   const html = siteHtml(page);
-  const missing = siteHtml(
-    <PageNotFound message={t("problems.cases.not-found")} />,
-  );
+  const missing = siteHtml(<PageNotFound message={t("problems.cases.not-found")} />);
   return html === missing;
 }
 

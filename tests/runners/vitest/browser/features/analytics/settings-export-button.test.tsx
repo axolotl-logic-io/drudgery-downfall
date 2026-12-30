@@ -1,12 +1,4 @@
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  type MockInstance,
-  test,
-  vi,
-} from "vitest";
+import { afterEach, beforeEach, describe, expect, type MockInstance, test, vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { nextRenderingUpdate } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
@@ -34,11 +26,11 @@ beforeEach(() => {
     }
     return "blob:export";
   });
-  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
-    function click(this: HTMLAnchorElement) {
-      saved.push(this.download);
-    },
-  );
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function click(
+    this: HTMLAnchorElement,
+  ) {
+    saved.push(this.download);
+  });
 });
 
 afterEach(() => {
@@ -62,19 +54,13 @@ describe("exporting analytics records", () => {
     server.mockResolvedValueOnce(new Response(WHOLE_FILE));
     await renderSettings();
 
-    await expect
-      .element(exportButton())
-      .toHaveAccessibleDescription(t("analytics.exportHint"));
+    await expect.element(exportButton()).toHaveAccessibleDescription(t("analytics.exportHint"));
 
     await exportButton().click();
 
     await expect.element(page.getByText(t("analytics.exported"))).toBeVisible();
-    expect(saved).toStrictEqual([
-      "drudgery-downfall-analytics-2026-12-25.json",
-    ]);
-    expect(server.mock.calls.map(([path]) => path)).toStrictEqual([
-      "/api/analytics/export",
-    ]);
+    expect(saved).toStrictEqual(["drudgery-downfall-analytics-2026-12-25.json"]);
+    expect(server.mock.calls.map(([path]) => path)).toStrictEqual(["/api/analytics/export"]);
 
     await expect(Promise.all(contents)).resolves.toStrictEqual([WHOLE_FILE]);
   });
@@ -85,20 +71,14 @@ describe("exporting analytics records", () => {
     server.mockResolvedValueOnce(new Response(readable));
     await renderSettings();
     await exportButton().click();
-    const status = page
-      .getByRole("status")
-      .filter({ hasText: t("analytics.exporting") });
+    const status = page.getByRole("status").filter({ hasText: t("analytics.exporting") });
 
     await expect.element(status).toBeVisible();
-    await expect
-      .element(exportButton())
-      .toHaveAttribute("aria-disabled", "true");
+    await expect.element(exportButton()).toHaveAttribute("aria-disabled", "true");
 
     vi.setSystemTime(START.getTime() + 2 * PROGRESS_EVERY_MS);
     await writer.write(new Uint8Array(2_540_000));
-    const progress = page.getByText(
-      t("analytics.exportProgress", { megabytes: 2.5 }),
-    );
+    const progress = page.getByText(t("analytics.exportProgress", { megabytes: 2.5 }));
 
     await expect.element(progress).toBeVisible();
 
@@ -143,30 +123,23 @@ describe("exporting analytics records", () => {
 
     await exportButton().click();
 
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(t("analytics.exportFailed"));
+    await expect.element(page.getByRole("alert")).toHaveTextContent(t("analytics.exportFailed"));
     expect(saved).toStrictEqual([]);
-    await expect
-      .element(exportButton())
-      .not.toHaveAttribute("aria-disabled", "true");
+    await expect.element(exportButton()).not.toHaveAttribute("aria-disabled", "true");
   });
 
   test.for([
     { status: 429, message: t("analytics.exportLimited") },
     { status: 503, message: t("analytics.exportBusy") },
-  ])(
-    "says why someone has to wait after a $status",
-    async ({ status, message }) => {
-      server.mockResolvedValueOnce(new Response(null, { status }));
-      await renderSettings();
+  ])("says why someone has to wait after a $status", async ({ status, message }) => {
+    server.mockResolvedValueOnce(new Response(null, { status }));
+    await renderSettings();
 
-      await exportButton().click();
+    await exportButton().click();
 
-      await expect.element(page.getByRole("alert")).toHaveTextContent(message);
-      expect(saved).toStrictEqual([]);
-    },
-  );
+    await expect.element(page.getByRole("alert")).toHaveTextContent(message);
+    expect(saved).toStrictEqual([]);
+  });
 
   test("offers everyone's records to admins only", async () => {
     server.mockResolvedValueOnce(new Response(WHOLE_FILE));
@@ -186,8 +159,6 @@ describe("exporting analytics records", () => {
     expect(server.mock.calls.map(([path]) => path)).toStrictEqual([
       "/api/analytics/export?users=all",
     ]);
-    expect(saved).toStrictEqual([
-      "drudgery-downfall-analytics-all-users-2026-12-25.json",
-    ]);
+    expect(saved).toStrictEqual(["drudgery-downfall-analytics-all-users-2026-12-25.json"]);
   });
 });

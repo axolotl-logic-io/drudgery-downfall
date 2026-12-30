@@ -18,9 +18,7 @@ describe("the analytics switch", () => {
     const choice = await renderSwitch(false);
 
     await expect.element(choice).not.toBeChecked();
-    await expect
-      .element(choice)
-      .toHaveAccessibleDescription(t("analytics.switchHint"));
+    await expect.element(choice).toHaveAccessibleDescription(t("analytics.switchHint"));
   });
 
   test("changes at once and keeps the choice when it's saved", async () => {
@@ -54,9 +52,7 @@ describe("the analytics switch", () => {
     {
       name: "the server can't be reached",
       fail: (): void => {
-        vi.mocked(setAnalyticsAction).mockRejectedValueOnce(
-          new Error("No answer"),
-        );
+        vi.mocked(setAnalyticsAction).mockRejectedValueOnce(new Error("No answer"));
       },
     },
   ])("goes back and says so when $name", async ({ fail }) => {
@@ -65,9 +61,7 @@ describe("the analytics switch", () => {
 
     await choice.click();
 
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(t("analytics.switchFailed"));
+    await expect.element(page.getByRole("alert")).toHaveTextContent(t("analytics.switchFailed"));
     await expect.element(choice).toBeChecked();
   });
 });

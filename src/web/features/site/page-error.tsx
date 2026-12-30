@@ -2,10 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { type JSX, useEffect, useSyncExternalStore } from "react";
-import {
-  isUnrecognisedCaseName,
-  readAppErrorCase,
-} from "@/shared/app-error.ts";
+import { isUnrecognisedCaseName, readAppErrorCase } from "@/shared/app-error.ts";
 import { Button } from "@/web/base/button.tsx";
 import { ProblemPanel } from "@/web/base/problem-panel.tsx";
 import { useSettling } from "@/web/base/use-hydrated.ts";
@@ -45,11 +42,7 @@ function PageError({
   }, [error.digest]);
 
   const settling = useSettling();
-  const banded = useSyncExternalStore(
-    subscribeToNothing,
-    hasTrailHeading,
-    hasTrailHeadingOnServer,
-  );
+  const banded = useSyncExternalStore(subscribeToNothing, hasTrailHeading, hasTrailHeadingOnServer);
   const headingLevel: "h1" | "h2" = banded ? "h2" : "h1";
   const errorCase = readAppErrorCase(error.digest);
   let message: string;

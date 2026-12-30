@@ -3,9 +3,7 @@
 import { type RefObject, useRef, useState } from "react";
 
 // A modal drawer is in the browser's top layer.
-function modalDrawerOf(
-  element: Element | null | undefined,
-): HTMLElement | undefined {
+function modalDrawerOf(element: Element | null | undefined): HTMLElement | undefined {
   return element?.closest<HTMLElement>("dialog:modal") ?? undefined;
 }
 

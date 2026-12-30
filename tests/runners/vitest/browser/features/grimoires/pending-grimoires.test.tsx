@@ -5,10 +5,7 @@ import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-sit
 import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import type {
-  AnswerInvitation,
-  PendingGrimoire,
-} from "@/domain/features/grimoires/membership.ts";
+import type { AnswerInvitation, PendingGrimoire } from "@/domain/features/grimoires/membership.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { PendingGrimoires } from "@/web/features/grimoires/pending-grimoires.tsx";
 
@@ -34,16 +31,10 @@ function invitations(
 
 describe("invitations on Grimoires", () => {
   test("accepting one invitation with the keyboard says where the grimoire is now and leaves the other pending", async () => {
-    const answer = vi.fn<AnswerInvitation>(
-      async (): Promise<ActionResult> => ({ kind: "saved" }),
-    );
-    const { rerender } = await renderInSite(
-      invitations([GRIMOIRE_A, GRIMOIRE_B], answer),
-    );
+    const answer = vi.fn<AnswerInvitation>(async (): Promise<ActionResult> => ({ kind: "saved" }));
+    const { rerender } = await renderInSite(invitations([GRIMOIRE_A, GRIMOIRE_B], answer));
 
-    await expect
-      .element(page.getByRole(...named("list", t("invitations.label"))))
-      .toBeVisible();
+    await expect.element(page.getByRole(...named("list", t("invitations.label")))).toBeVisible();
     expect(
       page
         .getByRole(...named("list", t("invitations.label")))
@@ -53,21 +44,14 @@ describe("invitations on Grimoires", () => {
     await expect.element(page.getByText(INVITED_BY_MORGAN)).toBeVisible();
 
     page
-      .getByRole(
-        ...named(
-          "button",
-          t("invitations.acceptLabel", { name: GRIMOIRE_A.name }),
-        ),
-      )
+      .getByRole(...named("button", t("invitations.acceptLabel", { name: GRIMOIRE_A.name })))
       .element()
       .focus();
     await userEvent.keyboard("{Enter}");
 
     const accepted = `You joined ${GRIMOIRE_A.name}. It’s now one of your grimoires.`;
 
-    await expect
-      .element(page.getByRole("status").filter({ hasText: accepted }))
-      .toBeVisible();
+    await expect.element(page.getByRole("status").filter({ hasText: accepted })).toBeVisible();
 
     await rerender(invitations([GRIMOIRE_B], answer));
 
@@ -76,18 +60,11 @@ describe("invitations on Grimoires", () => {
       .toHaveAttribute("href", `/grimoires/${GRIMOIRE_A.grimoireId}`);
     await expect
       .element(
-        page.getByRole(
-          ...named(
-            "button",
-            t("invitations.acceptLabel", { name: GRIMOIRE_B.name }),
-          ),
-        ),
+        page.getByRole(...named("button", t("invitations.acceptLabel", { name: GRIMOIRE_B.name }))),
       )
       .toBeVisible();
     expect(page.getByRole("listitem").elements()).toHaveLength(1);
-    await expect
-      .element(page.getByRole("listitem").getByText(GRIMOIRE_B.name))
-      .toBeVisible();
+    await expect.element(page.getByRole("listitem").getByText(GRIMOIRE_B.name)).toBeVisible();
     expect(answer).toHaveBeenCalledWith({
       grimoireId: GRIMOIRE_A.grimoireId,
       accept: true,
@@ -95,9 +72,7 @@ describe("invitations on Grimoires", () => {
 
     await rerender(invitations([GRIMOIRE_A, GRIMOIRE_B], answer));
 
-    await expect
-      .element(page.getByRole("listitem").getByText(GRIMOIRE_A.name))
-      .toBeVisible();
+    await expect.element(page.getByRole("listitem").getByText(GRIMOIRE_A.name)).toBeVisible();
   });
 
   test("an invitation stays to answer again when the answer isn't saved, and goes when it is gone", async () => {
@@ -108,21 +83,14 @@ describe("invitations on Grimoires", () => {
         kind: "problem",
         text: t("invitations.failed"),
       });
-    const { rerender } = await renderInSite(
-      invitations([GRIMOIRE_A, GRIMOIRE_B], answer),
-    );
+    const { rerender } = await renderInSite(invitations([GRIMOIRE_A, GRIMOIRE_B], answer));
     const accept = page.getByRole(
-      ...named(
-        "button",
-        t("invitations.acceptLabel", { name: GRIMOIRE_A.name }),
-      ),
+      ...named("button", t("invitations.acceptLabel", { name: GRIMOIRE_A.name })),
     );
 
     await accept.click();
 
-    await expect
-      .element(page.getByText(t("invitations.unanswered")))
-      .toBeVisible();
+    await expect.element(page.getByText(t("invitations.unanswered"))).toBeVisible();
     await expect.element(accept).toHaveFocus();
 
     await accept.click();

@@ -21,11 +21,7 @@
   --grid-template-columns-fight-stats: max-content minmax(0, 1fr);
   --border-width-medallion: 1.5px;
   --background-image-monster-portrait:
-    repeating-linear-gradient(
-      130deg,
-      transparent 0 5px,
-      var(--monster-portrait-stripe) 5px 6px
-    ),
+    repeating-linear-gradient(130deg, transparent 0 5px, var(--monster-portrait-stripe) 5px 6px),
     radial-gradient(
       circle at 50% 42%,
       var(--monster-portrait-glow),

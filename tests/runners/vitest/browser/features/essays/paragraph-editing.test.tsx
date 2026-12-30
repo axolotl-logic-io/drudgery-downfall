@@ -2,14 +2,8 @@ import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
-import {
-  pasteText,
-  settled,
-} from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import {
-  sampleNodeId,
-  sampleZoteroReferenceId,
-} from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { pasteText, settled } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
+import { sampleNodeId, sampleZoteroReferenceId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
@@ -39,9 +33,7 @@ const PARAGRAPH: ParagraphView = {
 };
 
 const field = page.getByRole(...named("textbox", t("essay.paragraphText")));
-const chip = field.getByRole(
-  ...named("button", t("essay.citationName", { text: "Barry" })),
-);
+const chip = field.getByRole(...named("button", t("essay.citationName", { text: "Barry" })));
 
 function rangeOf(word: string): Range {
   const text = Array.from(field.element().childNodes)
@@ -59,12 +51,7 @@ function select(first: string, last: string): Selection {
   requireTestCondition(selection !== null, "The page has no selection");
   const from = rangeOf(first);
   const to = rangeOf(last);
-  selection.setBaseAndExtent(
-    from.startContainer,
-    from.startOffset,
-    to.endContainer,
-    to.endOffset,
-  );
+  selection.setBaseAndExtent(from.startContainer, from.startOffset, to.endContainer, to.endOffset);
   return selection;
 }
 
@@ -151,9 +138,7 @@ describe("editing a paragraph with a citation", () => {
 
     await drag(select("broke", "waited"), "Towns");
 
-    await expect
-      .element(field)
-      .toHaveTextContent("The levee [Barry] broke. Towns waited.");
+    await expect.element(field).toHaveTextContent("The levee [Barry] broke. Towns waited.");
   });
 
   test("a paste keeps its line breaks, spaces and markup characters", async () => {
@@ -187,8 +172,6 @@ describe("editing a paragraph with a citation", () => {
 
     await expect
       .element(field)
-      .toHaveTextContent(
-        "The levee [Barry] broke. Towns waited. Fields dried.",
-      );
+      .toHaveTextContent("The levee [Barry] broke. Towns waited. Fields dried.");
   });
 });

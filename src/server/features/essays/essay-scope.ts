@@ -12,21 +12,11 @@ interface EssayWrite {
   readonly at: Date;
 }
 
-function grimoireEssayScope(
-  user: UserId,
-  grimoireId: GrimoireId,
-): ReturnType<typeof and> {
-  return and(
-    eq(passages.grimoireId, grimoireId),
-    eq(passages.type, "essay"),
-    passageOpenTo(user),
-  );
+function grimoireEssayScope(user: UserId, grimoireId: GrimoireId): ReturnType<typeof and> {
+  return and(eq(passages.grimoireId, grimoireId), eq(passages.type, "essay"), passageOpenTo(user));
 }
 
-function essayScope(
-  user: UserId,
-  { grimoireId, essayId }: EssayAddress,
-): ReturnType<typeof and> {
+function essayScope(user: UserId, { grimoireId, essayId }: EssayAddress): ReturnType<typeof and> {
   return and(eq(passages.id, essayId), grimoireEssayScope(user, grimoireId));
 }
 

@@ -1,16 +1,7 @@
 import { describe, expect, test } from "vitest";
-import {
-  PASSAGE_ID,
-  type PassageId,
-} from "@/domain/features/passages/passage.ts";
-import type {
-  PassagePin,
-  PinEdge,
-} from "@/domain/features/passages/passage-pin-layout.ts";
-import {
-  pinRows,
-  withPinChange,
-} from "@/shared/features/passages/passage-pin-layout.ts";
+import { PASSAGE_ID, type PassageId } from "@/domain/features/passages/passage.ts";
+import type { PassagePin, PinEdge } from "@/domain/features/passages/passage-pin-layout.ts";
+import { pinRows, withPinChange } from "@/shared/features/passages/passage-pin-layout.ts";
 
 const TASKS = PASSAGE_ID.parse("1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d");
 const IDEAS = PASSAGE_ID.parse("2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e");
@@ -45,12 +36,8 @@ describe("the order of pinned passages before the server replies", () => {
   test("leaves the order as it is when the passage is already pinned or unpinned", () => {
     const saved = pins(TASKS, IDEAS);
 
-    expect(withPinChange(saved, { kind: "pin", id: IDEAS, pinned: true })).toBe(
-      saved,
-    );
-    expect(
-      withPinChange(saved, { kind: "pin", id: QUOTES, pinned: false }),
-    ).toBe(saved);
+    expect(withPinChange(saved, { kind: "pin", id: IDEAS, pinned: true })).toBe(saved);
+    expect(withPinChange(saved, { kind: "pin", id: QUOTES, pinned: false })).toBe(saved);
   });
 
   test("moves a pinned passage to just before another", () => {
@@ -76,12 +63,8 @@ describe("the order of pinned passages before the server replies", () => {
   test("won't move a passage that isn't pinned, or before one that isn't", () => {
     const saved = pins(TASKS, IDEAS);
 
-    expect(
-      withPinChange(saved, { kind: "move", id: QUOTES, target: TASKS }),
-    ).toBe(saved);
-    expect(
-      withPinChange(saved, { kind: "move", id: TASKS, target: DATES }),
-    ).toBe(saved);
+    expect(withPinChange(saved, { kind: "move", id: QUOTES, target: TASKS })).toBe(saved);
+    expect(withPinChange(saved, { kind: "move", id: TASKS, target: DATES })).toBe(saved);
   });
 });
 

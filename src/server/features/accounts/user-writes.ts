@@ -1,9 +1,6 @@
 import { and, eq, isNotNull, like, type SQL, sql } from "drizzle-orm";
 import type { UserId } from "@/domain/shared/ids.ts";
-import {
-  LINK_EMAIL,
-  SIGN_IN_LINK_PREFIX,
-} from "@/server/features/accounts/better-auth.ts";
+import { LINK_EMAIL, SIGN_IN_LINK_PREFIX } from "@/server/features/accounts/better-auth.ts";
 import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { unsavedFighters } from "@/server/shared/db/account-write-lock.ts";
 import { getDb } from "@/server/shared/db/client.ts";
@@ -73,10 +70,7 @@ async function saveUserName(owner: UserId, name: string): Promise<void> {
   expireOwnRead(owner, "user");
 }
 
-async function saveTimeZone(
-  owner: UserId,
-  timeZone: string,
-): Promise<"saved" | "missing"> {
+async function saveTimeZone(owner: UserId, timeZone: string): Promise<"saved" | "missing"> {
   const [saved] = await writeTransaction(
     "saveTimeZone",
     async (tx) => {

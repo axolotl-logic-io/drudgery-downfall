@@ -1,13 +1,7 @@
-import {
-  addInvitee,
-  addMember,
-} from "#tests/shared/stored-members-test-kit.ts";
+import { addInvitee, addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
-import {
-  readTasksNow,
-  startingPassages,
-} from "#tests/shared/test-database/page-reads-test-kit.ts";
+import { readTasksNow, startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
@@ -19,13 +13,7 @@ import { events } from "@/server/shared/db/tables/events.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { localDate } from "@/shared/local-date.ts";
 
-const ROLES = [
-  "owner",
-  "member",
-  "pending invitee",
-  "removed member",
-  "stranger",
-] as const;
+const ROLES = ["owner", "member", "pending invitee", "removed member", "stranger"] as const;
 type Role = (typeof ROLES)[number];
 
 async function grimoireWithEveryRole(): Promise<{
@@ -60,28 +48,16 @@ async function grimoireWithEveryRole(): Promise<{
     addMember(owner, grimoire.id, removed),
     addInvitee(owner, grimoire.id, pending),
   ]);
-  const { tasks: tasksPassage, ideas } = await startingPassages(
-    owner.id,
-    grimoire.id,
-  );
+  const { tasks: tasksPassage, ideas } = await startingPassages(owner.id, grimoire.id);
   await writePassageContents(owner.id, grimoire.id, tasksPassage.id, {
     kind: "add",
     text: "Wedge clay",
   });
-  const written = await writePassageContents(
-    owner.id,
-    grimoire.id,
-    tasksPassage.id,
-    {
-      kind: "add",
-      text: "Throw bowls",
-    },
-  );
-  const [first, second] = await readTasksNow(
-    owner.id,
-    grimoire.id,
-    tasksPassage.id,
-  );
+  const written = await writePassageContents(owner.id, grimoire.id, tasksPassage.id, {
+    kind: "add",
+    text: "Throw bowls",
+  });
+  const [first, second] = await readTasksNow(owner.id, grimoire.id, tasksPassage.id);
   if (written.kind !== "saved" || first === undefined || second === undefined) {
     throw new Error("The tasks were not saved");
   }

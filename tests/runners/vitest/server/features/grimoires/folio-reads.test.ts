@@ -1,8 +1,5 @@
 import { describe, expect, test } from "vitest";
-import {
-  savedParagraph,
-  testEssay,
-} from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
+import { savedParagraph, testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { savedPassage } from "#tests/shared/test-database/data-test-kit.ts";
 import {
@@ -10,11 +7,7 @@ import {
   startingPassages,
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import {
-  bookBib,
-  zoteroGrimoire,
-  zoteroPassageOf,
-} from "#tests/shared/zotero/zotero-test-kit.ts";
+import { bookBib, zoteroGrimoire, zoteroPassageOf } from "#tests/shared/zotero/zotero-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
@@ -35,11 +28,7 @@ async function addTask(
   });
 }
 
-async function addParagraph(
-  owner: User,
-  essay: EssayAddress,
-  content: string,
-): Promise<void> {
+async function addParagraph(owner: User, essay: EssayAddress, content: string): Promise<void> {
   savedParagraph(
     await saveParagraph(owner.id, essay, {
       place: { kind: "end" },
@@ -103,8 +92,6 @@ describe("a grimoire's passage summaries", () => {
       { name: "River towns", words: 8 },
       { name: "Not started", words: 0 },
     ]);
-    expect(folio?.tallies?.tallies.map(({ text }) => text)).toStrictEqual([
-      "Words written",
-    ]);
+    expect(folio?.tallies?.tallies.map(({ text }) => text)).toStrictEqual(["Words written"]);
   });
 });

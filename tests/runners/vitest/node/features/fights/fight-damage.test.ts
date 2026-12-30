@@ -11,11 +11,7 @@ import {
   sampleReplay,
   savedWords,
 } from "#tests/runners/vitest/shared/health-test-kit.ts";
-import {
-  GLUTTON,
-  GNOME,
-  sampleMonster,
-} from "#tests/shared/fight-view-test-kit.ts";
+import { GLUTTON, GNOME, sampleMonster } from "#tests/shared/fight-view-test-kit.ts";
 import { HEALING, MAX_HEALTH } from "@/data/features/health/health.ts";
 import { fightView } from "@/shared/features/fights/fight-view.ts";
 
@@ -44,9 +40,7 @@ describe("check-off damage replay", () => {
       ],
     });
 
-    expect(activity.health).toBe(
-      MAX_HEALTH - missed * monster.missedRecurring + HEALING,
-    );
+    expect(activity.health).toBe(MAX_HEALTH - missed * monster.missedRecurring + HEALING);
     expect(activity.fight?.hitPointsLeft).toBe(monster.hitPoints - damage);
   });
 
@@ -72,11 +66,9 @@ describe("check-off damage replay", () => {
     );
     const tasks = subjects.map((text) => daily(text, { cadence: undefined }));
     const checkOffs = subjects.map((subject, index) =>
-      event(
-        "checking-off",
-        new Date(NOW.getTime() - subjects.length + index).toISOString(),
-        { taskKey: subject },
-      ),
+      event("checking-off", new Date(NOW.getTime() - subjects.length + index).toISOString(), {
+        taskKey: subject,
+      }),
     );
     const slain = sampleActivity({
       tasks,
@@ -98,9 +90,7 @@ describe("check-off damage replay", () => {
     expect(slain.fight).toBeUndefined();
     expect(restored.fightResult).toBeUndefined();
     expect(restored.fight?.hitPointsLeft).toBe(2);
-    expect(entries).not.toContainEqual(
-      expect.objectContaining({ kind: "slaying" }),
-    );
+    expect(entries).not.toContainEqual(expect.objectContaining({ kind: "slaying" }));
 
     const card = fightView(restored);
 
@@ -112,15 +102,11 @@ describe("check-off damage replay", () => {
     const { activity, entries } = sampleReplay({
       tasks: [daily(BANK, { cadence: undefined, done: true })],
       fights: [sampleFight(new Date("2026-11-28T10:00:00Z"))],
-      events: [
-        event("checking-off", "2026-11-28T09:00:00Z", { taskKey: BANK }),
-      ],
+      events: [event("checking-off", "2026-11-28T09:00:00Z", { taskKey: BANK })],
     });
 
     expect(activity.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints);
-    expect(entries).toContainEqual(
-      expect.objectContaining({ kind: "checking-off", hits: [] }),
-    );
+    expect(entries).toContainEqual(expect.objectContaining({ kind: "checking-off", hits: [] }));
   });
 
   test("an open one-off task costs no health through midnight", () => {
@@ -141,33 +127,27 @@ describe("stat sheet replay", () => {
     { monster: sampleMonster("troglodyte"), written: 300, lost: 1 },
     { monster: sampleMonster("troglodyte"), written: 350, lost: 0 },
     { monster: sampleMonster("daemon"), written: 0, lost: 14 },
-  ])(
-    "$monster.name takes $lost health after $written words",
-    ({ monster, written, lost }) => {
-      const activity = sampleActivity({
-        fights: [{ ...sampleFight(new Date("2026-11-27T14:00:00Z")), monster }],
-        words: [savedWords(written, "2026-11-27T15:00:00Z")],
-      });
+  ])("$monster.name takes $lost health after $written words", ({ monster, written, lost }) => {
+    const activity = sampleActivity({
+      fights: [{ ...sampleFight(new Date("2026-11-27T14:00:00Z")), monster }],
+      words: [savedWords(written, "2026-11-27T15:00:00Z")],
+    });
 
-      expect(activity.health).toBe(MAX_HEALTH - lost);
-    },
-  );
+    expect(activity.health).toBe(MAX_HEALTH - lost);
+  });
 
   test.for([
     { monster: sampleMonster("troglodyte"), damage: 2.4 },
     { monster: sampleMonster("gnome"), damage: 0 },
     { monster: GLUTTON, damage: 0 },
-  ])(
-    "$monster.name takes $damage hit points from 120 words",
-    ({ monster, damage }) => {
-      const activity = sampleActivity({
-        fights: [{ ...sampleFight(NOW_START), monster }],
-        words: [savedWords(SAMPLE_WORDS, "2026-11-28T10:00:00Z")],
-      });
+  ])("$monster.name takes $damage hit points from 120 words", ({ monster, damage }) => {
+    const activity = sampleActivity({
+      fights: [{ ...sampleFight(NOW_START), monster }],
+      words: [savedWords(SAMPLE_WORDS, "2026-11-28T10:00:00Z")],
+    });
 
-      expect(activity.fight?.hitPointsLeft).toBe(monster.hitPoints - damage);
-    },
-  );
+    expect(activity.fight?.hitPointsLeft).toBe(monster.hitPoints - damage);
+  });
 
   test.for([
     { bite: 4, health: HEALTH_AFTER_ALL_ATTACKS, outcome: undefined },
@@ -197,9 +177,7 @@ describe("stat sheet replay", () => {
     const startedAt = new Date("2026-11-27T14:00:00Z");
     const activity = sampleActivity({
       tasks: [daily(BANK, { cadence: undefined })],
-      events: [
-        event("checking-off", "2026-11-28T08:00:00Z", { taskKey: BANK }),
-      ],
+      events: [event("checking-off", "2026-11-28T08:00:00Z", { taskKey: BANK })],
       fights: [{ ...sampleFight(startedAt), monster }],
     });
 

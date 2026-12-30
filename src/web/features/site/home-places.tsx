@@ -2,11 +2,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { JSX } from "react";
 import { Icon } from "@/web/base/icon.tsx";
-import {
-  BADLANDS_PLACE,
-  GRIMOIRES_PLACE,
-  TIMER_PLACE,
-} from "@/web/features/site/places.ts";
+import { BADLANDS_PLACE, GRIMOIRES_PLACE, TIMER_PLACE } from "@/web/features/site/places.ts";
 
 const PLACES = [GRIMOIRES_PLACE, TIMER_PLACE, BADLANDS_PLACE] as const;
 
@@ -17,10 +13,7 @@ function HomePlaces(): JSX.Element {
       <h1 className="sr-only" data-trail-heading="">
         {t("home.heading")}
       </h1>
-      <nav
-        aria-label={t("sitePanel.placesLabel")}
-        className="@container min-w-0 flex-1"
-      >
+      <nav aria-label={t("sitePanel.placesLabel")} className="@container min-w-0 flex-1">
         <ul className="flex flex-wrap items-center justify-center gap-x-1.5">
           {PLACES.map(({ href, icon, label }) => (
             <li

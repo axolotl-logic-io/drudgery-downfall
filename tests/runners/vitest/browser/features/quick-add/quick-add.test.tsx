@@ -11,10 +11,7 @@ import {
 import { t } from "#tests/shared/site-text.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
-import {
-  PASSAGE_WORD_MAX,
-  TASK_LINE_MAX,
-} from "@/shared/constants/passages.ts";
+import { PASSAGE_WORD_MAX, TASK_LINE_MAX } from "@/shared/constants/passages.ts";
 import {
   OTHER_GRIMOIRE,
   openQuickAdd,
@@ -31,9 +28,7 @@ describe("the Quick Add dialog", () => {
     test("asks for the task, then the grimoire, then the passage, and starts again once saved", async () => {
       vi.mocked(usePathname).mockReturnValue(`/grimoires/${FOX_GRIMOIRE.id}`);
       const reply = Promise.withResolvers<QuickAddResult>();
-      const saveAction = vi
-        .fn<QuickAddInputs["saveAction"]>()
-        .mockReturnValueOnce(reply.promise);
+      const saveAction = vi.fn<QuickAddInputs["saveAction"]>().mockReturnValueOnce(reply.promise);
       await openQuickAdd({ saveAction });
 
       const dialog = quickAdd.dialog();
@@ -41,18 +36,14 @@ describe("the Quick Add dialog", () => {
 
       await expect.element(sitePanel.dialog()).not.toBeInTheDocument();
       await expect.element(text).toHaveFocus();
-      await expect
-        .element(quickAdd.grimoire(FOX_GRIMOIRE.name))
-        .not.toBeInTheDocument();
+      await expect.element(quickAdd.grimoire(FOX_GRIMOIRE.name)).not.toBeInTheDocument();
 
       await quickAdd.toGrimoireButton().click();
 
       await expect
         .element(text)
         .toHaveAccessibleDescription(
-          containing(
-            t("quickAdd.problem", { problem: "missing", max: TASK_LINE_MAX }),
-          ),
+          containing(t("quickAdd.problem", { problem: "missing", max: TASK_LINE_MAX })),
         );
       await expect.element(text).toHaveFocus();
 
@@ -116,18 +107,14 @@ describe("the Quick Add dialog", () => {
 
       await expect.element(quickAdd.text()).toHaveValue("Glaze the blue bowl");
       await expect.element(quickAdd.text()).toHaveFocus();
-      await expect
-        .element(quickAdd.backButton("grimoire"))
-        .not.toBeInTheDocument();
+      await expect.element(quickAdd.backButton("grimoire")).not.toBeInTheDocument();
     });
 
     test("a new task passage needs a name, and is offered for the next task", async () => {
-      const saveAction = vi
-        .fn<QuickAddInputs["saveAction"]>()
-        .mockResolvedValueOnce({
-          kind: "saved",
-          newPassage: { id: STUDIO_ID, name: "Studio", type: "task" },
-        });
+      const saveAction = vi.fn<QuickAddInputs["saveAction"]>().mockResolvedValueOnce({
+        kind: "saved",
+        newPassage: { id: STUDIO_ID, name: "Studio", type: "task" },
+      });
       await openQuickAdd({ saveAction });
       await quickAdd.toPassages("Mix the slip");
       await quickAdd.newPassage().click();
@@ -172,9 +159,7 @@ describe("the Quick Add dialog", () => {
       await quickAdd.toPassages("Mix the slip");
 
       await expect.element(quickAdd.newPassageName()).toHaveFocus();
-      await expect
-        .element(quickAdd.dialog().getByRole("radio"))
-        .not.toBeInTheDocument();
+      await expect.element(quickAdd.dialog().getByRole("radio")).not.toBeInTheDocument();
     });
 
     test("a repeating task goes only in a task passage, and the next one starts as one-off", async () => {
@@ -189,9 +174,7 @@ describe("the Quick Add dialog", () => {
       await quickAdd.toPassages("Sweep the studio");
 
       await expect.element(quickAdd.passage("Plans")).toBeChecked();
-      await expect
-        .element(quickAdd.passage("Sketches", "tally"))
-        .not.toBeInTheDocument();
+      await expect.element(quickAdd.passage("Sketches", "tally")).not.toBeInTheDocument();
       await expect
         .element(quickAdd.dialog().getByText(t("quickAdd.onlyTaskPassages")))
         .toBeVisible();
@@ -217,21 +200,17 @@ describe("the Quick Add dialog", () => {
       await checkbox.click();
       await quickAdd.toPassages("Sweep the studio");
 
-      await expect
-        .element(quickAdd.passage("Sketches", "tally"))
-        .not.toBeInTheDocument();
+      await expect.element(quickAdd.passage("Sketches", "tally")).not.toBeInTheDocument();
       await expect.element(checkbox).not.toBeInTheDocument();
 
       await quickAdd.submitButton().click();
 
-      await expect
-        .element(quickAdd.dialog().getByRole("status"))
-        .toHaveTextContent(
-          t("quickAdd.savedCheckedOff", {
-            passage: "Plans",
-            grimoire: OTHER_GRIMOIRE.name,
-          }),
-        );
+      await expect.element(quickAdd.dialog().getByRole("status")).toHaveTextContent(
+        t("quickAdd.savedCheckedOff", {
+          passage: "Plans",
+          grimoire: OTHER_GRIMOIRE.name,
+        }),
+      );
       expect(saveAction).toHaveBeenCalledExactlyOnceWith({
         grimoireId: OTHER_GRIMOIRE.id,
         passageId: PLANS_ID,
@@ -257,9 +236,7 @@ describe("the Quick Add dialog", () => {
       await expect
         .element(dialog.getByRole("status"))
         .toHaveTextContent(t("passages.undoneChange"));
-      expect(changeTaskAction).toHaveBeenCalledExactlyOnceWith(
-        UNDOABLE.historyRequest,
-      );
+      expect(changeTaskAction).toHaveBeenCalledExactlyOnceWith(UNDOABLE.historyRequest);
     });
 
     test("the notice of a saved task goes as the next one saves", async () => {
@@ -342,15 +319,11 @@ describe("the Quick Add dialog", () => {
         .element(dialog.getByRole("alert"))
         .toHaveTextContent(t("quickAdd.passageUnavailable"));
       await expect
-        .element(
-          dialog.getByRole(...named("button", t("site.closeNotification"))),
-        )
+        .element(dialog.getByRole(...named("button", t("site.closeNotification"))))
         .not.toBeInTheDocument();
       await expect.element(quickAdd.passage("Plans")).toBeChecked();
       await expect.element(save).toHaveFocus();
-      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
-        PHONE_VIEWPORT.width,
-      );
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(PHONE_VIEWPORT.width);
 
       await userEvent.keyboard("{Enter}");
 

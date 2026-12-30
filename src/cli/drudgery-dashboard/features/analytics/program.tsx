@@ -1,17 +1,10 @@
 import process from "node:process";
 import { render } from "ink";
 import { CommandError } from "@/cli/base/command-error.ts";
-import {
-  parseTyped,
-  programParser,
-  withHelp,
-} from "@/cli/base/command-line.ts";
+import { parseTyped, programParser, withHelp } from "@/cli/base/command-line.ts";
 import { explainFailure } from "@/cli/base/explain-failure.ts";
 import { Dashboard } from "@/cli/drudgery-dashboard/features/analytics/dashboard.tsx";
-import {
-  RANGE_NAMES,
-  type Range,
-} from "@/cli/drudgery-dashboard/features/analytics/reports.ts";
+import { RANGE_NAMES, type Range } from "@/cli/drudgery-dashboard/features/analytics/reports.ts";
 import { WHO_OPTIONS } from "@/cli/shared/report-choices.ts";
 import { siteOrigin } from "@/cli/shared/settings.ts";
 

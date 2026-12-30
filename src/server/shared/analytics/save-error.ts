@@ -26,9 +26,7 @@ function fingerprintOf({
   route,
   facts: { name, code, message },
 }: ErrorReport): string {
-  return hexSha256(
-    JSON.stringify([source, name, operation, code, message, route]),
-  );
+  return hexSha256(JSON.stringify([source, name, operation, code, message, route]));
 }
 
 function wait(report: ErrorReport): void {
@@ -60,10 +58,9 @@ function printDropped(): void {
 async function saveWaiting(): Promise<void> {
   nextSave = undefined;
   printDropped();
-  const reports = [
-    ...waiting.browser.values(),
-    ...waiting.server.values(),
-  ].toSorted((left, right) => (left.fingerprint < right.fingerprint ? -1 : 1));
+  const reports = [...waiting.browser.values(), ...waiting.server.values()].toSorted(
+    (left, right) => (left.fingerprint < right.fingerprint ? -1 : 1),
+  );
   waiting.browser.clear();
   waiting.server.clear();
   await errorWrite("saveError", (tx) => insertErrors(tx, reports));

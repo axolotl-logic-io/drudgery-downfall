@@ -36,14 +36,10 @@ function hasExportModifier(node: ts.HasModifiers): boolean {
   if (modifiers === undefined) {
     return false;
   }
-  return modifiers.some(
-    (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword,
-  );
+  return modifiers.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword);
 }
 
-function collectExportedValueNames(
-  sourceFile: ts.SourceFile,
-): readonly string[] {
+function collectExportedValueNames(sourceFile: ts.SourceFile): readonly string[] {
   const names = new Set<string>();
   for (const statement of sourceFile.statements) {
     if (
@@ -63,10 +59,7 @@ function collectExportedValueNames(
       hasExportModifier(statement)
     ) {
       names.add(statement.name.text);
-    } else if (
-      ts.isVariableStatement(statement) &&
-      hasExportModifier(statement)
-    ) {
+    } else if (ts.isVariableStatement(statement) && hasExportModifier(statement)) {
       for (const declaration of statement.declarationList.declarations) {
         if (ts.isIdentifier(declaration.name)) {
           names.add(declaration.name.text);
@@ -87,11 +80,7 @@ interface ActionMocks {
   readonly caller: "story" | "test";
 }
 
-function mockServerActionsPlugin({
-  mockImport,
-  mock,
-  caller,
-}: ActionMocks): Plugin {
+function mockServerActionsPlugin({ mockImport, mock, caller }: ActionMocks): Plugin {
   return {
     name: "mock-server-actions",
     enforce: "pre",
@@ -101,12 +90,7 @@ function mockServerActionsPlugin({
       }
       const [pathname = ""] = id.split("?");
       const source = await readFile(pathname, "utf8");
-      const sourceFile = ts.createSourceFile(
-        pathname,
-        source,
-        ts.ScriptTarget.Latest,
-        true,
-      );
+      const sourceFile = ts.createSourceFile(pathname, source, ts.ScriptTarget.Latest, true);
       if (!hasUseServerDirective(sourceFile)) {
         return null;
       }

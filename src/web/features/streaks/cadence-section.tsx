@@ -18,8 +18,7 @@ import { PeriodHeading } from "@/web/features/streaks/period-heading.tsx";
 import { StreakSquare } from "@/web/features/streaks/streak-square.tsx";
 import { formatCount } from "@/web/shared/utils/count.ts";
 
-const ROW =
-  "grid grid-cols-streak items-center @max-streak-table:grid-cols-streak-compact";
+const ROW = "grid grid-cols-streak items-center @max-streak-table:grid-cols-streak-compact";
 
 interface TaskRow extends MarkRow {
   readonly grimoire: StreakGrimoire["grimoire"];
@@ -58,9 +57,7 @@ function RecurringTaskRow({
   const t = useTranslations();
   const { grimoire, streak } = row;
   return (
-    <tr
-      className={mergeClasses(ROW, "border-line-row border-t first:border-t-0")}
-    >
+    <tr className={mergeClasses(ROW, "border-line-row border-t first:border-t-0")}>
       <th
         className="py-2 ps-3 text-start font-normal wrap-anywhere @max-streak-table:col-span-7 @max-streak-table:row-start-1 @max-streak-table:ps-0 @max-streak-table:pb-0"
         scope="row"
@@ -68,9 +65,7 @@ function RecurringTaskRow({
         <span className="flex flex-wrap items-baseline gap-x-2">
           {row.text}
           <span className="text-xs text-muted">
-            <TextLink href={grimoirePath(grimoire.id)}>
-              {grimoire.name}
-            </TextLink>
+            <TextLink href={grimoirePath(grimoire.id)}>{grimoire.name}</TextLink>
           </span>
         </span>
       </th>
@@ -132,20 +127,11 @@ function CadenceSection({
             className="flex flex-col py-1 text-start @max-streak-table:col-span-full @max-streak-table:flex-row @max-streak-table:items-baseline @max-streak-table:gap-x-2 @max-streak-table:pb-0"
             scope="col"
           >
-            <span className="font-semibold">
-              {t(`cadence.${cadence}.label`)}
-            </span>
-            <span className="text-xs font-normal text-muted">
-              {t(`cadence.${cadence}.starts`)}
-            </span>
+            <span className="font-semibold">{t(`cadence.${cadence}.label`)}</span>
+            <span className="text-xs font-normal text-muted">{t(`cadence.${cadence}.starts`)}</span>
           </th>
           {dates.map((date) => (
-            <PeriodHeading
-              cadence={cadence}
-              key={date}
-              start={date}
-              today={today}
-            />
+            <PeriodHeading cadence={cadence} key={date} start={date} today={today} />
           ))}
           <th className="self-end py-1 text-end text-xs text-muted" scope="col">
             {t("home.streakColumn")}

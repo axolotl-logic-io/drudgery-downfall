@@ -15,11 +15,7 @@ function isHydratedOnServer(): boolean {
 }
 
 function useIsHydrated(): boolean {
-  return useSyncExternalStore(
-    subscribeToNothing,
-    isHydratedInBrowser,
-    isHydratedOnServer,
-  );
+  return useSyncExternalStore(subscribeToNothing, isHydratedInBrowser, isHydratedOnServer);
 }
 
 function useSettling(): "" | undefined {

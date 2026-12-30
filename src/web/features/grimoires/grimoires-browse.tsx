@@ -13,10 +13,7 @@ import type { PinChange } from "@/domain/features/passages/passage-pin-layout.ts
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import type { GrimoireFolio } from "@/shared/features/grimoires/grimoires-view.ts";
-import {
-  pinRows,
-  withPinChange,
-} from "@/shared/features/passages/passage-pin-layout.ts";
+import { pinRows, withPinChange } from "@/shared/features/passages/passage-pin-layout.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
 import { FolioSection } from "@/web/base/folio-section.tsx";
@@ -66,11 +63,7 @@ function GrimoiresBrowse({
   readonly folios: readonly GrimoireFolio[];
 }): JSX.Element {
   const t = useTranslations();
-  const { pins, save, pin, move } = usePinSaver<
-    GrimoireId,
-    GrimoirePin,
-    ShowsChange
-  >({
+  const { pins, save, pin, move } = usePinSaver<GrimoireId, GrimoirePin, ShowsChange>({
     saved: savedPins,
     reduce: withGrimoiresChange,
     write: changeGrimoirePinAction,
@@ -79,14 +72,9 @@ function GrimoiresBrowse({
   });
   const [showDeleted, setShowDeleted] = useState<boolean>(false);
   const tableHeadingId = useId();
-  function choosePassages(
-    id: GrimoireId,
-    passages: readonly PassageId[],
-  ): void {
+  function choosePassages(id: GrimoireId, passages: readonly PassageId[]): void {
     reportAsyncEventFailure(
-      save({ kind: "shows", id, passages }, () =>
-        setGrimoirePinPassagesAction(id, passages),
-      ),
+      save({ kind: "shows", id, passages }, () => setGrimoirePinPassagesAction(id, passages)),
     );
   }
   function toggleDeleted(): void {
@@ -96,17 +84,10 @@ function GrimoiresBrowse({
   const folioById = new Map(folios.map((folio) => [folio.id, folio]));
   const pinById = new Map(pins.map((each) => [each.id, each]));
   const shownById = new Map(
-    pins.map(({ id, shownPassageIds }) => [
-      id,
-      shownFolios(folioById.get(id), shownPassageIds),
-    ]),
+    pins.map(({ id, shownPassageIds }) => [id, shownFolios(folioById.get(id), shownPassageIds)]),
   );
-  const listed = entries.filter(
-    ({ grimoire }) => showDeleted || grimoire.status !== "deleted",
-  );
-  const emptyText: string | undefined = listed.some(
-    ({ grimoire }) => grimoire.status === "active",
-  )
+  const listed = entries.filter(({ grimoire }) => showDeleted || grimoire.status !== "deleted");
+  const emptyText: string | undefined = listed.some(({ grimoire }) => grimoire.status === "active")
     ? t("grimoiresPage.emptyPins", {
         button: t("grimoireOverview.pinAction"),
         list: t("grimoiresPage.all"),
@@ -134,8 +115,7 @@ function GrimoiresBrowse({
                 id,
                 label: entry.grimoire.name,
                 paired:
-                  row.length === 2 &&
-                  row.every((each) => (shownById.get(each)?.length ?? 0) < 2),
+                  row.length === 2 && row.every((each) => (shownById.get(each)?.length ?? 0) < 2),
                 card: (
                   <PinnedGrimoireCard
                     entry={entry}
@@ -153,9 +133,7 @@ function GrimoiresBrowse({
       <FolioSection aria-labelledby={tableHeadingId}>
         <SectionHead id={tableHeadingId} title={t("grimoiresPage.all")} />
         {listed.length === 0 && (
-          <Notice>
-            {t("grimoiresPage.none", { button: t("newGrimoire.open") })}
-          </Notice>
+          <Notice>{t("grimoiresPage.none", { button: t("newGrimoire.open") })}</Notice>
         )}
         {listed.length > 0 && (
           <PinTable
@@ -164,8 +142,7 @@ function GrimoiresBrowse({
             pinned={new Set(pinById.keys())}
             onPin={pin}
             rows={listed.map((entry) => {
-              const { grimoire, resting, passageCount, openTasks, activity } =
-                entry;
+              const { grimoire, resting, passageCount, openTasks, activity } = entry;
               return {
                 id: grimoire.id,
                 name: grimoire.name,
@@ -184,12 +161,7 @@ function GrimoiresBrowse({
         )}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <NewGrimoire />
-          <Button
-            variant="link"
-            size="sm"
-            onClick={toggleDeleted}
-            aria-expanded={showDeleted}
-          >
+          <Button variant="link" size="sm" onClick={toggleDeleted} aria-expanded={showDeleted}>
             {deletedLabel}
           </Button>
         </div>

@@ -56,13 +56,7 @@ function ContextSheet({ busy }: { readonly busy: boolean }): JSX.Element {
       title={t("essay.contextTitle")}
       closeLabel={t("essay.close")}
       trigger={
-        <Button
-          size="sm"
-          docked={true}
-          variant="secondary"
-          disabled={busy}
-          icon="sidebar"
-        >
+        <Button size="sm" docked={true} variant="secondary" disabled={busy} icon="sidebar">
           {t("essay.context")}
         </Button>
       }
@@ -99,17 +93,9 @@ function ContextParagraph({
     onOpen(paragraph);
   }
   const section = paragraph.section ?? t("essay.noSection");
-  const label =
-    position === undefined
-      ? section
-      : t("essay.contextSection", { position, section });
+  const label = position === undefined ? section : t("essay.contextSection", { position, section });
   return (
-    <Button
-      variant="excerpt"
-      className="block"
-      disabled={busy}
-      onClick={select}
-    >
+    <Button variant="excerpt" className="block" disabled={busy} onClick={select}>
       <span className="font-heading text-sm italic">{label}</span>
       <span className="block text-sm leading-relaxed whitespace-pre-wrap">
         {paragraphText(paragraph)}
@@ -130,11 +116,7 @@ function SurroundingParagraphs({
   readonly children: ReactNode;
 }): JSX.Element {
   const t = useTranslations();
-  const { before, after, beforeLabel, afterLabel } = contextParagraphs(
-    t,
-    useContextMode(),
-    view,
-  );
+  const { before, after, beforeLabel, afterLabel } = contextParagraphs(t, useContextMode(), view);
   return (
     <>
       {before.map((paragraph) => (

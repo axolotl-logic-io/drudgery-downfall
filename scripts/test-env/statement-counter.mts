@@ -1,11 +1,7 @@
 // Next's storage modules need the globals that this one sets.
 import "next/dist/server/node-environment-baseline.js";
 import { AsyncLocalStorage } from "node:async_hooks";
-import type {
-  IncomingMessage,
-  RequestListener,
-  ServerResponse,
-} from "node:http";
+import type { IncomingMessage, RequestListener, ServerResponse } from "node:http";
 import {
   type RequestStore,
   type WorkUnitStore,
@@ -131,10 +127,7 @@ function labelOf(request: IncomingMessage): string | undefined {
   return undefined;
 }
 
-function countedRequest(
-  request: IncomingMessage,
-  response: ServerResponse,
-): CountedRequest {
+function countedRequest(request: IncomingMessage, response: ServerResponse): CountedRequest {
   const finished = Promise.withResolvers<void>();
   response.once("close", finished.resolve);
   return {
@@ -181,10 +174,7 @@ function countStatements(handle: RequestListener): RequestListener {
       return;
     }
     const counted = countedRequest(request, response);
-    requestsByLabel.set(label, [
-      ...(requestsByLabel.get(label) ?? []),
-      counted,
-    ]);
+    requestsByLabel.set(label, [...(requestsByLabel.get(label) ?? []), counted]);
     currentRequest.run(counted, () => handle(request, response));
   };
 }

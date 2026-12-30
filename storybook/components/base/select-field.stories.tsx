@@ -1,9 +1,6 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import {
-  CADENCE_OPTIONS,
-  openCadenceList,
-} from "#storybook/shared/cadence-select.ts";
+import { CADENCE_OPTIONS, openCadenceList } from "#storybook/shared/cadence-select.ts";
 import { SelectField } from "@/web/base/field.tsx";
 
 const meta = preview.meta({

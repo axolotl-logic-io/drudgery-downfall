@@ -24,10 +24,7 @@ interface PageLoad {
   readonly statements: readonly SentStatement[];
 }
 
-async function loadWithEmptyCache(
-  request: APIRequestContext,
-  path: string,
-): Promise<PageLoad> {
+async function loadWithEmptyCache(request: APIRequestContext, path: string): Promise<PageLoad> {
   const label = crypto.randomUUID();
   const response = await request.get(path, {
     headers: { [STATEMENT_LABEL_HEADER]: label, [EMPTY_CACHE_HEADER]: "1" },
@@ -48,13 +45,11 @@ function describeStatements(
   statements: readonly SentStatement[],
 ): string {
   const lines = statements.map(
-    ({ text }, index) =>
-      `${index + 1}. ${text.replaceAll(/\s+/gu, " ").trim()}`,
+    ({ text }, index) => `${index + 1}. ${text.replaceAll(/\s+/gu, " ").trim()}`,
   );
-  return [
-    `${name} may send ${limit} statements and sent ${statements.length}:`,
-    ...lines,
-  ].join("\n");
+  return [`${name} may send ${limit} statements and sent ${statements.length}:`, ...lines].join(
+    "\n",
+  );
 }
 
 export type { PageLoad };

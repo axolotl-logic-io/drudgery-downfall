@@ -39,14 +39,8 @@ describe("a selected tile's placement controls", () => {
         <TilePlacement id={TILE_ID} />
       </ReorderContext>,
     );
-    await page
-      .getByRole(...named("combobox", t("reorder.relativeTo")))
-      .selectOptions("reading");
-    await click(
-      page.getByRole(
-        ...named("button", t("reorder.place.left", { text: "Reading" })),
-      ),
-    );
+    await page.getByRole(...named("combobox", t("reorder.relativeTo"))).selectOptions("reading");
+    await click(page.getByRole(...named("button", t("reorder.place.left", { text: "Reading" }))));
 
     expect(placeTile).toHaveBeenCalledExactlyOnceWith("reading", "left");
   });

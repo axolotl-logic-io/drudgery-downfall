@@ -1,12 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { runTyped } from "#tests/runners/vitest/shared/program-test-kit.ts";
-import {
-  type Command,
-  command,
-  commandGroup,
-  noOptions,
-  type Parser,
-} from "@/cli/base/command.ts";
+import { type Command, command, commandGroup, noOptions, type Parser } from "@/cli/base/command.ts";
 import { CommandError } from "@/cli/base/command-error.ts";
 import { runProgram } from "@/cli/base/run-program.ts";
 
@@ -86,21 +80,18 @@ describe(runProgram, () => {
   });
 
   test("prints text without --json", async () => {
-    await expect(
-      runTyped(COMMANDS, ["notes", "show", "note-1"]),
-    ).resolves.toStrictEqual({ status: 0, stdout: "note-1\n", stderr: "" });
+    await expect(runTyped(COMMANDS, ["notes", "show", "note-1"])).resolves.toStrictEqual({
+      status: 0,
+      stdout: "note-1\n",
+      stderr: "",
+    });
   });
 
   test("removes characters that could change the terminal", async () => {
-    await expect(
-      runTyped(COMMANDS, ["notes", "show", COLORED]),
-    ).resolves.toMatchObject({ stdout: "a [31mb c d \n" });
-    const { stdout } = await runTyped(COMMANDS, [
-      "notes",
-      "show",
-      "--json",
-      "a\u001b\u202e\u009b",
-    ]);
+    await expect(runTyped(COMMANDS, ["notes", "show", COLORED])).resolves.toMatchObject({
+      stdout: "a [31mb c d \n",
+    });
+    const { stdout } = await runTyped(COMMANDS, ["notes", "show", "--json", "a\u001b\u202e\u009b"]);
     expect(stdout).toContain(String.raw`"a\u001b\u202e\u009b"`);
     await expect(runTyped(COMMANDS, ["break"])).resolves.toStrictEqual({
       status: 1,
@@ -119,10 +110,7 @@ describe(runProgram, () => {
     [["note"], "Did you mean notes?"],
     [["notes", "lsit"], "Did you mean list?"],
     [["unrelated"], "Unknown argument: unrelated"],
-    [
-      ["notes", "show"],
-      "Not enough non-option arguments: got 0, need at least 1",
-    ],
+    [["notes", "show"], "Not enough non-option arguments: got 0, need at least 1"],
     [["notes", "show", "a", "b"], "Unknown argument: b"],
     [["notes", "list", "a"], "Unknown argument: a"],
     [["notes", "list", "--sinse"], "Unknown argument: sinse"],
@@ -140,9 +128,9 @@ describe(runProgram, () => {
   });
 
   test("keeps a number as it was typed", async () => {
-    await expect(
-      runTyped(COMMANDS, ["notes", "show", "00123"]),
-    ).resolves.toMatchObject({ stdout: "00123\n" });
+    await expect(runTyped(COMMANDS, ["notes", "show", "00123"])).resolves.toMatchObject({
+      stdout: "00123\n",
+    });
   });
 
   test("uses the last value of a repeated option", async () => {
@@ -173,12 +161,8 @@ describe(runProgram, () => {
 
     expect(group).toMatchObject({ status: 0, stderr: "" });
     expect(group.stdout).toMatch(COMMAND_ROW);
-    await expect(
-      runTyped(COMMANDS, ["notes", "--help"]),
-    ).resolves.toStrictEqual(group);
-    await expect(
-      runTyped(COMMANDS, ["--help", "notes"]),
-    ).resolves.toStrictEqual(group);
+    await expect(runTyped(COMMANDS, ["notes", "--help"])).resolves.toStrictEqual(group);
+    await expect(runTyped(COMMANDS, ["--help", "notes"])).resolves.toStrictEqual(group);
   });
 
   test("shows a command's options, and doesn't run it", async () => {
@@ -186,12 +170,8 @@ describe(runProgram, () => {
 
     expect(list.stdout).toContain("drudgery notes list\n\nList the notes\n");
     expect(list.stdout).toMatch(OPTION_ROW);
-    await expect(
-      runTyped(COMMANDS, ["notes", "list", "--help"]),
-    ).resolves.toStrictEqual(list);
-    await expect(
-      runTyped(COMMANDS, ["notes", "list", "-h"]),
-    ).resolves.toStrictEqual(list);
+    await expect(runTyped(COMMANDS, ["notes", "list", "--help"])).resolves.toStrictEqual(list);
+    await expect(runTyped(COMMANDS, ["notes", "list", "-h"])).resolves.toStrictEqual(list);
   });
 
   test("prints a completion script for the shell", async () => {

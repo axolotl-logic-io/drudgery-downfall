@@ -1,8 +1,4 @@
-function moveBefore(
-  order: readonly string[],
-  id: string,
-  target: string | undefined,
-): string[] {
+function moveBefore(order: readonly string[], id: string, target: string | undefined): string[] {
   const rest = order.filter((each) => each !== id);
   let at = rest.length;
   if (target !== undefined && rest.includes(target)) {
@@ -27,11 +23,7 @@ function transferBy(
   lists: Lists,
   change: (next: Lists) => void,
 ): (id: string, to: string, before: string | undefined) => Promise<boolean> {
-  return (
-    id: string,
-    to: string,
-    before: string | undefined,
-  ): Promise<boolean> => {
+  return (id: string, to: string, before: string | undefined): Promise<boolean> => {
     const next: Record<string, readonly string[]> = {};
     for (const [name, rows] of Object.entries(lists)) {
       next[name] = rows.filter((row) => row !== id);
@@ -48,8 +40,7 @@ function reorderWithin(
   change: (next: Lists) => void,
 ): (id: string, target: string | undefined) => Promise<boolean> {
   const transfer = transferBy(lists, change);
-  return (id: string, target: string | undefined): Promise<boolean> =>
-    transfer(id, name, target);
+  return (id: string, target: string | undefined): Promise<boolean> => transfer(id, name, target);
 }
 
 export type { Lists };

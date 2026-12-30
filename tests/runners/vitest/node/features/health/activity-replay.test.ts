@@ -12,10 +12,7 @@ import { MAX_HEALTH } from "@/data/features/health/health.ts";
 
 describe("activity replay", () => {
   test("applies damage when each grimoire reaches midnight in its time zone", () => {
-    const tasks = [
-      daily("Floss"),
-      daily("Conjugate", { timeZone: "Asia/Tokyo" }),
-    ];
+    const tasks = [daily("Floss"), daily("Conjugate", { timeZone: "Asia/Tokyo" })];
     const fights = [sampleFight(SINCE)];
     const before = sampleActivity({
       now: new Date("2026-11-28T14:59:59Z"),
@@ -43,9 +40,7 @@ describe("activity replay", () => {
   test("does no damage for periods that ended before the user watched the task", () => {
     const activity = sampleActivity({
       fights: [sampleFight(SINCE)],
-      tasks: [
-        daily("Floss", { watchedFrom: new Date("2026-11-27T10:00:00Z") }),
-      ],
+      tasks: [daily("Floss", { watchedFrom: new Date("2026-11-27T10:00:00Z") })],
     });
 
     expect(activity.health).toBe(MAX_HEALTH - GLUTTON.missedRecurring);
@@ -54,9 +49,7 @@ describe("activity replay", () => {
   test("does no damage for periods that ended before the task first repeated", () => {
     const activity = sampleActivity({
       fights: [sampleFight(SINCE)],
-      tasks: [
-        daily("Floss", { recurringSince: new Date("2026-11-27T10:00:00Z") }),
-      ],
+      tasks: [daily("Floss", { recurringSince: new Date("2026-11-27T10:00:00Z") })],
     });
 
     expect(activity.health).toBe(MAX_HEALTH - GLUTTON.missedRecurring);

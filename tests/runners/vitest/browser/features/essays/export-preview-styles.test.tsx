@@ -13,8 +13,7 @@ import { ExportPreview } from "@/web/features/essays/export-preview.tsx";
 import { WORD_PAPER } from "@/web/features/essays/export-word.ts";
 
 const { textSize, lineHeight, margin }: typeof WORD_PAPER = WORD_PAPER;
-const { indent, sectionIndent, sectionIndentLevels }: typeof WORD_PAPER =
-  WORD_PAPER;
+const { indent, sectionIndent, sectionIndentLevels }: typeof WORD_PAPER = WORD_PAPER;
 
 interface Layout {
   readonly kind: ExportBlock["kind"];
@@ -77,9 +76,7 @@ function stylesIn(root: Element, names: readonly string[]): string[][] {
 async function showPreview(format: ExportFormat): Promise<HTMLElement> {
   await setViewport(VIEWPORT);
   const previewRef: RefObject<HTMLDivElement | null> = createRef();
-  await render(
-    <ExportPreview blocks={BLOCKS} format={format} previewRef={previewRef} />,
-  );
+  await render(<ExportPreview blocks={BLOCKS} format={format} previewRef={previewRef} />);
   requireTestCondition(previewRef.current !== null, "No preview");
   return previewRef.current;
 }
@@ -87,10 +84,7 @@ async function showPreview(format: ExportFormat): Promise<HTMLElement> {
 describe("an essay's export preview", () => {
   test("shows each kind of block as the rich text copy does", async () => {
     const preview = await showPreview("rich");
-    const { body } = new DOMParser().parseFromString(
-      exportHtml(BLOCKS),
-      "text/html",
-    );
+    const { body } = new DOMParser().parseFromString(exportHtml(BLOCKS), "text/html");
     const pasted = body.firstElementChild;
     requireTestCondition(pasted !== null, "No pasted root");
     document.body.append(pasted);
@@ -108,12 +102,7 @@ describe("an essay's export preview", () => {
     const preview = await showPreview("word");
 
     expect(
-      stylesIn(preview, [
-        "font-size",
-        "line-height",
-        "padding-left",
-        "text-indent",
-      ]),
+      stylesIn(preview, ["font-size", "line-height", "padding-left", "text-indent"]),
     ).toStrictEqual(
       LAYOUTS.map(({ kind, depth, start, firstLine }) => [
         `${kind} ${depth}`,
@@ -123,8 +112,9 @@ describe("an essay's export preview", () => {
         `text-indent: ${firstLine * INCH}px`,
       ]),
     );
-    expect(
-      Array.from(preview.children, (sheet) => getComputedStyle(sheet).padding),
-    ).toStrictEqual([`${margin * INCH}px`, `${margin * INCH}px`]);
+    expect(Array.from(preview.children, (sheet) => getComputedStyle(sheet).padding)).toStrictEqual([
+      `${margin * INCH}px`,
+      `${margin * INCH}px`,
+    ]);
   });
 });
