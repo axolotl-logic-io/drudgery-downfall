@@ -17,13 +17,13 @@ function useParagraphViewport(): void {
       }
     }
     updateInset();
-    viewport.addEventListener("resize", updateInset);
-    viewport.addEventListener("scroll", updateInset);
-    globalThis.addEventListener("resize", updateInset);
+    const listening = new AbortController();
+    const { signal } = listening;
+    viewport.addEventListener("resize", updateInset, { signal });
+    viewport.addEventListener("scroll", updateInset, { signal });
+    globalThis.addEventListener("resize", updateInset, { signal });
     return (): void => {
-      viewport.removeEventListener("resize", updateInset);
-      viewport.removeEventListener("scroll", updateInset);
-      globalThis.removeEventListener("resize", updateInset);
+      listening.abort();
       root.style.removeProperty(property);
     };
   }, []);

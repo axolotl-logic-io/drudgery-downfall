@@ -127,11 +127,12 @@ function SitePanel({
       slideFromNow(dialog);
       setOpenedAt(undefined);
     }
-    document.addEventListener("pointerdown", closeFromBeside, true);
-    document.addEventListener("focusin", closeFromBeside, true);
+    const listening = new AbortController();
+    const options = { capture: true, signal: listening.signal } as const;
+    document.addEventListener("pointerdown", closeFromBeside, options);
+    document.addEventListener("focusin", closeFromBeside, options);
     return (): void => {
-      document.removeEventListener("pointerdown", closeFromBeside, true);
-      document.removeEventListener("focusin", closeFromBeside, true);
+      listening.abort();
     };
   }, [isOpen, wide]);
 

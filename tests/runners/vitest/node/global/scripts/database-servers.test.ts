@@ -112,6 +112,7 @@ describe("setup", () => {
       rmSync(checkout, { recursive: true, force: true });
     });
     await copyScratchTree(join(ROOT, "scripts"), join(checkout, "scripts"));
+    await copyScratchTree(join(ROOT, "src/shared"), join(checkout, "src/shared"));
     copyFileSync(join(ROOT, "package.json"), join(checkout, "package.json"));
     const tools = join(checkout, "tools");
     ensureScratchDirectory(tools);

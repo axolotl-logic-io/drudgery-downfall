@@ -1,9 +1,10 @@
 import { USAGE_REPORT, type UsageAnswer } from "@/domain/features/analytics/usage-report.ts";
-import { answerThisSite, browserAnswer } from "@/server/features/accounts/browser-access.ts";
+import { answerThisSite } from "@/server/features/accounts/browser-access.ts";
 import { readSmallJson } from "@/server/features/analytics/small-json.ts";
 import { admitUsage } from "@/server/features/analytics/usage-admission.ts";
 import { saveUsageLater } from "@/server/features/analytics/usage-report-writes.ts";
 import { deviceKind } from "@/shared/features/analytics/user-agent.ts";
+import { privateJson } from "@/shared/private-json.ts";
 
 const BODY_MAX_BYTES = 16_384;
 
@@ -12,8 +13,7 @@ const RECORDING: UsageAnswer = { recording: true };
 
 export function POST(request: Request): Promise<Response> {
   return answerThisSite(request, async ({ id }, now) => {
-    const { headers } = request;
-    const admission = await admitUsage(id, headers, now);
+    const admission = await admitUsage(id, now);
     if (admission === "limited") {
       return "limited";
     }
@@ -29,10 +29,10 @@ export function POST(request: Request): Promise<Response> {
       return "invalid";
     }
     if (admission === "off") {
-      return browserAnswer(NOT_RECORDING);
+      return privateJson(NOT_RECORDING);
     }
-    const device = deviceKind(headers.get("user-agent") ?? "");
+    const device = deviceKind(request.headers.get("user-agent") ?? "");
     saveUsageLater({ user: id, device, now }, report.data);
-    return browserAnswer(RECORDING);
+    return privateJson(RECORDING);
   });
 }

@@ -17,10 +17,6 @@ const REFUSAL_STATUS = {
 type BrowserRefusal = keyof typeof REFUSAL_STATUS;
 type BrowserAnswer = (user: User, now: Date) => Promise<Response | BrowserRefusal>;
 
-function browserAnswer(value: object): Response {
-  return Response.json(value, { headers: NO_STORE });
-}
-
 function browserRefusal(refusal: BrowserRefusal): Response {
   return new Response(null, { status: REFUSAL_STATUS[refusal], headers: NO_STORE });
 }
@@ -46,4 +42,4 @@ async function answerThisSite(request: Request, answer: BrowserAnswer): Promise<
   return isFromThisSite(request) ? await answerBrowser(answer) : browserRefusal("other-site");
 }
 
-export { answerBrowser, answerThisSite, browserAnswer, isFromThisSite };
+export { answerBrowser, answerThisSite, browserRefusal, isFromThisSite };

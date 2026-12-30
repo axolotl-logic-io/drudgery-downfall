@@ -1,8 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCallback, useRef } from "react";
+import { useCallback } from "react";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
+import { useLatestAttempt } from "@/web/shared/use-latest-attempt.ts";
 import { useNotification } from "@/web/shared/use-notification.ts";
 
 function useCopyUrl(
@@ -11,10 +12,9 @@ function useCopyUrl(
 ): { readonly copy: () => void; readonly forget: () => void } {
   const t = useTranslations();
   const show = useNotification();
-  const attemptRef = useRef(0);
+  const startAttempt = useLatestAttempt();
   async function write(): Promise<void> {
-    const attempt = attemptRef.current + 1;
-    attemptRef.current = attempt;
+    const isLatest = startAttempt();
     let message: string = t("timer.copied");
     let hasFailed = false;
     try {
@@ -23,7 +23,7 @@ function useCopyUrl(
       message = failed;
       hasFailed = true;
     }
-    if (attemptRef.current === attempt) {
+    if (isLatest()) {
       show(message, { error: hasFailed });
     }
   }
@@ -31,9 +31,9 @@ function useCopyUrl(
     reportAsyncEventFailure(write());
   }
   const forget = useCallback((): void => {
-    attemptRef.current += 1;
+    startAttempt();
     show(undefined);
-  }, [show]);
+  }, [show, startAttempt]);
   return { copy, forget };
 }
 

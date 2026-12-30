@@ -9,7 +9,6 @@ export function GET(request: Request): Promise<Response> {
     const answer = await exportResponse({
       user: id,
       isEveryone: isForEveryone(request),
-      headers: request.headers,
       now,
     });
     return answer === "refused" ? "not-found" : answer;

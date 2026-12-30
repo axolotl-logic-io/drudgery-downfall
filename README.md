@@ -117,9 +117,13 @@ If the form is in a dialog, use `useFormDialog` from `src/web/shared/use-form-di
 
 To change what a person has stored, use `saveChange` from `src/server/shared/db/save-change.ts`. It runs the work in one transaction, and then expires the cached reads that the change made outdated. Return `{ kind: "saved" }`, or another `kind` that names why the change was refused.
 
-### Answer the browser from an API route
+### Answer a request from an API route
 
 If one of the site's own pages sends the request, wrap the handler in `answerThisSite` from `src/server/features/accounts/browser-access.ts`. It refuses other sites and anyone who is signed out, and it stops the browser from storing the answer. To refuse a request yourself, return the name of the refusal, such as `"invalid"`.
+
+If the CLI sends the request, use `answerCli` from `src/server/features/cli/cli-access.ts` instead. To tell the CLI about a problem, return the name of the problem, such as `"not-found"`.
+
+To answer with JSON, use `privateJson` from `src/shared/private-json.ts`, so that no cache keeps the answer.
 
 ## Use the command line
 

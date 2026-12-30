@@ -1,25 +1,27 @@
 import { and, eq, gt, isNull } from "drizzle-orm";
 import type { CliAccount, CliProblem } from "@/domain/features/accounts/cli-account.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { countRequest } from "@/server/features/accounts/rate-limits.ts";
+import { countSender } from "@/server/features/accounts/rate-limits.ts";
 import { hashCliToken } from "@/server/features/cli/cli-auth.ts";
 import { type CliPermission, canHavePermission } from "@/server/features/cli/cli-permissions.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { oauthAccessTokens, oauthClients } from "@/server/shared/db/tables/oauth.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
-import { AppError } from "@/shared/app-error.ts";
+import { orOnAppError } from "@/shared/app-error.ts";
 import { systemNow } from "@/shared/clock.ts";
 import { CLI_CLIENT_ID } from "@/shared/constants/cli.ts";
-import { NO_STORE } from "@/shared/constants/http-headers.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
+import { privateJson } from "@/shared/private-json.ts";
 
 interface CliUser extends CliAccount {
   readonly id: UserId;
 }
 
+type CliAnswer = (user: CliUser, now: Date) => Promise<Response | CliProblem>;
+
 const BEARER = /^Bearer (?<token>[\w-]{1,200})$/iu;
-const REQUEST_LIMIT = { requests: 300, windowMinutes: 15 } as const;
+const REQUEST_LIMIT = { name: "cli", requests: 300, windowMinutes: 15 } as const;
 
 const PROBLEM_STATUS: Readonly<Record<CliProblem, number>> = {
   "admins-only": HTTP_STATUS.forbidden,
@@ -31,14 +33,6 @@ const PROBLEM_STATUS: Readonly<Record<CliProblem, number>> = {
   "signed-out": HTTP_STATUS.unauthorized,
   "site-fault": HTTP_STATUS.internalServerError,
 };
-
-function cliAnswer(value: object): Response {
-  return Response.json(value, { headers: NO_STORE });
-}
-
-function cliProblem(problem: CliProblem): Response {
-  return Response.json({ problem }, { status: PROBLEM_STATUS[problem], headers: NO_STORE });
-}
 
 // The token stands for the account as it is now, so someone who stops being an
 // admin loses that access at once. Cookies never count here.
@@ -89,38 +83,39 @@ function missingAccess(
 async function checkedAnswer(
   headers: Headers,
   permission: CliPermission | undefined,
-  answer: (user: CliUser, now: Date) => Promise<Response>,
-): Promise<Response> {
+  answer: CliAnswer,
+): Promise<Response | CliProblem> {
   const now = systemNow();
   const user = await cliUser(headers, now);
   if (user === undefined) {
-    return cliProblem("signed-out");
+    return "signed-out";
   }
   const count = await withAppErrors("countCliRequest", () =>
-    countRequest(`cli:account:${user.id}`, REQUEST_LIMIT, now),
+    countSender(REQUEST_LIMIT, user.id, now),
   );
   if (count === "limited") {
-    return cliProblem("limited");
+    return "limited";
   }
-  const problem = missingAccess(user, permission);
-  return problem === undefined ? await answer(user, now) : cliProblem(problem);
+  return missingAccess(user, permission) ?? (await answer(user, now));
 }
 
-/** Answers a request from the CLI if its account may do this. */
+/**
+ * Answers a request from the CLI if its account may do this. An answer that is
+ * the name of a problem tells the CLI about that problem.
+ */
 async function answerCli(
   { headers }: Request,
   permission: CliPermission | undefined,
-  answer: (user: CliUser, now: Date) => Promise<Response>,
+  answer: CliAnswer,
 ): Promise<Response> {
-  try {
-    return await checkedAnswer(headers, permission, answer);
-  } catch (error) {
-    if (error instanceof AppError) {
-      return cliProblem("site-fault");
-    }
-    throw error;
-  }
+  const response = await orOnAppError(
+    () => checkedAnswer(headers, permission, answer),
+    "site-fault",
+  );
+  return typeof response === "string"
+    ? privateJson({ problem: response }, PROBLEM_STATUS[response])
+    : response;
 }
 
 export type { CliUser };
-export { answerCli, cliAnswer, cliProblem };
+export { answerCli };

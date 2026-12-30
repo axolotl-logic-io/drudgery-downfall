@@ -20,6 +20,7 @@ import {
 } from "@/web/features/essays/export-formats.ts";
 import { ExportPreview } from "@/web/features/essays/export-preview.tsx";
 import { saveDownload } from "@/web/shared/save-download.ts";
+import { useLatestAttempt } from "@/web/shared/use-latest-attempt.ts";
 import { useNotification } from "@/web/shared/use-notification.ts";
 
 const FORMATS: readonly ExportFormat[] = ["rich", "plain", "markdown", "word"];
@@ -82,7 +83,7 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
   const switchId = useId();
   const [preparing, setPreparing] = useState(false);
   const show = useNotification();
-  const requestRef = useRef(0);
+  const startAttempt = useLatestAttempt();
   const previewRef = useRef<HTMLDivElement>(null);
   const blocks = exportBlocks(t, essay, headings);
   const isCopy = format === "plain" || format === "rich";
@@ -97,7 +98,7 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
   }
 
   function resetFeedback(): void {
-    requestRef.current += 1;
+    startAttempt();
     setPreparing(false);
     show(undefined);
   }
@@ -116,17 +117,16 @@ function ExportPage({ essay }: { readonly essay: EssayExport }): JSX.Element {
   }
 
   async function performExport(): Promise<void> {
-    const attempt = requestRef.current + 1;
-    requestRef.current = attempt;
+    const isLatest = startAttempt();
     show(undefined);
     setPreparing(format === "word");
     let hasFailed = false;
     try {
-      await runExport(format, blocks, filename, () => requestRef.current === attempt);
+      await runExport(format, blocks, filename, isLatest);
     } catch {
       hasFailed = true;
     }
-    if (requestRef.current !== attempt) {
+    if (!isLatest()) {
       return;
     }
     setPreparing(false);

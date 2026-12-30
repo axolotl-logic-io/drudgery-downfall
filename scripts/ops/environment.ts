@@ -55,11 +55,12 @@ async function readOpsSettings(environment: string): Promise<OpsSettings | undef
 }
 
 // Points the site's own database code at the environment while the work runs.
-// A failed query is printed without its values, which can hold an address.
+// A failed query is printed without its values, which can hold an address or a
+// key.
 async function withOpsDatabase(
   environment: string,
   operation: string,
-  work: () => Promise<void>,
+  work: (settings: OpsSettings) => Promise<void>,
 ): Promise<void> {
   const settings = await readOpsSettings(environment);
   if (settings === undefined) {
@@ -68,7 +69,7 @@ async function withOpsDatabase(
   updateProcessEnvironment({ [DATABASE_SETTING]: settings.connectionString });
   console.log(`Environment: ${environment}`);
   try {
-    await work();
+    await work(settings);
   } catch (error) {
     printFailure("app-error", "failed", operation, error);
     process.exitCode = 1;
@@ -77,4 +78,5 @@ async function withOpsDatabase(
   }
 }
 
-export { isOpsEnvironment, nonempty, readOpsSettings, withOpsDatabase };
+export type { OpsSettings };
+export { isOpsEnvironment, nonempty, withOpsDatabase };

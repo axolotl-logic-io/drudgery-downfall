@@ -5,6 +5,8 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
 import { z } from "zod";
 import { ROOT } from "#scripts/repository-root.mts";
+// The db tasks run without site-imports.mts, which @/ needs.
+import { hasCode } from "../../src/shared/has-code.ts";
 
 const MIGRATIONS_FOLDER = join(ROOT, "drizzle");
 const DATABASE_TIMEOUT_MS = 3000;
@@ -35,7 +37,7 @@ async function appliedMigrations(databaseUrl: string): Promise<z.infer<typeof AP
     await client.query("COMMIT");
     return APPLIED_MIGRATIONS.parse(rows);
   } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === UNDEFINED_TABLE) {
+    if (hasCode(error, UNDEFINED_TABLE)) {
       return [];
     }
     throw error;

@@ -1,5 +1,7 @@
 import { statSync } from "node:fs";
+import process from "node:process";
 import pg from "pg";
+import { reportFailure } from "#scripts/development/steps.ts";
 import {
   isLocalDatabaseName,
   type LocalDatabase,
@@ -26,6 +28,17 @@ function urlOn(database: LocalDatabase, name: string): string {
 
 class WrongServerError extends Error {
   override name = "WrongServerError";
+}
+
+// The message of a WrongServerError already says what to do. Anything else needs
+// the advice.
+function reportDatabaseFailure(error: unknown, advice: string): void {
+  if (error instanceof WrongServerError) {
+    reportFailure(error);
+  } else {
+    console.error(advice, error);
+    process.exitCode = 1;
+  }
 }
 
 function pinnedVersionProblem({ url }: LocalDatabase, version: string): string | undefined {
@@ -139,6 +152,7 @@ export {
   dropDatabase,
   migrateDatabase,
   pinnedVersionProblem,
+  reportDatabaseFailure,
   resetDatabase,
   WrongServerError,
 };
