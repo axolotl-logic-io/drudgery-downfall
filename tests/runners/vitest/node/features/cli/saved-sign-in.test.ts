@@ -19,7 +19,6 @@ beforeEach(() => {
 });
 
 async function isReadByOthers(path: string): Promise<boolean> {
-  // biome-ignore lint/suspicious/noBitwiseOperators: file modes are bits
   return ((await stat(path)).mode & ANY_ACCESS) !== 0;
 }
 

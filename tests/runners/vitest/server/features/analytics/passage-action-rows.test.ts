@@ -180,7 +180,6 @@ describe("tally actions", () => {
       { ...tally, amount: MARK },
       { ...tally, amount: "1" },
     ]) {
-      // biome-ignore lint/performance/noAwaitInLoops: Each tap follows the last.
       await incrementTallyAction(request);
       await actionRows(owner.id);
     }

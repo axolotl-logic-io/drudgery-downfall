@@ -139,7 +139,7 @@ beforeEach(async () => {
 });
 
 function openDashboard(): ReturnType<typeof openTerminal> {
-  return openTerminal(createElement(Dashboard, { site: "example.test", start: START }));
+  return openTerminal(createElement(Dashboard, { site: "example.test", initialChoices: START }));
 }
 
 describe(Dashboard, () => {

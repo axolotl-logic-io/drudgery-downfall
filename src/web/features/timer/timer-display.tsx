@@ -107,6 +107,7 @@ function SprintPassage({ words }: { readonly words: SprintWords }): JSX.Element 
   if (today.length === 0) {
     return null;
   }
+  // react-doctor-disable-next-line react-doctor/js-hoist-intl -- React Compiler keeps it while the time zone stays the same
   const time = new Intl.DateTimeFormat("en", {
     timeZone: words.timeZone,
     hour: "numeric",
@@ -142,6 +143,7 @@ function SprintPassage({ words }: { readonly words: SprintWords }): JSX.Element 
 
 function PhaseAnnouncement({ phase }: { readonly phase: TimerPhase }): JSX.Element {
   const t = useTranslations();
+  // react-doctor-disable-next-line react-doctor/no-derived-useState -- only later phases are announced
   const [firstStartMs] = useState(phase.startMs);
   return (
     <p className="sr-only" role="status">

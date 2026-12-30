@@ -53,7 +53,6 @@ const oauthClients = pgTable(
     jwksUri: text("jwks_uri"),
     grantTypes: text("grant_types").array(),
     responseTypes: text("response_types").array(),
-    // biome-ignore lint/style/useNamingConvention: Better Auth reads this name
     requirePKCE: boolean("require_pkce"),
     dpopBoundAccessTokens: boolean("dpop_bound_access_tokens").default(false),
     referenceId: text("reference_id"),

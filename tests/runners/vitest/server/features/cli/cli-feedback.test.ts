@@ -83,7 +83,6 @@ describe("drudgery feedback export", () => {
     expect(Object.keys(saved.explanation.fields)).toStrictEqual(
       Object.keys(saved.feedback[0] ?? {}),
     );
-    // biome-ignore lint/suspicious/noBitwiseOperators: file modes are bits
     expect((await stat(file)).mode & ANY_ACCESS).toBe(0);
   });
 
@@ -137,7 +136,6 @@ describe("drudgery feedback export", () => {
     const folder = scratchDirectory("cli-feedback-limit");
     const statuses: number[] = [];
     for (let run = 0; run <= EXPORTS_PER_HOUR; run += 1) {
-      // biome-ignore lint/performance/noAwaitInLoops: one account runs one export at a time
       const { status } = await exportTo(join(folder, `${run}.json`));
       statuses.push(status);
     }

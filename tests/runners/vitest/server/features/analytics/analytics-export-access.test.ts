@@ -78,7 +78,6 @@ describe("who can export analytics", () => {
     const { other } = await twoUsers();
     const statuses: number[] = [];
     for (let asked = 0; asked < 6; asked += 1) {
-      // biome-ignore lint/performance/noAwaitInLoops: An account can run only one export at a time.
       statuses.push(await exportStatus());
     }
 
@@ -106,7 +105,6 @@ describe("who can export analytics", () => {
   test("only so many accounts can export at once", async () => {
     const running: Response[] = [];
     for (let account = 0; account < EXPORTS_AT_ONCE; account += 1) {
-      // biome-ignore lint/performance/noAwaitInLoops: Each request needs its own account's session.
       await signIn(await testUser());
       running.push(await askForExport());
     }

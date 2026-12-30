@@ -100,6 +100,16 @@ export default {
       to: { path: "^src/shared/features/" },
     },
     {
+      name: "src-stands-alone",
+      comment:
+        "Code in src/ cannot import from outside it, except the words in messages/ and the loader that the programs in cli/ start with.",
+      from: { path: "^src/" },
+      to: {
+        path: "^(?!src/|messages/|node_modules/|scripts/site-imports[.]mts$)",
+        dependencyTypes: ["local", "aliased"],
+      },
+    },
+    {
       name: "app-is-the-top",
       comment:
         "Application modules cannot import from app/. Move the shared code to its owning layer.",

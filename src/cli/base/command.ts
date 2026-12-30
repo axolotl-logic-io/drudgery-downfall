@@ -1,5 +1,3 @@
-// biome-ignore lint/nursery/noRestrictedDependencies: yargs suggests the command that a mistyped word is closest to
-// biome-ignore lint/correctness/noUnresolvedImports: the types come from @types/yargs
 import type { ArgumentsCamelCase, Argv } from "yargs";
 import { cleanJson, cleanLines } from "./clean-text.ts";
 import { CommandInputError } from "./command-input-error.ts";

@@ -120,14 +120,14 @@ function Body({
 interface DashboardProps {
   /** The site's name, such as drudgery.fun. */
   readonly site: string;
-  readonly start: DashboardChoices;
+  readonly initialChoices: DashboardChoices;
 }
 
 /** The whole screen. */
-function Dashboard({ site, start }: DashboardProps): JSX.Element {
+function Dashboard({ site, initialChoices }: DashboardProps): JSX.Element {
   const { exit } = useApp();
   const { columns, rows } = useWindowSize();
-  const [choices, setChoices] = useState<DashboardChoices>(start);
+  const [choices, setChoices] = useState<DashboardChoices>(initialChoices);
   const [tab, setTab] = useState<number>(0);
   const [opened, setOpened] = useState<Details | undefined>(undefined);
   const [row, setRow] = useState<number>(0);

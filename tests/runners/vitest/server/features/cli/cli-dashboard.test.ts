@@ -27,7 +27,7 @@ function openDashboard(): ReturnType<typeof openTerminal> {
   return openTerminal(
     createElement(Dashboard, {
       site: "example.test",
-      start: { since: "7d", includeTests: false, excludeAdmins: false },
+      initialChoices: { since: "7d", includeTests: false, excludeAdmins: false },
     }),
   );
 }

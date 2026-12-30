@@ -24,6 +24,7 @@ function eachColumn(part: (name: string, column: PgColumn) => SQL): SQL {
 function savedRows(rows: readonly SavedRow[]): SQL {
   return sql`
     jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) as saved (${eachColumn(
+      // react-doctor-disable-next-line react-doctor/raw-sql-injection-risk -- the types come from our own table
       (name, column) => sql`${sql.identifier(name)} ${sql.raw(column.getSQLType())}`,
     )})
   `;

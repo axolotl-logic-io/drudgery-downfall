@@ -52,7 +52,7 @@ run = [
 
 [tasks."lint:react-doctor"]
 description = "React Doctor"
-run = "react-doctor --yes --no-score --no-supply-chain"
+run = "react-doctor --yes --no-score --no-supply-chain --blocking warning"
 
 [tasks."lint:react-doctor-license"]
 description = "Check that React Doctor is the release whose license was reviewed"

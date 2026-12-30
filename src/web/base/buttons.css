@@ -18,9 +18,7 @@
 }
 
 @layer components {
-  /* biome-ignore lint/nursery/noUnusedClasses: Shared button appearance supplies this class through its class map. */
   .action-fill,
-  /* biome-ignore lint/nursery/noUnusedClasses: Shared button appearance supplies this class through its class map. */
   .active-tab[aria-selected="true"] {
     --button-fill: var(--primary);
     --button-ink: var(--on-primary);
@@ -35,7 +33,6 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    /* biome-ignore lint/nursery/noUnusedClasses: Shared button appearance supplies this class through its class map. */
     .button-motion {
       transition:
         translate var(--action-transition) ease-out,
@@ -51,7 +48,6 @@
     }
   }
 
-  /* biome-ignore lint/nursery/noUnusedClasses: Shared button appearance supplies this class through its class map. */
   .button-hit-area {
     --button-inset: calc((var(--target-size) - var(--action-small-size)) / 2);
 

@@ -19,6 +19,7 @@ function useTimerSync(
   intervalMs?: number,
 ): void {
   const receive = useEffectEvent(onShared);
+  // react-doctor-disable-next-line react-doctor/no-fetch-in-effect -- it polls, one request at a time, and stops with the effect
   useEffect((): (() => void) | undefined => {
     if (account === undefined) {
       return undefined;

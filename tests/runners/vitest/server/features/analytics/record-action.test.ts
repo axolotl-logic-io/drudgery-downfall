@@ -140,7 +140,6 @@ describe(recordAction, () => {
     const { her, herData, other } = await twoUsers();
     const { id: grimoireId } = await herData.grimoire();
     for (const { id } of [her, other]) {
-      // biome-ignore lint/performance/noAwaitInLoops: The rows must stay apart.
       await recordAction("grimoire.rename", async (record) => {
         record.by(id);
         record.at({ grimoireId });
@@ -155,7 +154,6 @@ describe(recordAction, () => {
   test("adds repeats of a combined action to one row", async () => {
     const { id } = await testUser();
     for (const result of [SAVED, SAVED, PROBLEM]) {
-      // biome-ignore lint/performance/noAwaitInLoops: Each repeat follows the last.
       await recordAction("essay.save-paragraph", async (record) => {
         record.by(id);
         record.combine();

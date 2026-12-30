@@ -118,7 +118,6 @@ describe(deleteTrackedRows, () => {
     // Errors from signed-out visitors keep both groups.
     await saveBoth();
     for (let round = 0; round < 30; round += 1) {
-      // biome-ignore lint/performance/noAwaitInLoops: Each round starts from saved rows.
       await Promise.all(ids.map((id) => saveErrorRow(id, ada, AT.toISOString())));
       await Promise.all([saveBoth(), deleteTrackedRows(ada)]);
     }
