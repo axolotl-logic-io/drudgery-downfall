@@ -11,10 +11,7 @@ import {
 import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { auth } from "@/server/features/accounts/better-auth.ts";
-import {
-  currentUser,
-  requireUser,
-} from "@/server/features/accounts/current-user.ts";
+import { currentUser, requireUser } from "@/server/features/accounts/current-user.ts";
 import {
   endEverySession,
   saveTimeZone,
@@ -38,7 +35,7 @@ describe("the signed-in user", () => {
     await expectRedirect(() => requireUser(), SIGN_IN_PATH);
   });
 
-  test("has the name, account state and time zone of their row", async () => {
+  test("has the name, account state, time zone and Prioritize flag of their row", async () => {
     const user = await testUser();
     await signIn(user);
 
@@ -48,12 +45,14 @@ describe("the signed-in user", () => {
       name: undefined,
       accountState: "signed_up",
       timeZone: "UTC",
+      isPrioritizeOn: false,
     });
 
     const changed = {
       name: "Mabel",
       accountState: "invited",
       timeZone: "America/Los_Angeles",
+      isPrioritizeOn: true,
     } as const;
     await getDb().update(users).set(changed).where(eq(users.id, user.id));
 
@@ -72,9 +71,7 @@ describe("the signed-in user", () => {
       doesWriteExpireRead(currentUser, () => saveUserName(user.id, "Mabel")),
     ).resolves.toBe(true);
     await expect(
-      doesWriteExpireRead(currentUser, () =>
-        saveTimeZone(user.id, "America/Los_Angeles"),
-      ),
+      doesWriteExpireRead(currentUser, () => saveTimeZone(user.id, "America/Los_Angeles")),
     ).resolves.toBe(true);
   });
 
@@ -106,7 +103,7 @@ describe("the signed-in user", () => {
     await expect(currentUser()).resolves.toBeUndefined();
   });
 
-  test.for([{ accountState: "invited" }, { timeZone: "Asia/Tokyo" }])(
+  test.for([{ accountState: "invited" }, { timeZone: "Asia/Tokyo" }, { isPrioritizeOn: true }])(
     "cannot set %o through Better Auth",
     async (fields) => {
       const user = await testUser();
@@ -116,9 +113,9 @@ describe("the signed-in user", () => {
       });
       const body = { name: "Mabel", ...fields };
 
-      await expect(
-        (await auth()).api.updateUser({ body, headers }),
-      ).rejects.toThrow("is not allowed to be set");
+      await expect((await auth()).api.updateUser({ body, headers })).rejects.toThrow(
+        "is not allowed to be set",
+      );
       await expect(currentUser()).resolves.toStrictEqual(user);
     },
   );

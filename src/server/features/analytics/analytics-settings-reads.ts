@@ -15,16 +15,12 @@ const NO_ACCOUNT: AnalyticsSettings = { isAnalyticsOn: false, isAdmin: false };
 
 // An export asks this, because a command outside the site changes who is an
 // admin, and that must count at once.
-async function readAnalyticsSettingsNow(
-  user: UserId,
-): Promise<AnalyticsSettings> {
-  const [settings = NO_ACCOUNT] = await withAppErrors(
-    "readAnalyticsSettings",
-    () =>
-      getDb()
-        .select({ isAnalyticsOn: users.isAnalyticsOn, isAdmin: users.isAdmin })
-        .from(users)
-        .where(eq(users.id, user)),
+async function readAnalyticsSettingsNow(user: UserId): Promise<AnalyticsSettings> {
+  const [settings = NO_ACCOUNT] = await withAppErrors("readAnalyticsSettings", () =>
+    getDb()
+      .select({ isAnalyticsOn: users.isAnalyticsOn, isAdmin: users.isAdmin })
+      .from(users)
+      .where(eq(users.id, user)),
   );
   return settings;
 }

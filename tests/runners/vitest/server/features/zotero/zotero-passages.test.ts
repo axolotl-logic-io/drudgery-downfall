@@ -19,10 +19,7 @@ import {
 import { removeZoteroPassage } from "@/server/features/zotero/zotero-passage-writes.ts";
 import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { saveZoteroPassageSettings } from "@/server/features/zotero/zotero-settings-writes.ts";
-import {
-  importZoteroCollection,
-  syncZoteroPassage,
-} from "@/server/features/zotero/zotero-sync.ts";
+import { importZoteroCollection, syncZoteroPassage } from "@/server/features/zotero/zotero-sync.ts";
 import { sharedZoteroGrimoire, THREE_BOOKS } from "./zotero-sync-test-kit.ts";
 
 describe("access to a Zotero List passage", () => {
@@ -52,15 +49,13 @@ describe("access to a Zotero List passage", () => {
       ),
     ).resolves.toStrictEqual(
       others.map(() => ({
-        sync: "missing",
-        settings: "missing",
-        remove: "missing",
+        sync: { kind: "missing" },
+        settings: { kind: "missing" },
+        remove: { kind: "missing" },
         import: { kind: "missing" },
       })),
     );
-    await expect(
-      zoteroPassageOf(grimoire.owner, grimoire),
-    ).resolves.toStrictEqual(before);
+    await expect(zoteroPassageOf(grimoire.owner, grimoire)).resolves.toStrictEqual(before);
 
     const username = zoteroUsername();
     await connectZotero(member, username);
@@ -91,16 +86,16 @@ describe("a Zotero List passage that is gone", () => {
 
     await expect(
       doesWriteExpireRead(overview, async () => {
-        await expect(
-          syncZoteroPassage(owner.id, grimoireId, passageId),
-        ).resolves.toBe("missing");
+        await expect(syncZoteroPassage(owner.id, grimoireId, passageId)).resolves.toStrictEqual({
+          kind: "missing",
+        });
       }),
     ).resolves.toBe(true);
     await expect(
       doesWriteExpireRead(overview, async () => {
-        await expect(
-          removeZoteroPassage(owner.id, grimoireId, passageId),
-        ).resolves.toBe("missing");
+        await expect(removeZoteroPassage(owner.id, grimoireId, passageId)).resolves.toStrictEqual({
+          kind: "missing",
+        });
       }),
     ).resolves.toBe(true);
   });
@@ -117,17 +112,17 @@ describe("a Zotero List passage's name", () => {
     await signIn(owner);
 
     await expect(
-      createZoteroPassageAction({}, formOf({ grimoireId, collectionKey })),
+      createZoteroPassageAction({ kind: "idle" }, formOf({ grimoireId, collectionKey })),
     ).resolves.toMatchObject({
       draft: { collectionKey },
-      error: t("passages.nameTaken", {
-        grimoire: "Thesis",
-        passage: "Tasks",
-      }),
+      kind: "problem",
+      text: t("passages.nameTaken", { grimoire: "Thesis", passage: "Tasks" }),
     });
-    expect(
-      (await readPassages(owner.id, grimoireId)).map(({ name }) => name),
-    ).toStrictEqual(["Tasks", "Ideas", "Reading"]);
+    expect((await readPassages(owner.id, grimoireId)).map(({ name }) => name)).toStrictEqual([
+      "Tasks",
+      "Ideas",
+      "Reading",
+    ]);
   });
 
   test("a rename refuses a name that is already in use", async () => {
@@ -137,18 +132,12 @@ describe("a Zotero List passage's name", () => {
     await signIn(owner);
 
     await expect(
-      saveZoteroPassageSettingsAction(
-        formOf({ grimoireId, passageId, name: "  tasks  " }),
-      ),
+      saveZoteroPassageSettingsAction(formOf({ grimoireId, passageId, name: "  tasks  " })),
     ).resolves.toMatchObject({
-      draft: { name: "  tasks  " },
-      error: t("passages.nameTaken", {
-        grimoire: "Thesis",
-        passage: "Tasks",
-      }),
+      kind: "problem",
+      text: t("passages.nameTaken", { grimoire: "Thesis", passage: "Tasks" }),
+      field: "name",
     });
-    expect((await zoteroPassageOf(owner, grimoire)).passage.name).toBe(
-      "Reading",
-    );
+    expect((await zoteroPassageOf(owner, grimoire)).passage.name).toBe("Reading");
   });
 });

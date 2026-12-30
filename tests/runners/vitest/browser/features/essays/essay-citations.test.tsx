@@ -13,10 +13,7 @@ import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
 import { saveParagraphAction } from "@/actions/features/essays/essay-actions.ts";
-import type {
-  CitationCollection,
-  CitationReference,
-} from "@/domain/features/essays/citation.ts";
+import type { CitationCollection, CitationReference } from "@/domain/features/essays/citation.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import { CITATION_TEXT_MAX } from "@/shared/constants/essays.ts";
 import { citationMarker } from "@/shared/features/essays/citation-marker.ts";
@@ -62,10 +59,7 @@ const PARAGRAPH: ParagraphView = {
   citations: [],
 };
 
-function editor(
-  current: ParagraphView,
-  collections = COLLECTIONS,
-): JSX.Element {
+function editor(current: ParagraphView, collections = COLLECTIONS): JSX.Element {
   return paragraphEditor(current, { collections });
 }
 
@@ -75,9 +69,7 @@ describe("the citation picker", () => {
 
   test("offers the buried references when nothing else is left to cite", async () => {
     await renderInSite(
-      editor(PARAGRAPH, [
-        { id: samplePassageId(), name: "Flood sources", references: [BURIED] },
-      ]),
+      editor(PARAGRAPH, [{ id: samplePassageId(), name: "Flood sources", references: [BURIED] }]),
     );
     await cite.click();
 
@@ -105,13 +97,9 @@ describe("the citation picker", () => {
     await expect.element(status).toBeEmptyDOMElement();
 
     const region = status.element();
-    await picker
-      .getByRole(...named("searchbox", t("essay.citationSearch")))
-      .fill("Beloved");
+    await picker.getByRole(...named("searchbox", t("essay.citationSearch"))).fill("Beloved");
 
-    await expect
-      .element(status)
-      .toHaveTextContent(t("essay.noMatchingReferences"));
+    await expect.element(status).toHaveTextContent(t("essay.noMatchingReferences"));
     expect(status.element()).toBe(region);
   });
 });
@@ -120,9 +108,7 @@ describe("essay citations", () => {
   test("a work chosen from the search is cited at the cursor, and Backspace removes the citation", async () => {
     const rendered = await renderInSite(editor(PARAGRAPH, []));
     const cite = page.getByRole(...named("button", t("essay.cite")));
-    const picker = page.getByRole(
-      ...named("dialog", t("essay.citationPicker")),
-    );
+    const picker = page.getByRole(...named("dialog", t("essay.citationPicker")));
     await cite.click();
 
     await expect
@@ -153,15 +139,9 @@ describe("essay citations", () => {
     );
     document.getSelection()?.collapse(prose, PROSE.length);
     await cite.click();
-    const search = picker.getByRole(
-      ...named("searchbox", t("essay.citationSearch")),
-    );
-    const work = picker.getByRole(
-      ...named("button", containing("Rising Tide")),
-    );
-    const buried = picker.getByRole(
-      ...named("button", containing("Levee Camps")),
-    );
+    const search = picker.getByRole(...named("searchbox", t("essay.citationSearch")));
+    const work = picker.getByRole(...named("button", containing("Rising Tide")));
+    const buried = picker.getByRole(...named("button", containing("Levee Camps")));
 
     await expect.element(search).toHaveFocus();
     await expect.element(work).toBeVisible();
@@ -169,9 +149,7 @@ describe("essay citations", () => {
 
     await search.fill("barry");
 
-    await expect
-      .element(picker.getByText(t("essay.buriedMatches", { count: 1 })))
-      .toBeVisible();
+    await expect.element(picker.getByText(t("essay.buriedMatches", { count: 1 }))).toBeVisible();
 
     await userEvent.keyboard("{Escape}");
 
@@ -186,15 +164,11 @@ describe("essay citations", () => {
 
     await work.click();
 
-    const chip = field.getByRole(
-      ...named("button", t("essay.citationName", { text: "Barry" })),
-    );
+    const chip = field.getByRole(...named("button", t("essay.citationName", { text: "Barry" })));
 
     await expect.element(chip).toBeVisible();
     await expect.element(fiveWords).toBeVisible();
-    await expect
-      .element(field)
-      .toHaveTextContent(`${PROSE}[Barry] Towns waited.`);
+    await expect.element(field).toHaveTextContent(`${PROSE}[Barry] Towns waited.`);
     await expect.element(field).toHaveFocus();
 
     await userEvent.keyboard("{Backspace}");
@@ -204,15 +178,9 @@ describe("essay citations", () => {
 
     pasteText(field, " Plain paste.", "<strong>Rich paste.</strong>");
 
-    await expect
-      .element(page.getByText(t("essay.words", { count: 7 })))
-      .toBeVisible();
-    await expect
-      .element(field)
-      .toHaveTextContent(`${PROSE} Plain paste. Towns waited.`);
-    await expect
-      .element(field.getByText("Rich paste."))
-      .not.toBeInTheDocument();
+    await expect.element(page.getByText(t("essay.words", { count: 7 }))).toBeVisible();
+    await expect.element(field).toHaveTextContent(`${PROSE} Plain paste. Towns waited.`);
+    await expect.element(field.getByText("Rich paste.")).not.toBeInTheDocument();
   });
 
   test("a citation's text can be changed and put back, and a citation no longer in Zotero can be replaced and removed", async () => {
@@ -233,21 +201,15 @@ describe("essay citations", () => {
     };
     const rendered = await renderInSite(editor(cited));
     const sheet = page.getByRole(...named("dialog", t("essay.citation")));
-    const ownText = sheet.getByRole(
-      ...named("textbox", t("essay.citationText")),
-    );
+    const ownText = sheet.getByRole(...named("textbox", t("essay.citationText")));
     const done = sheet.getByRole(...named("button", t("essay.citationDone")));
-    const chip = page.getByRole(
-      ...named("button", t("essay.citationName", { text: "Barry" })),
-    );
+    const chip = page.getByRole(...named("button", t("essay.citationName", { text: "Barry" })));
     chip.element().focus();
     await userEvent.keyboard("{Enter}");
 
     await expect.element(ownText).toHaveFocus();
 
-    await expect
-      .element(ownText)
-      .toHaveAttribute("maxlength", `${CITATION_TEXT_MAX}`);
+    await expect.element(ownText).toHaveAttribute("maxlength", `${CITATION_TEXT_MAX}`);
 
     await ownText.fill("Barry\u2028112");
     await done.click();
@@ -290,9 +252,7 @@ describe("essay citations", () => {
       next: undefined,
     });
 
-    await expect
-      .element(page.getByText(t("essay.paragraphSaved")))
-      .toBeVisible();
+    await expect.element(page.getByText(t("essay.paragraphSaved"))).toBeVisible();
 
     await custom.click();
     await ownText.fill("");
@@ -320,25 +280,15 @@ describe("essay citations", () => {
       ),
     );
 
-    await expect
-      .element(missing)
-      .toHaveTextContent(`[Barry 112] · ${t("essay.noLongerInZotero")}`);
+    await expect.element(missing).toHaveTextContent(`[Barry 112] · ${t("essay.noLongerInZotero")}`);
 
     await missing.click();
 
-    await expect
-      .element(sheet.getByText(t("essay.noLongerInZotero")))
-      .toBeVisible();
+    await expect.element(sheet.getByText(t("essay.noLongerInZotero"))).toBeVisible();
 
-    await sheet
-      .getByRole(...named("button", t("essay.replaceCitation")))
-      .click();
-    const picker = page.getByRole(
-      ...named("dialog", t("essay.citationPicker")),
-    );
-    await picker
-      .getByRole(...named("button", containing("Rising Tide")))
-      .click();
+    await sheet.getByRole(...named("button", t("essay.replaceCitation"))).click();
+    const picker = page.getByRole(...named("dialog", t("essay.citationPicker")));
+    await picker.getByRole(...named("button", containing("Rising Tide"))).click();
 
     await expect.element(chip).toBeVisible();
 

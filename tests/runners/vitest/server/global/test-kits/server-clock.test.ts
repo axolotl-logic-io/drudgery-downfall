@@ -7,9 +7,7 @@ import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@/shared/constants/time.ts";
 
-const DATABASE_TIMES = z.tuple([
-  z.object({ now: z.coerce.date(), statement: z.coerce.date() }),
-]);
+const DATABASE_TIMES = z.tuple([z.object({ now: z.coerce.date(), statement: z.coerce.date() })]);
 const HALF_A_DAY: number = MS_PER_DAY / 2;
 
 test("the database, a new row and Date tell the tests' time, before midnight", async () => {

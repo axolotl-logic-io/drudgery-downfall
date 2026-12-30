@@ -1,11 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { vi } from "vitest";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
-import {
-  getDb,
-  inTransaction,
-  type Transaction,
-} from "@/server/shared/db/client.ts";
+import { getDb, inTransaction, type Transaction } from "@/server/shared/db/client.ts";
 import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
@@ -40,9 +36,7 @@ async function writeWhileHeld(
   const started: Promise<unknown>[] = [];
   await inTransaction(async (tx) => {
     await tx.execute(sql`set local statement_timeout = '10s'`);
-    const { rows } = await tx.execute<{ pid: number }>(
-      sql`select pg_backend_pid() as pid`,
-    );
+    const { rows } = await tx.execute<{ pid: number }>(sql`select pg_backend_pid() as pid`);
     const pid = rows[0]?.pid ?? 0;
     async function startWrites(): Promise<void> {
       const write = writes[started.length];
@@ -76,12 +70,7 @@ interface LockOptions {
 }
 
 function lockAccount(tx: Transaction, user: UserId): Promise<unknown> {
-  return tx
-    .select()
-    .from(users)
-    .where(eq(users.id, user))
-    .for("update")
-    .execute();
+  return tx.select().from(users).where(eq(users.id, user)).for("update").execute();
 }
 
 function lockGrimoire(
@@ -107,12 +96,7 @@ function writeOnceRemoved(
     await startWrites();
     await tx
       .delete(grimoireMembers)
-      .where(
-        and(
-          eq(grimoireMembers.grimoireId, grimoireId),
-          eq(grimoireMembers.userId, member),
-        ),
-      );
+      .where(and(eq(grimoireMembers.grimoireId, grimoireId), eq(grimoireMembers.userId, member)));
   }, write);
 }
 

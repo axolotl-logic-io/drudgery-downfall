@@ -1,5 +1,6 @@
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { MS_PER_DAY, MS_PER_SECOND } from "@/shared/constants/time.ts";
+import { utcDate } from "@/shared/utc-date.ts";
 
 type FormatsByZone = Map<string, Intl.DateTimeFormat>;
 
@@ -25,9 +26,7 @@ function dateMoment(date: LocalDate): Date {
 }
 
 function addDays(date: LocalDate, days: number): LocalDate {
-  return new Date(dateMoment(date).getTime() + days * MS_PER_DAY)
-    .toISOString()
-    .slice(0, 10);
+  return utcDate(new Date(dateMoment(date).getTime() + days * MS_PER_DAY));
 }
 
 function localDate(moment: Date, timeZone: string): LocalDate {
@@ -35,6 +34,7 @@ function localDate(moment: Date, timeZone: string): LocalDate {
     DATE_FORMATS,
     timeZone,
     () =>
+      // react-doctor-disable-next-line react-doctor/js-hoist-intl -- formatIn keeps one for each time zone
       new Intl.DateTimeFormat("en-CA", {
         timeZone,
         year: "numeric",
@@ -53,6 +53,7 @@ function zoneOffset(moment: number, timeZone: string): number {
     CLOCK_FORMATS,
     timeZone,
     () =>
+      // react-doctor-disable-next-line react-doctor/js-hoist-intl -- formatIn keeps one for each time zone
       new Intl.DateTimeFormat("en-US", {
         timeZone,
         hourCycle: "h23",
@@ -89,9 +90,7 @@ function startOfDate(date: LocalDate, timeZone: string): Date {
 }
 
 function datesUpTo(last: LocalDate, count: number): LocalDate[] {
-  return Array.from({ length: count }, (_, place) =>
-    addDays(last, place - count + 1),
-  );
+  return Array.from({ length: count }, (_, place) => addDays(last, place - count + 1));
 }
 
 export { addDays, dateMoment, datesUpTo, localDate, startOfDate };

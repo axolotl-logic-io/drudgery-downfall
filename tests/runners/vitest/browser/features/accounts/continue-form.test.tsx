@@ -14,27 +14,16 @@ import { chooseOption } from "#tests/runners/vitest/browser/shared/stable/combob
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
-import { ContinueForm } from "@/client/features/accounts/continue-form.tsx";
-import {
-  localTimeZone,
-  timeZoneChoices,
-} from "@/client/features/accounts/time-zone.ts";
-import type { FormState } from "@/domain/shared/form-state.ts";
 import { SiteTextProvider } from "@/i18n/site-text-provider.tsx";
-import {
-  DEFAULT_TIME_ZONE,
-  USER_NAME_MAX,
-} from "@/shared/constants/accounts.ts";
+import { DEFAULT_TIME_ZONE, USER_NAME_MAX } from "@/shared/constants/accounts.ts";
+import { ContinueForm } from "@/web/features/accounts/continue-form.tsx";
+import { localTimeZone, timeZoneChoices } from "@/web/features/accounts/time-zone.ts";
 
 const TIME_ZONES = timeZoneChoices();
 
 function signUpForm(): JSX.Element {
   return (
-    <ContinueForm
-      token="verification"
-      destination={undefined}
-      signup={{ timeZones: TIME_ZONES }}
-    />
+    <ContinueForm token="verification" destination={undefined} signup={{ timeZones: TIME_ZONES }} />
   );
 }
 
@@ -46,42 +35,35 @@ describe("the form that continues from a link", () => {
   test("sign-up offers the browser's time zone, and sends the one chosen", async () => {
     const sent = holdAction(vi.mocked(continueSignInAction));
     await render(signUpForm());
-    const timeZone = page.getByRole(
-      ...named("combobox", t("account.timeZoneLabel")),
-    );
+    const timeZone = page.getByRole(...named("combobox", t("account.timeZoneLabel")));
 
     await expect
       .element(timeZone)
-      .toHaveValue(
-        (localTimeZone(TIME_ZONES) ?? DEFAULT_TIME_ZONE).replaceAll("_", " "),
-      );
+      .toHaveValue((localTimeZone(TIME_ZONES) ?? DEFAULT_TIME_ZONE).replaceAll("_", " "));
 
     await chooseOption(timeZone, "Pacific/Auckland");
-    await page
-      .getByRole(...named("textbox", t("account.nameLabel")))
-      .fill("Mabel");
+    await page.getByRole(...named("textbox", t("account.nameLabel"))).fill("Mabel");
     await page.getByRole(...named("button", t("linkPage.continue"))).click();
     const [form] = await sent.called;
 
     expect(form.get("timeZone")).toBe("Pacific/Auckland");
 
-    sent.answer({ kind: "idle" });
+    sent.answer({ kind: "problem", text: t("linkPage.continueFailed") });
   });
 
   test("a name over the limit stays in the field, which says how to fix it", async () => {
     const long = "f".repeat(USER_NAME_MAX + 1);
     vi.mocked(continueSignInAction).mockResolvedValueOnce({
-      kind: "invalid",
-      message: t("account.nameProblems.too-long", { max: USER_NAME_MAX }),
+      kind: "problem",
+      text: t("account.nameProblems.too-long", { max: USER_NAME_MAX }),
+      field: "name",
     });
     await render(signUpForm());
     const name = page.getByRole(...named("textbox", t("account.nameLabel")));
 
     await expect
       .element(name)
-      .toHaveAccessibleDescription(
-        t("forms.characterLimit", { max: USER_NAME_MAX }),
-      );
+      .toHaveAccessibleDescription(t("forms.characterLimit", { max: USER_NAME_MAX }));
     await retype(name, long);
     await page.getByRole(...named("button", t("linkPage.continue"))).click();
 
@@ -98,44 +80,36 @@ describe("the form that continues from a link", () => {
   test.for([
     {
       answer: "a refused name",
-      reply: (): Promise<FormState<never, "invalid" | "error">> =>
+      reply: (): ReturnType<typeof continueSignInAction> =>
         Promise.resolve({
-          kind: "invalid",
-          message: t("account.nameProblems.multi-line"),
+          kind: "problem",
+          text: t("account.nameProblems.multi-line"),
+          field: "name",
         }),
       message: t("account.nameProblems.multi-line"),
     },
     {
       answer: "no answer",
-      reply: (): Promise<FormState<never, "invalid" | "error">> =>
+      reply: (): ReturnType<typeof continueSignInAction> =>
         Promise.reject(new TypeError("Failed to fetch")),
       message: t("linkPage.continueFailed"),
     },
-  ])(
-    "a form sent before hydration shows $answer after it",
-    async ({ reply, message }) => {
-      vi.mocked(continueSignInAction).mockImplementationOnce(reply);
-      const container = document.createElement("div");
-      container.append(
-        document
-          .createRange()
-          .createContextualFragment(renderToString(signUpPage())),
-      );
-      document.body.append(container);
-      await page
-        .getByRole(...named("textbox", t("account.nameLabel")))
-        .fill("Mabel");
-      await page.getByRole(...named("button", t("linkPage.continue"))).click();
+  ])("a form sent before hydration shows $answer after it", async ({ reply, message }) => {
+    vi.mocked(continueSignInAction).mockImplementationOnce(reply);
+    const container = document.createElement("div");
+    container.append(document.createRange().createContextualFragment(renderToString(signUpPage())));
+    document.body.append(container);
+    await page.getByRole(...named("textbox", t("account.nameLabel"))).fill("Mabel");
+    await page.getByRole(...named("button", t("linkPage.continue"))).click();
 
-      expect(continueSignInAction).not.toHaveBeenCalled();
+    expect(continueSignInAction).not.toHaveBeenCalled();
 
-      const root = hydrateRoot(container, signUpPage());
-      try {
-        await expect.element(page.getByText(message)).toBeVisible();
-      } finally {
-        root.unmount();
-        container.remove();
-      }
-    },
-  );
+    const root = hydrateRoot(container, signUpPage());
+    try {
+      await expect.element(page.getByText(message)).toBeVisible();
+    } finally {
+      root.unmount();
+      container.remove();
+    }
+  });
 });

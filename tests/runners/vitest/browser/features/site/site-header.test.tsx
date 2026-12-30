@@ -19,11 +19,11 @@ import {
   listQuickAddGrimoiresAction,
   saveQuickAddAction,
 } from "@/actions/features/quick-add/quick-add-actions.ts";
-import { QuickAdd } from "@/client/features/quick-add/quick-add.tsx";
-import type { Breadcrumb } from "@/client/features/site/breadcrumb.ts";
-import { PageHeader, SiteLinks } from "@/client/features/site/page-header.tsx";
-import { SitePanel } from "@/client/features/site/site-panel.tsx";
-import { TrailBand } from "@/client/features/site/trail-band.tsx";
+import { QuickAdd } from "@/web/features/quick-add/quick-add.tsx";
+import type { Breadcrumb } from "@/web/features/site/breadcrumb.ts";
+import { PageHeader, SiteLinks } from "@/web/features/site/page-header.tsx";
+import { SitePanel } from "@/web/features/site/site-panel.tsx";
+import { TrailBand } from "@/web/features/site/trail-band.tsx";
 
 function signedInPanel(): JSX.Element {
   return (
@@ -32,10 +32,7 @@ function signedInPanel(): JSX.Element {
         <SiteLinks
           signedIn={true}
           quickAdd={
-            <QuickAdd
-              loadAction={listQuickAddGrimoiresAction}
-              saveAction={saveQuickAddAction}
-            />
+            <QuickAdd loadAction={listQuickAddGrimoiresAction} saveAction={saveQuickAddAction} />
           }
         />
       }
@@ -53,9 +50,7 @@ const GRIMOIRES: Breadcrumb = {
 };
 
 function bandedHeader(items: readonly Breadcrumb[]): JSX.Element {
-  return (
-    <PageHeader panel={signedInPanel()} trail={<TrailBand items={items} />} />
-  );
+  return <PageHeader panel={signedInPanel()} trail={<TrailBand items={items} />} />;
 }
 
 function trailNavigation(): Locator {
@@ -75,6 +70,33 @@ describe("site header", () => {
   });
 
   describe("the site panel", () => {
+    test.for([
+      { isPrioritizeOn: false, links: 0 },
+      { isPrioritizeOn: true, links: 1 },
+    ])(
+      "has $links Prioritize links when the flag is $isPrioritizeOn",
+      async ({ isPrioritizeOn, links }) => {
+        await render(
+          <PageHeader
+            panel={
+              <SitePanel links={<SiteLinks signedIn={true} isPrioritizeOn={isPrioritizeOn} />} />
+            }
+          />,
+        );
+        await sitePanel.open();
+
+        await expect
+          .element(sitePanel.dialog().getByRole(...named("link", t("settings.heading"))))
+          .toBeVisible();
+        expect(
+          sitePanel
+            .dialog()
+            .getByRole(...named("link", t("priorities.heading")))
+            .elements(),
+        ).toHaveLength(links);
+      },
+    );
+
     test("on a phone, opens as a drawer from the keyboard, and Escape closes it and returns focus to its button", async () => {
       await setViewport(PHONE_VIEWPORT);
       await renderSignedIn();
@@ -82,21 +104,13 @@ describe("site header", () => {
       await userEvent.keyboard("{Enter}");
 
       await expect.element(sitePanel.dialog()).toBeVisible();
-      expect(
-        sitePanel.dialog().element().matches(":modal"),
-        "a modal drawer",
-      ).toBe(true);
-      expect(sitePanel.closeButton().element()).toHaveAttribute(
-        "aria-expanded",
-        "true",
-      );
+      expect(sitePanel.dialog().element().matches(":modal"), "a modal drawer").toBe(true);
+      expect(sitePanel.closeButton().element()).toHaveAttribute("aria-expanded", "true");
       await expect.element(sitePanel.closeButton()).toHaveFocus();
 
       await sitePanel.close();
 
-      await expect
-        .element(sitePanel.trigger())
-        .toHaveAttribute("aria-expanded", "false");
+      await expect.element(sitePanel.trigger()).toHaveAttribute("aria-expanded", "false");
       expect(sitePanel.trigger().element()).toHaveFocus();
     });
 
@@ -138,10 +152,7 @@ describe("site header", () => {
         const [x, y] = [left + width / 2, top + height / 2];
 
         expect(
-          sitePanel
-            .dialog()
-            .element()
-            .contains(document.elementFromPoint(x, y)),
+          sitePanel.dialog().element().contains(document.elementFromPoint(x, y)),
           "the open panel covers the button",
         ).toBe(true);
 
@@ -235,9 +246,7 @@ describe("site header", () => {
       expect(trailNavigation().getByRole("link").elements()).toHaveLength(2);
       expect(pageHeading().elements()).toHaveLength(1);
       expect(
-        trailNavigation()
-          .element()
-          .compareDocumentPosition(pageHeading().element()),
+        trailNavigation().element().compareDocumentPosition(pageHeading().element()),
         "the links come before the heading, which isn't one of them",
       ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     });
@@ -266,11 +275,9 @@ describe("site header", () => {
         const { height } = heading.getBoundingClientRect();
 
         expect(trailNavigation().getByRole("link").elements()).toHaveLength(2);
-        expect(
-          Math.round(
-            height / Number.parseFloat(getComputedStyle(heading).lineHeight),
-          ),
-        ).toBe(1);
+        expect(Math.round(height / Number.parseFloat(getComputedStyle(heading).lineHeight))).toBe(
+          1,
+        );
       },
     );
   });

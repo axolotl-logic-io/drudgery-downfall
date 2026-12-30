@@ -2,9 +2,9 @@ import { spyOn, within } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { CopyTimerUrl } from "@/client/features/timer/copy-timer-url.tsx";
-import { sharedTimerPath } from "@/client/shared/features/timer/shared-timer-path.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
+import { CopyTimerUrl } from "@/web/features/timer/copy-timer-url.tsx";
+import { sharedTimerPath } from "@/web/shared/features/timer/shared-timer-path.ts";
 
 const ACCOUNT_ID = USER_ID.parse("00000000-0000-4000-8000-000000000831");
 
@@ -26,13 +26,8 @@ export const ClipboardRefused = meta.story({
     };
   },
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
-    await userEvent.click(
-      canvas.getByRole("button", { name: t("timer.copyTimerUrl") }),
-    );
-    const url = new URL(sharedTimerPath(ACCOUNT_ID), globalThis.location.origin)
-      .href;
-    await within(document.body).findByText(
-      t("timer.copyTimerUrlFailed", { url }),
-    );
+    await userEvent.click(canvas.getByRole("button", { name: t("timer.copyTimerUrl") }));
+    const url = new URL(sharedTimerPath(ACCOUNT_ID), globalThis.location.origin).href;
+    await within(document.body).findByText(t("timer.copyTimerUrlFailed", { url }));
   },
 });

@@ -9,8 +9,8 @@ import {
 } from "#tests/runners/vitest/shared/zotero/reference-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { containing } from "#tests/shared/stable/named.ts";
-import { ZoteroPassagePage } from "@/client/features/zotero/zotero-passage-page.tsx";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
+import { ZoteroPassagePage } from "@/web/features/zotero/zotero-passage-page.tsx";
 
 const GRIMOIRE_ID = sampleGrimoireId();
 const OUT_OF_DATE = new RegExp(
@@ -29,10 +29,7 @@ const OUT_OF_DATE = new RegExp(
 
 const NO_ACCESS_FOR_MEMBERS = `${t("zotero.unavailable.access-ended")} ${t("zotero.list.askOwner")}`;
 
-function passagePage(
-  more: Partial<ZoteroPassage>,
-  isOwner: boolean,
-): JSX.Element {
+function passagePage(more: Partial<ZoteroPassage>, isOwner: boolean): JSX.Element {
   return (
     <ZoteroPassagePage
       grimoireId={GRIMOIRE_ID}
@@ -78,20 +75,15 @@ test.for([
     owner: `${t("zotero.list.failed")} ${t("zotero.problems.zotero-busy")}`,
     member: `${t("zotero.list.failed")} ${t("zotero.list.askOwner")}`,
   },
-] as const)(
-  "each reader sees one notice when $state",
-  async ({ zotero, owner, member }) => {
-    const notices = page
-      .getByRole("paragraph")
-      .filter({ hasText: OUT_OF_DATE });
-    const view = await render(passagePage(zotero, true));
+] as const)("each reader sees one notice when $state", async ({ zotero, owner, member }) => {
+  const notices = page.getByRole("paragraph").filter({ hasText: OUT_OF_DATE });
+  const view = await render(passagePage(zotero, true));
 
-    await expect.element(notices).toHaveLength(1);
-    await expect.element(notices).toMatchTextContent(owner);
+  await expect.element(notices).toHaveLength(1);
+  await expect.element(notices).toMatchTextContent(owner);
 
-    await view.rerender(passagePage(zotero, false));
+  await view.rerender(passagePage(zotero, false));
 
-    await expect.element(notices).toHaveLength(1);
-    await expect.element(notices).toMatchTextContent(member);
-  },
-);
+  await expect.element(notices).toHaveLength(1);
+  await expect.element(notices).toMatchTextContent(member);
+});

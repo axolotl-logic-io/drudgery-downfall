@@ -20,13 +20,13 @@ async function lockAccountForWrite(
   tx: Transaction,
   id: UserId,
   strength: AccountLock = "key share",
-): Promise<readonly UserId[] | "missing"> {
+): Promise<readonly UserId[] | undefined> {
   const [row] = await tx
     .select({ fighters: unsavedFighters(sql`select ${id}::uuid`) })
     .from(users)
     .where(eq(users.id, id))
     .for(strength);
-  return row?.fighters ?? "missing";
+  return row?.fighters;
 }
 
 export type { AccountLock };

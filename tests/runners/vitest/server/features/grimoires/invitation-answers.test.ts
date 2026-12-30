@@ -6,10 +6,7 @@ import {
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import {
-  addInvitee,
-  ownerWithTwoGrimoires,
-} from "#tests/shared/stored-members-test-kit.ts";
+import { addInvitee, ownerWithTwoGrimoires } from "#tests/shared/stored-members-test-kit.ts";
 import { listGrimoirePeople } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { answerInvitationAction } from "@/actions/features/grimoires/membership-actions.ts";
@@ -30,12 +27,8 @@ describe("answering an invitation to a grimoire", () => {
     await expect(
       answerInvitationAction({ grimoireId: first.id, accept: true }),
     ).resolves.toStrictEqual({ kind: "saved" });
-    expect((await listGrimoires(user.id)).map(({ id }) => id)).toStrictEqual([
-      first.id,
-    ]);
-    await expect(listPendingGrimoires(user.id)).resolves.toMatchObject([
-      { grimoireId: second.id },
-    ]);
+    expect((await listGrimoires(user.id)).map(({ id }) => id)).toStrictEqual([first.id]);
+    await expect(listPendingGrimoires(user.id)).resolves.toMatchObject([{ grimoireId: second.id }]);
     await expect(
       answerInvitationAction({ grimoireId: first.id, accept: true }),
     ).resolves.toStrictEqual(GONE);
@@ -64,7 +57,7 @@ describe("answering an invitation to a grimoire", () => {
 
     await expect(
       removeFromGrimoire(owner.id, { grimoireId: first.id, person: user.id }),
-    ).resolves.toBe("invitation");
+    ).resolves.toStrictEqual({ kind: "saved", removed: "invitation" });
 
     await signIn(user);
 
@@ -100,9 +93,7 @@ describe("answering an invitation to a grimoire", () => {
         invitedBy: owner.email,
       },
     ]);
-    await expect(
-      listGrimoirePeople(user.id, first.id),
-    ).resolves.toBeUndefined();
+    await expect(listGrimoirePeople(user.id, first.id)).resolves.toBeUndefined();
     await expect(listGrimoires(user.id)).resolves.toStrictEqual([]);
   });
 });

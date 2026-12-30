@@ -3,6 +3,7 @@ import { testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { sharedGrimoire } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
@@ -11,10 +12,7 @@ import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
-import type {
-  EssayNote,
-  RemovedNote,
-} from "@/domain/features/essays/essay-note.ts";
+import type { EssayNote, RemovedNote } from "@/domain/features/essays/essay-note.ts";
 import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
 import { NOTE_MAX } from "@/shared/constants/notes.ts";
 
@@ -133,9 +131,7 @@ describe("essay notes", () => {
     await saveEssayNoteAction({ ...address, text: "Measure the stool" });
     const [note] = await readEssayNotes(owner.id, address);
 
-    await expect(
-      saveEssayNoteAction({ ...address, text: " \n " }),
-    ).resolves.toStrictEqual({
+    await expect(saveEssayNoteAction({ ...address, text: " \n " })).resolves.toStrictEqual({
       kind: "problem",
       text: t("essay.notes.problem", { max: NOTE_MAX }),
     });
@@ -148,12 +144,8 @@ describe("essay notes", () => {
 
     await signIn(outsider);
 
-    await expect(readEssayNotes(outsider.id, address)).resolves.toStrictEqual(
-      [],
-    );
-    await expect(
-      saveEssayNoteAction({ ...address, text: "Mine now" }),
-    ).resolves.toStrictEqual({
+    await expect(readEssayNotes(outsider.id, address)).resolves.toStrictEqual([]);
+    await expect(saveEssayNoteAction({ ...address, text: "Mine now" })).resolves.toStrictEqual({
       kind: "problem",
       text: t("essay.essayUnavailable"),
     });
@@ -198,9 +190,7 @@ describe("essay notes", () => {
         },
       ),
     ).resolves.toBe(true);
-    await expect(readEssayNotes(owner.id, address)).resolves.toStrictEqual(
-      removed.before,
-    );
+    await expect(readEssayNotes(owner.id, address)).resolves.toStrictEqual(removed.before);
 
     await saveEssayNoteAction({
       ...address,
@@ -209,9 +199,9 @@ describe("essay notes", () => {
       text: "Second, checked",
     });
 
-    await expect(
-      saveEssayNoteAction({ ...address, undo: removed.undo }),
-    ).resolves.toStrictEqual({ kind: "saved" });
+    await expect(saveEssayNoteAction({ ...address, undo: removed.undo })).resolves.toStrictEqual({
+      kind: "saved",
+    });
     await expect(readEssayNotes(owner.id, address)).resolves.toMatchObject([
       { text: "Third" },
       { id: removed.undo.id, text: "Second, checked" },
@@ -229,9 +219,7 @@ describe("essay notes", () => {
       text: t("essay.notes.restoreFailed"),
     };
 
-    await expect(
-      saveEssayNoteAction({ ...other, undo }),
-    ).resolves.toStrictEqual(refused);
+    await expect(saveEssayNoteAction({ ...other, undo })).resolves.toStrictEqual(refused);
 
     const forged = await Promise.all(
       [
@@ -241,7 +229,7 @@ describe("essay notes", () => {
         { createdAt: "2001-01-01 00:00:00+00" },
         { signature: "" },
       ].map((change) =>
-        saveEssayNoteAction({ ...address, undo: { ...undo, ...change } }),
+        saveEssayNoteAction(sentRequest({ ...address, undo: { ...undo, ...change } })),
       ),
     );
 
@@ -249,12 +237,8 @@ describe("essay notes", () => {
 
     await signIn(member);
 
-    await expect(
-      saveEssayNoteAction({ ...address, undo }),
-    ).resolves.toStrictEqual(refused);
-    await expect(readEssayNotes(owner.id, address)).resolves.toStrictEqual(
-      kept,
-    );
+    await expect(saveEssayNoteAction({ ...address, undo })).resolves.toStrictEqual(refused);
+    await expect(readEssayNotes(owner.id, address)).resolves.toStrictEqual(kept);
     await expect(readEssayNotes(owner.id, other)).resolves.toStrictEqual([]);
   });
 
@@ -268,14 +252,10 @@ describe("essay notes", () => {
       person: member.id,
     });
 
-    await expect(
-      saveEssayNoteAction({ ...address, undo }),
-    ).resolves.toStrictEqual({
+    await expect(saveEssayNoteAction({ ...address, undo })).resolves.toStrictEqual({
       kind: "problem",
       text: t("essay.notes.restoreFailed"),
     });
-    await expect(readEssayNotes(owner.id, address)).resolves.toMatchObject([
-      { text: "First" },
-    ]);
+    await expect(readEssayNotes(owner.id, address)).resolves.toMatchObject([{ text: "First" }]);
   });
 });

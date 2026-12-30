@@ -61,11 +61,7 @@ function predicateProbes({
       grimoireOpenTo,
     ),
     grimoirePendingFor: opens(grimoires, thisGrimoire, grimoirePendingFor),
-    passageOpenTo: opens(
-      passages,
-      eq(passages.grimoireId, grimoire.id),
-      passageOpenTo,
-    ),
+    passageOpenTo: opens(passages, eq(passages.grimoireId, grimoire.id), passageOpenTo),
     taskOpenTo: opens(tasks, eq(tasks.grimoireId, grimoire.id), taskOpenTo),
     passageChangeOpenTo: opens(
       passageChanges,
@@ -92,11 +88,7 @@ function predicateProbes({
       eq(events.grimoireId, grimoire.id),
       checkOffInGrimoireOpenTo,
     ),
-    tallyDayOpenTo: opens(
-      tallyDays,
-      eq(tallyDays.grimoireId, grimoire.id),
-      tallyDayOpenTo,
-    ),
+    tallyDayOpenTo: opens(tallyDays, eq(tallyDays.grimoireId, grimoire.id), tallyDayOpenTo),
     eventOwnedBy: opens(
       events,
       and(
@@ -132,20 +124,15 @@ describe("the access predicates", () => {
     const probes = predicateProbes(shared);
     const reach = Object.fromEntries(
       await Promise.all(
-        Object.entries(probes).map(
-          async ([name, probe]): Promise<readonly [string, Role[]]> => {
-            const opened = await Promise.all(
-              ROLES.map(async (role) => ({
-                role,
-                open: await probe(shared.users[role].id),
-              })),
-            );
-            return [
-              name,
-              opened.filter(({ open }) => open).map(({ role }) => role),
-            ];
-          },
-        ),
+        Object.entries(probes).map(async ([name, probe]): Promise<readonly [string, Role[]]> => {
+          const opened = await Promise.all(
+            ROLES.map(async (role) => ({
+              role,
+              open: await probe(shared.users[role].id),
+            })),
+          );
+          return [name, opened.filter(({ open }) => open).map(({ role }) => role)];
+        }),
       ),
     );
 

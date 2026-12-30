@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { formatRemaining } from "@/client/features/timer/countdown.ts";
 import { MS_PER_HOUR, MS_PER_MINUTE } from "@/shared/constants/time.ts";
+import { formatRemaining } from "@/web/features/timer/countdown.ts";
 
 const WORK = 50;
 

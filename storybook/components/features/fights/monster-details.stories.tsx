@@ -1,9 +1,6 @@
 import preview from "#.storybook/preview.tsx";
-import {
-  MonsterAttackStat,
-  MonsterMedallion,
-} from "@/client/features/fights/monster-details.tsx";
 import { MONSTERS } from "@/data/features/fights/monsters.ts";
+import { MonsterAttackStat, MonsterMedallion } from "@/web/features/fights/monster-details.tsx";
 
 const meta = preview.meta({
   component: MonsterMedallion,

@@ -11,18 +11,14 @@ import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
-import { expireReads } from "@/server/shared/db/read-cache.ts";
+import { saveChange } from "@/server/shared/db/save-change.ts";
 import {
   grimoireInvitations,
   grimoireMembers,
 } from "@/server/shared/db/tables/grimoire-members.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
-import {
-  EmailError,
-  type EmailProblem,
-} from "@/server/shared/email/email-failure.ts";
+import { EmailError, type EmailProblem } from "@/server/shared/email/email-failure.ts";
 import { sendEmail } from "@/server/shared/email/send-email.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
 import {
@@ -68,9 +64,7 @@ async function saveInvitation(
     increment,
     from: sql`grimoire where not in_grimoire`,
   });
-  const linkExpiresAt = new Date(
-    now.getTime() + INVITATION_LINK_LIFETIME_DAYS * MS_PER_DAY,
-  );
+  const linkExpiresAt = new Date(now.getTime() + INVITATION_LINK_LIFETIME_DAYS * MS_PER_DAY);
   const { rows } = await tx.execute<InvitationRow>(sql`
     with existing as (
       select id, account_state from ${users} where email = ${email}
@@ -128,30 +122,42 @@ async function saveInvitation(
   return rows[0];
 }
 
-function lockAndSaveInvitation(
-  invitation: Invitation,
-): Promise<InvitationRow | "missing"> {
-  return writeTransaction(
-    "inviteToGrimoire",
-    async (tx) => {
-      const { inviter, grimoireId } = invitation;
-      if ((await lockGrimoires(tx, inviter, [grimoireId])) === "missing") {
-        return "missing";
-      }
-      const saved = await saveInvitation(tx, invitation, sql`1`);
-      if (saved === undefined) {
-        return "missing";
-      }
-      if (saved.inviteeId !== null || !isAllowed(saved)) {
-        return saved;
-      }
-      const retried = await saveInvitation(tx, invitation, sql`0`);
-      if (retried?.inviteeId === null && isAllowed(retried)) {
-        throw new Error("An invited account was not saved");
-      }
-      return retried ?? "missing";
+type InvitationResult =
+  | { readonly kind: "saved"; readonly invitation: InvitationRow }
+  | { readonly kind: "missing" | "in-grimoire" | "limited" };
+
+function lockAndSaveInvitation(invitation: Invitation): Promise<InvitationResult> {
+  const { inviter, grimoireId } = invitation;
+  const accounts: UserId[] = [];
+  return saveChange(
+    {
+      name: "inviteToGrimoire",
+      user: inviter,
+      changed: { accounts, grimoires: [grimoireId] },
     },
-    invitation.inviter,
+    async (tx): Promise<InvitationResult> => {
+      if ((await lockGrimoires(tx, inviter, [grimoireId])) === undefined) {
+        return { kind: "missing" };
+      }
+      let saved = await saveInvitation(tx, invitation, sql`1`);
+      if (saved?.inviteeId === null && isAllowed(saved)) {
+        saved = await saveInvitation(tx, invitation, sql`0`);
+        if (saved?.inviteeId === null && isAllowed(saved)) {
+          throw new Error("An invited account was not saved");
+        }
+      }
+      if (saved === undefined) {
+        return { kind: "missing" };
+      }
+      if (saved.inGrimoire) {
+        return { kind: "in-grimoire" };
+      }
+      if (saved.inviteeId === null) {
+        return { kind: "limited" };
+      }
+      accounts.push(saved.inviteeId);
+      return { kind: "saved", invitation: saved };
+    },
   );
 }
 
@@ -181,29 +187,13 @@ async function inviteToGrimoire(
   const email = normalizeEmail(request.email);
   const token = newToken();
   const tokenHash = hexSha256(token);
-  const saved = await lockAndSaveInvitation({
-    grimoireId,
-    inviter,
-    email,
-    tokenHash,
-    now,
-  });
-  if (saved === "missing") {
-    expireReads({ accounts: [inviter] });
-    return { kind: "missing" };
+  const result = await lockAndSaveInvitation({ grimoireId, inviter, email, tokenHash, now });
+  if (result.kind !== "saved") {
+    return result;
   }
-  if (saved.inGrimoire) {
-    return { kind: "in-grimoire" };
-  }
-  const { inviteeId } = saved;
-  if (inviteeId === null) {
-    return { kind: "limited" };
-  }
-  expireReads({ accounts: [inviteeId], grimoires: [grimoireId] });
+  const { invitation: saved } = result;
   const owner: string | undefined =
-    saved.ownerEmail === null
-      ? undefined
-      : displayName(saved.ownerName, saved.ownerEmail);
+    saved.ownerEmail === null ? undefined : displayName(saved.ownerName, saved.ownerEmail);
   const url = new URL(SIGN_IN_LINK_PATH, origin);
   url.searchParams.set("token", token);
   try {

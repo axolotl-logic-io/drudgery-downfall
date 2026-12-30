@@ -13,21 +13,15 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { NodeId } from "#src/domain/features/essays/outline.ts";
-import type { PassageId } from "#src/domain/features/passages/passage.ts";
-import type {
-  WorksCitedEntry,
-  ZoteroReferenceId,
-} from "#src/domain/features/zotero/zotero.ts";
-import type { UserId } from "#src/domain/shared/ids.ts";
-import { isOneLine } from "#src/server/shared/db/one-line.ts";
-import { isOneOf } from "#src/server/shared/db/one-of.ts";
-import {
-  CITATION_TEXT_MAX,
-  PARAGRAPH_MAX,
-} from "#src/shared/constants/essays.ts";
-import { NOTE_MAX } from "#src/shared/constants/notes.ts";
-import { PASSAGE_WORD_MAX } from "#src/shared/constants/passages.ts";
+import type { NodeId } from "@/domain/features/essays/outline.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { WorksCitedEntry, ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
+import { isOneLine } from "@/server/shared/db/one-line.ts";
+import { isOneOf } from "@/server/shared/db/one-of.ts";
+import { CITATION_TEXT_MAX, PARAGRAPH_MAX } from "@/shared/constants/essays.ts";
+import { NOTE_MAX } from "@/shared/constants/notes.ts";
+import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
 import { passages } from "./passages.ts";
 import { users } from "./users.ts";
 import { zoteroReferences } from "./zotero.ts";
@@ -51,19 +45,12 @@ const outlineNodes = pgTable(
     savedBy: uuid("saved_by")
       .$type<UserId>()
       .references(() => users.id, { onDelete: "set null" }),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
-    updatedAt: timestamp("updated_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
     removal: uuid("removal"),
   },
   (table) => [
-    unique("essay_outline_nodes_essay_id_id_unique").on(
-      table.essayId,
-      table.id,
-    ),
+    unique("essay_outline_nodes_essay_id_id_unique").on(table.essayId, table.id),
     foreignKey({
       name: "essay_outline_parent_fk",
       columns: [table.essayId, table.parentId],
@@ -118,9 +105,7 @@ const essayCitations = pgTable(
 const essayWordChanges = pgTable(
   "essay_word_changes",
   {
-    id: bigint("id", { mode: "number" })
-      .primaryKey()
-      .generatedAlwaysAsIdentity(),
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
     essayId: uuid("essay_id")
       .$type<PassageId>()
       .notNull()
@@ -140,13 +125,8 @@ const essayWordChanges = pgTable(
   (table) => [
     index("essay_word_changes_essay_id_at_idx").on(table.essayId, table.at),
     index("essay_word_changes_user_id_at_idx").on(table.userId, table.at),
-    index("essay_word_changes_node_id_idx")
-      .on(table.nodeId)
-      .where(isNotNull(table.nodeId)),
-    check(
-      "essay_word_changes_kind_valid",
-      isOneOf(table.kind, WORD_CHANGE_KINDS),
-    ),
+    index("essay_word_changes_node_id_idx").on(table.nodeId).where(isNotNull(table.nodeId)),
+    check("essay_word_changes_kind_valid", isOneOf(table.kind, WORD_CHANGE_KINDS)),
   ],
 );
 
@@ -159,15 +139,10 @@ const essayNotes = pgTable(
       .notNull()
       .references(() => passages.id, { onDelete: "cascade" }),
     text: text("text").notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
-    index("essay_notes_essay_id_created_at_idx").on(
-      table.essayId,
-      table.createdAt,
-    ),
+    index("essay_notes_essay_id_created_at_idx").on(table.essayId, table.createdAt),
     check(
       "essay_notes_text_valid",
       sql`char_length(${table.text}) between 1 and ${NOTE_MAX}`.inlineParams(),

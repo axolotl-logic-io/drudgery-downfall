@@ -1,14 +1,5 @@
-import {
-  type Exchange,
-  STATUS,
-  sendJson,
-  sendText,
-} from "./fake-zotero-http.ts";
-import type {
-  FakeCollection,
-  FakeItem,
-  FakeUser,
-} from "./fake-zotero-state.ts";
+import { type Exchange, STATUS, sendJson, sendText } from "./fake-zotero-http.ts";
+import type { FakeCollection, FakeItem, FakeUser } from "./fake-zotero-state.ts";
 
 const DEFAULT_PAGE = 25;
 const MAX_PAGE = 100;
@@ -44,13 +35,8 @@ function itemJson(
   };
 }
 
-function itemsIn(
-  { items }: FakeUser,
-  collectionKey: string,
-): [string, FakeItem][] {
-  return [...items].filter(([, item]) =>
-    item.collections.includes(collectionKey),
-  );
+function itemsIn({ items }: FakeUser, collectionKey: string): [string, FakeItem][] {
+  return [...items].filter(([, item]) => item.collections.includes(collectionKey));
 }
 
 function collectionJson(
@@ -71,15 +57,10 @@ function sendPage(
 ): void {
   const since = request.headers["if-modified-since-version"];
   if (since !== undefined && Number(since) >= version) {
-    response
-      .writeHead(STATUS.notModified, { "Last-Modified-Version": version })
-      .end();
+    response.writeHead(STATUS.notModified, { "Last-Modified-Version": version }).end();
     return;
   }
-  const limit = Math.min(
-    Number(url.searchParams.get("limit") ?? DEFAULT_PAGE),
-    MAX_PAGE,
-  );
+  const limit = Math.min(Number(url.searchParams.get("limit") ?? DEFAULT_PAGE), MAX_PAGE);
   const start = Number(url.searchParams.get("start") ?? 0);
   sendJson(response, objects.slice(start, start + limit), {
     "Last-Modified-Version": String(version),
@@ -116,10 +97,7 @@ async function collections(
     return;
   }
   if (items.length === 0) {
-    sendJson(
-      exchange.response,
-      collectionJson(user, [collectionKey, collection]),
-    );
+    sendJson(exchange.response, collectionJson(user, [collectionKey, collection]));
     return;
   }
   await passGate(user);

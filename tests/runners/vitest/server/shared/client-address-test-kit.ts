@@ -7,10 +7,7 @@ function testClientAddress(key: string = crypto.randomUUID()): string {
   if (previous !== undefined) {
     return previous;
   }
-  const suffix = crypto
-    .randomUUID()
-    .replaceAll("-", "")
-    .slice(0, IPV6_SUFFIX_LENGTH);
+  const suffix = crypto.randomUUID().replaceAll("-", "").slice(0, IPV6_SUFFIX_LENGTH);
   const words = Array.from(suffix.matchAll(ADDRESS_WORDS), ([word]) => word);
   const address = `2001:db8:${words.join(":")}`;
   clientAddresses.set(key, address);

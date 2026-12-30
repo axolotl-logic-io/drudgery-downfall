@@ -1,13 +1,9 @@
 import preview from "#.storybook/preview.tsx";
-import {
-  GLUTTON,
-  GNOME,
-  TROGLODYTE,
-} from "#tests/shared/fight-view-test-kit.ts";
-import { Badlands } from "@/client/features/fights/badlands.tsx";
+import { GLUTTON, GNOME, TROGLODYTE } from "#tests/shared/fight-view-test-kit.ts";
 import { MONSTERS } from "@/data/features/fights/monsters.ts";
 import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
 import { FIGHT_ID } from "@/domain/features/fights/fight.ts";
+import { Badlands } from "@/web/features/fights/badlands.tsx";
 
 const FIGHT = FIGHT_ID.parse("11111111-1111-4111-8111-111111111112");
 
@@ -29,9 +25,9 @@ const WITHIN_REACH: readonly BestiaryRow[] = [
   },
 ];
 
-const LOCKED_CIRCLES: readonly number[] = MONSTERS.slice(
-  WITHIN_REACH.length,
-).map(({ circle }) => circle);
+const LOCKED_CIRCLES: readonly number[] = MONSTERS.slice(WITHIN_REACH.length).map(
+  ({ circle }) => circle,
+);
 
 const FULL_WORK = { recurring: 3, oneOff: 5, words: 420 };
 

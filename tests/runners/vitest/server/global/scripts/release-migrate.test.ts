@@ -16,10 +16,7 @@ import {
   type SubprocessResult,
   subprocesses,
 } from "#tests/runners/vitest/shared/subprocess-test-kit.mts";
-import {
-  ensureScratchDirectory,
-  scratchDirectory,
-} from "#tests/shared/scratch-directory.mts";
+import { ensureScratchDirectory, scratchDirectory } from "#tests/shared/scratch-directory.mts";
 import { openPool } from "@/server/shared/db/client.ts";
 
 const UNKNOWN_HISTORY = /could not verify the applied migration history/u;
@@ -34,10 +31,7 @@ async function releaseStep(id: string): Promise<string> {
   return textAt(step, "run");
 }
 
-async function writeMigrations(
-  folder: string,
-  shouldIncludePending: boolean,
-): Promise<void> {
+async function writeMigrations(folder: string, shouldIncludePending: boolean): Promise<void> {
   ensureScratchDirectory(join(folder, "meta"));
   const entries = [{ tag: "0000_notes", when: 1, breakpoints: true }];
   await writeFile(
@@ -51,10 +45,7 @@ async function writeMigrations(
       "alter table release_notes add constraint release_notes_nonempty check (body <> '')",
     );
   }
-  await writeFile(
-    join(folder, "meta", "_journal.json"),
-    JSON.stringify({ entries }),
-  );
+  await writeFile(join(folder, "meta", "_journal.json"), JSON.stringify({ entries }));
 }
 
 describe("the release's migration step", () => {
@@ -101,9 +92,7 @@ describe("the release's migration step", () => {
       expect(failed.stderr).toContain("23514");
       expect(failed.stderr).toContain("release_notes_nonempty");
       expect(failed.stderr).not.toContain("alter table");
-      await expect(migrationState(database.url, migrations)).resolves.toBe(
-        "pending",
-      );
+      await expect(migrationState(database.url, migrations)).resolves.toBe("pending");
 
       const unavailable = scratchDatabase("release_absent");
 
@@ -115,28 +104,21 @@ describe("the release's migration step", () => {
       await pool.query("update release_notes set body = 'kept'");
       await runMigration();
 
-      await expect(
-        pool.query("insert into release_notes values ('')"),
-      ).rejects.toMatchObject({
+      await expect(pool.query("insert into release_notes values ('')")).rejects.toMatchObject({
         code: "23514",
         constraint: "release_notes_nonempty",
       });
-      await expect(migrationState(database.url, migrations)).resolves.toBe(
-        "current",
-      );
-      expect(
-        (await pool.query("select body from release_notes")).rows,
-      ).toStrictEqual([{ body: "kept" }]);
+      await expect(migrationState(database.url, migrations)).resolves.toBe("current");
+      expect((await pool.query("select body from release_notes")).rows).toStrictEqual([
+        { body: "kept" },
+      ]);
 
       await expect(runMigration()).resolves.toMatchObject({
         stdout: expect.stringContaining("already applied"),
       });
     } finally {
       await pool.end();
-      await Promise.all([
-        dropDatabase(database),
-        rm(root, { recursive: true, force: true }),
-      ]);
+      await Promise.all([dropDatabase(database), rm(root, { recursive: true, force: true })]);
     }
   });
 
@@ -165,12 +147,10 @@ describe("the release's migration step", () => {
           await end.call(this);
         });
         try {
-          await expect(
-            applyMigrations(database.url, migrations),
-          ).rejects.toMatchObject({ cause: { code: LOCK_NOT_AVAILABLE } });
-          await expect(migrationState(database.url, migrations)).resolves.toBe(
-            "pending",
-          );
+          await expect(applyMigrations(database.url, migrations)).rejects.toMatchObject({
+            cause: { code: LOCK_NOT_AVAILABLE },
+          });
+          await expect(migrationState(database.url, migrations)).resolves.toBe("pending");
         } finally {
           ending.mockRestore();
         }
@@ -186,15 +166,10 @@ describe("the release's migration step", () => {
       }
       await applyMigrations(database.url, migrations);
 
-      await expect(migrationState(database.url, migrations)).resolves.toBe(
-        "current",
-      );
+      await expect(migrationState(database.url, migrations)).resolves.toBe("current");
     } finally {
       await pool.end();
-      await Promise.all([
-        dropDatabase(database),
-        rm(root, { recursive: true, force: true }),
-      ]);
+      await Promise.all([dropDatabase(database), rm(root, { recursive: true, force: true })]);
     }
   });
 });

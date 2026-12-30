@@ -1,8 +1,4 @@
-import type {
-  Destination,
-  NodeId,
-  OutlineNode,
-} from "@/domain/features/essays/outline.ts";
+import type { Destination, NodeId, OutlineNode } from "@/domain/features/essays/outline.ts";
 import { wordCount } from "@/shared/features/essays/prose.ts";
 
 function outlineChildren<T extends { readonly parentId: NodeId | null }>(
@@ -29,9 +25,7 @@ function outlineBranch<T extends { readonly id: NodeId }>(
   return branch;
 }
 
-function moveOutline<
-  T extends OutlineNode & { readonly removal?: string | null },
->(
+function moveOutline<T extends OutlineNode & { readonly removal?: string | null }>(
   nodes: readonly T[],
   id: NodeId,
   { parentId, before }: Destination,
@@ -41,17 +35,12 @@ function moveOutline<
   const visible = outlineChildren(
     nodes.filter(({ removal }) => removal === undefined || removal === null),
   );
-  const active = new Map(
-    outlineBranch(visible, null).map((each) => [each.id, each]),
-  );
+  const active = new Map(outlineBranch(visible, null).map((each) => [each.id, each]));
   const node = active.get(id);
   if (node === undefined) {
     return { kind: "missing" };
   }
-  if (
-    parentId === id ||
-    outlineBranch(visible, id).some((child) => child.id === parentId)
-  ) {
+  if (parentId === id || outlineBranch(visible, id).some((child) => child.id === parentId)) {
     return { kind: "cycle" };
   }
   if (
@@ -60,9 +49,7 @@ function moveOutline<
   ) {
     return { kind: "destination" };
   }
-  const next = nodes
-    .slice(nodes.indexOf(node) + 1)
-    .find((each) => each.parentId === parentId);
+  const next = nodes.slice(nodes.indexOf(node) + 1).find((each) => each.parentId === parentId);
   if (before === id || (node.parentId === parentId && next?.id === before)) {
     return { kind: "unchanged" };
   }

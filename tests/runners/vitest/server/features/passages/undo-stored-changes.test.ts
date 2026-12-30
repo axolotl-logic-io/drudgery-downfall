@@ -4,10 +4,7 @@ import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-tes
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { events, sharedHealing } from "@/server/shared/db/tables/events.ts";
-import {
-  type StoredTask,
-  storedChangesKit,
-} from "./stored-changes-test-kit.ts";
+import { type StoredTask, storedChangesKit } from "./stored-changes-test-kit.ts";
 
 const REPEATING_SINCE = "2026-11-03T09:00:00.456Z";
 const GAINED = "2026-11-04T10:00:00.789Z";
@@ -30,20 +27,16 @@ function checkedOff(task: StoredTask): StoredTask {
 
 describe("a change that another release stored", () => {
   test("is undone when it added a task", async () => {
-    const { storedTask, putTasks, savedTasks, undoStored } =
-      await storedChangesKit();
+    const { storedTask, putTasks, savedTasks, undoStored } = await storedChangesKit();
     const mix = weekly(storedTask(0, "Mix"));
     await putTasks(mix);
 
-    await expect(
-      undoStored({ kind: "add", after: mix }),
-    ).resolves.toStrictEqual(USED);
+    await expect(undoStored({ kind: "add", after: mix })).resolves.toStrictEqual(USED);
     await expect(savedTasks()).resolves.toStrictEqual([]);
   });
 
   test("is undone when it removed a task", async () => {
-    const { storedTask, putTasks, savedTasks, undoStored } =
-      await storedChangesKit();
+    const { storedTask, putTasks, savedTasks, undoStored } = await storedChangesKit();
     const mix = weekly(storedTask(0, "Mix"));
     const bake = storedTask(1, "Bake");
     await putTasks({ ...bake, position: 0 });
@@ -55,29 +48,23 @@ describe("a change that another release stored", () => {
   });
 
   test("is undone when it edited a task", async () => {
-    const { storedTask, putTasks, savedTasks, undoStored } =
-      await storedChangesKit();
+    const { storedTask, putTasks, savedTasks, undoStored } = await storedChangesKit();
     const before = storedTask(0, "Mix");
     const after = weekly({ ...before, text: "Knead" });
     await putTasks(after);
 
-    await expect(
-      undoStored({ kind: "edit", before, after }),
-    ).resolves.toStrictEqual(USED);
+    await expect(undoStored({ kind: "edit", before, after })).resolves.toStrictEqual(USED);
     await expect(savedTasks()).resolves.toStrictEqual([before]);
   });
 
   test("is undone when it split a task", async () => {
-    const { storedTask, putTasks, savedTasks, undoStored } =
-      await storedChangesKit();
+    const { storedTask, putTasks, savedTasks, undoStored } = await storedChangesKit();
     const before = storedTask(0, "Weigh, sift and stir");
     const after = { ...before, text: "Weigh" };
     const added = [storedTask(1, "Sift"), storedTask(2, "Stir")];
     await putTasks(after, ...added);
 
-    await expect(
-      undoStored({ kind: "split", before, after, added }),
-    ).resolves.toStrictEqual(USED);
+    await expect(undoStored({ kind: "split", before, after, added })).resolves.toStrictEqual(USED);
     await expect(savedTasks()).resolves.toStrictEqual([before]);
   });
 
@@ -138,9 +125,9 @@ describe("a change that another release stored", () => {
       recipients: [member.id],
     };
 
-    await expect(
-      kit.undoStored({ kind: "check", before, after, checkOff }),
-    ).resolves.toStrictEqual(USED);
+    await expect(kit.undoStored({ kind: "check", before, after, checkOff })).resolves.toStrictEqual(
+      USED,
+    );
     await expect(kit.savedTasks()).resolves.toStrictEqual([before]);
     await expect(
       getDb()
@@ -178,25 +165,21 @@ describe("a change that another release stored", () => {
   test.for(["recurring", "move", "place"])(
     "can no longer be undone when its kind is %s",
     async (kind) => {
-      const { storedTask, putTasks, savedTasks, undoStored } =
-        await storedChangesKit();
+      const { storedTask, putTasks, savedTasks, undoStored } = await storedChangesKit();
       const before = storedTask(0, "Mix");
       const after = { ...before, text: "Knead" };
       await putTasks(after);
 
       const errorLog = spyOnErrorLog();
 
-      await expect(undoStored({ kind, before, after })).rejects.toThrow(
-        "The change was refused",
-      );
+      await expect(undoStored({ kind, before, after })).rejects.toThrow("The change was refused");
       expect(errorLog).not.toHaveBeenCalled();
       await expect(savedTasks()).resolves.toStrictEqual([after]);
     },
   );
 
   test("can't be undone when it calls a grimoire a quest and a passage a list", async () => {
-    const { storedTask, putTasks, savedTasks, undoStored } =
-      await storedChangesKit();
+    const { storedTask, putTasks, savedTasks, undoStored } = await storedChangesKit();
     const before = storedTask(0, "Mix");
     const after = { ...before, text: "Knead" };
     await putTasks(after);

@@ -11,17 +11,11 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { PassageId } from "#src/domain/features/passages/passage.ts";
-import type {
-  WorksCitedEntry,
-  ZoteroReferenceId,
-} from "#src/domain/features/zotero/zotero.ts";
-import type { GrimoireId, UserId } from "#src/domain/shared/ids.ts";
-import { isOneOf } from "#src/server/shared/db/one-of.ts";
-import {
-  SYNC_PROBLEMS,
-  UNAVAILABLE_REASONS,
-} from "#src/shared/constants/zotero.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { WorksCitedEntry, ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import { isOneOf } from "@/server/shared/db/one-of.ts";
+import { SYNC_PROBLEMS, UNAVAILABLE_REASONS } from "@/shared/constants/zotero.ts";
 import { passages } from "./passages.ts";
 import { users } from "./users.ts";
 
@@ -33,9 +27,7 @@ const zoteroConnections = pgTable("zotero_connections", {
   zoteroUserId: text("zotero_user_id").notNull(),
   username: text("username").notNull(),
   apiKey: text("api_key").notNull(),
-  connectedAt: timestamp("connected_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  connectedAt: timestamp("connected_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 const zoteroAuthorizations = pgTable(
@@ -48,9 +40,7 @@ const zoteroAuthorizations = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     returnTo: text("return_to").notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index("zotero_authorizations_user_id_idx").on(table.userId)],
 );
@@ -65,9 +55,7 @@ const zoteroPassages = pgTable(
     collectionName: text("collection_name").notNull(),
     customName: boolean("custom_name").notNull().default(false),
     checkable: boolean("checkable").notNull().default(false),
-    syncedAt: timestamp("synced_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    syncedAt: timestamp("synced_at", { withTimezone: true }).notNull().defaultNow(),
     syncStartedAt: timestamp("sync_started_at", { withTimezone: true }),
     unavailable: text("unavailable", { enum: UNAVAILABLE_REASONS }),
     lastSyncProblem: text("last_sync_problem", { enum: SYNC_PROBLEMS }),
@@ -81,14 +69,8 @@ const zoteroPassages = pgTable(
       columns: [table.grimoireId, table.passageId],
       foreignColumns: [passages.grimoireId, passages.id],
     }).onDelete("cascade"),
-    check(
-      "zotero_passages_unavailable_valid",
-      isOneOf(table.unavailable, UNAVAILABLE_REASONS),
-    ),
-    check(
-      "zotero_passages_last_sync_problem_valid",
-      isOneOf(table.lastSyncProblem, SYNC_PROBLEMS),
-    ),
+    check("zotero_passages_unavailable_valid", isOneOf(table.unavailable, UNAVAILABLE_REASONS)),
+    check("zotero_passages_last_sync_problem_valid", isOneOf(table.lastSyncProblem, SYNC_PROBLEMS)),
   ],
 );
 
@@ -116,20 +98,9 @@ const zoteroReferences = pgTable(
       columns: [table.grimoireId, table.passageId],
       foreignColumns: [passages.grimoireId, passages.id],
     }).onDelete("cascade"),
-    uniqueIndex("zotero_references_passage_id_item_key_idx").on(
-      table.passageId,
-      table.itemKey,
-    ),
-    index("zotero_references_passage_id_position_idx").on(
-      table.passageId,
-      table.position,
-    ),
+    uniqueIndex("zotero_references_passage_id_item_key_idx").on(table.passageId, table.itemKey),
+    index("zotero_references_passage_id_position_idx").on(table.passageId, table.position),
   ],
 );
 
-export {
-  zoteroAuthorizations,
-  zoteroConnections,
-  zoteroPassages,
-  zoteroReferences,
-};
+export { zoteroAuthorizations, zoteroConnections, zoteroPassages, zoteroReferences };

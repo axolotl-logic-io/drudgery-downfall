@@ -7,8 +7,10 @@ import type {
   TrackedTask,
 } from "@/domain/features/streaks/streaks.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
+import { STREAK_TABLE_PERIODS } from "@/shared/constants/streaks.ts";
 import { DAYS_PER_WEEK } from "@/shared/constants/time.ts";
 import { addDays, dateMoment, localDate } from "@/shared/local-date.ts";
+import { utcDate } from "@/shared/utc-date.ts";
 
 const YEAR_AND_MONTH: number = "YYYY-MM".length;
 
@@ -23,18 +25,14 @@ function periodOf(date: LocalDate, cadence: Cadence): LocalDate {
   return date;
 }
 
-function addPeriods(
-  date: LocalDate,
-  cadence: Cadence,
-  count: number,
-): LocalDate {
+function addPeriods(date: LocalDate, cadence: Cadence, count: number): LocalDate {
   if (cadence === "weekly") {
     return addDays(periodOf(date, cadence), count * DAYS_PER_WEEK);
   }
   if (cadence === "monthly") {
     const first = dateMoment(periodOf(date, cadence));
     first.setUTCMonth(first.getUTCMonth() + count);
-    return first.toISOString().slice(0, 10);
+    return utcDate(first);
   }
   return addDays(date, count);
 }
@@ -49,10 +47,7 @@ function firstPeriod(
   cadence: Cadence,
   timeZone: string,
 ): LocalDate {
-  const first = Math.max(
-    createdAt.getTime(),
-    (recurringSince ?? createdAt).getTime(),
-  );
+  const first = Math.max(createdAt.getTime(), (recurringSince ?? createdAt).getTime());
   return periodOf(localDate(new Date(first), timeZone), cadence);
 }
 
@@ -86,18 +81,17 @@ function donePeriods(
   history: TaskHistory,
   { number, cadence }: Pick<TrackedTask, "number" | "cadence">,
 ): ReadonlySet<LocalDate> {
-  return new Set(
-    history.checkOffs
-      .find((each) => each.number === number)
-      ?.dates.map((date) => periodOf(date, cadence)),
-  );
+  return new Set(checkOffsOf(history, number).dates.map((date) => periodOf(date, cadence)));
 }
 
-function checkOffDates(
-  history: TaskHistory,
-  number: number,
-): readonly LocalDate[] {
-  return history.checkOffs.find((each) => each.number === number)?.dates ?? [];
+function checkOffsOf(history: TaskHistory, number: number): TaskHistory["checkOffs"][number] {
+  return (
+    history.checkOffs.find((each) => each.number === number) ?? {
+      number,
+      dates: [],
+      earlierStreak: 0,
+    }
+  );
 }
 
 function streakLengths(
@@ -107,28 +101,26 @@ function streakLengths(
   const found = new Map<number, number>();
   for (const task of tasks) {
     const done = donePeriods(history, task);
-    let count = 0;
-    if (task.done) {
-      count = 1;
+    const past = periodsUpTo(
+      addPeriods(history.today, task.cadence, -1),
+      task.cadence,
+      STREAK_TABLE_PERIODS - 1,
+    );
+    const lastMissed = past.findLastIndex((period) => !done.has(period));
+    let count = past.length - lastMissed - 1;
+    if (lastMissed === -1) {
+      count += checkOffsOf(history, task.number).earlierStreak;
     }
-    let period = addPeriods(history.today, task.cadence, -1);
-    while (done.has(period)) {
+    if (task.done) {
       count += 1;
-      period = addPeriods(period, task.cadence, -1);
     }
     found.set(task.number, count);
   }
   return found;
 }
 
-function periodsUpTo(
-  last: LocalDate,
-  cadence: Cadence,
-  count: number,
-): LocalDate[] {
-  return Array.from({ length: count }, (_, place) =>
-    addPeriods(last, cadence, place - count + 1),
-  );
+function periodsUpTo(last: LocalDate, cadence: Cadence, count: number): LocalDate[] {
+  return Array.from({ length: count }, (_, place) => addPeriods(last, cadence, place - count + 1));
 }
 
 function markRows(
@@ -179,9 +171,8 @@ function withMark<Task extends TrackedTask>(
       }),
     };
   }
-  const changed = checkOffDates(history, number).filter(
-    (each) => periodOf(each, marked.cadence) !== period,
-  );
+  const checkOffs = checkOffsOf(history, number);
+  const changed = checkOffs.dates.filter((each) => periodOf(each, marked.cadence) !== period);
   if (done) {
     changed.push(period);
   }
@@ -191,18 +182,13 @@ function withMark<Task extends TrackedTask>(
       ...history,
       checkOffs: [
         ...history.checkOffs.filter((each) => each.number !== number),
-        { number, dates: changed.toSorted((a, b) => a.localeCompare(b)) },
+        {
+          ...checkOffs,
+          dates: changed.toSorted((a, b) => a.localeCompare(b)),
+        },
       ],
     },
   };
 }
 
-export {
-  addPeriods,
-  firstPeriod,
-  markRows,
-  periodOf,
-  sharedPeriods,
-  streakLengths,
-  withMark,
-};
+export { addPeriods, firstPeriod, markRows, periodOf, sharedPeriods, streakLengths, withMark };

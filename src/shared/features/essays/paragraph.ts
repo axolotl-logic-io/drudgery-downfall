@@ -1,16 +1,7 @@
-import type {
-  Citation,
-  CitationText,
-} from "@/domain/features/essays/citation.ts";
-import {
-  CITATION_MARKER,
-  markerId,
-} from "@/shared/features/essays/citation-marker.ts";
+import type { Citation, CitationText } from "@/domain/features/essays/citation.ts";
+import { CITATION_MARKER, markerId } from "@/shared/features/essays/citation-marker.ts";
 
-function citationText({
-  ownText,
-  defaultText,
-}: Pick<Citation, "ownText" | "defaultText">): string {
+function citationText({ ownText, defaultText }: Pick<Citation, "ownText" | "defaultText">): string {
   return ownText ?? defaultText;
 }
 

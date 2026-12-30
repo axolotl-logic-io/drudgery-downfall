@@ -1,9 +1,6 @@
 import { sql } from "drizzle-orm";
 import type { UserId } from "@/domain/shared/ids.ts";
-import {
-  newCheckOff,
-  takenBackCheckOff,
-} from "@/server/features/experience/check-off-parts.ts";
+import { newCheckOff, takenBackCheckOff } from "@/server/features/experience/check-off-parts.ts";
 import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import {
   type InverseOf,
@@ -19,10 +16,7 @@ async function checkOff(
   tx: Transaction,
   user: UserId,
   { task, today, fighters }: LockedTask,
-  {
-    checkedOff,
-    now,
-  }: { readonly checkedOff: boolean; readonly now?: Date | undefined },
+  { checkedOff, now }: { readonly checkedOff: boolean; readonly now?: Date | undefined },
 ): Promise<SavedChange | "missing" | "unchanged"> {
   if (task.taskNumber === null || task.checkedOff === checkedOff) {
     return "unchanged";

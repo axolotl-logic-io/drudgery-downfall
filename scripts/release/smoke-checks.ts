@@ -29,10 +29,7 @@ interface SmokeCheck {
   ) => Promise<string | undefined> | string | undefined;
 }
 
-function statusProblem(
-  response: Response,
-  expected: number,
-): string | undefined {
+function statusProblem(response: Response, expected: number): string | undefined {
   if (response.status === expected) {
     return undefined;
   }
@@ -69,10 +66,7 @@ async function checkSignUpPage(
   }
   for (const { groups } of body.matchAll(ANCHOR)) {
     const { attributes, label } = groups ?? {};
-    if (
-      LOGIN_HREF.test(attributes ?? "") &&
-      label?.trim() === htmlText(signIn)
-    ) {
+    if (LOGIN_HREF.test(attributes ?? "") && label?.trim() === htmlText(signIn)) {
       return undefined;
     }
   }
@@ -105,11 +99,7 @@ const CHECKS: readonly SmokeCheck[] = [
     name: "GET /signup",
     path: "/signup",
     check: (response: Response): Promise<string | undefined> =>
-      checkSignUpPage(
-        response,
-        messages.signup.intro,
-        messages.signup.signInLink,
-      ),
+      checkSignUpPage(response, messages.signup.intro, messages.signup.signInLink),
   },
   { name: "GET /", path: "/", check: checkHome },
 ];
@@ -164,16 +154,11 @@ async function smokeChecks(
   hasDatabase = true,
 ): Promise<string[]> {
   const checks = hasDatabase ? [...CHECKS, DATABASE_CHECK] : CHECKS;
-  const failures = await Array.fromAsync(checks, (check) =>
-    smokeFailure(baseUrl, fetchFn, check),
-  );
+  const failures = await Array.fromAsync(checks, (check) => smokeFailure(baseUrl, fetchFn, check));
   return failures.filter((failure) => failure !== undefined);
 }
 
-function withProtectionBypass(
-  fetchFn: SmokeFetch,
-  secret: string | undefined,
-): SmokeFetch {
+function withProtectionBypass(fetchFn: SmokeFetch, secret: string | undefined): SmokeFetch {
   if (secret === undefined || secret === "") {
     return fetchFn;
   }

@@ -8,10 +8,7 @@ const ADDRESS_AND_CLIENT_PREFIX = "address-client:";
 const CLIENT_PREFIX = "client:";
 
 function addressHmac(address: string): string {
-  return hexHmacSha256(
-    readSessionSecret(),
-    `${ADDRESS_KEY_LABEL}${normalizeEmail(address)}`,
-  );
+  return hexHmacSha256(readSessionSecret(), `${ADDRESS_KEY_LABEL}${normalizeEmail(address)}`);
 }
 
 function addressKey(hmac: string): string {

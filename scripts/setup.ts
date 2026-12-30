@@ -20,11 +20,7 @@ import { ROOT } from "#scripts/repository-root.mts";
 
 const BROWSER_INSTALL_TIMEOUT_MS = 600_000;
 
-function requireStep(
-  outcome: StepOutcome,
-  message: string,
-  failure: string = message,
-): void {
+function requireStep(outcome: StepOutcome, message: string, failure: string = message): void {
   if (outcome === "failed") {
     throw new Error(failure);
   }
@@ -36,9 +32,7 @@ async function setup(): Promise<void> {
     requireStep(outcome, message);
   }
   prepareEnvironment(ROOT, inheritedEnvironment());
-  const problems = configurationProblems(
-    localSettings(ROOT, inheritedEnvironment()),
-  );
+  const problems = configurationProblems(localSettings(ROOT, inheritedEnvironment()));
   if (problems.length > 0) {
     throw new Error(problems.join("\n"));
   }

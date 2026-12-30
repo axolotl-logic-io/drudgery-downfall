@@ -2,8 +2,8 @@ import { createRef, type JSX } from "react";
 import preview from "#.storybook/preview.tsx";
 import { playOpen } from "#storybook/shared/play-open.ts";
 import { StoryState } from "#storybook/shared/story-state.tsx";
-import { CadenceMenu } from "@/client/features/passages/cadence-menu.tsx";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import { CadenceMenu } from "@/web/features/passages/cadence-menu.tsx";
 
 function cadenceMenu(
   cadence: Cadence | undefined,
@@ -31,7 +31,5 @@ const meta = preview.meta({
 });
 
 export const RepeatMenu = meta.story({
-  render: () => (
-    <StoryState<Cadence | undefined> initial={undefined} view={cadenceMenu} />
-  ),
+  render: () => <StoryState<Cadence | undefined> initial={undefined} view={cadenceMenu} />,
 });

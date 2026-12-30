@@ -10,12 +10,7 @@ const SCRATCH_PREFIX = "drudgery-downfall-scratch-";
 
 function isInside(directory: string, parent: string): boolean {
   const path = relative(parent, directory);
-  return (
-    path !== "" &&
-    path !== ".." &&
-    !path.startsWith(`..${sep}`) &&
-    !isAbsolute(path)
-  );
+  return path !== "" && path !== ".." && !path.startsWith(`..${sep}`) && !isAbsolute(path);
 }
 
 function scratchDirectory(
@@ -37,8 +32,7 @@ function isScratchPath(directory: string): boolean {
   const temporary = realpathSync(tmpdir());
   return [temporary, CHECKOUT_SCRATCH].some(
     (parent) =>
-      isInside(directory, parent) &&
-      relative(parent, directory).startsWith(SCRATCH_PREFIX),
+      isInside(directory, parent) && relative(parent, directory).startsWith(SCRATCH_PREFIX),
   );
 }
 
@@ -50,15 +44,10 @@ function ensureScratchDirectory(path: string): void {
   mkdirSync(directory, { recursive: true });
 }
 
-async function copyScratchTree(
-  source: string,
-  destination: string,
-): Promise<void> {
+async function copyScratchTree(source: string, destination: string): Promise<void> {
   const directory = resolve(destination);
   if (!isScratchPath(directory)) {
-    throw new Error(
-      `Copy destination is outside test scratch space: ${directory}`,
-    );
+    throw new Error(`Copy destination is outside test scratch space: ${directory}`);
   }
   await cp(source, directory, { recursive: true, verbatimSymlinks: true });
 }

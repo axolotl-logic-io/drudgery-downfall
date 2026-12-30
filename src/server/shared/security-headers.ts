@@ -1,5 +1,3 @@
-import { CLI_CALLBACK_HOST } from "#src/shared/constants/cli.ts";
-
 interface Header {
   readonly key: string;
   readonly value: string;
@@ -30,10 +28,13 @@ function contentPolicy(isDevelopment: boolean, formTargets: string): Header {
   };
 }
 
+// next.config.ts imports this module. Next resolves @/ in the config but not in
+// the modules it imports, so this one takes the host as an argument.
+//
 // Without JavaScript, the browser sends the form that approves the CLI, and the
 // answer leads to the CLI on the person's own computer.
-function cliApprovalPolicy(isDevelopment: boolean): Header {
-  return contentPolicy(isDevelopment, `'self' http://${CLI_CALLBACK_HOST}:*`);
+function cliApprovalPolicy(isDevelopment: boolean, callbackHost: string): Header {
+  return contentPolicy(isDevelopment, `'self' http://${callbackHost}:*`);
 }
 
 function securityHeaders(isDevelopment: boolean): Header[] {

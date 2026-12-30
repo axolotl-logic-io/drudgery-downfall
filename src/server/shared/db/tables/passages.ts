@@ -14,17 +14,13 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { PassageId } from "#src/domain/features/passages/passage.ts";
-import type { TaskId } from "#src/domain/features/passages/task.ts";
-import type { GrimoireId } from "#src/domain/shared/ids.ts";
-import { isOneLine } from "#src/server/shared/db/one-line.ts";
-import { isOneOf } from "#src/server/shared/db/one-of.ts";
-import {
-  PASSAGE_KINDS,
-  PASSAGE_WORD_MAX,
-  TASK_LINE_MAX,
-} from "#src/shared/constants/passages.ts";
-import { CADENCES } from "#src/shared/constants/streaks.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { TaskId } from "@/domain/features/passages/task.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
+import { isOneLine } from "@/server/shared/db/one-line.ts";
+import { isOneOf } from "@/server/shared/db/one-of.ts";
+import { PASSAGE_KINDS, PASSAGE_WORD_MAX, TASK_LINE_MAX } from "@/shared/constants/passages.ts";
+import { CADENCES } from "@/shared/constants/streaks.ts";
 import { grimoires } from "./grimoires.ts";
 
 function passageNameKey(name: PgColumn | string): SQL<string> {
@@ -49,14 +45,8 @@ const passages = pgTable(
   },
   (table) => [
     unique("passages_grimoire_id_id_unique").on(table.grimoireId, table.id),
-    uniqueIndex("passages_grimoire_id_position_idx").on(
-      table.grimoireId,
-      table.position,
-    ),
-    uniqueIndex("passages_grimoire_id_name_idx").on(
-      table.grimoireId,
-      passageNameKey(table.name),
-    ),
+    uniqueIndex("passages_grimoire_id_position_idx").on(table.grimoireId, table.position),
+    uniqueIndex("passages_grimoire_id_name_idx").on(table.grimoireId, passageNameKey(table.name)),
     check("passages_name_valid", isOneLine(table.name, PASSAGE_WORD_MAX)),
     check("passages_type_valid", isOneOf(table.type, PASSAGE_KINDS)),
     check(
@@ -81,9 +71,7 @@ const tasks = pgTable(
     recurringSince: timestamp("recurring_since", { withTimezone: true }),
     cadence: text("cadence", { enum: CADENCES }).notNull().default("daily"),
     movedAt: timestamp("moved_at", { withTimezone: true }),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     foreignKey({
@@ -91,10 +79,7 @@ const tasks = pgTable(
       foreignColumns: [passages.grimoireId, passages.id],
     }).onDelete("cascade"),
     index("tasks_passage_id_position_idx").on(table.passageId, table.position),
-    uniqueIndex("tasks_grimoire_id_task_number_idx").on(
-      table.grimoireId,
-      table.taskNumber,
-    ),
+    uniqueIndex("tasks_grimoire_id_task_number_idx").on(table.grimoireId, table.taskNumber),
     check("tasks_text_valid", isOneLine(table.text, TASK_LINE_MAX)),
     check("tasks_cadence_valid", isOneOf(table.cadence, CADENCES)),
   ],

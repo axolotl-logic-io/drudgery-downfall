@@ -6,17 +6,11 @@ import {
   type OutlineNode,
 } from "@/domain/features/essays/outline.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
-import {
-  type StoredCitation,
-  toCitation,
-} from "@/server/features/essays/citation-reads.ts";
+import { type StoredCitation, toCitation } from "@/server/features/essays/citation-reads.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
 import { outlineNodes } from "@/server/shared/db/tables/essays.ts";
 import { citationMarker } from "@/shared/features/essays/citation-marker.ts";
-import {
-  outlineBranch,
-  outlineChildren,
-} from "@/shared/features/essays/outline.ts";
+import { outlineBranch, outlineChildren } from "@/shared/features/essays/outline.ts";
 
 const NODE_FIELDS = {
   id: outlineNodes.id,
@@ -40,8 +34,7 @@ const STORED_NODE_FIELDS = {
 } as const;
 
 type NodeRow = Row<typeof NODE_FIELDS>;
-type NodeOf<T extends NodeRow> = NodeContent &
-  Omit<T, "kind" | "name" | "content">;
+type NodeOf<T extends NodeRow> = NodeContent & Omit<T, "kind" | "name" | "content">;
 type ShownNode = NodeOf<Row<typeof SHOWN_NODE_FIELDS>>;
 type ShownParagraph = Extract<ShownNode, { kind: "paragraph" }>;
 type StoredNode = NodeOf<Row<typeof STORED_NODE_FIELDS>>;
@@ -53,16 +46,12 @@ function outlineNode<T extends NodeRow>({
   content,
   ...rest
 }: T): NodeOf<T> {
-  const kind: NodeContent["kind"] =
-    storedKind === "topic" ? "section" : storedKind;
+  const kind: NodeContent["kind"] = storedKind === "topic" ? "section" : storedKind;
   return { ...rest, ...CONTENT.parse({ kind, name, content }) };
 }
 
 function activeOutline(rows: readonly StoredNode[]): StoredNode[] {
-  return outlineBranch(
-    outlineChildren(rows.filter(({ removal }) => removal === null)),
-    null,
-  );
+  return outlineBranch(outlineChildren(rows.filter(({ removal }) => removal === null)), null);
 }
 
 function paragraphView(
@@ -87,18 +76,12 @@ interface Insertion {
   readonly index: number;
 }
 
-function insertion(
-  visible: readonly OutlineNode[],
-  place: NodePlace,
-): Insertion | undefined {
+function insertion(visible: readonly OutlineNode[], place: NodePlace): Insertion | undefined {
   if (place.kind === "end") {
     return { parentId: null, after: undefined, index: visible.length };
   }
   const anchor = visible.find(({ id }) => id === place.id);
-  if (
-    anchor === undefined ||
-    (place.kind === "inside" && anchor.kind !== "section")
-  ) {
+  if (anchor === undefined || (place.kind === "inside" && anchor.kind !== "section")) {
     return undefined;
   }
   const descendants = outlineBranch(outlineChildren(visible), anchor.id);

@@ -7,6 +7,7 @@ import {
   twoAccounts,
   withOwnDatabase,
 } from "#tests/runners/vitest/server/features/analytics/usage-rows-test-kit.ts";
+import { makeAdmin } from "#tests/runners/vitest/server/shared/analytics-export-test-kit.ts";
 import { readHealthReport } from "@/server/features/analytics/health-report-reads.ts";
 import { setTestAccount } from "@/server/features/analytics/test-account-writes.ts";
 
@@ -16,6 +17,7 @@ const NOW = new Date("2026-06-10T12:00:00Z");
 const OPTIONS = {
   from: new Date("2026-06-03T00:00:00Z"),
   shouldIncludeTests: false,
+  shouldIncludeAdmins: true,
   now: NOW,
 };
 const DURING = "2026-06-09T12:00:00Z";
@@ -44,9 +46,25 @@ describe(readHealthReport, () => {
         firstSeen: "2026-06-02",
       },
     ]);
-    expect(signedOutErrors).toMatchObject([
-      { name: "FreshError", count: 2, accounts: 0 },
-    ]);
+    expect(signedOutErrors).toMatchObject([{ name: "FreshError", count: 2, accounts: 0 }]);
+  });
+
+  test("counts every error once, with those that the lists leave out", async () => {
+    const [ada] = await twoAccounts();
+    const old = await saveGroup("OldError", BEFORE);
+    await saveError(old, ada, DURING);
+    await Promise.all(
+      Array.from({ length: 22 }, async (_, index) => {
+        const group = await saveGroup(`FreshError${index}`, DURING);
+        await saveError(group, ada, DURING);
+        await saveError(group, null, DURING);
+      }),
+    );
+
+    const report = await readHealthReport(OPTIONS);
+
+    expect(report.signedInErrors).toHaveLength(20);
+    expect(report.errorTotals).toStrictEqual({ all: 23, new: 22 });
   });
 
   test("counts failed actions by reason", async () => {
@@ -96,17 +114,43 @@ describe(readHealthReport, () => {
 
     await expect(readHealthReport(OPTIONS)).resolves.toStrictEqual({
       since: "2026-06-03",
+      errorTotals: { all: 0, new: 0 },
       signedInErrors: [],
       signedOutErrors: [],
       failedActions: [],
       slowPages: [],
     });
-    await expect(
-      readHealthReport({ ...OPTIONS, shouldIncludeTests: true }),
-    ).resolves.toMatchObject({
-      signedInErrors: [{ count: 1 }],
+    await expect(readHealthReport({ ...OPTIONS, shouldIncludeTests: true })).resolves.toMatchObject(
+      {
+        signedInErrors: [{ count: 1 }],
+        failedActions: [{ count: 1 }],
+        slowPages: [{ value: 9000 }],
+      },
+    );
+  });
+
+  test("leaves admins out when asked, and keeps signed-out errors", async () => {
+    const [ada, ben] = await twoAccounts();
+    const group = await saveGroup("TypeError", DURING);
+    await saveError(group, ada, DURING, 5);
+    await saveError(group, ben, DURING);
+    await saveError(group, null, DURING, 2);
+    await saveAction(ada, DURING, { outcome: "failed" });
+    await saveSpeed(ada, DURING, { value: 9000 });
+    await makeAdmin(ada);
+
+    await expect(readHealthReport(OPTIONS)).resolves.toMatchObject({
+      signedInErrors: [{ count: 6 }],
       failedActions: [{ count: 1 }],
       slowPages: [{ value: 9000 }],
+    });
+    await expect(
+      readHealthReport({ ...OPTIONS, shouldIncludeAdmins: false }),
+    ).resolves.toMatchObject({
+      signedInErrors: [{ count: 1, accounts: 1 }],
+      signedOutErrors: [{ count: 2 }],
+      failedActions: [],
+      slowPages: [],
     });
   });
 });

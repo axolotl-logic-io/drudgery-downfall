@@ -1,0 +1,16 @@
+@layer base {
+  [data-held-room] {
+    --held-room-height: 0px;
+  }
+
+  [data-combobox="positioner"] {
+    --available-width: 100vw;
+    --anchor-width: 12rem;
+    --available-height: 100dvh;
+  }
+}
+
+@theme inline {
+  --spacing-combobox: min(var(--available-width), max(var(--anchor-width), 12rem));
+  --spacing-combobox-options: min(var(--available-height), 16rem);
+}

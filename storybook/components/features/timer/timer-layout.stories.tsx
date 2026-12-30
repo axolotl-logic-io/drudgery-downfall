@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { TimerLayout } from "@/client/features/timer/timer-layout.tsx";
+import { TimerLayout } from "@/web/features/timer/timer-layout.tsx";
 
 const meta = preview.meta({
   component: TimerLayout,

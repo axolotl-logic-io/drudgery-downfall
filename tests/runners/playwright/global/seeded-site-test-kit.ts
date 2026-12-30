@@ -10,10 +10,7 @@ import {
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import {
-  bookBib,
-  zoteroGrimoire,
-} from "#tests/shared/zotero/zotero-test-kit.ts";
+import { bookBib, zoteroGrimoire } from "#tests/shared/zotero/zotero-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
@@ -29,10 +26,7 @@ import { startCurrentTimer } from "@/server/features/timer/current-timer-writes.
 import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
 import { USER_NAME_MAX } from "@/shared/constants/accounts.ts";
 import { GRIMOIRE_NAME_MAX } from "@/shared/constants/grimoires.ts";
-import {
-  PASSAGE_WORD_MAX,
-  TASK_LINE_MAX,
-} from "@/shared/constants/passages.ts";
+import { PASSAGE_WORD_MAX, TASK_LINE_MAX } from "@/shared/constants/passages.ts";
 
 interface SiteSize {
   readonly grimoires: number;
@@ -88,10 +82,9 @@ async function makeInTurn<Made>(
   count: number,
   make: (index: number) => Promise<Made>,
 ): Promise<Made> {
-  const [first] = await Array.fromAsync(
-    { length: count },
-    async (_, index) => ({ made: await make(index) }),
-  );
+  const [first] = await Array.fromAsync({ length: count }, async (_, index) => ({
+    made: await make(index),
+  }));
   requireTestCondition(first !== undefined, "The seed makes at least one");
   return first.made;
 }
@@ -107,12 +100,10 @@ async function seedTallies(
       name: size.named(`Counts ${index}`, PASSAGE_WORD_MAX),
     });
     await makeInTurn(size.tasksInEachPassage, async (number) => {
-      const { passage } = await writeAndReadPassage(
-        account.id,
-        grimoire,
-        passageId,
-        { kind: "add", text: size.named(`Words ${number}`, TASK_LINE_MAX) },
-      );
+      const { passage } = await writeAndReadPassage(account.id, grimoire, passageId, {
+        kind: "add",
+        text: size.named(`Words ${number}`, TASK_LINE_MAX),
+      });
       const tally = passage?.tasks.at(-1);
       requireTestCondition(tally !== undefined, "The tally was not saved");
       await writeTallyDay(account.id, grimoire, {
@@ -139,11 +130,7 @@ async function fillEssay(
         name: named(`Part ${number}`, PASSAGE_WORD_MAX),
       },
     });
-    await addEssayNote(
-      account.id,
-      address,
-      named(`Note ${number}`, TASK_LINE_MAX),
-    );
+    await addEssayNote(account.id, address, named(`Note ${number}`, TASK_LINE_MAX));
     const saved = await saveParagraph(account.id, address, {
       place: { kind: "end" },
       text: named("The river rose.", TASK_LINE_MAX),
@@ -166,11 +153,7 @@ async function seedEssays(
       type: "essay",
       name: size.named(`Floods ${index}`, PASSAGE_WORD_MAX),
     });
-    const paragraph = await fillEssay(
-      account,
-      { grimoireId: grimoire, essayId: essay },
-      size,
-    );
+    const paragraph = await fillEssay(account, { grimoireId: grimoire, essayId: essay }, size);
     return { essay, paragraph };
   });
 }
@@ -194,9 +177,7 @@ async function fillGrimoire(
   account: User,
   grimoire: GrimoireId,
   size: SiteSize,
-): Promise<
-  Pick<SeededSite, "grimoire" | "tasks" | "tally" | "essay" | "paragraph">
-> {
+): Promise<Pick<SeededSite, "grimoire" | "tasks" | "tally" | "essay" | "paragraph">> {
   await Promise.all(
     Array.from({ length: size.members }, async () => {
       const member = await testUser();
@@ -251,12 +232,4 @@ async function seedSite(account: User, size: SiteSize): Promise<SeededSite> {
 }
 
 export type { SeededSite };
-export {
-  fillEssay,
-  fillTasks,
-  LARGE,
-  LONGEST_NAMES,
-  largeTestData,
-  SMALL,
-  seedSite,
-};
+export { fillEssay, fillTasks, LARGE, LONGEST_NAMES, largeTestData, SMALL, seedSite };

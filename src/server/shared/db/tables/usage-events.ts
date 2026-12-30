@@ -8,9 +8,9 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { FightId } from "#src/domain/features/fights/fight.ts";
-import type { PassageId } from "#src/domain/features/passages/passage.ts";
-import type { GrimoireId, UserId } from "#src/domain/shared/ids.ts";
+import type { FightId } from "@/domain/features/fights/fight.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { fightRecords } from "./fights.ts";
 import { grimoires } from "./grimoires.ts";
 import { passages } from "./passages.ts";

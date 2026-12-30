@@ -26,7 +26,7 @@ import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
 import type { MarkChange } from "@/domain/features/streaks/streaks.ts";
-import { addPeriods } from "@/rules/features/streaks/streaks.ts";
+import { addPeriods, periodOf } from "@/rules/features/streaks/streaks.ts";
 import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { markTaskPeriod } from "@/server/features/streaks/streak-writes.ts";
@@ -44,12 +44,7 @@ async function mark(
   now: Date = NOW,
 ): ReturnType<typeof markTaskPeriod> {
   const number = stretch.taskNumber ?? 0;
-  return await markTaskPeriod(
-    owner.id,
-    grimoire.id,
-    { number, ...change },
-    now,
-  );
+  return await markTaskPeriod(owner.id, grimoire.id, { number, ...change }, now);
 }
 
 describe("marking days in Home's streaks", () => {
@@ -67,25 +62,22 @@ describe("marking days in Home's streaks", () => {
     const earlier = addDays(today, -2);
     const experience = await readExperience(owner.id);
 
-    await expect(
-      mark(morning, { date: earlier, done: true }),
-    ).resolves.toStrictEqual({ kind: "saved" });
-    await expect(
-      mark(morning, { date: earlier, done: true }),
-    ).resolves.toStrictEqual({ kind: "saved" });
-    await expect(checkOffDates(owner, grimoire, number)).resolves.toStrictEqual(
-      [earlier, yesterday],
-    );
-    await expect(readExperience(owner.id)).resolves.not.toStrictEqual(
-      experience,
-    );
+    await expect(mark(morning, { date: earlier, done: true })).resolves.toStrictEqual({
+      kind: "saved",
+    });
+    await expect(mark(morning, { date: earlier, done: true })).resolves.toStrictEqual({
+      kind: "saved",
+    });
+    await expect(checkOffDates(owner, grimoire, number)).resolves.toStrictEqual([
+      earlier,
+      yesterday,
+    ]);
+    await expect(readExperience(owner.id)).resolves.not.toStrictEqual(experience);
 
-    await expect(
-      mark(morning, { date: yesterday, done: false }),
-    ).resolves.toStrictEqual({ kind: "saved" });
-    await expect(checkOffDates(owner, grimoire, number)).resolves.toStrictEqual(
-      [earlier],
-    );
+    await expect(mark(morning, { date: yesterday, done: false })).resolves.toStrictEqual({
+      kind: "saved",
+    });
+    await expect(checkOffDates(owner, grimoire, number)).resolves.toStrictEqual([earlier]);
   });
 
   test("a square shown as today remains on its selected date across the owner's midnight", async () => {
@@ -99,9 +91,7 @@ describe("marking days in Home's streaks", () => {
     await expect(
       mark(morning, { date: rendered.today, done: true }, TOKYO_MIDNIGHT),
     ).resolves.toMatchObject({ kind: "saved" });
-    await expect(
-      streakAt(owner, grimoire, TOKYO_MIDNIGHT),
-    ).resolves.toMatchObject({
+    await expect(streakAt(owner, grimoire, TOKYO_MIDNIGHT)).resolves.toMatchObject({
       today: addDays(rendered.today, 1),
       dates: [rendered.today],
       done: false,
@@ -127,34 +117,22 @@ describe("marking days in Home's streaks", () => {
       passageId,
       change: { kind: "undo" },
     });
-    await expect(
-      readTasksNow(owner.id, grimoire.id, passageId),
-    ).resolves.toContainEqual(
+    await expect(readTasksNow(owner.id, grimoire.id, passageId)).resolves.toContainEqual(
       expect.objectContaining({ id: stretch.id, checkedOff: true }),
     );
-    await expect(
-      checkOffDates(owner, grimoire, number, now),
-    ).resolves.toStrictEqual([today]);
+    await expect(checkOffDates(owner, grimoire, number, now)).resolves.toStrictEqual([today]);
 
     await expect(markTaskPeriodAction(square)).resolves.toStrictEqual({
       kind: "saved",
     });
-    await expect(
-      checkOffDates(owner, grimoire, number, now),
-    ).resolves.toStrictEqual([today]);
+    await expect(checkOffDates(owner, grimoire, number, now)).resolves.toStrictEqual([today]);
 
-    await expect(
-      changeTaskAction(marked.historyRequest),
-    ).resolves.toMatchObject({ kind: "saved" });
-    await expect(
-      checkOffDates(owner, grimoire, number, now),
-    ).resolves.toBeUndefined();
-    await expect(
-      markTaskPeriodAction({ ...square, done: false }),
-    ).resolves.toStrictEqual({ kind: "saved" });
-    await expect(
-      markTaskPeriodAction({ ...square, number: HUGE_NUMBER }),
-    ).resolves.toStrictEqual({
+    await expect(changeTaskAction(marked.historyRequest)).resolves.toMatchObject({ kind: "saved" });
+    await expect(checkOffDates(owner, grimoire, number, now)).resolves.toBeUndefined();
+    await expect(markTaskPeriodAction({ ...square, done: false })).resolves.toStrictEqual({
+      kind: "saved",
+    });
+    await expect(markTaskPeriodAction({ ...square, number: HUGE_NUMBER })).resolves.toStrictEqual({
       kind: "problem",
       text: t("passages.changeProblems.invalid"),
     });
@@ -166,9 +144,9 @@ describe("marking days in Home's streaks", () => {
     await addedAt(grimoire, STREAKS_ADDED);
     const today = localDate(NOW, "UTC");
 
-    await expect(
-      mark(morning, { date: today, done: true }),
-    ).resolves.toMatchObject({ kind: "saved" });
+    await expect(mark(morning, { date: today, done: true })).resolves.toMatchObject({
+      kind: "saved",
+    });
     await expect(streakAt(owner, grimoire, NOW)).resolves.toStrictEqual({
       today,
       dates: [today],
@@ -182,9 +160,9 @@ describe("marking days in Home's streaks", () => {
     await addedAt(grimoire, NOW);
     const earlier = addDays(localDate(NOW, "UTC"), -2);
 
-    await expect(
-      mark(morning, { date: earlier, done: true }),
-    ).resolves.toStrictEqual({ kind: "saved" });
+    await expect(mark(morning, { date: earlier, done: true })).resolves.toStrictEqual({
+      kind: "saved",
+    });
     await expect(
       checkOffDates(owner, grimoire, taskIdentity(stretch).number),
     ).resolves.toStrictEqual([earlier]);
@@ -250,17 +228,14 @@ describe("marking weeks in Home's streaks", () => {
     await expect(
       mark(morning, { date: addDays(lastWeek, THURSDAY), done: true }, now),
     ).resolves.toStrictEqual({ kind: "saved" });
-    await expect(
-      checkOffDates(owner, grimoire, number, now),
-    ).resolves.toStrictEqual([lastWeek, today]);
+    await expect(checkOffDates(owner, grimoire, number, now)).resolves.toStrictEqual([
+      lastWeek,
+      periodOf(today, "weekly"),
+    ]);
 
     await expect(
       Promise.all([
-        mark(
-          morning,
-          { date: addPeriods(today, "weekly", 1), done: false },
-          now,
-        ),
+        mark(morning, { date: addPeriods(today, "weekly", 1), done: false }, now),
         mark(
           morning,
           {
@@ -270,16 +245,13 @@ describe("marking weeks in Home's streaks", () => {
           now,
         ),
       ]),
-    ).resolves.toStrictEqual([
-      { kind: "out-of-range" },
-      { kind: "out-of-range" },
-    ]);
+    ).resolves.toStrictEqual([{ kind: "out-of-range" }, { kind: "out-of-range" }]);
 
     await expect(
       mark(morning, { date: addDays(lastWeek, SUNDAY), done: false }, now),
     ).resolves.toStrictEqual({ kind: "saved" });
-    await expect(
-      checkOffDates(owner, grimoire, number, now),
-    ).resolves.toStrictEqual([today]);
+    await expect(checkOffDates(owner, grimoire, number, now)).resolves.toStrictEqual([
+      periodOf(today, "weekly"),
+    ]);
   });
 });

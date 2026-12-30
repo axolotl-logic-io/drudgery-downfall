@@ -14,6 +14,7 @@ import {
 } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { taskIdentity } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
 import { morningTasks } from "#tests/runners/vitest/server/shared/streak-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
@@ -22,10 +23,7 @@ import {
   startCurrentTimerAction,
   stopCurrentTimerAction,
 } from "@/actions/features/timer/current-timer-actions.ts";
-import type {
-  ActionName,
-  ActionReason,
-} from "@/domain/features/analytics/usage-event.ts";
+import type { ActionName, ActionReason } from "@/domain/features/analytics/usage-event.ts";
 import { localDate } from "@/shared/local-date.ts";
 
 interface Case {
@@ -102,8 +100,7 @@ const CHANGES: readonly Case[] = [
   {
     does: "starting a timer",
     action: "timer.start",
-    run: ({ owner }) =>
-      startCurrentTimerAction({ account: owner.id, durations: DURATIONS }),
+    run: ({ owner }) => startCurrentTimerAction({ account: owner.id, durations: DURATIONS }),
   },
   {
     does: "stopping a timer",
@@ -135,8 +132,7 @@ const FAILURES: readonly Case[] = [
   {
     does: "starting a timer",
     action: "timer.start",
-    run: ({ owner }) =>
-      startCurrentTimerAction({ account: owner.id, durations: DURATIONS }),
+    run: ({ owner }) => startCurrentTimerAction({ account: owner.id, durations: DURATIONS }),
   },
 ];
 
@@ -152,7 +148,7 @@ const REFUSALS: readonly Refusal[] = [
     does: "a malformed snooze",
     action: "task.snooze",
     reason: "invalid-input",
-    run: () => changeSnoozesAction({ kind: MARKED }),
+    run: () => changeSnoozesAction(sentRequest({ kind: MARKED })),
   },
   {
     does: "marking a missing task",
@@ -172,25 +168,25 @@ const REFUSALS: readonly Refusal[] = [
     does: "a malformed mark",
     action: "task.mark-period",
     reason: "invalid-input",
-    run: () => markTaskPeriodAction({ date: MARKED }),
+    run: () => markTaskPeriodAction(sentRequest({ date: MARKED })),
   },
   {
     does: "a malformed start",
     action: "timer.start",
     reason: "invalid-input",
-    run: () => startCurrentTimerAction({ account: MARKED }),
+    run: () => startCurrentTimerAction(sentRequest({ account: MARKED })),
   },
   {
     does: "a malformed stop",
     action: "timer.stop",
     reason: "invalid-input",
-    run: () => stopCurrentTimerAction({ account: MARKED }),
+    run: () => stopCurrentTimerAction(sentRequest({ account: MARKED })),
   },
   {
     does: "a malformed pin",
     action: "home.move-pin",
     reason: "invalid-input",
-    run: () => changeHomePinAction({ kind: MARKED }),
+    run: () => changeHomePinAction(sentRequest({ kind: MARKED })),
   },
 ];
 
@@ -206,12 +202,7 @@ describe("task and timer actions on Home", () => {
 
     await expect(run(morning)).resolves.toMatchObject({ kind: "saved" });
     await expect(takeSavedActions(morning.owner)).resolves.toStrictEqual([
-      savedAction(
-        action,
-        "saved",
-        null,
-        isPlaced ? { grimoireId: morning.grimoire.id } : {},
-      ),
+      savedAction(action, "saved", null, isPlaced ? { grimoireId: morning.grimoire.id } : {}),
     ]);
   });
 
@@ -229,22 +220,14 @@ describe("task and timer actions on Home", () => {
     ]);
   });
 
-  test.for(REFUSALS)(
-    "$does saves $reason",
-    async ({ action, reason, isPlaced, run }) => {
-      const morning = await signedInMorning();
+  test.for(REFUSALS)("$does saves $reason", async ({ action, reason, isPlaced, run }) => {
+    const morning = await signedInMorning();
 
-      await expect(run(morning)).resolves.toMatchObject({ kind: "problem" });
-      await expect(takeSavedActions(morning.owner)).resolves.toStrictEqual([
-        savedAction(
-          action,
-          "refused",
-          reason,
-          isPlaced ? { grimoireId: morning.grimoire.id } : {},
-        ),
-      ]);
-    },
-  );
+    await expect(run(morning)).resolves.toMatchObject({ kind: "problem" });
+    await expect(takeSavedActions(morning.owner)).resolves.toStrictEqual([
+      savedAction(action, "refused", reason, isPlaced ? { grimoireId: morning.grimoire.id } : {}),
+    ]);
+  });
 
   test.for(FAILURES)(
     "$does saves a failure when the change can't be saved",
@@ -289,18 +272,14 @@ describe("task and timer actions on Home", () => {
     for (const { action, run } of [
       {
         action: "timer.start",
-        run: () =>
-          startCurrentTimerAction({ account: owner.id, durations: DURATIONS }),
+        run: () => startCurrentTimerAction({ account: owner.id, durations: DURATIONS }),
       },
-      { action: "task.snooze", run: () => changeSnoozesAction(MARKED) },
+      { action: "task.snooze", run: () => changeSnoozesAction(sentRequest(MARKED)) },
     ] as const) {
-      // biome-ignore lint/performance/noAwaitInLoops: Each count follows the last request.
       const before = await signedOutCount(action, "refused");
 
       await expect(run()).resolves.toMatchObject({ kind: "problem" });
-      await expect(signedOutCount(action, "refused")).resolves.toBeGreaterThan(
-        before,
-      );
+      await expect(signedOutCount(action, "refused")).resolves.toBeGreaterThan(before);
     }
 
     await expect(takeSavedActions(owner)).resolves.toStrictEqual([]);

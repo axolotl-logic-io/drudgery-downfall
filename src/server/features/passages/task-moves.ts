@@ -2,10 +2,7 @@ import { sql } from "drizzle-orm";
 import { LIST_PASSAGE_KIND } from "@/domain/features/passages/passage.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { openGrimoire } from "@/server/features/experience/check-off-parts.ts";
-import {
-  SAVED_VERSION,
-  type SavedChange,
-} from "@/server/features/passages/passage-inverse.ts";
+import { SAVED_VERSION, type SavedChange } from "@/server/features/passages/passage-inverse.ts";
 import {
   destinationGrimoire,
   lockRelocation,
@@ -21,10 +18,7 @@ import {
 } from "@/server/features/passages/task-changes.ts";
 import { placeBefore } from "@/server/features/passages/task-places.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
-import {
-  lockGrimoires,
-  type PassageAddress,
-} from "@/server/shared/db/grimoire-write-lock.ts";
+import { lockGrimoires, type PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
 import { readStatement } from "@/server/shared/db/read-rows.ts";
 
 async function placeTask(
@@ -33,7 +27,7 @@ async function placeTask(
   { grimoireId, passageId }: PassageAddress,
   { id, before }: ChangeOf<"place">,
 ): Promise<RefusedChange | SavedChange> {
-  if ((await lockGrimoires(tx, user, [grimoireId])) === "missing") {
+  if ((await lockGrimoires(tx, user, [grimoireId])) === undefined) {
     return "missing";
   }
   const [row] = await readStatement(
@@ -105,16 +99,9 @@ async function moveTask(
   };
   const task = sql`(tasks.id = ${id} and tasks.passage_id = ${passageId})`;
   const target = sql`(select id from target)`;
-  const hasText = hasTextIn(change.destination, [
-    sql`(select text from tasks where ${task})`,
-  ]);
+  const hasText = hasTextIn(change.destination, [sql`(select text from tasks where ${task})`]);
   const { anchor, position } = placeBefore(target, before);
-  const locked = await lockRelocation(
-    tx,
-    user,
-    { ...move, tasks: task },
-    { needsActive: true },
-  );
+  const locked = await lockRelocation(tx, user, { ...move, tasks: task }, { needsActive: true });
   if (locked !== "locked") {
     return locked;
   }

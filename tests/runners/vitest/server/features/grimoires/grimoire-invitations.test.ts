@@ -29,14 +29,10 @@ describe("inviting someone to a grimoire", () => {
     const { owner, first } = await ownerWithTwoGrimoires();
     const existing = await testUser();
 
-    await expect(
-      invite(owner, first.id, existing.email),
-    ).resolves.toStrictEqual({
+    await expect(invite(owner, first.id, existing.email)).resolves.toStrictEqual({
       kind: "invited",
     });
-    await expect(findUserByEmail(existing.email)).resolves.toStrictEqual(
-      existing,
-    );
+    await expect(findUserByEmail(existing.email)).resolves.toStrictEqual(existing);
     await expect(listPendingGrimoires(existing.id)).resolves.toMatchObject([
       { grimoireId: first.id, name: first.name },
     ]);
@@ -45,14 +41,10 @@ describe("inviting someone to a grimoire", () => {
   test("inviting the owner or a member changes nothing", async () => {
     const { owner, member, grimoire } = await sharedGrimoire();
 
-    await expect(
-      invite(owner, grimoire.id, owner.email),
-    ).resolves.toStrictEqual({
+    await expect(invite(owner, grimoire.id, owner.email)).resolves.toStrictEqual({
       kind: "in-grimoire",
     });
-    await expect(
-      invite(member, grimoire.id, member.email),
-    ).resolves.toStrictEqual({
+    await expect(invite(member, grimoire.id, member.email)).resolves.toStrictEqual({
       kind: "in-grimoire",
     });
   });
@@ -76,9 +68,7 @@ describe("inviting someone to a grimoire", () => {
       expect.stringContaining("inviteToGrimoire"),
       expect.any(String),
     );
-    await expect(listPendingGrimoires(user.id)).resolves.toMatchObject([
-      { grimoireId: first.id },
-    ]);
+    await expect(listPendingGrimoires(user.id)).resolves.toMatchObject([{ grimoireId: first.id }]);
 
     const message = await emailSentTo(user.email, async () => {
       await expect(invite(owner, first.id, user.email)).resolves.toStrictEqual({
@@ -86,9 +76,7 @@ describe("inviting someone to a grimoire", () => {
       });
     });
 
-    expect(message.subject).toBe(
-      t("invitationEmail.subject", { grimoireName: first.name }),
-    );
+    expect(message.subject).toBe(t("invitationEmail.subject", { grimoireName: first.name }));
   });
 
   test("a stranger and a pending invitee can't invite anyone", async () => {
@@ -97,11 +85,7 @@ describe("inviting someone to a grimoire", () => {
     await addInvitee(owner, first.id, invitee);
 
     await expect(
-      Promise.all(
-        [stranger, invitee].map((user) =>
-          invite(user, first.id, testAddress()),
-        ),
-      ),
+      Promise.all([stranger, invitee].map((user) => invite(user, first.id, testAddress()))),
     ).resolves.toStrictEqual([{ kind: "missing" }, { kind: "missing" }]);
   });
 
@@ -110,12 +94,8 @@ describe("inviting someone to a grimoire", () => {
     const address = testAddress();
 
     await expect(
-      writeOnceRemoved(member.id, grimoire.id, () =>
-        invite(member, grimoire.id, address),
-      ),
-    ).resolves.toStrictEqual([
-      { status: "fulfilled", value: { kind: "missing" } },
-    ]);
+      writeOnceRemoved(member.id, grimoire.id, () => invite(member, grimoire.id, address)),
+    ).resolves.toStrictEqual([{ status: "fulfilled", value: { kind: "missing" } }]);
 
     await expect(findUserByEmail(address)).resolves.toBeUndefined();
     await expect(emailsTo(address)).resolves.toStrictEqual([]);
@@ -129,17 +109,13 @@ describe("inviting someone to a grimoire", () => {
 
     const people = await listGrimoirePeople(owner.id, first.id);
 
-    expect(people?.invited).toStrictEqual([
-      { id: named.id, displayName: named.email },
-    ]);
+    expect(people?.invited).toStrictEqual([{ id: named.id, displayName: named.email }]);
     expect(JSON.stringify(people)).not.toContain("Pat Pending");
 
-    await expect(answerInvitation(named.id, first.id, "accept")).resolves.toBe(
-      "accepted",
-    );
-    expect(
-      (await listGrimoirePeople(owner.id, first.id))?.members,
-    ).toStrictEqual([
+    await expect(answerInvitation(named.id, first.id, "accept")).resolves.toStrictEqual({
+      kind: "saved",
+    });
+    expect((await listGrimoirePeople(owner.id, first.id))?.members).toStrictEqual([
       {
         id: named.id,
         displayName: "Pat Pending",
@@ -152,23 +128,17 @@ describe("inviting someone to a grimoire", () => {
     const member = await testUser();
     await addMember(owner, first.id, member);
 
-    await expect(
-      invite(member, second.id, testAddress()),
-    ).resolves.toStrictEqual({
+    await expect(invite(member, second.id, testAddress())).resolves.toStrictEqual({
       kind: "missing",
     });
     await expect(invite(member, first.id, owner.email)).resolves.toStrictEqual({
       kind: "in-grimoire",
     });
 
-    const addresses = Array.from({ length: INVITATIONS_PER_HOUR }, () =>
-      testAddress(),
-    );
+    const addresses = Array.from({ length: INVITATIONS_PER_HOUR }, () => testAddress());
 
     await expect(
-      Promise.all(
-        addresses.map((address) => invite(member, first.id, address)),
-      ),
+      Promise.all(addresses.map((address) => invite(member, first.id, address))),
     ).resolves.toStrictEqual(addresses.map(() => ({ kind: "invited" })));
 
     const late = testAddress();
@@ -184,12 +154,10 @@ describe("inviting someone to a grimoire", () => {
     await invite(owner, first.id, testAddress());
     await setCountedFor(owner, INVITATIONS_PER_HOUR);
 
-    await expect(invite(owner, first.id, testAddress())).resolves.toStrictEqual(
-      { kind: "limited" },
-    );
-    await expect(countedFor(owner)).resolves.toStrictEqual([
-      INVITATIONS_PER_HOUR + 1,
-    ]);
+    await expect(invite(owner, first.id, testAddress())).resolves.toStrictEqual({
+      kind: "limited",
+    });
+    await expect(countedFor(owner)).resolves.toStrictEqual([INVITATIONS_PER_HOUR + 1]);
   });
 
   test("the email names the grimoire and, from a member, its owner, lists what is shared and says what to do if it was unexpected", async () => {
@@ -201,13 +169,9 @@ describe("inviting someone to a grimoire", () => {
     ]);
     const address = testAddress();
 
-    const fromMember = await emailSentTo(address, () =>
-      invite(member, grimoire.id, address),
-    );
+    const fromMember = await emailSentTo(address, () => invite(member, grimoire.id, address));
 
-    expect(fromMember.subject).toBe(
-      t("invitationEmail.subject", { grimoireName: grimoire.name }),
-    );
+    expect(fromMember.subject).toBe(t("invitationEmail.subject", { grimoireName: grimoire.name }));
     expect(fromMember.text).toContain(
       t("invitationEmail.introFromOther", {
         invitedBy: "Mika Member",

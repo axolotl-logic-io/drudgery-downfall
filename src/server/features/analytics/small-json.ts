@@ -1,6 +1,5 @@
 type SmallBody<Value> =
-  | { readonly kind: "read"; readonly value: Value }
-  | { readonly kind: "too-large" | "invalid" };
+  { readonly kind: "read"; readonly value: Value } | { readonly kind: "too-large" | "invalid" };
 type SmallJson = SmallBody<unknown>;
 
 const TOO_LARGE = { kind: "too-large" } as const;
@@ -18,10 +17,7 @@ type Bytes = Uint8Array<ArrayBuffer>;
 function refuseOver(maxBytes: number): TransformStream<Bytes, Bytes> {
   let bytes = 0;
   return new TransformStream({
-    transform: (
-      chunk: Bytes,
-      controller: TransformStreamDefaultController<Bytes>,
-    ): void => {
+    transform: (chunk: Bytes, controller: TransformStreamDefaultController<Bytes>): void => {
       bytes += chunk.byteLength;
       if (bytes > maxBytes) {
         controller.error(new TooLargeError());
@@ -57,18 +53,9 @@ function readSmallJson(request: Request, maxBytes: number): Promise<SmallJson> {
   return readSmall(request, maxBytes, (body): Promise<unknown> => body.json());
 }
 
-function readSmallText(
-  request: Request,
-  maxBytes: number,
-): Promise<SmallBody<string>> {
+function readSmallText(request: Request, maxBytes: number): Promise<SmallBody<string>> {
   return readSmall(request, maxBytes, (body) => body.text());
 }
 
-// Every current browser sends this header, so another site can't post here
-// from someone's browser.
-function isFromThisSite(request: Request): boolean {
-  return request.headers.get("sec-fetch-site") === "same-origin";
-}
-
 export type { SmallJson };
-export { isFromThisSite, readSmallJson, readSmallText };
+export { readSmallJson, readSmallText };

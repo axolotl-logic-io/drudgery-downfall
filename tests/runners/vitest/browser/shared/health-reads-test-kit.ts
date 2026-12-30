@@ -25,8 +25,6 @@ const MABEL_ACTIVITY: Activity = sampleActivity({
   fights: [sampleFight(SINCE)],
 });
 
-const readActivityNow = vi.fn<typeof reads.readActivityNow>(() =>
-  Promise.resolve(MABEL_ACTIVITY),
-);
+const readActivityNow = vi.fn<typeof reads.readActivityNow>(() => Promise.resolve(MABEL_ACTIVITY));
 
 export { readActivityNow };

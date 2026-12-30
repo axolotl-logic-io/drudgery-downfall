@@ -2,18 +2,12 @@ import { EmailError } from "@/server/shared/email/email-failure.ts";
 import type { EmailMessage } from "@/server/shared/email/email-message.ts";
 import { writeToOutbox } from "@/server/shared/email/outbox.ts";
 import { sendWithResend } from "@/server/shared/email/resend.ts";
-import {
-  readEmailOutboxDir,
-  readEmailTransport,
-  readResendApiKey,
-} from "@/server/shared/env.ts";
+import { readEmailOutboxDir, readEmailTransport, readResendApiKey } from "@/server/shared/env.ts";
+import { waitFor } from "@/server/shared/wait-for.ts";
 
 const SECOND_TRY_WAIT_MS = 1000;
 const THIRD_TRY_WAIT_MS = 3000;
-const RETRY_WAITS_MS: readonly number[] = [
-  SECOND_TRY_WAIT_MS,
-  THIRD_TRY_WAIT_MS,
-];
+const RETRY_WAITS_MS: readonly number[] = [SECOND_TRY_WAIT_MS, THIRD_TRY_WAIT_MS];
 
 async function sendEmail(message: EmailMessage): Promise<void> {
   if (readEmailTransport() === "outbox") {
@@ -21,12 +15,6 @@ async function sendEmail(message: EmailMessage): Promise<void> {
     return;
   }
   await sendWithResend(message, readResendApiKey(), fetch);
-}
-
-function waitFor(milliseconds: number): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, milliseconds);
-  });
 }
 
 async function sendEmailWithRetries(
@@ -37,11 +25,7 @@ async function sendEmailWithRetries(
   try {
     await sendEmail(message);
   } catch (error) {
-    if (
-      wait === undefined ||
-      !(error instanceof EmailError) ||
-      error.problem !== "retryable"
-    ) {
+    if (wait === undefined || !(error instanceof EmailError) || error.problem !== "retryable") {
       throw error;
     }
     await waitFor(wait);

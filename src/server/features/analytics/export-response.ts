@@ -1,6 +1,6 @@
+import { countSender } from "@/server/features/accounts/rate-limits.ts";
 import { readAnalyticsSettingsNow } from "@/server/features/analytics/analytics-settings-reads.ts";
 import { exportSections } from "@/server/features/analytics/export-sections.ts";
-import { countTrackingRequest } from "@/server/features/analytics/tracking-limits.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 import {
   type ExportCheck,
@@ -8,38 +8,23 @@ import {
   type ExportRequest,
   exportDownload,
 } from "@/server/shared/export/export-download.ts";
-import {
-  EVERYONE_EXPORT_NOTES,
-  OWN_EXPORT_NOTES,
-} from "@/shared/constants/export-file.ts";
+import { EVERYONE_EXPORT_NOTES, OWN_EXPORT_NOTES } from "@/shared/constants/export-file.ts";
 import { exportFileName } from "@/shared/export-file-name.ts";
 
-interface AnalyticsExportRequest extends ExportRequest {
-  readonly headers: Headers;
-}
+const LIMIT = { name: "tracking-export", requests: 5, windowMinutes: 60 } as const;
 
 // Only the database says who is an admin. It is asked for every export.
-async function checkedExport({
-  user,
-  isEveryone,
-  headers,
-  now,
-}: AnalyticsExportRequest): Promise<ExportCheck> {
-  const answer = await withAppErrors("countExport", () =>
-    countTrackingRequest("export", user, headers, now),
-  );
+async function checkedExport({ user, isEveryone, now }: ExportRequest): Promise<ExportCheck> {
+  const answer = await withAppErrors("countExport", () => countSender(LIMIT, user, now));
   if (answer === "limited") {
     return "limited";
   }
-  const isAllowed =
-    !isEveryone || (await readAnalyticsSettingsNow(user)).isAdmin;
+  const isAllowed = !isEveryone || (await readAnalyticsSettingsNow(user)).isAdmin;
   return isAllowed ? "allowed" : "refused";
 }
 
 /** Starts a download of the analytics records, or says why it can't. */
-function exportResponse(
-  request: AnalyticsExportRequest,
-): Promise<Response | ExportRefusal> {
+function exportResponse(request: ExportRequest): Promise<Response | ExportRefusal> {
   const { user, isEveryone, now } = request;
   const owner = isEveryone ? "everyone" : user;
   return exportDownload(user, {

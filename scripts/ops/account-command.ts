@@ -1,7 +1,7 @@
 import process from "node:process";
 import { reportUsage } from "#scripts/development/steps.ts";
-import type { UserId } from "#src/domain/shared/ids.ts";
-import { accountIdOf } from "#src/server/features/analytics/tracked-account-reads.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
+import { accountIdOf } from "@/server/features/analytics/tracked-account-reads.ts";
 import { isOpsEnvironment, withOpsDatabase } from "./environment.ts";
 
 type AccountWork = (account: UserId, environment: string) => Promise<void>;
@@ -16,9 +16,7 @@ async function onAccount(
   await withOpsDatabase(environment, operation, async () => {
     const account = await accountIdOf(email);
     if (account === undefined) {
-      console.error(
-        `Nothing changed: no account in ${environment} has that address.`,
-      );
+      console.error(`Nothing changed: no account in ${environment} has that address.`);
       process.exitCode = 1;
       return;
     }
@@ -28,10 +26,7 @@ async function onAccount(
 
 interface FlagCommand {
   readonly task: string;
-  readonly set: (
-    account: UserId,
-    isOn: boolean,
-  ) => Promise<"changed" | "unchanged">;
+  readonly set: (account: UserId, isOn: boolean) => Promise<"changed" | "unchanged">;
   readonly describe: (isOn: boolean) => string;
   readonly note?: (isOn: boolean) => string;
 }
@@ -47,9 +42,7 @@ async function runFlagCommand(
     !(flag === undefined || flag === "--off") ||
     extra.length > 0
   ) {
-    reportUsage(
-      `mise run ${task} production|preview|development EMAIL [--off]`,
-    );
+    reportUsage(`mise run ${task} production|preview|development EMAIL [--off]`);
     return;
   }
   const isOn = flag === undefined;

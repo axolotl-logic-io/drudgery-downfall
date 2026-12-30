@@ -17,17 +17,12 @@ function monsterCard(page: Page, monster: string): Locator {
 }
 
 function choose(page: Page, monster: string): Locator {
-  return monsterGrid(page).getByRole(
-    ...named("button", t("fights.fightMonster", { monster })),
-  );
+  return monsterGrid(page).getByRole(...named("button", t("fights.fightMonster", { monster })));
 }
 
 function fightButtons(page: Page): Locator {
   return monsterGrid(page).getByRole(
-    ...named(
-      "button",
-      containing(t("fights.fightMonster", { monster: "" }).trim()),
-    ),
+    ...named("button", containing(t("fights.fightMonster", { monster: "" }).trim())),
   );
 }
 
@@ -41,25 +36,17 @@ test.describe("the Badlands", () => {
     await logIn(page, account, "/badlands");
     const gnome = monsterCard(page, GNOME.name);
     await click(choose(page, GNOME.name));
+    await expect(page.getByText(t("fights.currentFight", { monster: GNOME.name }))).toBeFocused();
+    await expect(gnome.getByText(t("fights.fightingLabel"), { exact: true })).toBeVisible();
     await expect(
-      page.getByText(t("fights.finishFight", { monster: GNOME.name })),
-    ).toBeFocused();
-    await expect(
-      gnome.getByText(t("fights.fightingLabel"), { exact: true }),
-    ).toBeVisible();
-    await expect(
-      gnome.getByRole(
-        ...named("meter", t("fights.meter", { monster: GNOME.name })),
-      ),
+      gnome.getByRole(...named("meter", t("fights.meter", { monster: GNOME.name }))),
     ).toHaveAttribute("value", String(GNOME.hitPoints));
     await expect(fightButtons(page)).toHaveCount(0);
     await click(page.getByRole(...named("link", t("home.heading"))));
     await expect(
       page
         .getByRole(...named("region", GNOME.name))
-        .getByRole(
-          ...named("meter", t("fights.meter", { monster: GNOME.name })),
-        ),
+        .getByRole(...named("meter", t("fights.meter", { monster: GNOME.name }))),
     ).toHaveAttribute("value", String(GNOME.hitPoints));
   });
 });

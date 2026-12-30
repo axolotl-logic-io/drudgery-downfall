@@ -1,8 +1,5 @@
 import { and, eq, sql } from "drizzle-orm";
-import type {
-  InboxTaskAddress,
-  SnoozeChange,
-} from "@/domain/features/inbox/inbox-task.ts";
+import type { InboxTaskAddress, SnoozeChange } from "@/domain/features/inbox/inbox-task.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
@@ -10,14 +7,11 @@ import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
-import { expireAfterWrite } from "@/server/shared/db/read-cache.ts";
+import { saveChange, type WriteResult } from "@/server/shared/db/save-change.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { taskSnoozes } from "@/server/shared/db/tables/task-snoozes.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
-
-type SnoozeResult = "saved" | "missing";
 
 async function snoozableTask(
   tx: Transaction,
@@ -48,14 +42,14 @@ async function changeWithin(
   user: UserId,
   change: SnoozeChange,
   now?: Date,
-): Promise<SnoozeResult> {
+): Promise<WriteResult> {
   if (change.kind === "unsnooze-all") {
     await tx.delete(taskSnoozes).where(eq(taskSnoozes.userId, user));
-    return "saved";
+    return { kind: "saved" };
   }
   const task = await snoozableTask(tx, user, change, now);
   if (task === undefined) {
-    return "missing";
+    return { kind: "missing" };
   }
   const { today: snoozedOn } = task;
   if (change.snoozed) {
@@ -69,25 +63,15 @@ async function changeWithin(
   } else {
     await tx
       .delete(taskSnoozes)
-      .where(
-        and(eq(taskSnoozes.userId, user), eq(taskSnoozes.taskId, task.id)),
-      );
+      .where(and(eq(taskSnoozes.userId, user), eq(taskSnoozes.taskId, task.id)));
   }
-  return "saved";
+  return { kind: "saved" };
 }
 
-async function changeSnoozes(
-  user: UserId,
-  change: SnoozeChange,
-  now?: Date,
-): Promise<SnoozeResult> {
-  const result = await writeTransaction(
-    "changeSnoozes",
-    (tx) => changeWithin(tx, user, change, now),
-    user,
+function changeSnoozes(user: UserId, change: SnoozeChange, now?: Date): Promise<WriteResult> {
+  return saveChange({ name: "changeSnoozes", user, changed: "snoozes" }, (tx) =>
+    changeWithin(tx, user, change, now),
   );
-  expireAfterWrite(user, result === "saved", "snoozes");
-  return result;
 }
 
 export { changeSnoozes };

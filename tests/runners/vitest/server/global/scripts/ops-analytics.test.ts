@@ -2,20 +2,13 @@ import { rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import process from "node:process";
 import type { Pool } from "pg";
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  test,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { z } from "zod";
 import { scratchDatabase } from "#scripts/db/database-names.mts";
 import { dropDatabase, resetDatabase } from "#scripts/db/local-databases.ts";
 import { inheritedEnvironment } from "#scripts/node-environment.mts";
-import { ROOT } from "#scripts/repository-root.mts";
 import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { siteScript } from "#tests/runners/vitest/shared/site-script-test-kit.mts";
 import { subprocesses } from "#tests/runners/vitest/shared/subprocess-test-kit.mts";
 import { scratchDirectory } from "#tests/shared/scratch-directory.mts";
 import type { UserId } from "@/domain/shared/ids.ts";
@@ -39,11 +32,7 @@ interface Run {
 }
 
 function command(script: string, args: readonly string[]): readonly string[] {
-  return [
-    "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON",
-    join(ROOT, "scripts/ops", `${script}.ts`),
-    ...args,
-  ];
+  return siteScript(`scripts/ops/${script}.ts`, args);
 }
 
 async function start(file: string, args: readonly string[]): Promise<Run> {
@@ -58,30 +47,20 @@ function run(script: string, ...args: readonly string[]): Promise<Run> {
   return start(process.execPath, command(script, args));
 }
 
-function runAndAnswerYes(
-  script: string,
-  ...args: readonly string[]
-): Promise<Run> {
-  return start("/bin/sh", [
-    "-c",
-    ANSWER_THEN_RUN,
-    process.execPath,
-    ...command(script, args),
-  ]);
+function runAndAnswerYes(script: string, ...args: readonly string[]): Promise<Run> {
+  return start("/bin/sh", ["-c", ANSWER_THEN_RUN, process.execPath, ...command(script, args)]);
 }
 
 async function flags(): Promise<unknown> {
   const { rows } = await pool.query(
-    'select is_admin as "isAdmin", is_test_account as "isTest" from users where id = $1',
+    'select is_admin as "isAdmin", is_test_account as "isTest", is_prioritize_on as "isPrioritizeOn" from users where id = $1',
     [account],
   );
   return z.array(z.unknown()).parse(rows).at(0);
 }
 
 async function savedViews(): Promise<number> {
-  const { rows } = await pool.query(
-    "select count(*)::integer as count from page_views",
-  );
+  const { rows } = await pool.query("select count(*)::integer as count from page_views");
   return z.tuple([z.object({ count: z.number() })]).parse(rows)[0].count;
 }
 
@@ -91,20 +70,15 @@ describe("the ops scripts for analytics", () => {
     await resetDatabase(database);
     pool = openPool(database.url);
     opsDir = scratchDirectory("pb-ops-analytics");
-    await writeFile(
-      join(opsDir, "preview.env"),
-      `DATABASE_URL_UNPOOLED=${database.url}\n`,
-      { mode: 0o600 },
-    );
+    await writeFile(join(opsDir, "preview.env"), `DATABASE_URL_UNPOOLED=${database.url}\n`, {
+      mode: 0o600,
+    });
   });
 
   beforeEach(async () => {
     await pool.query("delete from users");
     account = sampleUserId();
-    await pool.query("insert into users (id, email) values ($1, $2)", [
-      account,
-      EMAIL,
-    ]);
+    await pool.query("insert into users (id, email) values ($1, $2)", [account, EMAIL]);
     await pool.query(
       "insert into page_views (page_load_id, user_id, route, device) values (gen_random_uuid(), $1, '/timer', 'phone')",
       [account],
@@ -122,14 +96,13 @@ describe("the ops scripts for analytics", () => {
 
     expect(marked).toMatchObject({ status: 0, stderr: "" });
     expect(marked.stdout).toContain("Environment: preview\n");
-    expect(marked.stdout).toContain(
-      "Saved: the account now is a test account.",
-    );
+    expect(marked.stdout).toContain("Saved: the account now is a test account.");
     expect(marked.stdout).toContain("Earlier totals stay as they were");
     expect(marked.stdout.toLowerCase()).not.toContain(EMAIL);
     await expect(flags()).resolves.toStrictEqual({
       isAdmin: false,
       isTest: true,
+      isPrioritizeOn: false,
     });
 
     const again = await run("test-account", "preview", EMAIL);
@@ -143,6 +116,7 @@ describe("the ops scripts for analytics", () => {
     await expect(flags()).resolves.toStrictEqual({
       isAdmin: false,
       isTest: false,
+      isPrioritizeOn: false,
     });
   });
 
@@ -153,6 +127,7 @@ describe("the ops scripts for analytics", () => {
     await expect(flags()).resolves.toStrictEqual({
       isAdmin: true,
       isTest: false,
+      isPrioritizeOn: false,
     });
 
     await run("admin", "preview", EMAIL, "--off");
@@ -160,6 +135,27 @@ describe("the ops scripts for analytics", () => {
     await expect(flags()).resolves.toStrictEqual({
       isAdmin: false,
       isTest: false,
+      isPrioritizeOn: false,
+    });
+  });
+
+  test("turn Prioritize on and off for one account", async () => {
+    const on = await run("prioritize", "preview", EMAIL);
+
+    expect(on).toMatchObject({ status: 0, stderr: "" });
+    expect(on.stdout).toContain("Saved: the account now has Prioritize on.");
+    await expect(flags()).resolves.toStrictEqual({
+      isAdmin: false,
+      isTest: false,
+      isPrioritizeOn: true,
+    });
+
+    await run("prioritize", "preview", EMAIL, "--off");
+
+    await expect(flags()).resolves.toStrictEqual({
+      isAdmin: false,
+      isTest: false,
+      isPrioritizeOn: false,
     });
   });
 
@@ -167,18 +163,12 @@ describe("the ops scripts for analytics", () => {
     const results = [
       await run("admin", "preview", "nobody@example.test"),
       await run("test-account", "preview", "nobody@example.test"),
-      await runAndAnswerYes(
-        "delete-tracking",
-        "preview",
-        "nobody@example.test",
-      ),
+      await runAndAnswerYes("delete-tracking", "preview", "nobody@example.test"),
     ];
 
     for (const { status, stdout, stderr } of results) {
       expect(status).toBe(1);
-      expect(stderr).toBe(
-        "Nothing changed: no account in preview has that address.\n",
-      );
+      expect(stderr).toBe("Nothing changed: no account in preview has that address.\n");
       expect(stdout).toBe("Environment: preview\n");
     }
     await expect(savedViews()).resolves.toBe(1);
@@ -223,10 +213,7 @@ describe("the ops scripts for analytics", () => {
   });
 
   test("never print an address when a query fails", async () => {
-    await writeFile(
-      join(opsDir, "development.env"),
-      "DATABASE_URL=postgres://127.0.0.1:1/none\n",
-    );
+    await writeFile(join(opsDir, "development.env"), "DATABASE_URL=postgres://127.0.0.1:1/none\n");
     const { status, stdout, stderr } = await run("admin", "development", EMAIL);
 
     expect(status).toBe(1);

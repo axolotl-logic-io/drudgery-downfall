@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { HealthMeter } from "@/client/features/health/health-meter.tsx";
+import { HealthMeter } from "@/web/features/health/health-meter.tsx";
 
 const meta = preview.meta({
   component: HealthMeter,

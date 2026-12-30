@@ -3,7 +3,7 @@ import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { setNameAction } from "@/actions/features/accounts/settings-actions.ts";
-import { NameForm } from "@/client/features/accounts/name-form.tsx";
+import { NameForm } from "@/web/features/accounts/name-form.tsx";
 
 const meta = preview.meta({
   component: NameForm,
@@ -33,9 +33,7 @@ export const Failed = meta.story({
       canvas.getByRole("textbox", { name: t("account.nameLabel") }),
       "Maren Ashford",
     );
-    await userEvent.click(
-      canvas.getByRole("button", { name: t("account.saveName") }),
-    );
+    await userEvent.click(canvas.getByRole("button", { name: t("account.saveName") }));
     await canvas.findByRole("alert");
   },
 });

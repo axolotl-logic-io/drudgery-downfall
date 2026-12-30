@@ -7,18 +7,16 @@ import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 
 describe("the redirect check", () => {
   test("fails when the action resolves", async () => {
-    await expect(
-      expectRedirect(() => Promise.resolve(), SIGN_IN_PATH),
-    ).rejects.toThrow("resolved");
+    await expect(expectRedirect(() => Promise.resolve(), SIGN_IN_PATH)).rejects.toThrow("resolved");
   });
 
   test("fails when the action redirects elsewhere or throws another error", async () => {
-    await expect(
-      expectRedirect(() => redirect("/grimoires"), SIGN_IN_PATH),
-    ).rejects.toThrow("not to /grimoires");
-    await expect(
-      expectRedirect(() => notFound(), SIGN_IN_PATH),
-    ).rejects.toThrow("Expected a redirect");
+    await expect(expectRedirect(() => redirect("/grimoires"), SIGN_IN_PATH)).rejects.toThrow(
+      "not to /grimoires",
+    );
+    await expect(expectRedirect(() => notFound(), SIGN_IN_PATH)).rejects.toThrow(
+      "Expected a redirect",
+    );
   });
 });
 

@@ -1,11 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
-import {
-  click,
-  fill,
-  open,
-} from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { click, fill, open } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { STARTING_PASSAGE } from "#tests/shared/create-grimoire-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
@@ -27,16 +23,9 @@ async function addDialog(page: Page): Promise<Locator> {
 
 async function repeatWeekly(page: Page, dialog: Locator): Promise<void> {
   await click(
-    dialog.getByRole(
-      ...named(
-        "button",
-        t("cadence.menu", { choice: t("cadence.daily.label") }),
-      ),
-    ),
+    dialog.getByRole(...named("button", t("cadence.menu", { choice: t("cadence.daily.label") }))),
   );
-  await click(
-    page.getByRole(...named("menuitemradio", t("cadence.weekly.repeat"))),
-  );
+  await click(page.getByRole(...named("menuitemradio", t("cadence.weekly.repeat"))));
 }
 
 function field(row: Locator): Locator {
@@ -44,11 +33,7 @@ function field(row: Locator): Locator {
 }
 
 test.describe("adding a recurring task on Home", () => {
-  test("adds a weekly task to the default passage", async ({
-    account,
-    page,
-    testData,
-  }) => {
+  test("adds a weekly task to the default passage", async ({ account, page, testData }) => {
     const grimoire = await testData.grimoire(HOUSE);
     await testData.task(grimoire, CALL, "weekly");
     const { tasks } = await startingPassages(account.id, grimoire.id);
@@ -59,9 +44,7 @@ test.describe("adding a recurring task on Home", () => {
     await fill(field(row), CLEAN);
     await click(row.getByRole(...named("button", t("home.add"))));
 
-    const weekly = card(page).getByRole(
-      ...named("table", t("cadence.weekly.heading")),
-    );
+    const weekly = card(page).getByRole(...named("table", t("cadence.weekly.heading")));
     const added = weekly.getByRole("row").filter({ hasText: CLEAN });
     await expect(added.getByRole(...named("link", HOUSE))).toBeVisible();
     const taskAdded = t("home.taskAdded", {
@@ -69,18 +52,12 @@ test.describe("adding a recurring task on Home", () => {
       grimoire: HOUSE,
       passage: STARTING_PASSAGE,
     });
-    await expect(
-      page.getByRole("status").filter({ hasText: taskAdded }),
-    ).toHaveText(taskAdded);
+    await expect(page.getByRole("status").filter({ hasText: taskAdded })).toHaveText(taskAdded);
     await expect(row).toBeHidden();
-    await expect(
-      card(page).getByRole(...named("button", t("home.addTask"))),
-    ).toBeFocused();
+    await expect(card(page).getByRole(...named("button", t("home.addTask")))).toBeFocused();
 
     await open(page, grimoirePath(grimoire.id, tasks.id));
     const task = page.getByRole("listitem").filter({ hasText: CLEAN });
-    await expect(
-      task.getByRole(...named("img", t("cadence.weekly.repeats"))),
-    ).toBeVisible();
+    await expect(task.getByRole(...named("img", t("cadence.weekly.repeats")))).toBeVisible();
   });
 });

@@ -20,11 +20,7 @@ describe("undoing a removal", () => {
     });
 
     expect(undone.tasks).toStrictEqual(checked.tasks);
-    expect(undone.tasks.map(({ id }) => id)).toStrictEqual([
-      mix.id,
-      proof.id,
-      bake.id,
-    ]);
+    expect(undone.tasks.map(({ id }) => id)).toStrictEqual([mix.id, proof.id, bake.id]);
   });
 
   test("puts it back before the task that followed it, wherever that is now", async () => {
@@ -38,11 +34,7 @@ describe("undoing a removal", () => {
       version: removed.version,
     });
 
-    expect(undone.tasks.map(({ id }) => id)).toStrictEqual([
-      bake.id,
-      mix.id,
-      proof.id,
-    ]);
+    expect(undone.tasks.map(({ id }) => id)).toStrictEqual([bake.id, mix.id, proof.id]);
   });
 
   test("is refused while another task has its text, and once it is back", async () => {
@@ -56,9 +48,9 @@ describe("undoing a removal", () => {
       text: "mix",
       checkedOff: false,
     });
-    await expect(
-      readTasksNow(kit.owner.id, kit.grimoire.id, kit.passageId),
-    ).resolves.toStrictEqual(added.tasks);
+    await expect(readTasksNow(kit.owner.id, kit.grimoire.id, kit.passageId)).resolves.toStrictEqual(
+      added.tasks,
+    );
 
     const mix = added.tasks.at(-1);
     requireTestCondition(mix !== undefined, "Missing task");
@@ -90,8 +82,8 @@ describe("undoing a removal", () => {
     expect(restored.tasks).toMatchObject([
       { id: proof.id, text: "Proof", taskNumber: proof.taskNumber },
     ]);
-    await expect(
-      kit.change({ kind: "undo", version: edited.version }),
-    ).resolves.toStrictEqual({ kind: "unchanged" });
+    await expect(kit.change({ kind: "undo", version: edited.version })).resolves.toStrictEqual({
+      kind: "unchanged",
+    });
   });
 });

@@ -4,11 +4,9 @@
 
 ## Purpose
 
-Drudgery's Downfall records how people use it for three reasons:
+Drudgery's Downfall mainly uses this data to learn which features people do and don't use, so that we can ask the right questions when we improve the app.
 
-- to find what breaks or runs slowly;
-- to understand what people need;
-- to spot patterns in usage.
+The data also shows what breaks or runs slowly, and patterns such as the time of day when people check off tasks.
 
 The data is never used for advertising, and it is never sold.
 
@@ -39,7 +37,7 @@ The account ID makes it possible to find and delete one person's data. It also m
 
 ## Choice to turn analytics off
 
-Analytics is on by default. Anyone can turn it off in the **Analytics** section of Settings, which also explains how the data is used and what it's never used for.
+Analytics is on by default. Anyone can turn it off in the **Analytics** section of Settings, which also explains how the data is used.
 
 When analytics is off for an account:
 
@@ -64,14 +62,14 @@ Each row has the action's name, the account ID, the time, how long it took, and 
 
 Repeated essay autosaves and tally taps share one row with a count.
 
-- **Account:** request a sign-in link, send its email, finish signup, sign in, change name, change time zone, sign out, sign out everywhere.
+- **Account:** request a sign-in link, send its email, finish signup, sign in, change name, change time zone, turn Prioritize on or off, sign out, sign out everywhere.
 - **Feedback:** send feedback. The row never holds the text. See [Feedback](#feedback).
 - **Command line:** allow or cancel a sign-in, allow a sign-in with a code. What the command reads afterward is not recorded.
 - **Grimoires:** create, rename, change status, invite someone, answer an invitation, remove a member, pin, unpin, move a pin, choose pinned passages.
 - **Passages:** create, change, move to another grimoire, pin, unpin, move a pin.
-- **Tasks:** add, quick add, edit, split, check off, undo a check-off, move, reorder, remove, undo a change, snooze, end all snoozes, mark a streak period.
+- **Tasks:** add, quick add (one row, even when it also creates the passage), edit, split, check off, undo a check-off, move, reorder, remove, undo a change, snooze, end all snoozes, mark a streak period.
 - **Essays:** change the outline, save a paragraph, save a note, remove an essay.
-- **Tallies:** add to a tally, set a day's tally.
+- **Tallies:** add to a tally, undo an addition, set a day's tally.
 - **Fights:** start, flee, undo fleeing.
 - **Timer:** start, stop.
 - **Home page:** pin, unpin, move a pin.
@@ -146,7 +144,7 @@ Error totals include errors from signed-out visitors and from accounts with anal
 
 ## Export of a person's records
 
-Anyone who is signed in can select **Export my records** in the **Analytics** section of Settings. The site downloads one JSON file with the actions, page views, page speed rows, and errors that it recorded for that account in the last 90 days.
+Anyone who is signed in can select **Export** in the **Analytics** section of Settings. The site downloads one JSON file with the actions, page views, page speed rows, and errors that it recorded for that account in the last 90 days.
 
 The export holds everything that the analytics tables have about the person, including the technical details of errors. It leaves out two facts about each shared problem, because they can be about other people: the code that groups the same error, and when the error first and last happened to anyone. It doesn't include tasks, essays, grimoires, or account details.
 
@@ -172,7 +170,9 @@ mise run drudgery analytics usage --since 30d --period week
 - `error` shows one error, with its latest five occurrences and their account IDs. `GROUP_ID` is the ID that `health` shows.
 - `usage` shows active accounts, actions, pages, and fights.
 
-Reports leave out test accounts unless the admin adds `--include-tests`.
+The `drudgery-dashboard` command shows the same reports on one screen, and reads them again every minute. See [Watch the analytics](README.md#watch-the-analytics).
+
+Reports leave out test accounts unless the admin adds `--include-tests`. They count admins unless the admin adds `--exclude-admins`. The saved totals always count admins.
 
 Being an admin gives no access to anyone's grimoires, tasks, or essays.
 
@@ -181,7 +181,7 @@ Being an admin gives no access to anyone's grimoires, tasks, or essays.
 Anyone with an account can sign in to the `drudgery` command. The person signs in on the site, which asks them to allow the command and lists what it can read.
 
 - `drudgery analytics export` saves the person's own records. Only an admin can add `--all`.
-- `drudgery feedback export` saves the feedback that the person sent while signed in. Only an admin can add `--all`.
+- `drudgery feedback export` saves the feedback that the person sent while signed in, and `drudgery feedback read` shows it. Only an admin can add `--all`.
 - The site checks on every request whether the account is an admin, so someone who stops being an admin loses that access at once.
 - The command can't change anything on the site, and its sign-in doesn't work for the site's pages.
 
@@ -197,6 +197,8 @@ Anyone can select **Send Feedback** in the site panel, signed in or not. The sit
 - Feedback has no 90-day limit. It stays until the account is deleted. Feedback from signed-out visitors stays indefinitely.
 
 `drudgery feedback export` saves a JSON file that is organized like the analytics export. With `--all`, an admin's file also has everyone's account IDs and the feedback from signed-out visitors, but no names or email addresses. An account can run five feedback exports in an hour.
+
+`drudgery feedback read` shows the latest 100 in the terminal. With `--all`, it leaves out feedback from test accounts unless the admin adds `--include-tests`. The admin can also leave out feedback from admins with `--exclude-admins`. The **Feedback** tab of `drudgery-dashboard` shows the same list for its time range.
 
 ## How the data gets deleted
 

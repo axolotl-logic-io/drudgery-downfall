@@ -58,28 +58,18 @@ function hasValidSignature(
     .sort(byteOrder)
     .join("&");
   const base = ["POST", percent(endpoint), percent(normalized)].join("&");
-  const expected = createHmac(
-    "sha1",
-    `${percent(FAKE_CLIENT.secret)}&${percent(tokenSecret)}`,
-  )
+  const expected = createHmac("sha1", `${percent(FAKE_CLIENT.secret)}&${percent(tokenSecret)}`)
     .update(base)
     .digest("base64");
   return expected === params.get("oauth_signature");
 }
 
-function sendForm(
-  response: ServerResponse,
-  fields: readonly (readonly [string, string])[],
-): void {
+function sendForm(response: ServerResponse, fields: readonly (readonly [string, string])[]): void {
   response
     .writeHead(STATUS.ok, {
       "content-type": "application/x-www-form-urlencoded",
     })
-    .end(
-      new URLSearchParams(
-        fields.map(([name, value]) => [name, value]),
-      ).toString(),
-    );
+    .end(new URLSearchParams(fields.map(([name, value]) => [name, value])).toString());
 }
 
 function approvalPage(token: string): string {
@@ -97,19 +87,10 @@ function approvalPage(token: string): string {
 </body></html>`;
 }
 
-function requestToken({
-  state,
-  origin,
-  request,
-  response,
-  url,
-}: Exchange): void {
+function requestToken({ state, origin, request, response, url }: Exchange): void {
   const params = oauthParams(request.headers.authorization);
   const callback = params.get("oauth_callback");
-  if (
-    callback === undefined ||
-    !hasValidSignature(`${origin}${url.pathname}`, params, "")
-  ) {
+  if (callback === undefined || !hasValidSignature(`${origin}${url.pathname}`, params, "")) {
     sendText(response, STATUS.unauthorized, "Invalid signature");
     return;
   }
@@ -140,11 +121,7 @@ function authorizePage({ state, response, url }: Exchange): void {
     .end(approvalPage(token));
 }
 
-async function authorizeAnswer({
-  state,
-  request,
-  response,
-}: Exchange): Promise<void> {
+async function authorizeAnswer({ state, request, response }: Exchange): Promise<void> {
   const form = new URLSearchParams(await bodyOf(request));
   const token = form.get("oauth_token") ?? "";
   const pending = state.tokens.get(token);
@@ -163,13 +140,7 @@ async function authorizeAnswer({
   response.writeHead(STATUS.found, { location: back.toString() }).end();
 }
 
-function accessToken({
-  state,
-  origin,
-  request,
-  response,
-  url,
-}: Exchange): void {
+function accessToken({ state, origin, request, response, url }: Exchange): void {
   const params = oauthParams(request.headers.authorization);
   const token = params.get("oauth_token") ?? "";
   const pending = state.tokens.get(token);

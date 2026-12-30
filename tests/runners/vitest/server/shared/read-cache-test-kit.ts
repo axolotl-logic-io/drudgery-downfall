@@ -47,18 +47,14 @@ function revalidateTag(tag: string): undefined {
   readCacheRecords().expired.push(tag);
 }
 
-async function tagsKeptBy(
-  read: () => Promise<unknown>,
-): Promise<ReadonlySet<string>> {
+async function tagsKeptBy(read: () => Promise<unknown>): Promise<ReadonlySet<string>> {
   const { kept } = readCacheRecords();
   kept.length = 0;
   await read();
   return new Set(kept.splice(0));
 }
 
-async function tagsExpiredBy(
-  write: () => Promise<unknown>,
-): Promise<ReadonlySet<string>> {
+async function tagsExpiredBy(write: () => Promise<unknown>): Promise<ReadonlySet<string>> {
   const { expired } = readCacheRecords();
   expired.length = 0;
   await write();
@@ -73,9 +69,7 @@ async function expiredReads(
   const expired = await tagsExpiredBy(write);
   onTestFailed(() => {
     const keptTags = kept.map((tags) => [...tags].join(", ")).join("; ");
-    throw new Error(
-      `The reads keep ${keptTags}. The write expires ${[...expired].join(", ")}.`,
-    );
+    throw new Error(`The reads keep ${keptTags}. The write expires ${[...expired].join(", ")}.`);
   });
   return kept.map((tags) => !tags.isDisjointFrom(expired));
 }
@@ -88,9 +82,7 @@ async function doesWriteExpireRead(
   return isExpired;
 }
 
-async function lifetimesOf(
-  read: () => Promise<unknown>,
-): Promise<readonly CacheLifeProfile[]> {
+async function lifetimesOf(read: () => Promise<unknown>): Promise<readonly CacheLifeProfile[]> {
   const { lifetimes } = readCacheRecords();
   lifetimes.length = 0;
   await read();

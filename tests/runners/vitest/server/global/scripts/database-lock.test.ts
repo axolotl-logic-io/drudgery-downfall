@@ -9,12 +9,9 @@ import { ROOT } from "#scripts/repository-root.mts";
 import { subprocesses } from "#tests/runners/vitest/shared/subprocess-test-kit.mts";
 
 const OTHER_RUN_PID = 4242;
-const LOCK_MODULE: string = pathToFileURL(
-  join(ROOT, "scripts/db/database-lock.ts"),
-).href;
+const LOCK_MODULE: string = pathToFileURL(join(ROOT, "scripts/db/database-lock.ts")).href;
 
-const REFUSAL =
-  /pb_server_held: PID 4242 in [^.]+\. .*Retry after that run stops\./u;
+const REFUSAL = /pb_server_held: PID 4242 in [^.]+\. .*Retry after that run stops\./u;
 
 describe("the test database lock", () => {
   test("refuses a second run and says which run has the database", async () => {
@@ -79,8 +76,6 @@ describe("the test database lock", () => {
   });
 
   test("holds the server test database while its suite runs", async () => {
-    await expect(holdDatabase(localDatabase("server"))).rejects.toThrow(
-      DatabaseInUseError,
-    );
+    await expect(holdDatabase(localDatabase("server"))).rejects.toThrow(DatabaseInUseError);
   });
 });

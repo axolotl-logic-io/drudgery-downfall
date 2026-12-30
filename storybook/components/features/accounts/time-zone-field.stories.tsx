@@ -1,17 +1,11 @@
 import preview from "#.storybook/preview.tsx";
 import { t } from "#tests/shared/site-text.ts";
-import { TimeZoneField } from "@/client/features/accounts/time-zone-field.tsx";
+import { TimeZoneField } from "@/web/features/accounts/time-zone-field.tsx";
 
 const meta = preview.meta({
   component: TimeZoneField,
   args: {
-    choices: [
-      "UTC",
-      "America/New_York",
-      "America/Los_Angeles",
-      "Europe/London",
-      "Asia/Tokyo",
-    ],
+    choices: ["UTC", "America/New_York", "America/Los_Angeles", "Europe/London", "Asia/Tokyo"],
   },
 });
 

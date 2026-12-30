@@ -1,14 +1,11 @@
 import { expect } from "@playwright/test";
 import { test } from "#tests/runners/playwright/shared/fixtures.ts";
-import {
-  addSession,
-  logIn,
-} from "#tests/runners/playwright/shared/log-in-test-kit.ts";
+import { addSession, logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
 import { click } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { signInPath } from "@/server/features/accounts/local-path.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { MS_PER_DAY } from "@/shared/constants/time.ts";
 
 const DAYS_SINCE_LAST_SIGN_IN = 31;
@@ -16,9 +13,7 @@ const DAYS_SINCE_LAST_SIGN_IN = 31;
 test.describe("an expired session", () => {
   test("pages lead to the sign-in page", async ({ account, page }) => {
     await logIn(page, account);
-    const signedInAt = new Date(
-      Date.now() - DAYS_SINCE_LAST_SIGN_IN * MS_PER_DAY,
-    );
+    const signedInAt = new Date(Date.now() - DAYS_SINCE_LAST_SIGN_IN * MS_PER_DAY);
     await addSession(page, account, signedInAt);
 
     await test.step("an expired session stops background page prefetches", async () => {
@@ -40,9 +35,9 @@ test.describe("an expired session", () => {
         .getByRole(...named("link", t("grimoiresPage.name")));
       await click(grimoires);
       await expect(page).toHaveURL(signInPath("/grimoires"));
-      await expect(
-        page.getByRole(...named("region", t("site.breadcrumbs"))),
-      ).not.toHaveAttribute("aria-busy");
+      await expect(page.getByRole(...named("region", t("site.breadcrumbs")))).not.toHaveAttribute(
+        "aria-busy",
+      );
     });
   });
 });

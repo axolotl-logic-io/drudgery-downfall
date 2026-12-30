@@ -1,13 +1,5 @@
-import {
-  index,
-  integer,
-  jsonb,
-  pgTable,
-  text,
-  timestamp,
-  uuid,
-} from "drizzle-orm/pg-core";
-import type { GrimoireId, UserId } from "#src/domain/shared/ids.ts";
+import { index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { grimoires } from "./grimoires.ts";
 import { users } from "./users.ts";
 
@@ -20,12 +12,8 @@ const errorGroups = pgTable(
     name: text("name").notNull(),
     operation: text("operation"),
     message: text("message").notNull(),
-    firstSeenAt: timestamp("first_seen_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
-    lastSeenAt: timestamp("last_seen_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    firstSeenAt: timestamp("first_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     index("error_groups_first_seen_at_idx").on(table.firstSeenAt),

@@ -29,29 +29,23 @@ describe(setAnalyticsAction, () => {
     await expect(setAnalyticsAction(false)).resolves.toStrictEqual({
       kind: "saved",
     });
-    await expect(choicesOf(her.id, other.id)).resolves.toStrictEqual([
-      false,
-      true,
-    ]);
+    await expect(choicesOf(her.id, other.id)).resolves.toStrictEqual([false, true]);
 
     await setAnalyticsAction(true);
     await afterTasksDone();
 
     await expect(choicesOf(her.id)).resolves.toStrictEqual([true]);
     await expect(
-      getDb()
-        .select()
-        .from(actionEvents)
-        .where(eq(actionEvents.userId, her.id)),
+      getDb().select().from(actionEvents).where(eq(actionEvents.userId, her.id)),
     ).resolves.toStrictEqual([]);
   });
 
   test("changes nothing when the browser sends something else", async () => {
     const { her } = await twoUsers();
 
-    await expect(
-      Reflect.apply(setAnalyticsAction, undefined, ["false"]),
-    ).resolves.toStrictEqual({ kind: "problem" });
+    await expect(Reflect.apply(setAnalyticsAction, undefined, ["false"])).resolves.toStrictEqual({
+      kind: "problem",
+    });
     await expect(choicesOf(her.id)).resolves.toStrictEqual([true]);
   });
 

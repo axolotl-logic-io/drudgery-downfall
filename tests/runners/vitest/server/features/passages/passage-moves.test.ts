@@ -1,14 +1,8 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import {
-  inTurn,
-  lockGrimoire,
-} from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
+import { inTurn, lockGrimoire } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
-import {
-  addInvitee,
-  addMember,
-} from "#tests/shared/stored-members-test-kit.ts";
+import { addInvitee, addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import {
   readMoveGrimoires,
@@ -39,21 +33,15 @@ describe("the grimoires a passage or task can move to", () => {
       return choices.map(({ name }) => name);
     }
 
-    await expect(choicesFrom(destination)).resolves.toStrictEqual([
-      destination.name,
-    ]);
-    await expect(choicesFrom(origin)).resolves.toStrictEqual([
-      destination.name,
-      origin.name,
-    ]);
+    await expect(choicesFrom(destination)).resolves.toStrictEqual([destination.name]);
+    await expect(choicesFrom(origin)).resolves.toStrictEqual([destination.name, origin.name]);
 
     await changeGrimoireStatus(owner.id, origin.id, "active");
 
     await expect(
       doesWriteExpireRead(
         () => readMoveGrimoires(owner.id, destination.id),
-        () =>
-          savePassage(member.id, origin.id, { name: "Visas", type: "task" }),
+        () => savePassage(member.id, origin.id, { name: "Visas", type: "task" }),
       ),
     ).resolves.toBe(true);
   });
@@ -85,14 +73,13 @@ describe("moving a passage to another grimoire", () => {
         { passageId: tasks.id, destination: destination.id },
       ),
     ).resolves.toStrictEqual({ kind: "inactive" });
-    await expect(
-      readTasksNow(owner.id, origin.id, tasks.id),
-    ).resolves.toMatchObject([{ id: task.id }]);
+    await expect(readTasksNow(owner.id, origin.id, tasks.id)).resolves.toMatchObject([
+      { id: task.id },
+    ]);
   });
 
   test("is refused when that grimoire has a passage with its name", async () => {
-    const { owner, origin, destination, tasks, incoming, task } =
-      await twoGrimoires();
+    const { owner, origin, destination, tasks, incoming, task } = await twoGrimoires();
 
     await expect(
       savePassage(
@@ -107,14 +94,13 @@ describe("moving a passage to another grimoire", () => {
       passageName: incoming.name,
     });
     expect((await readPassages(owner.id, origin.id)).at(0)?.id).toBe(tasks.id);
-    await expect(
-      readTasksNow(owner.id, origin.id, tasks.id),
-    ).resolves.toMatchObject([{ id: task.id }]);
+    await expect(readTasksNow(owner.id, origin.id, tasks.id)).resolves.toMatchObject([
+      { id: task.id },
+    ]);
   });
 
   test("keeps its tasks' order, checkmarks and cadence, and gives them new task numbers", async () => {
-    const { owner, origin, destination, tasks, incoming, task } =
-      await twoGrimoires("weekly");
+    const { owner, origin, destination, tasks, incoming, task } = await twoGrimoires("weekly");
     const second = await testData(owner).task(origin, "Listen to the podcast");
     await testData(owner).task(destination, "Review flashcards");
     await writePassageContents(owner.id, origin.id, tasks.id, {
@@ -131,15 +117,9 @@ describe("moving a passage to another grimoire", () => {
         { passageId: tasks.id, destination: destination.id },
       ),
     ).resolves.toMatchObject({ passage: { id: tasks.id, name: "Practice" } });
-    await expect(
-      readTasksNow(owner.id, origin.id, tasks.id),
-    ).resolves.toStrictEqual([]);
-    expect((await readPassages(owner.id, destination.id)).at(-1)?.id).toBe(
-      tasks.id,
-    );
-    await expect(
-      readTasksNow(owner.id, destination.id, tasks.id),
-    ).resolves.toMatchObject([
+    await expect(readTasksNow(owner.id, origin.id, tasks.id)).resolves.toStrictEqual([]);
+    expect((await readPassages(owner.id, destination.id)).at(-1)?.id).toBe(tasks.id);
+    await expect(readTasksNow(owner.id, destination.id, tasks.id)).resolves.toMatchObject([
       {
         id: task.id,
         taskNumber: 2,
@@ -149,9 +129,9 @@ describe("moving a passage to another grimoire", () => {
       },
       { id: second.id, taskNumber: 3 },
     ]);
-    await expect(
-      readTasksNow(owner.id, destination.id, incoming.id),
-    ).resolves.toMatchObject([{ text: "Review flashcards" }]);
+    await expect(readTasksNow(owner.id, destination.id, incoming.id)).resolves.toMatchObject([
+      { text: "Review flashcards" },
+    ]);
   });
 
   test("puts it last and unpinned, without the Undo of its earlier changes", async () => {
@@ -164,10 +144,7 @@ describe("moving a passage to another grimoire", () => {
     );
 
     const db = getDb();
-    const [row] = await db
-      .select()
-      .from(passages)
-      .where(eq(passages.id, passage.id));
+    const [row] = await db.select().from(passages).where(eq(passages.id, passage.id));
 
     expect(row).toMatchObject({
       grimoireId: destination.id,

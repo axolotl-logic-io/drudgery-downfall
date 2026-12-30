@@ -3,7 +3,7 @@ import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { setAnalyticsAction } from "@/actions/features/analytics/analytics-setting-action.ts";
-import { AnalyticsSettings } from "@/client/features/analytics/settings-analytics.tsx";
+import { AnalyticsSettings } from "@/web/features/analytics/settings-analytics.tsx";
 
 const meta = preview.meta({
   component: AnalyticsSettings,
@@ -24,9 +24,7 @@ export const SwitchFailed = meta.story({
     mocked(setAnalyticsAction).mockRejectedValueOnce(new Error("No answer"));
   },
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
-    await userEvent.click(
-      canvas.getByRole("switch", { name: t("analytics.switchLabel") }),
-    );
+    await userEvent.click(canvas.getByRole("switch", { name: t("analytics.switchLabel") }));
     await canvas.findByRole("alert");
   },
 });

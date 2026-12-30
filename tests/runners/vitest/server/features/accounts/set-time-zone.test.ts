@@ -2,10 +2,7 @@ import { describe, expect, test } from "vitest";
 import { formOf } from "#tests/runners/vitest/server/shared/form-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import {
-  findUserByEmail,
-  testUser,
-} from "#tests/shared/test-database/user-test-kit.ts";
+import { findUserByEmail, testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { setTimeZoneAction } from "@/actions/features/accounts/settings-actions.ts";
 
 describe("setting a time zone", () => {
@@ -19,9 +16,7 @@ describe("setting a time zone", () => {
         formOf({ timeZone: "America/Chicago", userId: other.id }),
       ),
     ).resolves.toStrictEqual({ kind: "saved" });
-    expect((await findUserByEmail(user.email))?.timeZone).toBe(
-      "America/Chicago",
-    );
+    expect((await findUserByEmail(user.email))?.timeZone).toBe("America/Chicago");
     expect((await findUserByEmail(other.email))?.timeZone).toBe("UTC");
   });
 
@@ -34,8 +29,9 @@ describe("setting a time zone", () => {
       await expect(
         setTimeZoneAction({ kind: "idle" }, formOf({ timeZone })),
       ).resolves.toStrictEqual({
-        kind: "invalid",
-        message: t("account.timeZoneUnknown"),
+        kind: "problem",
+        field: "timeZone",
+        text: t("account.timeZoneUnknown"),
       });
       expect((await findUserByEmail(user.email))?.timeZone).toBe("UTC");
     },

@@ -23,14 +23,12 @@ import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.
 import {
   incrementTallyAction,
   setTallyDayAction,
+  undoIncrementAction,
 } from "@/actions/features/tallies/tally-actions.ts";
 import type { TaskChange } from "@/domain/features/passages/task.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import { localDate } from "@/shared/local-date.ts";
-import {
-  type GrimoireRoles,
-  grimoireWithEveryRole,
-} from "./grimoire-roles-test-kit.ts";
+import { type GrimoireRoles, grimoireWithEveryRole } from "./grimoire-roles-test-kit.ts";
 
 const OUTSIDERS = ["pending invitee", "removed member", "stranger"] as const;
 
@@ -133,6 +131,15 @@ describe("access to a shared grimoire", () => {
         }),
       ).resolves.toStrictEqual(tallyMissing);
 
+      await expect(
+        undoIncrementAction({
+          grimoireId: grimoire.id,
+          id: first.id,
+          date: localDate(daysFromNow(0), "UTC"),
+          amount: "1",
+        }),
+      ).resolves.toStrictEqual(tallyMissing);
+
       const changes: readonly TaskChange[] = [
         { kind: "add", text: "Sweep the studio" },
         {
@@ -171,8 +178,8 @@ describe("access to a shared grimoire", () => {
           savePassageAction(passageForm(shared, tasksPassage.id)),
         ]),
       ).resolves.toMatchObject([
-        { error: t("passages.unavailable") },
-        { error: t("passages.unavailable") },
+        { kind: "problem", text: t("passages.unavailable") },
+        { kind: "problem", text: t("passages.unavailable") },
       ]);
       await expect(
         saveQuickAddAction({
@@ -189,62 +196,51 @@ describe("access to a shared grimoire", () => {
     },
   );
 
-  test.for(["owner", "member"] as const)(
-    "the %s changes the grimoire's passages",
-    async (role) => {
-      const shared = await grimoireWithEveryRole();
-      const { grimoire, tasksPassage, ideas, first, second } = shared;
-      const user = shared.users[role];
-      await signIn(user);
+  test.for(["owner", "member"] as const)("the %s changes the grimoire's passages", async (role) => {
+    const shared = await grimoireWithEveryRole();
+    const { grimoire, tasksPassage, ideas, first, second } = shared;
+    const user = shared.users[role];
+    await signIn(user);
 
-      expect((await listGrimoires(user.id)).map(({ id }) => id)).toContain(
-        grimoire.id,
-      );
+    expect((await listGrimoires(user.id)).map(({ id }) => id)).toContain(grimoire.id);
 
-      function change(body: TaskChange): ReturnType<typeof changeTaskAction> {
-        return changeTaskAction({
-          grimoireId: grimoire.id,
-          passageId: tasksPassage.id,
-          change: body,
-        });
-      }
-      const saved = { kind: "saved" };
-
-      await expect(
-        change({
-          kind: "edit",
-          id: first.id,
-          text: "Wedge porcelain",
-          cadence: "daily",
-        }),
-      ).resolves.toMatchObject(saved);
-      await expect(
-        change({ kind: "place", id: first.id, before: undefined }),
-      ).resolves.toStrictEqual(saved);
-
-      await expect(
-        change({ kind: "move", id: second.id, destination: ideas.id }),
-      ).resolves.toStrictEqual(saved);
-      await expect(
-        readTasksNow(user.id, grimoire.id, tasksPassage.id),
-      ).resolves.toMatchObject([{ id: first.id, text: "Wedge porcelain" }]);
-      await expect(
-        readTasksNow(user.id, grimoire.id, ideas.id),
-      ).resolves.toMatchObject([
-        { text: "Bisque first" },
-        { id: second.id, text: second.text },
-      ]);
-
-      await expect(
-        savePassageAction(passageForm(shared)),
-      ).resolves.toStrictEqual({
-        kind: "saved",
+    function change(body: TaskChange): ReturnType<typeof changeTaskAction> {
+      return changeTaskAction({
+        grimoireId: grimoire.id,
+        passageId: tasksPassage.id,
+        change: body,
       });
-      expect(
-        (await readPassages(shared.users.owner.id, grimoire.id)).map(
-          ({ name }) => name,
-        ),
-      ).toStrictEqual(["Tasks", "Ideas", "Firings"]);
-    },
-  );
+    }
+    const saved = { kind: "saved" };
+
+    await expect(
+      change({
+        kind: "edit",
+        id: first.id,
+        text: "Wedge porcelain",
+        cadence: "daily",
+      }),
+    ).resolves.toMatchObject(saved);
+    await expect(change({ kind: "place", id: first.id, before: undefined })).resolves.toStrictEqual(
+      saved,
+    );
+
+    await expect(
+      change({ kind: "move", id: second.id, destination: ideas.id }),
+    ).resolves.toStrictEqual(saved);
+    await expect(readTasksNow(user.id, grimoire.id, tasksPassage.id)).resolves.toMatchObject([
+      { id: first.id, text: "Wedge porcelain" },
+    ]);
+    await expect(readTasksNow(user.id, grimoire.id, ideas.id)).resolves.toMatchObject([
+      { text: "Bisque first" },
+      { id: second.id, text: second.text },
+    ]);
+
+    await expect(savePassageAction(passageForm(shared))).resolves.toStrictEqual({
+      kind: "saved",
+    });
+    expect(
+      (await readPassages(shared.users.owner.id, grimoire.id)).map(({ name }) => name),
+    ).toStrictEqual(["Tasks", "Ideas", "Firings"]);
+  });
 });

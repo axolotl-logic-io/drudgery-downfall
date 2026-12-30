@@ -1,8 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import {
-  savedParagraph,
-  testEssay,
-} from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
+import { savedParagraph, testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { isGrimoirePageNotFound } from "#tests/runners/vitest/server/shared/missing-grimoire-test-kit.tsx";
 import { siteHtml } from "#tests/runners/vitest/server/shared/page-html-test-kit.tsx";
 import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
@@ -11,32 +8,25 @@ import { createGrimoire } from "#tests/shared/create-grimoire-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { addRemovedMember } from "#tests/shared/stored-members-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
-import GrimoirePage, {
-  generateMetadata,
-} from "@/app/grimoires/[grimoireId]/page.tsx";
-import { headerBreadcrumbs } from "@/client/features/site/header-breadcrumbs.ts";
+import GrimoirePage, { generateMetadata } from "@/app/grimoires/[grimoireId]/page.tsx";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { readGrimoirePage } from "@/server/features/grimoires/grimoire-page-reads.ts";
+import { headerBreadcrumbs } from "@/web/features/site/header-breadcrumbs.ts";
 
 vi.mock(import("next/navigation"), async (importOriginal) => {
-  const { useRouter } = await import(
-    "#tests/runners/vitest/shared/router-test-kit.ts"
-  );
+  const { useRouter } = await import("#tests/runners/vitest/shared/router-test-kit.ts");
   return { ...(await importOriginal()), useRouter };
 });
-vi.mock(
-  import("@/server/features/grimoires/grimoire-page-reads.ts"),
-  async (importOriginal) => {
-    const original = await importOriginal();
-    return {
-      ...original,
-      readGrimoirePage: vi.fn(original.readGrimoirePage),
-    };
-  },
-);
+vi.mock(import("@/server/features/grimoires/grimoire-page-reads.ts"), async (importOriginal) => {
+  const original = await importOriginal();
+  return {
+    ...original,
+    readGrimoirePage: vi.fn(original.readGrimoirePage),
+  };
+});
 
 const PAGE_STATEMENTS = 2;
 
@@ -71,10 +61,7 @@ async function openGrimoire(): Promise<OpenGrimoire> {
   };
 }
 
-async function pageHtml(
-  grimoireId: string,
-  query: Query = {},
-): Promise<string> {
+async function pageHtml(grimoireId: string, query: Query = {}): Promise<string> {
   return siteHtml(
     await GrimoirePage({
       params: Promise.resolve({ grimoireId }),
@@ -128,9 +115,7 @@ describe("a grimoire's page and its header", () => {
       const path = ["grimoires", open.grimoireId];
 
       const pageReads = await readsOf(() => pageHtml(open.grimoireId, query));
-      const headerReads = await readsOf(() =>
-        headerBreadcrumbs(open.user, path, query),
-      );
+      const headerReads = await readsOf(() => headerBreadcrumbs(open.user, path, query));
 
       const titleReads = await readsOf(() =>
         generateMetadata({
@@ -142,9 +127,9 @@ describe("a grimoire's page and its header", () => {
       expect(pageReads).toHaveLength(1);
       expect(headerReads).toStrictEqual(pageReads);
       expect(titleReads).toStrictEqual(pageReads);
-      await expect(
-        statementsOf(() => pageHtml(open.grimoireId, query)),
-      ).resolves.toHaveLength(PAGE_STATEMENTS);
+      await expect(statementsOf(() => pageHtml(open.grimoireId, query))).resolves.toHaveLength(
+        PAGE_STATEMENTS,
+      );
       await expect(
         statementsOf(() => headerBreadcrumbs(open.user, path, query)),
       ).resolves.toHaveLength(1);
@@ -157,25 +142,18 @@ describe("a grimoire's page and its header", () => {
     const path = ["grimoires", grimoireId];
 
     const pageReads = await readsOf(() => pageHtml(grimoireId, query));
-    const headerReads = await readsOf(() =>
-      headerBreadcrumbs(user, path, query),
-    );
+    const headerReads = await readsOf(() => headerBreadcrumbs(user, path, query));
 
     expect(pageReads).toHaveLength(2);
     expect(headerReads).toStrictEqual(pageReads.slice(0, 1));
-    await expect(
-      statementsOf(() => pageHtml(grimoireId, query)),
-    ).resolves.toHaveLength(PAGE_STATEMENTS + 1);
-    await expect(pageHtml(grimoireId, query)).resolves.toBe(
-      await pageHtml(grimoireId, {}),
+    await expect(statementsOf(() => pageHtml(grimoireId, query))).resolves.toHaveLength(
+      PAGE_STATEMENTS + 1,
     );
+    await expect(pageHtml(grimoireId, query)).resolves.toBe(await pageHtml(grimoireId, {}));
   });
 });
 
-async function titleOf(
-  grimoireId: string,
-  query: Query = {},
-): Promise<unknown> {
+async function titleOf(grimoireId: string, query: Query = {}): Promise<unknown> {
   const { title } = await generateMetadata({
     params: Promise.resolve({ grimoireId }),
     searchParams: Promise.resolve(query),
@@ -189,9 +167,7 @@ describe("grimoire page", () => {
     const { id } = await herData.grimoire("Fox den");
     const { tasks } = await startingPassages(her.id, id);
 
-    await expect(titleOf(id)).resolves.toBe(
-      t("site.pageTitle", { page: "Fox den" }),
-    );
+    await expect(titleOf(id)).resolves.toBe(t("site.pageTitle", { page: "Fox den" }));
     await expect(titleOf(id, { section: tasks.id })).resolves.toBe(
       t("site.pageTitle", { page: tasks.name }),
     );
@@ -203,13 +179,9 @@ describe("grimoire page", () => {
   test("the grimoire's motivation appears on Overview", async () => {
     const { her } = await twoUsers();
     const motivation = "Learn more about foxes";
-    const grimoire = await createGrimoire(
-      her.id,
-      GRIMOIRE_NAME.parse("Own fox"),
-      {
-        motivation,
-      },
-    );
+    const grimoire = await createGrimoire(her.id, GRIMOIRE_NAME.parse("Own fox"), {
+      motivation,
+    });
 
     const html = await pageHtml(grimoire.id);
 

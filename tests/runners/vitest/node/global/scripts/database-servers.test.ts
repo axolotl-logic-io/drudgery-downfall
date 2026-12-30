@@ -83,13 +83,12 @@ describe("a checkout's development database", () => {
     expect(worktreeDatabaseName("/two/Noel-recheer")).not.toBe(name);
   });
 
-  test.for([
-    `/worktrees/${"long-name-".repeat(10)}`,
-    "/worktrees/été; drop",
-    "/worktrees/木",
-  ])("has a valid name for %s", (path) => {
-    expect(isLocalDatabaseName(worktreeDatabaseName(path))).toBe(true);
-  });
+  test.for([`/worktrees/${"long-name-".repeat(10)}`, "/worktrees/été; drop", "/worktrees/木"])(
+    "has a valid name for %s",
+    (path) => {
+      expect(isLocalDatabaseName(worktreeDatabaseName(path))).toBe(true);
+    },
+  );
 });
 
 describe("db:up", () => {
@@ -100,9 +99,7 @@ describe("db:up", () => {
       { allowFailure: true },
     );
 
-    expect(run.stderr).toContain(
-      "The server in compose.dev-db.yml didn't start.",
-    );
+    expect(run.stderr).toContain("The server in compose.dev-db.yml didn't start.");
     expect(run.stderr).toContain("no other program holds the server's port");
     expect(run.status).toBe(1);
   });
@@ -115,6 +112,7 @@ describe("setup", () => {
       rmSync(checkout, { recursive: true, force: true });
     });
     await copyScratchTree(join(ROOT, "scripts"), join(checkout, "scripts"));
+    await copyScratchTree(join(ROOT, "src/shared"), join(checkout, "src/shared"));
     copyFileSync(join(ROOT, "package.json"), join(checkout, "package.json"));
     const tools = join(checkout, "tools");
     ensureScratchDirectory(tools);
@@ -124,12 +122,7 @@ describe("setup", () => {
 
     const run = await subprocesses().run(
       "env",
-      [
-        `PATH=${tools}`,
-        "FAILING_COMMAND=ci",
-        process.execPath,
-        join(checkout, "scripts/setup.ts"),
-      ],
+      [`PATH=${tools}`, "FAILING_COMMAND=ci", process.execPath, join(checkout, "scripts/setup.ts")],
       { allowFailure: true },
     );
 

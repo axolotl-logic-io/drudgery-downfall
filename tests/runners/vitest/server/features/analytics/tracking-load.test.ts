@@ -10,6 +10,7 @@ import { afterTasksDone } from "#tests/runners/vitest/server/shared/after-test-k
 import { connectionsInUse } from "#tests/runners/vitest/server/shared/analytics-export-test-kit.ts";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { auth } from "@/server/features/accounts/better-auth.ts";
@@ -60,20 +61,18 @@ describe("slow tracking", () => {
     });
     await afterTasksDone();
 
-    await expect(
-      getDb().select({ id: actionEvents.id }).from(actionEvents),
-    ).resolves.toHaveLength(12);
+    await expect(getDb().select({ id: actionEvents.id }).from(actionEvents)).resolves.toHaveLength(
+      12,
+    );
   });
 
   test("a refusal doesn't wait for the lookup of who asked", async () => {
     await twoUsers();
     spyOnErrorLog();
     const lookup = Promise.withResolvers<never>();
-    const getSession = vi
-      .spyOn(auth().api, "getSession")
-      .mockReturnValue(lookup.promise);
+    const getSession = vi.spyOn(auth().api, "getSession").mockReturnValue(lookup.promise);
 
-    await expect(markTaskPeriodAction({})).resolves.toMatchObject({
+    await expect(markTaskPeriodAction(sentRequest({}))).resolves.toMatchObject({
       kind: "problem",
     });
     expect(getSession).toHaveBeenCalledTimes(1);
@@ -120,15 +119,10 @@ describe(deleteTrackedRows, () => {
     // Errors from signed-out visitors keep both groups.
     await saveBoth();
     for (let round = 0; round < 30; round += 1) {
-      // biome-ignore lint/performance/noAwaitInLoops: Each round starts from saved rows.
-      await Promise.all(
-        ids.map((id) => saveErrorRow(id, ada, AT.toISOString())),
-      );
+      await Promise.all(ids.map((id) => saveErrorRow(id, ada, AT.toISOString())));
       await Promise.all([saveBoth(), deleteTrackedRows(ada)]);
     }
 
-    await expect(
-      getDb().select({ id: errorGroups.id }).from(errorGroups),
-    ).resolves.toHaveLength(2);
+    await expect(getDb().select({ id: errorGroups.id }).from(errorGroups)).resolves.toHaveLength(2);
   });
 });

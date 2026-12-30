@@ -1,10 +1,8 @@
 import type { UserId } from "@/domain/shared/ids.ts";
-import {
-  type ExportContent,
-  exportParts,
-} from "@/server/shared/export/export-parts.ts";
+import { type ExportContent, exportParts } from "@/server/shared/export/export-parts.ts";
 import { startExport } from "@/server/shared/export/export-slots.ts";
 import { exportStream } from "@/server/shared/export/export-stream.ts";
+import { NO_STORE } from "@/shared/constants/http-headers.ts";
 
 interface ExportRequest {
   readonly user: UserId;
@@ -47,7 +45,7 @@ async function exportDownload(
   }
   return new Response(exportStream(exportParts(content), end), {
     headers: {
-      "Cache-Control": "private, no-store",
+      ...NO_STORE,
       "Content-Disposition": `attachment; filename="${fileName}"`,
       "Content-Type": "application/json",
     },

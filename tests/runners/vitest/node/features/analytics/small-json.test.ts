@@ -1,8 +1,6 @@
 import { describe, expect, test } from "vitest";
-import {
-  isFromThisSite,
-  readSmallJson,
-} from "@/server/features/analytics/small-json.ts";
+import { isFromThisSite } from "@/server/features/accounts/browser-access.ts";
+import { readSmallJson } from "@/server/features/analytics/small-json.ts";
 
 const LIMIT = 20;
 
@@ -16,9 +14,10 @@ function post(body: string, headers: Record<string, string> = {}): Request {
 
 describe(readSmallJson, () => {
   test("reads a small body", async () => {
-    await expect(
-      readSmallJson(post('{"a":"é"}'), LIMIT),
-    ).resolves.toStrictEqual({ kind: "read", value: { a: "é" } });
+    await expect(readSmallJson(post('{"a":"é"}'), LIMIT)).resolves.toStrictEqual({
+      kind: "read",
+      value: { a: "é" },
+    });
   });
 
   test("refuses a body over the limit, whatever its length header says", async () => {
@@ -46,9 +45,7 @@ describe(isFromThisSite, () => {
     ["cross-site", false],
     ["none", false],
   ])("answers a %s request with %s", (site, expected) => {
-    expect(isFromThisSite(post("1", { "sec-fetch-site": site }))).toBe(
-      expected,
-    );
+    expect(isFromThisSite(post("1", { "sec-fetch-site": site }))).toBe(expected);
   });
 
   test("refuses a request that doesn't say", () => {

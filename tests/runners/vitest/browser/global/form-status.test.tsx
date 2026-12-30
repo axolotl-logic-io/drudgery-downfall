@@ -3,17 +3,14 @@ import { page } from "vitest/browser";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { boxOf } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import { FormStatus } from "@/client/base/form-message.tsx";
+import { FormStatus } from "@/web/base/form-message.tsx";
 
 const SAVING = "Saving your task";
 const HIDDEN_WIDTH = 1;
 
 async function statusBox(): Promise<DOMRect> {
   const live = page.getByRole("status").element();
-  requireTestCondition(
-    live.parentElement !== null,
-    "The live region sits inside the status box",
-  );
+  requireTestCondition(live.parentElement !== null, "The live region sits inside the status box");
   return await boxOf(live.parentElement);
 }
 

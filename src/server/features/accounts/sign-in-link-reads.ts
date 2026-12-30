@@ -1,9 +1,6 @@
 import { and, eq, gt, type SQL } from "drizzle-orm";
 import type { User } from "@/domain/features/accounts/user.ts";
-import {
-  LINK_EMAIL,
-  signInLinkIdentifier,
-} from "@/server/features/accounts/better-auth.ts";
+import { LINK_EMAIL, signInLinkIdentifier } from "@/server/features/accounts/better-auth.ts";
 import { TOKEN_FORMAT } from "@/server/features/accounts/emailed-link.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { verifications } from "@/server/shared/db/tables/sessions.ts";
@@ -20,10 +17,7 @@ const SIGN_IN_LINK_FIELDS = {
 } as const;
 
 function isUnexpiredLink(identifier: string, now: Date): SQL | undefined {
-  return and(
-    eq(verifications.identifier, identifier),
-    gt(verifications.expiresAt, now),
-  );
+  return and(eq(verifications.identifier, identifier), gt(verifications.expiresAt, now));
 }
 
 function signInLinkOf(
@@ -40,10 +34,7 @@ function signInLinkOf(
   return { needsName: link.accountState !== "signed_up" };
 }
 
-async function readSignInLink(
-  token: string,
-  now: Date,
-): Promise<SignInLink | undefined> {
+async function readSignInLink(token: string, now: Date): Promise<SignInLink | undefined> {
   if (!TOKEN_FORMAT.test(token)) {
     return undefined;
   }

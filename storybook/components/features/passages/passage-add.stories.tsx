@@ -1,23 +1,13 @@
 import { createRef } from "react";
 import { expect, fn, screen } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import {
-  OPEN_TASK,
-  TASK_PASSAGE_TASKS,
-  TASKS,
-} from "#storybook/shared/passages.ts";
+import { OPEN_TASK, TASK_PASSAGE_TASKS, TASKS } from "#storybook/shared/passages.ts";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { PassageAdd } from "@/client/features/passages/passage-add.tsx";
+import { PassageAdd } from "@/web/features/passages/passage-add.tsx";
 
-async function type(
-  { canvas, userEvent }: PlayContext,
-  text: string,
-): Promise<void> {
-  await userEvent.type(
-    canvas.getByRole("textbox", { name: t("taskWords.addTask") }),
-    text,
-  );
+async function type({ canvas, userEvent }: PlayContext, text: string): Promise<void> {
+  await userEvent.type(canvas.getByRole("textbox", { name: t("taskWords.addTask") }), text);
 }
 
 const meta = preview.meta({

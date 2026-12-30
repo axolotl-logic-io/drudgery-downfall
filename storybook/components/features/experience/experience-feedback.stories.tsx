@@ -3,17 +3,15 @@ import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { StoryState } from "#storybook/shared/story-state.tsx";
 import { t } from "#tests/shared/site-text.ts";
-import { Button } from "@/client/base/button.tsx";
+import type { MonsterDamage } from "@/domain/features/experience/feedback-totals.ts";
+import { USER_ID } from "@/domain/shared/ids.ts";
+import { Button } from "@/web/base/button.tsx";
 import {
   ExperienceFeedback,
   ReportExperienceTotal,
-} from "@/client/features/experience/experience-feedback.tsx";
-import type { MonsterDamage } from "@/domain/features/experience/feedback-totals.ts";
-import { USER_ID } from "@/domain/shared/ids.ts";
+} from "@/web/features/experience/experience-feedback.tsx";
 
-type Snapshot = NonNullable<
-  Parameters<typeof ReportExperienceTotal>[0]["snapshot"]
->;
+type Snapshot = NonNullable<Parameters<typeof ReportExperienceTotal>[0]["snapshot"]>;
 
 const USER = USER_ID.parse("00000000-0000-4000-8000-000000000901");
 const GLUTTON: MonsterDamage["monster"] = { id: "glutton", name: "Glutton" };
@@ -54,10 +52,7 @@ function slew(before: Snapshot): Snapshot {
   };
 }
 
-function feedback(
-  snapshot: Snapshot,
-  change: (next: Snapshot) => void,
-): JSX.Element {
+function feedback(snapshot: Snapshot, change: (next: Snapshot) => void): JSX.Element {
   return (
     <ExperienceFeedback>
       <ReportExperienceTotal snapshot={snapshot} />
@@ -92,17 +87,13 @@ export const Quiet = meta.story({});
 export const AfterCheckOff = meta.story({
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(canvas.getByRole("button", { name: CHECK_OFF }));
-    await canvas.findByText(
-      t("experience.worth", { experience: CHECK_OFF_EXPERIENCE }),
-    );
+    await canvas.findByText(t("experience.worth", { experience: CHECK_OFF_EXPERIENCE }));
   },
 });
 
 export const AfterSlaying = meta.story({
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(canvas.getByRole("button", { name: SLAY }));
-    await canvas.findByText(
-      t("experience.worth", { experience: SLAYING_EXPERIENCE }),
-    );
+    await canvas.findByText(t("experience.worth", { experience: SLAYING_EXPERIENCE }));
   },
 });

@@ -18,9 +18,9 @@ import {
   signOutAction,
   signOutEverywhereAction,
 } from "@/actions/features/accounts/settings-actions.ts";
-import { NameForm } from "@/client/features/accounts/name-form.tsx";
-import { SignOutButtons } from "@/client/features/accounts/sign-out-buttons.tsx";
 import { USER_NAME_MAX } from "@/shared/constants/accounts.ts";
+import { NameForm } from "@/web/features/accounts/name-form.tsx";
+import { SignOutButtons } from "@/web/features/accounts/sign-out-buttons.tsx";
 import { button, nameField } from "./account-form-test-kit.ts";
 
 describe("the name form", () => {
@@ -32,8 +32,9 @@ describe("the name form", () => {
   test("a name over the limit stays in the field, which says how to fix it", async () => {
     const long = "f".repeat(USER_NAME_MAX + 1);
     vi.mocked(setNameAction).mockResolvedValueOnce({
-      kind: "invalid",
-      message: t("account.nameProblems.too-long", { max: USER_NAME_MAX }),
+      kind: "problem",
+      text: t("account.nameProblems.too-long", { max: USER_NAME_MAX }),
+      field: "name",
     });
     await retype(nameField(), long);
     await button(t("account.saveName")).click();
@@ -52,28 +53,23 @@ describe("the name form", () => {
     {
       answer: "a failure",
       reply: (): ReturnType<typeof setNameAction> =>
-        Promise.resolve({ kind: "error", message: t("account.nameFailed") }),
+        Promise.resolve({ kind: "problem", text: t("account.nameFailed") }),
     },
     {
       answer: "no answer",
       reply: (): ReturnType<typeof setNameAction> =>
         Promise.reject(new TypeError("Failed to fetch")),
     },
-  ])(
-    "$answer is announced and keeps the name, and Save takes focus back",
-    async ({ reply }) => {
-      vi.mocked(setNameAction).mockImplementationOnce(reply);
-      await nameField().fill("Waddles");
-      await button(t("account.saveName")).click();
+  ])("$answer is announced and keeps the name, and Save takes focus back", async ({ reply }) => {
+    vi.mocked(setNameAction).mockImplementationOnce(reply);
+    await nameField().fill("Waddles");
+    await button(t("account.saveName")).click();
 
-      await expect
-        .element(page.getByRole("alert"))
-        .toHaveTextContent(t("account.nameFailed"));
-      await expect.element(nameField()).toBeValid();
-      await expect.element(nameField()).toHaveValue("Waddles");
-      await expect.element(button(t("account.saveName"))).toHaveFocus();
-    },
-  );
+    await expect.element(page.getByRole("alert")).toHaveTextContent(t("account.nameFailed"));
+    await expect.element(nameField()).toBeValid();
+    await expect.element(nameField()).toHaveValue("Waddles");
+    await expect.element(button(t("account.saveName"))).toHaveFocus();
+  });
 
   test("a name that failed to save can be saved on the next try", async () => {
     vi.mocked(setNameAction)
@@ -87,9 +83,7 @@ describe("the name form", () => {
     await button(t("account.saveName")).click();
 
     await expect.element(button(t("account.rename"))).toHaveFocus();
-    await expect
-      .element(page.getByRole("status"))
-      .toHaveTextContent(t("account.nameSaved"));
+    await expect.element(page.getByRole("status")).toHaveTextContent(t("account.nameSaved"));
   });
 
   test("pressing Escape drops the draft and goes back to Rename", async () => {
@@ -120,18 +114,14 @@ describe("the Sign out buttons", () => {
     vi.mocked(signOutAction).mockImplementation(() => redirect("/login"));
 
     await expect(
-      errorPassedOn(<SignOutButtons />, () =>
-        button(t("account.signOut")).click(),
-      ),
+      errorPassedOn(<SignOutButtons />, () => button(t("account.signOut")).click()),
     ).resolves.toMatchObject({ message: "NEXT_REDIRECT" });
   });
 
   test("cancelling signs nothing out", async () => {
     await render(<SignOutButtons />);
     await button(t("account.signOutEverywhere")).click();
-    const dialog = page.getByRole(
-      ...named("alertdialog", t("account.signOutEverywhereTitle")),
-    );
+    const dialog = page.getByRole(...named("alertdialog", t("account.signOutEverywhereTitle")));
     await dialog.getByRole(...named("button", t("account.cancel"))).click();
 
     await expect.element(dialog).not.toBeInTheDocument();

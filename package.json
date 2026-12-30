@@ -5,7 +5,8 @@
     "tools/react-doctor"
   ],
   "imports": {
-    "#*": "./*"
+    "#*": "./*",
+    "#src/*": null
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -16,6 +17,7 @@
     "better-auth": "1.7.32",
     "docx": "9.16.2",
     "drizzle-orm": "^0.45.4",
+    "ink": "8.0.0",
     "lucide-react": "1.70.0",
     "next": "16.5.3",
     "next-intl": "^4.17.5",
@@ -25,6 +27,7 @@
     "react-dom": "19.3.0",
     "sharp": "^0.35.5",
     "tailwind-merge": "3.7.0",
+    "yargs": "18.2.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -43,6 +46,7 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/yargs": "^17.0.35",
     "@vitejs/plugin-react": "^6.1.2",
     "@vitest/browser-playwright": "5.1.0",
     "culori": "^4.0.2",
@@ -83,5 +87,11 @@
       "undici@<6.29.1": "6.29.1",
       "zod@<4.6.6": "4.6.7"
     }
+  },
+  "allowScripts": {
+    "esbuild": false,
+    "@swc/core": false,
+    "@parcel/watcher": false,
+    "fsevents": false
   }
 }

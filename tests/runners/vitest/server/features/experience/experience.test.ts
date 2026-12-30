@@ -3,10 +3,7 @@ import { testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { sharedGrimoire } from "#tests/shared/stored-members-test-kit.ts";
-import {
-  testData,
-  writeAndReadPassage,
-} from "#tests/shared/test-database/data-test-kit.ts";
+import { testData, writeAndReadPassage } from "#tests/shared/test-database/data-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
@@ -39,15 +36,10 @@ describe("experience", () => {
   test("an uncheck takes back the experience of the person who checked the task off, and Undo gives it back", async () => {
     const { owner, member, grimoire } = await sharedGrimoire();
     const { tasks: passage } = await startingPassages(member.id, grimoire.id);
-    const added = await writeAndReadPassage(
-      member.id,
-      grimoire.id,
-      passage.id,
-      {
-        kind: "add",
-        text: "Pack lunch",
-      },
-    );
+    const added = await writeAndReadPassage(member.id, grimoire.id, passage.id, {
+      kind: "add",
+      text: "Pack lunch",
+    });
     const task = added.passage?.tasks[0];
     requireTestCondition(task !== undefined, "Missing task");
     await writeAndReadPassage(owner.id, grimoire.id, passage.id, {
@@ -62,16 +54,11 @@ describe("experience", () => {
     });
     expect((await readExperience(owner.id)).counts["checking-off"]).toBe(1);
 
-    const unchecked = await writeAndReadPassage(
-      member.id,
-      grimoire.id,
-      passage.id,
-      {
-        kind: "check",
-        id: task.id,
-        checkedOff: false,
-      },
-    );
+    const unchecked = await writeAndReadPassage(member.id, grimoire.id, passage.id, {
+      kind: "check",
+      id: task.id,
+      checkedOff: false,
+    });
     await changeGrimoireStatus(owner.id, grimoire.id, "active");
 
     expect((await readExperience(member.id)).experience).toBe(1);
@@ -103,7 +90,7 @@ describe("experience", () => {
     });
 
     expect(saved.kind).toBe("saved");
-    await expect(removeEssay(owner.id, address)).resolves.toBe("removed");
+    await expect(removeEssay(owner.id, address)).resolves.toStrictEqual({ kind: "saved" });
     await expect(readExperience(owner.id)).resolves.toMatchObject({
       counts: { writing: 1 },
       experience: before.experience + 1,

@@ -32,9 +32,7 @@ function paragraphEdit(
   if (first === undefined || existing.removal !== null) {
     return "missing";
   }
-  const joined = PARAGRAPH_TEXT.safeParse(
-    [first.content, ...parts.slice(0, 1)].join(" "),
-  ).data;
+  const joined = PARAGRAPH_TEXT.safeParse([first.content, ...parts.slice(0, 1)].join(" ")).data;
   if (joined === undefined) {
     return "invalid";
   }

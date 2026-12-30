@@ -7,10 +7,7 @@ import {
 } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { steerZotero } from "#tests/shared/zotero/fake-zotero-test-kit.ts";
-import {
-  importPassage,
-  zoteroGrimoire,
-} from "#tests/shared/zotero/zotero-test-kit.ts";
+import { importPassage, zoteroGrimoire } from "#tests/shared/zotero/zotero-test-kit.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import {
@@ -22,11 +19,7 @@ import {
 import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { saveZoteroPassageSettings } from "@/server/features/zotero/zotero-settings-writes.ts";
 import { importZoteroCollection } from "@/server/features/zotero/zotero-sync.ts";
-import {
-  getDb,
-  inTransaction,
-  type Transaction,
-} from "@/server/shared/db/client.ts";
+import { getDb, inTransaction, type Transaction } from "@/server/shared/db/client.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import {
@@ -46,9 +39,7 @@ async function holdConnection(tx: Transaction, owner: UserId): Promise<void> {
     .for("update");
 }
 
-function placesIn(
-  grimoireId: GrimoireId,
-): Promise<{ position: number; pinned: number | null }[]> {
+function placesIn(grimoireId: GrimoireId): Promise<{ position: number; pinned: number | null }[]> {
   return getDb()
     .select({ position: passages.position, pinned: passages.pinnedPosition })
     .from(passages)
@@ -58,14 +49,11 @@ function placesIn(
 
 describe("new Zotero List passages at the same time", () => {
   test("two passages take two places, and one name goes to the first", async () => {
-    const { owner, username, grimoireId } = await zoteroGrimoire(
-      await testUser(),
-      { items: TWO_BOOKS },
-    );
+    const { owner, username, grimoireId } = await zoteroGrimoire(await testUser(), {
+      items: TWO_BOOKS,
+    });
     const [first, second] = await Promise.all(
-      ["Floods", "Droughts"].map((name) =>
-        steerZotero(username, { kind: "add-collection", name }),
-      ),
+      ["Floods", "Droughts"].map((name) => steerZotero(username, { kind: "add-collection", name })),
     );
     function importFrom(collectionKey = ""): Promise<unknown> {
       return importZoteroCollection(owner.id, grimoireId, {
@@ -86,8 +74,8 @@ describe("new Zotero List passages at the same time", () => {
     );
 
     expect([floods, droughts]).toStrictEqual([
-      saved({ kind: "added", id: expect.any(String) }),
-      saved({ kind: "added", id: expect.any(String) }),
+      saved({ kind: "saved", id: expect.any(String) }),
+      saved({ kind: "saved", id: expect.any(String) }),
     ]);
     expect(again).toMatchObject({
       value: { kind: "name-taken", passageName: "Floods" },
@@ -101,10 +89,9 @@ describe("new Zotero List passages at the same time", () => {
 
 describe("settings of Zotero Lists at the same time", () => {
   test("one name goes to the first passage, and one passage keeps the last settings", async () => {
-    const { owner, username, grimoireId } = await zoteroGrimoire(
-      await testUser(),
-      { items: TWO_BOOKS },
-    );
+    const { owner, username, grimoireId } = await zoteroGrimoire(await testUser(), {
+      items: TWO_BOOKS,
+    });
     const [floods, droughts] = await Promise.all(
       ["Floods", "Droughts"].map(async (name) => {
         const collectionKey = await steerZotero(username, {
@@ -117,11 +104,7 @@ describe("settings of Zotero Lists at the same time", () => {
         });
       }),
     );
-    function save(
-      passageId: typeof floods,
-      name: string,
-      isCheckable: boolean,
-    ): Promise<unknown> {
+    function save(passageId: typeof floods, name: string, isCheckable: boolean): Promise<unknown> {
       return saveZoteroPassageSettings(
         owner.id,
         { grimoireId, passageId: PASSAGE_ID.parse(passageId) },
@@ -139,7 +122,7 @@ describe("settings of Zotero Lists at the same time", () => {
       () => save(floods, "Lakes", false),
     );
 
-    expect([first, third]).toStrictEqual([saved("saved"), saved("saved")]);
+    expect([first, third]).toStrictEqual([saved({ kind: "saved" }), saved({ kind: "saved" })]);
     expect(second).toMatchObject({
       value: { kind: "name-taken", passageName: "Rivers" },
     });
@@ -155,8 +138,9 @@ describe("settings of Zotero Lists at the same time", () => {
 
 describe("changes to Zotero Lists while a paragraph save is open", () => {
   test("new settings and an import don't wait for it", async () => {
-    const { owner, grimoireId, passageId, collectionKey } =
-      await zoteroGrimoire(await testUser(), { items: TWO_BOOKS });
+    const { owner, grimoireId, passageId, collectionKey } = await zoteroGrimoire(await testUser(), {
+      items: TWO_BOOKS,
+    });
 
     await inTransaction(async (tx) => {
       await tx
@@ -171,13 +155,13 @@ describe("changes to Zotero Lists while a paragraph save is open", () => {
           { grimoireId, passageId },
           { name: "Rivers", checkable: true },
         ),
-      ).resolves.toBe("saved");
+      ).resolves.toStrictEqual({ kind: "saved" });
       await expect(
         importZoteroCollection(owner.id, grimoireId, {
           collectionKey,
           checkable: false,
         }),
-      ).resolves.toMatchObject({ kind: "added" });
+      ).resolves.toMatchObject({ kind: "saved" });
     });
   });
 });
@@ -222,10 +206,7 @@ describe("a Zotero connection's writes at the same time", () => {
     const { id: other } = await testUser();
     await saveZoteroConnection(other, "key-of-another", ACCESS);
     await saveZoteroConnection(owner, "key-one", ACCESS);
-    async function hold(
-      tx: Transaction,
-      startWrites: () => Promise<void>,
-    ): Promise<void> {
+    async function hold(tx: Transaction, startWrites: () => Promise<void>): Promise<void> {
       await holdConnection(tx, owner);
       await startWrites();
     }

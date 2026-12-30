@@ -1,6 +1,6 @@
 import type { ComponentType, JSX } from "react";
 import { fn } from "storybook/test";
-import { type Reorder, ReorderContext } from "@/client/base/reorder-context.ts";
+import { type Reorder, ReorderContext } from "@/web/base/reorder-context.ts";
 
 const IDLE: Reorder = {
   drag: undefined,
@@ -16,9 +16,7 @@ const IDLE: Reorder = {
   keyboard: fn(),
 };
 
-function duringReorder(
-  state: Partial<Reorder>,
-): (Story: ComponentType) => JSX.Element {
+function duringReorder(state: Partial<Reorder>): (Story: ComponentType) => JSX.Element {
   const reorder: Reorder = { ...IDLE, ...state };
   return (Story: ComponentType): JSX.Element => (
     <ReorderContext value={reorder}>

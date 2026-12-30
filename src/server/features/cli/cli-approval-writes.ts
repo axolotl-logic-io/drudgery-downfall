@@ -1,22 +1,18 @@
 import { isAPIError } from "better-auth/api";
 import { and, eq } from "drizzle-orm";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
-import { countRequest } from "@/server/features/accounts/rate-limits.ts";
+import { countSender } from "@/server/features/accounts/rate-limits.ts";
 import { requestHeaders } from "@/server/features/accounts/sessions.ts";
 import { readAnalyticsSettingsNow } from "@/server/features/analytics/analytics-settings-reads.ts";
 import { cliAuth } from "@/server/features/cli/cli-auth.ts";
+import { canHavePermission } from "@/server/features/cli/cli-permissions.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { deviceCodes } from "@/server/shared/db/tables/oauth.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
-import {
-  ADMIN_PERMISSIONS,
-  CLI_CALLBACK_HOST,
-} from "@/shared/constants/cli.ts";
+import { CLI_CALLBACK_HOST } from "@/shared/constants/cli.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
-const DEVICE_LIMIT = { requests: 10, windowMinutes: 15 } as const;
-
-const ADMINS_ONLY: ReadonlySet<string> = new Set(ADMIN_PERMISSIONS);
+const DEVICE_LIMIT = { name: "cli-device", requests: 10, windowMinutes: 15 } as const;
 
 // People copy a code with spaces or a hyphen in it.
 const BETWEEN_CHARACTERS = /[^a-z\d]/giu;
@@ -24,16 +20,11 @@ const BETWEEN_CHARACTERS = /[^a-z\d]/giu;
 type DeviceApproval = "approved" | "limited" | "unknown-code";
 
 // Better Auth answers a code or a query that it can't use with an error.
-async function unlessRefused<T>(
-  call: () => Promise<T>,
-): Promise<T | undefined> {
+async function unlessRefused<T>(call: () => Promise<T>): Promise<T | undefined> {
   try {
     return await call();
   } catch (error) {
-    if (
-      isAPIError(error) &&
-      error.statusCode < HTTP_STATUS.internalServerError
-    ) {
+    if (isAPIError(error) && error.statusCode < HTTP_STATUS.internalServerError) {
       return undefined;
     }
     throw error;
@@ -44,7 +35,7 @@ async function permittedScope(user: UserId, asked: string): Promise<string> {
   const { isAdmin } = await readAnalyticsSettingsNow(user);
   return asked
     .split(" ")
-    .filter((scope) => scope !== "" && (isAdmin || !ADMINS_ONLY.has(scope)))
+    .filter((scope) => scope !== "" && canHavePermission(isAdmin, scope))
     .join(" ");
 }
 
@@ -77,17 +68,12 @@ async function answerCliApproval(
 }
 
 /** Approves the code that a CLI without a browser shows. */
-async function approveCliDevice(
-  user: UserId,
-  typed: string,
-  now: Date,
-): Promise<DeviceApproval> {
+async function approveCliDevice(user: UserId, typed: string, now: Date): Promise<DeviceApproval> {
   const code = typed.replaceAll(BETWEEN_CHARACTERS, "").toUpperCase();
   return await withAppErrors(
     "approveCliDevice",
     async () => {
-      const key = `cli-device:account:${user}`;
-      if ((await countRequest(key, DEVICE_LIMIT, now)) === "limited") {
+      if ((await countSender(DEVICE_LIMIT, user, now)) === "limited") {
         return "limited";
       }
       const headers = await requestHeaders();

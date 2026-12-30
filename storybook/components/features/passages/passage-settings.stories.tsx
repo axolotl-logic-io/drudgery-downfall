@@ -1,13 +1,9 @@
 import preview from "#.storybook/preview.tsx";
 import { ADDRESS } from "#storybook/shared/essays.ts";
-import {
-  MOVE_GRIMOIRES,
-  TASKS,
-  THESIS_ID,
-} from "#storybook/shared/passages.ts";
+import { MOVE_GRIMOIRES, TASKS, THESIS_ID } from "#storybook/shared/passages.ts";
 import { playOpen } from "#storybook/shared/play-open.ts";
 import { GRIMOIRE, POPULATED_ZOTERO } from "#storybook/shared/zotero.ts";
-import { PassageSettings } from "@/client/features/passages/passage-settings.tsx";
+import { PassageSettings } from "@/web/features/passages/passage-settings.tsx";
 
 const meta = preview.meta({
   component: PassageSettings,

@@ -1,13 +1,7 @@
 import { z } from "zod";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
-import {
-  EmailError,
-  type EmailProblem,
-} from "@/server/shared/email/email-failure.ts";
-import {
-  type EmailMessage,
-  emailSender,
-} from "@/server/shared/email/email-message.ts";
+import { EmailError, type EmailProblem } from "@/server/shared/email/email-failure.ts";
+import { type EmailMessage, emailSender } from "@/server/shared/email/email-message.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
 const RESEND_EMAILS_URL = "https://api.resend.com/emails";
 const USER_AGENT = "drudgery-downfall";
@@ -49,10 +43,7 @@ function resendProblem(status: number, name: string): EmailProblem {
   ) {
     return "configuration";
   }
-  if (
-    status === HTTP_STATUS.tooManyRequests ||
-    status >= HTTP_STATUS.internalServerError
-  ) {
+  if (status === HTTP_STATUS.tooManyRequests || status >= HTTP_STATUS.internalServerError) {
     return "retryable";
   }
   return "our-bug";
@@ -76,10 +67,7 @@ async function readAnswer(response: Response): Promise<unknown> {
   }
 }
 
-async function refusal(
-  response: Response,
-  message: EmailMessage,
-): Promise<EmailError> {
+async function refusal(response: Response, message: EmailMessage): Promise<EmailError> {
   const body = REFUSED.safeParse(await readAnswer(response));
   const name = body.data?.name ?? "unreadable";
   const said = (body.data?.message ?? "").replaceAll(message.to, "<to>");
@@ -120,10 +108,9 @@ async function sendWithResend(
     throw await refusal(response, message);
   }
   if (!SENT.safeParse(await readAnswer(response)).success) {
-    throw new EmailError(
-      `Resend answered ${response.status} without the email's id`,
-      { problem: "our-bug" },
-    );
+    throw new EmailError(`Resend answered ${response.status} without the email's id`, {
+      problem: "our-bug",
+    });
   }
 }
 

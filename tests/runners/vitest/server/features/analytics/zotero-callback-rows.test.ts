@@ -11,14 +11,11 @@ import {
   answerZoteroAuthorization,
   steerZotero,
 } from "#tests/shared/zotero/fake-zotero-test-kit.ts";
-import {
-  connectZotero,
-  zoteroUsername,
-} from "#tests/shared/zotero/zotero-test-kit.ts";
+import { connectZotero, zoteroUsername } from "#tests/shared/zotero/zotero-test-kit.ts";
 import { GET as zoteroCallback } from "@/app/api/zotero/callback/route.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { beginZoteroConnection } from "@/server/features/zotero/zotero-connection.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import {
   failed,
   failNextWrite,
@@ -33,11 +30,7 @@ const SITE = "http://localhost:3494";
 const FINISH = "zotero.finish-connecting";
 const UNKNOWN = `${SITE}/api/zotero/callback?oauth_token=${MARK}&oauth_verifier=${MARK}`;
 
-async function answered(
-  user: User,
-  username: string,
-  decision: "accept" | "deny",
-): Promise<URL> {
+async function answered(user: User, username: string, decision: "accept" | "deny"): Promise<URL> {
   const started = await beginZoteroConnection(user.id, {
     siteName: MARK,
     origin: SITE,
@@ -54,9 +47,7 @@ async function returnedTo(url: string): Promise<string | null> {
     response.status === HTTP_STATUS.seeOther,
     `The callback answered ${response.status}`,
   );
-  return new URL(response.headers.get("location") ?? "").searchParams.get(
-    "zotero",
-  );
+  return new URL(response.headers.get("location") ?? "").searchParams.get("zotero");
 }
 
 type Prepare = (username: string) => Promise<unknown>;
@@ -67,18 +58,8 @@ const RETURNS: readonly (readonly [
   expected: ReturnType<typeof saved>,
   prepare: Prepare,
 ])[] = [
-  [
-    "connected",
-    "accept",
-    saved(FINISH),
-    (): Promise<void> => Promise.resolve(),
-  ],
-  [
-    "failed",
-    "deny",
-    refused(FINISH, "declined"),
-    (): Promise<void> => Promise.resolve(),
-  ],
+  ["connected", "accept", saved(FINISH), (): Promise<void> => Promise.resolve()],
+  ["failed", "deny", refused(FINISH, "declined"), (): Promise<void> => Promise.resolve()],
   [
     "no-library",
     "accept",
@@ -120,9 +101,7 @@ describe("the return from Zotero", () => {
 
     await expect(
       rowOf(user.id, async () => {
-        await expect(returnedTo(back.toString())).resolves.toBe(
-          "earlier-key-kept",
-        );
+        await expect(returnedTo(back.toString())).resolves.toBe("earlier-key-kept");
       }),
     ).resolves.toMatchObject(saved(FINISH));
   });
@@ -135,18 +114,18 @@ describe("the return from Zotero", () => {
     back.searchParams.set("oauth_verifier", MARK);
     await signIn(user);
 
-    await expect(
-      rowOf(user.id, () => returnedTo(back.toString())),
-    ).resolves.toMatchObject(refused(FINISH, "zotero-unavailable"));
+    await expect(rowOf(user.id, () => returnedTo(back.toString()))).resolves.toMatchObject(
+      refused(FINISH, "zotero-unavailable"),
+    );
   });
 
   test("records a return that the site didn't start, and a failure", async () => {
     const [user, other] = [await testUser(), await testUser()];
     await signIn(user);
 
-    await expect(
-      rowOf(user.id, () => returnedTo(UNKNOWN)),
-    ).resolves.toMatchObject(refused(FINISH, "expired-link"));
+    await expect(rowOf(user.id, () => returnedTo(UNKNOWN))).resolves.toMatchObject(
+      refused(FINISH, "expired-link"),
+    );
 
     await signIn(other);
     await failNextWrite();

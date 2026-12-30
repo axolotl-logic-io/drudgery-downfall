@@ -1,42 +1,34 @@
 import { describe, expect, test, vi } from "vitest";
 import { smokeChecks } from "#scripts/release/smoke-checks.ts";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
 describe("smoke checks", () => {
   test("requires the page texture to be publicly served as WebP", async () => {
     const path = "/textures/cloth.webp";
-    const failures = await smokeChecks(
-      "https://example.test",
-      (url: string): Promise<Response> => {
-        if (new URL(url).pathname === path) {
-          return Promise.resolve(
-            new Response("sign in", {
-              headers: { "content-type": "text/html" },
-            }),
-          );
-        }
-        return Promise.resolve(new Response(null, { status: 503 }));
-      },
-    );
+    const failures = await smokeChecks("https://example.test", (url: string): Promise<Response> => {
+      if (new URL(url).pathname === path) {
+        return Promise.resolve(
+          new Response("sign in", {
+            headers: { "content-type": "text/html" },
+          }),
+        );
+      }
+      return Promise.resolve(new Response(null, { status: 503 }));
+    });
 
     expect(failures).toContain(`GET ${path}: expected a WebP image`);
   });
 
   test("rejects a site that can't read its database", async () => {
-    const failures = await smokeChecks(
-      "https://example.test",
-      (url: string): Promise<Response> => {
-        let status: number = HTTP_STATUS.ok;
-        if (new URL(url).pathname.startsWith("/api/timer/")) {
-          status = HTTP_STATUS.internalServerError;
-        }
-        return Promise.resolve(new Response(null, { status }));
-      },
-    );
+    const failures = await smokeChecks("https://example.test", (url: string): Promise<Response> => {
+      let status: number = HTTP_STATUS.ok;
+      if (new URL(url).pathname.startsWith("/api/timer/")) {
+        status = HTTP_STATUS.internalServerError;
+      }
+      return Promise.resolve(new Response(null, { status }));
+    });
 
-    expect(failures).toContain(
-      "GET /api/timer/[account]: answered 500, expected 200",
-    );
+    expect(failures).toContain("GET /api/timer/[account]: answered 500, expected 200");
   });
 
   test("reads or cancels every response body, so no connection stays open", async () => {
@@ -48,9 +40,7 @@ describe("smoke checks", () => {
     });
 
     expect(responses.length).toBeGreaterThan(0);
-    expect(responses.filter((response) => !response.bodyUsed)).toStrictEqual(
-      [],
-    );
+    expect(responses.filter((response) => !response.bodyUsed)).toStrictEqual([]);
   });
 
   test("reports an expired request deadline and continues checking", async () => {

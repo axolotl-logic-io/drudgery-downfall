@@ -1,8 +1,4 @@
 import { getTranslations } from "next-intl/server";
-import type {
-  GrimoiresBrowsing,
-  GrimoiresProps,
-} from "@/client/features/grimoires/grimoire-folios.ts";
 import type { GrimoireEntry } from "@/domain/features/grimoires/grimoire-entry.ts";
 import type { GrimoireListEntry } from "@/domain/features/grimoires/grimoire-list.ts";
 import type { PendingGrimoire } from "@/domain/features/grimoires/membership.ts";
@@ -14,14 +10,16 @@ import { searchGrimoires } from "@/server/features/grimoires/grimoire-search-rea
 import { systemNow } from "@/shared/clock.ts";
 import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@/shared/constants/time.ts";
+import type {
+  GrimoiresBrowsing,
+  GrimoiresProps,
+} from "@/shared/features/grimoires/grimoires-view.ts";
 import { localDate } from "@/shared/local-date.ts";
 
 const RELATIVE = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
 function datesAgo(moment: Date, now: Date, timeZone: string): number {
-  const apart =
-    Date.parse(localDate(now, timeZone)) -
-    Date.parse(localDate(moment, timeZone));
+  const apart = Date.parse(localDate(now, timeZone)) - Date.parse(localDate(moment, timeZone));
   return Math.max(0, apart / MS_PER_DAY);
 }
 
@@ -55,9 +53,7 @@ async function readGrimoiresBrowse(user: UserId): Promise<{
   const now = systemNow();
   return {
     browsing: {
-      entries: entries.map((entry) =>
-        grimoireListEntry(t, entry, now, timeZone),
-      ),
+      entries: entries.map((entry) => grimoireListEntry(t, entry, now, timeZone)),
       pins: pinned.map(({ pin }) => pin),
       folios: pinned.map(({ pin, folio: { passages, pins, tallies } }) => ({
         id: pin.id,

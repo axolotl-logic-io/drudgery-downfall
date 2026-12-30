@@ -5,19 +5,13 @@ import {
   IS_FROM_REAL_ACCOUNT,
   IS_USE,
   startOfUtcDay,
-} from "#src/server/features/analytics/counted-rows.ts";
-import type { Transaction } from "#src/server/shared/db/client.ts";
-import { databaseInstant } from "#src/server/shared/db/database-clock.ts";
-import { errorEvents } from "#src/server/shared/db/tables/tracked-errors.ts";
-import {
-  actionEvents,
-  pageViews,
-} from "#src/server/shared/db/tables/usage-events.ts";
-import { usageTotals } from "#src/server/shared/db/tables/usage-totals.ts";
-import {
-  NO_TOTAL_NAME,
-  TOTAL_PERIODS,
-} from "#src/shared/constants/analytics.ts";
+} from "@/server/features/analytics/counted-rows.ts";
+import type { Transaction } from "@/server/shared/db/client.ts";
+import { databaseInstant } from "@/server/shared/db/database-clock.ts";
+import { errorEvents } from "@/server/shared/db/tables/tracked-errors.ts";
+import { actionEvents, pageViews } from "@/server/shared/db/tables/usage-events.ts";
+import { usageTotals } from "@/server/shared/db/tables/usage-totals.ts";
+import { NO_TOTAL_NAME, TOTAL_PERIODS } from "@/shared/constants/analytics.ts";
 
 // Counts every finished UTC day, week and month that has no totals yet, from
 // the first saved row or the first counted day, whichever is earlier. One

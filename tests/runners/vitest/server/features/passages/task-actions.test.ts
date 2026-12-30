@@ -1,16 +1,14 @@
 import { describe, expect, test } from "vitest";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { t } from "#tests/shared/site-text.ts";
 import {
   savedPassage,
   testData,
   writeAndReadPassage,
 } from "#tests/shared/test-database/data-test-kit.ts";
-import {
-  readTasksNow,
-  startingPassages,
-} from "#tests/shared/test-database/page-reads-test-kit.ts";
+import { readTasksNow, startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
@@ -24,10 +22,7 @@ describe("the changes sent from a passage", () => {
     await signIn(owner);
     const grimoire = await data.grimoire("Workshop");
     const { id: grimoireId } = grimoire;
-    const { tasks: source, ideas: destination } = await startingPassages(
-      owner.id,
-      grimoireId,
-    );
+    const { tasks: source, ideas: destination } = await startingPassages(owner.id, grimoireId);
 
     const second = await data.task(grimoire, "Second");
     const first = await data.task(grimoire, "First");
@@ -38,10 +33,10 @@ describe("the changes sent from a passage", () => {
       change: { kind: "place", id: first.id, before: second.id },
     };
 
-    await expect(changeTaskAction(placement)).resolves.toMatchObject({
+    await expect(changeTaskAction(sentRequest(placement))).resolves.toMatchObject({
       kind: "saved",
     });
-    await expect(changeTaskAction(placement)).resolves.toStrictEqual({
+    await expect(changeTaskAction(sentRequest(placement))).resolves.toStrictEqual({
       kind: "saved",
     });
     await expect(
@@ -52,9 +47,7 @@ describe("the changes sent from a passage", () => {
       }),
     ).resolves.toMatchObject({ kind: "saved" });
     expect(
-      (await readTasksNow(owner.id, grimoireId, source.id)).map(
-        ({ text }) => text,
-      ),
+      (await readTasksNow(owner.id, grimoireId, source.id)).map(({ text }) => text),
     ).toStrictEqual(["First draft", "Second"]);
 
     await expect(
@@ -64,9 +57,7 @@ describe("the changes sent from a passage", () => {
         change: { kind: "move", id: first.id, destination: destination.id },
       }),
     ).resolves.toMatchObject({ kind: "saved" });
-    await expect(
-      readTasksNow(owner.id, grimoireId, destination.id),
-    ).resolves.toMatchObject([
+    await expect(readTasksNow(owner.id, grimoireId, destination.id)).resolves.toMatchObject([
       {
         id: first.id,
         taskNumber: first.taskNumber,
@@ -80,12 +71,10 @@ describe("the changes sent from a passage", () => {
       change: { kind: "remove", id: second.id },
     };
 
-    await expect(changeTaskAction(removal)).resolves.toMatchObject({
+    await expect(changeTaskAction(sentRequest(removal))).resolves.toMatchObject({
       kind: "saved",
     });
-    await expect(
-      readTasksNow(owner.id, grimoireId, source.id),
-    ).resolves.toStrictEqual([]);
+    await expect(readTasksNow(owner.id, grimoireId, source.id)).resolves.toStrictEqual([]);
   });
 
   test("offer an Undo, which works once and offers nothing", async () => {
@@ -102,15 +91,12 @@ describe("the changes sent from a passage", () => {
       "The add offered no Undo",
     );
 
-    await expect(changeTaskAction(added.historyRequest)).resolves.toStrictEqual(
-      { kind: "saved" },
-    );
-    await expect(
-      readTasksNow(owner.id, grimoire.id, passageId),
-    ).resolves.toStrictEqual([]);
-    await expect(changeTaskAction(added.historyRequest)).resolves.toStrictEqual(
-      { kind: "problem", text: t("passages.changeProblems.unchanged") },
-    );
+    await expect(changeTaskAction(added.historyRequest)).resolves.toStrictEqual({ kind: "saved" });
+    await expect(readTasksNow(owner.id, grimoire.id, passageId)).resolves.toStrictEqual([]);
+    await expect(changeTaskAction(added.historyRequest)).resolves.toStrictEqual({
+      kind: "problem",
+      text: t("passages.changeProblems.unchanged"),
+    });
   });
 
   test("name the task that already has the text of a new one", async () => {
@@ -123,7 +109,7 @@ describe("the changes sent from a passage", () => {
       change: { kind: "add", text: "buy flour", cadence: "daily" },
     };
 
-    await expect(changeTaskAction(add)).resolves.toStrictEqual({
+    await expect(changeTaskAction(sentRequest(add))).resolves.toStrictEqual({
       kind: "problem",
       text: t("grimoireOverview.adder.already", {
         text: "Buy flour",
@@ -136,7 +122,7 @@ describe("the changes sent from a passage", () => {
       change: { kind: "check", id: flour, checkedOff: true },
     });
 
-    await expect(changeTaskAction(add)).resolves.toStrictEqual({
+    await expect(changeTaskAction(sentRequest(add))).resolves.toStrictEqual({
       kind: "problem",
       text: t("grimoireOverview.adder.already", {
         text: "Buy flour",
@@ -196,12 +182,10 @@ describe("the changes sent from a passage", () => {
       name: "Counts",
       type: "tally",
     });
-    const { passage } = await writeAndReadPassage(
-      owner.id,
-      grimoire.id,
-      counts.id,
-      { kind: "add", text: "Pages read" },
-    );
+    const { passage } = await writeAndReadPassage(owner.id, grimoire.id, counts.id, {
+      kind: "add",
+      text: "Pages read",
+    });
     const [tally] = passage?.tasks ?? [];
     requireTestCondition(tally !== undefined, "Missing tally");
     const target = { grimoireId: grimoire.id, passageId: counts.id };
@@ -242,7 +226,7 @@ describe("the changes sent from a passage", () => {
           { kind: "edit", id, text: "a".repeat(TASK_LINE_MAX + 1) },
           { kind: "split", id, texts: ["Buy flour", "Buy\nyeast"] },
           { kind: "split", id, texts: ["Buy flour"] },
-        ].map((change) => changeTaskAction({ ...target, change })),
+        ].map((change) => changeTaskAction(sentRequest({ ...target, change }))),
       ),
     ).resolves.toStrictEqual(
       [
@@ -258,9 +242,9 @@ describe("the changes sent from a passage", () => {
       change: { kind: "edit", id, text: " Buy yeast " },
     });
 
-    await expect(
-      readTasksNow(owner.id, grimoire.id, passageId),
-    ).resolves.toMatchObject([{ text: "Buy yeast" }]);
+    await expect(readTasksNow(owner.id, grimoire.id, passageId)).resolves.toMatchObject([
+      { text: "Buy yeast" },
+    ]);
   });
 
   test("refuse a change of an unknown kind", async () => {
@@ -268,11 +252,13 @@ describe("the changes sent from a passage", () => {
     await signIn(owner);
 
     await expect(
-      changeTaskAction({
-        grimoireId: grimoire.id,
-        passageId,
-        change: { kind: "juggle" },
-      }),
+      changeTaskAction(
+        sentRequest({
+          grimoireId: grimoire.id,
+          passageId,
+          change: { kind: "juggle" },
+        }),
+      ),
     ).resolves.toMatchObject({
       kind: "problem",
       text: t("passages.changeProblems.invalid"),

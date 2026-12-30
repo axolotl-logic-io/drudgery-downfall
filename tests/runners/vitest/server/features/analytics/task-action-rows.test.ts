@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { aMinuteAgo } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
@@ -25,11 +26,7 @@ const CHANGES: readonly (readonly [
   expected: Expected,
   change: (page: Page) => object,
 ])[] = [
-  [
-    "add",
-    saved("task.add"),
-    (): object => ({ kind: "add", text: `${MARK} new` }),
-  ],
+  ["add", saved("task.add"), (): object => ({ kind: "add", text: `${MARK} new` })],
   [
     "add of a text that is there",
     refused("task.add", "duplicate"),
@@ -123,21 +120,13 @@ const CHANGES: readonly (readonly [
       before: second.id,
     }),
   ],
-  [
-    "remove",
-    saved("task.remove"),
-    ({ first }): object => ({ kind: "remove", id: first.id }),
-  ],
+  ["remove", saved("task.remove"), ({ first }): object => ({ kind: "remove", id: first.id })],
   [
     "remove of a task that is gone",
     refused("task.remove", "missing"),
     (): object => ({ kind: "remove", id: crypto.randomUUID() }),
   ],
-  [
-    "undo",
-    saved("task.undo-change"),
-    ({ version }): object => ({ kind: "undo", version }),
-  ],
+  ["undo", saved("task.undo-change"), ({ version }): object => ({ kind: "undo", version })],
   [
     "change of an unknown kind",
     refused("task.edit", "invalid-input"),
@@ -153,7 +142,7 @@ describe(changeTaskAction, () => {
 
     await expect(
       rowOf(owner.id, () =>
-        changeTaskAction({ grimoireId, passageId, change: change(here) }),
+        changeTaskAction(sentRequest({ grimoireId, passageId, change: change(here) })),
       ),
     ).resolves.toMatchObject({ ...expected, grimoireId, passageId, count: 1 });
   });
@@ -183,9 +172,9 @@ describe(changeTaskAction, () => {
     const { owner, grimoireId, passageId, counts } = await page();
     await signIn(owner);
     const change = { kind: "add", text: `${MARK} walk`, cadence: "daily" };
-    await changeTaskAction({ grimoireId, passageId: counts, change });
+    await changeTaskAction(sentRequest({ grimoireId, passageId: counts, change }));
     await changeGrimoireStatus(owner.id, grimoireId, "deleted");
-    await changeTaskAction({ grimoireId, passageId, change });
+    await changeTaskAction(sentRequest({ grimoireId, passageId, change }));
 
     await expect(actionRows(owner.id)).resolves.toMatchObject([
       { ...refused("task.add", "invalid-input"), passageId: counts },
@@ -265,9 +254,9 @@ describe(changeTaskAction, () => {
       texts: [`${MARK} one`, `${MARK} two`],
     };
 
-    await expect(
-      changeTaskAction({ grimoireId, passageId, change }),
-    ).rejects.toThrow("NEXT_REDIRECT");
+    await expect(changeTaskAction(sentRequest({ grimoireId, passageId, change }))).rejects.toThrow(
+      "NEXT_REDIRECT",
+    );
     await expect(actionRows(owner.id)).resolves.toStrictEqual([]);
     await expect(signedOutCount("task.split")).resolves.toBeGreaterThan(before);
   });

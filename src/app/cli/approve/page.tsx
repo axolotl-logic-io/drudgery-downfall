@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
-import { CliAccess } from "@/client/features/accounts/cli-access.tsx";
-import { CliApprovalForm } from "@/client/features/accounts/cli-approval-form.tsx";
-import { SignInPanel } from "@/client/features/accounts/sign-in-panel.tsx";
+import { pageMetadata } from "@/i18n/page-metadata.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { readCliApproval } from "@/server/features/cli/cli-approval-reads.ts";
+import { CliAccess } from "@/web/features/accounts/cli-access.tsx";
+import { CliApprovalForm } from "@/web/features/accounts/cli-approval-form.tsx";
+import { SignInPanel } from "@/web/features/accounts/sign-in-panel.tsx";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations();
-  return { title: t("site.pageTitle", { page: t("cli.approveTitle") }) };
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata((t) => t("cli.approveTitle"));
 }
 
 export default async function CliApprovePage(): Promise<JSX.Element> {

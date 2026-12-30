@@ -30,11 +30,7 @@ function nodeLabel(node: OutlineNode): string {
 
 describe("essay outline", () => {
   test("members share nested moves and undo while retaining their own last edited paragraph", async () => {
-    const [owner, writer, outsider] = await Promise.all([
-      testUser(),
-      testUser(),
-      testUser(),
-    ]);
+    const [owner, writer, outsider] = await Promise.all([testUser(), testUser(), testUser()]);
     const grimoire = await testData(owner).grimoire();
     await addMember(owner, grimoire.id, writer);
     const address = await testEssay(owner.id, grimoire.id, "River towns");
@@ -86,12 +82,8 @@ describe("essay outline", () => {
         id: records.id,
       }),
     ).resolves.toStrictEqual({ kind: "missing" });
-    expect((await readEssayOutline(outsider.id, address)).nodes).toHaveLength(
-      0,
-    );
-    await expect(
-      readEssaySummaries(outsider.id, grimoire.id),
-    ).resolves.toStrictEqual(new Map());
+    expect((await readEssayOutline(outsider.id, address)).nodes).toHaveLength(0);
+    await expect(readEssaySummaries(outsider.id, grimoire.id)).resolves.toStrictEqual(new Map());
 
     await expect(
       doesWriteExpireRead(read, async () => {
@@ -124,23 +116,15 @@ describe("essay outline", () => {
       "Water rose a foot.",
     ]);
     expect((await read()).lastEdited).toBeUndefined();
-    expect((await readEssayOutline(writer.id, address)).lastEdited).toBe(
-      paragraph.id,
-    );
+    expect((await readEssayOutline(writer.id, address)).lastEdited).toBe(paragraph.id);
 
     const removed = await changeOutline(owner.id, address, {
       kind: "remove",
       id: floods.id,
     });
-    requireTestCondition(
-      removed.kind === "saved",
-      "The section was not removed",
-    );
+    requireTestCondition(removed.kind === "saved", "The section was not removed");
     const { undo } = removed;
-    requireTestCondition(
-      undo !== undefined,
-      "Removing the section offered no Undo",
-    );
+    requireTestCondition(undo !== undefined, "Removing the section offered no Undo");
 
     expect((await read()).nodes).toHaveLength(0);
     await expect(summary()).resolves.toStrictEqual(outlineSummary([]));
@@ -204,9 +188,7 @@ describe("essay outline", () => {
 
     const { nodes } = await readEssayOutline(owner.id, address);
 
-    expect(
-      nodes.map((node) => [nodeLabel(node), node.parentId === records]),
-    ).toStrictEqual([
+    expect(nodes.map((node) => [nodeLabel(node), node.parentId === records])).toStrictEqual([
       ["Records", false],
       ["Ledgers survived.", true],
       ["Ledgers", true],

@@ -1,11 +1,8 @@
 import { describe, expect, test } from "vitest";
-import {
-  samplePassageId,
-  sampleTaskId,
-} from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { samplePassageId, sampleTaskId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { changeStatus } from "@/client/features/passages/change-status.ts";
 import type { TaskChange } from "@/domain/features/passages/task.ts";
+import { changeStatus } from "@/web/features/passages/change-status.ts";
 
 const TASK = sampleTaskId();
 
@@ -18,11 +15,11 @@ describe("passage text", () => {
     { change: { kind: "place", id: TASK }, text: undefined },
     {
       change: { kind: "check", id: TASK, checkedOff: true },
-      text: t("passages.checkedOff"),
+      text: undefined,
     },
     {
       change: { kind: "check", id: TASK, checkedOff: false },
-      text: t("passages.unchecked"),
+      text: undefined,
     },
     {
       change: { kind: "split", id: TASK, texts: ["Call", "Book"] },

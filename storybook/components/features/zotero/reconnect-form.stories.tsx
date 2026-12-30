@@ -4,7 +4,7 @@ import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { GRIMOIRE, POPULATED_ZOTERO } from "#storybook/shared/zotero.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { connectZoteroAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
-import { ReconnectForm } from "@/client/features/zotero/reconnect-form.tsx";
+import { ReconnectForm } from "@/web/features/zotero/reconnect-form.tsx";
 
 const meta = preview.meta({
   component: ReconnectForm,
@@ -22,9 +22,7 @@ export const Failed = meta.story({
     mocked(connectZoteroAction).mockRejectedValueOnce(new Error("No answer"));
   },
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
-    await userEvent.click(
-      canvas.getByRole("button", { name: t("zotero.setup.connect") }),
-    );
+    await userEvent.click(canvas.getByRole("button", { name: t("zotero.setup.connect") }));
     await canvas.findByRole("alert");
   },
 });

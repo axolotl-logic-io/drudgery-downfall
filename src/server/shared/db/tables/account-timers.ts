@@ -1,5 +1,5 @@
 import { integer, jsonb, pgTable, uuid } from "drizzle-orm/pg-core";
-import type { UserId } from "#src/domain/shared/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { users } from "./users.ts";
 
 // history has no type, because its shape can be older than the build that reads

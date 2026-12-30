@@ -3,29 +3,23 @@
 @import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css" layer(utilities);
 
-@import "#src/client/features/appearance/theme.css" layer(base);
-/* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
-@import "#src/client/base/buttons.css";
-/* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
-@import "#src/client/features/notes/note-layout.css";
-/* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
-@import "#src/client/features/passages/passage-layout.css";
-/* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
-@import "#src/client/features/pins/pin-layout.css";
-/* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
-@import "#src/client/features/site/site-layout.css";
-/* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
-@import "#src/client/features/timer/timer-layout.css";
-/* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
-@import "#src/client/features/fights/fight-layout.css";
-/* biome-ignore lint/nursery/useLayeredStyles: Essay styles declare their own components layer. */
-@import "#src/client/features/essays/essay-layout.css";
+@import "../web/features/appearance/theme.css" layer(base);
+/* The files imported without a layer choose their layers themselves. Most have
+   to: Tailwind refuses @utility and @custom-variant inside a layered import. */
+@import "../web/base/buttons.css";
+@import "../web/features/notes/note-layout.css";
+@import "../web/features/passages/passage-layout.css";
+@import "../web/features/pins/pin-layout.css";
+@import "../web/features/site/site-layout.css";
+@import "../web/features/timer/timer-layout.css";
+@import "../web/features/fights/fight-layout.css";
+@import "../web/features/essays/essay-layout.css";
 
-/* biome-ignore lint/nursery/useLayeredStyles: Combobox styles declare their own base layer. */
-@import "#src/client/base/field.css";
-@import "#src/client/features/grimoires/grimoire-layout.css" layer(theme);
-@import "#src/client/features/streaks/streak-table.css" layer(theme);
-@import "#src/client/features/zotero/zotero-layout.css" layer(theme);
+@import "../web/base/field.css";
+@import "../web/features/grimoires/grimoire-layout.css" layer(theme);
+@import "../web/features/streaks/consistency-table.css" layer(theme);
+@import "../web/features/streaks/streak-table.css" layer(theme);
+@import "../web/features/zotero/zotero-layout.css" layer(theme);
 
 @source not "../**/*.test.{ts,tsx}";
 @source not "../../storybook/**/*.stories.{ts,tsx}";
@@ -53,11 +47,7 @@
 
 @theme inline {
   --animate-experience-arrival: experience-arrival 360ms ease-out;
-  --color-status-emblem: color-mix(
-    in oklab,
-    var(--surface) 86%,
-    var(--primary)
-  );
+  --color-status-emblem: color-mix(in oklab, var(--surface) 86%, var(--primary));
 
   @keyframes experience-arrival {
     from {
@@ -73,8 +63,7 @@
   --container-folio: 30rem;
   --grid-template-columns-add-box-cadence: auto minmax(0, 1fr) auto auto;
   --inset-shadow-add-box:
-    0 0 0 3px var(--field),
-    0 0 0 4px color-mix(in oklab, var(--line) 40%, transparent);
+    0 0 0 3px var(--field), 0 0 0 4px color-mix(in oklab, var(--line) 40%, transparent);
   --spacing-dialog-viewport-height: calc(100dvh - 2rem);
   --spacing-dialog-sheet-height: calc(100dvh - var(--keyboard-inset));
   --spacing-dialog-sheet-bottom: max(1rem, env(safe-area-inset-bottom));
@@ -91,15 +80,11 @@
   --z-dialog: 50;
   --z-popover: 60;
   --spacing-rule-mark: 5px;
-  --spacing-frame-corner: max(
-    0px,
-    calc(var(--frame-inset) - var(--frame-corner) / 4)
-  );
+  --spacing-frame-corner: max(0px, calc(var(--frame-inset) - var(--frame-corner) / 4));
   --spacing-ornament-divider: calc(var(--orn-divider-width) / 2);
   --shadow-frame:
     inset 0 0 0 var(--frame-inset) var(--surface),
-    inset 0 0 0 calc(var(--frame-inset) + var(--frame-keyline)) var(--line),
-    var(--raised-shadow);
+    inset 0 0 0 calc(var(--frame-inset) + var(--frame-keyline)) var(--line), var(--raised-shadow);
   --text-step-number: 0.6875rem;
   --radius-bar: 2px;
   --grid-template-columns-control-row: auto minmax(0, 1fr) auto;

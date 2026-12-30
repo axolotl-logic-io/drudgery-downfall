@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import { readHomePins } from "#tests/runners/vitest/server/shared/home-reads-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
 import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
@@ -29,7 +30,7 @@ describe("the pins on Home", () => {
     ).resolves.toStrictEqual({ kind: "saved" });
     await expect(
       changeHomePins(her.id, { kind: "pin", id: "vitals", pinned: true }),
-    ).resolves.toBe("unchanged");
+    ).resolves.toStrictEqual({ kind: "unchanged" });
     await expect(
       changeHomePinAction({ kind: "pin", id: "vitals", pinned: false }),
     ).resolves.toStrictEqual({ kind: "saved" });
@@ -55,8 +56,7 @@ describe("the pins on Home", () => {
     await expect(
       doesWriteExpireRead(
         () => readActivityNow(her.id),
-        () =>
-          changeHomePins(her.id, { kind: "pin", id: "vitals", pinned: true }),
+        () => changeHomePins(her.id, { kind: "pin", id: "vitals", pinned: true }),
       ),
     ).resolves.toBe(false);
     await expect(
@@ -71,7 +71,7 @@ describe("the pins on Home", () => {
   test("pinning a section that is already pinned refreshes the user's pins", async () => {
     const { her } = await twoUsers();
     const pin = { kind: "pin", id: "vitals", pinned: true } as const;
-    await expect(changeHomePins(her.id, pin)).resolves.toBe("saved");
+    await expect(changeHomePins(her.id, pin)).resolves.toStrictEqual({ kind: "saved" });
 
     await expect(
       doesWriteExpireRead(
@@ -97,16 +97,14 @@ describe("the pins on Home", () => {
 
     await changeHomePins(her.id, { kind: "pin", id: "fight", pinned: true });
 
-    expect(pinRows(await readHomePins(her.id))).toStrictEqual([
-      ["vitals", "fight"],
-    ]);
+    expect(pinRows(await readHomePins(her.id))).toStrictEqual([["vitals", "fight"]]);
   });
 
   test("a change that names no section of Home is refused", async () => {
     const { her } = await twoUsers();
 
     await expect(
-      changeHomePinAction({ kind: "pin", id: "attic", pinned: true }),
+      changeHomePinAction(sentRequest({ kind: "pin", id: "attic", pinned: true })),
     ).resolves.toStrictEqual({ kind: "problem", text: t("home.pinFailed") });
     await expect(readHomePins(her.id)).resolves.toStrictEqual([]);
   });

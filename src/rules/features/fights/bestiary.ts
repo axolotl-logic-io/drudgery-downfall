@@ -6,15 +6,11 @@ interface Slaying {
   readonly monster: Pick<Monster, "id">;
 }
 
-function bestiaryOf(
-  slayings: readonly Slaying[],
-  circle: number,
-): readonly BestiaryRow[] {
+function bestiaryOf(slayings: readonly Slaying[], circle: number): readonly BestiaryRow[] {
   return MONSTERS.map((monster) => ({
     monster,
     locked: monster.circle > circle,
-    slayings: slayings.filter((slaying) => slaying.monster.id === monster.id)
-      .length,
+    slayings: slayings.filter((slaying) => slaying.monster.id === monster.id).length,
   }));
 }
 

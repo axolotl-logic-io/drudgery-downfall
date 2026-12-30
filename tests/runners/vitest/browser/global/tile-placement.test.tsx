@@ -4,8 +4,8 @@ import { render } from "#tests/runners/vitest/browser/shared/render-with-text-te
 import { click } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { type Reorder, ReorderContext } from "@/client/base/reorder-context.ts";
-import { TilePlacement } from "@/client/base/tile-placement.tsx";
+import { type Reorder, ReorderContext } from "@/web/base/reorder-context.ts";
+import { TilePlacement } from "@/web/base/tile-placement.tsx";
 
 function unexpectedMove(): never {
   throw new Error("Unexpected move");
@@ -39,14 +39,8 @@ describe("a selected tile's placement controls", () => {
         <TilePlacement id={TILE_ID} />
       </ReorderContext>,
     );
-    await page
-      .getByRole(...named("combobox", t("reorder.relativeTo")))
-      .selectOptions("reading");
-    await click(
-      page.getByRole(
-        ...named("button", t("reorder.place.left", { text: "Reading" })),
-      ),
-    );
+    await page.getByRole(...named("combobox", t("reorder.relativeTo"))).selectOptions("reading");
+    await click(page.getByRole(...named("button", t("reorder.place.left", { text: "Reading" }))));
 
     expect(placeTile).toHaveBeenCalledExactlyOnceWith("reading", "left");
   });

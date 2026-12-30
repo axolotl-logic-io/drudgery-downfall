@@ -35,6 +35,7 @@ const PAGE_ROWS = 500;
 const STATEMENT_LIMIT_MS = 10_000;
 
 const CURSOR = sql.identifier("export_rows");
+// react-doctor-disable-next-line react-doctor/raw-sql-injection-risk -- FETCH takes no parameters, and the count is the constant above
 const NEXT_PAGE: SQL = sql`fetch ${sql.raw(String(PAGE_ROWS))} from ${CURSOR}`;
 
 function pagesOf(db: Database, { fields }: ExportSection): AsyncIterable<Rows> {
@@ -42,9 +43,7 @@ function pagesOf(db: Database, { fields }: ExportSection): AsyncIterable<Rows> {
     [Symbol.asyncIterator]: (): AsyncIterator<Rows> => ({
       next: async (): Promise<IteratorResult<Rows>> => {
         const rows = await readStatement(db, fields, () => NEXT_PAGE);
-        return rows.length === 0
-          ? { done: true, value: undefined }
-          : { done: false, value: rows };
+        return rows.length === 0 ? { done: true, value: undefined } : { done: false, value: rows };
       },
     }),
   };

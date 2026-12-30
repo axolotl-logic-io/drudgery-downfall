@@ -19,14 +19,8 @@ interface StatementPart<F extends Fields> {
   readonly as: (from: (select: NamedSelect) => SQLWrapper) => WithSubquery;
 }
 
-function columnsOf<F extends Fields>(
-  fields: F,
-  column: (name: string) => SQL,
-): PartColumns<F>;
-function columnsOf(
-  fields: Fields,
-  column: (name: string) => SQL,
-): Readonly<Record<string, SQL>> {
+function columnsOf<F extends Fields>(fields: F, column: (name: string) => SQL): PartColumns<F>;
+function columnsOf(fields: Fields, column: (name: string) => SQL): Readonly<Record<string, SQL>> {
   return Object.fromEntries(
     Object.entries(fields).map(([name, field]) => [
       name,
@@ -35,21 +29,14 @@ function columnsOf(
   );
 }
 
-function statementPart<F extends Fields>(
-  name: string,
-  fields: F,
-): StatementPart<F> {
+function statementPart<F extends Fields>(name: string, fields: F): StatementPart<F> {
   const table = sql`${sql.identifier(name)}`;
   return {
     table,
-    columns: columnsOf(
-      fields,
-      (column) => sql`${table}.${sql.identifier(column)}`,
-    ),
+    columns: columnsOf(fields, (column) => sql`${table}.${sql.identifier(column)}`),
     only: columnsOf(
       fields,
-      (column) =>
-        sql`(select ${table}.${sql.identifier(column)} from ${table})`,
+      (column) => sql`(select ${table}.${sql.identifier(column)} from ${table})`,
     ),
     as: (from: (select: NamedSelect) => SQLWrapper): WithSubquery =>
       new QueryBuilder().$with(name, {}).as(from(selectNamed(fields)).getSQL()),

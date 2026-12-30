@@ -18,15 +18,12 @@ test.for(["", "   "])("%j clears the user name", (value) => {
   expect(checkUserName(value)).toStrictEqual({ kind: "cleared" });
 });
 
-test.for(["\n", "\r", "\u2028", "\u2029"])(
-  "a user name broken by %j is refused",
-  (lineBreak) => {
-    expect(checkUserName(`two${lineBreak}lines`)).toStrictEqual({
-      kind: "refused",
-      problem: "multi-line",
-    });
-  },
-);
+test.for(["\n", "\r", "\u2028", "\u2029"])("a user name broken by %j is refused", (lineBreak) => {
+  expect(checkUserName(`two${lineBreak}lines`)).toStrictEqual({
+    kind: "refused",
+    problem: "multi-line",
+  });
+});
 
 test.for([
   [`${AT_LIMIT}\nm`, "multi-line"],

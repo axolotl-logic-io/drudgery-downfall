@@ -1,17 +1,10 @@
-import {
-  mkdir,
-  open,
-  readFile,
-  rename,
-  rm,
-  stat,
-  writeFile,
-} from "node:fs/promises";
+import { mkdir, open, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { z } from "zod";
-import { settingsFolder } from "#src/cli/shared/settings.ts";
-import { systemNowMs } from "#src/shared/clock.ts";
+import { settingsFolder } from "@/cli/shared/settings.ts";
+import { systemNowMs } from "@/shared/clock.ts";
+import { hasCode } from "@/shared/has-code.ts";
 
 const SIGN_IN = z.object({
   accessToken: z.string(),
@@ -33,10 +26,6 @@ const LOCK_LASTS_MS = 40_000;
 
 function signInFile(): string {
   return join(settingsFolder(), "sign-in.json");
-}
-
-function hasCode(error: unknown, code: string): boolean {
-  return error instanceof Error && "code" in error && error.code === code;
 }
 
 async function savedText(): Promise<string> {
@@ -65,13 +54,8 @@ async function readSignIn(origin: string): Promise<SignIn | undefined> {
 }
 
 /** Saves a site's sign-in, or removes it. Needs the lock. */
-async function saveSignIn(
-  origin: string,
-  signIn: SignIn | undefined,
-): Promise<void> {
-  const others = Object.entries(await readSignIns()).filter(
-    ([site]) => site !== origin,
-  );
+async function saveSignIn(origin: string, signIn: SignIn | undefined): Promise<void> {
+  const others = Object.entries(await readSignIns()).filter(([site]) => site !== origin);
   const kept = signIn === undefined ? others : [...others, [origin, signIn]];
   // The file changes in one step, so a command that stops can't damage it.
   const next = `${signInFile()}.next`;

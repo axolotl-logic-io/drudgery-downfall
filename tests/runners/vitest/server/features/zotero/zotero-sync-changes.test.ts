@@ -10,17 +10,8 @@ import {
 } from "#tests/shared/zotero/zotero-test-kit.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { essayCitations } from "@/server/shared/db/tables/essays.ts";
-import {
-  zoteroPassages,
-  zoteroReferences,
-} from "@/server/shared/db/tables/zotero.ts";
-import {
-  citedParagraph,
-  entriesOf,
-  referenceBy,
-  sync,
-  TWO_BOOKS,
-} from "./zotero-sync-test-kit.ts";
+import { zoteroPassages, zoteroReferences } from "@/server/shared/db/tables/zotero.ts";
+import { citedParagraph, entriesOf, referenceBy, sync, TWO_BOOKS } from "./zotero-sync-test-kit.ts";
 
 async function spoilEntries({ passageId }: ZoteroGrimoire): Promise<void> {
   await getDb()
@@ -41,10 +32,7 @@ async function lastWrites({
       citation: sql<string | null>`${essayCitations}.xmin::text`,
     })
     .from(zoteroReferences)
-    .leftJoin(
-      essayCitations,
-      eq(essayCitations.referenceId, zoteroReferences.id),
-    )
+    .leftJoin(essayCitations, eq(essayCitations.referenceId, zoteroReferences.id))
     .where(eq(zoteroReferences.passageId, passageId));
   return new Map(rows.map(({ itemKey, ...writes }) => [itemKey, writes]));
 }
@@ -56,13 +44,13 @@ describe("a sync of a library that may not have changed", () => {
     const grimoire = await zoteroGrimoire(owner, { items: TWO_BOOKS });
     await steerZotero(grimoire.username, { kind: "fail", isFailing: true });
 
-    await expect(sync(grimoire)).resolves.toBe("zotero-unavailable");
+    await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "zotero-unavailable" });
 
     await steerZotero(grimoire.username, { kind: "fail", isFailing: false });
     await spoilEntries(grimoire);
     const { references } = await zoteroPassageOf(owner, grimoire);
 
-    await expect(sync(grimoire, () => syncedAt)).resolves.toBe("synced");
+    await expect(sync(grimoire, () => syncedAt)).resolves.toStrictEqual({ kind: "saved" });
     await expect(zoteroPassageOf(owner, grimoire)).resolves.toMatchObject({
       syncedAt,
       lastSyncProblem: null,
@@ -85,7 +73,7 @@ describe("a sync of a library that may not have changed", () => {
       edit: { bib: bookBib("Zola, Émile", "Nana") },
     });
 
-    await expect(sync(grimoire)).resolves.toBe("synced");
+    await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "saved" });
 
     const after = await lastWrites(grimoire);
 
@@ -106,7 +94,7 @@ describe("a sync of a library that may not have changed", () => {
       })
       .where(eq(zoteroPassages.passageId, grimoire.passageId));
 
-    await expect(sync(grimoire)).resolves.toBe("synced");
+    await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "saved" });
     await expect(zoteroPassageOf(owner, grimoire)).resolves.toMatchObject({
       references,
     });
@@ -127,7 +115,7 @@ describe("a sync of a library that may not have changed", () => {
       });
       await spoilEntries(grimoire);
 
-      await expect(sync(grimoire)).resolves.toBe("synced");
+      await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "saved" });
       expect(entriesOf(await zoteroPassageOf(owner, grimoire))).toStrictEqual(
         expect.arrayContaining([
           "Austen, Jane. Emma. Example Press, 2020.",

@@ -3,18 +3,12 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
 import { parseEnv } from "node:util";
-import {
-  processSetting,
-  updateProcessEnvironment,
-} from "#scripts/node-environment.mts";
-import { closeDb } from "#src/server/shared/db/client.ts";
-import { printFailure } from "#src/server/shared/errors/print-failure.ts";
+import { processSetting, updateProcessEnvironment } from "#scripts/node-environment.mts";
+import { closeDb } from "@/server/shared/db/client.ts";
+import { withVerifiedSsl } from "@/server/shared/env.ts";
+import { printFailure } from "@/server/shared/errors/print-failure.ts";
 
-const ENVIRONMENTS: ReadonlySet<string> = new Set([
-  "production",
-  "preview",
-  "development",
-]);
+const ENVIRONMENTS: ReadonlySet<string> = new Set(["production", "preview", "development"]);
 
 const DATABASE_SETTING = "DATABASE_URL";
 
@@ -35,12 +29,8 @@ interface OpsSettings {
 }
 
 // When something is missing, this says so and sets the exit code.
-async function readOpsSettings(
-  environment: string,
-): Promise<OpsSettings | undefined> {
-  const dir =
-    nonempty(processSetting("opsDir")) ??
-    join(homedir(), ".config/drudgery-downfall");
+async function readOpsSettings(environment: string): Promise<OpsSettings | undefined> {
+  const dir = nonempty(processSetting("opsDir")) ?? join(homedir(), ".config/drudgery-downfall");
   const file = join(dir, `${environment}.env`);
   let variables: NodeJS.Dict<string>;
   try {
@@ -51,22 +41,26 @@ async function readOpsSettings(
     return undefined;
   }
   const { DATABASE_URL_UNPOOLED, DATABASE_URL } = variables;
-  const connectionString =
-    nonempty(DATABASE_URL_UNPOOLED) ?? nonempty(DATABASE_URL);
+  const connectionString = nonempty(DATABASE_URL_UNPOOLED) ?? nonempty(DATABASE_URL);
   if (connectionString === undefined) {
     console.error(`${file} has no DATABASE_URL.`);
     process.exitCode = 1;
     return undefined;
   }
-  return { file, variables, connectionString };
+  return {
+    file,
+    variables,
+    connectionString: withVerifiedSsl(connectionString),
+  };
 }
 
 // Points the site's own database code at the environment while the work runs.
-// A failed query is printed without its values, which can hold an address.
+// A failed query is printed without its values, which can hold an address or a
+// key.
 async function withOpsDatabase(
   environment: string,
   operation: string,
-  work: () => Promise<void>,
+  work: (settings: OpsSettings) => Promise<void>,
 ): Promise<void> {
   const settings = await readOpsSettings(environment);
   if (settings === undefined) {
@@ -75,7 +69,7 @@ async function withOpsDatabase(
   updateProcessEnvironment({ [DATABASE_SETTING]: settings.connectionString });
   console.log(`Environment: ${environment}`);
   try {
-    await work();
+    await work(settings);
   } catch (error) {
     printFailure("app-error", "failed", operation, error);
     process.exitCode = 1;
@@ -84,4 +78,5 @@ async function withOpsDatabase(
   }
 }
 
-export { isOpsEnvironment, nonempty, readOpsSettings, withOpsDatabase };
+export type { OpsSettings };
+export { isOpsEnvironment, nonempty, withOpsDatabase };

@@ -1,7 +1,7 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import { Icon } from "@/client/base/icon.tsx";
-import { FolioPin, PinnedCard } from "@/client/features/pins/pinned-card.tsx";
+import { Icon } from "@/web/base/icon.tsx";
+import { FolioPin, PinnedCard } from "@/web/features/pins/pinned-card.tsx";
 
 const TASKS_ID = "tasks";
 const NOTES_ID = "notes";
@@ -27,20 +27,8 @@ export const Card = meta.story({});
 export const PinButtons = meta.story({
   render: () => (
     <div className="flex gap-2">
-      <FolioPin
-        id={TASKS_ID}
-        name="Tasks"
-        onPin={onPin}
-        pinned={true}
-        place="story"
-      />
-      <FolioPin
-        id={NOTES_ID}
-        name="Field Notes"
-        onPin={onPin}
-        pinned={false}
-        place="story"
-      />
+      <FolioPin id={TASKS_ID} name="Tasks" onPin={onPin} pinned={true} place="story" />
+      <FolioPin id={NOTES_ID} name="Field Notes" onPin={onPin} pinned={false} place="story" />
     </div>
   ),
 });

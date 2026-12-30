@@ -1,20 +1,17 @@
 import { and, eq, ne, type SQL, sql } from "drizzle-orm";
-import type { UserId } from "#src/domain/shared/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import {
   ACTIVE_ACCOUNTS,
   COUNTED_ROWS,
   firstKeptDay,
   IS_USE,
-} from "#src/server/features/analytics/counted-rows.ts";
-import { waitForTotalsLock } from "#src/server/features/analytics/usage-totals-lock.ts";
-import {
-  inTransaction,
-  type Transaction,
-} from "#src/server/shared/db/client.ts";
-import { databaseInstant } from "#src/server/shared/db/database-clock.ts";
-import { usageTotals } from "#src/server/shared/db/tables/usage-totals.ts";
-import { users } from "#src/server/shared/db/tables/users.ts";
-import { NO_TOTAL_NAME } from "#src/shared/constants/analytics.ts";
+} from "@/server/features/analytics/counted-rows.ts";
+import { waitForTotalsLock } from "@/server/features/analytics/usage-totals-lock.ts";
+import { inTransaction, type Transaction } from "@/server/shared/db/client.ts";
+import { databaseInstant } from "@/server/shared/db/database-clock.ts";
+import { usageTotals } from "@/server/shared/db/tables/usage-totals.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
+import { NO_TOTAL_NAME } from "@/shared/constants/analytics.ts";
 
 // What one account adds to the totals of each counted period that still has all
 // of its rows.
@@ -44,11 +41,7 @@ function shareOf(user: UserId, now: Date): SQL {
   `;
 }
 
-async function takeShareOut(
-  tx: Transaction,
-  user: UserId,
-  now: Date,
-): Promise<void> {
+async function takeShareOut(tx: Transaction, user: UserId, now: Date): Promise<void> {
   await tx.execute(sql`
     ${shareOf(user, now)}
     update ${usageTotals} as totals
@@ -66,11 +59,7 @@ async function takeShareOut(
   `);
 }
 
-async function putShareBack(
-  tx: Transaction,
-  user: UserId,
-  now: Date,
-): Promise<void> {
+async function putShareBack(tx: Transaction, user: UserId, now: Date): Promise<void> {
   await tx.execute(sql`
     ${shareOf(user, now)}
     insert into ${usageTotals} as totals

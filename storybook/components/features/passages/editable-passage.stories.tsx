@@ -9,13 +9,10 @@ import {
   TODAY,
 } from "#storybook/shared/passages.ts";
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
-import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
-import {
-  PASSAGE_ID,
-  type Passage,
-} from "@/domain/features/passages/passage.ts";
+import { PASSAGE_ID, type Passage } from "@/domain/features/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
 import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
+import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";
 
 const TALLIES_PASSAGE: Passage = samplePassage({
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000313"),

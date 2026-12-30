@@ -26,16 +26,13 @@ function collect(stream: NodeJS.WriteStream): {
   };
 }
 
-/** Runs what a person types, and returns what the program prints. */
-async function runTyped(
-  commands: readonly Command[],
-  args: readonly string[],
-): Promise<Printed> {
+/** Runs a program, and returns what it prints. */
+async function printedBy(run: () => Promise<void>): Promise<Printed> {
   const stdout = collect(process.stdout);
   const stderr = collect(process.stderr);
   process.exitCode = 0;
   try {
-    await runProgram("drudgery", commands, args);
+    await run();
     return {
       status: process.exitCode,
       stdout: stdout.text(),
@@ -48,5 +45,10 @@ async function runTyped(
   }
 }
 
+/** Runs what a person types, and returns what the program prints. */
+function runTyped(commands: readonly Command[], args: readonly string[]): Promise<Printed> {
+  return printedBy(() => runProgram("drudgery", commands, args));
+}
+
 export type { Printed };
-export { runTyped };
+export { printedBy, runTyped };

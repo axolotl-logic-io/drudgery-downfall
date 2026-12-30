@@ -3,11 +3,11 @@ import preview from "#.storybook/preview.tsx";
 import { PANEL_ESSAY } from "#storybook/shared/essays.ts";
 import { THESIS_TRAIL } from "#storybook/shared/trails.ts";
 import { withTimer } from "#storybook/shared/with-timer.tsx";
-import { EssayPanel } from "@/client/features/essays/essay-panel.tsx";
-import { HeaderPanelProvider } from "@/client/features/site/header-panel-control.tsx";
-import { PageHeader, SiteLinks } from "@/client/features/site/page-header.tsx";
-import { SitePanel } from "@/client/features/site/site-panel.tsx";
-import { TrailBand } from "@/client/features/site/trail-band.tsx";
+import { EssayPanel } from "@/web/features/essays/essay-panel.tsx";
+import { HeaderPanelProvider } from "@/web/features/site/header-panel-control.tsx";
+import { PageHeader, SiteLinks } from "@/web/features/site/page-header.tsx";
+import { SitePanel } from "@/web/features/site/site-panel.tsx";
+import { TrailBand } from "@/web/features/site/trail-band.tsx";
 
 const meta = preview.meta({
   component: HeaderPanelProvider,
@@ -25,11 +25,7 @@ export const WithSidePanel = meta.story({
     <HeaderPanelProvider>
       <PageHeader
         panel={<SitePanel links={<SiteLinks signedIn={true} />} />}
-        trail={
-          <TrailBand
-            items={[...THESIS_TRAIL, { label: "Botanical Sources" }]}
-          />
-        }
+        trail={<TrailBand items={[...THESIS_TRAIL, { label: "Botanical Sources" }]} />}
         showTimerPanel={false}
       />
       <EssayPanel {...PANEL_ESSAY}>

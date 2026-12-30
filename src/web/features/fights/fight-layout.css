@@ -1,0 +1,37 @@
+@layer base.defaults {
+  :root {
+    --monster-ink: rgb(246 229 189);
+    --monster-portrait-stripe: rgb(48 27 35 / 31%);
+    --monster-portrait-glow: rgb(170 98 82);
+    --monster-portrait-surface: rgb(76 37 46);
+  }
+}
+
+@theme inline {
+  --color-monster-ink: var(--monster-ink);
+  --container-fight-stats: 28rem;
+  --spacing-fight-card: 11.25rem;
+  --spacing-fight-card-narrow: 13.75rem;
+  --spacing-fight-illustration: clamp(4rem, 20cqi, 7.25rem);
+  --breakpoint-fight-feedback: 22.5rem;
+  --grid-template-columns-badlands-monsters: repeat(
+    auto-fill,
+    minmax(min(100%, max(20rem, 34%)), 1fr)
+  );
+  --grid-template-columns-fight-stats: max-content minmax(0, 1fr);
+  --border-width-medallion: 1.5px;
+  --background-image-monster-portrait:
+    repeating-linear-gradient(130deg, transparent 0 5px, var(--monster-portrait-stripe) 5px 6px),
+    radial-gradient(
+      circle at 50% 42%,
+      var(--monster-portrait-glow),
+      var(--monster-portrait-surface) 74%
+    );
+
+  --background-image-health-fill: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--health-ink) 70%, var(--highlight-ink)),
+    var(--health-ink)
+  );
+  --container-fight-progress: 22rem;
+}

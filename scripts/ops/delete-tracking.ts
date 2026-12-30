@@ -1,12 +1,12 @@
 import process from "node:process";
 import { reportUsage } from "#scripts/development/steps.ts";
-import { tableText } from "#src/cli/base/table.ts";
-import type { UserId } from "#src/domain/shared/ids.ts";
+import { tableText } from "@/cli/base/table.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import {
   countTrackedRows,
   deleteTrackedRows,
   type TrackedRowCounts,
-} from "#src/server/features/analytics/tracked-rows-writes.ts";
+} from "@/server/features/analytics/tracked-rows-writes.ts";
 import { onAccount } from "./account-command.ts";
 import { isConfirmed } from "./confirm.ts";
 import { isOpsEnvironment } from "./environment.ts";
@@ -29,10 +29,7 @@ function hasRows(counts: TrackedRowCounts): boolean {
   return Object.values(counts).some((count) => count !== 0);
 }
 
-async function deleteTracking(
-  account: UserId,
-  environment: string,
-): Promise<void> {
+async function deleteTracking(account: UserId, environment: string): Promise<void> {
   const found = await countTrackedRows(account);
   printCounts(found);
   if (!hasRows(found)) {
@@ -40,9 +37,7 @@ async function deleteTracking(
     return;
   }
   if (
-    !(await isConfirmed(
-      `Delete these rows from ${environment}? The account and the totals stay.`,
-    ))
+    !(await isConfirmed(`Delete these rows from ${environment}? The account and the totals stay.`))
   ) {
     console.log("Nothing was deleted.");
     return;
@@ -50,9 +45,7 @@ async function deleteTracking(
   const deletedAt = await deleteTrackedRows(account);
   const left = await countTrackedRows(account, deletedAt);
   if (hasRows(left)) {
-    console.error(
-      "Some rows were saved while this ran, and are left. Run this again:",
-    );
+    console.error("Some rows were saved while this ran, and are left. Run this again:");
     printCounts(left);
     process.exitCode = 1;
     return;
@@ -63,9 +56,7 @@ async function deleteTracking(
 async function run(args: readonly string[]): Promise<void> {
   const [environment, email = "", ...extra] = args;
   if (!isOpsEnvironment(environment) || email === "" || extra.length > 0) {
-    reportUsage(
-      "mise run ops:delete-tracking production|preview|development EMAIL",
-    );
+    reportUsage("mise run ops:delete-tracking production|preview|development EMAIL");
     return;
   }
   await onAccount(environment, email, "ops:delete-tracking", deleteTracking);

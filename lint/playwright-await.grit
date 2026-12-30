@@ -1,0 +1,19 @@
+engine biome(1.0)
+language js(typescript, jsx)
+
+// Biome's noFloatingPromises misses the Playwright calls that answer with a
+// page, request or response.
+JsExpressionStatement(expression=`$object.$method($...)` as $call) where {
+  $method <: or {
+    `goto`,
+    `reload`,
+    `goBack`,
+    `goForward`,
+    `newPage`,
+    `newContext`,
+    `waitForEvent`,
+    `waitForRequest`,
+    `waitForResponse`
+  },
+  register_diagnostic(span=$call, message="Await this Playwright call, or keep its promise.", severity="error")
+}

@@ -10,8 +10,8 @@ import {
   settled,
   setViewport,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import { PageHeader } from "@/client/features/site/page-header.tsx";
-import { SitePanel } from "@/client/features/site/site-panel.tsx";
+import { PageHeader } from "@/web/features/site/page-header.tsx";
+import { SitePanel } from "@/web/features/site/site-panel.tsx";
 
 const GRIMOIRES_LINK = "Grimoires";
 
@@ -20,9 +20,7 @@ describe("a drawer's header on a touch screen", () => {
     await reduceMotion();
     await setViewport(PHONE_VIEWPORT);
     await render(
-      <PageHeader
-        panel={<SitePanel links={<a href="/grimoires">{GRIMOIRES_LINK}</a>} />}
-      />,
+      <PageHeader panel={<SitePanel links={<a href="/grimoires">{GRIMOIRES_LINK}</a>} />} />,
     );
     await commands.tap(sitePanel.trigger().selector);
 

@@ -1,9 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import {
-  effects,
-  listenForSounds,
-} from "#tests/runners/vitest/browser/shared/sound-test-kit.ts";
+import { effects, listenForSounds } from "#tests/runners/vitest/browser/shared/sound-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
@@ -101,17 +98,12 @@ describe("the running timer", () => {
       returnToTabAt(minutesAfter(FIFTY_TEN, CYCLE) + HALF_MINUTE_MS);
 
       await expect.element(phaseHeading("work")).toBeVisible();
-      await expect
-        .poll(played)
-        .toStrictEqual(effects("break-begins", "work-begins"));
+      await expect.poll(played).toStrictEqual(effects("break-begins", "work-begins"));
     });
 
     test("a timer that starts seconds ahead of the browser's clock begins quietly", async () => {
       const played = listenForSounds();
-      const { returnToTabAt } = await renderTimer(
-        FIFTY_TEN,
-        T - 2 * MS_PER_SECOND,
-      );
+      const { returnToTabAt } = await renderTimer(FIFTY_TEN, T - 2 * MS_PER_SECOND);
 
       await expect.element(phaseHeading("work")).toBeVisible();
 

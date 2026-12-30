@@ -1,9 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { eq } from "drizzle-orm";
-import {
-  type OpenOptions,
-  open,
-} from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { type OpenOptions, open } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 import { newSessionCookie } from "@/server/features/accounts/sessions.ts";

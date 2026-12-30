@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ESSAY_WORD_GOAL } from "@/domain/features/essays/essay-goal.ts";
+import type { SavedAction } from "@/domain/shared/action-result.ts";
 import { isWithinLength, LINE_BREAK } from "@/domain/shared/one-line-text.ts";
 import type { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
@@ -47,18 +48,10 @@ interface PassageNameConflict {
   readonly passageName: string;
 }
 
-type PassageFormResult =
-  | { readonly kind: "saved"; readonly passageId?: PassageId }
-  | {
-      readonly kind: "problem";
-      readonly draft: Readonly<Record<string, string>>;
-      readonly error: string;
-    }
-  | {
-      readonly kind: "name-problem";
-      readonly draft: Readonly<Record<string, string>>;
-      readonly nameProblem: string;
-    };
+interface SavedPassage extends SavedAction {
+  /** The new essay to open. */
+  readonly passageId?: PassageId;
+}
 
 const NAMED_PASSAGE_SETTINGS = z.object({
   name: PASSAGE_WORD,
@@ -72,10 +65,10 @@ export type {
   ListPassageKind,
   NamedPassageSettings,
   Passage,
-  PassageFormResult,
   PassageId,
   PassageKind,
   PassageNameConflict,
+  SavedPassage,
 };
 export {
   CONTENT_OF,

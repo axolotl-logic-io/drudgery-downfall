@@ -7,18 +7,19 @@ const TOKEN_READ = /^var\(--(?<token>[\w-]+)\)$/u;
 
 function customProperties(css: string): ReadonlyMap<string, string> {
   return new Map(
-    [...css.matchAll(DECLARATION)].map(
-      ({ groups: { name = "", value = "" } = {} }) => [name, value.trim()],
-    ),
+    [...css.matchAll(DECLARATION)].map(({ groups: { name = "", value = "" } = {} }) => [
+      name,
+      value.trim(),
+    ]),
   );
 }
 
 const STYLES = Object.values(
   import.meta.glob<string>(
     [
-      "/src/client/features/appearance/theme.css",
-      "/src/client/features/fights/fight-layout.css",
-      "/src/client/features/timer/timer-layout.css",
+      "/src/web/features/appearance/theme.css",
+      "/src/web/features/fights/fight-layout.css",
+      "/src/web/features/timer/timer-layout.css",
     ],
     { query: "?raw", import: "default", eager: true },
   ),

@@ -60,10 +60,7 @@ const PASSAGE_CHANGE_REQUEST = z.object({
   change: TASK_CHANGE,
 });
 type PassageChangeRequest = z.infer<typeof PASSAGE_CHANGE_REQUEST>;
-type PassageHistoryRequest = Pick<
-  PassageChangeRequest,
-  "grimoireId" | "passageId"
-> & {
+type PassageHistoryRequest = Pick<PassageChangeRequest, "grimoireId" | "passageId"> & {
   readonly change: Extract<TaskChange, { kind: "undo" }>;
 };
 

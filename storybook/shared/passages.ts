@@ -1,9 +1,6 @@
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
-import {
-  PASSAGE_ID,
-  type Passage,
-} from "@/domain/features/passages/passage.ts";
+import { PASSAGE_ID, type Passage } from "@/domain/features/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
@@ -51,11 +48,7 @@ const DONE_TASK: Task = sampleTask({
   cadence: "weekly",
 });
 
-const TASK_PASSAGE_TASKS: readonly Task[] = [
-  OPEN_TASK,
-  RECURRING_TASK,
-  DONE_TASK,
-];
+const TASK_PASSAGE_TASKS: readonly Task[] = [OPEN_TASK, RECURRING_TASK, DONE_TASK];
 
 const MOVE_GRIMOIRES: readonly MoveGrimoire[] = [
   {

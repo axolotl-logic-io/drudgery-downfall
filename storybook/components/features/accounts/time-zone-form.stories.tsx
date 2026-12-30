@@ -4,7 +4,7 @@ import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { TIME_ZONES } from "#storybook/shared/time-zones.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { setTimeZoneAction } from "@/actions/features/accounts/settings-actions.ts";
-import { TimeZoneForm } from "@/client/features/accounts/time-zone-form.tsx";
+import { TimeZoneForm } from "@/web/features/accounts/time-zone-form.tsx";
 
 const meta = preview.meta({
   component: TimeZoneForm,
@@ -21,9 +21,7 @@ export const Failed = meta.story({
     mocked(setTimeZoneAction).mockRejectedValueOnce(new Error("No answer"));
   },
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
-    await userEvent.click(
-      canvas.getByRole("button", { name: t("account.saveTimeZone") }),
-    );
+    await userEvent.click(canvas.getByRole("button", { name: t("account.saveTimeZone") }));
     await canvas.findByRole("alert");
   },
 });

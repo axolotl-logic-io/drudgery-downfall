@@ -2,6 +2,8 @@ import { type ChildProcess, spawn } from "node:child_process";
 import process from "node:process";
 import type { Readable } from "node:stream";
 import { clearTimeout, setTimeout } from "node:timers";
+// Setup runs this without site-imports.mts, which @/ needs.
+import { hasCode } from "../src/shared/has-code.ts";
 
 const OUTPUT_LINES = 20;
 const MAX_BUFFER_BYTES = 1_048_576;
@@ -38,11 +40,7 @@ class SubprocessError extends Error {
   readonly stdout: string;
   readonly stderr: string;
 
-  constructor(
-    file: string,
-    result: SubprocessResult,
-    options: SubprocessErrorOptions,
-  ) {
+  constructor(file: string, result: SubprocessResult, options: SubprocessErrorOptions) {
     const { status, signal, stdout, stderr } = result;
     const { reason, killed } = options;
     super(
@@ -58,9 +56,7 @@ class SubprocessError extends Error {
 }
 
 function outputTail(output: string): string {
-  return (
-    output.trimEnd().split("\n").slice(-OUTPUT_LINES).join("\n") || "(empty)"
-  );
+  return output.trimEnd().split("\n").slice(-OUTPUT_LINES).join("\n") || "(empty)";
 }
 
 function killGroup(child: ChildProcess): "killed" | "gone" {
@@ -72,17 +68,15 @@ function killGroup(child: ChildProcess): "killed" | "gone" {
     process.kill(-pid, "SIGKILL");
     return "killed";
   } catch (error) {
-    if (error instanceof Error && "code" in error) {
-      if (error.code === "ESRCH") {
-        return "gone";
+    if (hasCode(error, "ESRCH")) {
+      return "gone";
+    }
+    // macOS can report EPERM for a group whose last member just exited.
+    if (hasCode(error, "EPERM")) {
+      if (child.kill("SIGKILL")) {
+        return "killed";
       }
-      // macOS can report EPERM for a group whose last member just exited.
-      if (error.code === "EPERM") {
-        if (child.kill("SIGKILL")) {
-          return "killed";
-        }
-        return "gone";
-      }
+      return "gone";
     }
     throw error;
   }
@@ -91,10 +85,7 @@ function killGroup(child: ChildProcess): "killed" | "gone" {
 interface RunningSubprocess {
   readonly stdout: Readable;
   readonly finished: Promise<SubprocessResult>;
-  readonly whileRunning: <T>(
-    work: Promise<T>,
-    description: string,
-  ) => Promise<T>;
+  readonly whileRunning: <T>(work: Promise<T>, description: string) => Promise<T>;
   readonly close: () => Promise<void>;
 }
 
@@ -206,10 +197,7 @@ function createSubprocesses({ name, timeout }: SubprocessBudget): Subprocesses {
     return {
       stdout: child.stdout,
       finished,
-      whileRunning: async <T,>(
-        work: Promise<T>,
-        description: string,
-      ): Promise<T> =>
+      whileRunning: async <T,>(work: Promise<T>, description: string): Promise<T> =>
         await Promise.race([
           work,
           finished.then((result) => {

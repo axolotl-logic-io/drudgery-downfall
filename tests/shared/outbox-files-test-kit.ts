@@ -2,6 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
 import { readEmailOutboxDir } from "@/server/shared/env.ts";
+import { hasCode } from "@/shared/has-code.ts";
 
 const SEQUENCE = z.int().positive();
 
@@ -23,10 +24,7 @@ const WITHHELD_EMAIL = z.object({
   withheldAt: z.iso.datetime(),
 });
 
-const OUTBOX_ENTRY = z.discriminatedUnion("kind", [
-  OUTBOX_EMAIL,
-  WITHHELD_EMAIL,
-]);
+const OUTBOX_ENTRY = z.discriminatedUnion("kind", [OUTBOX_EMAIL, WITHHELD_EMAIL]);
 
 type OutboxEmail = z.infer<typeof OUTBOX_EMAIL>;
 type OutboxEntry = z.infer<typeof OUTBOX_ENTRY>;
@@ -35,7 +33,7 @@ async function outboxFiles(directory: string): Promise<string[]> {
   try {
     return await readdir(directory);
   } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+    if (hasCode(error, "ENOENT")) {
       return [];
     }
     throw error;
@@ -49,9 +47,7 @@ async function outboxEntriesTo(address: string): Promise<OutboxEntry[]> {
     names
       .filter((name) => name.endsWith(".json"))
       .map(async (name) =>
-        OUTBOX_ENTRY.parse(
-          JSON.parse(await readFile(join(directory, name), "utf8")),
-        ),
+        OUTBOX_ENTRY.parse(JSON.parse(await readFile(join(directory, name), "utf8"))),
       ),
   );
   return entries

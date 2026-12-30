@@ -1,5 +1,6 @@
 import { type SQL, sql } from "drizzle-orm";
 import type { UserId } from "@/domain/shared/ids.ts";
+import { clientKeyFromHeaders } from "@/server/features/accounts/client-key.ts";
 import {
   addressAndClientKey,
   addressHmac,
@@ -19,10 +20,16 @@ interface RateLimit {
   readonly windowMinutes: number;
 }
 
+interface NamedLimit extends RateLimit {
+  /** Begins the key of each count. A new name starts every count again. */
+  readonly name: string;
+}
+
 const ADDRESS_AND_CLIENT_LIMIT: RateLimit = { requests: 3, windowMinutes: 15 };
 const ADDRESS_LIMIT: RateLimit = { requests: 10, windowMinutes: 15 };
 const CLIENT_LIMIT: RateLimit = { requests: 20, windowMinutes: 60 };
-const INVITATION_LIMIT: RateLimit = {
+const INVITATION_LIMIT: NamedLimit = {
+  name: "grimoire-invitation",
   requests: INVITATIONS_PER_HOUR,
   windowMinutes: 60,
 };
@@ -35,8 +42,6 @@ const LONGEST_WINDOW_MINUTES: number = Math.max(
   INVITATION_LIMIT.windowMinutes,
 );
 const EXPIRED_ROWS_PER_COUNT = 100;
-
-const INVITER_PREFIX = "grimoire-invitation:";
 
 function passedStart(windowMinutes: number, now: Date): SQL {
   const start = new Date(now.getTime() - windowMinutes * MS_PER_MINUTE);
@@ -149,20 +154,29 @@ async function countSignInLinkRequest(
   return "limited";
 }
 
-async function countRequest(
-  key: string,
-  limit: RateLimit,
-  now: Date,
-): Promise<LimitAnswer> {
+function limitKey({ name }: NamedLimit, sender: string): string {
+  return `${name}:${sender}`;
+}
+
+async function countRequest(limit: NamedLimit, sender: string, now: Date): Promise<LimitAnswer> {
+  const key = limitKey(limit, sender);
   const { rows } = await getDb().execute<{ readonly count: number }>(sql`
     with counted as (${counted({ key, limit, now, from: sql`(select) as request` })}),
     expired_counts as (${expiredCounts([key], now)})
     select count from counted
   `);
   const [row] = rows;
-  return row !== undefined && row.count <= limit.requests
-    ? "allowed"
-    : "limited";
+  return row !== undefined && row.count <= limit.requests ? "allowed" : "limited";
+}
+
+/**
+ * Counts a request from an account. When nobody is signed in, give the
+ * request's headers instead, to count it for the network that sent it.
+ */
+function countSender(limit: NamedLimit, sender: UserId | Headers, now: Date): Promise<LimitAnswer> {
+  const key =
+    typeof sender === "string" ? `account:${sender}` : `client:${clientKeyFromHeaders(sender)}`;
+  return countRequest(limit, key, now);
 }
 
 interface InvitationCounting {
@@ -176,7 +190,7 @@ function invitationCounting(
   now: Date,
   { increment, from }: Required<Pick<Counting, "increment" | "from">>,
 ): InvitationCounting {
-  const key = `${INVITER_PREFIX}${inviter}`;
+  const key = limitKey(INVITATION_LIMIT, inviter);
   return {
     counted: counted({ key, limit: INVITATION_LIMIT, now, increment, from }),
     expired: expiredCounts([key], now),
@@ -184,5 +198,5 @@ function invitationCounting(
   };
 }
 
-export type { LimitAnswer, RateLimit };
-export { countRequest, countSignInLinkRequest, invitationCounting };
+export type { LimitAnswer, NamedLimit };
+export { countRequest, countSender, countSignInLinkRequest, invitationCounting };

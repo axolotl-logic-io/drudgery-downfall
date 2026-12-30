@@ -4,11 +4,7 @@ import {
   expectSignedInFor30Days,
   newSignInLink,
 } from "#tests/runners/playwright/shared/sign-in-pages-test-kit.ts";
-import {
-  click,
-  fill,
-  open,
-} from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { click, fill, open } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { HOME_PATH } from "@/shared/constants/routes.ts";
@@ -22,10 +18,7 @@ test.describe("signing up and signing in", () => {
   }) => {
     await test.step("continuing from the emailed link signs the new user in", async () => {
       await open(page, await newSignInLink(page, newAddress));
-      await fill(
-        page.getByRole(...named("textbox", t("account.nameLabel"))),
-        "Mabel",
-      );
+      await fill(page.getByRole(...named("textbox", t("account.nameLabel"))), "Mabel");
       await click(page.getByRole(...named("button", t("linkPage.continue"))));
 
       await expect(page).toHaveURL(HOME_PATH);

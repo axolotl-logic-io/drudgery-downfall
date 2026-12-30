@@ -7,8 +7,8 @@ import {
   reduceMotion,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { Button } from "@/client/base/button.tsx";
-import { FormDialog } from "@/client/base/form-dialog.tsx";
+import { Button } from "@/web/base/button.tsx";
+import { FormDialog } from "@/web/base/form-dialog.tsx";
 
 const NAME = "Save changes";
 
@@ -98,8 +98,9 @@ describe("a button that can't be used", () => {
     await render(button);
     const control = page.getByRole(...named("button", NAME));
     function look(): readonly string[] {
-      const { borderColor, boxShadow, color, textDecorationLine } =
-        getComputedStyle(control.element());
+      const { borderColor, boxShadow, color, textDecorationLine } = getComputedStyle(
+        control.element(),
+      );
       return [borderColor, boxShadow, color, textDecorationLine];
     }
     const before = look();

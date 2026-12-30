@@ -12,10 +12,7 @@ import {
   renderInSite,
 } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { retype } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import {
-  sampleGrimoireId,
-  samplePassageId,
-} from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { sampleGrimoireId, samplePassageId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { samplePassage } from "#tests/shared/passage-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
@@ -24,12 +21,12 @@ import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import { removeZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
 import { saveZoteroPassageSettingsAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
-import { PassageArrival } from "@/client/features/passages/passage-arrival.tsx";
-import { PassageSettings } from "@/client/features/passages/passage-settings.tsx";
 import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
 import { WORDS_PER_PARAGRAPH } from "@/shared/constants/essays.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import { PassageArrival } from "@/web/features/passages/passage-arrival.tsx";
+import { PassageSettings } from "@/web/features/passages/passage-settings.tsx";
 
 const GRIMOIRE_ID = sampleGrimoireId();
 const TASKS = samplePassage({
@@ -73,14 +70,7 @@ function essay(): JSX.Element {
 }
 
 function passage(): JSX.Element {
-  return (
-    <PassageSettings
-      grimoireId={GRIMOIRE_ID}
-      passage={TASKS}
-      grimoires={[]}
-      count={0}
-    />
-  );
+  return <PassageSettings grimoireId={GRIMOIRE_ID} passage={TASKS} grimoires={[]} count={0} />;
 }
 
 function button(name: string): Locator {
@@ -100,12 +90,9 @@ describe("a passage's settings", () => {
   test("a name over the limit stays in the field, which says how to fix it", async () => {
     const long = "f".repeat(PASSAGE_WORD_MAX + 1);
     vi.mocked(savePassageAction).mockResolvedValueOnce({
-      kind: "name-problem",
-      draft: { name: long, type: "task" },
-      nameProblem: t("passages.nameProblem", {
-        problem: "tooLong",
-        max: PASSAGE_WORD_MAX,
-      }),
+      kind: "problem",
+      text: t("passages.nameProblem", { problem: "tooLong", max: PASSAGE_WORD_MAX }),
+      field: "name",
     });
     await openSettings(passage());
     const name = page.getByRole(...named("textbox", t("passages.fields.name")));
@@ -131,9 +118,7 @@ describe("a passage's settings", () => {
         count={TASK_COUNT}
       />,
     );
-    await page
-      .getByRole(...named("combobox", t("passages.fields.grimoire")))
-      .click();
+    await page.getByRole(...named("combobox", t("passages.fields.grimoire"))).click();
     await page.getByRole(...named("option", LIFE.name)).click();
 
     await expect
@@ -152,9 +137,7 @@ describe("a passage's settings", () => {
 
   test("typing an essay's word goal previews its paragraph goal", async () => {
     await openSettings(essay());
-    await page
-      .getByRole(...named("spinbutton", t("essay.wordGoal")))
-      .fill(String(WORD_GOAL));
+    await page.getByRole(...named("spinbutton", t("essay.wordGoal"))).fill(String(WORD_GOAL));
 
     await expect
       .element(
@@ -197,9 +180,7 @@ describe("a passage's settings", () => {
 
   test("the grimoire says that an essay was removed once it opens", async () => {
     const home = grimoirePath(GRIMOIRE_ID);
-    vi.mocked(removeEssayAction).mockImplementationOnce(() =>
-      redirect(home, RedirectType.push),
-    );
+    vi.mocked(removeEssayAction).mockImplementationOnce(() => redirect(home, RedirectType.push));
     await errorPassedOn(essay(), async () => {
       await button(t("passages.settings")).click();
       await button(t("essay.removeEssay")).click();
@@ -218,9 +199,7 @@ describe("a passage's settings", () => {
 
 describe("a settings request that gets no answer", () => {
   function removalFailure(): Locator {
-    return page
-      .getByRole("alert")
-      .filter({ hasText: t("passages.removeFailed") });
+    return page.getByRole("alert").filter({ hasText: t("passages.removeFailed") });
   }
 
   test("keeps the draft when saving gets no answer", async () => {
@@ -231,9 +210,7 @@ describe("a settings request that gets no answer", () => {
     await button(t("passages.save")).click();
 
     await expect
-      .element(
-        page.getByRole("alert").filter({ hasText: t("passages.saveFailed") }),
-      )
+      .element(page.getByRole("alert").filter({ hasText: t("passages.saveFailed") }))
       .toBeVisible();
     await expect.element(name).toHaveValue("Errands");
   });
@@ -262,9 +239,7 @@ describe("a settings request that gets no answer", () => {
       .element(confirm)
       .toMatchTextContent(t("zotero.settings.removeConfirm.description"));
 
-    await confirm
-      .getByRole(...named("button", t("zotero.settings.removeConfirm.confirm")))
-      .click();
+    await confirm.getByRole(...named("button", t("zotero.settings.removeConfirm.confirm"))).click();
 
     await expect.element(removalFailure()).toBeVisible();
     await expect.element(remove).toBeEnabled();

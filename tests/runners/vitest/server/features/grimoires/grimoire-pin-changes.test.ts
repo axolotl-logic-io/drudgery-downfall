@@ -7,10 +7,7 @@ import {
 } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import {
-  addMember,
-  ownerWithTwoGrimoires,
-} from "#tests/shared/stored-members-test-kit.ts";
+import { addMember, ownerWithTwoGrimoires } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { readPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
@@ -42,9 +39,7 @@ async function pinnedGrimoires(
 ): Promise<{ readonly user: User; readonly ids: readonly GrimoireId[] }> {
   const user = await testUser();
   const data = testData(user);
-  const made = await Promise.all(
-    Array.from({ length: count }, () => data.grimoire()),
-  );
+  const made = await Promise.all(Array.from({ length: count }, () => data.grimoire()));
   await Promise.all(made.map(({ id }) => pinGrimoire(user.id, id, true)));
   return { user, ids: await pinnedIds(user) };
 }
@@ -54,32 +49,23 @@ describe("a grimoire pin change", () => {
     const { user, ids } = await pinnedGrimoires(MANY_PINS);
     const [first] = ids;
     const last = ids.at(-1);
-    requireTestCondition(
-      first !== undefined && last !== undefined,
-      "Grimoires are pinned",
-    );
+    requireTestCondition(first !== undefined && last !== undefined, "Grimoires are pinned");
     const passages = await readPassages(user.id, first);
     const chosen = passages.map(({ id }) => id);
 
     await expect(
-      statementsOf(() =>
-        placeGrimoirePin(user.id, { grimoireId: last, target: first }),
-      ),
+      statementsOf(() => placeGrimoirePin(user.id, { grimoireId: last, target: first })),
     ).resolves.toHaveLength(LOCK_READ_WRITE);
     await expect(
       statementsOf(() => setGrimoirePinPassages(user.id, first, chosen)),
     ).resolves.toHaveLength(LOCK_READ_WRITE);
-    await expect(
-      statementsOf(() => pinGrimoire(user.id, first, false)),
-    ).resolves.toHaveLength(LOCK_READ_WRITE);
-    await expect(
-      statementsOf(() => pinGrimoire(user.id, first, true)),
-    ).resolves.toHaveLength(LOCK_READ_WRITE);
-    await expect(pinnedIds(user)).resolves.toStrictEqual([
-      last,
-      ...ids.slice(1, -1),
-      first,
-    ]);
+    await expect(statementsOf(() => pinGrimoire(user.id, first, false))).resolves.toHaveLength(
+      LOCK_READ_WRITE,
+    );
+    await expect(statementsOf(() => pinGrimoire(user.id, first, true))).resolves.toHaveLength(
+      LOCK_READ_WRITE,
+    );
+    await expect(pinnedIds(user)).resolves.toStrictEqual([last, ...ids.slice(1, -1), first]);
   });
 
   test("pins made at once each take a place of their own", async () => {
@@ -109,9 +95,9 @@ describe("a grimoire pin change", () => {
         () => placeGrimoirePin(user.id, { grimoireId: third, target: second }),
       ),
     ).resolves.toStrictEqual([
-      { status: "fulfilled", value: "saved" },
-      { status: "fulfilled", value: "missing" },
-      { status: "fulfilled", value: "saved" },
+      { status: "fulfilled", value: { kind: "saved" } },
+      { status: "fulfilled", value: { kind: "missing" } },
+      { status: "fulfilled", value: { kind: "saved" } },
     ]);
     await expect(pinnedIds(user)).resolves.toStrictEqual([third, second]);
   });
@@ -131,24 +117,19 @@ describe("a grimoire pin change", () => {
           target: first.id,
         }),
       ),
-    ).resolves.toStrictEqual([{ status: "fulfilled", value: "missing" }]);
+    ).resolves.toStrictEqual([{ status: "fulfilled", value: { kind: "missing" } }]);
 
     await addMember(owner, first.id, member);
 
-    await expect(pinnedIds(member)).resolves.toStrictEqual([
-      first.id,
-      second.id,
-    ]);
+    await expect(pinnedIds(member)).resolves.toStrictEqual([first.id, second.id]);
 
     await expect(
       writeOnceRemoved(member.id, second.id, () =>
         placeGrimoirePin(member.id, { grimoireId: second.id }),
       ),
-    ).resolves.toStrictEqual([{ status: "fulfilled", value: "missing" }]);
+    ).resolves.toStrictEqual([{ status: "fulfilled", value: { kind: "missing" } }]);
     await expect(
-      writeOnceRemoved(member.id, first.id, () =>
-        setGrimoirePinPassages(member.id, first.id, []),
-      ),
-    ).resolves.toStrictEqual([{ status: "fulfilled", value: "missing" }]);
+      writeOnceRemoved(member.id, first.id, () => setGrimoirePinPassages(member.id, first.id, [])),
+    ).resolves.toStrictEqual([{ status: "fulfilled", value: { kind: "missing" } }]);
   });
 });

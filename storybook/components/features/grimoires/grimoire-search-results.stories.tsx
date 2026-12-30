@@ -1,12 +1,13 @@
 import preview from "#.storybook/preview.tsx";
 import { ENTRIES } from "#storybook/shared/grimoire-entries.ts";
 import { FOUND } from "#storybook/shared/grimoire-folios.ts";
-import { GrimoireSearchResults } from "@/client/features/grimoires/grimoire-search-results.tsx";
 import type { GrimoireNameMatch } from "@/domain/features/grimoires/grimoire-search.ts";
+import { GrimoireSearchResults } from "@/web/features/grimoires/grimoire-search-results.tsx";
 
-const NAME_MATCHES: readonly GrimoireNameMatch[] = ENTRIES.map(
-  ({ grimoire, resting }) => ({ grimoire, resting }),
-);
+const NAME_MATCHES: readonly GrimoireNameMatch[] = ENTRIES.map(({ grimoire, resting }) => ({
+  grimoire,
+  resting,
+}));
 
 const meta = preview.meta({
   component: GrimoireSearchResults,

@@ -12,7 +12,6 @@ interface SavedOutline {
   readonly undo?: { readonly id: NodeId; readonly removal: string };
 }
 
-type OutlineResult =
-  SavedOutline | { readonly kind: "missing" | "destination" | "cycle" };
+type OutlineResult = SavedOutline | { readonly kind: "missing" | "destination" | "cycle" };
 
 export type { EssayOutline, OutlineResult, SavedOutline };

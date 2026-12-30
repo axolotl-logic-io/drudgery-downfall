@@ -1,9 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
-import {
-  requireUser,
-  SIGNED_IN_USER,
-  signInAs,
-} from "#tests/runners/vitest/shared/current-user-test-kit.ts";
+import { SIGNED_IN_USER, signInAs } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
@@ -25,12 +22,11 @@ describe("a fight change of an unknown kind", () => {
     signInAs(SIGNED_IN_USER);
 
     await expect(
-      changeFightAction({ kind: "befriend", fight: FIGHT_ID }),
+      changeFightAction(sentRequest({ kind: "befriend", fight: FIGHT_ID })),
     ).resolves.toStrictEqual({
       kind: "problem",
       text: t("fights.unavailable"),
     });
-    expect(requireUser).toHaveBeenCalledWith();
     expect(changeFight).not.toHaveBeenCalled();
   });
 });
@@ -44,7 +40,7 @@ describe("a fight change that can't be saved", () => {
     vi.mocked(changeFight).mockRejectedValueOnce(refused);
 
     await expect(
-      changeFightAction({ kind: "flee", fight: FIGHT_ID }),
+      changeFightAction(sentRequest({ kind: "flee", fight: FIGHT_ID })),
     ).resolves.toStrictEqual({
       kind: "problem",
       text: t("problems.cases.database-unreachable"),

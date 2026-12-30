@@ -3,11 +3,11 @@ import { expect, fn, screen, waitFor, within } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { type PlayContext, playOpen } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { FeedbackDialog } from "@/client/features/feedback/feedback-dialog.tsx";
-import { SiteLinks } from "@/client/features/site/page-header.tsx";
-import { SitePanel } from "@/client/features/site/site-panel.tsx";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { FEEDBACK_MAX } from "@/shared/constants/feedback.ts";
+import { FeedbackDialog } from "@/web/features/feedback/feedback-dialog.tsx";
+import { SiteLinks } from "@/web/features/site/page-header.tsx";
+import { SitePanel } from "@/web/features/site/site-panel.tsx";
 
 const TEXT = "Let me sort my grimoires by the date I last opened them.";
 
@@ -16,26 +16,19 @@ const openDialog = playOpen("dialog", t("feedback.panelItem"));
 async function send(context: PlayContext, text: string): Promise<void> {
   const { userEvent } = context;
   await openDialog(context);
-  const dialog = within(
-    await screen.findByRole("dialog", { name: t("feedback.heading") }),
-  );
+  const dialog = within(await screen.findByRole("dialog", { name: t("feedback.heading") }));
   if (text !== "") {
-    await userEvent.type(
-      dialog.getByRole("textbox", { name: t("feedback.field") }),
-      text,
-    );
+    await userEvent.type(dialog.getByRole("textbox", { name: t("feedback.field") }), text);
   }
-  await userEvent.click(
-    dialog.getByRole("button", { name: t("feedback.send") }),
-  );
+  await userEvent.click(dialog.getByRole("button", { name: t("feedback.send") }));
 }
+
+let sending = Promise.withResolvers<ActionResult>();
 
 const meta = preview.meta({
   component: FeedbackDialog,
   args: {
-    sendAction: fn(
-      (): Promise<ActionResult> => Promise.resolve({ kind: "saved" }),
-    ),
+    sendAction: fn((): Promise<ActionResult> => Promise.resolve({ kind: "saved" })),
   },
 });
 
@@ -61,16 +54,11 @@ export const FromSitePanel = meta.story({
     layout: "fullscreen",
   },
   render: (args: ComponentProps<typeof FeedbackDialog>): JSX.Element => (
-    <SitePanel
-      links={<SiteLinks signedIn={true} />}
-      feedback={<FeedbackDialog {...args} />}
-    />
+    <SitePanel links={<SiteLinks signedIn={true} />} feedback={<FeedbackDialog {...args} />} />
   ),
   play: async (context: PlayContext): Promise<void> => {
     const { canvas, userEvent } = context;
-    await userEvent.click(
-      canvas.getByRole("button", { name: t("sitePanel.title") }),
-    );
+    await userEvent.click(canvas.getByRole("button", { name: t("sitePanel.title") }));
     await canvas.findByRole("button", { name: t("feedback.panelItem") });
   },
 });
@@ -84,10 +72,14 @@ export const Empty = meta.story({
 
 export const Sending = meta.story({
   args: {
-    sendAction: fn(
-      (): Promise<ActionResult> =>
-        Promise.withResolvers<ActionResult>().promise,
-    ),
+    sendAction: fn((): Promise<ActionResult> => sending.promise),
+  },
+  // React holds back the next story's updates while an action is unfinished.
+  beforeEach: (): (() => void) => {
+    sending = Promise.withResolvers<ActionResult>();
+    return (): void => {
+      sending.resolve({ kind: "saved" });
+    };
   },
   play: async (context: PlayContext): Promise<void> => {
     await send(context, TEXT);
@@ -99,17 +91,13 @@ export const Sent = meta.story({
   play: async (context: PlayContext): Promise<void> => {
     await send(context, TEXT);
     await screen.findByText(t("feedback.sent"));
-    await waitFor(() =>
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   },
 });
 
 export const Failed = meta.story({
   args: {
-    sendAction: fn(
-      (): Promise<ActionResult> => Promise.resolve({ kind: "problem" }),
-    ),
+    sendAction: fn((): Promise<ActionResult> => Promise.resolve({ kind: "problem" })),
   },
   play: async (context: PlayContext): Promise<void> => {
     await send(context, TEXT);

@@ -32,10 +32,7 @@ async function smallTargets(): Promise<string[]> {
         visibilityProperty: true,
       }) &&
       !control.matches(":disabled") &&
-      !(
-        control.ariaHidden === "true" &&
-        control.getAttribute("tabindex") === "-1"
-      ) &&
+      !(control.ariaHidden === "true" && control.getAttribute("tabindex") === "-1") &&
       !isInSentence(control)
     );
   }
@@ -53,9 +50,7 @@ async function smallTargets(): Promise<string[]> {
   }
 
   const targets = [
-    ...document.querySelectorAll(
-      "a[href], button, input, select, textarea, summary",
-    ),
+    ...document.querySelectorAll("a[href], button, input, select, textarea, summary"),
   ].filter(isTarget);
   const small = await Array.fromAsync(targets, async (control) => {
     const { width, height } = await sizeOf(control);
@@ -66,9 +61,7 @@ async function smallTargets(): Promise<string[]> {
       control.getAttribute("aria-label") ??
       control.getAttribute("title") ??
       control.textContent.trim();
-    return [
-      `${location.pathname} ${control.localName} "${name}" is ${width}×${height} px`,
-    ];
+    return [`${location.pathname} ${control.localName} "${name}" is ${width}×${height} px`];
   });
   return small.flat();
 }

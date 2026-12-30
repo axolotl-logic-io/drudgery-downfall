@@ -12,9 +12,7 @@ import { placeBefore } from "@/server/features/passages/task-places.ts";
 import { CHECKED_OFF_NOW } from "@/server/shared/db/grimoire-today.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 
-const COLUMNS: readonly (readonly [string, PgColumn])[] = Object.entries(
-  getTableColumns(tasks),
-);
+const COLUMNS: readonly (readonly [string, PgColumn])[] = Object.entries(getTableColumns(tasks));
 
 function eachColumn(part: (name: string, column: PgColumn) => SQL): SQL {
   return sql.join(
@@ -26,8 +24,8 @@ function eachColumn(part: (name: string, column: PgColumn) => SQL): SQL {
 function savedRows(rows: readonly SavedRow[]): SQL {
   return sql`
     jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) as saved (${eachColumn(
-      (name, column) =>
-        sql`${sql.identifier(name)} ${sql.raw(column.getSQLType())}`,
+      // react-doctor-disable-next-line react-doctor/raw-sql-injection-risk -- the types come from our own table
+      (name, column) => sql`${sql.identifier(name)} ${sql.raw(column.getSQLType())}`,
     )})
   `;
 }
@@ -91,9 +89,7 @@ function restoredTask(inverse: InverseOf<"remove">): SQL {
         and tasks.position >= anchor.position
     ),
     task as (
-      insert into tasks (${eachColumn(
-        (_, column) => sql`${sql.identifier(column.name)}`,
-      )})
+      insert into tasks (${eachColumn((_, column) => sql`${sql.identifier(column.name)}`)})
       select ${eachColumn((name) =>
         name === "position" ? position : sql`saved.${sql.identifier(name)}`,
       )}

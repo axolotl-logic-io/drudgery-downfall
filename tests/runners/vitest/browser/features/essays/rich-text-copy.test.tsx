@@ -5,8 +5,8 @@ import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { ExportPage } from "@/client/features/essays/export-page.tsx";
 import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
+import { ExportPage } from "@/web/features/essays/export-page.tsx";
 
 describe("an essay's rich text copy", () => {
   test("puts the title, headings, paragraphs and italic works on the clipboard as formatted HTML", async () => {
@@ -60,24 +60,16 @@ describe("an essay's rich text copy", () => {
     try {
       const pasted = page.elementLocator(root);
 
-      await expect
-        .element(pasted.getByText("River towns"))
-        .toHaveStyle({ textAlign: "center" });
-      await expect
-        .element(pasted.getByText("Floods"))
-        .toHaveStyle({ fontStyle: "italic" });
+      await expect.element(pasted.getByText("River towns")).toHaveStyle({ textAlign: "center" });
+      await expect.element(pasted.getByText("Floods")).toHaveStyle({ fontStyle: "italic" });
       await expect
         .element(pasted.getByText("The river rose each spring."))
         .toHaveStyle({ fontSize: "16px" });
       await expect
         .element(pasted.getByText(t("essay.worksCited")))
         .toHaveStyle({ textAlign: "center" });
-      await expect
-        .element(pasted.getByText("Delta Voices"))
-        .toHaveStyle({ fontStyle: "italic" });
-      await expect
-        .element(pasted.getByText("Lee, Ana. Delta Voices, 2004."))
-        .toBeVisible();
+      await expect.element(pasted.getByText("Delta Voices")).toHaveStyle({ fontStyle: "italic" });
+      await expect.element(pasted.getByText("Lee, Ana. Delta Voices, 2004.")).toBeVisible();
     } finally {
       root.remove();
     }

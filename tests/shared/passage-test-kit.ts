@@ -1,9 +1,7 @@
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 
-function samplePassage(
-  values: Pick<Passage, "id" | "name"> & Partial<Passage>,
-): Passage {
+function samplePassage(values: Pick<Passage, "id" | "name"> & Partial<Passage>): Passage {
   return { type: "task", ...values };
 }
 

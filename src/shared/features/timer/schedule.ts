@@ -1,13 +1,9 @@
-import type {
-  TimerPhase,
-  TimerSchedule,
-} from "@/domain/features/timer/schedule.ts";
+import type { TimerPhase, TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { MS_PER_MINUTE, MS_PER_SECOND } from "@/shared/constants/time.ts";
 import { MENU_MINUTES } from "@/shared/constants/timer.ts";
 
 function timeIntoCycle(schedule: TimerSchedule, elapsedMs: number): number {
-  const cycleMs =
-    (schedule.workMinutes + schedule.breakMinutes) * MS_PER_MINUTE;
+  const cycleMs = (schedule.workMinutes + schedule.breakMinutes) * MS_PER_MINUTE;
   return Math.max(elapsedMs, 0) % cycleMs;
 }
 
@@ -34,10 +30,7 @@ function timerPhaseAt(schedule: TimerSchedule, nowMs: number): TimerPhase {
   };
 }
 
-function sprintStartMs(
-  schedule: TimerSchedule,
-  nowMs: number,
-): number | undefined {
+function sprintStartMs(schedule: TimerSchedule, nowMs: number): number | undefined {
   if (nowMs < schedule.startMs) {
     return undefined;
   }

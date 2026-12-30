@@ -1,5 +1,4 @@
 import {
-  // biome-ignore lint/suspicious/noDeprecatedImports: the library marks it only to discourage it outside local sites
   allowInsecureRequests,
   ClientError,
   Configuration,
@@ -9,14 +8,9 @@ import {
   type TokenEndpointResponse,
   type TokenEndpointResponseHelpers,
 } from "openid-client";
-import { CommandError } from "#src/cli/base/command.ts";
-import {
-  readSignIn,
-  type SignIn,
-  saveSignIn,
-  withSignInLock,
-} from "#src/cli/shared/saved-sign-in.ts";
-import { systemNowMs } from "#src/shared/clock.ts";
+import { CommandError } from "@/cli/base/command-error.ts";
+import { readSignIn, type SignIn, saveSignIn, withSignInLock } from "@/cli/shared/saved-sign-in.ts";
+import { systemNowMs } from "@/shared/clock.ts";
 import {
   CLI_AUTH_PATH,
   CLI_AUTHORIZE_PATH,
@@ -24,8 +18,8 @@ import {
   CLI_DEVICE_CODE_PATH,
   CLI_REVOKE_PATH,
   CLI_TOKEN_PATH,
-} from "#src/shared/constants/cli.ts";
-import { MS_PER_SECOND } from "#src/shared/constants/time.ts";
+} from "@/shared/constants/cli.ts";
+import { MS_PER_SECOND } from "@/shared/constants/time.ts";
 
 const SIGNED_OUT = "You aren't signed in. Run: drudgery login";
 const NO_ANSWER = "The site didn't answer as expected. Try again.";
@@ -55,9 +49,7 @@ function signInServer(origin: string): Configuration {
   return server;
 }
 
-function signInFrom(
-  answer: TokenEndpointResponse & TokenEndpointResponseHelpers,
-): SignIn {
+function signInFrom(answer: TokenEndpointResponse & TokenEndpointResponseHelpers): SignIn {
   const seconds = answer.expiresIn();
   if (answer.refresh_token === undefined || seconds === undefined) {
     throw new CommandError(NO_ANSWER);
@@ -84,9 +76,7 @@ function isFresh({ accessEndsAtMs }: SignIn): boolean {
 
 async function refreshed(origin: string, saved: SignIn): Promise<SignIn> {
   try {
-    const next = signInFrom(
-      await refreshTokenGrant(signInServer(origin), saved.refreshToken),
-    );
+    const next = signInFrom(await refreshTokenGrant(signInServer(origin), saved.refreshToken));
     await saveSignIn(origin, next);
     return next;
   } catch (error) {
@@ -110,9 +100,7 @@ async function accessToken(origin: string): Promise<string> {
     if (latest === undefined) {
       throw new CommandError(SIGNED_OUT);
     }
-    return isFresh(latest)
-      ? latest.accessToken
-      : (await refreshed(origin, latest)).accessToken;
+    return isFresh(latest) ? latest.accessToken : (await refreshed(origin, latest)).accessToken;
   });
 }
 

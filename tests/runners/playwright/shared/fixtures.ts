@@ -19,10 +19,7 @@ import {
   testData,
 } from "#tests/shared/test-database/data-test-kit.ts";
 import { endRateLimitWindowsFor } from "#tests/shared/test-database/rate-limit-test-kit.ts";
-import {
-  deleteTestUsers,
-  testUser,
-} from "#tests/shared/test-database/user-test-kit.ts";
+import { deleteTestUsers, testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { normalizeEmail } from "@/server/features/accounts/email.ts";
 import { type Database, getDb } from "@/server/shared/db/client.ts";
@@ -40,9 +37,7 @@ type DeviceOptions = Omit<BrowserContextOptions, "extraHTTPHeaders">;
 
 type NewDevice = (options?: DeviceOptions) => Promise<BrowserContext>;
 
-type HoldRequests = (
-  match: Parameters<Page["route"]>[0],
-) => Promise<() => void>;
+type HoldRequests = (match: Parameters<Page["route"]>[0]) => Promise<() => void>;
 
 interface Fixtures {
   readonly account: User;
@@ -107,10 +102,7 @@ function testClientHeaders(clientAddress: string): Record<string, string> {
 }
 
 async function useUniqueClientAddress(
-  {
-    context,
-    clientAddress,
-  }: { context: BrowserContext; clientAddress: string },
+  { context, clientAddress }: { context: BrowserContext; clientAddress: string },
   use: (context: BrowserContext) => Promise<void>,
 ): Promise<void> {
   await context.setExtraHTTPHeaders(testClientHeaders(clientAddress));
@@ -130,9 +122,7 @@ async function useNewAddress(
   { database }: { database: Database },
   use: (address: string) => Promise<void>,
 ): Promise<void> {
-  const address = normalizeEmail(
-    `playwright-new-${crypto.randomUUID()}@example.test`,
-  );
+  const address = normalizeEmail(`playwright-new-${crypto.randomUUID()}@example.test`);
   await use(address);
   await database
     .delete(verifications)
@@ -146,10 +136,7 @@ function hasPassed({ status, expectedStatus }: TestInfo): boolean {
 }
 
 async function useNewDevice(
-  {
-    browser,
-    nextClientAddress,
-  }: { browser: Browser; nextClientAddress: () => string },
+  { browser, nextClientAddress }: { browser: Browser; nextClientAddress: () => string },
   use: (newDevice: NewDevice) => Promise<void>,
   testInfo: TestInfo,
 ): Promise<void> {
@@ -171,19 +158,12 @@ async function useNewDevice(
   });
   if (hasPassed(testInfo)) {
     await Promise.all(
-      devices.map((device) =>
-        expectPhoneWidth(device, { hasScripts: scripted.has(device) }),
-      ),
+      devices.map((device) => expectPhoneWidth(device, { hasScripts: scripted.has(device) })),
     );
   }
   await Promise.all(devices.map((device) => device.close()));
-  await Promise.all(
-    clientAddresses.map((clientKey) => endRateLimitWindowsFor({ clientKey })),
-  );
-  expect(
-    problems.flat(),
-    "errors the other browsers' pages logged or threw",
-  ).toStrictEqual([]);
+  await Promise.all(clientAddresses.map((clientKey) => endRateLimitWindowsFor({ clientKey })));
+  expect(problems.flat(), "errors the other browsers' pages logged or threw").toStrictEqual([]);
 }
 
 async function useRequestHolds(

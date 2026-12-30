@@ -1,20 +1,12 @@
 import { expect, test, vi } from "vitest";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
-import {
-  effects,
-  listenForSounds,
-} from "#tests/runners/vitest/browser/shared/sound-test-kit.ts";
+import { effects, listenForSounds } from "#tests/runners/vitest/browser/shared/sound-test-kit.ts";
 import { settled } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
-import { CurrentTimerProvider } from "@/client/features/timer/current-timer-provider.tsx";
-import { SharedTimer } from "@/client/features/timer/shared-timer.tsx";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
-import {
-  minutesAfter,
-  PANEL_ACCOUNT,
-  phaseHeading,
-  T,
-} from "./timer-test-kit.tsx";
+import { CurrentTimerProvider } from "@/web/features/timer/current-timer-provider.tsx";
+import { SharedTimer } from "@/web/features/timer/shared-timer.tsx";
+import { minutesAfter, PANEL_ACCOUNT, phaseHeading, T } from "./timer-test-kit.tsx";
 
 const OWN: TimerSchedule = { workMinutes: 25, breakMinutes: 5, startMs: T };
 const SHARED: TimerSchedule = { workMinutes: 50, breakMinutes: 10, startMs: T };
@@ -32,10 +24,7 @@ test("plays the shared timer's sounds and not the reader's own", async () => {
       account={PANEL_ACCOUNT}
       initial={{ revision: 1, history: [{ schedule: OWN, fromMs: T }] }}
     >
-      <SharedTimer
-        account={OTHER_ACCOUNT}
-        initial={{ revision: 1, schedule: SHARED }}
-      />
+      <SharedTimer account={OTHER_ACCOUNT} initial={{ revision: 1, schedule: SHARED }} />
     </CurrentTimerProvider>,
   );
   await expect.element(phaseHeading("work")).toBeVisible();

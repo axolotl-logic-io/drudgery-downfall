@@ -3,15 +3,10 @@ import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
 import { sitePanel } from "#tests/runners/playwright/shared/parts/site-panel/playwright.ts";
 import { timerPanel } from "#tests/runners/playwright/shared/parts/timer-panel/playwright.ts";
-import {
-  click,
-  open,
-  press,
-  select,
-} from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { click, open, press, select } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { obsTimerPath } from "@/client/shared/features/timer/shared-timer-path.ts";
+import { obsTimerPath } from "@/web/shared/features/timer/shared-timer-path.ts";
 
 const DEFAULT_WORK_MINUTES = 50;
 const DEFAULT_BREAK_MINUTES = 10;
@@ -54,24 +49,20 @@ test.describe("the timer's OBS URL", () => {
     ).toBeVisible();
     const panel = await timerPanel.open(page);
     await click(panel.getByRole(...named("button", t("timer.start"))));
-    await expect(
-      panel.getByRole(...named("button", t("timer.startAgain"))),
-    ).toBeVisible();
+    await expect(panel.getByRole(...named("button", t("timer.startAgain")))).toBeVisible();
 
     const opener = panel.getByRole(...named("button", t("timer.copyObsUrl")));
     await click(opener);
     const generator = page.getByRole(...named("dialog", t("timer.copyObsUrl")));
-    await expect(
-      generator.getByRole(...named("textbox", t("timer.obsUrl"))),
-    ).toHaveValue(new URL(path, page.url()).href);
+    await expect(generator.getByRole(...named("textbox", t("timer.obsUrl")))).toHaveValue(
+      new URL(path, page.url()).href,
+    );
 
     await focusPage(visitor);
     await expect(shared.getByRole("timer")).toBeVisible();
     await expect(visitor.getByRole("banner")).toBeHidden();
     await expect(visitor.getByRole("button")).toHaveCount(0);
-    await expect(
-      shared.getByText(nextBreak(DEFAULT_BREAK_MINUTES)),
-    ).toBeVisible();
+    await expect(shared.getByText(nextBreak(DEFAULT_BREAK_MINUTES))).toBeVisible();
 
     await press(page, "Escape");
     await expect(opener).toBeFocused();

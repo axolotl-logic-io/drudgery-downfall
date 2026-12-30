@@ -13,15 +13,8 @@ import {
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import { keepUsageTotals } from "@/server/features/analytics/usage-totals-schedule.ts";
 import { getDb, inTransaction } from "@/server/shared/db/client.ts";
-import {
-  errorEvents,
-  errorGroups,
-} from "@/server/shared/db/tables/tracked-errors.ts";
-import {
-  actionEvents,
-  pageSpeeds,
-  pageViews,
-} from "@/server/shared/db/tables/usage-events.ts";
+import { errorEvents, errorGroups } from "@/server/shared/db/tables/tracked-errors.ts";
+import { actionEvents, pageSpeeds, pageViews } from "@/server/shared/db/tables/usage-events.ts";
 import { usageTotals } from "@/server/shared/db/tables/usage-totals.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
@@ -122,11 +115,7 @@ describe(keepUsageTotals, () => {
     const now = new Date("2026-03-04T00:30:00Z");
 
     await expect(
-      Promise.all([
-        keepUsageTotals(now),
-        keepUsageTotals(now),
-        keepUsageTotals(now),
-      ]),
+      Promise.all([keepUsageTotals(now), keepUsageTotals(now), keepUsageTotals(now)]),
     ).resolves.toStrictEqual(["done", "done", "done"]);
     await expect(savedTotals()).resolves.toStrictEqual({
       [`day 2026-03-03 ${ADDED}`]: [7, 1],
@@ -138,9 +127,7 @@ describe(keepUsageTotals, () => {
     const [ada] = await twoAccounts();
     await saveAction(ada, "2025-03-03T10:00:00Z");
     await inTransaction(async (tx) => {
-      await tx.execute(
-        sql`select pg_advisory_xact_lock(hashtext('usage-totals'))`,
-      );
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext('usage-totals'))`);
 
       await expect(runAt("2026-03-04T00:30:00Z")).resolves.toStrictEqual({});
     });
@@ -198,10 +185,7 @@ describe(keepUsageTotals, () => {
 
   test("deletes only whole days more than 90 days old, with their empty groups", async () => {
     const [ada] = await twoAccounts();
-    const [last, first] = [
-      "2026-03-02T23:59:59.999Z",
-      "2026-03-03T00:00:00.000Z",
-    ];
+    const [last, first] = ["2026-03-02T23:59:59.999Z", "2026-03-03T00:00:00.000Z"];
     const gone = await saveGroup("Gone", last);
     const kept = await saveGroup("Kept", first);
     const today = await saveGroup("Today", "2026-06-01T00:10:00Z");
@@ -219,13 +203,9 @@ describe(keepUsageTotals, () => {
     await expect(rowTimes(pageSpeeds)).resolves.toStrictEqual([first]);
     await expect(rowTimes(errorEvents)).resolves.toStrictEqual([first]);
 
-    const groups = await getDb()
-      .select({ id: errorGroups.id })
-      .from(errorGroups);
+    const groups = await getDb().select({ id: errorGroups.id }).from(errorGroups);
 
-    expect(new Set(groups.map(({ id }) => id))).toStrictEqual(
-      new Set([kept, today]),
-    );
+    expect(new Set(groups.map(({ id }) => id))).toStrictEqual(new Set([kept, today]));
   });
 
   test("deletes more rows than one batch holds", async () => {

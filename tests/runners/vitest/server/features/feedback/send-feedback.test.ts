@@ -21,10 +21,7 @@ import type { UserId } from "@/domain/shared/ids.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { feedback } from "@/server/shared/db/tables/feedback.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import {
-  FEEDBACK_MAX,
-  FEEDBACK_PER_HOUR,
-} from "@/shared/constants/feedback.ts";
+import { FEEDBACK_MAX, FEEDBACK_PER_HOUR } from "@/shared/constants/feedback.ts";
 
 const request = vi.hoisted(() => ({ headers: new Headers() }));
 vi.mock(import("next/headers"), async (importOriginal) => {
@@ -66,7 +63,6 @@ async function textsFrom(user: UserId): Promise<string[]> {
 async function sendUntilLimit(): Promise<unknown[]> {
   const answers: unknown[] = [];
   for (let sent = 0; sent < FEEDBACK_PER_HOUR; sent += 1) {
-    // biome-ignore lint/performance/noAwaitInLoops: the limit counts them in order
     answers.push(await sendFeedbackAction(unique("More")));
   }
   return answers;
@@ -83,13 +79,11 @@ describe(sendFeedbackAction, () => {
   test("saves the account of the person who is signed in, and no text in the analytics", async () => {
     const { her } = await twoUsers();
 
-    await expect(
-      sendFeedbackAction(`  ${MARKED}\n\nMore maps, please.\n`),
-    ).resolves.toStrictEqual(SAVED);
+    await expect(sendFeedbackAction(`  ${MARKED}\n\nMore maps, please.\n`)).resolves.toStrictEqual(
+      SAVED,
+    );
 
-    await expect(textsFrom(her.id)).resolves.toStrictEqual([
-      `${MARKED}\n\nMore maps, please.`,
-    ]);
+    await expect(textsFrom(her.id)).resolves.toStrictEqual([`${MARKED}\n\nMore maps, please.`]);
     await expect(takeSavedActions(her)).resolves.toStrictEqual([
       savedAction("feedback.send", "saved"),
     ]);
@@ -102,9 +96,7 @@ describe(sendFeedbackAction, () => {
     await expect(sendFeedbackAction(text)).resolves.toStrictEqual(SAVED);
 
     await expect(sendersOf(text)).resolves.toStrictEqual([null]);
-    await expect(
-      signedOutCount("feedback.send", "saved"),
-    ).resolves.toBeGreaterThan(before);
+    await expect(signedOutCount("feedback.send", "saved")).resolves.toBeGreaterThan(before);
   });
 
   test("ignores an account that the browser names", async () => {
@@ -123,10 +115,9 @@ describe(sendFeedbackAction, () => {
     const { her } = await twoUsers();
 
     for (const sent of ["", " \n\0", "a".repeat(FEEDBACK_MAX + 1), { a: 1 }]) {
-      // biome-ignore lint/performance/noAwaitInLoops: one session sends them in order
-      await expect(
-        Reflect.apply(sendFeedbackAction, undefined, [sent]),
-      ).resolves.toStrictEqual(FAILED);
+      await expect(Reflect.apply(sendFeedbackAction, undefined, [sent])).resolves.toStrictEqual(
+        FAILED,
+      );
     }
 
     await expect(textsFrom(her.id)).resolves.toStrictEqual([]);
@@ -140,22 +131,16 @@ describe(sendFeedbackAction, () => {
     const longest = "a".repeat(FEEDBACK_MAX);
 
     await expect(sendFeedbackAction(longest)).resolves.toStrictEqual(SAVED);
-    await expect(sendFeedbackAction("Bro\0ken\uD800")).resolves.toStrictEqual(
-      SAVED,
-    );
+    await expect(sendFeedbackAction("Bro\0ken\uD800")).resolves.toStrictEqual(SAVED);
 
-    expect(new Set(await textsFrom(her.id))).toStrictEqual(
-      new Set([longest, "Broken\uFFFD"]),
-    );
+    expect(new Set(await textsFrom(her.id))).toStrictEqual(new Set([longest, "Broken\uFFFD"]));
   });
 
   test("limits each account apart from the others", async () => {
     const { her, other } = await twoUsers();
     await expect(sendUntilLimit()).resolves.toStrictEqual(ALL_SAVED);
 
-    await expect(sendFeedbackAction("Once more")).resolves.toStrictEqual(
-      LIMITED,
-    );
+    await expect(sendFeedbackAction("Once more")).resolves.toStrictEqual(LIMITED);
     await expect(takeSavedActions(her)).resolves.toContainEqual(
       savedAction("feedback.send", "refused", "limited"),
     );
@@ -167,14 +152,10 @@ describe(sendFeedbackAction, () => {
 
   test("limits signed-out visitors by their network", async () => {
     await expect(sendUntilLimit()).resolves.toStrictEqual(ALL_SAVED);
-    await expect(sendFeedbackAction("Once more")).resolves.toStrictEqual(
-      LIMITED,
-    );
+    await expect(sendFeedbackAction("Once more")).resolves.toStrictEqual(LIMITED);
 
     request.headers.set("x-forwarded-for", testClientAddress());
-    await expect(
-      sendFeedbackAction(unique("Another network")),
-    ).resolves.toStrictEqual(SAVED);
+    await expect(sendFeedbackAction(unique("Another network"))).resolves.toStrictEqual(SAVED);
   });
 
   test("answers with a problem when the feedback can't be saved", async () => {

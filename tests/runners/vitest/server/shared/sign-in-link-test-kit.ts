@@ -1,7 +1,4 @@
-import {
-  emailsTo,
-  type OutboxEmail,
-} from "#tests/shared/outbox-files-test-kit.ts";
+import { emailsTo, type OutboxEmail } from "#tests/shared/outbox-files-test-kit.ts";
 import { endRateLimitWindowsFor } from "#tests/shared/test-database/rate-limit-test-kit.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { requestSignInLink } from "@/server/features/accounts/sign-in-links.ts";
@@ -13,21 +10,14 @@ import { expectRedirect } from "./navigation-test-kit.ts";
 
 const SIGN_IN_LINK = /https?:\/\/\S+\/login\/link\?token=[\w-]+/u;
 
-async function emailSentTo(
-  address: string,
-  send: () => Promise<unknown>,
-): Promise<OutboxEmail> {
+async function emailSentTo(address: string, send: () => Promise<unknown>): Promise<OutboxEmail> {
   const before = new Set((await emailsTo(address)).map(({ text }) => text));
   await send();
   await afterTasksDone();
-  const added = (await emailsTo(address)).filter(
-    ({ text }) => !before.has(text),
-  );
+  const added = (await emailsTo(address)).filter(({ text }) => !before.has(text));
   const [message] = added;
   if (message === undefined || added.length !== 1) {
-    throw new Error(
-      `Expected one new email to ${address}, found ${added.length}`,
-    );
+    throw new Error(`Expected one new email to ${address}, found ${added.length}`);
   }
   return message;
 }
@@ -63,16 +53,7 @@ function continueForm(token: string, name?: string): FormData {
 }
 
 async function continueSignIn(token: string): Promise<void> {
-  await expectRedirect(
-    () => continueSignInAction(continueForm(token, "Mabel")),
-    HOME_PATH,
-  );
+  await expectRedirect(() => continueSignInAction(continueForm(token, "Mabel")), HOME_PATH);
 }
 
-export {
-  continueForm,
-  continueSignIn,
-  emailedLoginToken,
-  emailLinkToken,
-  emailSentTo,
-};
+export { continueForm, continueSignIn, emailedLoginToken, emailLinkToken, emailSentTo };

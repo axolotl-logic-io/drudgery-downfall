@@ -16,12 +16,12 @@ import {
 import { samplePassageId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { EssayPanel } from "@/client/features/essays/essay-panel.tsx";
-import type { Breadcrumb } from "@/client/features/site/breadcrumb.ts";
-import { HeaderPanelProvider } from "@/client/features/site/header-panel-control.tsx";
-import { PageHeader, SiteLinks } from "@/client/features/site/page-header.tsx";
-import { SitePanel } from "@/client/features/site/site-panel.tsx";
-import { TrailBand } from "@/client/features/site/trail-band.tsx";
+import { EssayPanel } from "@/web/features/essays/essay-panel.tsx";
+import type { Breadcrumb } from "@/web/features/site/breadcrumb.ts";
+import { HeaderPanelProvider } from "@/web/features/site/header-panel-control.tsx";
+import { PageHeader, SiteLinks } from "@/web/features/site/page-header.tsx";
+import { SitePanel } from "@/web/features/site/site-panel.tsx";
+import { TrailBand } from "@/web/features/site/trail-band.tsx";
 
 const OVERVIEW_TEXT = "Overview";
 
@@ -40,9 +40,7 @@ const ESSAY = {
   notes: [],
 };
 
-const VISITOR_PANEL: JSX.Element = (
-  <SitePanel links={<SiteLinks signedIn={false} />} />
-);
+const VISITOR_PANEL: JSX.Element = <SitePanel links={<SiteLinks signedIn={false} />} />;
 
 function essayFrame(): JSX.Element {
   return (
@@ -64,10 +62,7 @@ function essayFrame(): JSX.Element {
 function timerFrame(): JSX.Element {
   return (
     <HeaderPanelProvider>
-      <PageHeader
-        panel={VISITOR_PANEL}
-        trail={<TrailBand items={GRIMOIRE_TRAIL} />}
-      />
+      <PageHeader panel={VISITOR_PANEL} trail={<TrailBand items={GRIMOIRE_TRAIL} />} />
       {inPageFrame(<p>{OVERVIEW_TEXT}</p>)}
     </HeaderPanelProvider>
   );
@@ -111,9 +106,7 @@ describe("a side panel", () => {
     test("wraps keyboard focus and returns it to the opening tab on Escape", async () => {
       await essayPanel.open();
       const close = essayPanel.closeButton();
-      const last = essayPanel
-        .dialog()
-        .getByRole(...named("link", t("essay.export")));
+      const last = essayPanel.dialog().getByRole(...named("link", t("essay.export")));
 
       await expect.element(close).toHaveFocus();
 

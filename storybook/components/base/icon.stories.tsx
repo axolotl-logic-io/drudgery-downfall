@@ -1,12 +1,13 @@
 import type { ComponentProps } from "react";
 import preview from "#.storybook/preview.tsx";
-import { Icon } from "@/client/base/icon.tsx";
+import { Icon } from "@/web/base/icon.tsx";
 
 type IconName = ComponentProps<typeof Icon>["name"];
 
 const ICON_NAMES: { readonly [Name in IconName]: Name } = {
   alert: "alert",
   grip: "grip",
+  chart: "chart",
   check: "check",
   filter: "filter",
   "move-task": "move-task",
@@ -35,15 +36,20 @@ const ICON_NAMES: { readonly [Name in IconName]: Name } = {
   people: "people",
   trash: "trash",
   swords: "swords",
+  "arrow-down": "arrow-down",
   "arrow-right": "arrow-right",
+  "arrow-up": "arrow-up",
   "book-open": "book-open",
   lock: "lock",
   bury: "bury",
   unbury: "unbury",
   pencil: "pencil",
   repeat: "repeat",
+  "chess-knight": "chess-knight",
+  scale: "scale",
   settings: "settings",
   snooze: "snooze",
+  unsnooze: "unsnooze",
   split: "split",
 };
 

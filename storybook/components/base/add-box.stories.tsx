@@ -1,12 +1,6 @@
 import preview from "#.storybook/preview.tsx";
 import { t } from "#tests/shared/site-text.ts";
-import {
-  AddBox,
-  AddBoxError,
-  AddBoxField,
-  AddBoxHint,
-  AddBoxRow,
-} from "@/client/base/add-box.tsx";
+import { AddBox, AddBoxError, AddBoxField, AddBoxHint, AddBoxRow } from "@/web/base/add-box.tsx";
 
 const TASK_TEXT = "Water the seedlings";
 
@@ -53,11 +47,7 @@ export const WithError = meta.story({
   render: () => (
     <AddBox aria-label="Add a task">
       <AddBoxRow icon="list-tally">
-        <AddBoxField
-          aria-invalid={true}
-          aria-label="Task"
-          defaultValue={TASK_TEXT}
-        />
+        <AddBoxField aria-invalid={true} aria-label="Task" defaultValue={TASK_TEXT} />
       </AddBoxRow>
       <AddBoxError>
         {t("grimoireOverview.adder.already", {

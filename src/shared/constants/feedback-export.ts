@@ -1,7 +1,4 @@
-import {
-  COMPLETE_NOTE,
-  TIMES_NOTE,
-} from "#src/shared/constants/export-file.ts";
+import { COMPLETE_NOTE, TIMES_NOTE } from "@/shared/constants/export-file.ts";
 
 const FIELD_MEANINGS = {
   id: "The ID of the feedback.",

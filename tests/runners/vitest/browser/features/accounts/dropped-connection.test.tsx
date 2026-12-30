@@ -10,25 +10,17 @@ import {
   setTimeZoneAction,
   signOutEverywhereAction,
 } from "@/actions/features/accounts/settings-actions.ts";
-import { ContinueForm } from "@/client/features/accounts/continue-form.tsx";
-import { LinkRequestForm } from "@/client/features/accounts/link-request-form.tsx";
-import { SignOutButtons } from "@/client/features/accounts/sign-out-buttons.tsx";
-import { TimeZoneForm } from "@/client/features/accounts/time-zone-form.tsx";
+import { ContinueForm } from "@/web/features/accounts/continue-form.tsx";
+import { LinkRequestForm } from "@/web/features/accounts/link-request-form.tsx";
+import { SignOutButtons } from "@/web/features/accounts/sign-out-buttons.tsx";
+import { TimeZoneForm } from "@/web/features/accounts/time-zone-form.tsx";
 import { button, nameField } from "./account-form-test-kit.ts";
 
 const DROPPED = new TypeError("Failed to fetch");
 const TIME_ZONES = ["America/New_York", "Pacific/Auckland", "UTC"];
 
-function continueForm(
-  signup?: ComponentProps<typeof ContinueForm>["signup"],
-): JSX.Element {
-  return (
-    <ContinueForm
-      token="verification"
-      destination={undefined}
-      signup={signup}
-    />
-  );
+function continueForm(signup?: ComponentProps<typeof ContinueForm>["signup"]): JSX.Element {
+  return <ContinueForm token="verification" destination={undefined} signup={signup} />;
 }
 
 function alert(message: string): Locator {
@@ -39,9 +31,7 @@ describe("account forms that get no answer", () => {
   test("the time zone form keeps the zone", async () => {
     vi.mocked(setTimeZoneAction).mockRejectedValueOnce(DROPPED);
     await renderInSite(<TimeZoneForm saved="UTC" choices={TIME_ZONES} />);
-    const timeZone = page.getByRole(
-      ...named("combobox", t("account.timeZoneLabel")),
-    );
+    const timeZone = page.getByRole(...named("combobox", t("account.timeZoneLabel")));
     await chooseOption(timeZone, "Pacific/Auckland");
     await button(t("account.saveTimeZone")).click();
 
@@ -50,9 +40,7 @@ describe("account forms that get no answer", () => {
   });
 
   test("the sign-in form keeps the email address", async () => {
-    await renderInSite(
-      <LinkRequestForm action={vi.fn().mockRejectedValue(DROPPED)} />,
-    );
+    await renderInSite(<LinkRequestForm action={vi.fn().mockRejectedValue(DROPPED)} />);
     const email = page.getByRole(...named("textbox", t("login.emailLabel")));
     await email.fill("mabel@example.com");
     await button(t("login.send")).click();

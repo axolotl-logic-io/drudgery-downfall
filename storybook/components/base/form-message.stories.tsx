@@ -1,12 +1,7 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import { Button } from "@/client/base/button.tsx";
-import {
-  Alert,
-  EmptyText,
-  FormStatus,
-  Notice,
-} from "@/client/base/form-message.tsx";
+import { Button } from "@/web/base/button.tsx";
+import { Alert, EmptyText, FormStatus, Notice } from "@/web/base/form-message.tsx";
 
 const onUndo = fn();
 
@@ -33,9 +28,7 @@ export const FormStatusSaved = meta.story({
 });
 
 export const FormStatusError = meta.story({
-  render: () => (
-    <FormStatus error={true}>Your changes could not be saved.</FormStatus>
-  ),
+  render: () => <FormStatus error={true}>Your changes could not be saved.</FormStatus>,
 });
 
 export const FormStatusWithActions = meta.story({
@@ -46,12 +39,7 @@ export const FormStatusWithActions = meta.story({
           <Button onClick={onUndo} variant="secondary">
             Undo
           </Button>
-          <Button
-            aria-label="Dismiss"
-            icon="close"
-            label="Dismiss"
-            variant="icon"
-          />
+          <Button aria-label="Dismiss" icon="close" label="Dismiss" variant="icon" />
         </>
       }
       variant="notification"
@@ -64,8 +52,7 @@ export const FormStatusWithActions = meta.story({
 export const FormStatusLongMessage = meta.story({
   render: () => (
     <FormStatus>
-      Your changes were saved and your workspace summary will refresh in a
-      moment.
+      Your changes were saved and your workspace summary will refresh in a moment.
     </FormStatus>
   ),
 });
@@ -77,8 +64,7 @@ export const NoticeDefault = meta.story({
 export const NoticeLongMessage = meta.story({
   render: () => (
     <Notice>
-      This grimoire has no passages yet. Add a note, task, or idea to begin
-      shaping your draft.
+      This grimoire has no passages yet. Add a note, task, or idea to begin shaping your draft.
     </Notice>
   ),
 });

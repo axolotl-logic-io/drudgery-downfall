@@ -1,0 +1,85 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { type JSX, useOptimistic } from "react";
+import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
+import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
+import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
+import { withMark } from "@/rules/features/streaks/streaks.ts";
+import { CADENCES } from "@/shared/constants/streaks.ts";
+import { EmptyText } from "@/web/base/form-message.tsx";
+import { Stack } from "@/web/base/stack.tsx";
+import { useSettling } from "@/web/base/use-hydrated.ts";
+import { useBrowserToday } from "@/web/features/home/use-browser-today.ts";
+import { HomeTaskAdd } from "@/web/features/passages/home-task-add.tsx";
+import { usePassageChangeAction } from "@/web/features/passages/use-passage-changes.ts";
+import { CadenceSection } from "@/web/features/streaks/cadence-section.tsx";
+import type { Mark } from "@/web/features/streaks/mark.ts";
+import { useAction } from "@/web/shared/use-action.ts";
+
+function marked(grimoires: readonly StreakGrimoire[], change: Mark): readonly StreakGrimoire[] {
+  return grimoires.map((each) => {
+    if (each.grimoire.id !== change.grimoireId) {
+      return each;
+    }
+    return { ...each, ...withMark(each.history, each.tasks, change) };
+  });
+}
+
+function RecurringTasks({
+  grimoires,
+  taskPassages,
+}: {
+  readonly grimoires: readonly StreakGrimoire[];
+  readonly taskPassages: StreakTaskPassages;
+}): JSX.Element {
+  const t = useTranslations();
+  const [shown, showMark] = useOptimistic(grimoires, marked);
+  const today = useBrowserToday();
+  const settling = useSettling();
+  const { start } = useAction(t("home.markFailed"));
+  const changes = usePassageChangeAction();
+  function onMark(change: Mark): void {
+    start(() => markTaskPeriodAction(change), {
+      show: () => {
+        showMark(change);
+      },
+    });
+  }
+
+  const hasTasks = shown.some(({ tasks }) => tasks.length > 0);
+  return (
+    <Stack gap={1} className="@container" data-settling={settling}>
+      {!hasTasks && (
+        <div className="py-2 ps-3">
+          <EmptyText>
+            {taskPassages.choices.length > 0
+              ? t("home.noTasks", { button: t("home.addTask") })
+              : t("home.noTaskPassages", {
+                  tasks: t("passages.kinds.task"),
+                  page: t("grimoiresPage.name"),
+                  newGrimoire: t("newGrimoire.open"),
+                  newPassage: t("grimoireOverview.allPassages.newPassage"),
+                })}
+          </EmptyText>
+        </div>
+      )}
+      {hasTasks && (
+        <div>
+          {CADENCES.map((cadence) => (
+            <CadenceSection
+              cadence={cadence}
+              grimoires={shown}
+              key={cadence}
+              onMark={onMark}
+              today={today}
+            />
+          ))}
+        </div>
+      )}
+      <HomeTaskAdd action={changes} passages={taskPassages} />
+    </Stack>
+  );
+}
+
+export { RecurringTasks };

@@ -1,15 +1,13 @@
 import { and, eq, isNotNull, like, type SQL, sql } from "drizzle-orm";
-import type { UserId } from "@/domain/shared/ids.ts";
-import {
-  LINK_EMAIL,
-  SIGN_IN_LINK_PREFIX,
-} from "@/server/features/accounts/better-auth.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import { LINK_EMAIL, SIGN_IN_LINK_PREFIX } from "@/server/features/accounts/better-auth.ts";
 import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { unsavedFighters } from "@/server/shared/db/account-write-lock.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { accountGrimoireIds } from "@/server/shared/db/grimoire-read-cache.ts";
 import { ownedGrimoireIds } from "@/server/shared/db/owner-scope.ts";
-import { expireOwnRead, expireReads } from "@/server/shared/db/read-cache.ts";
+import { expireReads } from "@/server/shared/db/read-cache.ts";
+import { saveChange, type WriteResult } from "@/server/shared/db/save-change.ts";
 import { grimoireInvitations } from "@/server/shared/db/tables/grimoire-members.ts";
 import {
   deviceCodes,
@@ -18,7 +16,6 @@ import {
 } from "@/server/shared/db/tables/oauth.ts";
 import { sessions, verifications } from "@/server/shared/db/tables/sessions.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
 function knownTimeZone(timeZone: string): SQL {
@@ -69,17 +66,15 @@ async function saveUserName(owner: UserId, name: string): Promise<void> {
         .returning({ grimoires: accountGrimoireIds(owner) }),
     owner,
   );
-  expireReads({ accounts: [owner], grimoires: saved?.grimoires ?? [] });
-  expireOwnRead(owner, "user");
+  expireReads({ accounts: [owner], grimoires: saved?.grimoires ?? [], users: [owner] });
 }
 
-async function saveTimeZone(
-  owner: UserId,
-  timeZone: string,
-): Promise<"saved" | "missing"> {
-  const [saved] = await writeTransaction(
-    "saveTimeZone",
-    async (tx) => {
+function saveTimeZone(owner: UserId, timeZone: string): Promise<WriteResult> {
+  const grimoires: GrimoireId[] = [];
+  const changed = { accounts: [owner], grimoires, users: [owner] };
+  return saveChange(
+    { name: "saveTimeZone", user: owner, changed },
+    async (tx): Promise<WriteResult> => {
       const [account] = await tx
         .select({
           fighters: unsavedFighters(sql`
@@ -93,20 +88,18 @@ async function saveTimeZone(
         .where(eq(users.id, owner))
         .for("no key update");
       await saveEndedFights(tx, account?.fighters ?? []);
-      return await tx
+      const [saved] = await tx
         .update(users)
         .set({ timeZone })
         .where(and(eq(users.id, owner), isNotNull(knownTimeZone(timeZone))))
         .returning({ grimoires: accountGrimoireIds(owner) });
+      if (saved === undefined) {
+        return { kind: "missing" };
+      }
+      grimoires.push(...saved.grimoires);
+      return { kind: "saved" };
     },
-    owner,
   );
-  if (saved === undefined) {
-    return "missing";
-  }
-  expireReads({ accounts: [owner], grimoires: saved.grimoires });
-  expireOwnRead(owner, "user");
-  return "saved";
 }
 
 export { endEverySession, knownTimeZone, saveTimeZone, saveUserName };

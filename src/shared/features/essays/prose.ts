@@ -1,7 +1,6 @@
 import { CITATION_MARKER } from "@/shared/features/essays/citation-marker.ts";
 
-const WORD =
-  /[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['’-][\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*/gu;
+const WORD = /[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['’-][\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*/gu;
 const PREVIEW_WORDS = 9;
 const SPACE = /\s+/u;
 

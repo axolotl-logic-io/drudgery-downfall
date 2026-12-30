@@ -1,9 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { readStreakGrimoires } from "#tests/runners/vitest/server/shared/home-reads-test-kit.ts";
-import {
-  addedAt,
-  NOW,
-} from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
+import { addedAt, NOW } from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import {
   checkOffAt,
@@ -45,23 +42,25 @@ describe("a grimoire's streak history", () => {
       today: "2026-03-10",
       timeZone: "UTC",
       checkOffs: expect.arrayContaining([
-        { number: stretch.taskNumber, dates: ["2026-03-09", "2026-03-10"] },
+        {
+          number: stretch.taskNumber,
+          dates: ["2026-03-09", "2026-03-10"],
+          earlierStreak: 0,
+        },
       ]),
     });
-    await expect(recurringTasksOf(owner, grimoire, NOW)).resolves.toStrictEqual(
-      [
-        {
-          id: stretch.id,
-          number: stretch.taskNumber,
-          text: "Stretch",
-          cadence: "daily",
-          done: true,
-          createdAt: STREAKS_ADDED,
-          recurringSince: yesterday,
-          passage: { id: expect.any(String), name: "Tasks", type: "task" },
-        },
-      ],
-    );
+    await expect(recurringTasksOf(owner, grimoire, NOW)).resolves.toStrictEqual([
+      {
+        id: stretch.id,
+        number: stretch.taskNumber,
+        text: "Stretch",
+        cadence: "daily",
+        done: true,
+        createdAt: STREAKS_ADDED,
+        recurringSince: yesterday,
+        passage: { id: expect.any(String), name: "Tasks", type: "task" },
+      },
+    ]);
   });
 
   test.for([
@@ -104,7 +103,7 @@ describe("a grimoire's streak history", () => {
       cadence: "weekly",
       checkOffs: ["2026-03-08T16:00:00Z"],
       midnight: NEW_YORK_MONDAY,
-      before: { today: "2026-03-08", dates: ["2026-03-08"] },
+      before: { today: "2026-03-08", dates: ["2026-03-02"] },
       after: "2026-03-09",
       again: "2026-03-09T04:00:00Z",
       last: { at: "2026-03-15T16:00:00Z", today: "2026-03-15" },
@@ -113,7 +112,7 @@ describe("a grimoire's streak history", () => {
     const { zone, midnight, before, after, again, last } = row;
     const { owner, grimoire, stretch } = await morningTasks(row.cadence);
 
-    await expect(saveTimeZone(owner.id, zone)).resolves.toBe("saved");
+    await expect(saveTimeZone(owner.id, zone)).resolves.toStrictEqual({ kind: "saved" });
 
     await addedAt(grimoire, STREAKS_ADDED);
     const task = taskIdentity(stretch);
@@ -137,9 +136,7 @@ describe("a grimoire's streak history", () => {
       timeZone: zone,
     });
 
-    await expect(
-      streakAt(owner, grimoire, new Date(last.at)),
-    ).resolves.toStrictEqual({
+    await expect(streakAt(owner, grimoire, new Date(last.at))).resolves.toStrictEqual({
       today: last.today,
       dates: [...before.dates, after],
       done: true,
@@ -163,11 +160,10 @@ describe("a grimoire's streak history", () => {
     expect(history?.checkOffs).toContainEqual({
       number: stretch.taskNumber,
       dates: ["2026-03-09", "2026-03-10"],
+      earlierStreak: 0,
     });
     await expect(historyOf(stranger, grimoire, NOW)).resolves.toBeUndefined();
-    await expect(
-      recurringTasksOf(stranger, grimoire, NOW),
-    ).resolves.toStrictEqual([]);
+    await expect(recurringTasksOf(stranger, grimoire, NOW)).resolves.toStrictEqual([]);
   });
 });
 
@@ -181,17 +177,13 @@ describe("the streaks Home reads", () => {
     const now = new Date();
     const [read] = await readStreakGrimoires(member.id, now);
 
-    await expect(readStreakGrimoires(owner.id, now)).resolves.toStrictEqual([
-      read,
-    ]);
+    await expect(readStreakGrimoires(owner.id, now)).resolves.toStrictEqual([read]);
     expect(read).toStrictEqual({
       grimoire: { id: grimoire.id, name: "Morning" },
       history: expect.objectContaining({ timeZone: "UTC" }),
       tasks: [expect.objectContaining({ number: stretch.taskNumber })],
     });
-    await expect(readStreakGrimoires(stranger.id, now)).resolves.toStrictEqual(
-      [],
-    );
+    await expect(readStreakGrimoires(stranger.id, now)).resolves.toStrictEqual([]);
   });
 
   test("the first recurring task in an empty grimoire expires the read", async () => {
@@ -206,9 +198,10 @@ describe("the streaks Home reads", () => {
         () => testData(member).task(empty, "Post letters", "daily"),
       ),
     ).resolves.toBe(true);
-    expect(
-      (await readStreakGrimoires(owner.id)).map((read) => read.grimoire.id),
-    ).toStrictEqual([grimoire.id, empty.id]);
+    expect((await readStreakGrimoires(owner.id)).map((read) => read.grimoire.id)).toStrictEqual([
+      grimoire.id,
+      empty.id,
+    ]);
   });
 
   test("reads each grimoire's days in its own owner's time zone", async () => {
@@ -227,15 +220,17 @@ describe("the streaks Home reads", () => {
 
     const read = await readStreakGrimoires(first.owner.id, evening);
 
-    expect(
-      read.map(({ grimoire, history }) => ({ id: grimoire.id, ...history })),
-    ).toStrictEqual([
+    expect(read.map(({ grimoire, history }) => ({ id: grimoire.id, ...history }))).toStrictEqual([
       {
         id: first.grimoire.id,
         timeZone: "UTC",
         today: "2026-03-10",
         checkOffs: [
-          { number: first.stretch.taskNumber, dates: ["2026-03-10"] },
+          {
+            number: first.stretch.taskNumber,
+            dates: ["2026-03-10"],
+            earlierStreak: 0,
+          },
         ],
       },
       {
@@ -243,7 +238,11 @@ describe("the streaks Home reads", () => {
         timeZone: "Asia/Tokyo",
         today: "2026-03-11",
         checkOffs: [
-          { number: second.stretch.taskNumber, dates: ["2026-03-11"] },
+          {
+            number: second.stretch.taskNumber,
+            dates: ["2026-03-11"],
+            earlierStreak: 0,
+          },
         ],
       },
     ]);

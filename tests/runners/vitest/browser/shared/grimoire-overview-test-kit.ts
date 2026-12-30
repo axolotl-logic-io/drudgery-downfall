@@ -1,17 +1,11 @@
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
-import type { PassageSummary } from "@/client/features/passages/passage-summary.ts";
-import {
-  PASSAGE_ID,
-  type Passage,
-} from "@/domain/features/passages/passage.ts";
+import { PASSAGE_ID, type Passage } from "@/domain/features/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import type { PassageSummary } from "@/shared/features/passages/passage-summary.ts";
 import { mockGrimoirePage } from "./grimoire-page-test-kit.ts";
 import { FOX_GRIMOIRE } from "./grimoire-samples.ts";
-import {
-  STREAK_GRIMOIRE,
-  STREAK_PASSAGE_ID,
-} from "./streak-grimoire-samples.ts";
+import { STREAK_GRIMOIRE, STREAK_PASSAGE_ID } from "./streak-grimoire-samples.ts";
 
 const TASKS = samplePassage({
   id: STREAK_PASSAGE_ID,
@@ -37,27 +31,14 @@ function task(id: string, text: string, isCheckedOff = false): Task {
   });
 }
 
-const FIRST_TASK = task(
-  "e3a1c8b0-5d1f-4a5e-9c2b-1f0e2d3c4b51",
-  "Book the conversation class",
-);
+const FIRST_TASK = task("e3a1c8b0-5d1f-4a5e-9c2b-1f0e2d3c4b51", "Book the conversation class");
 const SECOND_TASK = task(
   "e3a1c8b0-5d1f-4a5e-9c2b-1f0e2d3c4b52",
   "Write a postcard to Lucía about the market, the rain and the long bus ride home",
 );
-const THIRD_TASK = task(
-  "e3a1c8b0-5d1f-4a5e-9c2b-1f0e2d3c4b53",
-  "Learn the subjunctive",
-);
-const FOURTH_TASK = task(
-  "e3a1c8b0-5d1f-4a5e-9c2b-1f0e2d3c4b54",
-  "Watch a film without subtitles",
-);
-const DONE_TASK = task(
-  "e3a1c8b0-5d1f-4a5e-9c2b-1f0e2d3c4b55",
-  "Buy a dictionary",
-  true,
-);
+const THIRD_TASK = task("e3a1c8b0-5d1f-4a5e-9c2b-1f0e2d3c4b53", "Learn the subjunctive");
+const FOURTH_TASK = task("e3a1c8b0-5d1f-4a5e-9c2b-1f0e2d3c4b54", "Watch a film without subtitles");
+const DONE_TASK = task("e3a1c8b0-5d1f-4a5e-9c2b-1f0e2d3c4b55", "Buy a dictionary", true);
 
 const RECURRING_TASKS: readonly Task[] = STREAK_GRIMOIRE.tasks.map(
   ({ id, text, number, done, cadence, createdAt }) => ({
@@ -80,10 +61,7 @@ const TASKS_SHOWN: readonly Task[] = [
   DONE_TASK,
 ];
 
-const PHRASE = task(
-  "f1e2d3c4-b5a6-4978-8a1b-2c3d4e5f6a7b",
-  "¿Me pones un café con leche?",
-);
+const PHRASE = task("f1e2d3c4-b5a6-4978-8a1b-2c3d4e5f6a7b", "¿Me pones un café con leche?");
 
 interface OverviewPassages {
   readonly passages: readonly {
@@ -125,12 +103,4 @@ function mockGrimoireOverview(
   );
 }
 
-export {
-  DONE_TASK,
-  FIRST_TASK,
-  mockGrimoireOverview,
-  PHRASE,
-  PHRASES,
-  TASKS,
-  TASKS_AND_PHRASES,
-};
+export { DONE_TASK, FIRST_TASK, mockGrimoireOverview, PHRASE, PHRASES, TASKS, TASKS_AND_PHRASES };

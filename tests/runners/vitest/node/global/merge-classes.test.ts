@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { mergeClasses } from "@/client/base/merge-classes.ts";
+import { mergeClasses } from "@/web/base/merge-classes.ts";
 
 const STYLES = Object.values(
   import.meta.glob<string>("/src/**/*.css", {
@@ -44,9 +44,7 @@ const TOKEN_GROUPS = [
 ].map(({ group, utility, replaced }) => ({
   replaced,
   classes: Array.from(
-    STYLES.matchAll(
-      new RegExp(`^\\s*--${group}-(?<name>\\w+(?:-\\w+)*):`, "gmu"),
-    ),
+    STYLES.matchAll(new RegExp(`^\\s*--${group}-(?<name>\\w+(?:-\\w+)*):`, "gmu")),
     ({ groups: { name = "" } = {} }) => `${utility}-${name}`,
   ),
 }));
@@ -62,15 +60,11 @@ describe("class merging", () => {
   });
 
   test("the stylesheets define theme tokens", () => {
-    expect(TOKEN_GROUPS.flatMap(({ classes }) => classes)).not.toStrictEqual(
-      [],
-    );
+    expect(TOKEN_GROUPS.flatMap(({ classes }) => classes)).not.toStrictEqual([]);
   });
 
   test.for(
-    TOKEN_GROUPS.flatMap(({ classes, replaced }) =>
-      classes.map((token) => ({ token, replaced })),
-    ),
+    TOKEN_GROUPS.flatMap(({ classes, replaced }) => classes.map((token) => ({ token, replaced }))),
   )("$token replaces $replaced", ({ token, replaced }) => {
     expect(mergeClasses(replaced, token)).toBe(token);
   });
@@ -81,8 +75,7 @@ describe("class merging", () => {
   });
 
   test("a background image keeps the background color and size", () => {
-    const classes =
-      "bg-field bg-size-(--background-size-switch-knob) bg-switch-knob";
+    const classes = "bg-field bg-size-(--background-size-switch-knob) bg-switch-knob";
     expect(mergeClasses(classes)).toBe(classes);
   });
 });

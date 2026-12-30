@@ -24,12 +24,7 @@ import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
 interface FinishedConnection {
-  readonly kind:
-    | "connected"
-    | "declined"
-    | "expired-link"
-    | "no-library"
-    | "zotero-unavailable";
+  readonly kind: "connected" | "declined" | "expired-link" | "no-library" | "zotero-unavailable";
   /** Where the browser goes next, with the outcome that the page shows. */
   readonly address: string;
 }
@@ -169,9 +164,4 @@ async function disconnectZotero(
   return "disconnected";
 }
 
-export {
-  beginZoteroConnection,
-  disconnectZotero,
-  finishZoteroConnection,
-  withOutcome,
-};
+export { beginZoteroConnection, disconnectZotero, finishZoteroConnection, withOutcome };

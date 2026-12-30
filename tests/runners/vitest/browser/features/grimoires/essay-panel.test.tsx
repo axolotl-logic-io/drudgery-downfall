@@ -14,14 +14,10 @@ import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
-import { HeaderAt } from "@/client/features/site/header-at.tsx";
-import { essayExportPath } from "@/client/shared/features/essays/essay-path.ts";
 import { MS_PER_SECOND } from "@/shared/constants/time.ts";
-import {
-  openGrimoirePage,
-  PASSAGE,
-  setUpGrimoirePage,
-} from "./render-grimoire-page-test-kit.tsx";
+import { HeaderAt } from "@/web/features/site/header-at.tsx";
+import { essayExportPath } from "@/web/shared/features/essays/essay-path.ts";
+import { openGrimoirePage, PASSAGE, setUpGrimoirePage } from "./render-grimoire-page-test-kit.tsx";
 
 const CHOSEN_BREAK_MINUTES = 15;
 const TODAY = "2026-11-18";
@@ -87,9 +83,7 @@ describe("the Essay panel", () => {
     await essayPanel.open();
 
     await expect.element(essay).toHaveAttribute("aria-selected", "true");
-    await expect
-      .element(panel.getByText(t("essay.words", { count: 3 })))
-      .toBeVisible();
+    await expect.element(panel.getByText(t("essay.words", { count: 3 }))).toBeVisible();
     await expect
       .element(
         panel
@@ -106,9 +100,7 @@ describe("the Essay panel", () => {
 
     await timer.click();
 
-    await expect
-      .element(panel.getByRole(...named("button", t("timer.start"))))
-      .toBeVisible();
+    await expect.element(panel.getByRole(...named("button", t("timer.start")))).toBeVisible();
 
     await panel.getByRole(...named("button", t("timer.start"))).click();
     await essay.click();
@@ -131,20 +123,14 @@ describe("the Essay panel", () => {
       createdAt: new Date("2026-11-18T12:00:00Z"),
     };
     mockEssayPage(PASSAGE, { today: TODAY, notes: [note] });
-    const save = vi
-      .mocked(saveEssayNoteAction)
-      .mockResolvedValue({ kind: "saved" });
+    const save = vi.mocked(saveEssayNoteAction).mockResolvedValue({ kind: "saved" });
     await openGrimoirePage(PASSAGE.id);
     const panel = essayPanel.dialog();
     await essayPanel.open();
     await essayPanel.tab(t("essayPanel.tabNames.notes")).click();
 
     await expect
-      .element(
-        panel
-          .getByRole(...named("list", t("essay.notes.heading")))
-          .getByText(note.text),
-      )
+      .element(panel.getByRole(...named("list", t("essay.notes.heading"))).getByText(note.text))
       .toBeVisible();
 
     await panel.getByRole(...named("button", t("essay.notes.add"))).click();
@@ -170,9 +156,7 @@ describe("the Essay panel", () => {
     const panel = essayPanel.dialog();
     const expand = essayPanel.trigger();
     const start = panel.getByRole(...named("button", t("timer.start")));
-    const countdown = panel.getByRole(
-      ...named("timer", t("timer.remainingLabel")),
-    );
+    const countdown = panel.getByRole(...named("timer", t("timer.remainingLabel")));
 
     test("keeps the Timer schedule when the dock closes and reopens by keyboard", async ({
       onTestFinished,

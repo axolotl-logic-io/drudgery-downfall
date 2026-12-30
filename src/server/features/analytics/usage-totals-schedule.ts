@@ -3,7 +3,7 @@ import { didTakeTotalsLock } from "@/server/features/analytics/usage-totals-lock
 import { countMissingTotals } from "@/server/features/analytics/usage-totals-writes.ts";
 import { inTransaction } from "@/server/shared/db/client.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
-import { AppError } from "@/shared/app-error.ts";
+import { orOnAppError } from "@/shared/app-error.ts";
 
 // The last batch can take 20 more seconds, and Vercel stops the run after 60.
 // The next run deletes what is left.
@@ -29,10 +29,7 @@ function deleteBatch(now: Date): Promise<StepResult> {
 
 async function deleteBatches(now: Date, startedAt: number): Promise<void> {
   const result = await deleteBatch(now);
-  if (
-    result === "more-left" &&
-    performance.now() - startedAt < LAST_BATCH_STARTS_MS
-  ) {
+  if (result === "more-left" && performance.now() - startedAt < LAST_BATCH_STARTS_MS) {
     await deleteBatches(now, startedAt);
   }
 }
@@ -41,19 +38,16 @@ async function deleteBatches(now: Date, startedAt: number): Promise<void> {
 // Errors are already logged when this answers "failed".
 async function keepUsageTotals(now: Date): Promise<"done" | "failed"> {
   const startedAt = performance.now();
-  try {
-    await withAppErrors("keepUsageTotals", async () => {
-      if ((await countTotals(now)) !== "busy") {
-        await deleteBatches(now, startedAt);
-      }
-    });
-    return "done";
-  } catch (error) {
-    if (error instanceof AppError) {
-      return "failed";
-    }
-    throw error;
-  }
+  return await orOnAppError(
+    () =>
+      withAppErrors("keepUsageTotals", async () => {
+        if ((await countTotals(now)) !== "busy") {
+          await deleteBatches(now, startedAt);
+        }
+        return "done" as const;
+      }),
+    "failed",
+  );
 }
 
 export { keepUsageTotals };

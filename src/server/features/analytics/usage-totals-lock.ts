@@ -1,5 +1,5 @@
 import { type SQL, sql } from "drizzle-orm";
-import type { Transaction } from "#src/server/shared/db/client.ts";
+import type { Transaction } from "@/server/shared/db/client.ts";
 
 // The lock ends with its transaction, because the connection pooler can give
 // the connection to someone else afterwards.

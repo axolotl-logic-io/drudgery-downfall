@@ -1,8 +1,5 @@
 import type { PassageId } from "@/domain/features/passages/passage.ts";
-import type {
-  ImportProblem,
-  SyncProblem,
-} from "@/domain/features/zotero/zotero.ts";
+import type { ImportProblem, SyncProblem } from "@/domain/features/zotero/zotero.ts";
 import type { Clock } from "@/domain/shared/clock.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { inWorksCitedOrder } from "@/server/features/zotero/api/works-cited.ts";
@@ -25,6 +22,7 @@ import {
   finishZoteroSync,
 } from "@/server/features/zotero/zotero-sync-writes.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
+import type { WriteResult } from "@/server/shared/db/save-change.ts";
 import { systemNow } from "@/shared/clock.ts";
 
 async function readCollection(
@@ -78,13 +76,13 @@ async function syncZoteroPassage(
   grimoireId: GrimoireId,
   passageId: PassageId,
   now: Clock = systemNow,
-): Promise<"synced" | "missing" | "already-syncing" | SyncProblem> {
+): Promise<WriteResult<"missing" | "already-syncing" | SyncProblem>> {
   const held = await beginZoteroSync(owner, { grimoireId, passageId });
   if (typeof held === "string") {
     if (held === "missing") {
       expireReads({ accounts: [owner] });
     }
-    return held;
+    return { kind: held };
   }
   const { connection, zoteroUserId } = held;
   try {
@@ -98,7 +96,7 @@ async function syncZoteroPassage(
     }
     if (typeof found === "string") {
       await failZoteroSync(owner, held, found);
-      return found;
+      return { kind: found };
     }
     return await finishZoteroSync(owner, held, found);
   } catch (error) {
@@ -112,9 +110,7 @@ async function importZoteroCollection(
   grimoireId: GrimoireId,
   source: { readonly collectionKey: string; readonly checkable: boolean },
   now: Clock = systemNow,
-): Promise<
-  AddedPassage | { readonly kind: "problem"; readonly problem: ImportProblem }
-> {
+): Promise<AddedPassage | { readonly kind: "problem"; readonly problem: ImportProblem }> {
   const connection = await readImportConnection(owner, grimoireId);
   if (connection === "missing") {
     return { kind: "missing" };

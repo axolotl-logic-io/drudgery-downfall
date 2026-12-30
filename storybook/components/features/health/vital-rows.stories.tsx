@@ -1,12 +1,8 @@
 import preview from "#.storybook/preview.tsx";
-import { Icon } from "@/client/base/icon.tsx";
-import { ProgressBar } from "@/client/base/progress-bar.tsx";
-import { HealthMeter } from "@/client/features/health/health-meter.tsx";
-import {
-  VitalLabel,
-  VitalRows,
-  VitalValue,
-} from "@/client/features/health/vital-rows.tsx";
+import { Icon } from "@/web/base/icon.tsx";
+import { ProgressBar } from "@/web/base/progress-bar.tsx";
+import { HealthMeter } from "@/web/features/health/health-meter.tsx";
+import { VitalLabel, VitalRows, VitalValue } from "@/web/features/health/vital-rows.tsx";
 
 const meta = preview.meta({
   component: VitalRows,
@@ -25,12 +21,7 @@ export const Default = meta.story({
         <Icon name="sparkle" />
         Experience
       </VitalLabel>
-      <ProgressBar
-        aria-label="Experience"
-        max={500}
-        tone="experience"
-        value={320}
-      />
+      <ProgressBar aria-label="Experience" max={500} tone="experience" value={320} />
       <VitalValue>320 / 500</VitalValue>
     </VitalRows>
   ),

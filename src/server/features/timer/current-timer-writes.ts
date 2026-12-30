@@ -8,10 +8,7 @@ import { expireOwnRead } from "@/server/shared/db/read-cache.ts";
 import { accountTimers } from "@/server/shared/db/tables/account-timers.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 import { systemNowMs } from "@/shared/clock.ts";
-import {
-  changeFollowedTimer,
-  stopFollowedTimer,
-} from "@/shared/features/timer/sprints.ts";
+import { changeFollowedTimer, stopFollowedTimer } from "@/shared/features/timer/sprints.ts";
 
 const START_ATTEMPTS = 8;
 
@@ -54,11 +51,7 @@ async function startCurrentTimer(
   async function start(attempts: number): Promise<CurrentTimer> {
     const { timer: previous, savedRevision } = await readSavedTimer(account);
     const now = clock();
-    const history = changeFollowedTimer(
-      previous.history,
-      { ...durations, startMs: now },
-      now,
-    );
+    const history = changeFollowedTimer(previous.history, { ...durations, startMs: now }, now);
     if (history === previous.history) {
       return previous;
     }
@@ -71,11 +64,7 @@ async function startCurrentTimer(
     }
     return await start(attempts - 1);
   }
-  const saved = await withAppErrors(
-    "startCurrentTimer",
-    () => start(START_ATTEMPTS),
-    account,
-  );
+  const saved = await withAppErrors("startCurrentTimer", () => start(START_ATTEMPTS), account);
   expireOwnRead(account, "timer");
   return saved;
 }

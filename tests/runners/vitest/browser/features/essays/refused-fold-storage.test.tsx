@@ -8,8 +8,8 @@ import {
   sampleUserId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { EssayPage } from "@/client/features/essays/essay-page.tsx";
 import type { OutlineNode } from "@/domain/features/essays/outline.ts";
+import { EssayPage } from "@/web/features/essays/essay-page.tsx";
 
 const SECTION: OutlineNode = {
   id: sampleNodeId(),
@@ -20,11 +20,9 @@ const SECTION: OutlineNode = {
 
 describe("essay folds", () => {
   test("a section folds and opens when the browser refuses to store it", async () => {
-    const write = vi
-      .spyOn(Storage.prototype, "setItem")
-      .mockImplementation(() => {
-        throw new DOMException("Full", "QuotaExceededError");
-      });
+    const write = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("Full", "QuotaExceededError");
+    });
     await render(
       <EssayPage
         address={{
@@ -45,10 +43,7 @@ describe("essay folds", () => {
       await section.click();
 
       await expect.element(section).toHaveAttribute("aria-expanded", "false");
-      expect(write).toHaveBeenCalledWith(
-        expect.any(String),
-        JSON.stringify([SECTION.id]),
-      );
+      expect(write).toHaveBeenCalledWith(expect.any(String), JSON.stringify([SECTION.id]));
 
       await section.click();
 

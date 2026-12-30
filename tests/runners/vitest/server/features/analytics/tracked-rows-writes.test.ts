@@ -55,9 +55,9 @@ describe(deleteTrackedRows, () => {
       actions: 1,
       errors: 1,
     });
-    await expect(
-      getDb().select({ id: errorGroups.id }).from(errorGroups),
-    ).resolves.toStrictEqual([{ id: shared }]);
+    await expect(getDb().select({ id: errorGroups.id }).from(errorGroups)).resolves.toStrictEqual([
+      { id: shared },
+    ]);
     await expect(
       getDb().select({ id: users.id }).from(users).where(eq(users.id, ada)),
     ).resolves.toStrictEqual([{ id: ada }]);

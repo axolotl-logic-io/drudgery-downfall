@@ -6,10 +6,7 @@ import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
-import {
-  errorEvents,
-  errorGroups,
-} from "@/server/shared/db/tables/tracked-errors.ts";
+import { errorEvents, errorGroups } from "@/server/shared/db/tables/tracked-errors.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { readReleaseIfSet } from "@/server/shared/env.ts";
 
@@ -51,18 +48,18 @@ function isOnDayOf(at: Date, column: SQL): SQL {
 
 // This is empty when the account is gone. An empty user_id means that nobody
 // was signed in, so an error from a deleted account isn't saved.
+// The lock keeps the account until the row is saved.
 function accountRow(account: UserId | undefined): SQL {
   if (account === undefined) {
     return sql`(select null::uuid as id, true as is_on) as account`;
   }
   return sql`(select ${users.id} as id, ${users.isAnalyticsOn} as is_on
-    from ${users} where ${users.id} = ${account}) as account`;
+    from ${users} where ${users.id} = ${account}
+    for key share) as account`;
 }
 
 function isFrom(account: UserId | undefined): SQL {
-  return account === undefined
-    ? sql`user_id is null`
-    : sql`user_id = ${account}`;
+  return account === undefined ? sql`user_id is null` : sql`user_id = ${account}`;
 }
 
 // Two first saves of one problem meet at the unique fingerprint, and the
@@ -96,10 +93,7 @@ async function saveGroup(
 
 // The lock keeps the grimoire until the row is saved, because the row can't
 // point to one that just went.
-function openGrimoire(
-  account: UserId | undefined,
-  id: GrimoireId | undefined,
-): SQL {
+function openGrimoire(account: UserId | undefined, id: GrimoireId | undefined): SQL {
   if (account === undefined || id === undefined) {
     return sql`null::uuid`;
   }
@@ -155,10 +149,7 @@ async function insertEvent(
 }
 
 // Every save takes its groups in the same order, so two saves can't deadlock.
-async function insertErrors(
-  tx: Transaction,
-  reports: readonly CountedReport[],
-): Promise<void> {
+async function insertErrors(tx: Transaction, reports: readonly CountedReport[]): Promise<void> {
   const [first, ...rest] = reports;
   if (first === undefined) {
     return;

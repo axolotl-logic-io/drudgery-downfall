@@ -9,7 +9,7 @@ import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { saveAction } from "@/server/features/analytics/action-event-writes.ts";
 import { saveLater } from "@/server/shared/analytics/save-later.ts";
-import { AppError, namedAppErrorCase } from "@/shared/app-error.ts";
+import { appErrorCaseOf } from "@/shared/app-error.ts";
 import { systemNow } from "@/shared/clock.ts";
 
 interface ActionPlace {
@@ -76,10 +76,7 @@ function recordOf(facts: ActionFacts): ActionRecord {
 
 function isSaved(result: unknown): boolean {
   return (
-    typeof result === "object" &&
-    result !== null &&
-    "kind" in result &&
-    result.kind === "saved"
+    typeof result === "object" && result !== null && "kind" in result && result.kind === "saved"
   );
 }
 
@@ -93,20 +90,10 @@ function isNextControlFlow(error: unknown): boolean {
 }
 
 function failureReason(error: unknown): ActionReason {
-  if (error instanceof AppError) {
-    return error.errorCase;
-  }
-  if (error instanceof Error && "digest" in error) {
-    return namedAppErrorCase(error.digest) ?? "unknown";
-  }
-  return "unknown";
+  return appErrorCaseOf(error) ?? "unknown";
 }
 
-function settle(
-  facts: ActionFacts,
-  outcome: ActionOutcome,
-  reason?: ActionReason,
-): void {
+function settle(facts: ActionFacts, outcome: ActionOutcome, reason?: ActionReason): void {
   facts.outcome = outcome;
   if (reason !== undefined) {
     facts.reason = reason;
@@ -118,11 +105,7 @@ function settleThrown(facts: ActionFacts, error: unknown): void {
     settle(facts, "failed", failureReason(error));
   } else if (facts.outcome === undefined) {
     // requireUser redirects someone who isn't signed in.
-    settle(
-      facts,
-      "refused",
-      facts.user === undefined ? "signed-out" : "unspecified",
-    );
+    settle(facts, "refused", facts.user === undefined ? "signed-out" : "unspecified");
   }
 }
 
@@ -152,8 +135,9 @@ async function lookedUp(
   }
 }
 
-// Call this inside refuseAppError, which turns some thrown errors into results.
-// The row is saved after the response, and can never change the result.
+// Actions call this through recordedAction or inside refuseAppError, which turn
+// some thrown errors into results. The row is saved after the response, and can
+// never change the result.
 async function recordAction<Result>(
   action: ActionName,
   run: (record: ActionRecord) => Promise<Result>,

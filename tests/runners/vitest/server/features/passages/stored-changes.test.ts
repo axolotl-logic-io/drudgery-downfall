@@ -7,9 +7,7 @@ import {
   storedChangesKit,
 } from "./stored-changes-test-kit.ts";
 
-const SAVED_TIME = expect.stringMatching(
-  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u,
-);
+const SAVED_TIME = expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u);
 
 describe("a change stores the keys that other releases read", () => {
   async function changed(
@@ -53,34 +51,24 @@ describe("a change stores the keys that other releases read", () => {
   });
 
   test("for an edit", async () => {
-    const { stored, before, after } = await changed(
-      await storedChangesKit(),
-      (id) => ({
-        kind: "edit",
-        id: TASK_ID.parse(id),
-        text: "Knead",
-        cadence: "monthly",
-      }),
-    );
+    const { stored, before, after } = await changed(await storedChangesKit(), (id) => ({
+      kind: "edit",
+      id: TASK_ID.parse(id),
+      text: "Knead",
+      cadence: "monthly",
+    }));
 
     expect(stored).toStrictEqual({ kind: "edit", before, after: after[0] });
   });
 
   test("for a split", async () => {
-    const { stored, before, after } = await changed(
-      await storedChangesKit(),
-      (id) => ({
-        kind: "split",
-        id: TASK_ID.parse(id),
-        texts: ["Weigh", "Sift", "Stir"],
-      }),
-    );
+    const { stored, before, after } = await changed(await storedChangesKit(), (id) => ({
+      kind: "split",
+      id: TASK_ID.parse(id),
+      texts: ["Weigh", "Sift", "Stir"],
+    }));
 
-    expect(after.map(({ text }) => text)).toStrictEqual([
-      "Weigh",
-      "Sift",
-      "Stir",
-    ]);
+    expect(after.map(({ text }) => text)).toStrictEqual(["Weigh", "Sift", "Stir"]);
     expect(stored).toStrictEqual({
       kind: "split",
       before,

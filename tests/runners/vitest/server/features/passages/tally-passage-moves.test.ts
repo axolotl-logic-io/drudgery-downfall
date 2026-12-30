@@ -1,9 +1,6 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import {
-  inTurn,
-  lockGrimoire,
-} from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
+import { inTurn, lockGrimoire } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
@@ -35,9 +32,7 @@ describe("a tally passage that moves to another grimoire", () => {
       ),
     ).resolves.toMatchObject({ passage: { id: passage.id, type: "tally" } });
 
-    await expect(tallyGrimoires(tally)).resolves.toStrictEqual([
-      destination.id,
-    ]);
+    await expect(tallyGrimoires(tally)).resolves.toStrictEqual([destination.id]);
     await expect(tasksOf(passage)).resolves.toMatchObject([
       { id: tally, grimoireId: destination.id, taskNumber: null },
     ]);
@@ -57,9 +52,7 @@ describe("a tally passage that moves to another grimoire", () => {
       ),
     ).resolves.toMatchObject({ passage: { id: passage.id, type: "task" } });
 
-    await expect(tallyGrimoires(tally)).resolves.toStrictEqual([
-      destination.id,
-    ]);
+    await expect(tallyGrimoires(tally)).resolves.toStrictEqual([destination.id]);
     await expect(tasksOf(passage)).resolves.toMatchObject([
       {
         id: tally,
@@ -93,12 +86,10 @@ describe("a tally passage that moves to another grimoire", () => {
           ),
       ),
     ).resolves.toMatchObject([
-      { value: "saved" },
+      { value: { kind: "saved" } },
       { value: { passage: { id: passage.id } } },
     ]);
 
-    await expect(tallyGrimoires(tally)).resolves.toStrictEqual([
-      destination.id,
-    ]);
+    await expect(tallyGrimoires(tally)).resolves.toStrictEqual([destination.id]);
   });
 });

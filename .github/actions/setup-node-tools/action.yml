@@ -4,6 +4,8 @@ runs:
   using: composite
   steps:
     - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      with:
+        env: false
       env:
         MISE_GITHUB_TOKEN: ${{ github.token }}
 
@@ -13,4 +15,4 @@ runs:
         key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
     - shell: bash
-      run: npm ci --no-audit --no-fund
+      run: mise exec -- npm ci --no-audit --no-fund

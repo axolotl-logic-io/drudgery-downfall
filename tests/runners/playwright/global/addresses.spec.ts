@@ -4,13 +4,10 @@ import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
 import { open } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
 test.describe("the site's addresses", () => {
-  test("old addresses lead to the pages that replaced them", async ({
-    page,
-    request,
-  }) => {
+  test("old addresses lead to the pages that replaced them", async ({ page, request }) => {
     await open(page, "/timer/setup");
     await expect(page).toHaveURL("/timer");
     await expect(
@@ -37,12 +34,8 @@ test.describe("the site's addresses", () => {
 
     expect(missing?.status()).toBe(HTTP_STATUS.notFound);
     await expect(
-      page
-        .getByRole("main")
-        .getByRole(...named("heading", t("problems.notFoundHeading"))),
+      page.getByRole("main").getByRole(...named("heading", t("problems.notFoundHeading"))),
     ).toBeVisible();
-    await expect(page.getByRole("banner")).toContainText(
-      t("sitePanel.placesLabel"),
-    );
+    await expect(page.getByRole("banner")).toContainText(t("sitePanel.placesLabel"));
   });
 });

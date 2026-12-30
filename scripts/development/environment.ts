@@ -1,10 +1,5 @@
 import { randomBytes } from "node:crypto";
-import {
-  appendFileSync,
-  existsSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseEnv } from "node:util";
 
@@ -13,22 +8,12 @@ const DEVELOPER_EMAIL = "developer@drudgery-downfall.test";
 const DEVELOPER_NAME = "Developer";
 
 function defaults(root: string): NodeJS.Dict<string> {
-  return parseEnv(
-    readFileSync(join(root, "scripts/development/local.env.example"), "utf8"),
-  );
+  return parseEnv(readFileSync(join(root, "scripts/development/local.env.example"), "utf8"));
 }
 
-function localSettings(
-  root: string,
-  overrides: NodeJS.ProcessEnv,
-): NodeJS.Dict<string> {
+function localSettings(root: string, overrides: NodeJS.ProcessEnv): NodeJS.Dict<string> {
   let settings: NodeJS.Dict<string> = {};
-  for (const name of [
-    ".env",
-    ".env.development",
-    ".env.local",
-    ".env.development.local",
-  ]) {
+  for (const name of [".env", ".env.development", ".env.local", ".env.development.local"]) {
     const file = join(root, name);
     if (existsSync(file)) {
       try {

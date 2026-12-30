@@ -1,10 +1,6 @@
 import { vi } from "vitest";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import {
-  addInvitee,
-  addMember,
-  addRemovedMember,
-} from "#tests/shared/stored-members-test-kit.ts";
+import { addInvitee, addMember, addRemovedMember } from "#tests/shared/stored-members-test-kit.ts";
 import { savedPassage } from "#tests/shared/test-database/data-test-kit.ts";
 import { readParagraphEditor } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
@@ -17,10 +13,7 @@ import {
 } from "#tests/shared/zotero/zotero-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
-import type {
-  ZoteroPassage,
-  ZoteroReference,
-} from "@/domain/features/zotero/zotero-passage.ts";
+import type { ZoteroPassage, ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import {
   editZoteroReference,
@@ -41,9 +34,7 @@ const THREE_BOOKS = [
   { bib: bookBib("Morrison, Toni", "Beloved") },
 ];
 
-async function sharedZoteroGrimoire(
-  options: Parameters<typeof zoteroGrimoire>[1],
-): Promise<{
+async function sharedZoteroGrimoire(options: Parameters<typeof zoteroGrimoire>[1]): Promise<{
   readonly grimoire: ZoteroGrimoire;
   readonly member: User;
   readonly outsiders: readonly User[];
@@ -62,15 +53,11 @@ async function sharedZoteroGrimoire(
   return { grimoire, member, outsiders: [invitee, removed, stranger] };
 }
 
-function entriesOf({
-  references,
-}: Pick<ZoteroPassage, "references">): string[] {
+function entriesOf({ references }: Pick<ZoteroPassage, "references">): string[] {
   return references.map(({ entry }) => plainText(entry));
 }
 
-function authorsOf(
-  references: readonly Pick<ZoteroReference, "entry">[],
-): string[] {
+function authorsOf(references: readonly Pick<ZoteroReference, "entry">[]): string[] {
   return references.map(({ entry }) => {
     const text = plainText(entry);
     return text.slice(0, text.indexOf(","));
@@ -78,28 +65,19 @@ function authorsOf(
 }
 
 async function authorsIn(grimoire: ZoteroGrimoire): Promise<string[]> {
-  return authorsOf(
-    (await zoteroPassageOf(grimoire.owner, grimoire)).references,
-  );
+  return authorsOf((await zoteroPassageOf(grimoire.owner, grimoire)).references);
 }
 
-async function referenceBy(
-  grimoire: ZoteroGrimoire,
-  author: string,
-): Promise<ZoteroReference> {
+async function referenceBy(grimoire: ZoteroGrimoire, author: string): Promise<ZoteroReference> {
   const { references } = await zoteroPassageOf(grimoire.owner, grimoire);
-  const reference = references.find(({ entry }) =>
-    plainText(entry).startsWith(author),
-  );
+  const reference = references.find(({ entry }) => plainText(entry).startsWith(author));
   requireTestCondition(reference !== undefined, `No reference by ${author}`);
   return reference;
 }
 
 function answerWithTooManyItems(): void {
   vi.spyOn(globalThis, "fetch")
-    .mockResolvedValueOnce(
-      Response.json({ key: "READING1", data: { name: "Reading" } }),
-    )
+    .mockResolvedValueOnce(Response.json({ key: "READING1", data: { name: "Reading" } }))
     .mockResolvedValueOnce(
       Response.json([], {
         headers: [
@@ -116,11 +94,7 @@ function move(
   { id: referenceId }: ZoteroReference,
   before?: ZoteroReference,
 ): ReturnType<typeof moveZoteroReference> {
-  return moveZoteroReference(
-    user.id,
-    { grimoireId, passageId, referenceId },
-    before?.id,
-  );
+  return moveZoteroReference(user.id, { grimoireId, passageId, referenceId }, before?.id);
 }
 
 function editReference(
@@ -129,11 +103,7 @@ function editReference(
   { id: referenceId }: ZoteroReference,
   change: Parameters<typeof editZoteroReference>[2],
 ): ReturnType<typeof editZoteroReference> {
-  return editZoteroReference(
-    user.id,
-    { grimoireId, passageId, referenceId },
-    change,
-  );
+  return editZoteroReference(user.id, { grimoireId, passageId, referenceId }, change);
 }
 
 function sync(

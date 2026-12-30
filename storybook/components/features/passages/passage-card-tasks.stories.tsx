@@ -1,13 +1,9 @@
 import { createRef, type JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import {
-  TASK_PASSAGE_TASKS,
-  TASKS,
-  THESIS_ID,
-} from "#storybook/shared/passages.ts";
-import { PassageCardTasks } from "@/client/features/passages/passage-card-tasks.tsx";
+import { TASK_PASSAGE_TASKS, TASKS, THESIS_ID } from "#storybook/shared/passages.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import { PassageCardTasks } from "@/web/features/passages/passage-card-tasks.tsx";
 
 const ROWS: JSX.Element = (
   <ul className="px-1.5">

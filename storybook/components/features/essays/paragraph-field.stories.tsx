@@ -1,13 +1,9 @@
 import { createRef, type JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import {
-  CITATION,
-  CURRENT_PARAGRAPH,
-  INTRO_PARAGRAPH,
-} from "#storybook/shared/essays.ts";
+import { CITATION, CURRENT_PARAGRAPH, INTRO_PARAGRAPH } from "#storybook/shared/essays.ts";
 import { StoryState } from "#storybook/shared/story-state.tsx";
-import { ParagraphField } from "@/client/features/essays/paragraph-field.tsx";
+import { ParagraphField } from "@/web/features/essays/paragraph-field.tsx";
 
 const ACTIONS = { onCaret: fn(), onCitation: fn() };
 
@@ -15,10 +11,7 @@ function field(
   state: "idle" | "busy",
 ): (draft: string, onText: (text: string) => void) => JSX.Element {
   const fieldRef = createRef<HTMLDivElement>();
-  return function paragraphField(
-    draft: string,
-    onText: (text: string) => void,
-  ): JSX.Element {
+  return function paragraphField(draft: string, onText: (text: string) => void): JSX.Element {
     return (
       <ParagraphField
         draft={draft}
@@ -43,9 +36,7 @@ const meta = preview.meta({
 });
 
 export const WithCitation = meta.story({
-  render: () => (
-    <StoryState initial={CURRENT_PARAGRAPH.text} view={WITH_CITATION} />
-  ),
+  render: () => <StoryState initial={CURRENT_PARAGRAPH.text} view={WITH_CITATION} />,
 });
 
 export const Empty = meta.story({

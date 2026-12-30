@@ -2,10 +2,7 @@ import type { JSX } from "react";
 import type { PartialStoryFn } from "storybook/internal/csf";
 import preview from "#.storybook/preview.tsx";
 import { t } from "#tests/shared/site-text.ts";
-import {
-  PassageEmpty,
-  PassageSection,
-} from "@/client/features/passages/passage-heading.tsx";
+import { PassageEmpty, PassageSection } from "@/web/features/passages/passage-heading.tsx";
 
 const meta = preview.meta({
   component: PassageSection,

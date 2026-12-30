@@ -1,10 +1,8 @@
-import { answerCli, cliAnswer } from "@/server/features/cli/cli-access.ts";
+import { answerCli } from "@/server/features/cli/cli-access.ts";
+import { privateJson } from "@/shared/private-json.ts";
 
 export function GET(request: Request): Promise<Response> {
-  return answerCli(
-    request,
-    undefined,
-    ({ name, email, isAdmin, permissions }) =>
-      Promise.resolve(cliAnswer({ name, email, isAdmin, permissions })),
+  return answerCli(request, undefined, ({ name, email, isAdmin, permissions }) =>
+    Promise.resolve(privateJson({ name, email, isAdmin, permissions })),
   );
 }

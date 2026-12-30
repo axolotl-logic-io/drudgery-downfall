@@ -1,0 +1,23 @@
+import { useInput } from "ink";
+import type { JSX } from "react";
+import { ScrolledText } from "@/cli/drudgery-dashboard/base/scrolled-text.tsx";
+import { feedbackText } from "@/cli/shared/read-feedback.ts";
+import type { SentFeedback } from "@/domain/features/feedback/feedback-list.ts";
+
+interface FeedbackViewProps {
+  readonly sent: SentFeedback;
+  readonly height: number;
+  readonly onClose: () => void;
+}
+
+/** One person's feedback in full. */
+function FeedbackView({ sent, height, onClose }: FeedbackViewProps): JSX.Element {
+  useInput((_input, key) => {
+    if (key.escape || key.backspace) {
+      onClose();
+    }
+  });
+  return <ScrolledText height={height} text={feedbackText(sent)} />;
+}
+
+export { FeedbackView };

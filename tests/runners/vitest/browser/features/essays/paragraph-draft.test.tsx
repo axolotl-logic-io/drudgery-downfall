@@ -8,14 +8,10 @@ import { push, replace } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { saveParagraphAction } from "@/actions/features/essays/essay-actions.ts";
-import { TrailBand } from "@/client/features/site/trail-band.tsx";
-import { essayPath } from "@/client/shared/features/essays/essay-path.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
-import {
-  ESSAY_ADDRESS,
-  ESSAY_TITLE,
-  paragraphEditor,
-} from "./paragraph-editor-test-kit.tsx";
+import { TrailBand } from "@/web/features/site/trail-band.tsx";
+import { essayPath } from "@/web/shared/features/essays/essay-path.ts";
+import { ESSAY_ADDRESS, ESSAY_TITLE, paragraphEditor } from "./paragraph-editor-test-kit.tsx";
 
 const PARAGRAPH: ParagraphView = {
   id: sampleNodeId(),
@@ -69,9 +65,7 @@ describe("opening a paragraph", () => {
 
     await userEvent.keyboard(" The towns rebuilt.");
 
-    await expect
-      .element(field)
-      .toHaveTextContent("The roads closed. The towns rebuilt.");
+    await expect.element(field).toHaveTextContent("The roads closed. The towns rebuilt.");
   });
 });
 
@@ -102,9 +96,7 @@ describe("paragraph draft", () => {
       savedBy: "Fern",
       savedAt: new Date("2026-08-01T12:00:00Z"),
     });
-    await page
-      .getByRole(...named("button", t("essay.acceptNewerText")))
-      .click();
+    await page.getByRole(...named("button", t("essay.acceptNewerText"))).click();
 
     await expect.element(field).toHaveTextContent("The roads reopened.");
     await expect.element(field).toHaveFocus();
@@ -134,9 +126,7 @@ describe("paragraph draft", () => {
       next: undefined,
     });
 
-    await expect
-      .element(page.getByText(t("essay.paragraphSaved")))
-      .toBeVisible();
+    await expect.element(page.getByText(t("essay.paragraphSaved"))).toBeVisible();
 
     const change = holdAction(vi.mocked(saveParagraphAction));
     await field.fill("The towns rebuilt slowly.");
@@ -201,9 +191,7 @@ describe("paragraph draft", () => {
     await save.click();
     await refused.called;
     refused.answer({ ...CONFLICT, latest: undefined });
-    await page
-      .getByRole(...named("button", t("essay.acceptNewerText")))
-      .click();
+    await page.getByRole(...named("button", t("essay.acceptNewerText"))).click();
 
     expect(replace).toHaveBeenCalledWith(essayPath(ESSAY_ADDRESS));
     await expect.element(saveAnyway).not.toBeInTheDocument();
@@ -213,13 +201,9 @@ describe("paragraph draft", () => {
   test("the text is read-only while the next paragraph loads", async () => {
     const paragraphs = [PARAGRAPH, NEXT];
     const next = Promise.withResolvers<JSX.Element>();
-    const { rerender } = await renderInSite(
-      paragraphEditor(PARAGRAPH, { paragraphs }),
-    );
+    const { rerender } = await renderInSite(paragraphEditor(PARAGRAPH, { paragraphs }));
     push.mockImplementationOnce(() => {
-      startTransition(() =>
-        rerender(<React.Fragment key="next">{next.promise}</React.Fragment>),
-      );
+      startTransition(() => rerender(<React.Fragment key="next">{next.promise}</React.Fragment>));
     });
     await page.getByRole(...named("button", t("essay.next"))).click();
 

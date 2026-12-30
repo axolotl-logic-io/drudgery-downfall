@@ -11,15 +11,15 @@ const NO_SCHEMA_CHANGES = /^No schema changes, nothing to migrate/mu;
 
 async function checkSchema(): Promise<void> {
   const subprocess = createSubprocesses(SCHEMA_CHECK_BUDGET);
-  const scratch = await mkdtemp(
-    path.join(tmpdir(), "drudgery-downfall-schema-"),
-  );
+  const scratch = await mkdtemp(path.join(tmpdir(), "drudgery-downfall-schema-"));
   try {
     const migrationsFolder = path.join(scratch, "drizzle");
     await cp(path.join(ROOT, "drizzle"), migrationsFolder, {
       recursive: true,
     });
     await symlink(path.join(ROOT, "src"), path.join(scratch, "src"), "dir");
+    // Drizzle Kit reads the @/ alias from the folder that it runs in.
+    await symlink(path.join(ROOT, "tsconfig.json"), path.join(scratch, "tsconfig.json"));
     readMigrationFiles({ migrationsFolder });
 
     const config = path.join(ROOT, "drizzle.config.ts");

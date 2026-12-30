@@ -4,7 +4,7 @@ import { THESIS_ID } from "#storybook/shared/passages.ts";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { inviteToGrimoireAction } from "@/actions/features/grimoires/membership-actions.ts";
-import { InviteForm } from "@/client/features/grimoires/grimoire-invite-form.tsx";
+import { InviteForm } from "@/web/features/grimoires/grimoire-invite-form.tsx";
 
 const EMAIL = "mary@example.com";
 
@@ -13,9 +13,7 @@ async function invite({ canvas, userEvent }: PlayContext): Promise<void> {
     canvas.getByRole("textbox", { name: t("grimoireMembers.emailLabel") }),
     EMAIL,
   );
-  await userEvent.click(
-    canvas.getByRole("button", { name: t("grimoireMembers.invite") }),
-  );
+  await userEvent.click(canvas.getByRole("button", { name: t("grimoireMembers.invite") }));
 }
 
 const meta = preview.meta({

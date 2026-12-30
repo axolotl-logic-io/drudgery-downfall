@@ -2,10 +2,7 @@ import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
 import type { EssayOutline } from "@/domain/features/essays/essay-outline.ts";
 import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
 import type { OutlineNode } from "@/domain/features/essays/outline.ts";
-import type {
-  ParagraphEditorView,
-  ParagraphTarget,
-} from "@/domain/features/essays/paragraph.ts";
+import type { ParagraphEditorView, ParagraphTarget } from "@/domain/features/essays/paragraph.ts";
 import { toCitation } from "@/server/features/essays/citation-reads.ts";
 import type { EssayContent } from "@/server/features/essays/essay-content-reads.ts";
 import { flattenEssay } from "@/server/features/essays/essay-export.ts";
@@ -22,10 +19,7 @@ import {
   outlineChildren,
   outlineSummary,
 } from "@/shared/features/essays/outline.ts";
-import {
-  citationText,
-  paragraphText,
-} from "@/shared/features/essays/paragraph.ts";
+import { citationText, paragraphText } from "@/shared/features/essays/paragraph.ts";
 import { prosePreview } from "@/shared/features/essays/prose.ts";
 import { datesUpTo } from "@/shared/local-date.ts";
 
@@ -45,12 +39,7 @@ function essayOutline(content: EssayContent): EssayOutline {
         id: row.id,
         text: citationText(row),
       }));
-      return [
-        [
-          node.id,
-          paragraphText({ text: prosePreview(node.content), citations }),
-        ],
-      ];
+      return [[node.id, paragraphText({ text: prosePreview(node.content), citations })]];
     }),
   );
   const shown = new Set(visible.map(({ id }) => id));
@@ -85,13 +74,7 @@ function paragraphEditor(
     if (node.kind !== "paragraph") {
       return [];
     }
-    return [
-      paragraphView(
-        node,
-        sectionName(byId, node.parentId),
-        byParagraph.get(node.id) ?? [],
-      ),
-    ];
+    return [paragraphView(node, sectionName(byId, node.parentId), byParagraph.get(node.id) ?? [])];
   });
   const sections = visible.flatMap((node): OutlineNode[] => {
     if (node.kind !== "section") {
@@ -125,9 +108,7 @@ function paragraphEditor(
     ...common,
     current: undefined,
     canJoin: false,
-    index: visible
-      .slice(0, place.index)
-      .filter(({ kind }) => kind === "paragraph").length,
+    index: visible.slice(0, place.index).filter(({ kind }) => kind === "paragraph").length,
     section: sectionName(byId, place.parentId),
     sectionId: place.parentId,
   };

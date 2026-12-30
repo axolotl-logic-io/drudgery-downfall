@@ -3,15 +3,8 @@ import { describe, expect, test } from "vitest";
 import { listPendingGrimoires } from "#tests/runners/vitest/server/shared/grimoire-list-test-kit.ts";
 import { emailedInvitationToken } from "#tests/runners/vitest/server/shared/grimoire-members-test-kit.ts";
 import { writeWhileHeld } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
-import {
-  accountOf,
-  invite,
-  ownerWithTwoGrimoires,
-} from "#tests/shared/stored-members-test-kit.ts";
-import {
-  testAddress,
-  testUser,
-} from "#tests/shared/test-database/user-test-kit.ts";
+import { accountOf, invite, ownerWithTwoGrimoires } from "#tests/shared/stored-members-test-kit.ts";
+import { testAddress, testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
@@ -62,9 +55,7 @@ describe("an invitation sent while its invitee joins", () => {
 
     const [, invited] = await writeWhileHeld(
       async (tx, startWrites) => {
-        await tx
-          .insert(grimoireMembers)
-          .values({ grimoireId: grimoire.id, userId: user.id });
+        await tx.insert(grimoireMembers).values({ grimoireId: grimoire.id, userId: user.id });
         await startWrites();
         await tx.delete(grimoireMembers).where(membership);
       },
@@ -89,16 +80,12 @@ describe("an invitation sent beside another", () => {
     await expect(
       writeWhileHeld(
         async (tx, startWrites) => {
-          await tx
-            .insert(users)
-            .values({ email: address, accountState: "invited" });
+          await tx.insert(users).values({ email: address, accountState: "invited" });
           await startWrites();
         },
         () => invite(owner, first.id, address),
       ),
-    ).resolves.toStrictEqual([
-      { status: "fulfilled", value: { kind: "invited" } },
-    ]);
+    ).resolves.toStrictEqual([{ status: "fulfilled", value: { kind: "invited" } }]);
 
     const invitee = await accountOf(address);
 
@@ -112,9 +99,7 @@ describe("an invitation sent beside another", () => {
   });
 
   test("from each of several grimoires at once makes one account with every invitation", async () => {
-    const inviters = await Promise.all(
-      Array.from({ length: MANY }, ownerWithTwoGrimoires),
-    );
+    const inviters = await Promise.all(Array.from({ length: MANY }, ownerWithTwoGrimoires));
     const address = testAddress();
     const answers = await Promise.all(
       inviters.map(({ owner, first }) => invite(owner, first.id, address)),
@@ -125,11 +110,9 @@ describe("an invitation sent beside another", () => {
       .from(grimoireInvitations)
       .where(eq(grimoireInvitations.inviteeId, invitee.id));
 
-    expect(new Set(answers.map(({ kind }) => kind))).toStrictEqual(
-      new Set(["invited"]),
+    expect(new Set(answers.map(({ kind }) => kind))).toStrictEqual(new Set(["invited"]));
+    expect(new Set(invitations.map(({ grimoireId }) => grimoireId))).toStrictEqual(
+      new Set(inviters.map(({ first }) => first.id)),
     );
-    expect(
-      new Set(invitations.map(({ grimoireId }) => grimoireId)),
-    ).toStrictEqual(new Set(inviters.map(({ first }) => first.id)));
   });
 });

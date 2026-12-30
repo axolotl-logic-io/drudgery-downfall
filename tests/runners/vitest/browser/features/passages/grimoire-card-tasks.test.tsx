@@ -12,8 +12,8 @@ import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
-import { GrimoireCardTasks } from "@/client/features/passages/grimoire-card-tasks.tsx";
 import type { Task } from "@/domain/features/passages/task.ts";
+import { GrimoireCardTasks } from "@/web/features/passages/grimoire-card-tasks.tsx";
 
 const GRIMOIRE_ID = sampleGrimoireId();
 const GRIMOIRE_NAME = "Travel";
@@ -45,15 +45,7 @@ const INK = sampleTask({
   text: "Order printer ink",
   checkedOff: true,
 });
-const CONTENTS: readonly Task[] = [
-  WATER,
-  PASSPORT,
-  DENTIST,
-  STRETCH,
-  MAPS,
-  BAGS,
-  INK,
-];
+const CONTENTS: readonly Task[] = [WATER, PASSPORT, DENTIST, STRETCH, MAPS, BAGS, INK];
 
 async function renderCard(): Promise<void> {
   await renderInSite(
@@ -82,25 +74,20 @@ function card(): Locator {
 }
 
 function checkboxOf({ text }: Task): Locator {
-  return card()
-    .getByRole("listitem")
-    .filter({ hasText: text })
-    .getByRole("checkbox");
+  return card().getByRole("listitem").filter({ hasText: text }).getByRole("checkbox");
 }
 
 describe("the tasks on a card of the Grimoires page", () => {
-  test("lists every open task and checked-off recurring task, past the first few", async () => {
+  test("lists every open task, past the first few, and no checked-off task, even a recurring one", async () => {
     await renderCard();
 
     await expect.element(checkboxOf(BAGS)).toBeVisible();
-    await expect.element(checkboxOf(WATER)).toBeChecked();
+    await expect.element(card().getByText(WATER.text)).not.toBeInTheDocument();
     await expect.element(card().getByText(INK.text)).not.toBeInTheDocument();
-    expect(card().getByRole("checkbox").elements()).toHaveLength(
-      CONTENTS.length - 1,
-    );
+    expect(card().getByRole("checkbox").elements()).toHaveLength(CONTENTS.length - 2);
   });
 
-  test("keeps focus on a recurring task's checkbox while its check-off saves", async () => {
+  test("moves focus to the next task's checkbox when a recurring task leaves", async () => {
     const check = holdAction(vi.mocked(changeTaskAction));
     await renderCard();
     checkboxOf(STRETCH).element().focus();
@@ -114,19 +101,8 @@ describe("the tasks on a card of the Grimoires page", () => {
         change: { kind: "check", id: STRETCH.id, checkedOff: true },
       },
     ]);
-    await expect.element(checkboxOf(STRETCH)).toBeChecked();
-    await expect.element(checkboxOf(STRETCH)).toHaveFocus();
-    await expect
-      .element(checkboxOf(STRETCH))
-      .toHaveAttribute("aria-disabled", "true");
-
-    await userEvent.keyboard(" ");
-
-    expect(changeTaskAction).toHaveBeenCalledExactlyOnceWith({
-      grimoireId: GRIMOIRE_ID,
-      passageId: TASKS.id,
-      change: { kind: "check", id: STRETCH.id, checkedOff: true },
-    });
+    await expect.element(card().getByText(STRETCH.text)).not.toBeInTheDocument();
+    await expect.element(checkboxOf(MAPS)).toHaveFocus();
 
     check.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, 1));
   });
@@ -139,9 +115,7 @@ describe("the tasks on a card of the Grimoires page", () => {
     await userEvent.keyboard(" ");
 
     await expect(check.called).resolves.toHaveLength(1);
-    await expect
-      .element(card().getByText(PASSPORT.text))
-      .not.toBeInTheDocument();
+    await expect.element(card().getByText(PASSPORT.text)).not.toBeInTheDocument();
     await expect.element(checkboxOf(DENTIST)).toHaveFocus();
 
     check.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, 1));

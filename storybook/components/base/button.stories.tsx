@@ -1,6 +1,6 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import { Button } from "@/client/base/button.tsx";
+import { Button } from "@/web/base/button.tsx";
 
 const meta = preview.meta({
   component: Button,
@@ -58,6 +58,10 @@ export const Excerpt = meta.story({
     children: "Surviving herbarium sheets preserve handwritten ink notes.",
     variant: "excerpt",
   },
+});
+
+export const Title = meta.story({
+  args: { children: "Recurring tasks", variant: "title" },
 });
 
 export const PanelItem = meta.story({

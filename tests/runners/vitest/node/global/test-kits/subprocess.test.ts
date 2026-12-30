@@ -7,9 +7,7 @@ const CANCELLED_FAILURE =
   /killed=true, signal=SIGKILL, exit code=null.*\nstdout \(last lines\):\nready\nstderr \(last lines\):\nwaiting/u;
 
 describe("test subprocesses", () => {
-  test("reports both output streams and the exit code of a failed command", async ({
-    signal,
-  }) => {
+  test("reports both output streams and the exit code of a failed command", async ({ signal }) => {
     const command = subprocesses().run(
       "sh",
       ["-c", "printf 'setup output\\n'; printf 'setup error\\n' >&2; exit 23"],

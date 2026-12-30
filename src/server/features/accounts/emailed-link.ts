@@ -17,9 +17,7 @@ function linkOrigin(): string {
     url.password !== "" ||
     url.href !== `${url.origin}/`
   ) {
-    throw new Error(
-      "The configured site origin must be an HTTP or HTTPS origin.",
-    );
+    throw new Error("The configured site origin must be an HTTP or HTTPS origin.");
   }
   return url.origin;
 }

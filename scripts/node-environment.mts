@@ -13,9 +13,7 @@ const TEXT_SETTINGS = {
   siteUrl: "DRUDGERY_DOWNFALL_URL",
 } as const;
 
-function processSetting(
-  setting: keyof typeof TEXT_SETTINGS,
-): string | undefined {
+function processSetting(setting: keyof typeof TEXT_SETTINGS): string | undefined {
   const name = TEXT_SETTINGS[setting];
   const value: unknown = env[name];
   if (value === undefined || typeof value === "string") {
@@ -43,9 +41,4 @@ function updateProcessEnvironment(settings: Record<string, string>): void {
   Object.assign(env, settings);
 }
 
-export {
-  developmentPortSetting,
-  inheritedEnvironment,
-  processSetting,
-  updateProcessEnvironment,
-};
+export { developmentPortSetting, inheritedEnvironment, processSetting, updateProcessEnvironment };

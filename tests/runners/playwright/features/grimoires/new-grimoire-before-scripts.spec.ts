@@ -1,10 +1,7 @@
 import { expect } from "@playwright/test";
 import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { addSession } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
-import {
-  click,
-  open as openPage,
-} from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { click, open as openPage } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
@@ -29,8 +26,6 @@ test.describe("the Grimoires page while its scripts load", () => {
     const opened = click(open);
     releaseScripts();
     await opened;
-    await expect(
-      page.getByRole(...named("dialog", t("newGrimoire.title"))),
-    ).toBeVisible();
+    await expect(page.getByRole(...named("dialog", t("newGrimoire.title")))).toBeVisible();
   });
 });

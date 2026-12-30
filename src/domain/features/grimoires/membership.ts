@@ -1,14 +1,10 @@
-import type {
-  ActionResult,
-  SavedAction,
-} from "@/domain/shared/action-result.ts";
+import type { ActionResult, SavedAction } from "@/domain/shared/action-result.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import type { PENDING_FIELDS } from "@/server/features/grimoires/pending-invitation-reads.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
 
 type GrimoireSharing =
-  | { readonly kind: "private" | "shared" }
-  | { readonly kind: "joined"; readonly owner: string };
+  { readonly kind: "private" | "shared" } | { readonly kind: "joined"; readonly owner: string };
 
 interface RemovedPerson extends SavedAction {
   readonly removed: "member" | "invitation";

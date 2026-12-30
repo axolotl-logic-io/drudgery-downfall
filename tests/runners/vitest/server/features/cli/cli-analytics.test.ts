@@ -51,9 +51,7 @@ describe("drudgery analytics export", () => {
     const folder = scratchDirectory("cli-export");
     const file = join(folder, "mine.json");
 
-    await expect(
-      drudgery("analytics", "export", "--output", file),
-    ).resolves.toStrictEqual({
+    await expect(drudgery("analytics", "export", "--output", file)).resolves.toStrictEqual({
       status: 0,
       stdout: `Saved to ${file}\n`,
       stderr: "",
@@ -61,7 +59,6 @@ describe("drudgery analytics export", () => {
     const saved = await savedExport(file);
     expect(saved.accountId).toBe(ada.id);
     expect(JSON.stringify(saved)).not.toContain(ben.id);
-    // biome-ignore lint/suspicious/noBitwiseOperators: file modes are bits
     expect((await stat(file)).mode & ANY_ACCESS).toBe(0);
     await expect(readdir(folder)).resolves.toStrictEqual(["mine.json"]);
   });
@@ -90,9 +87,7 @@ describe("drudgery analytics export", () => {
     const file = join(scratchDirectory("cli-export-taken"), "mine.json");
     await writeFile(file, "My notes");
 
-    await expect(
-      drudgery("analytics", "export", "--output", file),
-    ).resolves.toStrictEqual({
+    await expect(drudgery("analytics", "export", "--output", file)).resolves.toStrictEqual({
       status: 1,
       stdout: "",
       stderr: `There is already a file at ${file}. To use another name, add --output FILE.\n`,
@@ -103,16 +98,13 @@ describe("drudgery analytics export", () => {
   test("saves nothing when the download stops early", async () => {
     await signInToCli(site.origin(), await testUser());
     const folder = scratchDirectory("cli-export-cut");
-    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
-      new Response('{"actions":['),
-    );
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response('{"actions":['));
 
     await expect(
       drudgery("analytics", "export", "--output", join(folder, "mine.json")),
     ).resolves.toMatchObject({
       status: 1,
-      stderr:
-        "The download stopped before the end, so nothing was saved. Try again.\n",
+      stderr: "The download stopped before the end, so nothing was saved. Try again.\n",
     });
     await expect(readdir(folder)).resolves.toStrictEqual([]);
   });
@@ -120,12 +112,7 @@ describe("drudgery analytics export", () => {
   test("says when the file can't be saved", async () => {
     await signInToCli(site.origin(), await testUser());
     const file = join(scratchDirectory("cli-export-lost"), "none", "mine.json");
-    const { status, stderr } = await drudgery(
-      "analytics",
-      "export",
-      "--output",
-      file,
-    );
+    const { status, stderr } = await drudgery("analytics", "export", "--output", file);
 
     expect(status).toBe(1);
     expect(stderr).toContain("The file can't be saved. ENOENT");
@@ -148,7 +135,7 @@ describe("drudgery analytics usage", () => {
       "--period",
       "week",
     );
-    expect(stdout).toBe(`Since 2026-06-01 (UTC), without test accounts
+    expect(stdout).toBe(`Since 2026-06-01 (UTC), with admins, without test accounts
 
 Active accounts
 Starts on   Accounts
@@ -169,6 +156,18 @@ None.
 `);
   });
 
+  test("leaves admins out when asked", async () => {
+    const admin = await adminSignedIn();
+    await saveView(admin.id, "2026-06-09T12:00:00Z", { route: "/timer" });
+    const ben = await testUser();
+    await saveView(ben.id, "2026-06-09T12:00:00Z", { route: "/essays" });
+
+    const { stdout } = await drudgery("analytics", "usage", "--exclude-admins");
+    expect(stdout).toContain("without admins, without test accounts");
+    expect(stdout).toContain("/essays");
+    expect(stdout).not.toContain("/timer");
+  });
+
   test("refuses a start that it can't use", async () => {
     await adminSignedIn();
     const refused = {
@@ -177,18 +176,16 @@ None.
         "--since takes a date such as 2026-06-01, or a number of days such as 30d. It can go back 90 days.\n",
     };
 
-    await expect(
-      drudgery("analytics", "usage", "--since", "91d"),
-    ).resolves.toMatchObject(refused);
-    await expect(
-      drudgery("analytics", "usage", "--since", "2026-06-31"),
-    ).resolves.toMatchObject(refused);
-    await expect(
-      drudgery("analytics", "usage", "--since", "2026-06-11"),
-    ).resolves.toMatchObject(refused);
-    await expect(
-      drudgery("analytics", "usage", "--since", "90d"),
-    ).resolves.toMatchObject({ status: 0 });
+    await expect(drudgery("analytics", "usage", "--since", "91d")).resolves.toMatchObject(refused);
+    await expect(drudgery("analytics", "usage", "--since", "2026-06-31")).resolves.toMatchObject(
+      refused,
+    );
+    await expect(drudgery("analytics", "usage", "--since", "2026-06-11")).resolves.toMatchObject(
+      refused,
+    );
+    await expect(drudgery("analytics", "usage", "--since", "90d")).resolves.toMatchObject({
+      status: 0,
+    });
   });
 });
 
@@ -214,15 +211,13 @@ describe("drudgery analytics health", () => {
     await adminSignedIn();
     const missing = {
       status: 1,
-      stderr:
-        "There is no error with this ID. To list the IDs, run: drudgery analytics health\n",
+      stderr: "There is no error with this ID. To list the IDs, run: drudgery analytics health\n",
     };
 
-    await expect(
-      drudgery("analytics", "error", crypto.randomUUID()),
-    ).resolves.toStrictEqual({ stdout: "", ...missing });
-    await expect(
-      drudgery("analytics", "error", "../usage"),
-    ).resolves.toMatchObject(missing);
+    await expect(drudgery("analytics", "error", crypto.randomUUID())).resolves.toStrictEqual({
+      stdout: "",
+      ...missing,
+    });
+    await expect(drudgery("analytics", "error", "../usage")).resolves.toMatchObject(missing);
   });
 });

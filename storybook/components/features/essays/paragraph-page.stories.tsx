@@ -3,9 +3,9 @@ import preview from "#.storybook/preview.tsx";
 import { ADDRESS, INTRO_PARAGRAPH } from "#storybook/shared/essays.ts";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { StoryState } from "#storybook/shared/story-state.tsx";
-import { Button } from "@/client/base/button.tsx";
-import { ParagraphPage } from "@/client/features/essays/paragraph-page.tsx";
 import type { ParagraphEditorView } from "@/domain/features/essays/paragraph.ts";
+import { Button } from "@/web/base/button.tsx";
+import { ParagraphPage } from "@/web/features/essays/paragraph-page.tsx";
 
 const REMOVE = "Story control: remove the paragraph";
 
@@ -53,12 +53,7 @@ const meta = preview.meta({ component: ParagraphPage, args: ARGS });
 export const Editing = meta.story({});
 
 export const Removed = meta.story({
-  render: () => (
-    <StoryState<ParagraphEditorView | undefined>
-      initial={VIEW}
-      view={removablePage}
-    />
-  ),
+  render: () => <StoryState<ParagraphEditorView | undefined> initial={VIEW} view={removablePage} />,
   play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
     await userEvent.click(canvas.getByRole("button", { name: REMOVE }));
     await canvas.findByRole("alert");

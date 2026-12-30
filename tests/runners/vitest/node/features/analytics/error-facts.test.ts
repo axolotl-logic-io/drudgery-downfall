@@ -1,35 +1,27 @@
 import { DrizzleQueryError } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import {
-  browserErrorFacts,
-  serverErrorFacts,
-} from "@/server/shared/analytics/error-facts.ts";
+import { browserErrorFacts, serverErrorFacts } from "@/server/shared/analytics/error-facts.ts";
 
 const SECRET = "marked-secret";
 const FIRST_FRAME = /^at /u;
 
 function postgresFailure(): Error {
-  return Object.assign(
-    new Error(`invalid input syntax for type uuid: "${SECRET}"`),
-    {
-      name: "error",
-      code: "22P02",
-      table: "tasks",
-      constraint: "tasks_pkey",
-      detail: `Key (text)=(${SECRET}) already exists.`,
-      hint: `Try ${SECRET}`,
-      where: `unnamed portal parameter $1 = '${SECRET}'`,
-    },
-  );
+  return Object.assign(new Error(`invalid input syntax for type uuid: "${SECRET}"`), {
+    name: "error",
+    code: "22P02",
+    table: "tasks",
+    constraint: "tasks_pkey",
+    detail: `Key (text)=(${SECRET}) already exists.`,
+    hint: `Try ${SECRET}`,
+    where: `unnamed portal parameter $1 = '${SECRET}'`,
+  });
 }
 
 const QUERY = "select $1::uuid";
 
 describe(serverErrorFacts, () => {
   test("keeps a query without its parameters or Postgres's own details", () => {
-    const facts = serverErrorFacts(
-      new DrizzleQueryError(QUERY, [SECRET], postgresFailure()),
-    );
+    const facts = serverErrorFacts(new DrizzleQueryError(QUERY, [SECRET], postgresFailure()));
 
     expect(JSON.stringify(facts)).not.toContain(SECRET);
     expect(facts).toMatchObject({
@@ -94,9 +86,7 @@ describe(serverErrorFacts, () => {
   });
 
   test("drops a query from a message that repeats it", () => {
-    const facts = serverErrorFacts(
-      new Error(`Gave up: Failed query: ${QUERY}\nparams: ${SECRET}`),
-    );
+    const facts = serverErrorFacts(new Error(`Gave up: Failed query: ${QUERY}\nparams: ${SECRET}`));
 
     expect(facts.message).toBe("Gave up: Failed query");
     expect(JSON.stringify(facts)).not.toContain(SECRET);

@@ -4,8 +4,8 @@ import { render } from "#tests/runners/vitest/browser/shared/render-with-text-te
 import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { GrimoiresBrowse } from "@/client/features/grimoires/grimoires-browse.tsx";
 import type { GrimoireListEntry } from "@/domain/features/grimoires/grimoire-list.ts";
+import { GrimoiresBrowse } from "@/web/features/grimoires/grimoires-browse.tsx";
 
 const CREATED_AT = new Date("2026-06-01T12:00:00Z");
 const DELETED: GrimoireListEntry = {
@@ -24,19 +24,13 @@ const DELETED: GrimoireListEntry = {
 };
 
 test("a deleted grimoire is listed once the user asks for the deleted ones", async () => {
-  await render(
-    <GrimoiresBrowse entries={[DELETED]} savedPins={[]} folios={[]} />,
-  );
+  await render(<GrimoiresBrowse entries={[DELETED]} savedPins={[]} folios={[]} />);
   const link = page.getByRole(...named("link", DELETED.grimoire.name));
 
-  await expect
-    .element(page.getByRole(...named("heading", t("grimoiresPage.all"))))
-    .toBeVisible();
+  await expect.element(page.getByRole(...named("heading", t("grimoiresPage.all")))).toBeVisible();
   await expect.element(link).not.toBeInTheDocument();
 
-  await page
-    .getByRole(...named("button", t("grimoiresPage.showDeleted")))
-    .click();
+  await page.getByRole(...named("button", t("grimoiresPage.showDeleted"))).click();
 
   await expect.element(link).toBeVisible();
 });
@@ -51,14 +45,8 @@ test("a grimoire just pinned doesn't say that it shows no passages before they l
     />,
   );
 
+  await expect.element(page.getByRole(...named("heading", DELETED.grimoire.name))).toBeVisible();
   await expect
-    .element(page.getByRole(...named("heading", DELETED.grimoire.name)))
-    .toBeVisible();
-  await expect
-    .element(
-      page.getByText(
-        t("grimoiresPage.noneShown", { menu: t("grimoiresPage.shows") }),
-      ),
-    )
+    .element(page.getByText(t("grimoiresPage.noneShown", { menu: t("grimoiresPage.shows") })))
     .not.toBeInTheDocument();
 });

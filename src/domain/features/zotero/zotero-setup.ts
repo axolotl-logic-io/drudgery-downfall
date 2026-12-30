@@ -1,4 +1,6 @@
 import { z } from "zod";
+import type { SavedAction } from "@/domain/shared/action-result.ts";
+import type { FormState } from "@/domain/shared/form-state.ts";
 
 interface ZoteroConnection {
   readonly username: string;
@@ -17,10 +19,7 @@ type ZoteroSetup =
   | {
       readonly kind: "connected";
       readonly connection: ZoteroConnection;
-      readonly collections:
-        | readonly CollectionNode[]
-        | "too-many"
-        | "unavailable";
+      readonly collections: readonly CollectionNode[] | "too-many" | "unavailable";
     };
 
 const ZOTERO_OUTCOME = z.enum([
@@ -34,5 +33,22 @@ const ZOTERO_OUTCOME = z.enum([
 ]);
 type ZoteroOutcome = z.infer<typeof ZOTERO_OUTCOME>;
 
-export type { CollectionNode, ZoteroConnection, ZoteroOutcome, ZoteroSetup };
+type ZoteroFormState = FormState & {
+  /** Fills the form in again where JavaScript doesn't run. */
+  readonly draft?: Partial<Record<string, string>> | undefined;
+};
+
+interface DisconnectedZotero extends SavedAction {
+  /** Zotero also deleted its key. */
+  readonly revoked: boolean;
+}
+
+export type {
+  CollectionNode,
+  DisconnectedZotero,
+  ZoteroConnection,
+  ZoteroFormState,
+  ZoteroOutcome,
+  ZoteroSetup,
+};
 export { ZOTERO_OUTCOME };

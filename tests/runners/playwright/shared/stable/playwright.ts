@@ -1,11 +1,6 @@
-import {
-  expect,
-  type Locator,
-  type Page,
-  type Response,
-} from "@playwright/test";
+import { expect, type Locator, type Page, type Response } from "@playwright/test";
 import { settle } from "#tests/shared/stable/in-page.ts";
-import { HYDRATED_ATTRIBUTE } from "@/client/shared/use-hydrated.ts";
+import { HYDRATED_ATTRIBUTE } from "@/web/base/use-hydrated.ts";
 
 interface OpenOptions {
   readonly state?: "server";
@@ -21,11 +16,7 @@ async function settled(page: Page): Promise<void> {
   await page.evaluate(settle, {});
 }
 
-async function open(
-  page: Page,
-  path: string,
-  options: OpenOptions = {},
-): Promise<Response | null> {
+async function open(page: Page, path: string, options: OpenOptions = {}): Promise<Response | null> {
   const { destinationUrl, state, ...navigation } = options;
   const response = await page.goto(path, navigation);
   if (destinationUrl !== undefined) {
@@ -55,14 +46,9 @@ async function check(target: Locator): Promise<void> {
   await target.setChecked(true);
 }
 
-async function select(
-  target: Locator,
-  choice: { readonly label: string },
-): Promise<void> {
+async function select(target: Locator, choice: { readonly label: string }): Promise<void> {
   if (
-    (await target.evaluate(
-      (element): boolean => element instanceof HTMLSelectElement,
-    )) === true
+    (await target.evaluate((element): boolean => element instanceof HTMLSelectElement)) === true
   ) {
     await target.selectOption(choice);
     return;
@@ -84,10 +70,7 @@ async function press(target: Locator | Page, key: string): Promise<void> {
   }
 }
 
-async function revisit(
-  page: Page,
-  direction: "back" | "forward" | "reload",
-): Promise<void> {
+async function revisit(page: Page, direction: "back" | "forward" | "reload"): Promise<void> {
   if (direction === "back") {
     await page.goBack();
   } else if (direction === "forward") {
@@ -99,14 +82,4 @@ async function revisit(
 }
 
 export type { OpenOptions };
-export {
-  check,
-  click,
-  fill,
-  fillEditable,
-  open,
-  press,
-  revisit,
-  select,
-  settled,
-};
+export { check, click, fill, fillEditable, open, press, revisit, select, settled };

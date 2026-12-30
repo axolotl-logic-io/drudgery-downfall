@@ -1,8 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import { namedAppErrorCase } from "@/shared/app-error.ts";
+import { appErrorCaseOf } from "@/shared/app-error.ts";
 
-// Next replaces an AppError thrown in a cached read with a plain Error that
-// keeps only its digest.
 async function refuseAppError<Result, Refused>(
   run: () => Promise<Result>,
   refused: (message: string) => Refused,
@@ -11,10 +9,7 @@ async function refuseAppError<Result, Refused>(
   try {
     return await run();
   } catch (error) {
-    const errorCase =
-      error instanceof Error && "digest" in error
-        ? namedAppErrorCase(error.digest)
-        : undefined;
+    const errorCase = appErrorCaseOf(error);
     if (errorCase === undefined) {
       throw error;
     }

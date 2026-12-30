@@ -1,20 +1,12 @@
 import { sql } from "drizzle-orm";
-import {
-  check,
-  index,
-  integer,
-  pgTable,
-  text,
-  timestamp,
-  uuid,
-} from "drizzle-orm/pg-core";
-import type { GrimoireId, UserId } from "#src/domain/shared/ids.ts";
-import { isOneOf } from "#src/server/shared/db/one-of.ts";
+import { check, index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import { isOneOf } from "@/server/shared/db/one-of.ts";
 import {
   GRIMOIRE_NAME_MAX,
   GRIMOIRE_STATUSES,
   MOTIVATION_MAX,
-} from "#src/shared/constants/grimoires.ts";
+} from "@/shared/constants/grimoires.ts";
 import { users } from "./users.ts";
 
 const grimoires = pgTable(
@@ -27,12 +19,8 @@ const grimoires = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     motivation: text("starting_context"),
-    status: text("status", { enum: GRIMOIRE_STATUSES })
-      .notNull()
-      .default("active"),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    status: text("status", { enum: GRIMOIRE_STATUSES }).notNull().default("active"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     nextTaskNumber: integer("next_task_number").notNull().default(1),
   },
   (table) => [

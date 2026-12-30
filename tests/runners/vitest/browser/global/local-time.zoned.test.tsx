@@ -3,8 +3,8 @@ import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { LocalTime } from "@/client/base/local-time.tsx";
-import { formatTime } from "@/client/base/time-format.ts";
+import { LocalTime } from "@/web/base/local-time.tsx";
+import { formatTime } from "@/web/base/time-format.ts";
 
 const INSTANT = new Date("2026-10-13T00:16:00Z");
 
@@ -76,10 +76,7 @@ const HIDDEN_SERVER_DAY: ServerTime = {
   text: formatTime(INSTANT, "day", "UTC"),
 };
 
-function hydrationErrors({
-  recoverableErrors,
-  consoleErrors,
-}: Hydration): readonly unknown[] {
+function hydrationErrors({ recoverableErrors, consoleErrors }: Hydration): readonly unknown[] {
   return [...recoverableErrors, ...consoleErrors];
 }
 
@@ -92,9 +89,7 @@ describe("a local time", () => {
   });
 
   test(`shows its day in the browser's zone, ${browserZone()}`, async () => {
-    const hydration = serverRenderThenHydrate(
-      <LocalTime dateTime={INSTANT} detail="day" />,
-    );
+    const hydration = serverRenderThenHydrate(<LocalTime dateTime={INSTANT} detail="day" />);
 
     expect(hydration.serverTime).toStrictEqual(HIDDEN_SERVER_DAY);
     await expect.element(page.getByRole("time")).toHaveTextContent(zoneDay());

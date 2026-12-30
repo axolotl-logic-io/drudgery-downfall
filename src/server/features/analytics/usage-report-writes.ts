@@ -1,12 +1,6 @@
 import { type SQL, sql } from "drizzle-orm";
-import type {
-  DeviceKind,
-  SpeedMetric,
-} from "@/domain/features/analytics/usage-event.ts";
-import type {
-  UsageItem,
-  UsageReport,
-} from "@/domain/features/analytics/usage-report.ts";
+import type { DeviceKind, SpeedMetric } from "@/domain/features/analytics/usage-event.ts";
+import type { UsageItem, UsageReport } from "@/domain/features/analytics/usage-report.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import {
   type FightSnapshot,
@@ -19,11 +13,7 @@ import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { fightRecords } from "@/server/shared/db/tables/fights.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
-import {
-  actionEvents,
-  pageSpeeds,
-  pageViews,
-} from "@/server/shared/db/tables/usage-events.ts";
+import { actionEvents, pageSpeeds, pageViews } from "@/server/shared/db/tables/usage-events.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { readReleaseIfSet } from "@/server/shared/env.ts";
 
@@ -37,10 +27,9 @@ interface Load extends Sender {
   readonly pageLoadId: string;
 }
 
-type Timed<Kind extends UsageItem["kind"]> = Extract<
-  UsageItem,
-  { readonly kind: Kind }
-> & { readonly at: SQL };
+type Timed<Kind extends UsageItem["kind"]> = Extract<UsageItem, { readonly kind: Kind }> & {
+  readonly at: SQL;
+};
 
 interface SortedUsage {
   readonly views: readonly Timed<"view">[];
@@ -73,8 +62,11 @@ function listed(rows: readonly SQL[]): SQL {
   return sql`(values ${sql.join([...rows], COMMA)})`;
 }
 
-function allowedBy(user: UserId): SQL {
-  return sql`${users.id} = ${user} and ${users.isAnalyticsOn}`;
+// The lock keeps the account until the rows are saved. If the account went
+// first, nothing is saved.
+function whereAllowed(user: UserId): SQL {
+  return sql`where ${users.id} = ${user} and ${users.isAnalyticsOn}
+    for key share of ${users}`;
 }
 
 // The browser can name any grimoire. One that this account can't open leaves
@@ -108,8 +100,7 @@ async function insertViews(
 ): Promise<void> {
   const sent = listed(
     views.map(
-      ({ at, grimoireId, route }) =>
-        sql`(${at}, ${grimoireId ?? null}::uuid, ${route}::text)`,
+      ({ at, grimoireId, route }) => sql`(${at}, ${grimoireId ?? null}::uuid, ${route}::text)`,
     ),
   );
   await tx.execute(sql`
@@ -121,7 +112,7 @@ async function insertViews(
       sent.route, ${device}, ${readReleaseIfSet() ?? null},
       ${fightValues(fight)}
     from ${users} cross join ${sent} as sent (at, grimoire_id, route)
-    where ${allowedBy(user)}
+    ${whereAllowed(user)}
   `);
 }
 
@@ -133,8 +124,7 @@ async function insertAbandoned(
 ): Promise<void> {
   const sent = listed(
     actions.map(
-      ({ at, grimoireId, action }) =>
-        sql`(${at}, ${grimoireId ?? null}::uuid, ${action}::text)`,
+      ({ at, grimoireId, action }) => sql`(${at}, ${grimoireId ?? null}::uuid, ${action}::text)`,
     ),
   );
   await tx.execute(sql`
@@ -146,7 +136,7 @@ async function insertAbandoned(
       sent.action, 'abandoned', ${readReleaseIfSet() ?? null},
       ${fightValues(fight)}
     from ${users} cross join ${sent} as sent (at, grimoire_id, action)
-    where ${allowedBy(user)}
+    ${whereAllowed(user)}
   `);
 }
 
@@ -168,7 +158,7 @@ async function saveSpeeds(
     select sent.at, ${pageLoadId}::uuid, ${users.id}, sent.route, ${device},
       ${readReleaseIfSet() ?? null}, sent.metric, sent.value
     from ${users} cross join ${sent} as sent (at, route, metric, value)
-    where ${allowedBy(user)}
+    ${whereAllowed(user)}
     on conflict (user_id, page_load_id, metric) do update set
       value = excluded.value
   `);
@@ -186,14 +176,10 @@ async function saveUsage(sender: Sender, report: UsageReport): Promise<void> {
   }
   const fight = await readFightSnapshot(user);
   if (views.length > 0) {
-    await usageWrite("savePageViews", (tx) =>
-      insertViews(tx, load, views, fight),
-    );
+    await usageWrite("savePageViews", (tx) => insertViews(tx, load, views, fight));
   }
   if (actions.length > 0) {
-    await usageWrite("saveBrowserActions", (tx) =>
-      insertAbandoned(tx, user, actions, fight),
-    );
+    await usageWrite("saveBrowserActions", (tx) => insertAbandoned(tx, user, actions, fight));
   }
 }
 

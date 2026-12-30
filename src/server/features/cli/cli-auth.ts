@@ -1,7 +1,4 @@
-import {
-  oauthDeviceAuthorization,
-  oauthProvider,
-} from "@better-auth/oauth-provider";
+import { oauthDeviceAuthorization, oauthProvider } from "@better-auth/oauth-provider";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { type BetterAuthOptions, betterAuth } from "better-auth/minimal";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -31,17 +28,11 @@ import {
   CLI_DEVICE_PATH,
   CLI_SCOPES,
 } from "@/shared/constants/cli.ts";
-import {
-  SECONDS_PER_DAY,
-  SECONDS_PER_MINUTE,
-} from "@/shared/constants/time.ts";
+import { SECONDS_PER_DAY, SECONDS_PER_MINUTE } from "@/shared/constants/time.ts";
 
 const ACCESS_TOKEN_MINUTES = 15;
 
-type CliPlugins = [
-  ReturnType<typeof signInServer>,
-  ReturnType<typeof oauthDeviceAuthorization>,
-];
+type CliPlugins = [ReturnType<typeof signInServer>, ReturnType<typeof oauthDeviceAuthorization>];
 type CliAuthOptions = Omit<BetterAuthOptions, "plugins"> & {
   plugins: CliPlugins;
 };

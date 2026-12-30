@@ -1,8 +1,4 @@
-import type {
-  DamageKinds,
-  Monster,
-  Weakness,
-} from "@/domain/features/fights/monsters.ts";
+import type { DamageKinds, Monster, Weakness } from "@/domain/features/fights/monsters.ts";
 
 const SHORTFALL_WORDS_PER_DAMAGE = 50;
 
@@ -15,7 +11,7 @@ const DAMAGE_BY_WEAKNESS: Readonly<Record<Weakness, DamageKinds>> = {
 const MONSTERS: readonly Monster[] = [
   {
     id: "gnome",
-    name: "Gnome",
+    name: "Bad Gnome",
     circle: 1,
     weakness: "any-check-off",
     missedRecurring: 0,
@@ -43,7 +39,7 @@ const MONSTERS: readonly Monster[] = [
   },
   {
     id: "parasite",
-    name: "Parasite",
+    name: "Nightmare",
     circle: 16,
     weakness: "any-check-off",
     missedRecurring: 0,
@@ -61,7 +57,7 @@ const MONSTERS: readonly Monster[] = [
   },
   {
     id: "daemon",
-    name: "Daemon",
+    name: "Hell King",
     circle: 26,
     weakness: "essay-words",
     missedRecurring: 0,

@@ -1,16 +1,10 @@
 import { type SQL, sql } from "drizzle-orm";
-import type { TotalKind } from "#src/domain/features/analytics/usage-event.ts";
-import {
-  errorEvents,
-  errorGroups,
-} from "#src/server/shared/db/tables/tracked-errors.ts";
-import {
-  actionEvents,
-  pageViews,
-} from "#src/server/shared/db/tables/usage-events.ts";
-import { users } from "#src/server/shared/db/tables/users.ts";
-import { DAYS_KEPT, NO_TOTAL_NAME } from "#src/shared/constants/analytics.ts";
-import { MS_PER_DAY } from "#src/shared/constants/time.ts";
+import type { TotalKind } from "@/domain/features/analytics/usage-event.ts";
+import { errorEvents, errorGroups } from "@/server/shared/db/tables/tracked-errors.ts";
+import { actionEvents, pageViews } from "@/server/shared/db/tables/usage-events.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
+import { DAYS_KEPT, NO_TOTAL_NAME } from "@/shared/constants/analytics.ts";
+import { MS_PER_DAY } from "@/shared/constants/time.ts";
 
 const ACTION: TotalKind = "action";
 const PAGE: TotalKind = "page";
@@ -53,11 +47,4 @@ function firstKeptDay(now: Date): Date {
   return new Date(startOfUtcDay(now).getTime() - DAYS_KEPT * MS_PER_DAY);
 }
 
-export {
-  ACTIVE_ACCOUNTS,
-  COUNTED_ROWS,
-  firstKeptDay,
-  IS_FROM_REAL_ACCOUNT,
-  IS_USE,
-  startOfUtcDay,
-};
+export { ACTIVE_ACCOUNTS, COUNTED_ROWS, firstKeptDay, IS_FROM_REAL_ACCOUNT, IS_USE, startOfUtcDay };

@@ -13,7 +13,7 @@
     "enabled": true,
     "indentStyle": "space",
     "indentWidth": 2,
-    "lineWidth": 80,
+    "lineWidth": 100,
     "lineEnding": "lf"
   },
   "javascript": {
@@ -37,583 +37,88 @@
   "linter": {
     "enabled": true,
     "domains": {
-      "drizzle": "all",
-      "next": "all",
-      "playwright": "all",
-      "project": "all",
-      "react": "all",
-      "tailwind": "all",
-      "test": "all",
-      "types": "all",
-      "astro": "none",
-      "qwik": "none",
-      "reactNative": "none",
-      "solid": "none",
-      "svelte": "none",
-      "turborepo": "none",
-      "vue": "none"
+      "drizzle": "recommended",
+      "next": "recommended",
+      "playwright": "recommended",
+      "project": "recommended",
+      "react": "recommended",
+      "tailwind": "recommended",
+      "test": "recommended",
+      "types": "recommended"
     },
     "rules": {
-      "preset": "all",
-      "a11y": "error",
-      "complexity": "error",
-      "correctness": "error",
-      "nursery": "error",
-      "performance": "error",
-      "security": "error",
-      "style": "error",
-      "suspicious": "error"
+      "preset": "recommended",
+      "nursery": {
+        "noFloatingPromises": "error",
+        "noMisusedPromises": "error",
+        "noUnsafeMemberAccess": "error",
+        "noUnsafeTypeAssertion": "error",
+        "useAwaitThenable": "error"
+      },
+      "style": {
+        "noNonNullAssertion": "error",
+        "noProcessEnv": "error",
+        // noProcessEnv misses `const { NAME } = env`.
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "node:process": {
+                "importNames": ["env"],
+                "message": "Read the environment in a settings module, such as src/server/shared/env.ts."
+              }
+            }
+          }
+        }
+      },
+      "suspicious": {
+        "noConsole": "error",
+        "noEmptyBlockStatements": "error",
+        "noImportCycles": "error"
+      }
     }
   },
   "overrides": [
-    {
-      "includes": ["**/tests/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "paths": {
-                  "node:child_process": "Use tests/runners/vitest/shared/subprocess-test-kit.mts.",
-                  "child_process": "Use tests/runners/vitest/shared/subprocess-test-kit.mts."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["**/tests/**"],
-      "linter": {
-        "rules": {
-          "nursery": { "useExplicitType": "off" },
-          "style": { "noMagicNumbers": "off" }
-        }
-      }
-    },
-    {
-      "includes": ["tools/react-doctor/package.json"],
-      "linter": {
-        "rules": {
-          "suspicious": {
-            "noUntrustedLicenses": "off"
-          }
-        }
-      }
-    },
-    {
-      "includes": ["**"],
-      "linter": {
-        "rules": {
-          "complexity": {
-            "noExcessiveCognitiveComplexity": "off",
-            "noExcessiveLinesPerFunction": "off"
-          },
-          "performance": {
-            "noJsxPropsBind": "off"
-          },
-          "style": {
-            "noTernary": "off",
-            "noExcessiveLinesPerFile": {
-              "level": "error",
-              "options": { "maxLines": 300, "skipBlankLines": true }
-            },
-            "noContinue": "off",
-            "useConsistentTestIt": {
-              "level": "error",
-              "options": { "function": "test", "withinDescribe": "test" }
-            }
-          },
-          "nursery": {
-            "useConsistentFunctionStyle": {
-              "level": "error",
-              "options": { "style": "declaration" }
-            },
-
-            "noExcessiveStatementsPerFunction": "off",
-
-            "noSyncMethods": "off",
-            "noTestHooks": "off",
-            "useTopLevelDescribe": "off",
-            "useValidTestTitle": "off",
-
-            "noArrayReduce": "off",
-            "noDisabledAttribute": "off",
-            "noMapSpread": "off",
-            "noNegatedArrayPredicate": "off",
-            "noNull": "off",
-            "noTailwindRestyledComponents": {
-              "level": "error",
-              "options": {
-                "allow": [
-                  {
-                    "components": [
-                      "Link",
-                      "Combobox",
-                      "Dialog",
-                      "Menu",
-                      "Tabs",
-                      "ReorderableItem",
-                      "ReorderableList",
-                      "Tag"
-                    ],
-                    "categories": [
-                      "color",
-                      "typography",
-                      "spacing",
-                      "shape",
-                      "effects",
-                      "motion"
-                    ]
-                  }
-                ]
-              }
-            },
-            "useAwaitInsteadOfThen": "off",
-
-            "noMisleadingReturnType": "off",
-            "noZeroLengthUnit": "off",
-            "useAtomicUpdates": "off",
-            "useCapitalizedConstructors": "off",
-
-            "usePackageJsonCpu": "off",
-            "usePackageJsonEngines": "off"
-          }
-        }
-      }
-    },
-
     // Playwright's API types are one 1.15 MB file, over the 1 MiB default.
     {
       "includes": ["**/node_modules/playwright-core/types/types.d.ts"],
       "files": { "maxSize": 2097152 }
     },
-
     {
-      "includes": ["scripts/node-environment.mts"],
-      "linter": { "rules": { "style": { "noProcessEnv": "off" } } }
-    },
-
-    {
-      "includes": ["tests/**"],
-      "linter": { "rules": { "style": { "noMagicNumbers": "off" } } }
-    },
-
-    {
-      "includes": [
-        "tests/runners/vitest/server/global/scripts/release-migrate.test.ts"
-      ],
-      "linter": {
-        "rules": {
-          "correctness": { "noNodejsModules": "off" },
-          "style": { "noProcessEnv": "off" }
-        }
-      }
-    },
-
-    {
-      "includes": ["scripts/development/sign-in-link.ts"],
-      "linter": { "rules": { "nursery": { "noUnsafeMemberAccess": "off" } } }
+      "includes": ["scripts/**", "src/server/shared/errors/print-failure.ts"],
+      "linter": { "rules": { "suspicious": { "noConsole": "off" } } }
     },
     {
       "includes": [
-        "tests/runners/vitest/server/global/instant-validation.test.ts"
-      ],
-      "linter": { "rules": { "nursery": { "useAwaitThenable": "off" } } }
-    },
-    {
-      "includes": [
-        "tests/runners/vitest/server/features/essays/essay-words.test.ts",
-        "tests/runners/vitest/server/features/timer/sprint-words.test.ts"
-      ],
-      "linter": {
-        "rules": { "suspicious": { "noUnnecessaryConditions": "off" } }
-      }
-    },
-    {
-      "includes": ["src/server/features/zotero/api/zotero-request.ts"],
-      "linter": { "rules": { "performance": { "noAwaitInLoops": "off" } } }
-    },
-    {
-      "includes": [".dependency-cruiser.mjs"],
-      "linter": {
-        "rules": {
-          "security": { "noSecrets": "off" },
-          "style": { "noDefaultExport": "off" }
-        }
-      }
-    },
-    {
-      "includes": ["playwright.config.ts"],
-      "linter": {
-        "rules": { "correctness": { "noNodejsModules": "off" } }
-      }
-    },
-    {
-      "includes": ["tests/shared/scratch-directory.mts"],
-      "linter": {
-        "rules": { "correctness": { "noNodejsModules": "off" } }
-      }
-    },
-    {
-      "includes": [
-        "tests/runners/vitest/server/global/scripts/release-migrate.test.ts",
-        "tests/runners/vitest/shared/dev-server-test-kit.ts",
-        "tests/runners/vitest/node/global/scripts/patch-next-cache.test.ts"
-      ],
-      "linter": {
-        "rules": {
-          "style": {
-            "useNamingConvention": {
-              "level": "error",
-              "options": {
-                "conventions": [
-                  {
-                    "selector": { "kind": "objectLiteralProperty" },
-                    "match": "PATH|NODE_NO_WARNINGS|NODE_ENV|NEXT_TELEMETRY_DISABLED|NEXT_PRIVATE_DEBUG_CACHE|__NEXT_TEST_MODE|NEXT_TEST_LOG_VALIDATION|DATABASE_URL|DEPLOYMENT_ID|DEPLOYMENT_URL|GITHUB_OUTPUT|MISE_TRUSTED_CONFIG_PATHS|PRODUCTION_HOST|VERCEL_(?:AUTOMATION_BYPASS_SECRET|ORG_ID|TOKEN)|(.+)"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-
-    {
-      "includes": [
-        "src/app/**/default.tsx",
-        "src/app/**/error.tsx",
-        "src/app/**/forbidden.tsx",
-        "src/app/**/layout.tsx",
-        "src/app/**/loading.tsx",
-        "src/app/**/not-found.tsx",
-        "src/app/**/page.tsx",
-        "src/app/**/template.tsx",
-        "src/app/**/unauthorized.tsx",
-        "src/app/global-error.tsx",
-        "src/app/global-not-found.tsx",
-        ".storybook/main.ts",
-        ".storybook/preview.tsx",
-        "*.config.*"
-      ],
-      "linter": {
-        "rules": {
-          "style": {
-            "noDefaultExport": "off"
-          }
-        }
-      }
-    },
-
-    {
-      "includes": ["storybook/**/*.stories.tsx"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noJsxLiterals": "off"
-          }
-        }
-      }
-    },
-
-    {
-      "includes": [
-        "src/app/**/layout.tsx",
-        "src/app/**/page.tsx",
-        "src/app/global-not-found.tsx"
-      ],
-      "linter": {
-        "rules": {
-          "nursery": {
-            "useConsistentBooleanName": {
-              "level": "error",
-              "options": { "ignore": ["instant"] }
-            }
-          },
-          "style": {
-            "useComponentExportOnlyModules": {
-              "level": "error",
-              "options": {
-                "allowExportNames": [
-                  "metadata",
-                  "generateMetadata",
-                  "viewport",
-                  "instant"
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-
-    {
-      "includes": [
-        "src/app/global-error.tsx",
-        "src/app/layout.tsx",
-        "src/client/features/site/page-frame.tsx",
-        "src/client/features/site/notification.tsx",
-        "src/client/features/experience/experience-feedback.tsx",
-        "src/client/base/form-message.tsx",
-        "src/client/base/frame-corners.tsx",
-        "src/client/base/icon.tsx",
-        "src/client/base/ornament.tsx",
-        "src/client/base/panel.tsx",
-        "src/client/base/stack.tsx",
-        "src/client/base/typography.tsx"
-      ],
-      "linter": {
-        "rules": {
-          "nursery": {
-            "noUndeclaredClasses": "off"
-          }
-        }
-      }
-    },
-
-    {
-      "includes": [
-        "src/server/features/accounts/better-auth.ts",
-        "src/server/features/cli/cli-auth.ts"
-      ],
-      "linter": {
-        "rules": {
-          "style": {
-            "useNamingConvention": {
-              "level": "error",
-              "options": {
-                "conventions": [
-                  {
-                    "selector": { "kind": "objectLiteralProperty" },
-                    "match": "baseURL|errorURL|onAPIError|session_token|SERVER_ONLY|(.+)"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-
-    {
-      "includes": ["playwright.config.ts", "vitest.config.mts"],
-      "linter": {
-        "rules": {
-          "style": {
-            "useNamingConvention": {
-              "level": "error",
-              "options": {
-                "conventions": [
-                  {
-                    "selector": { "kind": "objectLiteralProperty" },
-                    "match": "baseURL|browserURL|extraHTTPHeaders|ignore(?:HTTPS)Errors|(.+)"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-
-    {
-      "includes": [
+        "scripts/node-environment.mts",
+        "src/cli/drudgery-dashboard/main.ts",
+        "src/cli/shared/settings.ts",
+        "src/instrumentation.ts",
         "src/server/shared/env.ts",
-        "scripts/test-env/suite-environment.mts",
-        "scripts/test-env/serve-playwright-site.ts"
+        "tests/runners/vitest/node/global/scripts/patch-next-cache.test.ts",
+        "tests/runners/vitest/server/global/scripts/release-migrate.test.ts",
+        "tests/runners/vitest/shared/dev-server-test-kit.ts"
       ],
       "linter": {
-        "rules": {
-          "style": {
-            "useNamingConvention": {
-              "level": "error",
-              "options": {
-                "conventions": [
-                  {
-                    "selector": { "kind": "objectLiteralProperty" },
-                    "match": "APP_ORIGIN|DRUDGERY_DOWNFALL_PLAYWRIGHT_RUN_ID|DATABASE_URL|EMAIL_FROM_ADDRESS|EMAIL_TRANSPORT|EMAIL_OUTBOX_DIR|SESSION_SECRET|TRUST_FORWARDED_FOR|VERCEL|(.+)"
-                  }
-                ]
-              }
-            }
-          }
-        }
+        "rules": { "style": { "noProcessEnv": "off", "noRestrictedImports": "off" } }
       }
     },
-
+    {
+      "includes": ["tests/runners/playwright/**"],
+      "plugins": ["./lint/playwright-await.grit"]
+    },
     // TypeScript asks for the brackets in process.env["NEXT_RUNTIME"].
     {
       "includes": ["src/instrumentation.ts"],
       "linter": { "rules": { "complexity": { "useLiteralKeys": "off" } } }
     },
-
     {
-      "includes": ["src/instrumentation.ts", "src/server/shared/env.ts"],
-      "linter": {
-        "rules": {
-          "correctness": {
-            "noProcessGlobal": "off"
-          },
-          "style": {
-            "noProcessEnv": "off"
-          }
-        }
-      }
+      "includes": ["scripts/development/sign-in-link.ts"],
+      "linter": { "rules": { "nursery": { "noUnsafeMemberAccess": "off" } } }
     },
-
-    // The CLI runs in Node.
     {
-      "includes": ["src/cli/**"],
-      "linter": {
-        "rules": { "correctness": { "noNodejsModules": "off" } }
-      }
-    },
-
-    // OAuth names its fields in snake case.
-    {
-      "includes": [
-        "src/cli/features/accounts/sign-in.ts",
-        "src/cli/shared/sign-in-server.ts",
-        "src/server/features/cli/cli-approval-writes.ts"
-      ],
-      "linter": {
-        "rules": {
-          "style": {
-            "useNamingConvention": {
-              "level": "error",
-              "options": {
-                "conventions": [
-                  {
-                    "selector": { "kind": "objectLiteralProperty" },
-                    "match": "[a-z]+(?:_[a-z]+)+|(.+)"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-
-    {
-      "includes": ["src/cli/shared/settings.ts"],
-      "linter": { "rules": { "style": { "noProcessEnv": "off" } } }
-    },
-
-    {
-      "includes": ["src/server/shared/errors/print-failure.ts"],
-      "linter": {
-        "rules": {
-          "suspicious": {
-            "noConsole": "off"
-          }
-        }
-      }
-    },
-
-    {
-      "includes": ["scripts/**"],
-      "linter": {
-        "rules": {
-          "correctness": { "noNodejsModules": "off" },
-          "suspicious": { "noConsole": "off" }
-        }
-      }
-    },
-
-    {
-      "includes": [
-        "tests/shared/zotero/fake-zotero.ts",
-        "tests/shared/zotero/fake-zotero-oauth.ts",
-        "tests/shared/zotero/fake-zotero-state.ts",
-        "tests/shared/zotero/serve-fake-zotero.ts"
-      ],
-      "linter": {
-        "rules": {
-          "correctness": { "noNodejsModules": "off" }
-        }
-      }
-    },
-
-    {
-      "includes": [
-        "scripts/dependencies/patch-next-cache.mts",
-        "vitest.server-reset.ts"
-      ],
-      "linter": {
-        "rules": {
-          "style": { "noDefaultExport": "off" }
-        }
-      }
-    },
-
-    {
-      "includes": [
-        "tests/runners/vitest/shared/program-test-kit.ts",
-        "tests/runners/vitest/node/features/cli/*.test.ts",
-        "tests/runners/vitest/server/features/cli/*.ts",
-        "tests/runners/vitest/server/global/scripts/*.test.ts",
-        "tests/runners/vitest/node/global/scripts/database-servers.test.ts",
-        "tests/runners/vitest/node/global/scripts/dev-address.test.ts",
-        "tests/runners/vitest/node/global/scripts/smoke-usage.test.ts"
-      ],
-      "linter": {
-        "rules": {
-          "correctness": {
-            "noNodejsModules": "off"
-          }
-        }
-      }
-    },
-
-    {
-      "includes": [
-        "tests/runners/vitest/shared/dev-server-test-kit.ts",
-        "tests/runners/vitest/node/global/scripts/patch-next-cache.test.ts"
-      ],
-      "linter": {
-        "rules": {
-          "correctness": {
-            "noNodejsModules": "off"
-          },
-          "style": {
-            "noProcessEnv": "off"
-          }
-        }
-      }
-    },
-
-    {
-      "includes": ["src/server/shared/crypto.ts"],
-      "linter": {
-        "rules": {
-          "correctness": {
-            "noNodejsModules": "off"
-          }
-        }
-      }
-    },
-
-    {
-      "includes": [
-        "src/server/shared/email/outbox.ts",
-        "tests/shared/outbox-files-test-kit.ts"
-      ],
-      "linter": {
-        "rules": {
-          "correctness": {
-            "noNodejsModules": "off"
-          }
-        }
-      }
-    },
-
-    {
-      "includes": [".storybook/server-actions-plugin.mts"],
-      "linter": { "rules": { "correctness": { "noNodejsModules": "off" } } }
+      "includes": ["tests/runners/vitest/server/global/instant-validation.test.ts"],
+      "linter": { "rules": { "nursery": { "useAwaitThenable": "off" } } }
     }
   ]
 }

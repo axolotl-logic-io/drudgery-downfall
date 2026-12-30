@@ -9,6 +9,7 @@ import {
   forgetSessionCookie,
   signIn,
 } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { steerZotero } from "#tests/shared/zotero/fake-zotero-test-kit.ts";
 import {
@@ -23,11 +24,10 @@ import {
   removeZoteroPassageAction,
   syncZoteroPassageAction,
 } from "@/actions/features/zotero/zotero-actions.ts";
-import {
-  ZOTERO_REFERENCE_ID,
-  type ZoteroReferenceId,
-} from "@/domain/features/zotero/zotero.ts";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import { ZOTERO_REFERENCE_ID, type ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import {
   actionRows,
   type Expected,
@@ -61,7 +61,7 @@ async function list(isCheckable = true): Promise<List> {
   return { ...grimoire, austen, zola };
 }
 
-type Change = Parameters<typeof changeZoteroReferenceAction>[2];
+type Change = Parameters<typeof changeZoteroReferenceAction>[0]["change"];
 
 const CHANGES: readonly (readonly [
   label: string,
@@ -101,7 +101,7 @@ describe(changeZoteroReferenceAction, () => {
 
     await expect(
       rowOf(owner.id, () =>
-        changeZoteroReferenceAction(grimoireId, passageId, change(here)),
+        changeZoteroReferenceAction({ grimoireId, passageId, change: change(here) }),
       ),
     ).resolves.toMatchObject({ ...expected, grimoireId, passageId });
   });
@@ -111,10 +111,14 @@ describe(changeZoteroReferenceAction, () => {
 
     await expect(
       rowOf(owner.id, () =>
-        changeZoteroReferenceAction(grimoireId, passageId, {
-          kind: "mark",
-          id: austen,
-          checked: true,
+        changeZoteroReferenceAction({
+          grimoireId,
+          passageId,
+          change: {
+            kind: "mark",
+            id: austen,
+            checked: true,
+          },
         }),
       ),
     ).resolves.toMatchObject(refused("zotero.mark-reference", "closed"));
@@ -145,13 +149,11 @@ describe(syncZoteroPassageAction, () => {
     ],
     [
       refused("zotero.sync", "access-ended"),
-      ({ username }: List): Promise<unknown> =>
-        steerZotero(username, { kind: "revoke-keys" }),
+      ({ username }: List): Promise<unknown> => steerZotero(username, { kind: "revoke-keys" }),
     ],
     [
       refused("zotero.sync", "other-account"),
-      ({ owner }: List): Promise<unknown> =>
-        connectZotero(owner, zoteroUsername()),
+      ({ owner }: List): Promise<unknown> => connectZotero(owner, zoteroUsername()),
     ],
   ] as const)("records $0.outcome $0.reason", async ([expected, prepare]) => {
     const here = await list();
@@ -160,7 +162,7 @@ describe(syncZoteroPassageAction, () => {
     await prepare(here);
 
     await expect(
-      rowOf(owner.id, () => syncZoteroPassageAction(grimoireId, passageId)),
+      rowOf(owner.id, () => syncZoteroPassageAction({ grimoireId, passageId })),
     ).resolves.toMatchObject({ ...expected, grimoireId, passageId });
   });
 
@@ -168,7 +170,7 @@ describe(syncZoteroPassageAction, () => {
     const here = await list();
     const { owner, grimoireId, passageId } = here;
     const { running, release } = await heldSync(here);
-    await syncZoteroPassageAction(grimoireId, passageId);
+    await syncZoteroPassageAction({ grimoireId, passageId });
     await release();
     await running;
 
@@ -181,8 +183,8 @@ describe(syncZoteroPassageAction, () => {
 describe("a Zotero list's buttons", () => {
   test("removing records the grimoire that is left", async () => {
     const { owner, grimoireId, passageId } = await list();
-    await settled(() => removeZoteroPassageAction(grimoireId, passageId));
-    await removeZoteroPassageAction(grimoireId, passageId);
+    await settled(() => removeZoteroPassageAction({ grimoireId, passageId }));
+    await removeZoteroPassageAction({ grimoireId, passageId });
 
     const left = { grimoireId, passageId: null };
 
@@ -197,23 +199,26 @@ describe("a Zotero list's buttons", () => {
     ["zotero.remove-list", removeZoteroPassageAction],
     [
       "zotero.mark-reference",
-      (grimoireId: string, passageId: string): Promise<unknown> =>
-        changeZoteroReferenceAction(grimoireId, passageId, {
-          kind: "mark",
-          id: ZOTERO_REFERENCE_ID.parse(crypto.randomUUID()),
-          checked: true,
+      (place: { grimoireId: GrimoireId; passageId: PassageId }): Promise<unknown> =>
+        changeZoteroReferenceAction({
+          ...place,
+          change: {
+            kind: "mark",
+            id: ZOTERO_REFERENCE_ID.parse(crypto.randomUUID()),
+            checked: true,
+          },
         }),
     ],
   ] as const)(
     "%s records an ID that isn't one and a failure, and no row for someone who is signed out",
     async ([action, act]) => {
       const { owner, grimoireId, passageId } = await list();
-      await act(grimoireId, MARK);
+      await act(sentRequest({ grimoireId, passageId: MARK }));
       await failNextWrite();
-      await act(grimoireId, passageId);
+      await act({ grimoireId, passageId });
       const before = await signedOutCount(action);
       forgetSessionCookie();
-      await settled(() => act(grimoireId, passageId));
+      await settled(() => act({ grimoireId, passageId }));
 
       await expect(actionRows(owner.id)).resolves.toMatchObject([
         { ...refused(action, "invalid-input"), grimoireId, passageId: null },

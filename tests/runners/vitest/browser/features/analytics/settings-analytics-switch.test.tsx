@@ -5,11 +5,8 @@ import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-sit
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { setAnalyticsAction } from "@/actions/features/analytics/analytics-setting-action.ts";
-import { AnalyticsSettings } from "@/client/features/analytics/settings-analytics.tsx";
-import {
-  isUsageOn,
-  stopUsage,
-} from "@/client/features/analytics/usage-queue.ts";
+import { AnalyticsSettings } from "@/web/features/analytics/settings-analytics.tsx";
+import { isUsageOn, stopUsage } from "@/web/features/analytics/usage-queue.ts";
 
 async function renderSwitch(isOn: boolean): Promise<Locator> {
   await renderInSite(<AnalyticsSettings isOn={isOn} isAdmin={false} />);
@@ -21,9 +18,7 @@ describe("the analytics switch", () => {
     const choice = await renderSwitch(false);
 
     await expect.element(choice).not.toBeChecked();
-    await expect
-      .element(choice)
-      .toHaveAccessibleDescription(t("analytics.switchHint"));
+    await expect.element(choice).toHaveAccessibleDescription(t("analytics.switchHint"));
   });
 
   test("changes at once and keeps the choice when it's saved", async () => {
@@ -57,9 +52,7 @@ describe("the analytics switch", () => {
     {
       name: "the server can't be reached",
       fail: (): void => {
-        vi.mocked(setAnalyticsAction).mockRejectedValueOnce(
-          new Error("No answer"),
-        );
+        vi.mocked(setAnalyticsAction).mockRejectedValueOnce(new Error("No answer"));
       },
     },
   ])("goes back and says so when $name", async ({ fail }) => {
@@ -68,9 +61,7 @@ describe("the analytics switch", () => {
 
     await choice.click();
 
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(t("analytics.switchFailed"));
+    await expect.element(page.getByRole("alert")).toHaveTextContent(t("analytics.switchFailed"));
     await expect.element(choice).toBeChecked();
   });
 });

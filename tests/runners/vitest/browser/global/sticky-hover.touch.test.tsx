@@ -5,10 +5,10 @@ import { render } from "#tests/runners/vitest/browser/shared/render-with-text-te
 import { reduceMotion } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { BackLink } from "@/client/base/back-link.tsx";
-import { Button } from "@/client/base/button.tsx";
-import { PanelRows } from "@/client/base/panel-section.tsx";
-import { Tab, TabList } from "@/client/base/tabs.tsx";
+import { BackLink } from "@/web/base/back-link.tsx";
+import { Button } from "@/web/base/button.tsx";
+import { PanelRows } from "@/web/base/panel-section.tsx";
+import { Tab, TabList } from "@/web/base/tabs.tsx";
 
 interface HoverSnapshot {
   readonly backgroundColor: string;
@@ -77,25 +77,16 @@ describe("controls on touch", () => {
         <Button variant="secondary">{t("essay.cancel")}</Button>
         <Button variant="chip">{t("grimoireOverview.pinned.title")}</Button>
         <Button variant="icon" icon="settings" label={t("settings.heading")} />
-        <Button
-          variant="icon"
-          icon="trash"
-          tone="danger"
-          label={t("essay.remove")}
-        />
+        <Button variant="icon" icon="trash" tone="danger" label={t("essay.remove")} />
         <PanelRows>
           <Button variant="row">{t("essay.rename")}</Button>
         </PanelRows>
         <Button variant="item">{DRAFT_ITEM}</Button>
-        <Button variant="link">
-          {t("grimoireOverview.newPassage.details")}
-        </Button>
+        <Button variant="link">{t("grimoireOverview.newPassage.details")}</Button>
         <Button variant="link" tone="danger">
           {t("zotero.settings.remove")}
         </Button>
-        <BackLink href="#back">
-          {t("grimoireOverview.newPassage.back")}
-        </BackLink>
+        <BackLink href="#back">{t("grimoireOverview.newPassage.back")}</BackLink>
         <Tabs.Root value={null}>
           <TabList variant="segmented">
             <Tab variant="segmented" value="sample">
@@ -115,9 +106,7 @@ describe("controls on touch", () => {
 
     await CONTROLS.reduce(async (previous: Promise<void>, [role, name]) => {
       await previous;
-      const { before, after } = await measureHover(
-        page.getByRole(...named(role, name)),
-      );
+      const { before, after } = await measureHover(page.getByRole(...named(role, name)));
 
       expect(after, name).toStrictEqual(before);
     }, Promise.resolve());

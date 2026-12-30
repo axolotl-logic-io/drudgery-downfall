@@ -36,10 +36,7 @@ function addBook(grimoire: ZoteroGrimoire, author: string): Promise<string> {
   });
 }
 
-async function holdPassage(
-  tx: Transaction,
-  { passageId }: ZoteroGrimoire,
-): Promise<void> {
+async function holdPassage(tx: Transaction, { passageId }: ZoteroGrimoire): Promise<void> {
   await tx
     .select({ id: zoteroPassages.passageId })
     .from(zoteroPassages)
@@ -54,7 +51,7 @@ describe("syncs and changes to a Zotero List passage at the same time", () => {
     });
     const { running, release } = await heldSync(grimoire);
 
-    await expect(sync(grimoire)).resolves.toBe("already-syncing");
+    await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "already-syncing" });
 
     await getDb()
       .update(zoteroPassages)
@@ -62,18 +59,14 @@ describe("syncs and changes to a Zotero List passage at the same time", () => {
       .where(eq(zoteroPassages.passageId, grimoire.passageId));
     await addBook(grimoire, "Baldwin, James");
 
-    await expect(sync(grimoire)).resolves.toBe("synced");
+    await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "saved" });
 
     await addBook(grimoire, "Morrison, Toni");
     await release();
 
-    await expect(running).resolves.toBe("already-syncing");
-    await expect(authorsIn(grimoire)).resolves.toStrictEqual([
-      "Austen",
-      "Baldwin",
-      "Zola",
-    ]);
-    await expect(sync(grimoire)).resolves.toBe("synced");
+    await expect(running).resolves.toStrictEqual({ kind: "already-syncing" });
+    await expect(authorsIn(grimoire)).resolves.toStrictEqual(["Austen", "Baldwin", "Zola"]);
+    await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "saved" });
     await expect(authorsIn(grimoire)).resolves.toStrictEqual([
       "Austen",
       "Baldwin",
@@ -96,9 +89,7 @@ describe("syncs and changes to a Zotero List passage at the same time", () => {
     await sync(grimoire);
     const zola = await referenceBy(grimoire, "Zola");
     await editReference(owner, grimoire, zola, { checked: true });
-    const readEssay = await citedParagraph(grimoire, [
-      { id: zola.id, ownText: null },
-    ]);
+    const readEssay = await citedParagraph(grimoire, [{ id: zola.id, ownText: null }]);
 
     await steerZotero(username, {
       kind: "edit-item",
@@ -114,17 +105,13 @@ describe("syncs and changes to a Zotero List passage at the same time", () => {
     });
     await release();
 
-    await expect(running).resolves.toBe("synced");
+    await expect(running).resolves.toStrictEqual({ kind: "saved" });
     await expect(referenceBy(grimoire, "Zola")).resolves.toStrictEqual({
       ...zola,
       checked: true,
     });
-    expect((await readEssay())?.current?.citations).toMatchObject([
-      { referenceId: zola.id },
-    ]);
-    expect((await zoteroPassageOf(owner, grimoire)).references).toHaveLength(
-      firstPage.length,
-    );
+    expect((await readEssay())?.current?.citations).toMatchObject([{ referenceId: zola.id }]);
+    expect((await zoteroPassageOf(owner, grimoire)).references).toHaveLength(firstPage.length);
   });
 
   test("a sync says that its passage is gone when the owner removed it meanwhile", async () => {
@@ -136,7 +123,7 @@ describe("syncs and changes to a Zotero List passage at the same time", () => {
     await removeZoteroPassage(owner.id, grimoireId, passageId);
     await release();
 
-    await expect(running).resolves.toBe("missing");
+    await expect(running).resolves.toStrictEqual({ kind: "missing" });
   });
 
   test("a move and a mark made while a sync saves its result both stay", async () => {
@@ -161,7 +148,7 @@ describe("syncs and changes to a Zotero List passage at the same time", () => {
           await startWrites();
           await expect(
             editReference(owner, grimoire, zola, { checked: true }),
-          ).resolves.toBe("saved");
+          ).resolves.toStrictEqual({ kind: "saved" });
         },
         async () => {
           await release();
@@ -169,11 +156,8 @@ describe("syncs and changes to a Zotero List passage at the same time", () => {
         },
         () => move(owner, grimoire, zola, austen),
       ),
-    ).resolves.toStrictEqual([saved("synced"), saved("saved")]);
-    await expect(authorsIn(grimoire)).resolves.toStrictEqual([
-      "Zola",
-      "Austen",
-    ]);
+    ).resolves.toStrictEqual([saved({ kind: "saved" }), saved({ kind: "saved" })]);
+    await expect(authorsIn(grimoire)).resolves.toStrictEqual(["Zola", "Austen"]);
     expect((await referenceBy(grimoire, "Zola")).checked).toBe(true);
   });
 
@@ -201,10 +185,7 @@ describe("syncs and changes to a Zotero List passage at the same time", () => {
         },
         () => move(member, grimoire, zola, austen),
       ),
-    ).resolves.toStrictEqual([saved("missing")]);
-    await expect(authorsIn(grimoire)).resolves.toStrictEqual([
-      "Austen",
-      "Zola",
-    ]);
+    ).resolves.toStrictEqual([saved({ kind: "missing" })]);
+    await expect(authorsIn(grimoire)).resolves.toStrictEqual(["Austen", "Zola"]);
   });
 });

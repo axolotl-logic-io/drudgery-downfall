@@ -1,8 +1,9 @@
 import { z } from "zod";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { ZoteroError } from "@/server/features/zotero/api/zotero-error.ts";
 import { readZoteroOrigins } from "@/server/shared/env.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
+import { waitFor } from "@/server/shared/wait-for.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { MS_PER_SECOND } from "@/shared/constants/time.ts";
 import { MOST_ZOTERO_OBJECTS } from "@/shared/constants/zotero.ts";
 
@@ -37,11 +38,7 @@ function isRateLimit({ status, headers }: Response): boolean {
   );
 }
 
-async function send(
-  operation: string,
-  url: string,
-  init: RequestInit,
-): Promise<Response> {
+async function send(operation: string, url: string, init: RequestInit): Promise<Response> {
   const signals = [AbortSignal.timeout(REQUEST_DEADLINE_MS)];
   if (init.signal) {
     signals.push(init.signal);
@@ -71,11 +68,7 @@ async function send(
   if (status === HTTP_STATUS.notFound) {
     throw new ZoteroError("missing", { operation: `${operation}, ${answer}` });
   }
-  throw loggedFailure(
-    isRateLimit(response) ? "busy" : "unavailable",
-    operation,
-    answer,
-  );
+  throw loggedFailure(isRateLimit(response) ? "busy" : "unavailable", operation, answer);
 }
 
 function apiHeaders(apiKey: string): Headers {
@@ -111,14 +104,8 @@ async function jsonOf(operation: string, response: Response): Promise<unknown> {
 function parsed<T>(operation: string, schema: z.ZodType<T>, body: unknown): T {
   const result = schema.safeParse(body);
   if (!result.success) {
-    const fields = result.error.issues.map(
-      ({ code, path }) => `${code} at "${path.join(".")}"`,
-    );
-    throw loggedFailure(
-      "unavailable",
-      operation,
-      `answer has ${fields.join(", ")}`,
-    );
+    const fields = result.error.issues.map(({ code, path }) => `${code} at "${path.join(".")}"`);
+    throw loggedFailure("unavailable", operation, `answer has ${fields.join(", ")}`);
   }
   return result.data;
 }
@@ -133,12 +120,6 @@ const PAGE_HEADERS = z.object({
 interface LibraryList {
   readonly objects: readonly unknown[];
   readonly version: string;
-}
-
-function waitFor(milliseconds: number): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, milliseconds);
-  });
 }
 
 class LibraryReading {
@@ -197,11 +178,7 @@ class LibraryReading {
         return list;
       }
     }
-    throw loggedFailure(
-      "unavailable",
-      operation,
-      "library changed between its pages",
-    );
+    throw loggedFailure("unavailable", operation, "library changed between its pages");
   }
 
   async #readPages(

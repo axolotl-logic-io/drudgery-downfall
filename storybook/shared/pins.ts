@@ -1,6 +1,6 @@
 import { type ComponentProps, createElement } from "react";
-import { Icon } from "@/client/base/icon.tsx";
-import type { PinTable } from "@/client/features/pins/pin-table.tsx";
+import { Icon } from "@/web/base/icon.tsx";
+import type { PinTable } from "@/web/features/pins/pin-table.tsx";
 
 const PIN_ROWS: ComponentProps<typeof PinTable<string>>["rows"] = [
   {
@@ -16,6 +16,7 @@ const PIN_ROWS: ComponentProps<typeof PinTable<string>>["rows"] = [
     name: "Exercise",
     glyph: createElement(Icon, { name: "list-tally" }),
     type: "Tallies",
+    dialog: "Ten press-ups today",
   },
   {
     id: "reading",

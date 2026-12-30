@@ -1,13 +1,10 @@
 import type { JSX } from "react";
-import { HeaderPanelProvider } from "@/client/features/site/header-panel-control.tsx";
-import { SiteHeader } from "@/client/features/site/site-header.tsx";
+import { HeaderPanelProvider } from "@/web/features/site/header-panel-control.tsx";
+import { SiteHeader } from "@/web/features/site/site-header.tsx";
 
 import { inPageFrame } from "./page-frame-test-kit.tsx";
 
-async function inSiteFrame(
-  content: JSX.Element,
-  header?: JSX.Element,
-): Promise<JSX.Element> {
+async function inSiteFrame(content: JSX.Element, header?: JSX.Element): Promise<JSX.Element> {
   return (
     <HeaderPanelProvider>
       {header ?? (await SiteHeader())}

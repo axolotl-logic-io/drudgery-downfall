@@ -5,6 +5,7 @@ import {
   twoAccounts,
   withOwnDatabase,
 } from "#tests/runners/vitest/server/features/analytics/usage-rows-test-kit.ts";
+import { makeAdmin } from "#tests/runners/vitest/server/shared/analytics-export-test-kit.ts";
 import type { FightId } from "@/domain/features/fights/fight.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { setTestAccount } from "@/server/features/analytics/test-account-writes.ts";
@@ -18,6 +19,7 @@ const NOW = new Date("2026-06-10T12:00:00Z");
 const OPTIONS = {
   from: new Date("2026-06-03T00:00:00Z"),
   shouldIncludeTests: false,
+  shouldIncludeAdmins: true,
   now: NOW,
 };
 
@@ -92,11 +94,27 @@ describe(readUsageReport, () => {
       activeAccounts: [{ accounts: 1 }],
       pages: [{ views: 1 }],
     });
-    await expect(
-      readUsageReport({ ...OPTIONS, shouldIncludeTests: true }),
-    ).resolves.toMatchObject({
+    await expect(readUsageReport({ ...OPTIONS, shouldIncludeTests: true })).resolves.toMatchObject({
       activeAccounts: [{ accounts: 2 }],
       pages: [{ views: 2 }],
+    });
+  });
+
+  test("leaves admins out when asked", async () => {
+    const [ada, ben] = await twoAccounts();
+    await saveView(ada, "2026-06-09T12:00:00Z");
+    await saveView(ben, "2026-06-09T12:00:00Z");
+    await makeAdmin(ada);
+
+    await expect(readUsageReport(OPTIONS)).resolves.toMatchObject({
+      activeAccounts: [{ accounts: 2 }],
+      pages: [{ views: 2 }],
+    });
+    await expect(
+      readUsageReport({ ...OPTIONS, shouldIncludeAdmins: false }),
+    ).resolves.toMatchObject({
+      activeAccounts: [{ accounts: 1 }],
+      pages: [{ views: 1 }],
     });
   });
 

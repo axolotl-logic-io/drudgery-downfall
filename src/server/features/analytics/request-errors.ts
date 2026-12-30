@@ -6,16 +6,10 @@ import { serverErrorFacts } from "@/server/shared/analytics/error-facts.ts";
 import { saveError } from "@/server/shared/analytics/save-error.ts";
 import { saveLater } from "@/server/shared/analytics/save-later.ts";
 import { markSaved, wasSaved } from "@/server/shared/analytics/saved-errors.ts";
+import { appErrorCaseOf, digestOf } from "@/shared/app-error.ts";
 import { systemNow } from "@/shared/clock.ts";
-import {
-  appErrorCaseOf,
-  digestOf,
-} from "@/shared/features/analytics/error-digest.ts";
 import { routePattern } from "@/shared/features/analytics/route-pattern.ts";
-import {
-  browserName,
-  deviceKind,
-} from "@/shared/features/analytics/user-agent.ts";
+import { browserName, deviceKind } from "@/shared/features/analytics/user-agent.ts";
 
 type RequestError = Parameters<Instrumentation.onRequestError>;
 
@@ -31,8 +25,7 @@ function isNextControlFlow(error: unknown): boolean {
 // Someone who leaves before the page is ready ends its render this way.
 function isAbort(error: unknown): boolean {
   return (
-    error instanceof Error &&
-    (error.name === "AbortError" || error.name === "ResponseAborted")
+    error instanceof Error && (error.name === "AbortError" || error.name === "ResponseAborted")
   );
 }
 
@@ -47,17 +40,12 @@ function isKnown(error: unknown): boolean {
   );
 }
 
-function headerOf(
-  headers: RequestError[1]["headers"],
-  name: string,
-): string | undefined {
+function headerOf(headers: RequestError[1]["headers"], name: string): string | undefined {
   const value = headers[name];
   return typeof value === "string" ? value : value?.join("; ");
 }
 
-async function accountOf(
-  cookie: string | undefined,
-): Promise<UserId | undefined> {
+async function accountOf(cookie: string | undefined): Promise<UserId | undefined> {
   if (cookie === undefined) {
     return undefined;
   }

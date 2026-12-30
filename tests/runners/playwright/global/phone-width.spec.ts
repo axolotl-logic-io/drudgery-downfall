@@ -5,29 +5,21 @@ import { essayPanel } from "#tests/runners/playwright/shared/parts/essay-panel/p
 import { timerPanel } from "#tests/runners/playwright/shared/parts/timer-panel/playwright.ts";
 import { phoneFaultsOf } from "#tests/runners/playwright/shared/phone-width-test-kit.ts";
 import { newSignInLink } from "#tests/runners/playwright/shared/sign-in-pages-test-kit.ts";
-import {
-  click,
-  open,
-} from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { click, open } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { addInvitee } from "#tests/shared/stored-members-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
+import { setPrioritize } from "@/server/features/priorities/prioritize-flag-writes.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import { PAGES, type PageRow } from "./every-page-test-kit.ts";
-import {
-  LONGEST_NAMES,
-  type SeededSite,
-  seedSite,
-} from "./seeded-site-test-kit.ts";
+import { LONGEST_NAMES, type SeededSite, seedSite } from "./seeded-site-test-kit.ts";
 
 const ROWS = Object.values(PAGES).flat();
 
 function pageHeading(page: Page): Locator {
-  return page
-    .getByRole("heading", { level: 1, includeHidden: true })
-    .filter({ visible: true });
+  return page.getByRole("heading", { level: 1, includeHidden: true }).filter({ visible: true });
 }
 
 async function phoneFaultsAt(
@@ -48,11 +40,9 @@ async function phoneFaultsAt(
 test.describe("on a phone 320 px wide", () => {
   test.use({ viewport: NARROWEST_VIEWPORT, hasTouch: true });
 
-  test("every page fits a signed-in user's longest names", async ({
-    account,
-    page,
-  }) => {
+  test("every page fits a signed-in user's longest names", async ({ account, page }) => {
     const site = await seedSite(account, LONGEST_NAMES);
+    await setPrioritize(account.id, true);
     await addInvitee(account, site.grimoire, await testUser());
     await addSession(page, account);
 
@@ -79,27 +69,21 @@ test.describe("on a phone 320 px wide", () => {
     await test.step("the New grimoire dialog", async () => {
       await open(page, "/grimoires");
       await click(page.getByRole(...named("button", t("newGrimoire.open"))));
-      await expect(
-        page.getByRole(...named("dialog", t("newGrimoire.title"))),
-      ).toBeVisible();
+      await expect(page.getByRole(...named("dialog", t("newGrimoire.title")))).toBeVisible();
       expect(await phoneFaultsOf(page)).toStrictEqual([]);
     });
 
     await test.step("the grimoire's settings", async () => {
       await open(page, grimoirePath(grimoire));
       await click(page.getByRole(...named("button", t("grimoire.settings"))));
-      await expect(
-        page.getByRole(...named("textbox", t("grimoire.nameLabel"))),
-      ).toBeVisible();
+      await expect(page.getByRole(...named("textbox", t("grimoire.nameLabel")))).toBeVisible();
       expect(await phoneFaultsOf(page)).toStrictEqual([]);
     });
 
     await test.step("the Timer panel, with a running timer", async () => {
       await open(page, grimoirePath(grimoire));
       await timerPanel.open(page);
-      await expect(
-        page.getByRole(...named("button", t("timer.startAgain"))),
-      ).toBeVisible();
+      await expect(page.getByRole(...named("button", t("timer.startAgain")))).toBeVisible();
       expect(await phoneFaultsOf(page)).toStrictEqual([]);
     });
 
@@ -118,9 +102,7 @@ test.describe("on a phone 320 px wide", () => {
     const panel = await timerPanel.open(page);
     await click(panel.getByRole(...named("button", t("timer.copyObsUrl"))));
 
-    await expect(
-      page.getByRole(...named("dialog", t("timer.copyObsUrl"))),
-    ).toBeVisible();
+    await expect(page.getByRole(...named("dialog", t("timer.copyObsUrl")))).toBeVisible();
     expect(await phoneFaultsOf(page)).toStrictEqual([]);
   });
 });

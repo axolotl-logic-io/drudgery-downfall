@@ -58,20 +58,18 @@ describe("account settings", () => {
     ]);
   });
 
-  test.for(REFUSED_NAMES)(
-    "a refused name saves $reason",
-    async ({ name, reason }) => {
-      const user = await testUser();
-      await signIn(user);
+  test.for(REFUSED_NAMES)("a refused name saves $reason", async ({ name, reason }) => {
+    const user = await testUser();
+    await signIn(user);
 
-      await expect(
-        setNameAction(IDLE, formOf({ name })),
-      ).resolves.toMatchObject({ kind: "invalid" });
-      await expect(takeSavedActions(user)).resolves.toStrictEqual([
-        savedAction("account.change-name", "refused", reason),
-      ]);
-    },
-  );
+    await expect(setNameAction(IDLE, formOf({ name }))).resolves.toMatchObject({
+      kind: "problem",
+      field: "name",
+    });
+    await expect(takeSavedActions(user)).resolves.toStrictEqual([
+      savedAction("account.change-name", "refused", reason),
+    ]);
+  });
 
   test("an unknown time zone saves a refusal", async () => {
     const user = await testUser();
@@ -108,9 +106,7 @@ describe("account settings", () => {
     const before = await signedOutCount("account.change-name", "refused");
     await redirectOf(() => setNameAction(IDLE, formOf({ name: MARKED })));
 
-    await expect(
-      signedOutCount("account.change-name", "refused"),
-    ).resolves.toBeGreaterThan(before);
+    await expect(signedOutCount("account.change-name", "refused")).resolves.toBeGreaterThan(before);
   });
 });
 
@@ -118,33 +114,22 @@ describe("signing out", () => {
   test.for([
     { action: "account.sign-out", run: signOutAction },
     { action: "account.sign-out-everywhere", run: signOutEverywhereAction },
-  ] as const)(
-    "$action names the account whose session ended",
-    async ({ action, run }) => {
-      const user = await testUser();
-      await signIn(user);
-      await expectRedirect(run, SIGN_IN_PATH);
+  ] as const)("$action names the account whose session ended", async ({ action, run }) => {
+    const user = await testUser();
+    await signIn(user);
+    await expectRedirect(run, SIGN_IN_PATH);
 
-      await expect(takeSavedActions(user)).resolves.toStrictEqual([
-        savedAction(action, "saved"),
-      ]);
-    },
-  );
+    await expect(takeSavedActions(user)).resolves.toStrictEqual([savedAction(action, "saved")]);
+  });
 
   test("a failure to end every session saves a failure", async () => {
     const user = await testUser();
     await signIn(user);
     spyOnErrorLog();
-    await whileChangesFail(() =>
-      expect(signOutEverywhereAction()).rejects.toThrow(AppError),
-    );
+    await whileChangesFail(() => expect(signOutEverywhereAction()).rejects.toThrow(AppError));
 
     await expect(takeSavedActions(user)).resolves.toStrictEqual([
-      savedAction(
-        "account.sign-out-everywhere",
-        "failed",
-        "database-unreachable",
-      ),
+      savedAction("account.sign-out-everywhere", "failed", "database-unreachable"),
     ]);
   });
 

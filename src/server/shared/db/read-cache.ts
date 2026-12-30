@@ -46,11 +46,7 @@ function keepRead(
     return;
   }
   const own = ownReads.map((read) => ownReadTag(user, read));
-  const tags = new Set([
-    accountTag(user),
-    ...own,
-    ...grimoires.map(grimoireTag),
-  ]);
+  const tags = new Set([accountTag(user), ...own, ...grimoires.map(grimoireTag)]);
   if (tags.size > MAX_TAGS) {
     cacheTag(accountTag(user), ...own, WIDE_READ_TAG);
   } else {
@@ -84,20 +80,22 @@ function tagUserRead(user: UserId): void {
 interface Changed {
   readonly accounts?: readonly UserId[];
   readonly grimoires?: readonly GrimoireId[];
+  /** Accounts whose own details changed, such as their name. */
+  readonly users?: readonly UserId[];
 }
 
 // Next allows updateTag only in Server Actions, and route handlers call this
 // too.
-function expireReads({ accounts = [], grimoires = [] }: Changed): void {
+function expireReads({ accounts = [], grimoires = [], users = [] }: Changed): void {
   if (!isNextServer()) {
     return;
   }
-  const tags = new Set([
-    ...accounts.map(accountTag),
-    ...grimoires.map(grimoireTag),
-  ]);
+  const tags = new Set([...accounts.map(accountTag), ...grimoires.map(grimoireTag)]);
   if (tags.size > 0) {
     tags.add(WIDE_READ_TAG);
+  }
+  for (const user of users) {
+    tags.add(ownReadTag(user, "user"));
   }
   for (const tag of tags) {
     revalidateTag(tag, { expire: 0 });
@@ -113,10 +111,10 @@ function expireOwnRead(user: UserId, read: OwnRead): void {
 
 function expireAfterWrite(
   user: UserId,
-  isSaved: boolean,
+  { kind }: { readonly kind: string },
   changed: OwnRead | Changed,
 ): void {
-  if (!isSaved) {
+  if (kind !== "saved") {
     expireReads({ accounts: [user] });
   } else if (typeof changed === "string") {
     expireOwnRead(user, changed);
@@ -126,11 +124,4 @@ function expireAfterWrite(
 }
 
 export type { Changed, OwnRead };
-export {
-  expireAfterWrite,
-  expireOwnRead,
-  expireReads,
-  keepOwnRead,
-  keepRead,
-  tagUserRead,
-};
+export { expireAfterWrite, expireOwnRead, expireReads, keepOwnRead, keepRead, tagUserRead };

@@ -1,10 +1,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import {
-  readTasksNow,
-  startingPassages,
-} from "#tests/shared/test-database/page-reads-test-kit.ts";
+import { readTasksNow, startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import type { TaskChange, TaskId } from "@/domain/features/passages/task.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
@@ -16,16 +13,14 @@ describe("editing a task to a text that is taken", () => {
     const kit = await threeTasks();
     const { mix, proof, bake } = kit;
 
-    await expect(
-      kit.change({ kind: "edit", id: mix.id, text: "bake" }),
-    ).resolves.toStrictEqual({
+    await expect(kit.change({ kind: "edit", id: mix.id, text: "bake" })).resolves.toStrictEqual({
       kind: "duplicate",
       text: "Bake",
       checkedOff: false,
     });
-    await expect(
-      readTasksNow(kit.owner.id, kit.grimoire.id, kit.passageId),
-    ).resolves.toStrictEqual([mix, proof, bake]);
+    await expect(readTasksNow(kit.owner.id, kit.grimoire.id, kit.passageId)).resolves.toStrictEqual(
+      [mix, proof, bake],
+    );
   });
 
   test("saves a new letter case of the task's own text", async () => {
@@ -42,10 +37,7 @@ describe("editing a task to a text that is taken", () => {
   test("saves the cadence of a task whose text another one already has", async () => {
     const kit = await threeTasks();
     const { mix, bake } = kit;
-    await getDb()
-      .update(tasks)
-      .set({ text: "Mix" })
-      .where(eq(tasks.id, bake.id));
+    await getDb().update(tasks).set({ text: "Mix" }).where(eq(tasks.id, bake.id));
     const saved = await savedChange(kit, {
       kind: "edit",
       id: mix.id,
@@ -61,11 +53,7 @@ describe("undoing an edit", () => {
   test("gives back the text and the cadence", async () => {
     const kit = await threeTasks();
     const { mix, proof } = kit;
-    const before = await readTasksNow(
-      kit.owner.id,
-      kit.grimoire.id,
-      kit.passageId,
-    );
+    const before = await readTasksNow(kit.owner.id, kit.grimoire.id, kit.passageId);
     const edited = await savedChange(kit, {
       kind: "edit",
       id: proof.id,
@@ -106,12 +94,12 @@ describe("undoing an edit", () => {
       version: edited.version,
     });
 
-    await expect(
-      kit.change({ kind: "undo", version: edited.version }),
-    ).resolves.toStrictEqual({ kind: "unchanged" });
-    await expect(
-      kit.change({ kind: "undo", version: undone.version }),
-    ).resolves.toStrictEqual({ kind: "missing" });
+    await expect(kit.change({ kind: "undo", version: edited.version })).resolves.toStrictEqual({
+      kind: "unchanged",
+    });
+    await expect(kit.change({ kind: "undo", version: undone.version })).resolves.toStrictEqual({
+      kind: "missing",
+    });
   });
 
   const edit = { text: "Proof overnight", cadence: "weekly" } as const;
@@ -151,12 +139,12 @@ describe("undoing an edit", () => {
     const edited = await savedChange(kit, { kind: "edit", id, ...edit });
     const changed = await savedChange(kit, change(id));
 
-    await expect(
-      kit.change({ kind: "undo", version: edited.version }),
-    ).resolves.toStrictEqual({ kind: "unchanged" });
-    await expect(
-      readTasksNow(kit.owner.id, kit.grimoire.id, kit.passageId),
-    ).resolves.toStrictEqual(changed.tasks);
+    await expect(kit.change({ kind: "undo", version: edited.version })).resolves.toStrictEqual({
+      kind: "unchanged",
+    });
+    await expect(readTasksNow(kit.owner.id, kit.grimoire.id, kit.passageId)).resolves.toStrictEqual(
+      changed.tasks,
+    );
   });
 
   test("is refused once the task is in another passage", async () => {
@@ -174,12 +162,12 @@ describe("undoing an edit", () => {
       destination: ideas.id,
     });
 
-    await expect(
-      kit.change({ kind: "undo", version: edited.version }),
-    ).resolves.toStrictEqual({ kind: "unchanged" });
-    await expect(
-      readTasksNow(owner.id, grimoire.id, ideas.id),
-    ).resolves.toMatchObject([{ id: mix.id, text: "Knead" }]);
+    await expect(kit.change({ kind: "undo", version: edited.version })).resolves.toStrictEqual({
+      kind: "unchanged",
+    });
+    await expect(readTasksNow(owner.id, grimoire.id, ideas.id)).resolves.toMatchObject([
+      { id: mix.id, text: "Knead" },
+    ]);
   });
 
   test("is refused while another task has the earlier text", async () => {
@@ -232,10 +220,7 @@ describe("undoing an edit", () => {
     const kit = await threeTasks();
     const { owner, proof } = kit;
     async function setTimeZone(timeZone: string): Promise<void> {
-      await getDb()
-        .update(users)
-        .set({ timeZone })
-        .where(eq(users.id, owner.id));
+      await getDb().update(users).set({ timeZone }).where(eq(users.id, owner.id));
     }
     await setTimeZone("Pacific/Kiritimati");
     await savedChange(kit, { kind: "check", id: proof.id, checkedOff: true });

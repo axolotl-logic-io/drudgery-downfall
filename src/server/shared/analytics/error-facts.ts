@@ -1,10 +1,7 @@
 import { postgresError } from "@/server/shared/errors/database-errors.ts";
 import { ERROR_NAME_MAX } from "@/shared/constants/analytics.ts";
 import { cleanStack } from "@/shared/features/analytics/clean-stack.ts";
-import {
-  cleanText,
-  shortened,
-} from "@/shared/features/analytics/clean-text.ts";
+import { cleanText, shortened } from "@/shared/features/analytics/clean-text.ts";
 
 const CAUSES_MAX = 4;
 const QUERY_MAX = 4000;

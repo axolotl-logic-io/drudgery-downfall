@@ -1,10 +1,6 @@
 import preview from "#.storybook/preview.tsx";
-import {
-  TASK_PASSAGE_TASKS,
-  TASKS,
-  THESIS_ID,
-} from "#storybook/shared/passages.ts";
-import { GrimoireCardTasks } from "@/client/features/passages/grimoire-card-tasks.tsx";
+import { TASK_PASSAGE_TASKS, TASKS, THESIS_ID } from "#storybook/shared/passages.ts";
+import { GrimoireCardTasks } from "@/web/features/passages/grimoire-card-tasks.tsx";
 
 const meta = preview.meta({
   component: GrimoireCardTasks,
@@ -14,7 +10,6 @@ const meta = preview.meta({
     contents: TASK_PASSAGE_TASKS,
     label: "Tasks in Thesis",
     heading: true,
-    footer: <span>3 days ago</span>,
   },
 });
 

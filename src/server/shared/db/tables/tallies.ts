@@ -1,17 +1,7 @@
-import {
-  date,
-  index,
-  numeric,
-  pgTable,
-  uniqueIndex,
-  uuid,
-} from "drizzle-orm/pg-core";
-import type { TaskId } from "#src/domain/features/passages/task.ts";
-import type { GrimoireId } from "#src/domain/shared/ids.ts";
-import {
-  AMOUNT_DECIMAL_PLACES,
-  AMOUNT_WHOLE_DIGITS,
-} from "#src/shared/constants/tallies.ts";
+import { date, index, numeric, pgTable, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import type { TaskId } from "@/domain/features/passages/task.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
+import { AMOUNT_DECIMAL_PLACES, AMOUNT_WHOLE_DIGITS } from "@/shared/constants/tallies.ts";
 import { grimoires } from "./grimoires.ts";
 
 // task_id has no foreign key, so undoing a tally's removal brings its days
@@ -31,10 +21,7 @@ const tallyDays = pgTable(
     }).notNull(),
   },
   (table) => [
-    uniqueIndex("tally_days_task_id_local_date_idx").on(
-      table.taskId,
-      table.localDate,
-    ),
+    uniqueIndex("tally_days_task_id_local_date_idx").on(table.taskId, table.localDate),
     index("tally_days_grimoire_id_idx").on(table.grimoireId),
   ],
 );

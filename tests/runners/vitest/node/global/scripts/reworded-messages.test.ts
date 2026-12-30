@@ -1,8 +1,7 @@
 import { expect, test } from "vitest";
 import { rewordMessages } from "#scripts/test-env/reworded-messages.ts";
 
-const LEFT =
-  "{count, plural, one {# day} other {# days}} for <link>my {name}</link>";
+const LEFT = "{count, plural, one {# day} other {# days}} for <link>my {name}</link>";
 const ORIGINAL_WORDS = /day|for|my/u;
 
 test("rewording changes the words, and keeps the keys, values, branches and tags", () => {

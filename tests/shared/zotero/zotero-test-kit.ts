@@ -13,10 +13,7 @@ import {
 import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { importZoteroCollection } from "@/server/features/zotero/zotero-sync.ts";
 import type { FakeItemSeed } from "./fake-zotero-controls.ts";
-import {
-  answerZoteroAuthorization,
-  steerZotero,
-} from "./fake-zotero-test-kit.ts";
+import { answerZoteroAuthorization, steerZotero } from "./fake-zotero-test-kit.ts";
 
 const SITE = "http://localhost:3494";
 
@@ -62,10 +59,8 @@ async function importPassage(
   ...source: Parameters<typeof importZoteroCollection>
 ): Promise<PassageId> {
   const imported = await importZoteroCollection(...source);
-  if (imported.kind !== "added") {
-    throw new Error(
-      `Importing the collection answered ${JSON.stringify(imported)}`,
-    );
+  if (imported.kind !== "saved") {
+    throw new Error(`Importing the collection answered ${JSON.stringify(imported)}`);
   }
   return imported.id;
 }
@@ -95,10 +90,7 @@ async function zoteroGrimoire(
 ): Promise<ZoteroGrimoire> {
   const username = zoteroUsername();
   await connectZotero(owner, username);
-  const { id: grimoireId } = await createGrimoire(
-    owner.id,
-    GRIMOIRE_NAME.parse("Thesis"),
-  );
+  const { id: grimoireId } = await createGrimoire(owner.id, GRIMOIRE_NAME.parse("Thesis"));
   const collectionKey = await steerZotero(username, {
     kind: "add-collection",
     name: collection,
@@ -111,21 +103,13 @@ async function zoteroGrimoire(
       }),
     ),
   );
-  const passageId = await importPassage(
-    owner.id,
-    grimoireId,
-    { collectionKey, checkable },
-    now,
-  );
+  const passageId = await importPassage(owner.id, grimoireId, { collectionKey, checkable }, now);
   return { owner, username, grimoireId, collectionKey, passageId, itemKeys };
 }
 
 async function zoteroPassageOf(
   user: User,
-  {
-    grimoireId,
-    passageId,
-  }: { readonly grimoireId: GrimoireId; readonly passageId: PassageId },
+  { grimoireId, passageId }: { readonly grimoireId: GrimoireId; readonly passageId: PassageId },
 ): Promise<ZoteroPassage> {
   const zotero = await readZoteroPassage(user.id, grimoireId, passageId);
   if (zotero === undefined) {

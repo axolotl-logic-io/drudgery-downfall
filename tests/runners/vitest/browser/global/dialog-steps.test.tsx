@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { named } from "#tests/shared/stable/named.ts";
-import { DialogStepFoot, StepDialog } from "@/client/base/dialog-steps.tsx";
+import { DialogStepFoot, StepDialog } from "@/web/base/dialog-steps.tsx";
 
 const BACK = "Back";
 const CLOSE = "Close";
@@ -29,12 +29,8 @@ describe("a dialog with steps", () => {
     }
     const screen = await render(dialog(true));
 
-    await expect
-      .element(page.getByRole(...named("button", BACK)))
-      .toBeDisabled();
-    await expect
-      .element(page.getByRole(...named("button", CLOSE)))
-      .toBeDisabled();
+    await expect.element(page.getByRole(...named("button", BACK))).toBeDisabled();
+    await expect.element(page.getByRole(...named("button", CLOSE))).toBeDisabled();
 
     await screen.rerender(dialog(false));
     await page.getByRole(...named("button", BACK)).click();

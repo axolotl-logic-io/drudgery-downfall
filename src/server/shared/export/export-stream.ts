@@ -34,15 +34,11 @@ function exportStream(parts: Parts, onEnd: () => void): ReadableStream<Bytes> {
     {
       start: (controller: ReadableStreamDefaultController<Bytes>): void => {
         limit = setTimeout(async () => {
-          controller.error(
-            toAppError(new Error("The export took too long"), "exportStream"),
-          );
+          controller.error(toAppError(new Error("The export took too long"), "exportStream"));
           await end();
         }, TIME_LIMIT_MS);
       },
-      pull: async (
-        controller: ReadableStreamDefaultController<Bytes>,
-      ): Promise<void> => {
+      pull: async (controller: ReadableStreamDefaultController<Bytes>): Promise<void> => {
         try {
           const part = await parts.next();
           if (part.done === true) {

@@ -1,12 +1,5 @@
 // JSON drops digits of a numeric or bigint column.
-import {
-  Column,
-  type DriverValueDecoder,
-  is,
-  SQL,
-  type SQLWrapper,
-  sql,
-} from "drizzle-orm";
+import { Column, type DriverValueDecoder, is, SQL, type SQLWrapper, sql } from "drizzle-orm";
 import { type PgSelectBuilder, QueryBuilder } from "drizzle-orm/pg-core";
 import type { SelectResultField } from "drizzle-orm/query-builders/select.types";
 import type { Database } from "@/server/shared/db/client.ts";
@@ -30,10 +23,7 @@ function expressionOf(field: Field): Column | SQL {
   return is(field, SQL.Aliased) ? field.sql : field;
 }
 
-function decodeField<F extends Field>(
-  field: F,
-  value: unknown,
-): SelectResultField<F>;
+function decodeField<F extends Field>(field: F, value: unknown): SelectResultField<F>;
 function decodeField(field: Field, value: unknown): unknown {
   if (value === null) {
     return null;
@@ -47,10 +37,7 @@ function decodeField(field: Field, value: unknown): unknown {
 function decodeRow<F extends Fields>(fields: F, row: JsonRow): Row<F>;
 function decodeRow(fields: Fields, row: JsonRow): JsonRow {
   return Object.fromEntries(
-    Object.entries(fields).map(([name, field]) => [
-      name,
-      decodeField(field, row[name]),
-    ]),
+    Object.entries(fields).map(([name, field]) => [name, decodeField(field, row[name])]),
   );
 }
 
@@ -68,10 +55,7 @@ type NamedSelect = PgSelectBuilder<Record<string, SQL.Aliased>, "qb">;
 function selectNamed(fields: Fields): NamedSelect {
   return new QueryBuilder().select(
     Object.fromEntries(
-      Object.entries(fields).map(([name, field]) => [
-        name,
-        sql`${expressionOf(field)}`.as(name),
-      ]),
+      Object.entries(fields).map(([name, field]) => [name, sql`${expressionOf(field)}`.as(name)]),
     ),
   );
 }
@@ -85,10 +69,7 @@ function refuseLongNumbers(fields: Fields): void {
   }
 }
 
-function rowsOf<F extends Fields>(
-  fields: F,
-  query: SQL,
-): SQL<readonly Row<F>[]> {
+function rowsOf<F extends Fields>(fields: F, query: SQL): SQL<readonly Row<F>[]> {
   refuseLongNumbers(fields);
   return sql`(select coalesce(json_agg(part), '[]') from (${query}) part)`.mapWith(
     (rows: readonly JsonRow[]) => rows.map((row) => decodeRow(fields, row)),
@@ -114,21 +95,18 @@ function readObject<F extends Fields>(fields: F): SQL<Row<F>> {
   const parts = Object.entries(fields).map(
     ([name, field]) => sql`${name}::text, ${expressionOf(field)}`,
   );
-  return sql`json_build_object(${sql.join(parts, COMMA)})`.mapWith(
-    (row: JsonRow) => decodeRow(fields, row),
+  return sql`json_build_object(${sql.join(parts, COMMA)})`.mapWith((row: JsonRow) =>
+    decodeRow(fields, row),
   );
 }
 
 function orNull<F extends Field>(field: F): SQL<SelectResultField<F> | null> {
-  return sql`${expressionOf(field)}`.mapWith(
-    (value: unknown): SelectResultField<F> | null => decodeField(field, value),
+  return sql`${expressionOf(field)}`.mapWith((value: unknown): SelectResultField<F> | null =>
+    decodeField(field, value),
   );
 }
 
-function readWhen<F extends Field>(
-  condition: SQL,
-  field: F,
-): SQL<SelectResultField<F> | null> {
+function readWhen<F extends Field>(condition: SQL, field: F): SQL<SelectResultField<F> | null> {
   return sql`case when ${condition} then ${expressionOf(field)} end`.mapWith(
     (value: unknown): SelectResultField<F> | null => decodeField(field, value),
   );

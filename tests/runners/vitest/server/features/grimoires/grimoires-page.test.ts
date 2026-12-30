@@ -17,9 +17,7 @@ vi.mock(import("next/navigation"), async (importOriginal) => {
   };
 });
 
-async function pageHtml(
-  query: Readonly<Record<string, string>>,
-): Promise<string> {
+async function pageHtml(query: Readonly<Record<string, string>>): Promise<string> {
   return siteHtml(
     await GrimoiresPage({
       params: Promise.resolve({}),
@@ -48,17 +46,13 @@ describe("the Grimoires page", () => {
   test("says that a Zotero request ended only when its address does", async () => {
     await twoUsers();
 
-    await expect(pageHtml({ zotero: "failed" })).resolves.toContain(
-      t("zotero.setup.requestEnded"),
-    );
+    await expect(pageHtml({ zotero: "failed" })).resolves.toContain(t("zotero.setup.requestEnded"));
     await expect(pageHtml({ zotero: "site-fault" })).resolves.toContain(
       siteHtml(t("zotero.setup.connectFault")),
     );
     await expect(pageHtml({ zotero: "other" })).resolves.not.toContain(
       t("zotero.setup.requestEnded"),
     );
-    await expect(pageHtml({})).resolves.not.toContain(
-      t("zotero.setup.requestEnded"),
-    );
+    await expect(pageHtml({})).resolves.not.toContain(t("zotero.setup.requestEnded"));
   });
 });

@@ -5,6 +5,7 @@ import {
   savedAction,
   takeSavedActions,
 } from "#tests/runners/vitest/server/shared/saved-actions-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { testAddress } from "#tests/shared/test-database/user-test-kit.ts";
 import {
   changeGrimoireStatusAction,
@@ -25,12 +26,7 @@ import {
   INVITATIONS_PER_HOUR,
   MOTIVATION_MAX,
 } from "@/shared/constants/grimoires.ts";
-import {
-  type Case,
-  place,
-  rename,
-  start,
-} from "./grimoire-actions-test-kit.ts";
+import { type Case, place, rename, start } from "./grimoire-actions-test-kit.ts";
 
 interface Refusal extends Case {
   readonly reason: ActionReason;
@@ -69,7 +65,7 @@ const REFUSALS: readonly Refusal[] = [
     does: "a malformed new grimoire",
     action: "grimoire.create",
     reason: "invalid-input",
-    run: () => startGrimoireAction({ name: MARKED }),
+    run: () => startGrimoireAction(sentRequest({ name: MARKED })),
   },
   {
     does: "a malformed rename",
@@ -94,55 +90,51 @@ const REFUSALS: readonly Refusal[] = [
     does: "a malformed status",
     action: "grimoire.change-status",
     reason: "invalid-input",
-    run: () => changeGrimoireStatusAction({ status: MARKED }),
+    run: () => changeGrimoireStatusAction(sentRequest({ status: MARKED })),
   },
   {
     does: "the status of a missing grimoire",
     action: "grimoire.change-status",
     reason: "missing",
-    run: () =>
-      changeGrimoireStatusAction({ grimoireId: NOWHERE, status: "deleted" }),
+    run: () => changeGrimoireStatusAction(sentRequest({ grimoireId: NOWHERE, status: "deleted" })),
   },
   {
     does: "a malformed answer",
     action: "grimoire.answer-invitation",
     reason: "invalid-input",
-    run: () => answerInvitationAction({ accept: MARKED }),
+    run: () => answerInvitationAction(sentRequest({ accept: MARKED })),
   },
   {
     does: "answering a missing invitation",
     action: "grimoire.answer-invitation",
     reason: "missing",
-    run: () => answerInvitationAction({ grimoireId: NOWHERE, accept: true }),
+    run: () => answerInvitationAction(sentRequest({ grimoireId: NOWHERE, accept: true })),
   },
   {
     does: "inviting an address that isn't one",
     action: "grimoire.invite",
     reason: "invalid-text",
-    run: ({ grimoireId }) =>
-      inviteToGrimoireAction({ grimoireId, email: MARKED }),
+    isPlaced: true,
+    run: ({ grimoireId }) => inviteToGrimoireAction({ grimoireId, email: MARKED }),
   },
   {
     does: "a malformed invitation",
     action: "grimoire.invite",
     reason: "invalid-input",
-    run: () =>
-      inviteToGrimoireAction({ grimoireId: MARKED, email: testAddress() }),
+    run: () => inviteToGrimoireAction(sentRequest({ grimoireId: MARKED, email: testAddress() })),
   },
   {
     does: "inviting someone who is already in the grimoire",
     action: "grimoire.invite",
     reason: "duplicate",
     isPlaced: true,
-    run: ({ grimoireId, member }) =>
-      inviteToGrimoireAction({ grimoireId, email: member.email }),
+    run: ({ grimoireId, member }) => inviteToGrimoireAction({ grimoireId, email: member.email }),
   },
   {
     does: "inviting to a missing grimoire",
     action: "grimoire.invite",
     reason: "missing",
-    run: () =>
-      inviteToGrimoireAction({ grimoireId: NOWHERE, email: testAddress() }),
+    run: () => inviteToGrimoireAction(sentRequest({ grimoireId: NOWHERE, email: testAddress() })),
   },
   {
     does: "inviting too many people",
@@ -158,7 +150,7 @@ const REFUSALS: readonly Refusal[] = [
     does: "a malformed removal",
     action: "grimoire.remove-member",
     reason: "invalid-input",
-    run: () => removeFromGrimoireAction({ person: MARKED }),
+    run: () => removeFromGrimoireAction(sentRequest({ person: MARKED })),
   },
   {
     does: "removing someone who isn't in the grimoire",
@@ -172,33 +164,26 @@ const REFUSALS: readonly Refusal[] = [
     does: "a malformed pin",
     action: "grimoire.move-pin",
     reason: "invalid-input",
-    run: () => changeGrimoirePinAction({ kind: MARKED }),
+    run: () => changeGrimoirePinAction(sentRequest({ kind: MARKED })),
   },
   {
     does: "malformed pinned passages",
     action: "grimoire.choose-pinned-passages",
     reason: "invalid-input",
-    run: () => setGrimoirePinPassagesAction(MARKED, [MARKED]),
+    run: () =>
+      setGrimoirePinPassagesAction(sentRequest({ grimoireId: MARKED, passageIds: [MARKED] })),
   },
 ];
 
 describe("refused grimoire actions", () => {
-  test.for(REFUSALS)(
-    "$does saves $reason",
-    async ({ action, reason, isPlaced, run }) => {
-      const found = await place();
+  test.for(REFUSALS)("$does saves $reason", async ({ action, reason, isPlaced, run }) => {
+    const found = await place();
 
-      await expect(run(found)).resolves.toMatchObject({ kind: "problem" });
-      await expect(takeSavedActions(found.owner)).resolves.toStrictEqual([
-        savedAction(
-          action,
-          "refused",
-          reason,
-          isPlaced ? { grimoireId: found.grimoireId } : {},
-        ),
-      ]);
-      await expect(takeSavedActions(found.member)).resolves.toStrictEqual([]);
-      await expect(takeSavedActions(found.outsider)).resolves.toStrictEqual([]);
-    },
-  );
+    await expect(run(found)).resolves.toMatchObject({ kind: "problem" });
+    await expect(takeSavedActions(found.owner)).resolves.toStrictEqual([
+      savedAction(action, "refused", reason, isPlaced ? { grimoireId: found.grimoireId } : {}),
+    ]);
+    await expect(takeSavedActions(found.member)).resolves.toStrictEqual([]);
+    await expect(takeSavedActions(found.outsider)).resolves.toStrictEqual([]);
+  });
 });

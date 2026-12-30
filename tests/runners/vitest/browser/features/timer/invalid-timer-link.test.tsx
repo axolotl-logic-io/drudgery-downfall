@@ -7,11 +7,9 @@ import { signOut } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import InvalidTimerPage from "@/app/timer/[...invalid]/page.tsx";
-import StreamTimerPage, {
-  generateMetadata,
-} from "@/app/timer/user/[account]/page.tsx";
-import { HeaderAt } from "@/client/features/site/header-at.tsx";
+import StreamTimerPage, { generateMetadata } from "@/app/timer/user/[account]/page.tsx";
 import { isTimerFocus } from "@/shared/features/timer/timer-path.ts";
+import { HeaderAt } from "@/web/features/site/header-at.tsx";
 import { PANEL_ACCOUNT } from "./timer-test-kit.tsx";
 
 vi.mock(import("@/server/features/timer/current-timer-reads.ts"), () => ({
@@ -49,10 +47,7 @@ const LINKS: readonly TimerLink[] = [
   },
 ];
 
-async function openLink(
-  { path, open }: TimerLink,
-  query: Query,
-): Promise<void> {
+async function openLink({ path, open }: TimerLink, query: Query): Promise<void> {
   signOut();
   await render(
     await inSiteFrame(
@@ -88,26 +83,19 @@ describe("a timer link that names no timer", () => {
       .element(page.getByRole(...named("heading", t("timer.invalidHeading"))))
       .toBeVisible();
     await expect
-      .element(
-        page
-          .getByRole("banner")
-          .getByRole(...named("button", t("timer.openPanel"))),
-      )
+      .element(page.getByRole("banner").getByRole(...named("button", t("timer.openPanel"))))
       .toBeVisible();
   });
 
-  test.for(LINKS)(
-    "$link shows nothing else in the Focus Timer",
-    async (link) => {
-      await openLink(link, { mode: "focus" });
+  test.for(LINKS)("$link shows nothing else in the Focus Timer", async (link) => {
+    await openLink(link, { mode: "focus" });
 
-      await expect
-        .element(page.getByRole(...named("heading", t("timer.invalidHeading"))))
-        .toBeVisible();
-      await expect.element(page.getByRole("banner")).not.toBeInTheDocument();
-      await expect
-        .element(page.getByRole(...named("button", t("timer.openPanel"))))
-        .not.toBeInTheDocument();
-    },
-  );
+    await expect
+      .element(page.getByRole(...named("heading", t("timer.invalidHeading"))))
+      .toBeVisible();
+    await expect.element(page.getByRole("banner")).not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole(...named("button", t("timer.openPanel"))))
+      .not.toBeInTheDocument();
+  });
 });

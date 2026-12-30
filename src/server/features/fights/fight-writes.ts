@@ -3,19 +3,15 @@ import type { Fight, FightId } from "@/domain/features/fights/fight.ts";
 import type { MonsterId } from "@/domain/features/fights/monsters.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { canHit, monsterById } from "@/rules/features/fights/monsters.ts";
-import {
-  type ReplayRead,
-  replayFrom,
-} from "@/server/features/health/activity-replay.ts";
-import { inTransaction, type Transaction } from "@/server/shared/db/client.ts";
-import { expireReads } from "@/server/shared/db/read-cache.ts";
+import { type ReplayRead, replayFrom } from "@/server/features/health/activity-replay.ts";
+import type { Transaction } from "@/server/shared/db/client.ts";
+import { saveChange, type WriteResult } from "@/server/shared/db/save-change.ts";
 import { fightRecords } from "@/server/shared/db/tables/fights.ts";
 import {
   isTransactionConflict,
   postgresError,
   UNIQUE_VIOLATION,
 } from "@/server/shared/errors/database-errors.ts";
-import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
 type FightChange =
   | {
@@ -27,10 +23,7 @@ type FightChange =
       readonly fight: FightId;
     };
 
-function closingTime(
-  { id }: Fight,
-  results: ReplayRead["results"],
-): Date | undefined {
+function closingTime({ id }: Fight, results: ReplayRead["results"]): Date | undefined {
   const result = results.get(id);
   return result && new Date(result.endedAt.getTime() + 1);
 }
@@ -40,7 +33,7 @@ async function startFight(
   user: UserId,
   { now, activity, openFight, results }: ReplayRead,
   monsterId: MonsterId,
-): Promise<"saved" | "unavailable"> {
+): Promise<WriteResult<"unavailable">> {
   const monster = monsterById(monsterId);
   if (
     activity.fight !== undefined ||
@@ -49,39 +42,34 @@ async function startFight(
     !canHit(monster, activity.badlandsFightWork) ||
     monster.circle > activity.experience.circle
   ) {
-    return "unavailable";
+    return { kind: "unavailable" };
   }
   if (openFight !== undefined) {
     const closedAt = closingTime(openFight, results);
     if (closedAt === undefined) {
-      return "unavailable";
+      return { kind: "unavailable" };
     }
-    await tx
-      .update(fightRecords)
-      .set({ closedAt })
-      .where(eq(fightRecords.id, openFight.id));
+    await tx.update(fightRecords).set({ closedAt }).where(eq(fightRecords.id, openFight.id));
   }
-  await tx
-    .insert(fightRecords)
-    .values({ userId: user, monster: monster.id, startedAt: now });
-  return "saved";
+  await tx.insert(fightRecords).values({ userId: user, monster: monster.id, startedAt: now });
+  return { kind: "saved" };
 }
 
 async function changeOpenFight(
   tx: Transaction,
   { now, activity, openFight, results }: ReplayRead,
   change: Extract<FightChange, { kind: "flee" | "undo-flee" }>,
-): Promise<"saved" | "unavailable"> {
+): Promise<WriteResult<"unavailable">> {
   if (openFight?.id !== change.fight) {
-    return "unavailable";
+    return { kind: "unavailable" };
   }
   const fight = eq(fightRecords.id, change.fight);
   if (change.kind === "flee") {
     if (activity.fight?.id !== change.fight) {
-      return "unavailable";
+      return { kind: "unavailable" };
     }
     await tx.update(fightRecords).set({ fledAt: now }).where(fight);
-    return "saved";
+    return { kind: "saved" };
   }
   if (
     openFight.fledAt === null ||
@@ -89,20 +77,17 @@ async function changeOpenFight(
     activity.health === 0 ||
     results.get(change.fight)?.outcome === "slaying"
   ) {
-    return "unavailable";
+    return { kind: "unavailable" };
   }
-  await tx
-    .update(fightRecords)
-    .set({ fledAt: null, result: null })
-    .where(fight);
-  return "saved";
+  await tx.update(fightRecords).set({ fledAt: null, result: null }).where(fight);
+  return { kind: "saved" };
 }
 
 async function changeWithin(
   tx: Transaction,
   user: UserId,
   change: FightChange,
-): Promise<"saved" | "unavailable"> {
+): Promise<WriteResult<"unavailable">> {
   const replay = await replayFrom(tx, user, {
     clock: sql`statement_timestamp()`,
     isLocked: true,
@@ -119,39 +104,22 @@ function canRetryFightWrite(error: unknown): boolean {
   const conflict = postgresError(error);
   return (
     isTransactionConflict(error) ||
-    (conflict?.code === UNIQUE_VIOLATION &&
-      conflict.constraint === "fights_one_open_home_idx")
+    (conflict?.code === UNIQUE_VIOLATION && conflict.constraint === "fights_one_open_home_idx")
   );
 }
 
-async function saveFightChange(
-  user: UserId,
-  change: FightChange,
-  retries: number,
-): Promise<"saved" | "unavailable"> {
-  try {
-    return await inTransaction((tx) => changeWithin(tx, user, change), {
+function changeFight(user: UserId, change: FightChange): Promise<WriteResult<"unavailable">> {
+  return saveChange(
+    {
+      name: "changeFight",
+      user,
+      changed: { accounts: [user] },
       isolationLevel: "serializable",
-    });
-  } catch (error) {
-    if (retries > 0 && canRetryFightWrite(error)) {
-      return saveFightChange(user, change, retries - 1);
-    }
-    throw error;
-  }
-}
-
-async function changeFight(
-  user: UserId,
-  change: FightChange,
-): Promise<"saved" | "unavailable"> {
-  const saved = await withAppErrors(
-    "changeFight",
-    () => saveFightChange(user, change, FIGHT_WRITE_RETRIES),
-    user,
+      retries: FIGHT_WRITE_RETRIES,
+      canRetry: canRetryFightWrite,
+    },
+    (tx) => changeWithin(tx, user, change),
   );
-  expireReads({ accounts: [user] });
-  return saved;
 }
 
 export { changeFight };

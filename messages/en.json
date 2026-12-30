@@ -29,14 +29,14 @@
   },
   "analytics": {
     "heading": "Analytics",
-    "explanation": "We record what you do here, such as checking off a task or opening a page, to find problems and learn what people need. We never record what you write, use these records for ads, or sell them. We delete each record after 90 days and keep only totals that don’t name you.",
-    "switchLabel": "Record how I use the site",
-    "switchHint": "If you turn this off, we stop recording what you do. We still record errors with your account, so we can fix them. Earlier records stay until they’re 90 days old.",
+    "explanation": "When enabled, we track high level activity like how fast pages load, which are used, or what time of day tasks get checked off. Primarily, we plan to use this to learn what features are and aren’t used by this community so we can ask the right questions when trying to improve the app. You can see exactly what we see for analytics by exporting here.",
+    "switchLabel": "Use my activity to improve the app",
+    "switchHint": "If you turn this off, we do not collect analytics. We still record errors your account encounters, so we can fix them.",
     "switchFailed": "Your choice couldn’t be saved, so nothing changed. Try again.",
-    "exportButton": "Export my records",
-    "exportHint": "Download the actions, page views, page speeds, and errors we recorded for your account in the last 90 days.",
+    "exportButton": "Export",
+    "exportHint": "Download the actions, page views, page speeds, and errors we have stored for your account.",
     "exportAllButton": "Export all users",
-    "exportAllHint": "Download everyone’s records, the errors from signed-out visitors, and the totals. Rows show account IDs, not names or emails.",
+    "exportAllHint": "Download everyone’s analytics records.",
     "exporting": "Preparing your file…",
     "exportProgress": "Downloaded {megabytes, number} MB so far…",
     "exported": "Your file is ready.",
@@ -73,14 +73,44 @@
     },
     "oneOff": "One-off"
   },
+  "consistency": {
+    "daily": {
+      "shares": "Share of each weekday, last year",
+      "average": "Average, <period>last month</period>",
+      "rate": "<often>{average}×</often> <unit>a week</unit>",
+      "tooNew": "Shown after {count} days",
+      "circle": "{task}: done on {done} of {of, plural, one {# {weekday}} other {# {weekday}s}}"
+    },
+    "weekly": {
+      "shares": "Share of weeks, by day, last year",
+      "average": "Average, <period>last quarter</period>",
+      "rate": "<often>{average}×</often> <unit>a month</unit>",
+      "tooNew": "Shown after {count} weeks",
+      "circle": "{task}: done on a {weekday} in {done} of {of, plural, one {# week} other {# weeks}}"
+    },
+    "monthly": {
+      "shares": "Share of months, by day, last year",
+      "average": "Average, <period>last year</period>",
+      "rate": "<often>{average}×</often> <unit>a quarter</unit>",
+      "tooNew": "Shown after {count} months",
+      "circle": "{task}: done on a {weekday} in {done} of {of, plural, one {# month} other {# months}}"
+    },
+    "up": "Up {amount}",
+    "down": "Down {amount}",
+    "noChange": "No change",
+    "never": "Never",
+    "everyTime": "Every time",
+    "lineKey": "Rolling average. Up or Down compares the line’s end with its start",
+    "noTasks": "This widget shows how often you do each task that repeats. To add one, use the {widget} widget."
+  },
   "cli": {
     "approveTitle": "Allow the command line",
     "approveIntro": "The drudgery command on your computer asks to use your account.",
     "account": "Account: {email}",
     "permissionsHeading": "It will be able to:",
     "permissions": {
-      "analytics:read": "Download the analytics records of your account",
-      "analytics:read-all": "Read the analytics records and errors of every account",
+      "analytics:read": "Download the actions, page views, page speeds, and errors we have stored for your account",
+      "analytics:read-all": "Read everyone’s analytics records and errors",
       "feedback:read": "Download the feedback that you sent",
       "feedback:read-all": "Download the feedback from everyone"
     },
@@ -110,6 +140,7 @@
     "sounds": "Sound effects from <fantasy>Fantasy Sound Effects</fantasy> by ivy, <utility>UI Utility Pack Vol 1</utility> by JC Sounds and <packsmithy>Packsmithy SFX sampler</packsmithy> by Packsmithy (packsmithy.com), licensed under the <license>Creative Commons Attribution 4.0 International License</license>.",
     "fonts": "Set in the fonts <cormorant>Cormorant Garamond</cormorant>, <fell>IM Fell English</fell>, <jetbrains>JetBrains Mono</jetbrains> and <sourceSerif>Source Serif 4</sourceSerif>, licensed under the <license>SIL Open Font License 1.1</license>.",
     "art": "Monster art by Cathelineau, Lorc and Delapouite, from <source>game-icons.net</source>, licensed under the <license>Creative Commons Attribution 3.0 Unported License</license>.",
+    "ratings": "Priority ratings follow the Glicko-2 rating system of <lichess>Lichess</lichess>, as in its open source library <scalachess>scalachess</scalachess>.",
     "drawings": {
       "cathelineau": "Cathelineau drew <badGnome>Bad Gnome</badGnome>.",
       "lorc": "Lorc drew <gluttonousSmile>Gluttonous Smile</gluttonousSmile>, <ifrit>Ifrit</ifrit> and <daemonSkull>Daemon Skull</daemonSkull>.",
@@ -340,7 +371,7 @@
     "monstersLabel": "Monsters",
     "locked": "Locked",
     "weakAgainstLabel": "Weak against",
-    "finishFight": "Finish your fight with the {monster} to choose another.",
+    "currentFight": "You’re fighting the {monster}. To choose another monster, finish this fight or flee.",
     "slain": "Slain {count, number}",
     "noHealth": "Heal by checking off recurring tasks before starting a fight.",
     "noMonster": "To start a fight, select {button} below.",
@@ -525,7 +556,6 @@
     "shows": "Shows",
     "showing": "Shows: {names}",
     "passageIn": "{passage} in {grimoire}",
-    "followsPins": "Grimoire’s pinned passages",
     "noPassages": "No passages",
     "noPassagesHere": "To add a passage, select {open}, then select {button}.",
     "noneShown": "To show a passage here, select it in {menu} above.",
@@ -578,10 +608,15 @@
         "type": "Streaks",
         "shows": "The last seven days, weeks or months of each recurring task"
       },
+      "consistency": {
+        "name": "Consistency Monitor",
+        "type": "Streaks",
+        "shows": "How often you do each recurring task, and on which days"
+      },
       "inbox": {
         "name": "Inbox",
         "type": "Tasks",
-        "shows": "Your tasks that aren’t checked off yet, recurring ones first"
+        "shows": "Your tasks that aren’t checked off yet"
       }
     },
     "noFight": "No fight",
@@ -598,7 +633,7 @@
     "snoozed": "Snoozed “{text}” until tomorrow.",
     "unsnoozed": "“{text}” is back in your Inbox.",
     "unsnoozeAll": "Unsnooze all",
-    "unsnoozedAll": "Your snoozed tasks are back in your Inbox.",
+    "unsnoozeTasks": "Unsnooze {count, plural, one {# task} other {# tasks}}",
     "failed": "The change to your Inbox couldn’t be saved. Try again.",
     "unavailable": "That task can’t be snoozed. It may have been removed, or its grimoire may have been deleted."
   },
@@ -702,9 +737,6 @@
     "changeFailed": "The change to the task or tally couldn’t be saved. Try again.",
     "undo": "Undo",
     "toggle": "{checkedOff, select, true {Uncheck {text}} other {Check off {text}}}",
-    "checkedOff": "Task checked off.",
-    "unchecked": "Task unchecked.",
-    "savedChange": "Change saved.",
     "undoneChange": "Change undone.",
     "thisGrimoire": "{name} (this grimoire)",
     "noMovePassages": "No passages available.",
@@ -742,7 +774,33 @@
   },
   "pinTable": {
     "pinned": "Pinned",
-    "name": "Name"
+    "name": "Name",
+    "close": "Close"
+  },
+  "priorities": {
+    "heading": "Prioritize",
+    "question": "Would A win over B if you could only do one?",
+    "first": "A",
+    "second": "B",
+    "versus": "vs",
+    "resultLabel": "Result for A",
+    "results": {
+      "win": "Win",
+      "draw": "Draw",
+      "loss": "Loss"
+    },
+    "settled": "You’ve compared your tasks",
+    "settledDetail": "When you add more, they’ll show up here.",
+    "rankingHeading": "Your tasks by rating",
+    "rankingDetail": "A task’s rating goes up when you choose it over another, and down when you choose the other. Volatility goes up when your answers about a task are surprising.",
+    "rankingEmpty": "You have no unfinished tasks to rank.",
+    "rating": "Rating",
+    "volatility": "Volatility",
+    "switchLabel": "Enable prioritization (experimental)",
+    "switchHint": "This adds a Prioritize page, where you compare two tasks at a time and see them all ranked by your answers. If you turn this off, your answers stay saved.",
+    "switchFailed": "Your choice couldn’t be saved, so nothing changed. Try again.",
+    "failed": "The result couldn’t be saved. Try again.",
+    "unavailable": "Those can’t be compared anymore. One may have been removed."
   },
   "problems": {
     "errorHeading": "Something went wrong",
@@ -761,7 +819,19 @@
     "panelItem": "Quick Add",
     "heading": "Quick Add",
     "close": "Close Quick Add",
-    "intro": "Add a task to any of your grimoires from here.",
+    "steps": "Steps",
+    "howOften": "How often",
+    "onlyTaskPassages": "Only task passages can hold a task that repeats or is checked off.",
+    "toGrimoire": "Choose grimoire",
+    "toPassage": "Choose passage",
+    "back": {
+      "grimoire": "Edit task",
+      "passage": "Rechoose grimoire"
+    },
+    "grimoireLegend": "Choose a grimoire for “{text}”",
+    "passageLegend": "Choose a passage in {grimoire}",
+    "newPassage": "New task passage",
+    "firstPassage": "To add the task to {grimoire}, name a new task passage.",
     "choosePassage": "Choose a grimoire and a passage.",
     "passageUnavailable": "This passage is no longer available.",
     "savedToPassage": "Added to {passage} in {grimoire}.",
@@ -774,7 +844,6 @@
     "failed": "The task couldn’t be added. Try again.",
     "loadFailed": "Quick Add couldn’t be opened. Try again.",
     "noGrimoires": "To use Quick Add, first add a grimoire. Go to {page} and select {button}.",
-    "noPassages": "To use Quick Add, first add a {tasks} or {tallies} passage. Open a grimoire and select {button}.",
     "noGrimoiresLink": "Go to {page}"
   },
   "reorder": {
@@ -890,7 +959,12 @@
   },
   "taskEdit": {
     "edit": "{label} “{text}”",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "goToPassage": "Go to Passage",
+    "leave": "Leave without saving?",
+    "leaveDetail": "Your changes to “{text}” will be lost.",
+    "discard": "Discard changes",
+    "keepEditing": "Keep editing"
   },
   "taskWords": {
     "task": "Task",

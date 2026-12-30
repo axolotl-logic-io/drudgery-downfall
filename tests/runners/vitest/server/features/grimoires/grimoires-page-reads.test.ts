@@ -6,15 +6,9 @@ import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-ca
 import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import {
-  addInvitee,
-  addMember,
-} from "#tests/shared/stored-members-test-kit.ts";
+import { addInvitee, addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
-import {
-  readPassages,
-  startingPassages,
-} from "#tests/shared/test-database/page-reads-test-kit.ts";
+import { readPassages, startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { pinGrimoire } from "@/server/features/grimoires/grimoire-pin-writes.ts";
@@ -50,27 +44,21 @@ describe("the Grimoires page", () => {
   test.for([
     { timeZone: "America/New_York", activity: "yesterday" },
     { timeZone: "UTC", activity: t("grimoiresPage.today") },
-  ])(
-    "says $activity for the user's own date in $timeZone",
-    async ({ timeZone, activity }) => {
-      const user = await testUser();
-      const { id } = await testData(user).grimoire("Fox den");
-      await getDb()
-        .update(users)
-        .set({ timeZone })
-        .where(eq(users.id, user.id));
-      await getDb()
-        .update(grimoires)
-        .set({ createdAt: new Date("2026-06-10T03:30:00Z") })
-        .where(eq(grimoires.id, id));
-      vi.useFakeTimers({ toFake: ["Date"] });
-      vi.setSystemTime(new Date("2026-06-10T04:30:00Z"));
+  ])("says $activity for the user's own date in $timeZone", async ({ timeZone, activity }) => {
+    const user = await testUser();
+    const { id } = await testData(user).grimoire("Fox den");
+    await getDb().update(users).set({ timeZone }).where(eq(users.id, user.id));
+    await getDb()
+      .update(grimoires)
+      .set({ createdAt: new Date("2026-06-10T03:30:00Z") })
+      .where(eq(grimoires.id, id));
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-06-10T04:30:00Z"));
 
-      const { browsing } = await readGrimoiresPage(user.id, "");
+    const { browsing } = await readGrimoiresPage(user.id, "");
 
-      expect(browsing?.entries).toMatchObject([{ activity }]);
-    },
-  );
+    expect(browsing?.entries).toMatchObject([{ activity }]);
+  });
 
   test.for(SEARCHES)(
     'shows the pinned grimoires, or what "$query" finds in them, with an invitation',
@@ -80,15 +68,10 @@ describe("the Grimoires page", () => {
       const den = await testData(inviter).grimoire("Fox den");
       await addInvitee(inviter, den.id, user);
       await Promise.all(
-        ["First", "Second", "Third", "Fourth"].map((name) =>
-          pinnedGrimoire(user, name),
-        ),
+        ["First", "Second", "Third", "Fourth"].map((name) => pinnedGrimoire(user, name)),
       );
 
-      const { browsing, found, pending } = await readGrimoiresPage(
-        user.id,
-        query,
-      );
+      const { browsing, found, pending } = await readGrimoiresPage(user.id, query);
 
       expect(browsing?.folios.length ?? found?.passages.length).toBe(shown);
       expect(pending).toMatchObject([{ grimoireId: den.id }]);
@@ -143,10 +126,7 @@ describe("the grimoires a user can open", () => {
     }
     const before = await read();
     const [entry] = before;
-    requireTestCondition(
-      entry !== undefined,
-      "The member can read the shared grimoire",
-    );
+    requireTestCondition(entry !== undefined, "The member can read the shared grimoire");
 
     expect(
       before.map(({ grimoire, passageCount }) => ({
@@ -164,9 +144,9 @@ describe("the grimoires a user can open", () => {
         savePassage(owner.id, shared.id, { name: "Planting", type: "task" }),
       ),
     ).resolves.toBe(true);
-    expect(
-      (await read()).map(({ passageCount }) => passageCount),
-    ).toStrictEqual([entry.passageCount + 1]);
+    expect((await read()).map(({ passageCount }) => passageCount)).toStrictEqual([
+      entry.passageCount + 1,
+    ]);
   });
 
   test("lists each grimoire with its open tasks, newest activity first", async () => {

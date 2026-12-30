@@ -1,6 +1,6 @@
 import { index, integer, pgTable, unique, uuid } from "drizzle-orm/pg-core";
-import type { PassageId } from "#src/domain/features/passages/passage.ts";
-import type { GrimoireId, UserId } from "#src/domain/shared/ids.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { grimoires } from "./grimoires.ts";
 import { users } from "./users.ts";
 
@@ -20,10 +20,7 @@ const grimoirePins = pgTable(
     shownPassageIds: uuid("shown_passage_ids").array().$type<PassageId[]>(),
   },
   (table) => [
-    unique("grimoire_pins_user_id_grimoire_id_unique").on(
-      table.userId,
-      table.grimoireId,
-    ),
+    unique("grimoire_pins_user_id_grimoire_id_unique").on(table.userId, table.grimoireId),
     index("grimoire_pins_grimoire_id_idx").on(table.grimoireId),
   ],
 );

@@ -13,22 +13,18 @@ const STREAK_GRIMOIRES: readonly StreakGrimoire[] = [
       checkOffs: [
         {
           number: 1,
-          dates: [
-            "2026-04-06",
-            "2026-04-07",
-            "2026-04-08",
-            "2026-04-10",
-            "2026-04-11",
-            TODAY,
-          ],
+          dates: ["2026-04-06", "2026-04-07", "2026-04-08", "2026-04-10", "2026-04-11", TODAY],
+          earlierStreak: 0,
         },
         {
           number: 2,
           dates: ["2026-03-09", "2026-03-16", "2026-03-23", "2026-03-30"],
+          earlierStreak: 0,
         },
         {
           number: 3,
           dates: ["2026-02-05", "2026-03-04", "2026-04-03"],
+          earlierStreak: 0,
         },
       ],
     },
@@ -74,6 +70,7 @@ const STREAK_GRIMOIRES: readonly StreakGrimoire[] = [
         {
           number: 1,
           dates: ["2026-04-07", "2026-04-08", "2026-04-09", "2026-04-11"],
+          earlierStreak: 0,
         },
       ],
     },

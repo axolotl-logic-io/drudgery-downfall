@@ -1,6 +1,9 @@
 import { type JSX, useCallback } from "react";
-import { Button } from "@/client/base/button.tsx";
-import { useNotification } from "@/client/shared/use-notification.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
+import { Button } from "@/web/base/button.tsx";
+import { useAction } from "@/web/shared/use-action.ts";
+import { useFormAction } from "@/web/shared/use-form-action.ts";
+import { useNotification } from "@/web/shared/use-notification.ts";
 
 function NotificationExample({
   saveLabel,
@@ -49,4 +52,35 @@ function Requester({
   return <Button onClick={request}>{label}</Button>;
 }
 
-export { NotificationExample, Requester };
+type Send = () => Promise<ActionResult>;
+
+function RequestExample({
+  label,
+  send,
+}: {
+  readonly label: string;
+  readonly send: Send;
+}): JSX.Element {
+  const { start } = useAction(label);
+  const request = useCallback((): void => {
+    start(send);
+  }, [start, send]);
+  return <Button onClick={request}>{label}</Button>;
+}
+
+function FormExample({
+  label,
+  send,
+}: {
+  readonly label: string;
+  readonly send: Send;
+}): JSX.Element {
+  const { form } = useFormAction<ActionResult>(send, { kind: "saved" }, (previous) => previous);
+  return (
+    <form {...form}>
+      <Button type="submit">{label}</Button>
+    </form>
+  );
+}
+
+export { FormExample, NotificationExample, RequestExample, Requester };

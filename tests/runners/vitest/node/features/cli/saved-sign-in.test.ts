@@ -1,19 +1,8 @@
-import {
-  mkdir,
-  readdir,
-  readFile,
-  stat,
-  utimes,
-  writeFile,
-} from "node:fs/promises";
+import { mkdir, readdir, readFile, stat, utimes, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { scratchDirectory } from "#tests/shared/scratch-directory.mts";
-import {
-  readSignIn,
-  saveSignIn,
-  withSignInLock,
-} from "@/cli/shared/saved-sign-in.ts";
+import { readSignIn, saveSignIn, withSignInLock } from "@/cli/shared/saved-sign-in.ts";
 import { settingsFolder, siteOrigin } from "@/cli/shared/settings.ts";
 
 const SITE = "https://example.test";
@@ -30,7 +19,6 @@ beforeEach(() => {
 });
 
 async function isReadByOthers(path: string): Promise<boolean> {
-  // biome-ignore lint/suspicious/noBitwiseOperators: file modes are bits
   return ((await stat(path)).mode & ANY_ACCESS) !== 0;
 }
 
@@ -46,13 +34,9 @@ describe(saveSignIn, () => {
     await expect(readSignIn(SITE)).resolves.toMatchObject({
       accessToken: "next",
     });
-    await expect(readdir(settingsFolder())).resolves.toStrictEqual([
-      "sign-in.json",
-    ]);
+    await expect(readdir(settingsFolder())).resolves.toStrictEqual(["sign-in.json"]);
     await expect(isReadByOthers(settingsFolder())).resolves.toBe(false);
-    await expect(
-      isReadByOthers(join(settingsFolder(), "sign-in.json")),
-    ).resolves.toBe(false);
+    await expect(isReadByOthers(join(settingsFolder(), "sign-in.json"))).resolves.toBe(false);
 
     await withSignInLock(() => saveSignIn(SITE, undefined));
     await expect(readSignIn(SITE)).resolves.toBeUndefined();
@@ -107,9 +91,7 @@ describe(withSignInLock, () => {
     const longAgo = new Date(Date.now() - 60_000);
     await utimes(lock, longAgo, longAgo);
 
-    await expect(withSignInLock(() => Promise.resolve("ran"))).resolves.toBe(
-      "ran",
-    );
+    await expect(withSignInLock(() => Promise.resolve("ran"))).resolves.toBe("ran");
   });
 });
 

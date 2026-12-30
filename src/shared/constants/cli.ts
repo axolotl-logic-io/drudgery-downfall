@@ -30,11 +30,13 @@ const CLI_EXPORT_PATH = "/api/cli/analytics/export";
 const CLI_HEALTH_PATH = "/api/cli/analytics/health";
 const CLI_USAGE_PATH = "/api/cli/analytics/usage";
 const CLI_ERRORS_PATH = "/api/cli/analytics/errors";
+const CLI_FEEDBACK_PATH = "/api/cli/feedback";
 const CLI_FEEDBACK_EXPORT_PATH = "/api/cli/feedback/export";
 
 const REPORT_SINCE_PARAMETER = "since";
 const REPORT_PERIOD_PARAMETER = "period";
 const REPORT_TESTS_PARAMETER = "tests";
+const REPORT_NO_ADMINS_PARAMETER = "no-admins";
 
 const READ_OWN_ANALYTICS = "analytics:read";
 const READ_ALL_ANALYTICS = "analytics:read-all";
@@ -84,6 +86,7 @@ export {
   CLI_ERRORS_PATH,
   CLI_EXPORT_PATH,
   CLI_FEEDBACK_EXPORT_PATH,
+  CLI_FEEDBACK_PATH,
   CLI_HEALTH_PATH,
   CLI_PERMISSIONS,
   CLI_PROBLEMS,
@@ -96,6 +99,7 @@ export {
   READ_ALL_FEEDBACK,
   READ_OWN_ANALYTICS,
   READ_OWN_FEEDBACK,
+  REPORT_NO_ADMINS_PARAMETER,
   REPORT_PERIOD_PARAMETER,
   REPORT_SINCE_PARAMETER,
   REPORT_TESTS_PARAMETER,

@@ -3,10 +3,7 @@ import { vi } from "vitest";
 import { afterTasksDone } from "#tests/runners/vitest/server/shared/after-test-kit.ts";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import type {
-  ActionName,
-  ActionReason,
-} from "@/domain/features/analytics/usage-event.ts";
+import type { ActionName, ActionReason } from "@/domain/features/analytics/usage-event.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { actionEvents } from "@/server/shared/db/tables/usage-events.ts";
@@ -49,6 +46,15 @@ async function actionRows(user: UserId): Promise<ActionRow[]> {
   return rows;
 }
 
+/**
+ * Waits until the clock moves. An action refused before it reads the database
+ * can start in the same millisecond as the next one, and rows sort by time.
+ */
+async function nextMoment(): Promise<void> {
+  const now = Date.now();
+  await vi.waitUntil(() => Date.now() > now, { interval: 1 });
+}
+
 async function settled(act: () => unknown): Promise<void> {
   try {
     await act();
@@ -72,9 +78,7 @@ async function rowOf(user: UserId, act: () => unknown): Promise<ActionRow> {
 }
 
 /** Waits for rows still being saved, so that the failure meets the action. */
-async function failNextWrite(
-  method: "transaction" | "insert" = "transaction",
-): Promise<void> {
+async function failNextWrite(method: "transaction" | "insert" = "transaction"): Promise<void> {
   await afterTasksDone();
   spyOnErrorLog();
   vi.spyOn(getDb(), method).mockImplementationOnce(() => {
@@ -89,9 +93,7 @@ async function signedOutCount(action: ActionName): Promise<number> {
   const [total] = await getDb()
     .select({ count: sum(usageTotals.count).mapWith(Number) })
     .from(usageTotals)
-    .where(
-      and(eq(usageTotals.kind, "signed-out"), eq(usageTotals.name, action)),
-    );
+    .where(and(eq(usageTotals.kind, "signed-out"), eq(usageTotals.name, action)));
   return total?.count ?? 0;
 }
 
@@ -101,6 +103,7 @@ export {
   failed,
   failNextWrite,
   MARK,
+  nextMoment,
   refused,
   rowOf,
   saved,

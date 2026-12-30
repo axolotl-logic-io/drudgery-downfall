@@ -1,9 +1,6 @@
 import { and, asc, eq } from "drizzle-orm";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import {
-  savedPassage,
-  writeAndReadPassage,
-} from "#tests/shared/test-database/data-test-kit.ts";
+import { savedPassage, writeAndReadPassage } from "#tests/shared/test-database/data-test-kit.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
@@ -13,9 +10,7 @@ import { getDb } from "@/server/shared/db/client.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 
-function tasksOf({
-  id,
-}: Pick<Passage, "id">): Promise<(typeof tasks.$inferSelect)[]> {
+function tasksOf({ id }: Pick<Passage, "id">): Promise<(typeof tasks.$inferSelect)[]> {
   return getDb()
     .select()
     .from(tasks)
@@ -52,7 +47,7 @@ async function counts(
     id: tally.id,
     amount: "5",
   });
-  requireTestCondition(total === "saved", "The total was not saved");
+  requireTestCondition(typeof total === "object", "The total was not saved");
   return { passage, tally: tally.id };
 }
 

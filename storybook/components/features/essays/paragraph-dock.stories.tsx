@@ -1,13 +1,9 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import {
-  CURRENT_PARAGRAPH,
-  INTRO_PARAGRAPH,
-  NEXT_PARAGRAPH,
-} from "#storybook/shared/essays.ts";
+import { CURRENT_PARAGRAPH, INTRO_PARAGRAPH, NEXT_PARAGRAPH } from "#storybook/shared/essays.ts";
 import { playOpen } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { ParagraphDock } from "@/client/features/essays/paragraph-dock.tsx";
+import { ParagraphDock } from "@/web/features/essays/paragraph-dock.tsx";
 
 const meta = preview.meta({
   component: ParagraphDock,

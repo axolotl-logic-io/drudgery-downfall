@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { BackLink } from "@/client/base/back-link.tsx";
+import { BackLink } from "@/web/base/back-link.tsx";
 
 const meta = preview.meta({
   component: BackLink,
@@ -10,7 +10,6 @@ export const Default = meta.story({});
 
 export const LongName = meta.story({
   args: {
-    children:
-      "Herbariums and local knowledge across three centuries of field notes",
+    children: "Herbariums and local knowledge across three centuries of field notes",
   },
 });

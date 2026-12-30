@@ -1,9 +1,5 @@
 import { describe, expect, test } from "vitest";
-import {
-  circleAt,
-  experienceOf,
-  titleOf,
-} from "@/rules/features/experience/experience.ts";
+import { circleAt, experienceOf, titleOf } from "@/rules/features/experience/experience.ts";
 
 const STARTS = [
   { circle: 1, start: 0 },

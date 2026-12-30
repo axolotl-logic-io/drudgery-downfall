@@ -7,8 +7,8 @@ import type { Transaction } from "@/server/shared/db/client.ts";
 import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
 import { integersById } from "@/server/shared/db/integers-by-id.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
-import { writePins } from "@/server/shared/db/pin-write.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
+import { saveChange } from "@/server/shared/db/save-change.ts";
 import { grimoirePins } from "@/server/shared/db/tables/grimoire-pins.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
@@ -77,16 +77,19 @@ function changeGrimoirePin(
   ids: readonly GrimoireId[],
   write: (tx: Transaction) => Promise<PinResult>,
 ): Promise<PinResult> {
-  return writePins("changeGrimoirePin", user, "grimoire-pins", async (tx) => {
-    const locked = await lockGrimoires(tx, user, ids, {
-      active: ids,
-      strength: "no key update",
-    });
-    if (locked === "missing") {
-      return "missing";
-    }
-    return await write(tx);
-  });
+  return saveChange(
+    { name: "changeGrimoirePin", user, changed: "grimoire-pins" },
+    async (tx): Promise<PinResult> => {
+      const locked = await lockGrimoires(tx, user, ids, {
+        active: ids,
+        strength: "no key update",
+      });
+      if (locked === undefined) {
+        return { kind: "missing" };
+      }
+      return await write(tx);
+    },
+  );
 }
 
 function pinGrimoire(
@@ -100,7 +103,7 @@ function pinGrimoire(
       .from(grimoires)
       .where(and(eq(grimoires.id, grimoireId), grimoireOpenTo(user)));
     if (open.length === 0) {
-      return "missing";
+      return { kind: "missing" };
     }
     const own = eq(grimoirePins.userId, user);
     const change = shouldBePinned
@@ -121,14 +124,11 @@ function pinGrimoire(
           .where(and(own, eq(grimoirePins.grimoireId, grimoireId)))
           .returning({ id: grimoirePins.grimoireId });
     const changed = await change;
-    return changed.length === 0 ? "unchanged" : "saved";
+    return { kind: changed.length === 0 ? "unchanged" : "saved" };
   });
 }
 
-function placeGrimoirePin(
-  user: UserId,
-  placement: GrimoirePinPlacement,
-): Promise<PinResult> {
+function placeGrimoirePin(user: UserId, placement: GrimoirePinPlacement): Promise<PinResult> {
   const { grimoireId, target = grimoireId } = placement;
   const ids = [grimoireId, target];
   return changeGrimoirePin(user, ids, async (tx) => {
@@ -141,14 +141,12 @@ function placeGrimoirePin(
       .innerJoin(grimoires, eq(grimoires.id, grimoirePins.grimoireId))
       .where(eq(grimoirePins.userId, user))
       .orderBy(asc(grimoirePins.position));
-    if (
-      !ids.every((id) => pins.some((pin) => pin.open && pin.grimoireId === id))
-    ) {
-      return "missing";
+    if (!ids.every((id) => pins.some((pin) => pin.open && pin.grimoireId === id))) {
+      return { kind: "missing" };
     }
     const changes = changedPins(pins, placement);
     if (changes.length === 0) {
-      return "unchanged";
+      return { kind: "unchanged" };
     }
     await tx
       .update(grimoirePins)
@@ -171,37 +169,30 @@ function placeGrimoirePin(
           ),
         ),
       );
-    return "saved";
+    return { kind: "saved" };
   });
 }
 
 function setGrimoirePinPassages(
   user: UserId,
   grimoireId: GrimoireId,
-  passageIds: readonly PassageId[] | null,
+  passageIds: readonly PassageId[],
 ): Promise<PinResult> {
-  const chosen: PassageId[] | null =
-    passageIds === null ? null : [...new Set(passageIds)];
+  const chosen: PassageId[] = [...new Set(passageIds)];
   return changeGrimoirePin(user, [grimoireId], async (tx) => {
-    const ownPin = and(
-      eq(grimoirePins.userId, user),
-      eq(grimoirePins.grimoireId, grimoireId),
-    );
+    const ownPin = and(eq(grimoirePins.userId, user), eq(grimoirePins.grimoireId, grimoireId));
     const [pin] = await tx
       .select({
         found: tx.$count(
           passages,
-          and(
-            eq(passages.grimoireId, grimoireId),
-            inArray(passages.id, chosen ?? []),
-          ),
+          and(eq(passages.grimoireId, grimoireId), inArray(passages.id, chosen)),
         ),
       })
       .from(grimoirePins)
       .innerJoin(grimoires, eq(grimoires.id, grimoirePins.grimoireId))
       .where(and(ownPin, grimoireOpenTo(user)));
-    if (pin?.found !== (chosen?.length ?? 0)) {
-      return "missing";
+    if (pin?.found !== chosen.length) {
+      return { kind: "missing" };
     }
     const changed = await tx
       .update(grimoirePins)
@@ -213,7 +204,7 @@ function setGrimoirePinPassages(
         ),
       )
       .returning({ id: grimoirePins.grimoireId });
-    return changed.length === 0 ? "unchanged" : "saved";
+    return { kind: changed.length === 0 ? "unchanged" : "saved" };
   });
 }
 

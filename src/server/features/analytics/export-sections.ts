@@ -1,20 +1,10 @@
 import { eq, getTableColumns, type SQL } from "drizzle-orm";
 import { type Fields, selectNamed } from "@/server/shared/db/read-rows.ts";
-import {
-  errorEvents,
-  errorGroups,
-} from "@/server/shared/db/tables/tracked-errors.ts";
-import {
-  actionEvents,
-  pageSpeeds,
-  pageViews,
-} from "@/server/shared/db/tables/usage-events.ts";
+import { errorEvents, errorGroups } from "@/server/shared/db/tables/tracked-errors.ts";
+import { actionEvents, pageSpeeds, pageViews } from "@/server/shared/db/tables/usage-events.ts";
 import { usageTotals } from "@/server/shared/db/tables/usage-totals.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import type {
-  ExportOwner,
-  ExportSection,
-} from "@/server/shared/export/export-parts.ts";
+import type { ExportOwner, ExportSection } from "@/server/shared/export/export-parts.ts";
 
 // The file gives a person's account ID once, and in everyone's file each row
 // starts with it.
@@ -39,17 +29,9 @@ const GROUP_TIMES = {
 
 const TOTAL_FIELDS = getTableColumns(usageTotals);
 
-type OwnedTable =
-  | typeof actionEvents
-  | typeof errorEvents
-  | typeof pageSpeeds
-  | typeof pageViews;
+type OwnedTable = typeof actionEvents | typeof errorEvents | typeof pageSpeeds | typeof pageViews;
 
-function fieldsFor(
-  owner: ExportOwner,
-  table: OwnedTable,
-  fields: Fields,
-): Fields {
+function fieldsFor(owner: ExportOwner, table: OwnedTable, fields: Fields): Fields {
   return owner === "everyone"
     ? {
         userId: table.userId,

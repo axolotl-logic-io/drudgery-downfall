@@ -2,21 +2,13 @@ import type { JSX } from "react";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
-import {
-  boxOf,
-  boxOfNow,
-} from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import { FormStatus } from "@/client/base/form-message.tsx";
-import { HeldRoom } from "@/client/base/held-room.tsx";
+import { boxOf, boxOfNow } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
+import { FormStatus } from "@/web/base/form-message.tsx";
+import { HeldRoom } from "@/web/base/held-room.tsx";
 
 const SAVED = "Saved.";
 const AFTER_ROOM = "After the held room";
-const FORM_LINES: readonly string[] = [
-  "Amount",
-  "How many to add",
-  "Save",
-  "Cancel",
-];
+const FORM_LINES: readonly string[] = ["Amount", "How many to add", "Save", "Cancel"];
 
 function heldRoomPart(hasForm: boolean, status?: string): JSX.Element {
   let content: JSX.Element | undefined;

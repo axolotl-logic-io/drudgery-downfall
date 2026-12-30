@@ -1,7 +1,4 @@
-import type {
-  Citation,
-  CitationCollection,
-} from "@/domain/features/essays/citation.ts";
+import type { Citation, CitationCollection } from "@/domain/features/essays/citation.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
 import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
@@ -22,9 +19,7 @@ const INTRO_ID = NODE_ID.parse("22222222-2222-4222-8222-222222222712");
 const CURRENT_ID = NODE_ID.parse("22222222-2222-4222-8222-222222222713");
 const NEXT_ID = NODE_ID.parse("22222222-2222-4222-8222-222222222714");
 const CITATION_ID = "22222222-2222-4222-8222-222222222720";
-const REFERENCE_ID = ZOTERO_REFERENCE_ID.parse(
-  "22222222-2222-4222-8222-222222222721",
-);
+const REFERENCE_ID = ZOTERO_REFERENCE_ID.parse("22222222-2222-4222-8222-222222222721");
 
 const CITATION_MARKER = `\uFFFC${CITATION_ID}\uFFFC`;
 

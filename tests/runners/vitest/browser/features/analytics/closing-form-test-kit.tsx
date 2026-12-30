@@ -1,6 +1,6 @@
 import { type JSX, type SyntheticEvent, useState } from "react";
 import { FORM_LABELS } from "#tests/runners/vitest/browser/features/analytics/usage-test-kit.ts";
-import { UsageTracking } from "@/client/features/analytics/usage-tracking.tsx";
+import { UsageTracking } from "@/web/features/analytics/usage-tracking.tsx";
 
 function keepPage(event: SyntheticEvent): void {
   event.preventDefault();
@@ -8,11 +8,7 @@ function keepPage(event: SyntheticEvent): void {
 
 // Closing it takes the form away, or only hides it, as Next does with a page
 // that someone left.
-function ClosingForm({
-  staysMounted = false,
-}: {
-  readonly staysMounted?: boolean;
-}): JSX.Element {
+function ClosingForm({ staysMounted = false }: { readonly staysMounted?: boolean }): JSX.Element {
   const [isOpen, setIsOpen] = useState<boolean>(true);
   function closeForm(): void {
     setIsOpen(false);

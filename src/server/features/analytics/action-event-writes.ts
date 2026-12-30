@@ -15,17 +15,14 @@ import { countSignedOut } from "@/server/features/analytics/signed-out-count.ts"
 import { usageWrite } from "@/server/shared/analytics/tracking-write.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
-import {
-  grimoireOpenTo,
-  passageOpenTo,
-  taskOpenTo,
-} from "@/server/shared/db/owner-scope.ts";
+import { grimoireOpenTo, passageOpenTo, taskOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { fightRecords } from "@/server/shared/db/tables/fights.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { actionEvents } from "@/server/shared/db/tables/usage-events.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { readReleaseIfSet } from "@/server/shared/env.ts";
+import { utcDate } from "@/shared/utc-date.ts";
 
 interface FinishedAction {
   readonly action: ActionName;
@@ -41,8 +38,6 @@ interface FinishedAction {
   readonly durationMs: number;
   readonly isCombined: boolean;
 }
-
-const UTC_DAY_LENGTH = 10;
 
 // The place can be gone by now, or the request can name one that this account
 // can't open. Either way the column stays empty. The lock keeps the place until
@@ -86,7 +81,7 @@ function combineKey(
     reason,
     place.grimoireId,
     place.passageId,
-    at.toISOString().slice(0, UTC_DAY_LENGTH),
+    utcDate(at),
     fightId,
     fightState,
   ].join("|");
@@ -108,6 +103,7 @@ async function withPassage(
   return { ...finished, place: { ...place, passageId: task?.passageId } };
 }
 
+// The account can go during the save too. Its lock leaves the row out then.
 async function insertAction(
   tx: Transaction,
   user: UserId,
@@ -132,6 +128,7 @@ async function insertAction(
       ${endedAt}::timestamptz
     from ${users}
     where ${users.id} = ${user} and ${users.isAnalyticsOn}
+    for key share of ${users}
     on conflict (combine_key) do update set
       count = ${actionEvents.count} + 1,
       last_at = greatest(${actionEvents.lastAt}, excluded.last_at),
@@ -145,9 +142,7 @@ async function insertAction(
 async function saveAction(finished: FinishedAction): Promise<void> {
   const { user, action, outcome, at } = finished;
   if (user === undefined) {
-    await usageWrite("countSignedOut", (tx) =>
-      countSignedOut(tx, action, outcome, at),
-    );
+    await usageWrite("countSignedOut", (tx) => countSignedOut(tx, action, outcome, at));
     return;
   }
   const fight = await readFightSnapshot(user);

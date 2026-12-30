@@ -25,6 +25,8 @@ mise run dev
 
 The site runs at <http://localhost:3000>. To sign in, run `mise run sign-in-link` in a second terminal and open the link it prints.
 
+The first link for the developer account makes the account and fills it with sample data. Later links leave the account as it is. To get fresh sample data, run `mise run db:reset`, which erases everything in the checkout's database, then `mise run sign-in-link`. To try signing up instead, run `mise run sign-in-link EMAIL` with an address that has no account: `EMAIL` is that address.
+
 ## Development databases
 
 Each checkout has its own development database. The main checkout uses `pb_dev`. Every other git worktree starts with an empty one.
@@ -46,14 +48,26 @@ src/
   data/             the game's data
   i18n/             next-intl setup
 
-  cli/              the drudgery command
-    base/           tables, options, and help that know nothing about the app
-    features/       each feature's commands
-    shared/         sign-in and requests to the site
-    main.ts
+  cli/              the programs for a terminal
+    base/           tables, commands, and help that know nothing about the app
+    shared/         sign-in, requests, and reports that the programs share
+    drudgery/       the drudgery command
+      base/         code that knows nothing about the app
+      features/     each feature's commands
+      shared/       code that no feature owns
+      main.ts
+      program.ts    the list of every command
+    drudgery-dashboard/
+      base/         charts and lists that know nothing about the app
+      features/
+      main.ts
+    drudgery-simulation/
+      features/     each feature's simulations
+      main.ts
+      program.ts    the list of every command
 
-  client/           components and hooks, for the browser
-    base/           components that know nothing about the app
+  web/              components and hooks, for the browser
+    base/           components and hooks that know nothing about the app
     features/       each feature's components and hooks
     shared/         hooks that no feature owns
       constants/
@@ -61,11 +75,10 @@ src/
       utils/
 
   server/           database, email, and Zotero
-    constants/
     features/
     shared/         code that no feature owns
 
-  shared/           small plain functions that client and server both use
+  shared/           small plain functions that every part can use
     constants/      limits and other fixed values
     features/
 
@@ -90,27 +103,149 @@ tests/
   shared/           helpers for every runner
 ```
 
+### Write a Server Action
+
+1. Wrap the action in `userAction` from `src/actions/shared/user-action.ts`. If the action receives a form's `FormData`, use `userFormAction` from the same file.
+2. Give it a name for the analytics, a Zod schema for the request, and the text to show when it fails. The wrapper checks the request, finds the signed-in user, and records what happened.
+3. Return `{ kind: "saved" }`, with any details that the component needs. For a problem, return what `refuse` gives you.
+
+To call the action from a component, use `useAction` from `src/web/shared/use-action.ts`. It sends the request, says whether it is busy, and shows the problem or the notice. If a form has to work before JavaScript loads, use `useFormAction` from `src/web/shared/use-form-action.ts` instead.
+
+If the form is in a dialog, use `useFormDialog` from `src/web/shared/use-form-dialog.ts`. It also opens the dialog, shows the problem in it, and closes it after a save. If the form saves through something other than a Server Action, use `useSavingDialog` from the same file.
+
+### Write to the database
+
+To change what a person has stored, use `saveChange` from `src/server/shared/db/save-change.ts`. It runs the work in one transaction, and then expires the cached reads that the change made outdated. Return `{ kind: "saved" }`, or another `kind` that names why the change was refused.
+
+### Answer a request from an API route
+
+If one of the site's own pages sends the request, wrap the handler in `answerThisSite` from `src/server/features/accounts/browser-access.ts`. It refuses other sites and anyone who is signed out, and it stops the browser from storing the answer. To refuse a request yourself, return the name of the refusal, such as `"invalid"`.
+
+If the CLI sends the request, use `answerCli` from `src/server/features/cli/cli-access.ts` instead. To tell the CLI about a problem, return the name of the problem, such as `"not-found"`.
+
+To answer with JSON, use `privateJson` from `src/shared/private-json.ts`, so that no cache keeps the answer.
+
 ## Use the command line
 
 The `drudgery` command signs in to the site as you. Anyone with an account can use it.
 
-To see every command, run `mise run drudgery`. To see the options of one command, put `help` first, such as `mise run drudgery help analytics export`.
+To install it, run this in the main checkout:
+
+```sh
+mkdir -p ~/.local/bin
+ln -s "$PWD/src/cli/drudgery/main.ts" ~/.local/bin/drudgery
+```
+
+The command then works in any folder, and runs the code in that checkout. It needs Node.js 24 or later, and `~/.local/bin` in your `PATH`. To run it without installing it, use `mise run drudgery` in place of `drudgery`.
+
+To see the commands, run `drudgery help`. To see the commands in a group, or the options of one command, put `help` last, such as `drudgery analytics help` or `drudgery analytics export help`.
 
 To sign in, and save your own analytics records and the feedback that you sent, run:
 
 ```sh
-mise run drudgery login
-mise run drudgery analytics export
-mise run drudgery feedback export
+drudgery login
+drudgery analytics export
+drudgery feedback export
 ```
 
-Each export saves one JSON file. If you are an admin, add `--all` to save the records or feedback of every account. After an update adds a command, you may need to run `mise run drudgery login` again to allow it.
+Each export saves one JSON file. If you are an admin, add `--all` to save the records or feedback of every account. To read feedback in the terminal, newest first, run:
 
-On a computer without a browser, run `mise run drudgery login --device`. It shows a code to enter in a browser on another device.
+```sh
+drudgery feedback read
+```
+
+It shows the latest 100 that you sent while signed in. If you are an admin, add `--all` to read everyone's. To start on a later day, add `--since` with a date or a number of days, such as `30d`.
+
+After an update adds a command, you may need to run `drudgery login` again to allow it.
+
+On a computer without a browser, run `drudgery login --device`. It shows a code to enter in a browser on another device.
+
+To complete commands and options with the Tab key in zsh, add the completion script to your settings, and open a new terminal:
+
+```sh
+drudgery completion >> ~/.zshrc
+```
+
+The script needs zsh's own completion, so `compinit` must run before it in `~/.zshrc`. In bash, use `~/.bashrc` instead.
 
 The command uses the live site. To use a local site, set `DRUDGERY_SITE` to its address, such as `http://localhost:3000`.
 
-To add a feature, list its commands in `src/cli/features/<feature>/commands.ts`, and add that list to `src/cli/main.ts`. Give the feature its own permissions in `src/shared/constants/cli.ts`, and add them to the saved `drudgery-cli` client in a migration.
+To add a feature, list its commands in `src/cli/drudgery/features/<feature>/commands.ts`, and add that list to `src/cli/drudgery/program.ts`. Give the feature its own permissions in `src/shared/constants/cli.ts`, and add them to the saved `drudgery-cli` client in a migration.
+
+### Watch the analytics
+
+If you are an admin, the `drudgery-dashboard` command shows the site's analytics and feedback in your terminal. It reads them again every minute.
+
+To install it, run this in the main checkout:
+
+```sh
+ln -s "$PWD/src/cli/drudgery-dashboard/main.ts" ~/.local/bin/drudgery-dashboard
+```
+
+It needs the checkout's packages, so run `npm ci` there first. To run it without installing it, use `mise run drudgery-dashboard`.
+
+To sign in, use `drudgery login`. Both commands share that sign-in, and both read `DRUDGERY_SITE`. Then run:
+
+```sh
+drudgery-dashboard
+```
+
+The dashboard opens on the last 7 days. To start with another time range, add `--since` with `1d`, `30d`, or `90d`. To count test accounts too, add `--include-tests`. To leave admins out, add `--exclude-admins`.
+
+These keys work in the dashboard:
+
+| Key                               | What it does                                   |
+| --------------------------------- | ---------------------------------------------- |
+| Left and Right, or 1 to 8         | Change the tab                                 |
+| Up and Down                       | Choose a chart or a row, or scroll the details |
+| Page Up, Page Down, Home, and End | Move further in a long list                    |
+| Enter                             | Show the chosen error or feedback in full      |
+| Esc                               | Go back to the list                            |
+| S                                 | Change the time range                          |
+| A                                 | Leave admins out, or count them                |
+| T                                 | Count test accounts, or leave them out         |
+| R                                 | Read the numbers again now                     |
+| Q                                 | Quit                                           |
+
+The overview charts have one bar for each day, or for each week in the 90-day range. Days and weeks start at midnight UTC.
+
+### Simulate the rules
+
+The `drudgery-simulation` command tries out the game's rules on simulated people. It needs no account, and doesn't use the site or a database.
+
+To install it, run this in the main checkout:
+
+```sh
+ln -s "$PWD/src/cli/drudgery-simulation/main.ts" ~/.local/bin/drudgery-simulation
+```
+
+To run it without installing it, use `mise run drudgery-simulation`.
+
+To simulate Prioritize, run:
+
+```sh
+drudgery-simulation prioritize
+```
+
+For lists of 5 to 80 tasks, it simulates 1,000 people who answer until Prioritize has no more questions. They sometimes give inconsistent answers. The first table shows how many comparisons they needed, and how close the ranking came to their real preferences. The second table compares the rating settings with those of [Lichess](https://lichess.org), a chess site.
+
+To print the numbers as JSON, add `--json`.
+
+To add a simulation, list its command in `src/cli/drudgery-simulation/features/<feature>/commands.ts`, and add that list to `src/cli/drudgery-simulation/program.ts`.
+
+## Turn on Prioritize for an account
+
+Prioritize adds a page where a person compares two tasks at a time and sees their unfinished tasks ranked by the answers. It changes the order of nothing else. It is behind a feature flag, `is_prioritize_on` in the `users` table, which is off for every new account. While it is off, the account has no **Prioritize** link or page.
+
+Each person can turn it on or off for themselves in **Settings**, under **Prioritize**. To turn it on for someone else's account, run:
+
+```sh
+mise run ops:prioritize ENVIRONMENT EMAIL
+```
+
+`ENVIRONMENT` is `production`, `preview`, or `development`, and `EMAIL` is the account's address. To turn it off again, add `--off`. The ratings stay saved. To see the change on a page that is already open, reload it.
+
+To see how many comparisons it needs, and how good its ranking is, [simulate it](#simulate-the-rules).
 
 ## Edit the text
 

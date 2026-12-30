@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CLI_PROBLEMS } from "#src/shared/constants/cli.ts";
+import { CLI_PROBLEMS } from "@/shared/constants/cli.ts";
 
 const CLI_ACCOUNT = z.object({
   name: z.string().nullable(),

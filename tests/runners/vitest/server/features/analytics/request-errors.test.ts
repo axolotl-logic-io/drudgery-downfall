@@ -43,8 +43,7 @@ describe(onRequestError, () => {
   test("saves the route pattern, the digest and the account", async () => {
     const { her } = await twoUsers();
     const name = newErrorName();
-    const cookie =
-      requestWithSession("https://site.test/").headers.get("cookie") ?? "";
+    const cookie = requestWithSession("https://site.test/").headers.get("cookie") ?? "";
     const error = Object.assign(namedError(name, `No "${SECRET}"`), {
       digest: "1234567890",
     });
@@ -70,9 +69,7 @@ describe(onRequestError, () => {
     const name = newErrorName();
     await caught(namedError(name));
 
-    await expect(savedErrors(name)).resolves.toMatchObject([
-      { event: { userId: null } },
-    ]);
+    await expect(savedErrors(name)).resolves.toMatchObject([{ event: { userId: null } }]);
   });
 
   test("skips an error that logFailure saved", async () => {
@@ -81,9 +78,9 @@ describe(onRequestError, () => {
     const error = namedError(name);
     logFailure("app-error", "unknown", "test", error);
     await caught(error);
-    const wrapped: unknown = await withAppErrors("test", () =>
-      Promise.reject(error),
-    ).catch((error_: unknown) => error_);
+    const wrapped: unknown = await withAppErrors("test", () => Promise.reject(error)).catch(
+      (error_: unknown) => error_,
+    );
     await caught(wrapped);
 
     await expect(savedErrors(name)).resolves.toHaveLength(1);
@@ -98,10 +95,7 @@ describe(onRequestError, () => {
 
   test("skips the errors that Next throws for control flow", async () => {
     const names = [newErrorName(), newErrorName()];
-    const thrown = [
-      thrownBy(() => redirect("/login")),
-      thrownBy(() => notFound()),
-    ];
+    const thrown = [thrownBy(() => redirect("/login")), thrownBy(() => notFound())];
     for (const [index, error] of thrown.entries()) {
       expect(error).toBeInstanceOf(Error);
 
@@ -109,8 +103,6 @@ describe(onRequestError, () => {
     }
     await Promise.all(thrown.map((error) => caught(error)));
 
-    expect(
-      (await Promise.all(names.map((name) => savedErrors(name)))).flat(),
-    ).toStrictEqual([]);
+    expect((await Promise.all(names.map((name) => savedErrors(name)))).flat()).toStrictEqual([]);
   });
 });

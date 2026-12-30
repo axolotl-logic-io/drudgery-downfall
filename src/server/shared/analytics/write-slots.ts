@@ -34,10 +34,7 @@ function take(limitMs: number): Promise<"taken" | "too-late"> {
 }
 
 /** Runs the write when a slot is free, and drops it when none is in time. */
-async function inWriteSlot(
-  write: () => Promise<void>,
-  limitMs: number,
-): Promise<void> {
+async function inWriteSlot(write: () => Promise<void>, limitMs: number): Promise<void> {
   if ((await take(limitMs)) === "too-late") {
     throw new Error("Too many tracking writes were waiting");
   }

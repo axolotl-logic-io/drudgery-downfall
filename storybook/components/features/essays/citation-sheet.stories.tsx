@@ -3,17 +3,14 @@ import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { CITATION, REFERENCE } from "#storybook/shared/essays.ts";
 import { t } from "#tests/shared/site-text.ts";
+import type { Citation, CitationCollection } from "@/domain/features/essays/citation.ts";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import { ZOTERO_REFERENCE_ID } from "@/domain/features/zotero/zotero.ts";
 import {
   CitationDetails,
   CitationPicker,
   CitationSheet,
-} from "@/client/features/essays/citation-sheet.tsx";
-import type {
-  Citation,
-  CitationCollection,
-} from "@/domain/features/essays/citation.ts";
-import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
-import { ZOTERO_REFERENCE_ID } from "@/domain/features/zotero/zotero.ts";
+} from "@/web/features/essays/citation-sheet.tsx";
 
 const PASSAGE_ONE = PASSAGE_ID.parse("22222222-2222-4222-8222-222222222601");
 const PASSAGE_TWO = PASSAGE_ID.parse("22222222-2222-4222-8222-222222222602");

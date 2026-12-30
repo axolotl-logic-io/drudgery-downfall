@@ -6,16 +6,17 @@ import {
   fieldState,
   refusedField,
 } from "#tests/runners/vitest/browser/shared/refused-field-test-kit.ts";
+import { errorPassedOn } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { startGrimoireAction } from "@/actions/features/grimoires/grimoire-actions.ts";
-import { NewGrimoire } from "@/client/features/grimoires/new-grimoire.tsx";
-import { PassageArrival } from "@/client/features/passages/passage-arrival.tsx";
 import { GRIMOIRE_NAME_MAX } from "@/shared/constants/grimoires.ts";
 import { GRIMOIRES_PATH, SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import { NewGrimoire } from "@/web/features/grimoires/new-grimoire.tsx";
+import { PassageArrival } from "@/web/features/passages/passage-arrival.tsx";
 
 const NEW_PASSAGE = t("grimoireOverview.allPassages.newPassage");
 const STARTED = grimoirePath(FOX_GRIMOIRE.id);
@@ -51,9 +52,7 @@ test("a refused name is explained on its field, before and after sending it", as
   await name().fill("Fox den");
   await userEvent.keyboard("{Enter}");
 
-  await expect
-    .element(name())
-    .toHaveAccessibleDescription(expect.stringContaining(problem));
+  await expect.element(name()).toHaveAccessibleDescription(expect.stringContaining(problem));
   await expect.element(name()).toHaveValue("Fox den");
 });
 
@@ -64,9 +63,7 @@ test("a name over the limit stays in the field, which says how to fix it", async
 
   await expect
     .element(name())
-    .toHaveAccessibleDescription(
-      t("forms.characterLimit", { max: GRIMOIRE_NAME_MAX }),
-    );
+    .toHaveAccessibleDescription(t("forms.characterLimit", { max: GRIMOIRE_NAME_MAX }));
 
   await name().fill(long);
   await page.getByRole(...named("button", t("newGrimoire.start"))).click();
@@ -83,17 +80,12 @@ test("a name over the limit stays in the field, which says how to fix it", async
 });
 
 async function startThenRedirect(path: string): Promise<void> {
-  vi.mocked(startGrimoireAction).mockImplementationOnce(() =>
-    redirect(path, RedirectType.push),
-  );
-  await render(<NewGrimoire />);
-  await page.getByRole("button").click();
-  await name().fill("Fox den");
-  await userEvent.keyboard("{Enter}");
-}
-
-function newGrimoire(): Locator {
-  return page.getByRole(...named("button", t("newGrimoire.open")));
+  vi.mocked(startGrimoireAction).mockImplementationOnce(() => redirect(path, RedirectType.push));
+  await errorPassedOn(<NewGrimoire />, async () => {
+    await page.getByRole("button").click();
+    await name().fill("Fox den");
+    await userEvent.keyboard("{Enter}");
+  });
 }
 
 async function openGrimoire(): Promise<Locator> {
@@ -112,8 +104,6 @@ async function openGrimoire(): Promise<Locator> {
 test("the page of a grimoire just started focuses New passage", async () => {
   await startThenRedirect(STARTED);
 
-  await expect.element(newGrimoire()).toBeEnabled();
-
   const newPassage = await openGrimoire();
 
   await expect.element(newPassage).toHaveFocus();
@@ -121,8 +111,6 @@ test("the page of a grimoire just started focuses New passage", async () => {
 
 test("the page being left does not use up the focus meant for the next page", async () => {
   await startThenRedirect(STARTED);
-
-  await expect.element(newGrimoire()).toBeEnabled();
 
   usePathname.mockReturnValue(GRIMOIRES_PATH);
   await render(<PassageArrival />);
@@ -134,8 +122,6 @@ test("the page being left does not use up the focus meant for the next page", as
 
 test("a redirect to sign in leaves focus alone on the next grimoire opened", async () => {
   await startThenRedirect(`${SIGN_IN_PATH}?next=%2Fgrimoires`);
-
-  await expect.element(newGrimoire()).toBeEnabled();
 
   const newPassage = await openGrimoire();
 

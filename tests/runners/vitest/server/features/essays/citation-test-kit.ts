@@ -2,10 +2,7 @@ import { testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { readParagraphEditor } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import {
-  bookBib,
-  zoteroGrimoire,
-} from "#tests/shared/zotero/zotero-test-kit.ts";
+import { bookBib, zoteroGrimoire } from "#tests/shared/zotero/zotero-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { CitationReference } from "@/domain/features/essays/citation.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
@@ -32,13 +29,9 @@ async function essayWithReferences(): Promise<{
   const editor = await readParagraphEditor(owner.id, address, {
     place: { kind: "end" },
   });
-  const references = (editor?.collections ?? []).flatMap((each) => [
-    ...each.references,
-  ]);
+  const references = (editor?.collections ?? []).flatMap((each) => [...each.references]);
   const austen = references.find(({ defaultText }) => defaultText === "Austen");
-  const morrison = references.find(
-    ({ defaultText }) => defaultText === "Morrison",
-  );
+  const morrison = references.find(({ defaultText }) => defaultText === "Morrison");
   requireTestCondition(
     austen !== undefined && morrison !== undefined,
     "The references were not imported",

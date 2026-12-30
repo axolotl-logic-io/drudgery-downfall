@@ -1,14 +1,11 @@
 /// <reference types="vite/client" />
 import { describe, expect, test } from "vitest";
 
-const SOURCES: Readonly<Record<string, string>> = import.meta.glob<string>(
-  "/src/**/*.{ts,tsx}",
-  {
-    query: "?raw",
-    import: "default",
-    eager: true,
-  },
-);
+const SOURCES: Readonly<Record<string, string>> = import.meta.glob<string>("/src/**/*.{ts,tsx}", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
 
 const CACHED_FUNCTION =
   /function (?<name>\w+)\((?<parameters>[^)]*)\)[^{]*\{\s*"use cache(?<kind>[^"]*)";/gu;
@@ -31,8 +28,6 @@ describe("read cache keys", () => {
     const cached = sharedCachedFunctions();
 
     expect(cached.map(({ name }) => name)).toContain("readGrimoireIndex");
-    expect(
-      cached.filter(({ parameters }) => !READER_FIRST.test(parameters)),
-    ).toStrictEqual([]);
+    expect(cached.filter(({ parameters }) => !READER_FIRST.test(parameters))).toStrictEqual([]);
   });
 });

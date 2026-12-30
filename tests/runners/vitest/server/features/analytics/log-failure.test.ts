@@ -12,10 +12,7 @@ import { getDb } from "@/server/shared/db/client.ts";
 import { errorEvents } from "@/server/shared/db/tables/tracked-errors.ts";
 import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
-import {
-  toAppError,
-  withAppErrors,
-} from "@/server/shared/errors/to-app-error.ts";
+import { toAppError, withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 import { AppError } from "@/shared/app-error.ts";
 
 const SECRET = "marked-secret";
@@ -81,9 +78,7 @@ describe(withAppErrors, () => {
     await expect(
       withAppErrors("test", () => Promise.reject(namedError(name)), account),
     ).rejects.toThrow(AppError);
-    await expect(savedErrors(name)).resolves.toMatchObject([
-      { event: { userId: account } },
-    ]);
+    await expect(savedErrors(name)).resolves.toMatchObject([{ event: { userId: account } }]);
   });
 });
 
@@ -93,11 +88,7 @@ describe(writeTransaction, () => {
     const { id: account } = await testUser();
 
     await expect(
-      writeTransaction(
-        "test",
-        (tx) => tx.execute(sql`select ${SECRET}::uuid`),
-        account,
-      ),
+      writeTransaction("test", (tx) => tx.execute(sql`select ${SECRET}::uuid`), account),
     ).rejects.toThrow("database-query-failed");
 
     await afterTasksDone();
@@ -106,9 +97,7 @@ describe(writeTransaction, () => {
       .from(errorEvents)
       .where(sql`${errorEvents.userId} = ${account}`);
 
-    expect(rows).toMatchObject([
-      { details: { query: "select $1::uuid", code: "22P02" } },
-    ]);
+    expect(rows).toMatchObject([{ details: { query: "select $1::uuid", code: "22P02" } }]);
     expect(JSON.stringify(rows)).not.toContain(SECRET);
   });
 });

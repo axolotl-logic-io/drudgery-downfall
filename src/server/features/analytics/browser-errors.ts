@@ -2,10 +2,7 @@ import type { BrowserError } from "@/domain/features/analytics/error-report.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { browserErrorFacts } from "@/server/shared/analytics/error-facts.ts";
 import { saveError } from "@/server/shared/analytics/save-error.ts";
-import {
-  browserName,
-  deviceKind,
-} from "@/shared/features/analytics/user-agent.ts";
+import { browserName, deviceKind } from "@/shared/features/analytics/user-agent.ts";
 
 interface Sender {
   readonly account: UserId | undefined;

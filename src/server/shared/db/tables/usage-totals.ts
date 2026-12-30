@@ -1,11 +1,4 @@
-import {
-  date,
-  integer,
-  pgTable,
-  text,
-  unique,
-  uuid,
-} from "drizzle-orm/pg-core";
+import { date, integer, pgTable, text, unique, uuid } from "drizzle-orm/pg-core";
 
 // Totals stay after the rows they count are deleted, so they hold no account
 // IDs.

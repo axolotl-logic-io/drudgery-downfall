@@ -10,9 +10,9 @@ import {
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { savedPassage } from "#tests/shared/test-database/data-test-kit.ts";
-import { essayPath } from "@/client/shared/features/essays/essay-path.ts";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
+import { essayPath } from "@/web/shared/features/essays/essay-path.ts";
 
 const GARD_SEARCH = /[?&]q=Gard(?:&|$)/u;
 
@@ -22,15 +22,9 @@ function trailHeading(page: Page): ReturnType<Page["getByRole"]> {
     .getByRole("heading", { level: 1 });
 }
 
-async function expectTrail(
-  page: Page,
-  heading: string,
-  parents: readonly string[],
-): Promise<void> {
+async function expectTrail(page: Page, heading: string, parents: readonly string[]): Promise<void> {
   await expect(trailHeading(page)).toHaveText(heading);
-  const links = page
-    .getByRole(...named("navigation", t("site.breadcrumbs")))
-    .getByRole("link");
+  const links = page.getByRole(...named("navigation", t("site.breadcrumbs"))).getByRole("link");
   await expect(links).toHaveText([...parents]);
 }
 
@@ -47,21 +41,14 @@ test.describe("the browser's Back and Forward buttons", () => {
     const grimoire = await testData.grimoire("Garden");
     await testData.task(grimoire, "Order seeds");
     await logIn(page, account);
-    const settings = page
-      .getByRole("banner")
-      .getByRole(...named("button", t("grimoire.settings")));
+    const settings = page.getByRole("banner").getByRole(...named("button", t("grimoire.settings")));
 
     await test.step("going forward through the site", async () => {
       await click(page.getByRole(...named("link", t("grimoiresPage.name"))));
       await expectTrail(page, t("grimoiresPage.name"), [t("home.heading")]);
-      await expect(page).toHaveTitle(
-        t("site.pageTitle", { page: t("grimoiresPage.name") }),
-      );
+      await expect(page).toHaveTitle(t("site.pageTitle", { page: t("grimoiresPage.name") }));
       await click(listedGrimoires(page).getByRole(...named("link", "Garden")));
-      await expectTrail(page, "Garden", [
-        t("home.heading"),
-        t("grimoiresPage.name"),
-      ]);
+      await expectTrail(page, "Garden", [t("home.heading"), t("grimoiresPage.name")]);
       await expect(settings).toBeVisible();
       await click(page.getByRole(...named("link", t("home.heading"))));
       await expectTrail(page, t("home.heading"), []);
@@ -70,10 +57,7 @@ test.describe("the browser's Back and Forward buttons", () => {
 
     await test.step("going back walks the trail band back", async () => {
       await revisit(page, "back");
-      await expectTrail(page, "Garden", [
-        t("home.heading"),
-        t("grimoiresPage.name"),
-      ]);
+      await expectTrail(page, "Garden", [t("home.heading"), t("grimoiresPage.name")]);
       await expect(settings).toBeVisible();
       await revisit(page, "back");
       await expectTrail(page, t("grimoiresPage.name"), [t("home.heading")]);
@@ -82,10 +66,7 @@ test.describe("the browser's Back and Forward buttons", () => {
 
     await test.step("going forward walks it forward again", async () => {
       await revisit(page, "forward");
-      await expectTrail(page, "Garden", [
-        t("home.heading"),
-        t("grimoiresPage.name"),
-      ]);
+      await expectTrail(page, "Garden", [t("home.heading"), t("grimoiresPage.name")]);
       await expect(settings).toBeVisible();
       await revisit(page, "forward");
       await expectTrail(page, t("home.heading"), []);
@@ -104,17 +85,12 @@ test.describe("a search on the Grimoires page", () => {
     const grimoire = await testData.grimoire("Garden");
     await logIn(page, account);
     await click(page.getByRole(...named("link", t("grimoiresPage.name"))));
-    const search = page.getByRole(
-      ...named("searchbox", t("grimoiresPage.search")),
-    );
+    const search = page.getByRole(...named("searchbox", t("grimoiresPage.search")));
     await search.pressSequentially("Gard");
     await expect(page).toHaveURL(GARD_SEARCH);
 
     await click(page.getByRole(...named("link", grimoire.name)));
-    await expectTrail(page, grimoire.name, [
-      t("home.heading"),
-      t("grimoiresPage.name"),
-    ]);
+    await expectTrail(page, grimoire.name, [t("home.heading"), t("grimoiresPage.name")]);
     await revisit(page, "back");
 
     await expect(page).toHaveURL(GARD_SEARCH);
@@ -141,24 +117,16 @@ test.describe("an address that names no grimoire", () => {
     await logIn(page, account);
     await click(page.getByRole(...named("link", t("grimoiresPage.name"))));
     await expectTrail(page, t("grimoiresPage.name"), [t("home.heading")]);
-    await expect(
-      listedGrimoires(page).getByRole(...named("link", "Garden")),
-    ).toBeVisible();
+    await expect(listedGrimoires(page).getByRole(...named("link", "Garden"))).toBeVisible();
     const response = await openPage(page, "/grimoires/no-such-grimoire");
     expect(response?.status()).toBe(HTTP_STATUS.ok);
-    await expect(
-      page.getByRole(...named("heading", t("problems.notFoundHeading"))),
-    ).toBeVisible();
+    await expect(page.getByRole(...named("heading", t("problems.notFoundHeading")))).toBeVisible();
 
     await revisit(page, "back");
 
     await expectTrail(page, t("grimoiresPage.name"), [t("home.heading")]);
-    await expect(
-      page.getByRole(...named("heading", t("problems.notFoundHeading"))),
-    ).toHaveCount(0);
-    await expect(
-      listedGrimoires(page).getByRole(...named("link", "Garden")),
-    ).toBeVisible();
+    await expect(page.getByRole(...named("heading", t("problems.notFoundHeading")))).toHaveCount(0);
+    await expect(listedGrimoires(page).getByRole(...named("link", "Garden"))).toBeVisible();
   });
 });
 

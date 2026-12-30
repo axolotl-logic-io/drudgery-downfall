@@ -1,0 +1,56 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { type JSX, type MouseEvent, type ReactNode, useOptimistic } from "react";
+import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
+import type { InboxTask, SnoozeChange } from "@/domain/features/inbox/inbox-task.ts";
+import { awakeTasks, withInboxChange } from "@/rules/features/inbox/inbox.ts";
+import { Button } from "@/web/base/button.tsx";
+import { Icon } from "@/web/base/icon.tsx";
+import { InboxContext, useInboxTasks } from "@/web/features/inbox/inbox-context.ts";
+import { useAction } from "@/web/shared/use-action.ts";
+import { useNextFocus } from "@/web/shared/use-next-focus.ts";
+
+// The Inbox's list and its card's header show the same unsaved changes.
+function InboxTasks({
+  tasks,
+  children,
+}: {
+  readonly tasks: readonly InboxTask[];
+  readonly children: ReactNode;
+}): JSX.Element {
+  const t = useTranslations();
+  const [shown, showChange] = useOptimistic(tasks, withInboxChange);
+  const { start } = useAction(t("inbox.failed"));
+
+  function unsnoozeAll(): void {
+    const change: SnoozeChange = { kind: "unsnooze-all" };
+    start(() => changeSnoozesAction(change), {
+      show: () => {
+        showChange(change);
+      },
+    });
+  }
+
+  return <InboxContext value={{ tasks: shown, showChange, unsnoozeAll }}>{children}</InboxContext>;
+}
+
+function UnsnoozeTasks(): JSX.Element {
+  const t = useTranslations();
+  const { tasks, unsnoozeAll } = useInboxTasks();
+  const focusNext = useNextFocus();
+  const count = tasks.length - awakeTasks(tasks).length;
+  function unsnooze({ currentTarget }: MouseEvent<HTMLButtonElement>): void {
+    const card = currentTarget.closest("section");
+    focusNext(() => card?.querySelector<HTMLElement>("input"));
+    unsnoozeAll();
+  }
+  return (
+    <Button variant="link" size="sm" disabled={count === 0} onClick={unsnooze}>
+      <Icon name="unsnooze" size="choice" />
+      {t("inbox.unsnoozeTasks", { count })}
+    </Button>
+  );
+}
+
+export { InboxTasks, UnsnoozeTasks };

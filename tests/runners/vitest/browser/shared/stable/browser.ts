@@ -1,8 +1,5 @@
 import { commands, type Locator, page, userEvent } from "vitest/browser";
-import {
-  nextRenderingUpdate as renderFrame,
-  settle,
-} from "#tests/shared/stable/in-page.ts";
+import { nextRenderingUpdate as renderFrame, settle } from "#tests/shared/stable/in-page.ts";
 
 interface ViewportSize {
   readonly width: number;
@@ -42,9 +39,7 @@ async function nextRenderingUpdate(): Promise<void> {
   await renderFrame();
 }
 
-async function reduceMotion(
-  reducedMotion: "reduce" | "no-preference" = "reduce",
-): Promise<void> {
+async function reduceMotion(reducedMotion: "reduce" | "no-preference" = "reduce"): Promise<void> {
   await commands.reduceMotion(reducedMotion);
   await nextRenderingUpdate();
 }
@@ -62,9 +57,7 @@ async function setViewport({ width, height }: ViewportSize): Promise<void> {
     }
     window.addEventListener("resize", onResize);
     const timer = setTimeout(() => {
-      resized.reject(
-        new Error(`Viewport never reached ${width} × ${height} CSS px`),
-      );
+      resized.reject(new Error(`Viewport never reached ${width} × ${height} CSS px`));
     }, VIEWPORT_DEADLINE_MS);
     try {
       await resized.promise;

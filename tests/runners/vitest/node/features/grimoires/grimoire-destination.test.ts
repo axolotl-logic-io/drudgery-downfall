@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import {
   type GrimoireDestination,
   grimoireDestination,
   type SearchParameters,
-} from "@/client/features/grimoires/grimoire-destination.ts";
-import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+} from "@/web/features/grimoires/grimoire-destination.ts";
 
 const PASSAGE = PASSAGE_ID.parse("4c1c0f2e-5f5a-4a49-9c51-3b0c8f6a2d10");
 const PARAGRAPH = "9f0e2c44-1d2b-4e8a-a7c3-6b5d4e3f2a19";
@@ -33,11 +33,7 @@ describe("the destination of a grimoire's address", () => {
       { section: "members" },
       { ...OVERVIEW, view: { section: "members", citing: false } },
     ],
-    [
-      "Zotero setup",
-      { section: "zotero" },
-      { ...OVERVIEW, settingUpZotero: true },
-    ],
+    ["Zotero setup", { section: "zotero" }, { ...OVERVIEW, settingUpZotero: true }],
     ["a passage", { section: PASSAGE }, PASSAGE_PAGE],
     [
       "a paragraph",

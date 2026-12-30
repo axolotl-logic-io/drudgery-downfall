@@ -7,9 +7,7 @@ const T = Date.parse("2026-11-15T09:00:00Z");
 
 describe("a timer's schedule", () => {
   test("has a key of its durations and start", () => {
-    expect(timerPath({ workMinutes: 25, breakMinutes: 15, startMs: T })).toBe(
-      `/timer/25/15/${T}`,
-    );
+    expect(timerPath({ workMinutes: 25, breakMinutes: 15, startMs: T })).toBe(`/timer/25/15/${T}`);
   });
 
   test.for([
@@ -20,12 +18,9 @@ describe("a timer's schedule", () => {
       breakMinutes: LONGEST_MINUTES,
       startMs: T,
     },
-  ])(
-    "can have work $workMinutes, break $breakMinutes and start $startMs",
-    (schedule) => {
-      expect(SCHEDULE.parse(schedule)).toStrictEqual(schedule);
-    },
-  );
+  ])("can have work $workMinutes, break $breakMinutes and start $startMs", (schedule) => {
+    expect(SCHEDULE.parse(schedule)).toStrictEqual(schedule);
+  });
 
   test.for([
     { workMinutes: undefined, breakMinutes: 10, startMs: 0 },
@@ -38,10 +33,7 @@ describe("a timer's schedule", () => {
     { workMinutes: 50, breakMinutes: LONGEST_MINUTES + 1, startMs: 0 },
     { workMinutes: 50, breakMinutes: 10, startMs: -1 },
     { workMinutes: 50, breakMinutes: 10, startMs: Number.MAX_VALUE },
-  ])(
-    "can't have work $workMinutes, break $breakMinutes and start $startMs",
-    (values) => {
-      expect(SCHEDULE.safeParse(values).success).toBe(false);
-    },
-  );
+  ])("can't have work $workMinutes, break $breakMinutes and start $startMs", (values) => {
+    expect(SCHEDULE.safeParse(values).success).toBe(false);
+  });
 });

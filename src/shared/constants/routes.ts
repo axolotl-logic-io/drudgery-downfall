@@ -6,6 +6,7 @@ const HOME_PATH = "/";
 const GRIMOIRES_PATH = "/grimoires";
 const GRIMOIRES_SEGMENT = "grimoires";
 const BADLANDS_PATH = "/badlands";
+const PRIORITIES_PATH = "/priorities";
 const SETTINGS_PATH = "/settings";
 const CREDITS_PATH = "/credits";
 
@@ -21,6 +22,7 @@ export {
   GRIMOIRES_SEGMENT,
   HOME_PATH,
   PAGE_ADDRESS_HEADER,
+  PRIORITIES_PATH,
   SETTINGS_PATH,
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_LINK_PATH,

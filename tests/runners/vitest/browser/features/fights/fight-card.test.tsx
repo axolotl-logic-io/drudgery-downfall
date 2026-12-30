@@ -5,12 +5,9 @@ import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
-import { FightCard } from "@/client/features/fights/fight-card.tsx";
-import type { FightView } from "@/client/features/fights/fight-view.ts";
-import {
-  FIGHT_ID,
-  type FightInProgress,
-} from "@/domain/features/fights/fight.ts";
+import { FIGHT_ID, type FightInProgress } from "@/domain/features/fights/fight.ts";
+import type { FightView } from "@/shared/features/fights/fight-view.ts";
+import { FightCard } from "@/web/features/fights/fight-card.tsx";
 
 const FIGHT: FightInProgress = {
   id: FIGHT_ID.parse("6a12f405-0462-4ef5-b12a-fdec8273ed22"),
@@ -39,9 +36,7 @@ describe("fleeing a fight", () => {
       experience: 0,
       health: 0,
     } as const;
-    await card.rerender(
-      <FightCard view={{ ...VIEW, fight: undefined, result }} />,
-    );
+    await card.rerender(<FightCard view={{ ...VIEW, fight: undefined, result }} />);
     const status = page.getByRole("status").filter({
       hasText: t("fights.result.fled", { monster: GNOME.name }),
     });

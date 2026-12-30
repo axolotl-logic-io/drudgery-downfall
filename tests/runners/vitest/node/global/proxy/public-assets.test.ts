@@ -1,7 +1,7 @@
 import { unstable_doesMiddlewareMatch as doesProxyMatch } from "next/experimental/testing/server";
 import { describe, expect, test } from "vitest";
-import { SOUNDS } from "@/client/features/sounds/sound-effects.ts";
 import { config } from "@/proxy.ts";
+import { SOUNDS } from "@/web/features/sounds/sound-effects.ts";
 
 const PUBLIC_FILES: readonly string[] = [
   "/icons/favicon.svg",
@@ -18,10 +18,7 @@ const PUBLIC_FILES: readonly string[] = [
 describe("the proxy's matcher", () => {
   test("leaves out the icon, textures, ornaments, sounds, monsters and licences", () => {
     for (const path of PUBLIC_FILES) {
-      expect(
-        doesProxyMatch({ config, url: `http://localhost${path}` }),
-        path,
-      ).toBe(false);
+      expect(doesProxyMatch({ config, url: `http://localhost${path}` }), path).toBe(false);
     }
   });
 
@@ -38,10 +35,7 @@ describe("the proxy's matcher", () => {
       "/licensesettings",
       "/api/images/private",
     ]) {
-      expect(
-        doesProxyMatch({ config, url: `http://localhost${path}` }),
-        path,
-      ).toBe(true);
+      expect(doesProxyMatch({ config, url: `http://localhost${path}` }), path).toBe(true);
     }
   });
 });

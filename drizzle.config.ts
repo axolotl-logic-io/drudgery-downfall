@@ -1,6 +1,6 @@
 import { loadEnvConfig } from "@next/env";
 import { defineConfig } from "drizzle-kit";
-import { readDatabaseUrlForTooling } from "#src/server/shared/env.ts";
+import { readDatabaseUrlForTooling } from "@/server/shared/env.ts";
 
 loadEnvConfig(".");
 

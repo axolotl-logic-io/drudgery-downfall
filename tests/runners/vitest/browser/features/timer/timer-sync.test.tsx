@@ -1,26 +1,15 @@
 import type { JSX } from "react";
-import {
-  beforeEach,
-  describe,
-  expect,
-  type MockInstance,
-  onTestFinished,
-  test,
-  vi,
-} from "vitest";
+import { beforeEach, describe, expect, type MockInstance, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { CurrentTimerProvider } from "@/client/features/timer/current-timer-provider.tsx";
-import { SharedTimer } from "@/client/features/timer/shared-timer.tsx";
-import type {
-  CurrentTimer,
-  SharedSchedule,
-} from "@/domain/features/timer/current-timer.ts";
-import { HTTP_STATUS } from "@/server/constants/http-status.ts";
+import type { CurrentTimer, SharedSchedule } from "@/domain/features/timer/current-timer.ts";
+import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
 import { EMPTY_TIMER } from "@/shared/constants/timer.ts";
+import { CurrentTimerProvider } from "@/web/features/timer/current-timer-provider.tsx";
+import { SharedTimer } from "@/web/features/timer/shared-timer.tsx";
 import { countdown, PANEL_ACCOUNT, T } from "./timer-test-kit.tsx";
 
 const OTHER_ACCOUNT = sampleUserId("00000000-0000-4000-8000-000000000002");
@@ -38,9 +27,7 @@ const PANEL_PATH = `/api/timer/${PANEL_ACCOUNT}`;
 let server: MockInstance<typeof fetch>;
 
 function answerWith(status: number): void {
-  server.mockImplementation(() =>
-    Promise.resolve(new Response(null, { status })),
-  );
+  server.mockImplementation(() => Promise.resolve(new Response(null, { status })));
 }
 
 beforeEach(() => {
@@ -84,10 +71,7 @@ async function asksOn(target: EventTarget, type: string): Promise<unknown> {
   return asks();
 }
 
-function accountTimer(
-  initial: CurrentTimer,
-  content?: JSX.Element,
-): JSX.Element {
+function accountTimer(initial: CurrentTimer, content?: JSX.Element): JSX.Element {
   return (
     <CurrentTimerProvider account={PANEL_ACCOUNT} initial={initial}>
       {content}
@@ -115,27 +99,21 @@ describe.for([
     await expect(asksPerMinute()).resolves.toStrictEqual({});
   });
 
-  test.for(RETURNS)(
-    "asks for only the shared timer as it $when",
-    async ({ target, type }) => {
-      answerPaths({ [PANEL_PATH]: SHARED });
-      await render(accountTimer(RUNNING, content));
+  test.for(RETURNS)("asks for only the shared timer as it $when", async ({ target, type }) => {
+    answerPaths({ [PANEL_PATH]: SHARED });
+    await render(accountTimer(RUNNING, content));
 
-      await expect(asksOn(target, type)).resolves.toStrictEqual({
-        [PANEL_PATH]: 1,
-      });
-    },
-  );
+    await expect(asksOn(target, type)).resolves.toStrictEqual({
+      [PANEL_PATH]: 1,
+    });
+  });
 });
 
 describe("a change on another device", () => {
   test("makes the page ask for the account's timer, until it has it", async () => {
     answerPaths({ [PANEL_PATH]: SHARED });
     await render(
-      accountTimer(
-        EMPTY_TIMER,
-        <SharedTimer account={PANEL_ACCOUNT} initial={WAITING} />,
-      ),
+      accountTimer(EMPTY_TIMER, <SharedTimer account={PANEL_ACCOUNT} initial={WAITING} />),
     );
     const both = { [PANEL_PATH]: 1, [OWN_PATH]: 1 };
     await expect(asksOn(globalThis, "focus")).resolves.toStrictEqual(both);
@@ -204,8 +182,6 @@ describe("a shared timer page", () => {
 
     answerPaths({ [OTHER_PATH]: { revision: 3, schedule: null } });
     await asksPerMinute();
-    await expect
-      .element(page.getByText(t("timer.sharedWaiting")))
-      .toBeVisible();
+    await expect.element(page.getByText(t("timer.sharedWaiting"))).toBeVisible();
   });
 });

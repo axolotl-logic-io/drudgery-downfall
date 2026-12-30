@@ -38,8 +38,7 @@ function pendingColumn(user: UserId): SQL<PendingRows | null> {
 function toPendingGrimoires(
   rows: readonly { readonly pending: PendingRows | null }[],
 ): PendingGrimoire[] {
-  const invitations =
-    rows.find(({ pending }) => pending !== null)?.pending ?? [];
+  const invitations = rows.find(({ pending }) => pending !== null)?.pending ?? [];
   return invitations.map(({ inviterName, inviterEmail, ...invitation }) => ({
     ...invitation,
     invitedBy: displayName(inviterName, inviterEmail),

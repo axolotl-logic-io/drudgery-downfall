@@ -7,10 +7,7 @@ function renderInSite(ui: ReactNode): ReturnType<typeof render> {
   return render(ui, { wrapper: SiteWrapper });
 }
 
-async function errorPassedOn(
-  ui: ReactNode,
-  act: () => Promise<void>,
-): Promise<unknown> {
+async function errorPassedOn(ui: ReactNode, act: () => Promise<void>): Promise<unknown> {
   const passedOn = Promise.withResolvers<unknown>();
   const container = document.createElement("div");
   document.body.append(container);

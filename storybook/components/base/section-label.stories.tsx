@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { SectionLabel } from "@/client/base/section-label.tsx";
+import { SectionLabel } from "@/web/base/section-label.tsx";
 
 const meta = preview.meta({
   component: SectionLabel,

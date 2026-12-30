@@ -4,10 +4,7 @@ import { afterTasksDone } from "#tests/runners/vitest/server/shared/after-test-k
 import { testClientAddress } from "#tests/runners/vitest/server/shared/client-address-test-kit.ts";
 import { emailedInvitationToken } from "#tests/runners/vitest/server/shared/grimoire-members-test-kit.ts";
 import { expectRedirect } from "#tests/runners/vitest/server/shared/navigation-test-kit.ts";
-import {
-  sessionCookies,
-  signIn,
-} from "#tests/runners/vitest/server/shared/session-test-kit.ts";
+import { sessionCookies, signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import {
   continueForm,
   emailedLoginToken,
@@ -43,17 +40,11 @@ const LONG_AGO = new Date(0);
 const DETAILS = { name: checkUserName("Mabel"), timeZone: "UTC" };
 
 async function expectRefused(token: string): Promise<void> {
-  await expectRedirect(
-    () => continueSignInAction(continueForm(token, "Mabel")),
-    SIGN_IN_LINK_PATH,
-  );
+  await expectRedirect(() => continueSignInAction(continueForm(token, "Mabel")), SIGN_IN_LINK_PATH);
 }
 
 function sessionsOf(user: User): Promise<{ readonly id: string }[]> {
-  return getDb()
-    .select({ id: sessions.id })
-    .from(sessions)
-    .where(eq(sessions.userId, user.id));
+  return getDb().select({ id: sessions.id }).from(sessions).where(eq(sessions.userId, user.id));
 }
 
 async function expired(token: string): Promise<string> {
@@ -105,10 +96,7 @@ describe("a sign-in link", () => {
 
     await expect(sessionsOf(user)).resolves.toStrictEqual([]);
 
-    await expectRedirect(
-      () => continueSignInAction(continueForm(token)),
-      HOME_PATH,
-    );
+    await expectRedirect(() => continueSignInAction(continueForm(token)), HOME_PATH);
   });
 
   test("opened while signed in as someone else signs in its own address's account, and leaves the other session", async () => {
@@ -118,8 +106,7 @@ describe("a sign-in link", () => {
     const otherSession = cookies.get(SESSION_COOKIE_NAME);
     requireTestCondition(otherSession !== undefined, "No session was started");
     await expectRedirect(
-      async () =>
-        continueSignInAction(continueForm(await emailedLoginToken(user.email))),
+      async () => continueSignInAction(continueForm(await emailedLoginToken(user.email))),
       HOME_PATH,
     );
 
@@ -133,9 +120,10 @@ describe("a sign-in link", () => {
   test("used twice at once signs an existing account in once", async () => {
     const user = await testUser();
 
-    await expect(
-      continueTwice(await emailedLoginToken(user.email)),
-    ).resolves.toStrictEqual(["authenticated", "invalid"]);
+    await expect(continueTwice(await emailedLoginToken(user.email))).resolves.toStrictEqual([
+      "authenticated",
+      "invalid",
+    ]);
     await expect(sessionsOf(user)).resolves.toHaveLength(1);
   });
 });
@@ -167,10 +155,7 @@ describe("an invitation's link", () => {
     const user = await testUser();
     const token = await emailedInvitationToken(owner, first.id, user.email);
 
-    await expect(continueTwice(token)).resolves.toStrictEqual([
-      "authenticated",
-      "invalid",
-    ]);
+    await expect(continueTwice(token)).resolves.toStrictEqual(["authenticated", "invalid"]);
     await expect(sessionsOf(user)).resolves.toHaveLength(1);
     await expect(
       getDb()
@@ -187,17 +172,14 @@ describe("an invitation's link", () => {
     const invited = await findUserByEmail(email);
 
     await expect(
-      authenticateEmailedLink(
-        token,
-        { ...DETAILS, name: checkUserName("two\nlines") },
-        new Date(),
-      ),
+      authenticateEmailedLink(token, { ...DETAILS, name: checkUserName("two\nlines") }, new Date()),
     ).resolves.toStrictEqual({ kind: "needs-name" });
     await expect(findUserByEmail(email)).resolves.toStrictEqual(invited);
     await expect(currentUser()).resolves.toBeUndefined();
-    await expect(
-      authenticateEmailedLink(token, DETAILS, new Date()),
-    ).resolves.toMatchObject({ kind: "authenticated", grimoireId: first.id });
+    await expect(authenticateEmailedLink(token, DETAILS, new Date())).resolves.toMatchObject({
+      kind: "authenticated",
+      grimoireId: first.id,
+    });
   });
 });
 
@@ -206,8 +188,6 @@ describe("a request for a sign-in link", () => {
     const user = await testUser();
     const forAccount = await requestStatements(user.email);
 
-    await expect(requestStatements(testAddress())).resolves.toStrictEqual(
-      forAccount,
-    );
+    await expect(requestStatements(testAddress())).resolves.toStrictEqual(forAccount);
   });
 });

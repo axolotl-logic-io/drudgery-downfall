@@ -2,16 +2,14 @@ import type { ComponentType, JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { POPULATED_ZOTERO } from "#storybook/shared/zotero.ts";
-import { ReorderableList } from "@/client/base/reorderable-list.tsx";
-import { REFERENCE_LIST } from "@/client/features/zotero/reference-classes.ts";
-import { ReferenceRow } from "@/client/features/zotero/reference-row.tsx";
 import type { ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts";
+import { ReorderableList } from "@/web/base/reorderable-list.tsx";
+import { REFERENCE_LIST } from "@/web/features/zotero/reference-classes.ts";
+import { ReferenceRow } from "@/web/features/zotero/reference-row.tsx";
 
 const onMove = fn(() => Promise.resolve(true));
 
-function referenceThat(
-  isFound: (reference: ZoteroReference) => boolean,
-): ZoteroReference {
+function referenceThat(isFound: (reference: ZoteroReference) => boolean): ZoteroReference {
   const reference = POPULATED_ZOTERO.references.find(isFound);
   if (reference === undefined) {
     throw new Error("The Zotero samples have no such reference.");

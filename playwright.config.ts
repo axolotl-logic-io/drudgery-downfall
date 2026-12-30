@@ -12,14 +12,14 @@ import {
 } from "#scripts/test-env/suite-environment.mts";
 import { testRequestHeaders } from "#scripts/test-env/test-http.mts";
 import {
-  emailFromAddressEnvironment,
-  isContinuousIntegration,
-  readEmailFromAddress,
-} from "#src/server/shared/env.ts";
-import {
   PLAYWRIGHT_ASSERTION_TIMEOUT_MS,
   PLAYWRIGHT_TIMEOUT_MS,
 } from "#tests/shared/test-timeouts.mts";
+import {
+  emailFromAddressEnvironment,
+  isContinuousIntegration,
+  readEmailFromAddress,
+} from "@/server/shared/env.ts";
 
 const CPUS_PER_WORKER = 2;
 const SERVER_START_TIMEOUT_MS = 180_000;
@@ -62,9 +62,7 @@ const OWN_SERVER_LISTENING =
 const FAKE_ZOTERO_LISTENING =
   /ZOTERO_API_ORIGIN=(?<zotero_api_origin>\S+) ZOTERO_OAUTH_ORIGIN=(?<zotero_oauth_origin>\S+)/u;
 function testWebServers(): NonNullable<PlaywrightTestConfig["webServer"]> {
-  const serverEmailEnvironment = emailFromAddressEnvironment(
-    readEmailFromAddress(),
-  );
+  const serverEmailEnvironment = emailFromAddressEnvironment(readEmailFromAddress());
   const site = {
     command: "bash scripts/test-env/start-playwright-site.sh",
     wait: { stdout: OWN_SERVER_LISTENING },

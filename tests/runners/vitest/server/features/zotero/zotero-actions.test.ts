@@ -4,13 +4,11 @@ import { formOf } from "#tests/runners/vitest/server/shared/form-test-kit.ts";
 import { expectRedirect } from "#tests/runners/vitest/server/shared/navigation-test-kit.ts";
 import { withOtherSessionSecret } from "#tests/runners/vitest/server/shared/session-secret-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { steerZotero } from "#tests/shared/zotero/fake-zotero-test-kit.ts";
-import {
-  type ZoteroGrimoire,
-  zoteroGrimoire,
-} from "#tests/shared/zotero/zotero-test-kit.ts";
+import { type ZoteroGrimoire, zoteroGrimoire } from "#tests/shared/zotero/zotero-test-kit.ts";
 import {
   changeZoteroReferenceAction,
   removeZoteroPassageAction,
@@ -41,27 +39,24 @@ describe("a Zotero List passage's buttons", () => {
     ["Sync", syncZoteroPassageAction],
     ["Remove", removeZoteroPassageAction],
     ["Disconnect", disconnectZoteroAction],
-  ] as const)(
-    "%s tells its user that the storage can't be reached",
-    async ([, act]) => {
-      const { grimoireId, passageId } = await signedInGrimoire();
-      const log = spyOnErrorLog();
-      const outage = vi.spyOn(getDb(), "transaction").mockRejectedValueOnce(
-        Object.assign(new Error("connect ECONNREFUSED"), {
-          code: "ECONNREFUSED",
-        }),
-      );
-      try {
-        await expect(act(grimoireId, passageId)).resolves.toStrictEqual({
-          kind: "problem",
-          text: t("problems.cases.database-unreachable"),
-        });
-      } finally {
-        outage.mockRestore();
-        log.mockRestore();
-      }
-    },
-  );
+  ] as const)("%s tells its user that the storage can't be reached", async ([, act]) => {
+    const { grimoireId, passageId } = await signedInGrimoire();
+    const log = spyOnErrorLog();
+    const outage = vi.spyOn(getDb(), "transaction").mockRejectedValueOnce(
+      Object.assign(new Error("connect ECONNREFUSED"), {
+        code: "ECONNREFUSED",
+      }),
+    );
+    try {
+      await expect(act({ grimoireId, passageId })).resolves.toStrictEqual({
+        kind: "problem",
+        text: t("problems.cases.database-unreachable"),
+      });
+    } finally {
+      outage.mockRestore();
+      log.mockRestore();
+    }
+  });
 
   test.for([true, false])(
     "disconnecting says whether Zotero revoked the key: %s",
@@ -80,13 +75,11 @@ describe("a Zotero List passage's buttons", () => {
   test("removing opens the grimoire, or says that the passage was gone already", async () => {
     const { grimoireId, passageId } = await signedInGrimoire();
     await expectRedirect(
-      () => removeZoteroPassageAction(grimoireId, passageId),
+      () => removeZoteroPassageAction({ grimoireId, passageId }),
       grimoirePath(grimoireId),
     );
 
-    await expect(
-      removeZoteroPassageAction(grimoireId, passageId),
-    ).resolves.toStrictEqual({
+    await expect(removeZoteroPassageAction({ grimoireId, passageId })).resolves.toStrictEqual({
       kind: "problem",
       text: t("zotero.settings.unavailable"),
     });
@@ -101,9 +94,13 @@ describe("a reference that left its passage", () => {
     const { grimoireId, passageId } = await signedInGrimoire();
 
     await expect(
-      changeZoteroReferenceAction(grimoireId, passageId, {
-        ...change,
-        id: ZOTERO_REFERENCE_ID.parse(crypto.randomUUID()),
+      changeZoteroReferenceAction({
+        grimoireId,
+        passageId,
+        change: {
+          ...change,
+          id: ZOTERO_REFERENCE_ID.parse(crypto.randomUUID()),
+        },
       }),
     ).resolves.toStrictEqual({
       kind: "problem",
@@ -117,24 +114,17 @@ describe("a Zotero List passage's forms", () => {
     ["too long", "A".repeat(PASSAGE_WORD_MAX + 1), "tooLong"],
     ["blank", " ", "missing"],
     ["on two lines", "Floods\nDroughts", "multiLine"],
-  ] as const)(
-    "a name that is %s is the name's problem",
-    async ([, name, problem]) => {
-      const { grimoireId, passageId } = await signedInGrimoire();
+  ] as const)("a name that is %s is the name's problem", async ([, name, problem]) => {
+    const { grimoireId, passageId } = await signedInGrimoire();
 
-      await expect(
-        saveZoteroPassageSettingsAction(
-          formOf({ grimoireId, passageId, name, checkable: "on" }),
-        ),
-      ).resolves.toMatchObject({
-        draft: { name, checkable: "on" },
-        nameProblem: t("passages.nameProblem", {
-          problem,
-          max: PASSAGE_WORD_MAX,
-        }),
-      });
-    },
-  );
+    await expect(
+      saveZoteroPassageSettingsAction(formOf({ grimoireId, passageId, name, checkable: "on" })),
+    ).resolves.toMatchObject({
+      kind: "problem",
+      text: t("passages.nameProblem", { problem, max: PASSAGE_WORD_MAX }),
+      field: "name",
+    });
+  });
 
   test("a passage that is gone is no longer available", async () => {
     const { grimoireId } = await signedInGrimoire();
@@ -143,15 +133,18 @@ describe("a Zotero List passage's forms", () => {
       saveZoteroPassageSettingsAction(
         formOf({ grimoireId, passageId: crypto.randomUUID(), name: "Reading" }),
       ),
-    ).resolves.toMatchObject({ error: t("zotero.settings.unavailable") });
+    ).resolves.toMatchObject({ kind: "problem", text: t("zotero.settings.unavailable") });
   });
 
   test("a new passage needs a collection", async () => {
     const { grimoireId } = await signedInGrimoire();
 
     await expect(
-      createZoteroPassageAction({}, formOf({ grimoireId })),
-    ).resolves.toMatchObject({ error: t("zotero.setup.chooseCollection") });
+      createZoteroPassageAction({ kind: "idle" }, formOf({ grimoireId })),
+    ).resolves.toMatchObject({
+      kind: "problem",
+      text: t("zotero.setup.chooseCollection"),
+    });
   });
 
   test("a grimoire that isn't the user's is no longer available", async () => {
@@ -159,23 +152,21 @@ describe("a Zotero List passage's forms", () => {
     await signIn(await testUser());
 
     await expect(
-      createZoteroPassageAction({}, formOf({ grimoireId, collectionKey })),
-    ).resolves.toMatchObject({ error: t("grimoire.unavailable") });
+      createZoteroPassageAction({ kind: "idle" }, formOf({ grimoireId, collectionKey })),
+    ).resolves.toMatchObject({ kind: "problem", text: t("grimoire.unavailable") });
     await expect(
-      connectZoteroAction({}, formOf({ grimoireId, section: "zotero" })),
-    ).resolves.toStrictEqual({ error: t("grimoire.unavailable") });
+      connectZoteroAction({ kind: "idle" }, formOf({ grimoireId, section: "zotero" })),
+    ).resolves.toStrictEqual({ kind: "problem", text: t("grimoire.unavailable") });
   });
 
   test("connecting says when Zotero doesn't answer", async () => {
     const { grimoireId } = await signedInGrimoire();
     spyOnErrorLog();
-    vi.spyOn(globalThis, "fetch").mockRejectedValueOnce(
-      new TypeError("fetch failed"),
-    );
+    vi.spyOn(globalThis, "fetch").mockRejectedValueOnce(new TypeError("fetch failed"));
 
     await expect(
-      connectZoteroAction({}, formOf({ grimoireId, section: "zotero" })),
-    ).resolves.toStrictEqual({ error: t("zotero.setup.connectUnavailable") });
+      connectZoteroAction({ kind: "idle" }, formOf({ grimoireId, section: "zotero" })),
+    ).resolves.toStrictEqual({ kind: "problem", text: t("zotero.setup.connectUnavailable") });
   });
 
   test("a new passage says why its collection can't be read", async () => {
@@ -184,34 +175,35 @@ describe("a Zotero List passage's forms", () => {
     const form = formOf({ grimoireId, collectionKey });
     await steerZotero(username, { kind: "fail", isFailing: true });
 
-    await expect(createZoteroPassageAction({}, form)).resolves.toMatchObject({
-      error: t("zotero.setup.importProblems.zotero-unavailable"),
+    await expect(createZoteroPassageAction({ kind: "idle" }, form)).resolves.toMatchObject({
+      kind: "problem",
+      text: t("zotero.setup.importProblems.zotero-unavailable"),
     });
 
     await steerZotero(username, { kind: "fail", isFailing: false });
     answerWithTooManyItems();
 
-    await expect(createZoteroPassageAction({}, form)).resolves.toMatchObject({
-      error: t("zotero.setup.importProblems.collection-too-large", {
+    await expect(createZoteroPassageAction({ kind: "idle" }, form)).resolves.toMatchObject({
+      kind: "problem",
+      text: t("zotero.setup.importProblems.collection-too-large", {
         max: MOST_ZOTERO_OBJECTS,
       }),
     });
 
     await steerZotero(username, { kind: "delete-collection", collectionKey });
 
-    await expect(createZoteroPassageAction({}, form)).resolves.toMatchObject({
-      error: t("zotero.setup.importProblems.collection-missing"),
+    await expect(createZoteroPassageAction({ kind: "idle" }, form)).resolves.toMatchObject({
+      kind: "problem",
+      text: t("zotero.setup.importProblems.collection-missing"),
     });
   });
 
   test("a new passage whose access ended returns to setup, which says so", async () => {
-    const { owner, grimoireId, collectionKey, username } =
-      await signedInGrimoire();
+    const { owner, grimoireId, collectionKey, username } = await signedInGrimoire();
     await steerZotero(username, { kind: "revoke-keys" });
 
     await expectRedirect(
-      () =>
-        createZoteroPassageAction({}, formOf({ grimoireId, collectionKey })),
+      () => createZoteroPassageAction({ kind: "idle" }, formOf({ grimoireId, collectionKey })),
       `${grimoirePath(grimoireId, "zotero")}&zotero=access-ended`,
     );
 
@@ -224,14 +216,17 @@ describe("input that no Zotero form or button sends", () => {
     await signIn(await testUser());
     const form = formOf({ grimoireId: "not-an-id" });
 
-    await expect(connectZoteroAction({}, form)).resolves.toStrictEqual({
-      error: t("grimoire.unavailable"),
+    await expect(connectZoteroAction({ kind: "idle" }, form)).resolves.toStrictEqual({
+      kind: "problem",
+      text: t("grimoire.unavailable"),
     });
-    await expect(createZoteroPassageAction({}, form)).resolves.toMatchObject({
-      error: t("grimoire.unavailable"),
+    await expect(createZoteroPassageAction({ kind: "idle" }, form)).resolves.toMatchObject({
+      kind: "problem",
+      text: t("grimoire.unavailable"),
     });
     await expect(saveZoteroPassageSettingsAction(form)).resolves.toMatchObject({
-      error: t("zotero.settings.unavailable"),
+      kind: "problem",
+      text: t("zotero.settings.unavailable"),
     });
   });
 
@@ -240,16 +235,20 @@ describe("input that no Zotero form or button sends", () => {
     const problem = { kind: "problem", text: t("zotero.settings.unavailable") };
 
     await expect(
-      syncZoteroPassageAction(grimoireId, "not-an-id"),
+      syncZoteroPassageAction(sentRequest({ grimoireId, passageId: "not-an-id" })),
     ).resolves.toStrictEqual(problem);
     await expect(
-      removeZoteroPassageAction(grimoireId, "not-an-id"),
+      removeZoteroPassageAction(sentRequest({ grimoireId, passageId: "not-an-id" })),
     ).resolves.toStrictEqual(problem);
     await expect(
-      changeZoteroReferenceAction(grimoireId, passageId, {
-        kind: "mark",
-        id: "not-an-id",
-        checked: true,
+      changeZoteroReferenceAction({
+        grimoireId,
+        passageId,
+        change: {
+          kind: "mark",
+          id: "not-an-id",
+          checked: true,
+        },
       }),
     ).resolves.toStrictEqual(problem);
   });

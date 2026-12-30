@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { countRequest } from "@/server/features/accounts/rate-limits.ts";
+import { countSender, type LimitAnswer } from "@/server/features/accounts/rate-limits.ts";
 import { type Fields, selectNamed } from "@/server/shared/db/read-rows.ts";
 import { feedback } from "@/server/shared/db/tables/feedback.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
@@ -10,17 +10,11 @@ import {
   type ExportRequest,
   exportDownload,
 } from "@/server/shared/export/export-download.ts";
-import type {
-  ExportOwner,
-  ExportSection,
-} from "@/server/shared/export/export-parts.ts";
-import {
-  EVERYONE_FEEDBACK_NOTES,
-  OWN_FEEDBACK_NOTES,
-} from "@/shared/constants/feedback-export.ts";
+import type { ExportOwner, ExportSection } from "@/server/shared/export/export-parts.ts";
+import { EVERYONE_FEEDBACK_NOTES, OWN_FEEDBACK_NOTES } from "@/shared/constants/feedback-export.ts";
 import { exportFileName } from "@/shared/export-file-name.ts";
 
-const EXPORT_LIMIT = { requests: 5, windowMinutes: 60 } as const;
+const EXPORT_LIMIT = { name: "feedback-export", requests: 5, windowMinutes: 60 } as const;
 
 const OWN_FIELDS: Fields = {
   id: feedback.id,
@@ -45,12 +39,8 @@ function feedbackSection(owner: ExportOwner): ExportSection {
   return { name: "feedback", fields, rows };
 }
 
-function countExport(user: UserId, now: Date): ReturnType<typeof countRequest> {
-  return withAppErrors(
-    "countFeedbackExport",
-    () => countRequest(`feedback-export:account:${user}`, EXPORT_LIMIT, now),
-    user,
-  );
+function countExport(user: UserId, now: Date): Promise<LimitAnswer> {
+  return withAppErrors("countFeedbackExport", () => countSender(EXPORT_LIMIT, user, now), user);
 }
 
 /**

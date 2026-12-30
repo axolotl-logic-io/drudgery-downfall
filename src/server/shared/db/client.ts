@@ -1,14 +1,10 @@
 import { attachDatabasePool } from "@vercel/functions";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
-import type {
-  PgDatabase,
-  PgQueryResultHKT,
-  PgTransactionConfig,
-} from "drizzle-orm/pg-core";
+import type { PgDatabase, PgQueryResultHKT, PgTransactionConfig } from "drizzle-orm/pg-core";
 import { Pool } from "pg";
-import { readDatabaseUrl } from "#src/server/shared/env.ts";
-import { printFailure } from "#src/server/shared/errors/print-failure.ts";
+import { readDatabaseUrl } from "@/server/shared/env.ts";
+import { printFailure } from "@/server/shared/errors/print-failure.ts";
 
 interface QueryRows<Row> {
   rows: Row[];
@@ -68,12 +64,7 @@ function getDb(): Database {
 }
 
 function logIdleConnectionError(error: Error): void {
-  printFailure(
-    "app-error",
-    "database-unreachable",
-    "idle database connection",
-    error,
-  );
+  printFailure("app-error", "database-unreachable", "idle database connection", error);
 }
 
 async function closeDb(): Promise<void> {
@@ -94,6 +85,7 @@ function inTransaction<T>(
   { limitMs = WAIT_LIMIT_MS, ...config }: TransactionOptions = {},
 ): Promise<T> {
   return getDb().transaction(async (tx) => {
+    // react-doctor-disable-next-line react-doctor/raw-sql-injection-risk -- SET takes no parameters, and the limit is a number from our code
     await tx.execute(sql.raw(`set local statement_timeout = ${limitMs}`));
     return await work(tx);
   }, config);

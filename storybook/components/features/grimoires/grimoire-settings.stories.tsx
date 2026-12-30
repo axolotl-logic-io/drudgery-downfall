@@ -4,10 +4,10 @@ import preview from "#.storybook/preview.tsx";
 import { THESIS_ID } from "#storybook/shared/passages.ts";
 import { playOpen } from "#storybook/shared/play-open.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { buttonAppearance } from "@/client/base/button-appearance.ts";
-import { Icon } from "@/client/base/icon.tsx";
-import { GrimoireSettings } from "@/client/features/grimoires/grimoire-settings.tsx";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import { buttonAppearance } from "@/web/base/button-appearance.ts";
+import { Icon } from "@/web/base/icon.tsx";
+import { GrimoireSettings } from "@/web/features/grimoires/grimoire-settings.tsx";
 
 const MEMBERS_LINK: JSX.Element = (
   <Link

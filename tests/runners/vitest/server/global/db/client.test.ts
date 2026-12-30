@@ -14,10 +14,7 @@ describe("database client", () => {
 
     await expect(
       inTransaction(async (tx) => {
-        await tx
-          .update(users)
-          .set({ name: "Rolled back" })
-          .where(eq(users.id, user.id));
+        await tx.update(users).set({ name: "Rolled back" }).where(eq(users.id, user.id));
         throw failure;
       }),
     ).rejects.toBe(failure);

@@ -1,24 +1,15 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test, vi } from "vitest";
-import {
-  doesWriteExpireRead,
-  tagsExpiredBy,
-} from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { emailedLoginToken } from "#tests/runners/vitest/server/shared/sign-in-link-test-kit.ts";
 import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
-import {
-  addInvitee,
-  addMember,
-} from "#tests/shared/stored-members-test-kit.ts";
+import { addInvitee, addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import {
-  auth,
-  SIGN_IN_LINK_PREFIX,
-} from "@/server/features/accounts/better-auth.ts";
+import { auth, SIGN_IN_LINK_PREFIX } from "@/server/features/accounts/better-auth.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 import { newSessionCookie } from "@/server/features/accounts/sessions.ts";
 import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
@@ -63,8 +54,7 @@ describe.for([
   },
   {
     field: "time zone",
-    save: (user: UserId): Promise<unknown> =>
-      saveTimeZone(user, "America/Chicago"),
+    save: (user: UserId): Promise<unknown> => saveTimeZone(user, "America/Chicago"),
   },
 ])("saving a $field", ({ save }) => {
   test("takes as many statements however many grimoires show it", async () => {
@@ -72,9 +62,7 @@ describe.for([
     const alone = await statementsOf(() => save(user.id));
     await grimoiresShowing(user, other);
 
-    await expect(statementsOf(() => save(user.id))).resolves.toStrictEqual(
-      alone,
-    );
+    await expect(statementsOf(() => save(user.id))).resolves.toStrictEqual(alone);
   });
 
   test("expires the reads of the account and of each grimoire that shows it, and no other", async () => {
@@ -88,9 +76,7 @@ describe.for([
       return doesExpire(() => getGrimoire(other.id, id));
     }
 
-    await expect(doesExpire(() => readCurrentTimer(user.id))).resolves.toBe(
-      true,
-    );
+    await expect(doesExpire(() => readCurrentTimer(user.id))).resolves.toBe(true);
     await expect(doesExpireFor(own)).resolves.toBe(true);
     await expect(doesExpireFor(joined)).resolves.toBe(true);
     await expect(doesExpireFor(pending)).resolves.toBe(true);
@@ -99,20 +85,17 @@ describe.for([
 });
 
 describe("users", () => {
-  test("a time zone that Postgres doesn't know expires nothing", async () => {
+  test("a time zone that Postgres doesn't know is refused", async () => {
     const user = await testUser();
 
-    await expect(
-      tagsExpiredBy(() => saveTimeZone(user.id, "Mars/Olympus_Mons")),
-    ).resolves.toStrictEqual(new Set());
+    await expect(saveTimeZone(user.id, "Mars/Olympus_Mons")).resolves.toMatchObject({
+      kind: expect.not.stringMatching("saved"),
+    });
   });
 
   test("endEverySession ends the user's sessions and sign-in links, and no one else's", async () => {
     const [user, other] = [await testUser(), await testUser()];
-    const [session, otherSession] = [
-      await startSession(user),
-      await startSession(other),
-    ];
+    const [session, otherSession] = [await startSession(user), await startSession(other)];
     const token = await emailedLoginToken(user.email);
     const otherToken = await emailedLoginToken(other.email);
 
@@ -121,9 +104,9 @@ describe("users", () => {
     await expect(session()).resolves.toBe("none");
     await expect(readSignInLink(token, new Date())).resolves.toBeUndefined();
     await expect(otherSession()).resolves.toBe(other.id);
-    await expect(readSignInLink(otherToken, new Date())).resolves.toStrictEqual(
-      { needsName: false },
-    );
+    await expect(readSignInLink(otherToken, new Date())).resolves.toStrictEqual({
+      needsName: false,
+    });
   });
 
   test("endEverySession passes over a stored link it can't read", async () => {
@@ -138,9 +121,7 @@ describe("users", () => {
 
       await expect(session()).resolves.toBe("none");
     } finally {
-      await getDb()
-        .delete(verifications)
-        .where(eq(verifications.identifier, identifier));
+      await getDb().delete(verifications).where(eq(verifications.identifier, identifier));
     }
   });
 
@@ -157,9 +138,7 @@ describe("users", () => {
     }
     try {
       await expect(
-        start(
-          `${SESSION_COOKIE_NAME}=token; Domain=example.com; Path=/; Partitioned; Secure`,
-        ),
+        start(`${SESSION_COOKIE_NAME}=token; Domain=example.com; Path=/; Partitioned; Secure`),
       ).resolves.toMatchObject({
         name: SESSION_COOKIE_NAME,
         value: "token",

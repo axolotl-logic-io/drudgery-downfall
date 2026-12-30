@@ -1,31 +1,20 @@
 import { and, eq, gte, ne, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { User } from "@/domain/features/accounts/user.ts";
-import type {
-  FollowedTimer,
-  Sprint,
-  SprintWords,
-} from "@/domain/features/timer/sprints.ts";
+import type { FollowedTimer, Sprint, SprintWords } from "@/domain/features/timer/sprints.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
 import { readRows } from "@/server/shared/db/read-rows.ts";
-import {
-  isAnyOf,
-  type StatementPart,
-  statementPart,
-} from "@/server/shared/db/statement-part.ts";
+import { isAnyOf, type StatementPart, statementPart } from "@/server/shared/db/statement-part.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 import { MS_PER_DAY, MS_PER_HOUR } from "@/shared/constants/time.ts";
-import {
-  sprintStartMs,
-  timerPhaseAt,
-} from "@/shared/features/timer/schedule.ts";
+import { sprintStartMs, timerPhaseAt } from "@/shared/features/timer/schedule.ts";
 import { isSameSchedule } from "@/shared/features/timer/sprints.ts";
 import { timerPath } from "@/shared/features/timer/timer-path.ts";
 import { addDays, localDate, startOfDate } from "@/shared/local-date.ts";
@@ -52,17 +41,13 @@ const GRIMOIRES: StatementPart<typeof GRIMOIRE_FIELDS> = statementPart(
 
 const ESSAY_FIELDS = { id: passages.id } as const;
 
-const ESSAYS: StatementPart<typeof ESSAY_FIELDS> = statementPart(
-  "essay",
-  ESSAY_FIELDS,
-);
+const ESSAYS: StatementPart<typeof ESSAY_FIELDS> = statementPart("essay", ESSAY_FIELDS);
 
 const CHANGE_FIELDS = {
   at: essayWordChanges.at,
-  words:
-    sql`sum(${essayWordChanges.wordsAfter} - ${essayWordChanges.wordsBefore})::text`.mapWith(
-      Number,
-    ),
+  words: sql`sum(${essayWordChanges.wordsAfter} - ${essayWordChanges.wordsBefore})::text`.mapWith(
+    Number,
+  ),
 } as const;
 
 async function readSprintChanges(
@@ -73,9 +58,7 @@ async function readSprintChanges(
   "use cache";
   const isChosen = grimoireId && eq(grimoires.id, grimoireId);
   const query = new QueryBuilder();
-  const grimoireIds = query
-    .select({ id: GRIMOIRES.columns.id })
-    .from(GRIMOIRES.table);
+  const grimoireIds = query.select({ id: GRIMOIRES.columns.id }).from(GRIMOIRES.table);
   const essayIds = query.select({ id: ESSAYS.columns.id }).from(ESSAYS.table);
   const [read] = await getDb()
     .with(
@@ -88,18 +71,11 @@ async function readSprintChanges(
       ESSAYS.as((select) =>
         select
           .from(passages)
-          .where(
-            and(
-              isAnyOf(passages.grimoireId, grimoireIds),
-              eq(passages.type, "essay"),
-            ),
-          ),
+          .where(and(isAnyOf(passages.grimoireId, grimoireIds), eq(passages.type, "essay"))),
       ),
     )
     .select({
-      grimoires: readRows(GRIMOIRES.columns, (select) =>
-        select.from(GRIMOIRES.table),
-      ),
+      grimoires: readRows(GRIMOIRES.columns, (select) => select.from(GRIMOIRES.table)),
       hasEssays: sql<boolean>`exists ${essayIds}`,
       changes: readRows(CHANGE_FIELDS, (select) =>
         select
@@ -138,8 +114,7 @@ function readFrom(
   dayStart: number,
 ): number {
   const { schedule, fromMs } = followed;
-  const sprintStart =
-    sprintStartMs(schedule, Math.max(dayStart, fromMs)) ?? schedule.startMs;
+  const sprintStart = sprintStartMs(schedule, Math.max(dayStart, fromMs)) ?? schedule.startMs;
   const first = timers.find(
     (timer) =>
       isSameSchedule(timer.schedule, schedule) &&
@@ -152,13 +127,8 @@ function sprintAt(
   timers: readonly FollowedTimer[],
   at: number,
 ): Pick<Sprint, "schedule" | "startMs"> | undefined {
-  const timer = timers.find(
-    ({ untilMs }) => untilMs === undefined || untilMs > at,
-  );
-  if (
-    timer === undefined ||
-    at < Math.max(timer.fromMs, timer.schedule.startMs)
-  ) {
+  const timer = timers.find(({ untilMs }) => untilMs === undefined || untilMs > at);
+  if (timer === undefined || at < Math.max(timer.fromMs, timer.schedule.startMs)) {
     return undefined;
   }
   const { schedule } = timer;
@@ -194,16 +164,9 @@ function countSprints(
   return [...sprints.values()].sort((a, b) => a.startMs - b.startMs);
 }
 
-function firstSaveMs(
-  timers: readonly FollowedTimer[],
-  dayStart: number,
-  nowMs: number,
-): number {
+function firstSaveMs(timers: readonly FollowedTimer[], dayStart: number, nowMs: number): number {
   return timers.reduce((earliest, followed) => {
-    if (
-      followed.fromMs <= nowMs &&
-      (followed.untilMs ?? Number.POSITIVE_INFINITY) > dayStart
-    ) {
+    if (followed.fromMs <= nowMs && (followed.untilMs ?? Number.POSITIVE_INFINITY) > dayStart) {
       return Math.min(earliest, readFrom(timers, followed, dayStart));
     }
     return earliest;

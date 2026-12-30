@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview.tsx";
-import { PageWorkspace } from "@/client/base/page-workspace.tsx";
-import { Panel } from "@/client/base/panel.tsx";
-import { Heading } from "@/client/base/typography.tsx";
+import { PageWorkspace } from "@/web/base/page-workspace.tsx";
+import { Panel } from "@/web/base/panel.tsx";
+import { Heading } from "@/web/base/typography.tsx";
 
 const meta = preview.meta({
   component: PageWorkspace,

@@ -75,13 +75,10 @@ describe("sign-up links", () => {
     { kind: "malformed", token: "malformed" },
     { kind: "unknown", token: "a".repeat(TOKEN_LENGTH) },
     { kind: "oversized", token: "x".repeat(OVERSIZED_TOKEN_LENGTH) },
-  ])(
-    "a token that is $kind opens no link and signs no one up",
-    async ({ token }) => {
-      await expect(readSignInLink(token, new Date())).resolves.toBeUndefined();
-      await expect(confirm(token)).resolves.toBe("invalid");
-    },
-  );
+  ])("a token that is $kind opens no link and signs no one up", async ({ token }) => {
+    await expect(readSignInLink(token, new Date())).resolves.toBeUndefined();
+    await expect(confirm(token)).resolves.toBe("invalid");
+  });
 
   test("concurrent confirmations consume verification once", async () => {
     const email = testAddress();
@@ -93,10 +90,7 @@ describe("sign-up links", () => {
       "invalid",
     ]);
 
-    const rows = await getDb()
-      .select()
-      .from(users)
-      .where(eq(users.email, email));
+    const rows = await getDb().select().from(users).where(eq(users.email, email));
 
     expect(rows).toHaveLength(1);
   });
@@ -143,15 +137,14 @@ describe("sign-up links", () => {
     const email = testAddress();
     const token = await emailedLoginToken(email);
 
-    await expect(
-      continueSignInAction(continueForm(token, name)),
-    ).resolves.toStrictEqual({
-      kind: "invalid",
-      message: t("account.nameProblems.multi-line"),
+    await expect(continueSignInAction(continueForm(token, name))).resolves.toStrictEqual({
+      kind: "problem",
+      field: "name",
+      text: t("account.nameProblems.multi-line"),
     });
-    await expect(
-      confirm(token, { ...MABEL, name: checkUserName(name) }),
-    ).resolves.toBe("needs-name");
+    await expect(confirm(token, { ...MABEL, name: checkUserName(name) })).resolves.toBe(
+      "needs-name",
+    );
     await expect(findUserByEmail(email)).resolves.toBeUndefined();
     await expect(readSignInLink(token, new Date())).resolves.toStrictEqual({
       needsName: true,

@@ -10,35 +10,21 @@ import {
   revised,
   writeOutline,
 } from "@/server/features/essays/essay-node-writes.ts";
-import {
-  activeOutline,
-  insertion,
-  type StoredNode,
-} from "@/server/features/essays/essay-nodes.ts";
-import {
-  type EssayWrite,
-  essayScope,
-} from "@/server/features/essays/essay-scope.ts";
+import { activeOutline, insertion, type StoredNode } from "@/server/features/essays/essay-nodes.ts";
+import { type EssayWrite, essayScope } from "@/server/features/essays/essay-scope.ts";
 import { wordWrites } from "@/server/features/essays/essay-word-writes.ts";
 import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { lockPassage } from "@/server/shared/db/grimoire-write-lock.ts";
 import { integersById } from "@/server/shared/db/integers-by-id.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
+import { saveChange, type WriteResult } from "@/server/shared/db/save-change.ts";
 import { outlineNodes } from "@/server/shared/db/tables/essays.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
-import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 import { systemNow } from "@/shared/clock.ts";
-import {
-  moveOutline,
-  outlineBranch,
-  outlineChildren,
-} from "@/shared/features/essays/outline.ts";
+import { moveOutline, outlineBranch, outlineChildren } from "@/shared/features/essays/outline.ts";
 import { wordCount } from "@/shared/features/essays/prose.ts";
 
-type Change<Kind extends OutlineChange["kind"]> = Extract<
-  OutlineChange,
-  { kind: Kind }
->;
+type Change<Kind extends OutlineChange["kind"]> = Extract<OutlineChange, { kind: Kind }>;
 
 function moveNode(
   { tx }: EssayWrite,
@@ -52,9 +38,7 @@ function moveNode(
   if (moved.kind !== "moved") {
     return { result: { kind: moved.kind } };
   }
-  const ids = moved.rows
-    .filter(({ parentId }) => parentId === to.parentId)
-    .map((node) => node.id);
+  const ids = moved.rows.filter(({ parentId }) => parentId === to.parentId).map((node) => node.id);
   const placed = tx
     .update(outlineNodes)
     .set({
@@ -83,9 +67,7 @@ function removeOrRestore(
   } else {
     removal = crypto.randomUUID();
   }
-  const children = outlineChildren(
-    rows.filter((each) => each.removal === null),
-  );
+  const children = outlineChildren(rows.filter((each) => each.removal === null));
   const node = rows.find(({ id }) => id === change.id);
   if (
     node?.removal !== expected ||
@@ -174,34 +156,21 @@ async function changeOutline(
   return result;
 }
 
-async function removeEssay(
-  user: UserId,
-  address: EssayAddress,
-): Promise<"removed" | "missing"> {
-  const removed = await writeTransaction(
-    "removeEssay",
-    async (tx) => {
-      const locked = await lockPassage(tx, user, {
-        grimoireId: address.grimoireId,
-        passageId: address.essayId,
-      });
-      if (locked === undefined) {
-        return [];
-      }
-      await saveEndedFights(tx, locked.fighters);
-      return await tx
-        .delete(passages)
-        .where(essayScope(user, address))
-        .returning({ id: passages.id });
-    },
-    user,
-  );
-  if (removed.length === 0) {
-    expireReads({ accounts: [user] });
-    return "missing";
-  }
-  expireReads({ grimoires: [address.grimoireId] });
-  return "removed";
+function removeEssay(user: UserId, address: EssayAddress): Promise<WriteResult> {
+  const { grimoireId, essayId } = address;
+  const changed = { grimoires: [grimoireId] };
+  return saveChange({ name: "removeEssay", user, changed }, async (tx): Promise<WriteResult> => {
+    const locked = await lockPassage(tx, user, { grimoireId, passageId: essayId });
+    if (locked === undefined) {
+      return { kind: "missing" };
+    }
+    await saveEndedFights(tx, locked.fighters);
+    const removed = await tx
+      .delete(passages)
+      .where(essayScope(user, address))
+      .returning({ id: passages.id });
+    return { kind: removed.length === 0 ? "missing" : "saved" };
+  });
 }
 
 export { changeOutline, removeEssay };

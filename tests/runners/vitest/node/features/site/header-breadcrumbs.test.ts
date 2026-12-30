@@ -1,19 +1,16 @@
 import { describe, expect, test, vi } from "vitest";
+import { SIGNED_IN_USER as MEMBER } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
 import {
   sampleGrimoireId,
   sampleNodeId,
   samplePassageId,
-  sampleUserId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { zoteroPassage } from "#tests/runners/vitest/shared/zotero/reference-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import {
-  headerBreadcrumbs,
-  publicBreadcrumbs,
-} from "@/client/features/site/header-breadcrumbs.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { GrimoireSection } from "@/server/features/grimoires/grimoire-page-reads.ts";
+import { headerBreadcrumbs, publicBreadcrumbs } from "@/web/features/site/header-breadcrumbs.ts";
 
 const MORNINGS_ID = sampleGrimoireId("006b3300-e390-4fc8-b13c-5ff46ebf9400");
 const MORNINGS: Grimoire = {
@@ -66,20 +63,14 @@ function essaySection(passage: Passage): GrimoireSection {
 
 const reads = vi.hoisted(() => ({
   readGrimoirePage:
-    vi.fn<
-      typeof import("@/server/features/grimoires/grimoire-page-reads.ts").readGrimoirePage
-    >(),
+    vi.fn<typeof import("@/server/features/grimoires/grimoire-page-reads.ts").readGrimoirePage>(),
 }));
-vi.mock(
-  import("@/server/features/grimoires/grimoire-page-reads.ts"),
-  () => reads,
-);
+vi.mock(import("@/server/features/grimoires/grimoire-page-reads.ts"), () => reads);
 
 function openMornings(section: GrimoireSection): void {
   reads.readGrimoirePage.mockResolvedValue({ grimoire: MORNINGS, section });
 }
 
-const MEMBER = { id: sampleUserId("00000000-0000-4000-8000-000000000001") };
 async function trailAt(
   path: readonly string[],
   query?: Readonly<Record<string, string>>,
@@ -105,15 +96,13 @@ describe("header breadcrumbs", () => {
   });
 
   test("every Timer page's trail is Home, then Timer", async () => {
-    await expect(
-      Promise.all(TIMER_PATHS.map((path) => trailAt(path))),
-    ).resolves.toStrictEqual(TIMER_PATHS.map(() => [HOME, TIMER]));
+    await expect(Promise.all(TIMER_PATHS.map((path) => trailAt(path)))).resolves.toStrictEqual(
+      TIMER_PATHS.map(() => [HOME, TIMER]),
+    );
   });
 
   test("a signed-out visitor gets the Credits' trail", () => {
-    expect(publicBreadcrumbs(t, ["credits"])).toStrictEqual([
-      { label: t("credits.heading") },
-    ]);
+    expect(publicBreadcrumbs(t, ["credits"])).toStrictEqual([{ label: t("credits.heading") }]);
   });
 
   test("a signed-out visitor gets the Timer's trails and no other", () => {
@@ -136,11 +125,10 @@ describe("header breadcrumbs", () => {
       GRIMOIRES,
       { label: "Mornings", overview: MORNINGS },
     ]);
-    expect(reads.readGrimoirePage).toHaveBeenCalledWith(
-      MEMBER.id,
-      MORNINGS_ID,
-      { section: "overview", citing: false },
-    );
+    expect(reads.readGrimoirePage).toHaveBeenCalledWith(MEMBER.id, MORNINGS_ID, {
+      section: "overview",
+      citing: false,
+    });
   });
 
   test("a list passage's breadcrumb names it under its grimoire and carries its settings", async () => {
@@ -170,11 +158,10 @@ describe("header breadcrumbs", () => {
         },
       },
     ]);
-    expect(reads.readGrimoirePage).toHaveBeenCalledWith(
-      MEMBER.id,
-      MORNINGS_ID,
-      { section: CHORES.id, citing: false },
-    );
+    expect(reads.readGrimoirePage).toHaveBeenCalledWith(MEMBER.id, MORNINGS_ID, {
+      section: CHORES.id,
+      citing: false,
+    });
   });
 
   test("a missing passage's trail ends at its grimoire's Overview", async () => {
@@ -184,11 +171,7 @@ describe("header breadcrumbs", () => {
       trailAt(["grimoires", MORNINGS_ID], {
         section: CHORES.id,
       }),
-    ).resolves.toStrictEqual([
-      HOME,
-      GRIMOIRES,
-      { label: "Mornings", overview: MORNINGS },
-    ]);
+    ).resolves.toStrictEqual([HOME, GRIMOIRES, { label: "Mornings", overview: MORNINGS }]);
   });
 
   test.each([
@@ -288,32 +271,27 @@ describe("header breadcrumbs", () => {
     { name: t("essay.export"), query: { export: "1" } },
     { name: t("essay.paragraphHeading"), query: { paragraph: PARAGRAPH.id } },
     { name: t("essay.paragraphHeading"), query: { paragraph: "new" } },
-  ])(
-    "an essay's page sits under the essay: $query",
-    async ({ name, query }) => {
-      openMornings(essaySection(RIVERS));
+  ])("an essay's page sits under the essay: $query", async ({ name, query }) => {
+    openMornings(essaySection(RIVERS));
 
-      await expect(
-        trailAt(["grimoires", MORNINGS_ID], { section: RIVERS.id, ...query }),
-      ).resolves.toStrictEqual([
-        HOME,
-        GRIMOIRES,
-        { label: "Mornings", href: `/grimoires/${MORNINGS_ID}` },
-        {
-          label: "Rivers",
-          href: `/grimoires/${MORNINGS_ID}?section=${RIVERS.id}`,
-        },
-        { label: name },
-      ]);
-    },
-  );
+    await expect(
+      trailAt(["grimoires", MORNINGS_ID], { section: RIVERS.id, ...query }),
+    ).resolves.toStrictEqual([
+      HOME,
+      GRIMOIRES,
+      { label: "Mornings", href: `/grimoires/${MORNINGS_ID}` },
+      {
+        label: "Rivers",
+        href: `/grimoires/${MORNINGS_ID}?section=${RIVERS.id}`,
+      },
+      { label: name },
+    ]);
+  });
 
   test("exposes no private name or parent for foreign or unknown ids", async () => {
     reads.readGrimoirePage.mockResolvedValue(undefined);
     const trails = await Promise.all(
-      ["grimoires", "settings", "missing"].map((section) =>
-        trailAt([section, "foreign"]),
-      ),
+      ["grimoires", "settings", "missing"].map((section) => trailAt([section, "foreign"])),
     );
 
     expect(trails).toStrictEqual(trails.map(() => []));
@@ -325,9 +303,7 @@ describe("header breadcrumbs", () => {
   });
 
   test("deeper grimoire paths have no trail", async () => {
-    await expect(
-      trailAt(["grimoires", "grimoire", "notes"]),
-    ).resolves.toStrictEqual([]);
+    await expect(trailAt(["grimoires", "grimoire", "notes"])).resolves.toStrictEqual([]);
     expect(reads.readGrimoirePage).not.toHaveBeenCalled();
   });
 });

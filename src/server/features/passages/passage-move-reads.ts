@@ -6,10 +6,7 @@ import {
   type ListPassageKind,
 } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
-import {
-  SHARING_COLUMNS,
-  sharingOf,
-} from "@/server/features/grimoires/grimoire-sharing.ts";
+import { SHARING_COLUMNS, sharingOf } from "@/server/features/grimoires/grimoire-sharing.ts";
 import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
@@ -58,42 +55,31 @@ const PASSAGES: SQL<readonly ListPassage[]> = readRows(
 
 const NEWEST_FIRST = [desc(grimoires.createdAt), asc(grimoires.id)] as const;
 
-function movesColumn(
-  user: UserId,
-  current?: GrimoireId,
-): SQL<readonly MoveRow[]> {
+function movesColumn(user: UserId, current?: GrimoireId): SQL<readonly MoveRow[]> {
   const offered =
-    current === undefined
-      ? IS_ACTIVE
-      : sql`${IS_ACTIVE} or ${grimoires.id} = ${current}`;
-  return readRows(
-    { ...MOVE_FIELDS, passages: readWhen(offered, PASSAGES) },
-    (select) =>
-      select
-        .from(grimoires)
-        .where(grimoireOpenTo(user))
-        .orderBy(...NEWEST_FIRST),
+    current === undefined ? IS_ACTIVE : sql`${IS_ACTIVE} or ${grimoires.id} = ${current}`;
+  return readRows({ ...MOVE_FIELDS, passages: readWhen(offered, PASSAGES) }, (select) =>
+    select
+      .from(grimoires)
+      .where(grimoireOpenTo(user))
+      .orderBy(...NEWEST_FIRST),
   );
 }
 
 function toMoveChoices(user: UserId, rows: readonly MoveRow[]): MoveChoices {
   return {
-    choices: rows.flatMap(
-      ({ ownerId, ownerName, hasMembers, passages: held, ...grimoire }) => {
-        if (held === null) {
-          return [];
-        }
-        const sharing = sharingOf(user, { ownerId, ownerName, hasMembers });
-        return [{ ...grimoire, passages: held, sharing }];
-      },
-    ),
+    choices: rows.flatMap(({ ownerId, ownerName, hasMembers, passages: held, ...grimoire }) => {
+      if (held === null) {
+        return [];
+      }
+      const sharing = sharingOf(user, { ownerId, ownerName, hasMembers });
+      return [{ ...grimoire, passages: held, sharing }];
+    }),
     open: rows.map(({ id }) => id),
   };
 }
 
-async function readActiveGrimoires(
-  user: UserId,
-): Promise<readonly MoveChoice[]> {
+async function readActiveGrimoires(user: UserId): Promise<readonly MoveChoice[]> {
   "use cache";
   return await withAppErrors(
     "readActiveGrimoires",

@@ -8,15 +8,9 @@ import {
   LAPTOP_VIEWPORT,
   setViewport,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import {
-  SIGNED_IN_USER,
-  signInAs,
-} from "#tests/runners/vitest/shared/current-user-test-kit.ts";
+import { SIGNED_IN_USER, signInAs } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
 import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
-import {
-  PASSAGE_ID,
-  type Passage,
-} from "@/domain/features/passages/passage.ts";
+import { PASSAGE_ID, type Passage } from "@/domain/features/passages/passage.ts";
 
 const PASSAGE: Passage = {
   id: PASSAGE_ID.parse("a0c7c952-9f82-4640-9584-45e01b0c2513"),
@@ -33,18 +27,13 @@ async function setUpGrimoirePage(): Promise<void> {
   });
 }
 
-async function openGrimoirePage(
-  section?: string,
-  header?: JSX.Element,
-): Promise<void> {
+async function openGrimoirePage(section?: string, header?: JSX.Element): Promise<void> {
   const content = await GrimoirePage({
     params: Promise.resolve({ grimoireId: FOX_GRIMOIRE.id }),
     searchParams: Promise.resolve({ section }),
   });
   await renderInSite(
-    header === undefined
-      ? inPageFrame(content)
-      : await inSiteFrame(content, header),
+    header === undefined ? inPageFrame(content) : await inSiteFrame(content, header),
   );
 }
 

@@ -4,11 +4,7 @@ import {
   requestedDestination,
   signInPath,
 } from "@/server/features/accounts/local-path.ts";
-import {
-  PAGE_ADDRESS_HEADER,
-  SIGN_IN_LINK_PATH,
-  SIGN_IN_PATH,
-} from "@/shared/constants/routes.ts";
+import { PAGE_ADDRESS_HEADER, SIGN_IN_LINK_PATH, SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 
 const GRIMOIRE_PATH = "/grimoires/7b0e1a52-3c5d-4f0e-9a63-1d2f8f6c9b10";
 
@@ -17,17 +13,13 @@ function destinationOf(address: string): string | undefined {
 }
 
 describe("a destination after signing in", () => {
-  test.for([
-    "/grimoires",
-    GRIMOIRE_PATH,
-    "/settings",
-    "/no-such-page",
-    "/logins",
-    "/apiary",
-  ])("can be the page %s", (path) => {
-    expect(localPath(path)).toBe(path);
-    expect(destinationOf(path)).toBe(path);
-  });
+  test.for(["/grimoires", GRIMOIRE_PATH, "/settings", "/no-such-page", "/logins", "/apiary"])(
+    "can be the page %s",
+    (path) => {
+      expect(localPath(path)).toBe(path);
+      expect(destinationOf(path)).toBe(path);
+    },
+  );
 
   test.for([
     { kind: "protocol-relative", value: "//evil.example" },
@@ -58,9 +50,7 @@ describe("a destination after signing in", () => {
   ])("can't be a $kind address", ({ value }) => {
     expect(localPath(value)).toBeUndefined();
     expect(
-      destinationOf(
-        `/login?${new URLSearchParams({ next: value }).toString()}`,
-      ),
+      destinationOf(`/login?${new URLSearchParams({ next: value }).toString()}`),
     ).toBeUndefined();
   });
 
@@ -96,9 +86,7 @@ describe("a destination after signing in", () => {
 
 describe("the sign-in page's address", () => {
   test("carries the destination", () => {
-    expect(signInPath(GRIMOIRE_PATH)).toBe(
-      `/login?next=${encodeURIComponent(GRIMOIRE_PATH)}`,
-    );
+    expect(signInPath(GRIMOIRE_PATH)).toBe(`/login?next=${encodeURIComponent(GRIMOIRE_PATH)}`);
   });
 
   test("is bare without one", () => {

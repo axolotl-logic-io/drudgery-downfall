@@ -17,10 +17,10 @@ depends = ["db:migrate"]
 run = 'DATABASE_URL="$(node scripts/db/development-url.ts)" && export DATABASE_URL && exec next dev'
 
 [tasks.sign-in-link]
-description = "Print a sign-in link for EMAIL, or the developer account, making the account if it's missing. Migrates this checkout's development database first, which empties a worktree's if its migrations differ"
+description = "Print a sign-in link for EMAIL, or the developer account, making the account if it's missing. A new developer account gets sample data. Migrates this checkout's development database first, which empties a worktree's if its migrations differ"
 usage = 'arg "[email]" help="The address to sign in as; developer@drudgery-downfall.test without one"'
 depends = ["db:migrate"]
-run = 'node scripts/sign-in-link.ts ${usage_email:+"$usage_email"}'
+run = 'node --import ./scripts/site-imports.mts scripts/sign-in-link.ts ${usage_email:+"$usage_email"}'
 
 [tasks.build]
 description = "Build the site for production"
@@ -52,7 +52,7 @@ run = [
 
 [tasks."lint:react-doctor"]
 description = "React Doctor"
-run = "react-doctor --yes --no-score --no-supply-chain"
+run = "react-doctor --yes --no-score --no-supply-chain --blocking warning"
 
 [tasks."lint:react-doctor-license"]
 description = "Check that React Doctor is the release whose license was reviewed"
@@ -178,12 +178,12 @@ run = "node scripts/db/check.ts"
 
 [tasks."release:migrate"]
 description = "Apply pending production migrations and verify the applied migration history"
-run = "node scripts/release/migrate.ts"
+run = "node --import ./scripts/site-imports.mts scripts/release/migrate.ts"
 
 [tasks."release:smoke"]
 description = "Smoke-test a deployment of the site"
 usage = 'arg "[url]" help="The origin to check, such as https://drudgery.fun"'
-run = 'node scripts/release/smoke.ts ${usage_url:+"$usage_url"}'
+run = 'node --import ./scripts/site-imports.mts scripts/release/smoke.ts ${usage_url:+"$usage_url"}'
 
 [tasks."ops:link"]
 description = "Link this checkout to the site's Vercel project, so the other ops tasks and the vercel CLI work without --scope"
@@ -202,7 +202,7 @@ usage = '''
 arg "[environment]" help="production, preview or development"
 flag "--count" help="Only count the keys by how they are stored, and change nothing"
 '''
-run = 'node scripts/ops/seal-zotero-keys.ts "$usage_environment" $([ "${usage_count:-}" = "true" ] && echo --count)'
+run = 'node --import ./scripts/site-imports.mts scripts/ops/seal-zotero-keys.ts "$usage_environment" $([ "${usage_count:-}" = "true" ] && echo --count)'
 
 [tasks."ops:test-account"]
 description = "Mark an account as a test account, so reports and totals leave it out, or unmark it"
@@ -211,7 +211,7 @@ arg "[environment]" help="production, preview or development"
 arg "[email]" help="The account's address"
 flag "--off" help="Count the account again"
 '''
-run = 'node scripts/ops/test-account.ts "$usage_environment" "$usage_email" $([ "${usage_off:-}" = "true" ] && echo --off)'
+run = 'node --import ./scripts/site-imports.mts scripts/ops/test-account.ts "$usage_environment" "$usage_email" $([ "${usage_off:-}" = "true" ] && echo --off)'
 
 [tasks."ops:admin"]
 description = "Let an account read and export everyone's analytics records, or stop it"
@@ -220,7 +220,16 @@ arg "[environment]" help="production, preview or development"
 arg "[email]" help="The account's address"
 flag "--off" help="Stop the account from reading everyone's records"
 '''
-run = 'node scripts/ops/admin.ts "$usage_environment" "$usage_email" $([ "${usage_off:-}" = "true" ] && echo --off)'
+run = 'node --import ./scripts/site-imports.mts scripts/ops/admin.ts "$usage_environment" "$usage_email" $([ "${usage_off:-}" = "true" ] && echo --off)'
+
+[tasks."ops:prioritize"]
+description = "Turn on Prioritize for an account, or turn it off. People can also do this for themselves in Settings"
+usage = '''
+arg "[environment]" help="production, preview or development"
+arg "[email]" help="The account's address"
+flag "--off" help="Turn Prioritize off again"
+'''
+run = 'node --import ./scripts/site-imports.mts scripts/ops/prioritize.ts "$usage_environment" "$usage_email" $([ "${usage_off:-}" = "true" ] && echo --off)'
 
 [tasks."ops:delete-tracking"]
 description = "Count an account's analytics and error rows, ask, then delete them. The account stays"
@@ -229,10 +238,27 @@ arg "[environment]" help="production, preview or development"
 arg "[email]" help="The account's address"
 '''
 raw = true
-run = 'node scripts/ops/delete-tracking.ts "$usage_environment" "$usage_email"'
+run = 'node --import ./scripts/site-imports.mts scripts/ops/delete-tracking.ts "$usage_environment" "$usage_email"'
 
 [tasks.drudgery]
 description = "Run the drudgery command, which signs in to the site and reads analytics"
 dir = "{{cwd}}"
 quiet = true
-run = 'node "$MISE_PROJECT_ROOT/src/cli/main.ts"'
+# Leaves --help and the other options to the command.
+raw_args = true
+run = 'node "$MISE_PROJECT_ROOT/src/cli/drudgery/main.ts"'
+
+[tasks.drudgery-dashboard]
+description = "Show the site's analytics as they change, for admins"
+dir = "{{cwd}}"
+quiet = true
+raw = true
+raw_args = true
+run = 'node "$MISE_PROJECT_ROOT/src/cli/drudgery-dashboard/main.ts"'
+
+[tasks.drudgery-simulation]
+description = "Try out the game's rules on simulated people"
+dir = "{{cwd}}"
+quiet = true
+raw_args = true
+run = 'node "$MISE_PROJECT_ROOT/src/cli/drudgery-simulation/main.ts"'

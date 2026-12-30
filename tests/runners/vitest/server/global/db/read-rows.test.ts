@@ -31,44 +31,34 @@ describe("rows inside a row", () => {
     [grimoires.createdAt, CREATED_AT.toISOString(), CREATED_AT],
     [tallyDays.localDate, "2026-03-04", "2026-03-04"],
     [users.homePins, '["vitals"]', ["vitals"]],
-  ] as const)(
-    "decode a column as a select does: %#",
-    async ([column, text, value]) => {
-      const field = sql`${text}::${sql.raw(column.getSQLType())}`.mapWith(
-        column,
-      );
-      const [read] = await readStatement(
-        getDb(),
-        { plain: field, nested: readObject({ field }) },
-        (columns) => sql`select ${columns}`,
-      );
+  ] as const)("decode a column as a select does: %#", async ([column, text, value]) => {
+    const field = sql`${text}::${sql.raw(column.getSQLType())}`.mapWith(column);
+    const [read] = await readStatement(
+      getDb(),
+      { plain: field, nested: readObject({ field }) },
+      (columns) => sql`select ${columns}`,
+    );
 
-      expect(read).toStrictEqual({ plain: value, nested: { field: value } });
-    },
-  );
+    expect(read).toStrictEqual({ plain: value, nested: { field: value } });
+  });
 
   test.for([
     [tallyDays.total, "123456789012.345678", "123456789012.345678"],
     [essayWordChanges.id, "9007199254740991", Number.MAX_SAFE_INTEGER],
-  ] as const)(
-    "take a long number only as text: %#",
-    async ([column, text, value]) => {
-      const field = sql`${text}::${sql.raw(column.getSQLType())}::text`.mapWith(
-        column,
-      );
-      const [read] = await readStatement(
-        getDb(),
-        { nested: readObject({ field }) },
-        (columns) => sql`select ${columns}`,
-      );
+  ] as const)("take a long number only as text: %#", async ([column, text, value]) => {
+    const field = sql`${text}::${sql.raw(column.getSQLType())}::text`.mapWith(column);
+    const [read] = await readStatement(
+      getDb(),
+      { nested: readObject({ field }) },
+      (columns) => sql`select ${columns}`,
+    );
 
-      expect(read).toStrictEqual({ nested: { field: value } });
-      expect(() => readObject({ column })).toThrow("Read column as text");
-      expect(() =>
-        readRows({ column }, (select) => select.from(column.table)),
-      ).toThrow("Read column as text");
-    },
-  );
+    expect(read).toStrictEqual({ nested: { field: value } });
+    expect(() => readObject({ column })).toThrow("Read column as text");
+    expect(() => readRows({ column }, (select) => select.from(column.table))).toThrow(
+      "Read column as text",
+    );
+  });
 
   test("decode as an ordinary select decodes them", async () => {
     const data = testData(await testUser());
@@ -107,9 +97,7 @@ describe("rows inside a row", () => {
     const inPassage = eq(tasks.passageId, passages.id);
     const passage = readObject({
       type: passages.type,
-      tasks: readRows(TASK_FIELDS, (select) =>
-        select.from(tasks).where(inPassage),
-      ),
+      tasks: readRows(TASK_FIELDS, (select) => select.from(tasks).where(inPassage)),
       madeAt: grimoires.createdAt,
     });
     const fields = {
@@ -140,15 +128,10 @@ describe("rows inside a row", () => {
 
   test("are an empty list when the query finds none", async () => {
     const grimoire = await testData(await testUser()).grimoire();
-    const none = readRows(TASK_FIELDS, (select) =>
-      select.from(tasks).where(sql`false`),
-    );
+    const none = readRows(TASK_FIELDS, (select) => select.from(tasks).where(sql`false`));
 
     await expect(
-      getDb()
-        .select({ none })
-        .from(grimoires)
-        .where(eq(grimoires.id, grimoire.id)),
+      getDb().select({ none }).from(grimoires).where(eq(grimoires.id, grimoire.id)),
     ).resolves.toStrictEqual([{ none: [] }]);
   });
 });

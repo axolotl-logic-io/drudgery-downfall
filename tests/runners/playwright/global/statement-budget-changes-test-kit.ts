@@ -21,25 +21,16 @@ import {
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import {
-  savedPassage,
-  type TestData,
-} from "#tests/shared/test-database/data-test-kit.ts";
+import { savedPassage, type TestData } from "#tests/shared/test-database/data-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
-import {
-  bookBib,
-  zoteroGrimoire,
-} from "#tests/shared/zotero/zotero-test-kit.ts";
-import {
-  essayPath,
-  paragraphPath,
-} from "@/client/shared/features/essays/essay-path.ts";
+import { bookBib, zoteroGrimoire } from "#tests/shared/zotero/zotero-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
 import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import { essayPath, paragraphPath } from "@/web/shared/features/essays/essay-path.ts";
 import { fillEssay, fillTasks, LARGE } from "./seeded-site-test-kit.ts";
 
 const CHANGE_LIMIT = 3;
@@ -89,10 +80,7 @@ function squareChange(name: "check-off-task" | "uncheck-task"): ChangeRow {
       return async (): Promise<void> => {
         const answer = setup.page.waitForResponse((response) => {
           const request = response.request();
-          return (
-            request.method() === "POST" &&
-            STATEMENT_LABEL_HEADER in request.headers()
-          );
+          return request.method() === "POST" && STATEMENT_LABEL_HEADER in request.headers();
         });
         await perform();
         await (await answer).finished();
@@ -101,10 +89,7 @@ function squareChange(name: "check-off-task" | "uncheck-task"): ChangeRow {
   };
 }
 
-async function largeTaskPassage({
-  account,
-  testData,
-}: Setup): Promise<PassageAddress> {
+async function largeTaskPassage({ account, testData }: Setup): Promise<PassageAddress> {
   const { id: grimoireId } = await testData.grimoire("Delta history");
   const { id: passageId } = await savedPassage(account.id, grimoireId, {
     type: "task",
@@ -128,19 +113,13 @@ async function largeEssay({ account, testData }: Setup): Promise<EssayAddress> {
 
 async function saveParagraph(setup: Setup): Promise<Perform> {
   const { page, account } = setup;
-  await logIn(
-    page,
-    account,
-    paragraphPath(await largeEssay(setup), { place: { kind: "end" } }),
-  );
+  await logIn(page, account, paragraphPath(await largeEssay(setup), { place: { kind: "end" } }));
   const field = page.getByRole(...named("textbox", t("essay.paragraphText")));
   await fillEditable(field, "The river rose.");
   return async (): Promise<void> => {
     await click(page.getByRole(...named("button", t("essay.save"))));
     const count = LARGE.tasksInEachPassage + 1;
-    await expect(
-      page.getByText(t("essay.paragraphPlace", { place: count, count })),
-    ).toBeVisible();
+    await expect(page.getByText(t("essay.paragraphPlace", { place: count, count }))).toBeVisible();
   };
 }
 
@@ -150,10 +129,7 @@ async function addEssayNote(setup: Setup): Promise<Perform> {
   await essayPanel.open(page);
   await essayPanel.show(page, "notes");
   await click(page.getByRole(...named("button", t("essay.notes.add"))));
-  await fill(
-    page.getByRole(...named("textbox", t("essay.notes.field"))),
-    "Ask about 1801",
-  );
+  await fill(page.getByRole(...named("textbox", t("essay.notes.field"))), "Ask about 1801");
   return async (): Promise<void> => {
     await click(page.getByRole(...named("button", t("essay.notes.save"))));
     const notes = page.getByRole(...named("list", t("essay.notes.heading")));
@@ -166,11 +142,7 @@ async function pinPassage(setup: Setup): Promise<Perform> {
   const { grimoireId } = await largeTaskPassage(setup);
   await logIn(page, account, grimoirePath(grimoireId));
   return async (): Promise<void> => {
-    await click(
-      page.getByRole(
-        ...named("button", t("grimoireOverview.pin", { name: "Rivers" })),
-      ),
-    );
+    await click(page.getByRole(...named("button", t("grimoireOverview.pin", { name: "Rivers" }))));
     await expect(page.getByRole(...named("heading", "Rivers"))).toBeVisible();
   };
 }
@@ -180,14 +152,10 @@ async function removeTask(setup: Setup): Promise<Perform> {
   const { grimoireId, passageId } = await largeTaskPassage(setup);
   await logIn(page, account, grimoirePath(grimoireId, passageId));
   const task = "Water the ferns 1";
-  const actions = page.getByRole(
-    ...named("button", t("passages.actions", { text: task })),
-  );
+  const actions = page.getByRole(...named("button", t("passages.actions", { text: task })));
   await click(actions);
   return async (): Promise<void> => {
-    await click(
-      page.getByRole(...named("menuitem", t("taskWords.removeTask"))),
-    );
+    await click(page.getByRole(...named("menuitem", t("taskWords.removeTask"))));
     await expect(actions).toHaveCount(0);
   };
 }
@@ -203,24 +171,17 @@ async function startFight(setup: Setup): Promise<Perform> {
   await logIn(page, account, "/badlands");
   return async (): Promise<void> => {
     await click(
-      page.getByRole(
-        ...named("button", t("fights.fightMonster", { monster: GNOME.name })),
-      ),
+      page.getByRole(...named("button", t("fights.fightMonster", { monster: GNOME.name }))),
     );
     await expect(
-      page.getByRole(
-        ...named("meter", t("fights.meter", { monster: GNOME.name })),
-      ),
+      page.getByRole(...named("meter", t("fights.meter", { monster: GNOME.name }))),
     ).toBeVisible();
   };
 }
 
 async function setName({ page, account }: Setup): Promise<Perform> {
   await logIn(page, account, "/settings");
-  await fill(
-    page.getByRole(...named("textbox", t("account.nameLabel"))),
-    "Waddles",
-  );
+  await fill(page.getByRole(...named("textbox", t("account.nameLabel"))), "Waddles");
   return async (): Promise<void> => {
     await click(page.getByRole(...named("button", t("account.saveName"))));
     await expect(page.getByText(t("account.nameSaved"))).toBeVisible();
@@ -238,10 +199,7 @@ async function syncZotero({ page, account }: Setup): Promise<Perform> {
 
 async function requestSignInLink({ page, account }: Setup): Promise<Perform> {
   await open(page, "/login");
-  await fill(
-    page.getByRole(...named("textbox", t("login.emailLabel"))),
-    account.email,
-  );
+  await fill(page.getByRole(...named("textbox", t("login.emailLabel"))), account.email);
   return async (): Promise<void> => {
     await click(page.getByRole(...named("button", t("login.send"))));
     await expect(formStatus(page)).toHaveText(
@@ -292,8 +250,7 @@ const CHANGE_ROWS: readonly ChangeRow[] = [
     prepare: syncZotero,
     exception: {
       limit: 5,
-      reason:
-        "it reads before it asks Zotero, then locks and writes the answer",
+      reason: "it reads before it asks Zotero, then locks and writes the answer",
     },
   },
   {

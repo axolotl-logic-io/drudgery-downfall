@@ -23,10 +23,7 @@ describe("initial admin", () => {
   test("the initial admin must prove ownership by normal emailed-link confirmation before signing in", async () => {
     const client = testClientAddress();
     const admin = await findUserByEmail(ADMIN_EMAIL);
-    requireTestCondition(
-      admin !== undefined,
-      "The initial admin was not created",
-    );
+    requireTestCondition(admin !== undefined, "The initial admin was not created");
 
     await expect(currentUser()).resolves.toBeUndefined();
 
@@ -43,10 +40,7 @@ describe("initial admin", () => {
 
       await expect(currentUser()).resolves.toBeUndefined();
 
-      await expectRedirect(
-        () => continueSignInAction(continueForm(token)),
-        HOME_PATH,
-      );
+      await expectRedirect(() => continueSignInAction(continueForm(token)), HOME_PATH);
 
       expect((await currentUser())?.id).toBe(admin.id);
     } finally {

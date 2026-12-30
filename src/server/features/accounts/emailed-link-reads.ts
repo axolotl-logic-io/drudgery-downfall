@@ -1,16 +1,13 @@
-import { and, eq, gt, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { UserId } from "@/domain/shared/ids.ts";
-import {
-  LINK_EMAIL,
-  signInLinkIdentifier,
-} from "@/server/features/accounts/better-auth.ts";
+import { LINK_EMAIL, signInLinkIdentifier } from "@/server/features/accounts/better-auth.ts";
 import {
   isUnexpiredLink,
   SIGN_IN_LINK_FIELDS,
   type SignInLink,
   signInLinkOf,
 } from "@/server/features/accounts/sign-in-link-reads.ts";
-import { hexSha256 } from "@/server/shared/crypto.ts";
+import { invitationWithLink } from "@/server/features/grimoires/invitation-link.ts";
 import { unsavedFighters } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { grimoireInvitations } from "@/server/shared/db/tables/grimoire-members.ts";
@@ -23,24 +20,17 @@ interface EmailedLink {
   readonly signInLink: SignInLink | undefined;
 }
 
-async function findEmailedLink(
-  tx: Transaction,
-  token: string,
-  now: Date,
-): Promise<EmailedLink> {
-  const invitation = tx.$with("invitation").as(
-    tx
-      .select({ inviteeId: grimoireInvitations.inviteeId })
-      .from(grimoireInvitations)
-      .innerJoin(users, eq(users.id, grimoireInvitations.inviteeId))
-      .where(
-        and(
-          eq(grimoireInvitations.tokenHash, hexSha256(token)),
-          gt(grimoireInvitations.linkExpiresAt, now),
-        ),
-      )
-      .for("no key update", { of: users }),
-  );
+async function findEmailedLink(tx: Transaction, token: string, now: Date): Promise<EmailedLink> {
+  const invitation = tx
+    .$with("invitation")
+    .as(
+      tx
+        .select({ inviteeId: grimoireInvitations.inviteeId })
+        .from(grimoireInvitations)
+        .innerJoin(users, eq(users.id, grimoireInvitations.inviteeId))
+        .where(invitationWithLink(token, now))
+        .for("no key update", { of: users }),
+    );
   const [found] = await tx
     .with(invitation)
     .select({

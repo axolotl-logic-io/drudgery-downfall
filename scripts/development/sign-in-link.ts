@@ -1,28 +1,16 @@
 import pg from "pg";
-import { DEVELOPER_EMAIL, DEVELOPER_NAME } from "./environment.ts";
-import {
-  newLinkToken,
-  signInLinkIdentifier,
-  signInLinkUrl,
-} from "./sign-in-link-token.ts";
+import { newLinkToken, signInLinkIdentifier, signInLinkUrl } from "./sign-in-link-token.ts";
 
 const CONNECTION_TIMEOUT_MS = 3000;
 
 async function accountFor(client: pg.Client, email: string): Promise<string> {
-  let name: string | null = null;
-  let accountState = "invited";
-  if (email === DEVELOPER_EMAIL) {
-    name = DEVELOPER_NAME;
-    accountState = "signed_up";
-  }
   await client.query(
-    "INSERT INTO users (email, name, account_state) VALUES ($1, $2, $3) ON CONFLICT (email) DO NOTHING",
-    [email, name, accountState],
-  );
-  const { rows } = await client.query<{ id: string }>(
-    "SELECT id FROM users WHERE email = $1",
+    "INSERT INTO users (email, account_state) VALUES ($1, 'invited') ON CONFLICT (email) DO NOTHING",
     [email],
   );
+  const { rows } = await client.query<{ id: string }>("SELECT id FROM users WHERE email = $1", [
+    email,
+  ]);
   const [row] = rows;
   if (row === undefined) {
     throw new Error("The account was not saved.");
@@ -30,11 +18,7 @@ async function accountFor(client: pg.Client, email: string): Promise<string> {
   return row.id;
 }
 
-async function createSignInLink(
-  databaseUrl: string,
-  origin: string,
-  email: string,
-): Promise<URL> {
+async function createSignInLink(databaseUrl: string, origin: string, email: string): Promise<URL> {
   const token = newLinkToken();
   const client = new pg.Client({
     connectionString: databaseUrl,
@@ -46,10 +30,7 @@ async function createSignInLink(
     await accountFor(client, email);
     await client.query(
       "INSERT INTO verifications (identifier, value, expires_at) VALUES ($1, $2, now() + interval '30 minutes')",
-      [
-        signInLinkIdentifier(token),
-        JSON.stringify({ type: "magic-link", email }),
-      ],
+      [signInLinkIdentifier(token), JSON.stringify({ type: "magic-link", email })],
     );
     await client.query("COMMIT");
   } catch (error) {

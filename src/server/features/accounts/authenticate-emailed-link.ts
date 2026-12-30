@@ -1,12 +1,6 @@
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
-import {
-  signInAs,
-  signInWithLink,
-} from "@/server/features/accounts/sessions.ts";
-import {
-  type SignUpDetails,
-  signUpWithLink,
-} from "@/server/features/accounts/sign-in-writes.ts";
+import { signInAs, signInWithLink } from "@/server/features/accounts/sessions.ts";
+import { type SignUpDetails, signUpWithLink } from "@/server/features/accounts/sign-in-writes.ts";
 import { acceptInvitationLink } from "@/server/features/grimoires/invitation-answer-writes.ts";
 
 type LinkAuthentication =

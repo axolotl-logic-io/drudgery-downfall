@@ -1,12 +1,7 @@
 import { expect } from "@playwright/test";
 import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
-import {
-  check,
-  click,
-  fill,
-  open,
-} from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { check, click, fill, open } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { newPassageKindName } from "#tests/shared/parts/new-passage/names.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
@@ -46,30 +41,14 @@ test.describe("a new Zotero List passage", () => {
       ),
     );
 
-    const connect = setup.getByRole(
-      ...named("button", t("zotero.setup.connect")),
-    );
+    const connect = setup.getByRole(...named("button", t("zotero.setup.connect")));
 
     await test.step("choosing a Zotero List asks to connect Zotero", async () => {
       await open(page, `/grimoires/${grimoire.id}`);
-      await click(
-        page.getByRole(
-          ...named("button", t("grimoireOverview.allPassages.newPassage")),
-        ),
-      );
-      const kinds = page.getByRole(
-        ...named("dialog", t("grimoireOverview.newPassage.title")),
-      );
-      await check(
-        kinds.getByRole(
-          ...named("radio", newPassageKindName("zotero-collection")),
-        ),
-      );
-      await click(
-        kinds.getByRole(
-          ...named("button", t("grimoireOverview.newPassage.next")),
-        ),
-      );
+      await click(page.getByRole(...named("button", t("grimoireOverview.allPassages.newPassage"))));
+      const kinds = page.getByRole(...named("dialog", t("grimoireOverview.newPassage.title")));
+      await check(kinds.getByRole(...named("radio", newPassageKindName("zotero-collection"))));
+      await click(kinds.getByRole(...named("button", t("grimoireOverview.newPassage.next"))));
       await expect(connect).toBeVisible();
     });
 
@@ -77,9 +56,7 @@ test.describe("a new Zotero List passage", () => {
       await click(connect);
       await fill(page.getByLabel("Username"), username);
       await click(page.getByRole(...named("button", ZOTERO_CONSENT.allow)));
-      await expect(
-        setup.getByText(t("zotero.setup.connectedNow")),
-      ).toBeAttached();
+      await expect(setup.getByText(t("zotero.setup.connectedNow"))).toBeAttached();
       await expect(
         setup.getByText(t("zotero.setup.steps.connectedAs", { username }), {
           exact: true,
@@ -90,22 +67,14 @@ test.describe("a new Zotero List passage", () => {
     await test.step("creating and syncing opens the new passage with its entries", async () => {
       await page.setViewportSize({ width: 320, height: 640 });
       await check(setup.getByRole(...named("radio", READING)));
-      await check(
-        setup.getByRole(...named("checkbox", t("zotero.setup.checkable"))),
-      );
-      const create = setup.getByRole(
-        ...named("button", t("zotero.setup.create")),
-      );
+      await check(setup.getByRole(...named("checkbox", t("zotero.setup.checkable"))));
+      const create = setup.getByRole(...named("button", t("zotero.setup.create")));
       await expect(create).toBeInViewport();
       await click(create);
-      await expect(
-        page.getByRole(...named("heading", "Reading", { level: 1 })),
-      ).toBeVisible();
+      await expect(page.getByRole(...named("heading", "Reading", { level: 1 }))).toBeVisible();
       const references = page.getByRole(...named("list", "Reading"));
       await expect(references.getByText("Emma", { exact: true })).toBeVisible();
-      await expect(
-        page.getByRole(...named("button", t("zotero.list.sync"))),
-      ).toBeVisible();
+      await expect(page.getByRole(...named("button", t("zotero.list.sync")))).toBeVisible();
     });
   });
 });

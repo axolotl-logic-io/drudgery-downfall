@@ -1,13 +1,9 @@
 import type { JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import {
-  TALLIES,
-  TASK_PASSAGE_TASKS,
-  TASKS,
-} from "#storybook/shared/passages.ts";
-import { PassageTaskGroups } from "@/client/features/passages/task-groups.tsx";
+import { TALLIES, TASK_PASSAGE_TASKS, TASKS } from "#storybook/shared/passages.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
+import { PassageTaskGroups } from "@/web/features/passages/task-groups.tsx";
 
 function row(task: Task): JSX.Element {
   return <li key={task.id}>{task.text}</li>;

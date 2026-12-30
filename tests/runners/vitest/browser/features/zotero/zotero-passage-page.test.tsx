@@ -3,10 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
-import {
-  sampleGrimoireId,
-  samplePassageId,
-} from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { sampleGrimoireId, samplePassageId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import {
   reference,
   zoteroPassage,
@@ -17,12 +14,9 @@ import {
   changeZoteroReferenceAction,
   syncZoteroPassageAction,
 } from "@/actions/features/zotero/zotero-actions.ts";
-import { ZoteroPassagePage } from "@/client/features/zotero/zotero-passage-page.tsx";
-import type {
-  ZoteroPassage,
-  ZoteroReference,
-} from "@/domain/features/zotero/zotero-passage.ts";
+import type { ZoteroPassage, ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts";
 import { plainText } from "@/shared/features/zotero/entry-text.ts";
+import { ZoteroPassagePage } from "@/web/features/zotero/zotero-passage-page.tsx";
 
 const GRIMOIRE_ID = sampleGrimoireId();
 const PASSAGE = samplePassageId();
@@ -67,16 +61,9 @@ function listed(order: readonly ZoteroReference[]): JSX.Element {
   );
 }
 
-async function renderPage(
-  zotero: ZoteroPassage,
-  isOwner: boolean,
-): Promise<void> {
+async function renderPage(zotero: ZoteroPassage, isOwner: boolean): Promise<void> {
   await renderInSite(
-    <ZoteroPassagePage
-      grimoireId={GRIMOIRE_ID}
-      zotero={zotero}
-      owner={isOwner}
-    />,
+    <ZoteroPassagePage grimoireId={GRIMOIRE_ID} zotero={zotero} owner={isOwner} />,
   );
 }
 
@@ -104,14 +91,12 @@ describe("the page of a Zotero List passage", () => {
       vi.mocked(syncZoteroPassageAction).mockResolvedValue({ kind: "saved" });
       await renderPage(reading(), true);
 
-      await userEvent.click(
-        page.getByRole(...named("button", t("zotero.list.sync"))),
-      );
+      await userEvent.click(page.getByRole(...named("button", t("zotero.list.sync"))));
 
-      expect(syncZoteroPassageAction).toHaveBeenCalledWith(
-        GRIMOIRE_ID,
-        PASSAGE,
-      );
+      expect(syncZoteroPassageAction).toHaveBeenCalledWith({
+        grimoireId: GRIMOIRE_ID,
+        passageId: PASSAGE,
+      });
     });
   });
 
@@ -120,10 +105,7 @@ describe("the page of a Zotero List passage", () => {
       const mark = holdAction(vi.mocked(changeZoteroReferenceAction));
       await renderPage(reading(), false);
       const check = page.getByRole(
-        ...named(
-          "checkbox",
-          t("zotero.list.check", { entry: plainText(AUSTEN.entry) }),
-        ),
+        ...named("checkbox", t("zotero.list.check", { entry: plainText(AUSTEN.entry) })),
       );
 
       await expect.element(check).toBeChecked();
@@ -131,9 +113,11 @@ describe("the page of a Zotero List passage", () => {
       await userEvent.click(check);
 
       await expect(mark.called).resolves.toStrictEqual([
-        GRIMOIRE_ID,
-        PASSAGE,
-        { kind: "mark", id: AUSTEN.id, checked: false },
+        {
+          grimoireId: GRIMOIRE_ID,
+          passageId: PASSAGE,
+          change: { kind: "mark", id: AUSTEN.id, checked: false },
+        },
       ]);
 
       mark.answer({ kind: "saved" });
@@ -156,9 +140,11 @@ describe("the page of a Zotero List passage", () => {
       await userEvent.keyboard("{ArrowDown}");
 
       await expect(move.called).resolves.toStrictEqual([
-        GRIMOIRE_ID,
-        PASSAGE,
-        { kind: "move", id: UNCHECKED_AUSTEN.id, before: CARROLL.id },
+        {
+          grimoireId: GRIMOIRE_ID,
+          passageId: PASSAGE,
+          change: { kind: "move", id: UNCHECKED_AUSTEN.id, before: CARROLL.id },
+        },
       ]);
       await expect.element(references).toMatchTextContent(AUSTEN_SECOND);
       await expect.element(handleOf(UNCHECKED_AUSTEN)).toHaveFocus();
@@ -166,9 +152,7 @@ describe("the page of a Zotero List passage", () => {
       await view.rerender(listed([BRONTE, UNCHECKED_AUSTEN, CARROLL]));
       move.answer({ kind: "saved" });
 
-      await expect
-        .element(page.getByText(t("reorder.reordered")))
-        .toBeInTheDocument();
+      await expect.element(page.getByText(t("reorder.reordered"))).toBeInTheDocument();
       await expect.element(references).toMatchTextContent(AUSTEN_SECOND);
       await expect.element(handleOf(UNCHECKED_AUSTEN)).toHaveFocus();
     });
@@ -179,10 +163,7 @@ describe("the page of a Zotero List passage", () => {
 
     function actionsOf(of: ZoteroReference): Locator {
       return page.getByRole(
-        ...named(
-          "button",
-          t("zotero.list.actions", { entry: plainText(of.entry) }),
-        ),
+        ...named("button", t("zotero.list.actions", { entry: plainText(of.entry) })),
       );
     }
 
@@ -194,33 +175,26 @@ describe("the page of a Zotero List passage", () => {
       const view = await renderInSite(listed([...UNCHECKED_THREE, ...later]));
       await userEvent.click(actionsOf(BRONTE));
       const passageBefore = window.scrollY;
-      await userEvent.click(
-        page.getByRole(...named("menuitem", t("zotero.list.bury"))),
-      );
+      await userEvent.click(page.getByRole(...named("menuitem", t("zotero.list.bury"))));
 
       await expect(bury.called).resolves.toStrictEqual([
-        GRIMOIRE_ID,
-        PASSAGE,
-        { kind: "bury", id: BRONTE.id, buried: true },
+        {
+          grimoireId: GRIMOIRE_ID,
+          passageId: PASSAGE,
+          change: { kind: "bury", id: BRONTE.id, buried: true },
+        },
       ]);
       await expect.element(references).toMatchTextContent(AUSTEN_THEN_CARROLL);
       await expect.element(references).not.toMatchTextContent(BRONTE_TEXT);
       await expect
-        .element(
-          page.getByRole(...named("heading", `${t("zotero.list.buried")} 1`)),
-        )
+        .element(page.getByRole(...named("heading", `${t("zotero.list.buried")} 1`)))
         .toBeVisible();
       await expect.element(buried).toMatchTextContent(BRONTE_TEXT);
       await expect.element(actionsOf(CARROLL)).toHaveFocus();
       expect(window.scrollY).toBe(passageBefore);
 
       await view.rerender(
-        listed([
-          UNCHECKED_AUSTEN,
-          { ...BRONTE, buried: true },
-          CARROLL,
-          ...later,
-        ]),
+        listed([UNCHECKED_AUSTEN, { ...BRONTE, buried: true }, CARROLL, ...later]),
       );
       bury.answer({ kind: "saved" });
 
@@ -237,15 +211,11 @@ describe("the page of a Zotero List passage", () => {
         <React.Activity>{listed(UNCHECKED_THREE)}</React.Activity>,
       );
       await userEvent.click(actionsOf(BRONTE));
-      await userEvent.click(
-        page.getByRole(...named("menuitem", t("zotero.list.bury"))),
-      );
+      await userEvent.click(page.getByRole(...named("menuitem", t("zotero.list.bury"))));
 
       await expect.element(actionsOf(CARROLL)).toHaveFocus();
 
-      await rerender(
-        <React.Activity mode="hidden">{listed(BRONTE_BURIED)}</React.Activity>,
-      );
+      await rerender(<React.Activity mode="hidden">{listed(BRONTE_BURIED)}</React.Activity>);
 
       await expect.poll(() => document.body).toHaveFocus();
 
@@ -258,9 +228,7 @@ describe("the page of a Zotero List passage", () => {
       const bury = holdAction(vi.mocked(changeZoteroReferenceAction));
       const view = await renderInSite(listed(UNCHECKED_THREE));
       await userEvent.click(actionsOf(BRONTE));
-      await userEvent.click(
-        page.getByRole(...named("menuitem", t("zotero.list.bury"))),
-      );
+      await userEvent.click(page.getByRole(...named("menuitem", t("zotero.list.bury"))));
 
       await expect.element(actionsOf(CARROLL)).toHaveFocus();
 
@@ -285,16 +253,12 @@ describe("the page of a Zotero List passage", () => {
       reference("Dickens, Charles", "Bleak House"),
     ];
     const total = filtered.length;
-    const hideChecked = page.getByRole(
-      ...named("button", t("zotero.filters.hideChecked")),
-    );
+    const hideChecked = page.getByRole(...named("button", t("zotero.filters.hideChecked")));
 
     test("the keyboard hides the checked references, and shows them again", async () => {
       await renderPage(reading({ references: filtered }), false);
 
-      await expect
-        .element(hideChecked)
-        .toHaveAttribute("aria-pressed", "false");
+      await expect.element(hideChecked).toHaveAttribute("aria-pressed", "false");
 
       hideChecked.element().focus();
       await userEvent.keyboard("{Enter}");
@@ -304,50 +268,31 @@ describe("the page of a Zotero List passage", () => {
       await expect.element(references).toMatchTextContent(UNCHECKED);
       await expect.element(references.getByRole("listitem")).toHaveLength(2);
 
-      const status = page.getByText(
-        t("zotero.filters.hidden", { hidden: 2, total }),
-      );
+      const status = page.getByText(t("zotero.filters.hidden", { hidden: 2, total }));
 
       await expect.element(status).toBeVisible();
 
       await userEvent.keyboard(" ");
 
-      await expect
-        .element(hideChecked)
-        .toHaveAttribute("aria-pressed", "false");
-      await expect
-        .element(references.getByRole("listitem"))
-        .toHaveLength(total);
+      await expect.element(hideChecked).toHaveAttribute("aria-pressed", "false");
+      await expect.element(references.getByRole("listitem")).toHaveLength(total);
       await expect.element(status).not.toBeInTheDocument();
     });
 
     test("the status line's button shows the checked references again", async () => {
       await renderPage(reading({ references: filtered }), false);
       await hideChecked.click();
-      await page
-        .getByRole(...named("button", t("zotero.filters.clear")))
-        .click();
+      await page.getByRole(...named("button", t("zotero.filters.clear"))).click();
 
-      await expect
-        .element(hideChecked)
-        .toHaveAttribute("aria-pressed", "false");
-      await expect
-        .element(references.getByRole("listitem"))
-        .toHaveLength(total);
+      await expect.element(hideChecked).toHaveAttribute("aria-pressed", "false");
+      await expect.element(references.getByRole("listitem")).toHaveLength(total);
     });
 
     test("a passage that isn't checkable shows no checkmarks and no Hide checked button", async () => {
-      await renderPage(
-        reading({ references: filtered, checkable: false }),
-        false,
-      );
+      await renderPage(reading({ references: filtered, checkable: false }), false);
 
-      await expect
-        .element(references.getByRole("listitem"))
-        .toHaveLength(total);
-      await expect
-        .element(references.getByRole("checkbox"))
-        .not.toBeInTheDocument();
+      await expect.element(references.getByRole("listitem")).toHaveLength(total);
+      await expect.element(references.getByRole("checkbox")).not.toBeInTheDocument();
       await expect.element(hideChecked).not.toBeInTheDocument();
     });
   });

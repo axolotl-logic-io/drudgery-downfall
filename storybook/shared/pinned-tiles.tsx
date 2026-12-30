@@ -1,16 +1,16 @@
 import type { ComponentProps } from "react";
 import { fn } from "storybook/test";
-import { PinnedCard } from "@/client/features/pins/pinned-card.tsx";
-import type { PinnedTiles } from "@/client/features/pins/pinned-tiles.tsx";
+import { PinnedCard } from "@/web/features/pins/pinned-card.tsx";
+import type { PinnedTiles } from "@/web/features/pins/pinned-tiles.tsx";
 import { PIN_ROWS } from "./pins.ts";
 
 const onPin = fn();
 
-function pinnedTiles(
-  order: readonly string[],
-): ComponentProps<typeof PinnedTiles>["tiles"] {
-  return PIN_ROWS.filter(({ id }) => order.includes(id))
-    .toSorted((one, two) => order.indexOf(one.id) - order.indexOf(two.id))
+const ROWS = new Map(PIN_ROWS.map((row) => [row.id, row]));
+
+function pinnedTiles(order: readonly string[]): ComponentProps<typeof PinnedTiles>["tiles"] {
+  return order
+    .flatMap((id) => ROWS.get(id) ?? [])
     .map((row) => ({
       id: row.id,
       label: row.name,

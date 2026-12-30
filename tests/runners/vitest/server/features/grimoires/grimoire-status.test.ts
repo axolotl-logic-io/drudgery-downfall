@@ -4,6 +4,7 @@ import { writeOnceRemoved } from "#tests/runners/vitest/server/shared/lock-test-
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { t } from "#tests/shared/site-text.ts";
 import {
   addInvitee,
@@ -37,9 +38,9 @@ describe("grimoire status changes", () => {
         doesWriteExpireRead(
           () => getGrimoire(owner.id, grimoire.id),
           async (): Promise<void> => {
-            await expect(
-              changeGrimoireStatusAction(deletion),
-            ).resolves.toStrictEqual({ kind: "saved" });
+            await expect(changeGrimoireStatusAction(sentRequest(deletion))).resolves.toStrictEqual({
+              kind: "saved",
+            });
           },
         ),
       ).resolves.toBe(true);
@@ -49,9 +50,9 @@ describe("grimoire status changes", () => {
       await expect(getGrimoire(member.id, grimoire.id)).resolves.toMatchObject({
         status: "deleted",
       });
-      await expect(changeGrimoireStatusAction(deletion)).resolves.toStrictEqual(
-        { kind: "saved" },
-      );
+      await expect(changeGrimoireStatusAction(sentRequest(deletion))).resolves.toStrictEqual({
+        kind: "saved",
+      });
     });
   });
 
@@ -79,37 +80,34 @@ describe("grimoire status changes", () => {
     ["pending invitee", addInvitee],
     ["removed member", addRemovedMember],
     ["stranger", (): Promise<void> => Promise.resolve()],
-  ] as const)(
-    "a %s cannot delete or restore another user's grimoire",
-    async ([, join]) => {
-      const [owner, outsider] = await Promise.all([testUser(), testUser()]);
-      const grimoire = await testData(owner).grimoire();
-      await join(owner, grimoire.id, outsider);
-      await signIn(outsider);
+  ] as const)("a %s cannot delete or restore another user's grimoire", async ([, join]) => {
+    const [owner, outsider] = await Promise.all([testUser(), testUser()]);
+    const grimoire = await testData(owner).grimoire();
+    await join(owner, grimoire.id, outsider);
+    await signIn(outsider);
 
-      await expect(
-        changeGrimoireStatusAction({
-          grimoireId: grimoire.id,
-          status: "deleted",
-        }),
-      ).resolves.toStrictEqual(UNAVAILABLE);
-      await expect(getGrimoire(owner.id, grimoire.id)).resolves.toMatchObject({
-        status: "active",
-      });
-
-      await changeGrimoireStatus(owner.id, grimoire.id, "deleted");
-
-      await expect(
-        changeGrimoireStatusAction({
-          grimoireId: grimoire.id,
-          status: "active",
-        }),
-      ).resolves.toStrictEqual(UNAVAILABLE);
-      await expect(getGrimoire(owner.id, grimoire.id)).resolves.toMatchObject({
+    await expect(
+      changeGrimoireStatusAction({
+        grimoireId: grimoire.id,
         status: "deleted",
-      });
-    },
-  );
+      }),
+    ).resolves.toStrictEqual(UNAVAILABLE);
+    await expect(getGrimoire(owner.id, grimoire.id)).resolves.toMatchObject({
+      status: "active",
+    });
+
+    await changeGrimoireStatus(owner.id, grimoire.id, "deleted");
+
+    await expect(
+      changeGrimoireStatusAction({
+        grimoireId: grimoire.id,
+        status: "active",
+      }),
+    ).resolves.toStrictEqual(UNAVAILABLE);
+    await expect(getGrimoire(owner.id, grimoire.id)).resolves.toMatchObject({
+      status: "deleted",
+    });
+  });
 
   test("a grimoire that is no longer open refreshes the user's reads", async () => {
     const [owner, outsider] = await Promise.all([testUser(), testUser()]);
@@ -128,7 +126,7 @@ describe("grimoire status changes", () => {
     await signIn(await testUser());
 
     await expect(
-      changeGrimoireStatusAction({ grimoireId: "fox", status: "deleted" }),
+      changeGrimoireStatusAction(sentRequest({ grimoireId: "fox", status: "deleted" })),
     ).resolves.toStrictEqual(UNAVAILABLE);
   });
 
@@ -138,9 +136,7 @@ describe("grimoire status changes", () => {
     await addInvitee(owner, second.id, await testUser());
     await testData(owner).task(second, "Sweep");
     await testData(owner).task(second, "Water the ferns");
-    const whenEmpty = await statementsOf(() =>
-      changeGrimoireStatus(owner.id, first.id, "deleted"),
-    );
+    const whenEmpty = await statementsOf(() => changeGrimoireStatus(owner.id, first.id, "deleted"));
 
     await expect(
       statementsOf(() => changeGrimoireStatus(owner.id, second.id, "deleted")),
@@ -154,7 +150,7 @@ describe("grimoire status changes", () => {
       writeOnceRemoved(member.id, grimoire.id, () =>
         changeGrimoireStatus(member.id, grimoire.id, "deleted"),
       ),
-    ).resolves.toStrictEqual([{ status: "fulfilled", value: "missing" }]);
+    ).resolves.toStrictEqual([{ status: "fulfilled", value: { kind: "missing" } }]);
     await expect(
       getDb()
         .select({ status: grimoires.status })

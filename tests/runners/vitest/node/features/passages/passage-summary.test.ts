@@ -1,14 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import {
-  type PassageSummary,
-  passageSize,
-} from "@/client/features/passages/passage-summary.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import type { PassageSummary } from "@/shared/features/passages/passage-summary.ts";
+import { passageSize } from "@/web/features/passages/passage-summary.ts";
 
 const GRIMOIRE = GRIMOIRE_ID.parse("3f6c2a1e-8b4d-4c5e-9f0a-1b2c3d4e5f60");
 const TASKS = PASSAGE_ID.parse("1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d");
@@ -54,12 +52,8 @@ const ESSAY_FOLIO: PassageSummary = {
 
 describe("a passage's size in the All passages table", () => {
   test("counts a task passage's open tasks", () => {
-    expect(passageSize(t, QUOTES_FOLIO)).toBe(
-      t("taskWords.passageSize", { count: 2 }),
-    );
-    expect(passageSize(t, TASKS_FOLIO)).toBe(
-      t("taskWords.passageSize", { count: 0 }),
-    );
+    expect(passageSize(t, QUOTES_FOLIO)).toBe(t("taskWords.passageSize", { count: 2 }));
+    expect(passageSize(t, TASKS_FOLIO)).toBe(t("taskWords.passageSize", { count: 0 }));
   });
 
   test("counts an essay's words", () => {

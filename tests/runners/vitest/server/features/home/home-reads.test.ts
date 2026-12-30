@@ -32,11 +32,9 @@ describe("the read of what only Home shows", () => {
 
     expect(home.pins).toHaveLength(1);
     expect(home.streaks).toHaveLength(NAMES.length);
-    expect(
-      home.taskPassages.choices.filter(({ name }) => name === "Tasks"),
-    ).toHaveLength(NAMES.length);
-    expect(new Set(home.moveGrimoires.map(({ name }) => name))).toStrictEqual(
-      new Set(NAMES),
+    expect(home.taskPassages.choices.filter(({ name }) => name === "Tasks")).toHaveLength(
+      NAMES.length,
     );
+    expect(new Set(home.moveGrimoires.map(({ name }) => name))).toStrictEqual(new Set(NAMES));
   });
 });

@@ -1,13 +1,10 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import {
-  LIFE_ENTRY,
-  THESIS_ENTRY,
-} from "#storybook/shared/grimoire-entries.ts";
+import { LIFE_ENTRY, THESIS_ENTRY } from "#storybook/shared/grimoire-entries.ts";
 import { PASSAGES } from "#storybook/shared/grimoires.ts";
 import { LIFE_ID, TASKS, THESIS_ID } from "#storybook/shared/passages.ts";
-import type { GrimoireFolio } from "@/client/features/grimoires/grimoire-folios.ts";
-import { PinnedGrimoireCard } from "@/client/features/grimoires/pinned-grimoire-card.tsx";
+import type { GrimoireFolio } from "@/shared/features/grimoires/grimoires-view.ts";
+import { PinnedGrimoireCard } from "@/web/features/grimoires/pinned-grimoire-card.tsx";
 
 const THESIS_FOLIO: GrimoireFolio = {
   id: THESIS_ID,
@@ -31,7 +28,6 @@ export const SinglePassage = meta.story({
   args: {
     entry: THESIS_ENTRY,
     folio: THESIS_FOLIO,
-    selected: null,
     shown: PASSAGES.filter(({ passage }) => passage.id === TASKS.id),
   },
 });
@@ -40,7 +36,6 @@ export const PairedPassages = meta.story({
   args: {
     entry: THESIS_ENTRY,
     folio: THESIS_FOLIO,
-    selected: PASSAGES.map(({ passage }) => passage.id),
     shown: PASSAGES,
   },
 });
@@ -49,7 +44,6 @@ export const JustPinned = meta.story({
   args: {
     entry: LIFE_ENTRY,
     folio: undefined,
-    selected: null,
     shown: [],
   },
 });
@@ -63,7 +57,6 @@ export const WithoutPassages = meta.story({
       defaultPassages: [],
       tallies: undefined,
     },
-    selected: null,
     shown: [],
   },
 });

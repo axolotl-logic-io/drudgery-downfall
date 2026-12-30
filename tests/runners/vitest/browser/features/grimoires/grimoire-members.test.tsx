@@ -6,26 +6,17 @@ import {
   errorPassedOn,
   renderInSite,
 } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
-import {
-  boxOfNow,
-  settled,
-} from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import {
-  SIGNED_IN_USER,
-  signInAs,
-} from "#tests/runners/vitest/shared/current-user-test-kit.ts";
-import {
-  sampleGrimoireId,
-  sampleUserId,
-} from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { boxOfNow, settled } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
+import { SIGNED_IN_USER, signInAs } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
+import { sampleGrimoireId, sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { removeFromGrimoireAction } from "@/actions/features/grimoires/membership-actions.ts";
 import GrimoiresPage from "@/app/grimoires/page.tsx";
-import { GrimoireMembers } from "@/client/features/grimoires/grimoire-members.tsx";
 import type { GrimoirePeople } from "@/domain/features/grimoires/membership.ts";
 import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
+import { GrimoireMembers } from "@/web/features/grimoires/grimoire-members.tsx";
 
 const OWNER = { id: sampleUserId(), displayName: "Morgan" };
 const MEMBER = { id: sampleUserId(), displayName: "Rae" };
@@ -54,13 +45,9 @@ function members(viewer = OWNER.id): JSX.Element {
 }
 
 async function leaveGrimoire(): Promise<void> {
-  remove.mockImplementationOnce(() =>
-    redirect(GRIMOIRES_PATH, RedirectType.replace),
-  );
+  remove.mockImplementationOnce(() => redirect(GRIMOIRES_PATH, RedirectType.replace));
   await errorPassedOn(members(MEMBER.id), async () => {
-    await page
-      .getByRole(...named("button", t("grimoireMembers.leave")))
-      .click();
+    await page.getByRole(...named("button", t("grimoireMembers.leave"))).click();
     await page
       .getByRole(...named("alertdialog", t("grimoireMembers.leaveTitle")))
       .getByRole(...named("button", t("grimoireMembers.leave")))
@@ -76,47 +63,31 @@ describe("grimoire members", () => {
   describe("a grimoire's Members page", () => {
     test("lists the owner, members and invitations by address, below the form that invites", async () => {
       await renderInSite(members());
-      const list = page.getByRole(
-        ...named("list", t("grimoireMembers.peopleLabel")),
-      );
+      const list = page.getByRole(...named("list", t("grimoireMembers.peopleLabel")));
 
       await expect
-        .element(
-          list.getByText(t("grimoireMembers.you", { name: OWNER.displayName })),
-        )
+        .element(list.getByText(t("grimoireMembers.you", { name: OWNER.displayName })))
         .toBeVisible();
-      await expect
-        .element(list.getByText(t("grimoireMembers.owner")))
-        .toBeVisible();
+      await expect.element(list.getByText(t("grimoireMembers.owner"))).toBeVisible();
       await expect.element(list.getByText("Rae")).toBeVisible();
       await expect.element(list.getByText(INVITEE.displayName)).toBeVisible();
-      await expect
-        .element(list.getByText(t("grimoireMembers.invited")))
-        .toBeVisible();
+      await expect.element(list.getByText(t("grimoireMembers.invited"))).toBeVisible();
       await expect
         .element(
           page.getByRole(
-            ...named(
-              "button",
-              t("grimoireMembers.withdrawLabel", { name: INVITEE.displayName }),
-            ),
+            ...named("button", t("grimoireMembers.withdrawLabel", { name: INVITEE.displayName })),
           ),
         )
         .toBeVisible();
       await expect
         .element(
           page.getByRole(
-            ...named(
-              "button",
-              t("grimoireMembers.removeLabel", { name: OWNER.displayName }),
-            ),
+            ...named("button", t("grimoireMembers.removeLabel", { name: OWNER.displayName })),
           ),
         )
         .not.toBeInTheDocument();
 
-      const email = page.getByRole(
-        ...named("textbox", t("grimoireMembers.emailLabel")),
-      );
+      const email = page.getByRole(...named("textbox", t("grimoireMembers.emailLabel")));
       await settled();
 
       expect(boxOfNow(email).bottom).toBeLessThan(boxOfNow(list).top);
@@ -125,28 +96,17 @@ describe("grimoire members", () => {
 
       expect(owner).toHaveProperty(
         "textContent",
-        expect.stringContaining(
-          t("grimoireMembers.you", { name: OWNER.displayName }),
-        ),
+        expect.stringContaining(t("grimoireMembers.you", { name: OWNER.displayName })),
       );
-      expect(member).toHaveProperty(
-        "textContent",
-        expect.stringContaining("Rae"),
-      );
-      expect(invited).toHaveProperty(
-        "textContent",
-        expect.stringContaining(INVITEE.displayName),
-      );
+      expect(member).toHaveProperty("textContent", expect.stringContaining("Rae"));
+      expect(invited).toHaveProperty("textContent", expect.stringContaining(INVITEE.displayName));
     });
 
     test("removing a member asks first, by name", async () => {
       await renderInSite(members());
       await page
         .getByRole(
-          ...named(
-            "button",
-            t("grimoireMembers.removeLabel", { name: MEMBER.displayName }),
-          ),
+          ...named("button", t("grimoireMembers.removeLabel", { name: MEMBER.displayName })),
         )
         .click();
 
@@ -154,9 +114,7 @@ describe("grimoire members", () => {
         .element(
           page
             .getByRole("alertdialog")
-            .getByText(
-              t("grimoireMembers.removeConfirm", { name: MEMBER.displayName }),
-            ),
+            .getByText(t("grimoireMembers.removeConfirm", { name: MEMBER.displayName })),
         )
         .toBeVisible();
       expect(remove).not.toHaveBeenCalled();
@@ -175,25 +133,17 @@ describe("grimoire members", () => {
           name: INVITEE.displayName,
         }),
       },
-    ])(
-      "withdrawing says that the $removed is gone",
-      async ({ removed, said }) => {
-        remove.mockResolvedValue({ kind: "saved", removed });
-        await renderInSite(members());
-        await page
-          .getByRole(
-            ...named(
-              "button",
-              t("grimoireMembers.withdrawLabel", { name: INVITEE.displayName }),
-            ),
-          )
-          .click();
+    ])("withdrawing says that the $removed is gone", async ({ removed, said }) => {
+      remove.mockResolvedValue({ kind: "saved", removed });
+      await renderInSite(members());
+      await page
+        .getByRole(
+          ...named("button", t("grimoireMembers.withdrawLabel", { name: INVITEE.displayName })),
+        )
+        .click();
 
-        await expect
-          .element(page.getByRole("status").filter({ hasText: said }))
-          .toBeVisible();
-      },
-    );
+      await expect.element(page.getByRole("status").filter({ hasText: said })).toBeVisible();
+    });
   });
 
   describe("a member who leaves", () => {

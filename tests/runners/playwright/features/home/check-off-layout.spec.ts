@@ -1,32 +1,18 @@
-import {
-  devices,
-  expect,
-  type JSHandle,
-  type Locator,
-  type Page,
-} from "@playwright/test";
+import { devices, expect, type JSHandle, type Locator, type Page } from "@playwright/test";
 import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
 import {
   PAGE_CHANGES,
   seedPageChange,
 } from "#tests/runners/playwright/shared/page-changes-test-kit.ts";
-import {
-  click,
-  settled,
-} from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { click, settled } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { nextRenderingUpdate } from "#tests/shared/stable/in-page.ts";
 
 const MOST_SHIFT = 0.001;
 const SHOWN_LENGTH = 160;
 
-const {
-  viewport,
-  deviceScaleFactor,
-  isMobile,
-  hasTouch,
-  userAgent,
-}: (typeof devices)[string] = devices["Pixel 7"];
+const { viewport, deviceScaleFactor, isMobile, hasTouch, userAgent }: (typeof devices)[string] =
+  devices["Pixel 7"];
 
 interface Shift {
   readonly value: number;
@@ -51,50 +37,41 @@ async function recordShifts(page: Page): Promise<JSHandle<Recorder>> {
   });
 }
 
-async function recordedShifts(
-  recorder: JSHandle<Recorder>,
-): Promise<readonly Shift[]> {
-  return await recorder.evaluate(
-    ({ since, entries, observer }, shownLength) => {
-      entries.push(...observer.takeRecords());
-      observer.disconnect();
-      interface LayoutShift extends PerformanceEntry {
-        readonly value: number;
-        readonly hadRecentInput: boolean;
-        readonly sources: readonly {
-          readonly node: Node | null;
-          readonly previousRect: DOMRectReadOnly;
-          readonly currentRect: DOMRectReadOnly;
-        }[];
+async function recordedShifts(recorder: JSHandle<Recorder>): Promise<readonly Shift[]> {
+  return await recorder.evaluate(({ since, entries, observer }, shownLength) => {
+    entries.push(...observer.takeRecords());
+    observer.disconnect();
+    interface LayoutShift extends PerformanceEntry {
+      readonly value: number;
+      readonly hadRecentInput: boolean;
+      readonly sources: readonly {
+        readonly node: Node | null;
+        readonly previousRect: DOMRectReadOnly;
+        readonly currentRect: DOMRectReadOnly;
+      }[];
+    }
+    function isShift(entry: PerformanceEntry): entry is LayoutShift {
+      return entry.entryType === "layout-shift";
+    }
+    function box({ x, y, width, height }: DOMRectReadOnly): string {
+      return `${x},${y} ${width}×${height}`;
+    }
+    function shown({ node, previousRect, currentRect }: LayoutShift["sources"][number]): string {
+      let what = node?.textContent?.slice(0, shownLength) ?? "(gone)";
+      if (node instanceof Element) {
+        what = node.outerHTML.slice(0, shownLength);
       }
-      function isShift(entry: PerformanceEntry): entry is LayoutShift {
-        return entry.entryType === "layout-shift";
-      }
-      function box({ x, y, width, height }: DOMRectReadOnly): string {
-        return `${x},${y} ${width}×${height}`;
-      }
-      function shown({
-        node,
-        previousRect,
-        currentRect,
-      }: LayoutShift["sources"][number]): string {
-        let what = node?.textContent?.slice(0, shownLength) ?? "(gone)";
-        if (node instanceof Element) {
-          what = node.outerHTML.slice(0, shownLength);
-        }
-        return `${box(previousRect)} to ${box(currentRect)}: ${what}`;
-      }
-      return entries
-        .filter(isShift)
-        .filter(({ startTime }) => startTime >= since)
-        .map(({ value, hadRecentInput, sources }) => ({
-          value,
-          hadRecentInput,
-          moved: sources.map(shown),
-        }));
-    },
-    SHOWN_LENGTH,
-  );
+      return `${box(previousRect)} to ${box(currentRect)}: ${what}`;
+    }
+    return entries
+      .filter(isShift)
+      .filter(({ startTime }) => startTime >= since)
+      .map(({ value, hadRecentInput, sources }) => ({
+        value,
+        hadRecentInput,
+        moved: sources.map(shown),
+      }));
+  }, SHOWN_LENGTH);
 }
 
 function requestsSettle(page: Page): () => Promise<void> {
@@ -137,19 +114,13 @@ async function shiftsOf(
   await shown();
   await settle();
   await page.evaluate(nextRenderingUpdate);
-  return (await recordedShifts(recorder)).filter(
-    ({ value }) => value > MOST_SHIFT,
-  );
+  return (await recordedShifts(recorder)).filter(({ value }) => value > MOST_SHIFT);
 }
 
 test.describe("checking off a task on Home", () => {
   test.use({ viewport, deviceScaleFactor, isMobile, hasTouch, userAgent });
 
-  test("moves nothing on the page on a phone", async ({
-    page,
-    account,
-    testData,
-  }) => {
+  test("moves nothing on the page on a phone", async ({ page, account, testData }) => {
     const action = "check-off-task";
     const path = await seedPageChange(action, testData, account);
     await logIn(page, account, path);

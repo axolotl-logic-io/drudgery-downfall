@@ -35,9 +35,7 @@ interface StoredChangesKit {
   readonly storedTask: (place: number, text: string) => StoredTask;
   readonly putTasks: (...stored: readonly StoredTask[]) => Promise<void>;
   readonly savedTasks: () => Promise<StoredTask[]>;
-  readonly change: (
-    body: Parameters<typeof writePassageContents>[3],
-  ) => Promise<number>;
+  readonly change: (body: Parameters<typeof writePassageContents>[3]) => Promise<number>;
   readonly storedChange: (version: number) => Promise<unknown>;
   readonly undoStored: (
     inverse: unknown,
@@ -55,15 +53,8 @@ async function storedChangesKit(): Promise<StoredChangesKit> {
   const { owner, member, grimoire } = await sharedGrimoire();
   const { tasks: passage } = await startingPassages(owner.id, grimoire.id);
 
-  async function change(
-    body: Parameters<typeof writePassageContents>[3],
-  ): Promise<number> {
-    const written = await writePassageContents(
-      owner.id,
-      grimoire.id,
-      passage.id,
-      body,
-    );
+  async function change(body: Parameters<typeof writePassageContents>[3]): Promise<number> {
+    const written = await writePassageContents(owner.id, grimoire.id, passage.id, body);
     requireTestCondition("version" in written, "The change was refused");
     return written.version;
   }
@@ -72,12 +63,7 @@ async function storedChangesKit(): Promise<StoredChangesKit> {
     const [row] = await getDb()
       .select({ inverse: passageChanges.inverse })
       .from(passageChanges)
-      .where(
-        and(
-          eq(passageChanges.passageId, passage.id),
-          eq(passageChanges.version, version),
-        ),
-      );
+      .where(and(eq(passageChanges.passageId, passage.id), eq(passageChanges.version, version)));
     return row?.inverse;
   }
 
@@ -148,13 +134,8 @@ async function storedChangesKit(): Promise<StoredChangesKit> {
       inverse: unknown,
     ): Promise<{ readonly change: unknown; readonly undo: unknown }> => {
       const db = getDb();
-      await db
-        .insert(passageChanges)
-        .values({ passageId: passage.id, version: 1, inverse });
-      await db
-        .update(passages)
-        .set({ version: 1 })
-        .where(eq(passages.id, passage.id));
+      await db.insert(passageChanges).values({ passageId: passage.id, version: 1, inverse });
+      await db.update(passages).set({ version: 1 }).where(eq(passages.id, passage.id));
       const undone = await change({ kind: "undo", version: 1 });
       return {
         change: await storedChange(1),

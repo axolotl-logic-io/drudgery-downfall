@@ -5,10 +5,7 @@ import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import type { tasks } from "@/server/shared/db/tables/passages.ts";
 import { CADENCES } from "@/shared/constants/streaks.ts";
 
-const SAVED_INSTANT = z.union([
-  z.date(),
-  z.iso.datetime().transform((value) => new Date(value)),
-]);
+const SAVED_INSTANT = z.union([z.date(), z.iso.datetime().transform((value) => new Date(value))]);
 
 const TASK_RECORD = z.object({
   id: TASK_ID,

@@ -11,8 +11,8 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeGrimoireStatusAction } from "@/actions/features/grimoires/grimoire-actions.ts";
 import { renameGrimoireAction } from "@/actions/features/grimoires/rename-grimoire-action.ts";
-import { GrimoireSettings } from "@/client/features/grimoires/grimoire-settings.tsx";
 import { GRIMOIRE_NAME_MAX } from "@/shared/constants/grimoires.ts";
+import { GrimoireSettings } from "@/web/features/grimoires/grimoire-settings.tsx";
 
 const DROPPED = new TypeError("Failed to fetch");
 
@@ -36,9 +36,7 @@ describe("renaming a grimoire", () => {
     await userEvent.keyboard("{Enter}");
 
     await expect.element(settings()).toHaveFocus();
-    await expect
-      .element(page.getByRole("status"))
-      .toHaveTextContent(t("grimoire.nameSaved"));
+    await expect.element(page.getByRole("status")).toHaveTextContent(t("grimoire.nameSaved"));
 
     const [sent] = vi.mocked(renameGrimoireAction).mock.lastCall ?? [];
 
@@ -53,9 +51,7 @@ describe("renaming a grimoire", () => {
 
     await expect
       .element(field())
-      .toHaveAccessibleDescription(
-        t("forms.characterLimit", { max: GRIMOIRE_NAME_MAX }),
-      );
+      .toHaveAccessibleDescription(t("forms.characterLimit", { max: GRIMOIRE_NAME_MAX }));
 
     await field().fill(long);
     await page.getByRole(...named("button", t("grimoire.saveName"))).click();
@@ -97,9 +93,7 @@ describe("renaming a grimoire", () => {
     await field().fill("Fox den");
     await page.getByRole(...named("button", t("grimoire.saveName"))).click();
 
-    await expect
-      .element(page.getByText(t("grimoire.nameFailed")))
-      .toBeVisible();
+    await expect.element(page.getByText(t("grimoire.nameFailed"))).toBeVisible();
     await expect.element(field()).toHaveValue("Fox den");
     await expect.element(field()).toHaveFocus();
   });
@@ -121,9 +115,7 @@ describe("deleting and restoring a grimoire", () => {
     },
   ] as const)("$button", ({ status, open, button, saved }) => {
     async function change(): Promise<void> {
-      await renderInSite(
-        <GrimoireSettings grimoire={{ ...FOX_GRIMOIRE, status }} />,
-      );
+      await renderInSite(<GrimoireSettings grimoire={{ ...FOX_GRIMOIRE, status }} />);
       await open();
       await page.getByRole(...named("button", button)).click();
     }
@@ -134,18 +126,14 @@ describe("deleting and restoring a grimoire", () => {
       });
       await change();
 
-      await expect
-        .element(page.getByRole("status").filter({ hasText: saved }))
-        .toBeVisible();
+      await expect.element(page.getByRole("status").filter({ hasText: saved })).toBeVisible();
     });
 
     test("says so when it gets no answer", async () => {
       vi.mocked(changeGrimoireStatusAction).mockRejectedValueOnce(DROPPED);
       await change();
 
-      await expect
-        .element(page.getByRole("alert"))
-        .toHaveTextContent(t("grimoireStatus.failed"));
+      await expect.element(page.getByRole("alert")).toHaveTextContent(t("grimoireStatus.failed"));
     });
   });
 
@@ -153,9 +141,7 @@ describe("deleting and restoring a grimoire", () => {
     const deleting = holdAction(vi.mocked(changeGrimoireStatusAction));
     await renderInSite(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
     await settings().click();
-    await page
-      .getByRole(...named("button", t("grimoireStatus.delete")))
-      .click();
+    await page.getByRole(...named("button", t("grimoireStatus.delete"))).click();
     await deleting.called;
 
     await expect
@@ -171,9 +157,7 @@ describe("deleting and restoring a grimoire", () => {
     const deleting = holdAction(vi.mocked(changeGrimoireStatusAction));
     await renderInSite(<GrimoireSettings grimoire={FOX_GRIMOIRE} />);
     await settings().click();
-    const button = page.getByRole(
-      ...named("button", t("grimoireStatus.delete")),
-    );
+    const button = page.getByRole(...named("button", t("grimoireStatus.delete")));
     await button.click();
     await deleting.called;
 
@@ -181,9 +165,7 @@ describe("deleting and restoring a grimoire", () => {
 
     deleting.answer({ kind: "problem", text: t("grimoireStatus.failed") });
 
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(t("grimoireStatus.failed"));
+    await expect.element(page.getByRole("alert")).toHaveTextContent(t("grimoireStatus.failed"));
     await expect.element(button).toHaveFocus();
   });
 });

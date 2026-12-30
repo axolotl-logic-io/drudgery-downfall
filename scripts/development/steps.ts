@@ -4,6 +4,8 @@ import { spawnSync } from "node:child_process";
 import process from "node:process";
 import { inheritedEnvironment } from "#scripts/node-environment.mts";
 import { ROOT } from "#scripts/repository-root.mts";
+// @/ needs site-imports.mts, which nothing has loaded this early.
+import { hasCode } from "../../src/shared/has-code.ts";
 
 const COMMAND_TIMEOUT_MS = 180_000;
 
@@ -33,14 +35,8 @@ function runCommand(
   if (result.status === 0) {
     return "succeeded";
   }
-  if (
-    result.error !== undefined &&
-    "code" in result.error &&
-    result.error.code === "ETIMEDOUT"
-  ) {
-    console.error(
-      `${program} ${args.join(" ")} was stopped at its time limit.`,
-    );
+  if (hasCode(result.error, "ETIMEDOUT")) {
+    console.error(`${program} ${args.join(" ")} was stopped at its time limit.`);
   }
   return "failed";
 }
@@ -56,14 +52,8 @@ function prerequisites(): [StepOutcome, string][] {
   return [
     [checkNodeVersion(), "Node 24: run mise install."],
     [runCommand("npm", ["--version"]), "npm: run mise install."],
-    [
-      runCommand("docker", ["info"]),
-      "Docker engine: install Docker and start its engine.",
-    ],
-    [
-      runCommand("docker", ["compose", "version"]),
-      "Docker Compose: install the Compose plugin.",
-    ],
+    [runCommand("docker", ["info"]), "Docker engine: install Docker and start its engine."],
+    [runCommand("docker", ["compose", "version"]), "Docker Compose: install the Compose plugin."],
   ];
 }
 
@@ -71,9 +61,7 @@ function reportFailure(error: unknown): void {
   if (error instanceof Error) {
     console.error(error.message);
   } else {
-    console.error(
-      "The command failed unexpectedly; no credentials were printed.",
-    );
+    console.error("The command failed unexpectedly; no credentials were printed.");
   }
   process.exitCode = 1;
 }

@@ -2,10 +2,7 @@ import { DrizzleQueryError } from "drizzle-orm";
 import { z } from "zod";
 import type { AppErrorCase } from "@/domain/shared/app-error.ts";
 
-type DatabaseErrorCase = Extract<
-  AppErrorCase,
-  "database-unreachable" | "database-query-failed"
->;
+type DatabaseErrorCase = Extract<AppErrorCase, "database-unreachable" | "database-query-failed">;
 
 const POSTGRES_FIELD = z.string().optional().catch(undefined);
 
@@ -38,18 +35,12 @@ const CONNECTION_FAILURE = z.union([
     ]),
   }),
   z.object({
-    message: z
-      .string()
-      .regex(/^(?:Connection terminated|timeout exceeded when trying)/u),
+    message: z.string().regex(/^(?:Connection terminated|timeout exceeded when trying)/u),
   }),
 ]);
 
-function postgresError(
-  error: unknown,
-): z.infer<typeof POSTGRES_ERROR> | undefined {
-  return POSTGRES_ERROR.safeParse(
-    error instanceof DrizzleQueryError ? error.cause : error,
-  ).data;
+function postgresError(error: unknown): z.infer<typeof POSTGRES_ERROR> | undefined {
+  return POSTGRES_ERROR.safeParse(error instanceof DrizzleQueryError ? error.cause : error).data;
 }
 
 function isTransactionConflict(error: unknown): boolean {
@@ -76,12 +67,7 @@ function databaseErrorCase(error: unknown): DatabaseErrorCase | undefined {
 
 function postgresDetails(
   error: Error,
-): Readonly<
-  Record<
-    "severity" | "hint" | "table" | "column" | "constraint",
-    string | undefined
-  >
-> {
+): Readonly<Record<"severity" | "hint" | "table" | "column" | "constraint", string | undefined>> {
   const fields = postgresError(error);
   return {
     severity: fields?.severity,

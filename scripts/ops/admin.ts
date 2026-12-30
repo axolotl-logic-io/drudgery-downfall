@@ -1,5 +1,5 @@
 import process from "node:process";
-import { setAdmin } from "#src/server/features/analytics/admin-writes.ts";
+import { setAdmin } from "@/server/features/analytics/admin-writes.ts";
 import { runFlagCommand } from "./account-command.ts";
 
 await runFlagCommand(process.argv.slice(2), {

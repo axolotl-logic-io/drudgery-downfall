@@ -14,7 +14,7 @@ const REQUEST = z.object({
 });
 
 async function readSprintWordsAction(
-  request: unknown,
+  request: z.infer<typeof REQUEST>,
 ): Promise<SprintWords | undefined> {
   const user = await currentUser();
   const input = REQUEST.safeParse(request).data;

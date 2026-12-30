@@ -5,7 +5,7 @@ import { playOpen } from "#storybook/shared/play-open.ts";
 import { stopClock, WORKING } from "#storybook/shared/timer.ts";
 import { withTimer } from "#storybook/shared/with-timer.tsx";
 import { t } from "#tests/shared/site-text.ts";
-import { EssayPanel } from "@/client/features/essays/essay-panel.tsx";
+import { EssayPanel } from "@/web/features/essays/essay-panel.tsx";
 
 const meta = preview.meta({
   component: EssayPanel,
@@ -24,9 +24,7 @@ const meta = preview.meta({
     ...PANEL_ESSAY,
     children: (
       <div className="rounded-box border border-line bg-field p-6">
-        <p className="text-sm text-muted">
-          The Essay panel opens beside the essay.
-        </p>
+        <p className="text-sm text-muted">The Essay panel opens beside the essay.</p>
       </div>
     ),
   },

@@ -12,18 +12,13 @@ function fakeZoteroOrigin(): string {
   return api;
 }
 
-async function steerZotero(
-  username: string,
-  control: ZoteroControl,
-): Promise<string> {
-  const response = await fetch(
-    `${fakeZoteroOrigin()}/_fake/${encodeURIComponent(username)}`,
-    { method: "POST", body: JSON.stringify(control) },
-  );
+async function steerZotero(username: string, control: ZoteroControl): Promise<string> {
+  const response = await fetch(`${fakeZoteroOrigin()}/_fake/${encodeURIComponent(username)}`, {
+    method: "POST",
+    body: JSON.stringify(control),
+  });
   if (!response.ok) {
-    throw new Error(
-      `The fake Zotero refused ${control.kind}: ${await response.text()}`,
-    );
+    throw new Error(`The fake Zotero refused ${control.kind}: ${await response.text()}`);
   }
   return z.string().parse(await response.json());
 }
@@ -64,9 +59,4 @@ async function answerZoteroAuthorization(
   return new URL(location);
 }
 
-export {
-  answerZoteroAuthorization,
-  fakeZoteroOrigin,
-  isZoteroKeyLive,
-  steerZotero,
-};
+export { answerZoteroAuthorization, fakeZoteroOrigin, isZoteroKeyLive, steerZotero };

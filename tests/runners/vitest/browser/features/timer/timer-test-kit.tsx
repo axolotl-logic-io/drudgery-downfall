@@ -6,18 +6,15 @@ import { boxOfNow } from "#tests/runners/vitest/browser/shared/stable/browser.ts
 import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { PageHeader, SiteLinks } from "@/client/features/site/page-header.tsx";
-import { SitePanel } from "@/client/features/site/site-panel.tsx";
-import { TrailBand } from "@/client/features/site/trail-band.tsx";
-import { PanelTimer } from "@/client/features/timer/panel-timer.tsx";
-import { TimerDisplay } from "@/client/features/timer/timer-display.tsx";
-import { TimerContext } from "@/client/features/timer/use-account-timer.ts";
-import type {
-  TimerDurations,
-  TimerSchedule,
-} from "@/domain/features/timer/schedule.ts";
+import type { TimerDurations, TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
+import { PageHeader, SiteLinks } from "@/web/features/site/page-header.tsx";
+import { SitePanel } from "@/web/features/site/site-panel.tsx";
+import { TrailBand } from "@/web/features/site/trail-band.tsx";
+import { PanelTimer } from "@/web/features/timer/panel-timer.tsx";
+import { TimerDisplay } from "@/web/features/timer/timer-display.tsx";
+import { TimerContext } from "@/web/features/timer/use-account-timer.ts";
 
 const T = Date.parse("2026-11-15T09:00:00Z");
 
@@ -35,9 +32,7 @@ function createTimerClock(initialMs: number): TestClock {
   };
 }
 
-const PANEL_ACCOUNT: UserId = sampleUserId(
-  "00000000-0000-4000-8000-000000000001",
-);
+const PANEL_ACCOUNT: UserId = sampleUserId("00000000-0000-4000-8000-000000000001");
 
 async function renderPanelTimer(): Promise<
   TestClock & {
@@ -45,9 +40,7 @@ async function renderPanelTimer(): Promise<
   }
 > {
   const { returnToTabAt } = createTimerClock(T);
-  const startTimer = vi.fn(
-    (_durations: TimerDurations): Promise<void> => Promise.resolve(),
-  );
+  const startTimer = vi.fn((_durations: TimerDurations): Promise<void> => Promise.resolve());
   await renderInSite(
     <TimerContext
       value={{
@@ -88,9 +81,7 @@ function minutesAfter(schedule: TimerSchedule, minutes: number): number {
 }
 
 function phaseHeading(phase: "work" | "break"): Locator {
-  return page.getByRole(
-    ...named("heading", t(`timer.phases.${phase}`), { level: 2 }),
-  );
+  return page.getByRole(...named("heading", t(`timer.phases.${phase}`), { level: 2 }));
 }
 
 function countdown(): Locator {
@@ -116,15 +107,11 @@ function shownSand(): Sand {
   const top = stage.querySelector("[data-sand-top]");
   const bottom = stage.querySelector("[data-sand-bottom]");
   if (
-    !(
-      top instanceof SVGGraphicsElement && bottom instanceof SVGGraphicsElement
-    ) ||
+    !(top instanceof SVGGraphicsElement && bottom instanceof SVGGraphicsElement) ||
     top.ownerSVGElement === null ||
     !isDrawn(top.ownerSVGElement)
   ) {
-    throw new Error(
-      "The timer shows no hourglass's sand (data-sand-top and data-sand-bottom)",
-    );
+    throw new Error("The timer shows no hourglass's sand (data-sand-top and data-sand-bottom)");
   }
   return { top, bottom };
 }

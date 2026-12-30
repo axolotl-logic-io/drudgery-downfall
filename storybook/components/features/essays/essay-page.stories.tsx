@@ -1,8 +1,8 @@
 import preview from "#.storybook/preview.tsx";
-import { EssayPage } from "@/client/features/essays/essay-page.tsx";
 import { NODE_ID, type OutlineNode } from "@/domain/features/essays/outline.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { GRIMOIRE_ID, USER_ID } from "@/domain/shared/ids.ts";
+import { EssayPage } from "@/web/features/essays/essay-page.tsx";
 
 const GRIMOIRE = GRIMOIRE_ID.parse("22222222-2222-4222-8222-222222222201");
 const ESSAY_ID = PASSAGE_ID.parse("22222222-2222-4222-8222-222222222202");
@@ -11,9 +11,7 @@ const VIEWER = USER_ID.parse("22222222-2222-4222-8222-222222222203");
 const INTRO_SECTION = NODE_ID.parse("22222222-2222-4222-8222-222222222211");
 const INTRO_PARA = NODE_ID.parse("22222222-2222-4222-8222-222222222212");
 const ARCHIVES_SECTION = NODE_ID.parse("22222222-2222-4222-8222-222222222213");
-const HERBARIUM_SUBSECTION = NODE_ID.parse(
-  "22222222-2222-4222-8222-222222222214",
-);
+const HERBARIUM_SUBSECTION = NODE_ID.parse("22222222-2222-4222-8222-222222222214");
 const ARCHIVES_PARA = NODE_ID.parse("22222222-2222-4222-8222-222222222215");
 const CONCLUSION_PARA = NODE_ID.parse("22222222-2222-4222-8222-222222222216");
 
@@ -74,10 +72,8 @@ export const OutlineWithGoal = meta.story({
       previews: {
         [INTRO_PARA]:
           "Nineteenth-century botanical field guides turned private specimen cabinets into…",
-        [ARCHIVES_PARA]:
-          "Collectors glued small paper slips beside each pressed stem…",
-        [CONCLUSION_PARA]:
-          "Read together, these marginal dates still offer an unexpectedly…",
+        [ARCHIVES_PARA]: "Collectors glued small paper slips beside each pressed stem…",
+        [CONCLUSION_PARA]: "Read together, these marginal dates still offer an unexpectedly…",
       },
       lastEdited: ARCHIVES_PARA,
       wordGoal: 600,

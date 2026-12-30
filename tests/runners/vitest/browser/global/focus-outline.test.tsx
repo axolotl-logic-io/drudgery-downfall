@@ -3,12 +3,12 @@ import { describe, expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import { AddBoxField } from "@/client/base/add-box.tsx";
-import { ChoiceField } from "@/client/base/choice-input.tsx";
-import { DialogChoice } from "@/client/base/dialog-steps.tsx";
-import { SearchField } from "@/client/base/search-field.tsx";
-import { Switch } from "@/client/base/switch.tsx";
-import { TaskCheck } from "@/client/base/task-check.tsx";
+import { AddBoxField } from "@/web/base/add-box.tsx";
+import { ChoiceField } from "@/web/base/choice-input.tsx";
+import { DialogChoice } from "@/web/base/dialog-steps.tsx";
+import { SearchField } from "@/web/base/search-field.tsx";
+import { Switch } from "@/web/base/switch.tsx";
+import { TaskCheck } from "@/web/base/task-check.tsx";
 
 const LABEL = "Water the seedlings";
 
@@ -17,8 +17,7 @@ function noop(): void {
 }
 
 function outlineOf(element: Element): string {
-  const { outlineStyle, outlineWidth, outlineColor } =
-    getComputedStyle(element);
+  const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(element);
   return `${outlineStyle} ${outlineWidth} ${outlineColor}`;
 }
 
@@ -93,17 +92,12 @@ function isOutlined(part: Element): boolean {
 }
 
 describe("the focus outline", () => {
-  test.for(CONTROLS)(
-    "$name shows the theme's outline once",
-    async ({ control, outlined }) => {
-      await render(control);
-      await userEvent.tab();
-      const parts = focusedParts();
+  test.for(CONTROLS)("$name shows the theme's outline once", async ({ control, outlined }) => {
+    await render(control);
+    await userEvent.tab();
+    const parts = focusedParts();
 
-      await expect.poll(() => outlineOf(parts[outlined])).toBe(themeOutline());
-      expect(Object.values(parts).filter(isOutlined)).toStrictEqual([
-        parts[outlined],
-      ]);
-    },
-  );
+    await expect.poll(() => outlineOf(parts[outlined])).toBe(themeOutline());
+    expect(Object.values(parts).filter(isOutlined)).toStrictEqual([parts[outlined]]);
+  });
 });

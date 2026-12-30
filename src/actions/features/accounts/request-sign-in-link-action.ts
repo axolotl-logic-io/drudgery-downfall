@@ -21,36 +21,33 @@ async function requestSignInLinkAction(
   const { data: email } = EMAIL_FIELD.safeParse(typed);
   return await refuseAppError(
     () =>
-      recordAction(
-        "account.request-sign-in-link",
-        async (record): Promise<LinkRequestState> => {
-          if (email === undefined) {
-            record.refused("invalid-text");
-            return {
-              kind: "invalid",
-              field: "email",
-              message: t("login.needsEmail"),
-              email: typed,
-            };
-          }
-          const requestHeaders = await headers();
-          const answer = await requestSignInLink({
-            email,
-            requestHeaders,
-            destination: requestedDestination(requestHeaders),
-          });
-          if (answer === "limited") {
-            record.refused("limited");
-          } else {
-            record.saved();
-          }
+      recordAction("account.request-sign-in-link", async (record): Promise<LinkRequestState> => {
+        if (email === undefined) {
+          record.refused("invalid-text");
           return {
-            kind: "sent",
-            message: t("login.checkEmail", { minutes: SIGN_IN_LINK_MINUTES }),
-            email,
+            kind: "invalid",
+            field: "email",
+            message: t("login.needsEmail"),
+            email: typed,
           };
-        },
-      ),
+        }
+        const requestHeaders = await headers();
+        const answer = await requestSignInLink({
+          email,
+          requestHeaders,
+          destination: requestedDestination(requestHeaders),
+        });
+        if (answer === "limited") {
+          record.refused("limited");
+        } else {
+          record.saved();
+        }
+        return {
+          kind: "sent",
+          message: t("login.checkEmail", { minutes: SIGN_IN_LINK_MINUTES }),
+          email,
+        };
+      }),
     (message) => ({ kind: "error", message, email: email ?? typed }),
     t("login.sendFailed"),
   );

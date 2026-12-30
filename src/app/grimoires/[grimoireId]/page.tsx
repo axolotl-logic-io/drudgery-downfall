@@ -1,33 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
-import { PageWorkspace } from "@/client/base/page-workspace.tsx";
-import { Stack } from "@/client/base/stack.tsx";
-import { EssayPage } from "@/client/features/essays/essay-page.tsx";
-import { EssayPanel } from "@/client/features/essays/essay-panel.tsx";
-import { ExportPage } from "@/client/features/essays/export-page.tsx";
-import { ParagraphPage } from "@/client/features/essays/paragraph-page.tsx";
-import {
-  type GrimoireDestination,
-  grimoireDestination,
-} from "@/client/features/grimoires/grimoire-destination.ts";
-import { GrimoireOverview } from "@/client/features/grimoires/grimoire-folio.tsx";
-import { GrimoireMembers } from "@/client/features/grimoires/grimoire-members.tsx";
-import type { NewPassageZotero } from "@/client/features/grimoires/new-passage-zotero.ts";
-import { EditablePassage } from "@/client/features/passages/editable-passage.tsx";
-import { PassageArrival } from "@/client/features/passages/passage-arrival.tsx";
-import { PageNotFound } from "@/client/features/site/page-not-found.tsx";
-import { ZoteroPassagePage } from "@/client/features/zotero/zotero-passage-page.tsx";
-import { ZoteroSetupPanel } from "@/client/features/zotero/zotero-setup.tsx";
 import type { ParagraphTarget } from "@/domain/features/essays/paragraph.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
-import {
-  ZOTERO_OUTCOME,
-  type ZoteroOutcome,
-} from "@/domain/features/zotero/zotero-setup.ts";
+import { ZOTERO_OUTCOME, type ZoteroOutcome } from "@/domain/features/zotero/zotero-setup.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import { pageMetadata } from "@/i18n/page-metadata.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import {
@@ -43,13 +23,28 @@ import {
 } from "@/server/features/grimoires/grimoire-page-reads.ts";
 import { readZoteroSetup } from "@/server/features/zotero/zotero-connection-reads.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import { PageWorkspace } from "@/web/base/page-workspace.tsx";
+import { Stack } from "@/web/base/stack.tsx";
+import { EssayPage } from "@/web/features/essays/essay-page.tsx";
+import { EssayPanel } from "@/web/features/essays/essay-panel.tsx";
+import { ExportPage } from "@/web/features/essays/export-page.tsx";
+import { ParagraphPage } from "@/web/features/essays/paragraph-page.tsx";
+import {
+  type GrimoireDestination,
+  grimoireDestination,
+} from "@/web/features/grimoires/grimoire-destination.ts";
+import { GrimoireOverview } from "@/web/features/grimoires/grimoire-folio.tsx";
+import { GrimoireMembers } from "@/web/features/grimoires/grimoire-members.tsx";
+import type { NewPassageZotero } from "@/web/features/grimoires/new-passage-zotero.ts";
+import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";
+import { PassageArrival } from "@/web/features/passages/passage-arrival.tsx";
+import { PageNotFound } from "@/web/features/site/page-not-found.tsx";
+import { ZoteroPassagePage } from "@/web/features/zotero/zotero-passage-page.tsx";
+import { ZoteroSetupPanel } from "@/web/features/zotero/zotero-setup.tsx";
 
 const OVERVIEW: GrimoireView = { section: "overview", citing: false };
 
-type SectionOf<Kind extends GrimoireSection["kind"]> = Extract<
-  GrimoireSection,
-  { kind: Kind }
->;
+type SectionOf<Kind extends GrimoireSection["kind"]> = Extract<GrimoireSection, { kind: Kind }>;
 
 function paragraphKey(essayId: PassageId, target: ParagraphTarget): string {
   if ("id" in target) {
@@ -107,18 +102,10 @@ async function overviewOf(
         pins={folio.pins}
         passages={folio.passages.toSorted(
           (left, right) =>
-            Number(left.passage.type === "essay") -
-            Number(right.passage.type === "essay"),
+            Number(left.passage.type === "essay") - Number(right.passage.type === "essay"),
         )}
         tallies={folio.tallies}
-        newPassageZotero={
-          await newPassageSetup(
-            user,
-            grimoire,
-            zotero.isSettingUp,
-            zotero.outcome,
-          )
-        }
+        newPassageZotero={await newPassageSetup(user, grimoire, zotero.isSettingUp, zotero.outcome)}
       />
     </PageWorkspace>
   );
@@ -138,12 +125,7 @@ function essayPage(
   const view: ReturnType<typeof paragraphEditor> =
     target === undefined ? undefined : paragraphEditor(essay, target);
   const outline = view === undefined && (
-    <EssayPage
-      key={essayId}
-      address={address}
-      viewer={user}
-      outline={essayOutline(essay)}
-    />
+    <EssayPage key={essayId} address={address} viewer={user} outline={essayOutline(essay)} />
   );
   if (target === undefined) {
     return <>{outline}</>;
@@ -187,13 +169,7 @@ async function sectionContent(
         outcome: zoteroOutcome,
       });
     case "members":
-      return (
-        <GrimoireMembers
-          viewer={user}
-          people={section.people}
-          grimoire={grimoire}
-        />
-      );
+      return <GrimoireMembers viewer={user} people={section.people} grimoire={grimoire} />;
     case "essay":
       return essayPage(user, grimoireId, section, destination);
     case "zotero":
@@ -240,18 +216,13 @@ export async function generateMetadata({
   params,
   searchParams,
 }: PageProps<"/grimoires/[grimoireId]">): Promise<Metadata> {
-  const t = await getTranslations();
   const [{ grimoireId }, query, { id: user }] = await Promise.all([
     params,
     searchParams,
     requireUser(),
   ]);
-  const page = await readDestination(
-    user,
-    grimoireId,
-    grimoireDestination(query),
-  );
-  return { title: t("site.pageTitle", { page: titleOf(t, page) }) };
+  const page = await readDestination(user, grimoireId, grimoireDestination(query));
+  return pageMetadata((t) => titleOf(t, page));
 }
 
 export const viewport: Viewport = { interactiveWidget: "resizes-content" };

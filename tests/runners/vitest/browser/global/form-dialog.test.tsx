@@ -3,10 +3,10 @@ import { describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { named } from "#tests/shared/stable/named.ts";
-import { Button } from "@/client/base/button.tsx";
-import { SelectField } from "@/client/base/field.tsx";
-import { FormDialog } from "@/client/base/form-dialog.tsx";
-import { SearchField } from "@/client/base/search-field.tsx";
+import { Button } from "@/web/base/button.tsx";
+import { SelectField } from "@/web/base/field.tsx";
+import { FormDialog } from "@/web/base/form-dialog.tsx";
+import { SearchField } from "@/web/base/search-field.tsx";
 
 const OPEN = "Cite";
 const CLOSE = "Close";
@@ -20,10 +20,7 @@ function dialog(): Locator {
   return page.getByRole("dialog");
 }
 
-async function openDialog(
-  content?: JSX.Element,
-  isSaving = false,
-): Promise<void> {
+async function openDialog(content?: JSX.Element, isSaving = false): Promise<void> {
   await render(
     <FormDialog
       closeDisabled={isSaving}
@@ -64,27 +61,20 @@ describe("a dialog with a form", () => {
     await expect.element(dialog()).not.toBeInTheDocument();
   });
 
-  test.for(DISMISSALS)(
-    "$way leaves it open while Close is disabled",
-    async ({ dismiss }) => {
-      await openDialog(undefined, true);
+  test.for(DISMISSALS)("$way leaves it open while Close is disabled", async ({ dismiss }) => {
+    await openDialog(undefined, true);
 
-      await expect
-        .element(page.getByRole(...named("button", CLOSE)))
-        .toBeDisabled();
+    await expect.element(page.getByRole(...named("button", CLOSE))).toBeDisabled();
 
-      await dismiss();
+    await dismiss();
 
-      expect(changeOpen).not.toHaveBeenCalled();
-      await expect.element(dialog()).toBeVisible();
-    },
-  );
+    expect(changeOpen).not.toHaveBeenCalled();
+    await expect.element(dialog()).toBeVisible();
+  });
 
   test("a filled search takes Escape, to clear itself", async () => {
     const changeSearch = vi.fn<(value: string) => void>();
-    await openDialog(
-      <SearchField label={SEARCH} onValueChange={changeSearch} value="barry" />,
-    );
+    await openDialog(<SearchField label={SEARCH} onValueChange={changeSearch} value="barry" />);
     await page.getByRole(...named("searchbox", SEARCH)).click();
     await pressEscape();
 
@@ -94,12 +84,7 @@ describe("a dialog with a form", () => {
   });
 
   test("an open list of options takes the first Escape, which closes it", async () => {
-    await openDialog(
-      <SelectField
-        label={CADENCE}
-        options={[{ value: "daily", label: DAILY }]}
-      />,
-    );
+    await openDialog(<SelectField label={CADENCE} options={[{ value: "daily", label: DAILY }]} />);
     await page.getByRole(...named("combobox", CADENCE)).click();
     const option = page.getByRole(...named("option", DAILY));
 

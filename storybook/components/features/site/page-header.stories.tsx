@@ -1,9 +1,9 @@
 import preview from "#.storybook/preview.tsx";
 import { t } from "#tests/shared/site-text.ts";
-import { PageHeader, SiteLinks } from "@/client/features/site/page-header.tsx";
-import { SitePanel } from "@/client/features/site/site-panel.tsx";
-import { TrailBand } from "@/client/features/site/trail-band.tsx";
 import { HOME_PATH } from "@/shared/constants/routes.ts";
+import { PageHeader, SiteLinks } from "@/web/features/site/page-header.tsx";
+import { SitePanel } from "@/web/features/site/site-panel.tsx";
+import { TrailBand } from "@/web/features/site/trail-band.tsx";
 
 const meta = preview.meta({
   component: PageHeader,
@@ -17,10 +17,7 @@ export const SignedIn = meta.story({
     panel: <SitePanel links={<SiteLinks signedIn={true} />} />,
     trail: (
       <TrailBand
-        items={[
-          { label: t("home.heading"), href: HOME_PATH },
-          { label: t("fights.badlands") },
-        ]}
+        items={[{ label: t("home.heading"), href: HOME_PATH }, { label: t("fights.badlands") }]}
       />
     ),
   },

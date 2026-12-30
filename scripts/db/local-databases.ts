@@ -1,5 +1,7 @@
 import { statSync } from "node:fs";
+import process from "node:process";
 import pg from "pg";
+import { reportFailure } from "#scripts/development/steps.ts";
 import {
   isLocalDatabaseName,
   type LocalDatabase,
@@ -28,10 +30,18 @@ class WrongServerError extends Error {
   override name = "WrongServerError";
 }
 
-function pinnedVersionProblem(
-  { url }: LocalDatabase,
-  version: string,
-): string | undefined {
+// The message of a WrongServerError already says what to do. Anything else needs
+// the advice.
+function reportDatabaseFailure(error: unknown, advice: string): void {
+  if (error instanceof WrongServerError) {
+    reportFailure(error);
+  } else {
+    console.error(advice, error);
+    process.exitCode = 1;
+  }
+}
+
+function pinnedVersionProblem({ url }: LocalDatabase, version: string): string | undefined {
   if (version === SERVER_VERSION) {
     return undefined;
   }
@@ -56,10 +66,7 @@ async function connectToServer(
       "SELECT set_config('statement_timeout', $1, false), current_setting('server_version') AS version",
       [String(OPERATION_TIMEOUT_MS)],
     );
-    const problem = pinnedVersionProblem(
-      database,
-      rows.at(0)?.version ?? "unknown",
-    );
+    const problem = pinnedVersionProblem(database, rows.at(0)?.version ?? "unknown");
     if (problem !== undefined) {
       throw new WrongServerError(problem);
     }
@@ -84,10 +91,9 @@ async function onServer<T>(
 
 async function doesDatabaseExist(database: LocalDatabase): Promise<boolean> {
   return await onServer(database, async (client) => {
-    const { rowCount } = await client.query(
-      "SELECT 1 FROM pg_database WHERE datname = $1",
-      [checkedName(database)],
-    );
+    const { rowCount } = await client.query("SELECT 1 FROM pg_database WHERE datname = $1", [
+      checkedName(database),
+    ]);
     return rowCount === 1;
   });
 }
@@ -104,9 +110,7 @@ async function dropDatabase(database: LocalDatabase): Promise<void> {
   });
 }
 
-async function abandonedDatabases(
-  database: LocalDatabase,
-): Promise<LocalDatabase[]> {
+async function abandonedDatabases(database: LocalDatabase): Promise<LocalDatabase[]> {
   return await onServer(database, async (client) => {
     const { rows } = await client.query<{ name: string; checkout: string }>(
       `SELECT datname AS name, shobj_description(oid, 'pg_database') AS checkout
@@ -128,19 +132,14 @@ async function abandonedDatabases(
   });
 }
 
-async function resetDatabase(
-  database: LocalDatabase,
-  migrationsFolder?: string,
-): Promise<void> {
+async function resetDatabase(database: LocalDatabase, migrationsFolder?: string): Promise<void> {
   const name = checkedName(database);
   const { checkout } = database;
   await onServer(database, async (client) => {
     await client.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
     await client.query(`CREATE DATABASE ${name}`);
     if (checkout !== undefined) {
-      await client.query(
-        `COMMENT ON DATABASE ${name} IS ${client.escapeLiteral(checkout)}`,
-      );
+      await client.query(`COMMENT ON DATABASE ${name} IS ${client.escapeLiteral(checkout)}`);
     }
   });
   await applyMigrations(database.url, migrationsFolder);
@@ -153,6 +152,7 @@ export {
   dropDatabase,
   migrateDatabase,
   pinnedVersionProblem,
+  reportDatabaseFailure,
   resetDatabase,
   WrongServerError,
 };

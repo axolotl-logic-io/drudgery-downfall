@@ -8,9 +8,7 @@ describe("citation text", () => {
 
     expect(CITATION_TEXT.safeParse(` ${longest} `).data).toBe(longest);
     expect(CITATION_TEXT.safeParse(`${longest}x`).success).toBe(false);
-    expect(CITATION_TEXT.safeParse(`${longest.slice(1)}🌊`).success).toBe(
-      false,
-    );
+    expect(CITATION_TEXT.safeParse(`${longest.slice(1)}🌊`).success).toBe(false);
     expect(CITATION_TEXT.safeParse("Barry\u2028112").success).toBe(false);
     expect(CITATION_TEXT.safeParse(" ").success).toBe(false);
   });

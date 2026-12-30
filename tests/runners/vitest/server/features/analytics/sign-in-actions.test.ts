@@ -21,15 +21,9 @@ import {
   emailedLoginToken,
 } from "#tests/runners/vitest/server/shared/sign-in-link-test-kit.ts";
 import { failStatements } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
-import {
-  accountOf,
-  ownerWithTwoGrimoires,
-} from "#tests/shared/stored-members-test-kit.ts";
+import { accountOf, ownerWithTwoGrimoires } from "#tests/shared/stored-members-test-kit.ts";
 import { endRateLimitWindowsFor } from "#tests/shared/test-database/rate-limit-test-kit.ts";
-import {
-  testAddress,
-  testUser,
-} from "#tests/shared/test-database/user-test-kit.ts";
+import { testAddress, testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { requestSignInLinkAction } from "@/actions/features/accounts/request-sign-in-link-action.ts";
 import { HOME_PATH, SIGN_IN_LINK_PATH } from "@/shared/constants/routes.ts";
@@ -79,15 +73,8 @@ describe("asking for a sign-in link", () => {
     await signIn(user);
     try {
       for (const email of [user.email, testAddress()]) {
-        // biome-ignore lint/performance/noAwaitInLoops: Each count follows the last request.
-        const asked = await signedOutCount(
-          "account.request-sign-in-link",
-          "saved",
-        );
-        const sent = await signedOutCount(
-          "account.send-sign-in-email",
-          "saved",
-        );
+        const asked = await signedOutCount("account.request-sign-in-link", "saved");
+        const sent = await signedOutCount("account.send-sign-in-email", "saved");
 
         await expect(ask(email)).resolves.toBe("sent");
         await expect(
@@ -106,23 +93,16 @@ describe("asking for a sign-in link", () => {
 
   test("an address that isn't one, and too many requests, count as refused", async () => {
     const user = await testUser();
-    const start = await signedOutCount(
-      "account.request-sign-in-link",
-      "refused",
-    );
+    const start = await signedOutCount("account.request-sign-in-link", "refused");
 
     await expect(ask(MARKED)).resolves.toBe("invalid");
 
-    const afterInvalid = await signedOutCount(
-      "account.request-sign-in-link",
-      "refused",
-    );
+    const afterInvalid = await signedOutCount("account.request-sign-in-link", "refused");
 
     expect(afterInvalid).toBeGreaterThan(start);
 
     try {
       for (let sent = 0; sent < LINK_REQUESTS_ALLOWED; sent += 1) {
-        // biome-ignore lint/performance/noAwaitInLoops: The limit counts them in order.
         await ask(user.email);
       }
 
@@ -149,9 +129,9 @@ describe("asking for a sign-in link", () => {
       await endLimits();
     }
 
-    await expect(
-      signedOutCount("account.send-sign-in-email", "failed"),
-    ).resolves.toBeGreaterThan(before);
+    await expect(signedOutCount("account.send-sign-in-email", "failed")).resolves.toBeGreaterThan(
+      before,
+    );
     await expect(takeSavedActions(user)).resolves.toStrictEqual([]);
   });
 });
@@ -160,10 +140,7 @@ describe("continuing from an emailed link", () => {
   test("names the account once it is signed in", async () => {
     const user = await testUser();
     const token = await emailedLoginToken(user.email);
-    await expectRedirect(
-      () => continueSignInAction(continueForm(token)),
-      HOME_PATH,
-    );
+    await expectRedirect(() => continueSignInAction(continueForm(token)), HOME_PATH);
 
     await expect(takeSavedActions(user)).resolves.toStrictEqual([
       savedAction("account.sign-in", "saved"),
@@ -175,24 +152,21 @@ describe("continuing from an emailed link", () => {
     const token = await emailedLoginToken(email);
     const before = await signedOutCount("account.finish-signup", "refused");
     for (const name of REFUSED_NAMES) {
-      // biome-ignore lint/performance/noAwaitInLoops: The same link is used again.
-      await expect(
-        continueSignInAction(continueForm(token, name)),
-      ).resolves.toMatchObject({ kind: "invalid" });
+      await expect(continueSignInAction(continueForm(token, name))).resolves.toMatchObject({
+        kind: "problem",
+        field: "name",
+      });
     }
 
     await expect(
       signedOutCount("account.finish-signup", "refused"),
     ).resolves.toBeGreaterThanOrEqual(before + REFUSED_NAMES.length);
 
-    await expectRedirect(
-      () => continueSignInAction(continueForm(token, MARKED)),
-      HOME_PATH,
-    );
+    await expectRedirect(() => continueSignInAction(continueForm(token, MARKED)), HOME_PATH);
 
-    await expect(
-      takeSavedActions(await accountOf(email)),
-    ).resolves.toStrictEqual([savedAction("account.finish-signup", "saved")]);
+    await expect(takeSavedActions(await accountOf(email))).resolves.toStrictEqual([
+      savedAction("account.finish-signup", "saved"),
+    ]);
   });
 
   test("saves the grimoire that an invitation opened, for the invited person", async () => {
@@ -211,26 +185,19 @@ describe("continuing from an emailed link", () => {
     const user = await testUser();
     const token = await emailedLoginToken(user.email);
     const refused = await signedOutCount("account.sign-in", "refused");
-    await expectRedirect(
-      () => continueSignInAction(continueForm("old")),
-      SIGN_IN_LINK_PATH,
-    );
+    await expectRedirect(() => continueSignInAction(continueForm("old")), SIGN_IN_LINK_PATH);
 
-    await expect(
-      signedOutCount("account.sign-in", "refused"),
-    ).resolves.toBeGreaterThan(refused);
+    await expect(signedOutCount("account.sign-in", "refused")).resolves.toBeGreaterThan(refused);
 
     const failed = await signedOutCount("account.sign-in", "failed");
     spyOnErrorLog();
     await whileChangesFail(() =>
       expect(continueSignInAction(continueForm(token))).resolves.toMatchObject({
-        kind: "error",
+        kind: "problem",
       }),
     );
 
-    await expect(
-      signedOutCount("account.sign-in", "failed"),
-    ).resolves.toBeGreaterThan(failed);
+    await expect(signedOutCount("account.sign-in", "failed")).resolves.toBeGreaterThan(failed);
     await expect(takeSavedActions(user)).resolves.toStrictEqual([]);
   });
 });

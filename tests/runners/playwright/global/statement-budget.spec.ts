@@ -1,19 +1,11 @@
 import { type APIRequestContext, expect } from "@playwright/test";
 import { sitePages } from "#scripts/test-env/site-pages.ts";
 import { STATEMENT_LABEL_HEADER } from "#scripts/test-env/statement-report.mts";
-import {
-  test,
-  testClientHeaders,
-} from "#tests/runners/playwright/shared/fixtures.ts";
+import { test, testClientHeaders } from "#tests/runners/playwright/shared/fixtures.ts";
 import { addSession } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
+import { setPrioritize } from "@/server/features/priorities/prioritize-flag-writes.ts";
 import { PAGE_LIMIT, PAGES, type PageRow } from "./every-page-test-kit.ts";
-import {
-  LARGE,
-  largeTestData,
-  type SeededSite,
-  SMALL,
-  seedSite,
-} from "./seeded-site-test-kit.ts";
+import { LARGE, largeTestData, type SeededSite, SMALL, seedSite } from "./seeded-site-test-kit.ts";
 import {
   AFTER_ANSWER_LIMIT,
   CHANGE_LIMIT,
@@ -51,10 +43,7 @@ async function loadForBoth(
   return {
     row,
     few: await loadWithEmptyCache(requestsOf(small, row), row.path(small.site)),
-    many: await loadWithEmptyCache(
-      requestsOf(large, row),
-      row.path(large.site),
-    ),
+    many: await loadWithEmptyCache(requestsOf(large, row), row.path(large.site)),
   };
 }
 
@@ -78,6 +67,8 @@ test.describe("the statement budget", () => {
       newDevice(),
       newDevice(),
     ]);
+    await setPrioritize(account.id, true);
+    await setPrioritize(otherAccount.id, true);
     await addSession(page, account);
     await addSession(await phone.newPage(), otherAccount);
     const signedOut = visitor.request;
@@ -103,17 +94,8 @@ test.describe("the statement budget", () => {
     }
   });
 
-  for (const {
-    name,
-    prepare,
-    exception,
-    afterAnswerException,
-  } of CHANGE_ROWS) {
-    test(`stays within its limit: ${name}`, async ({
-      account,
-      clientAddress,
-      page,
-    }) => {
+  for (const { name, prepare, exception, afterAnswerException } of CHANGE_ROWS) {
+    test(`stays within its limit: ${name}`, async ({ account, clientAddress, page }) => {
       const limit = exception?.limit ?? CHANGE_LIMIT;
       const afterLimit = afterAnswerException?.limit ?? AFTER_ANSWER_LIMIT;
       const label = crypto.randomUUID();
@@ -136,14 +118,8 @@ test.describe("the statement budget", () => {
           ({ isRender, isAfterAnswer }) => !(isRender || isAfterAnswer),
         );
         const later = statements.filter(({ isAfterAnswer }) => isAfterAnswer);
-        expect
-          .soft(own.length, describeStatements(name, limit, own))
-          .toBeLessThanOrEqual(limit);
-        const sentLater = describeStatements(
-          `${name}, after its answer,`,
-          afterLimit,
-          later,
-        );
+        expect.soft(own.length, describeStatements(name, limit, own)).toBeLessThanOrEqual(limit);
+        const sentLater = describeStatements(`${name}, after its answer,`, afterLimit, later);
         expect.soft(later.length, sentLater).toBeLessThanOrEqual(afterLimit);
       }
     });

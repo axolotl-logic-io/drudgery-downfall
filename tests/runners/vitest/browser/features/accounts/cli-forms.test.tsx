@@ -8,12 +8,7 @@ import {
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import {
-  answerCliAction,
-  approveDeviceAction,
-} from "@/actions/features/accounts/cli-actions.ts";
-import { CliApprovalForm } from "@/client/features/accounts/cli-approval-form.tsx";
-import { CliDeviceForm } from "@/client/features/accounts/cli-device-form.tsx";
+import { answerCliAction, approveDeviceAction } from "@/actions/features/accounts/cli-actions.ts";
 import {
   CLI_ANSWER_FIELD,
   CLI_ANSWERS,
@@ -21,6 +16,8 @@ import {
   CLI_CODE_FIELD,
   CLI_REQUEST_FIELD,
 } from "@/shared/constants/cli.ts";
+import { CliApprovalForm } from "@/web/features/accounts/cli-approval-form.tsx";
+import { CliDeviceForm } from "@/web/features/accounts/cli-device-form.tsx";
 import { button } from "./account-form-test-kit.ts";
 
 const DROPPED = new TypeError("Failed to fetch");
@@ -52,9 +49,7 @@ describe(CliApprovalForm, () => {
     await renderInSite(<CliApprovalForm signedQuery={REQUEST} />);
     await button(t("cli.approve")).click();
 
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(t("cli.approveFailed"));
+    await expect.element(page.getByRole("alert")).toHaveTextContent(t("cli.approveFailed"));
     await expect.element(button(t("cli.approve"))).toBeEnabled();
   });
 });
@@ -70,16 +65,15 @@ describe(CliDeviceForm, () => {
     expect(form.get(CLI_CODE_FIELD)).toBe(CODE);
 
     sent.answer({ kind: "saved" });
-    await expect
-      .element(page.getByRole("status"))
-      .toHaveTextContent(t("cli.deviceApproved"));
+    await expect.element(page.getByRole("status")).toHaveTextContent(t("cli.deviceApproved"));
     await expect.element(codeField()).not.toBeInTheDocument();
   });
 
   test("keeps a refused code in the field, which says what is wrong", async () => {
     vi.mocked(approveDeviceAction).mockResolvedValueOnce({
-      kind: "invalid",
-      message: t("cli.deviceCodeUnknown"),
+      kind: "problem",
+      text: t("cli.deviceCodeUnknown"),
+      field: CLI_CODE_FIELD,
     });
     await renderInSite(<CliDeviceForm />);
     await codeField().fill(CODE);
@@ -102,9 +96,7 @@ describe(CliDeviceForm, () => {
     await codeField().fill(CODE);
     await button(t("cli.approve")).click();
 
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent(t("cli.approveFailed"));
+    await expect.element(page.getByRole("alert")).toHaveTextContent(t("cli.approveFailed"));
     await expect.element(codeField()).toHaveValue(CODE);
   });
 });

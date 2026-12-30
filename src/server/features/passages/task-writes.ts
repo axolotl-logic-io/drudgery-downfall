@@ -4,10 +4,7 @@ import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
 import { checkOff } from "@/server/features/passages/check-off-writes.ts";
 import type { SavedChange } from "@/server/features/passages/passage-inverse.ts";
 import { undoPassageChange } from "@/server/features/passages/passage-undo.ts";
-import {
-  addTask,
-  type QuickAdd,
-} from "@/server/features/passages/task-adds.ts";
+import { addTask, type QuickAdd } from "@/server/features/passages/task-adds.ts";
 import {
   type ChangeOf,
   type DuplicateTask,
@@ -18,12 +15,8 @@ import {
 } from "@/server/features/passages/task-changes.ts";
 import { moveTask, placeTask } from "@/server/features/passages/task-moves.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
-import {
-  lockTask,
-  type PassageAddress,
-} from "@/server/shared/db/grimoire-write-lock.ts";
-import { expireReads } from "@/server/shared/db/read-cache.ts";
-import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
+import { lockTask, type PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
+import { saveChange } from "@/server/shared/db/save-change.ts";
 
 type Written = RefusedChange | DuplicateTask | SavedChange;
 
@@ -80,29 +73,7 @@ type PassageWriteResult =
       readonly version: number;
     };
 
-async function writePassageContents(
-  user: UserId,
-  grimoireId: GrimoireId,
-  passageId: PassageId,
-  change: TaskChange | QuickAdd,
-): Promise<PassageWriteResult> {
-  const written = await writeTransaction(
-    "writePassageContents",
-    (tx) => changeWithin(tx, user, { grimoireId, passageId }, change),
-    user,
-  );
-  if (written === "equal-parts") {
-    return { kind: written };
-  }
-  const accounts = [user];
-  const changed = [grimoireId];
-  if (typeof written === "object" && "version" in written) {
-    accounts.push(...(written.healed ?? []));
-  }
-  if (change.kind === "move" && change.destinationGrimoire !== undefined) {
-    changed.push(change.destinationGrimoire);
-  }
-  expireReads({ accounts, grimoires: changed });
+function resultOf(written: Written): PassageWriteResult {
   if (typeof written === "string") {
     return { kind: written };
   }
@@ -110,6 +81,29 @@ async function writePassageContents(
     return written;
   }
   return { kind: "saved", version: written.version };
+}
+
+function writePassageContents(
+  user: UserId,
+  grimoireId: GrimoireId,
+  passageId: PassageId,
+  change: TaskChange | QuickAdd,
+): Promise<PassageWriteResult> {
+  const accounts = [user];
+  const grimoires = [grimoireId];
+  if (change.kind === "move" && change.destinationGrimoire !== undefined) {
+    grimoires.push(change.destinationGrimoire);
+  }
+  return saveChange(
+    { name: "writePassageContents", user, changed: { accounts, grimoires } },
+    async (tx) => {
+      const written = await changeWithin(tx, user, { grimoireId, passageId }, change);
+      if (typeof written === "object" && "version" in written) {
+        accounts.push(...(written.healed ?? []));
+      }
+      return resultOf(written);
+    },
+  );
 }
 
 export { writePassageContents };

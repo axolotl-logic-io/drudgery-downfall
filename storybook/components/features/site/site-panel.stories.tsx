@@ -1,7 +1,7 @@
 import type { ComponentProps, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
-import { GRIMOIRES_PLACE, TIMER_PLACE } from "@/client/features/site/places.ts";
-import { PanelLink, SitePanel } from "@/client/features/site/site-panel.tsx";
+import { GRIMOIRES_PLACE, TIMER_PLACE } from "@/web/features/site/places.ts";
+import { PanelLink, SitePanel } from "@/web/features/site/site-panel.tsx";
 
 interface LinkItem {
   readonly href: string;
