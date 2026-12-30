@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type JSX, type ReactNode, type SubmitEvent, useId, useState, useTransition } from "react";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
-import type { PassageKind } from "@/domain/features/passages/passage.ts";
-import type { ActionResult } from "@/domain/shared/action-result.ts";
+import type { PassageKind, SavedPassage } from "@/domain/features/passages/passage.ts";
+import type { ShownProblem } from "@/domain/shared/action-result.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
@@ -23,8 +23,7 @@ import { Alert, FormStatus } from "@/web/base/form-message.tsx";
 import { Icon } from "@/web/base/icon.tsx";
 import type { NewPassageZotero } from "@/web/features/grimoires/new-passage-zotero.ts";
 import { ZoteroSetupBusy } from "@/web/features/zotero/zotero-setup-busy.ts";
-import { useNotification } from "@/web/shared/use-notification.ts";
-import { useRequest } from "@/web/shared/use-request.ts";
+import { useAction } from "@/web/shared/use-action.ts";
 
 const KINDS: readonly PassageKind[] = ["task", "tally", "zotero-collection", "essay"];
 
@@ -43,40 +42,35 @@ function NamedPassageForm({
 }): JSX.Element {
   const t = useTranslations();
   const router = useRouter();
-  const notify = useNotification();
-  const [refused, setRefused] = useState<string | undefined>();
-  const [nameProblem, setNameProblem] = useState<string | undefined>();
-  const { busy: making, request } = useRequest(t("grimoireOverview.newPassage.failed"), setRefused);
-  async function save(form: FormData, field: Element | null): Promise<void> {
+  const [problem, setProblem] = useState<ShownProblem | undefined>();
+  const { busy: making, run } = useAction(t("grimoireOverview.newPassage.failed"), {
+    onProblem: setProblem,
+  });
+  const isNameRefused = problem?.field === "name";
+  async function save(form: FormData, field: HTMLInputElement | null): Promise<void> {
     form.set("grimoireId", grimoireId);
     form.set("type", kind);
     const name = String(form.get("name") ?? "").trim();
-    let isNameRefused = false;
-    setNameProblem(undefined);
     onBusy(true);
-    await request(async (): Promise<ActionResult> => {
-      const answer = await savePassageAction(form);
-      if (answer.kind === "name-problem") {
-        isNameRefused = true;
-        setNameProblem(answer.nameProblem);
-        return { kind: "problem", text: answer.nameProblem };
-      }
-      if (answer.kind === "problem") {
-        return { kind: "problem", text: answer.error };
-      }
-      onSaved();
-      if (answer.passageId === undefined) {
-        notify(t("grimoireOverview.allPassages.made", { passage: name }));
-      } else {
-        router.push(grimoirePath(grimoireId, answer.passageId));
-      }
-      return { kind: "saved" };
-    }).finally(() => {
-      onBusy(false);
+    await run(() => savePassageAction(form), {
+      onSaved: ({ passageId }: SavedPassage): void => {
+        onSaved();
+        if (passageId !== undefined) {
+          router.push(grimoirePath(grimoireId, passageId));
+        }
+      },
+      onProblem: (refusal: ShownProblem): void => {
+        setProblem(refusal);
+        if (refusal.field === "name") {
+          field?.focus();
+        }
+      },
+      notice: ({ passageId }: SavedPassage): string | undefined =>
+        passageId === undefined
+          ? t("grimoireOverview.allPassages.made", { passage: name })
+          : undefined,
     });
-    if (isNameRefused && field instanceof HTMLElement) {
-      field.focus();
-    }
+    onBusy(false);
   }
   function make(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -95,12 +89,12 @@ function NamedPassageForm({
         label={label}
         hint={`${kindHint} ${t("forms.characterLimit", { max: PASSAGE_WORD_MAX })}`}
         name="name"
-        error={nameProblem}
+        error={isNameRefused ? problem.text : undefined}
         required={true}
       />
-      {refused !== undefined && nameProblem === undefined && (
+      {problem !== undefined && !isNameRefused && (
         <Alert>
-          <span>{refused}</span>
+          <span>{problem.text}</span>
         </Alert>
       )}
       <FormStatus>{making === true && t("grimoireOverview.newPassage.creating")}</FormStatus>

@@ -2,6 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
 import { readEmailOutboxDir } from "@/server/shared/env.ts";
+import { hasCode } from "@/shared/has-code.ts";
 
 const SEQUENCE = z.int().positive();
 
@@ -32,7 +33,7 @@ async function outboxFiles(directory: string): Promise<string[]> {
   try {
     return await readdir(directory);
   } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+    if (hasCode(error, "ENOENT")) {
       return [];
     }
     throw error;

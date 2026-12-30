@@ -1,10 +1,10 @@
 import { clientKeyFromHeaders } from "@/server/features/accounts/client-key.ts";
 import { linkOrigin } from "@/server/features/accounts/emailed-link.ts";
-import { countRequest, type RateLimit } from "@/server/features/accounts/rate-limits.ts";
+import { countRequest, type NamedLimit } from "@/server/features/accounts/rate-limits.ts";
 import { readSmallText } from "@/server/features/analytics/small-json.ts";
 import { cliAuth } from "@/server/features/cli/cli-auth.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
-import { AppError } from "@/shared/app-error.ts";
+import { orOnAppError } from "@/shared/app-error.ts";
 import {
   CLI_APPROVAL_COOKIE,
   CLI_APPROVAL_MINUTES,
@@ -16,12 +16,13 @@ import {
   CLI_REVOKE_PATH,
   CLI_TOKEN_PATH,
 } from "@/shared/constants/cli.ts";
+import { NO_STORE } from "@/shared/constants/http-headers.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { SECONDS_PER_MINUTE } from "@/shared/constants/time.ts";
+import { privateJson } from "@/shared/private-json.ts";
 
 const BODY_MAX_BYTES = 8192;
 const FORM_TYPE = "application/x-www-form-urlencoded";
-const NO_STORE = { "Cache-Control": "private, no-store" } as const;
 
 const APPROVAL_COOKIE = {
   name: CLI_APPROVAL_COOKIE,
@@ -35,7 +36,7 @@ const APPROVAL_COOKIE = {
 interface AuthRequest {
   /** Other parameters are left out, because the CLI never sends them. */
   readonly parameters: readonly string[];
-  readonly limit: RateLimit;
+  readonly limit: NamedLimit;
 }
 
 const AUTHORIZE: AuthRequest = {
@@ -48,7 +49,7 @@ const AUTHORIZE: AuthRequest = {
     "scope",
     "state",
   ],
-  limit: { requests: 60, windowMinutes: 15 },
+  limit: { name: `cli-auth:${CLI_AUTHORIZE_PATH}`, requests: 60, windowMinutes: 15 },
 };
 
 const POSTS: Readonly<Record<string, AuthRequest>> = {
@@ -63,15 +64,15 @@ const POSTS: Readonly<Record<string, AuthRequest>> = {
       "redirect_uri",
       "refresh_token",
     ],
-    limit: { requests: 400, windowMinutes: 15 },
+    limit: { name: `cli-auth:${CLI_TOKEN_PATH}`, requests: 400, windowMinutes: 15 },
   },
   [CLI_REVOKE_PATH]: {
     parameters: ["client_id", "token", "token_type_hint"],
-    limit: { requests: 60, windowMinutes: 15 },
+    limit: { name: `cli-auth:${CLI_REVOKE_PATH}`, requests: 60, windowMinutes: 15 },
   },
   [CLI_DEVICE_CODE_PATH]: {
     parameters: ["client_id", "scope"],
-    limit: { requests: 20, windowMinutes: 15 },
+    limit: { name: `cli-auth:${CLI_DEVICE_CODE_PATH}`, requests: 20, windowMinutes: 15 },
   },
 };
 
@@ -82,7 +83,7 @@ type Approval =
 
 // OAuth's own error format (RFC 6749, section 5.2).
 function oauthError(status: number, error: string): Response {
-  return Response.json({ error }, { status, headers: NO_STORE });
+  return privateJson({ error }, status);
 }
 
 // OAuth allows each parameter once (RFC 6749, section 3.1).
@@ -103,13 +104,9 @@ function allowedParameters(
   return allowed;
 }
 
-async function isLimited(
-  path: string,
-  { limit }: AuthRequest,
-  { headers, now }: { readonly headers: Headers; readonly now: Date },
-): Promise<boolean> {
+async function isLimited({ limit }: AuthRequest, headers: Headers, now: Date): Promise<boolean> {
   const answer = await withAppErrors("countCliAuthRequest", () =>
-    countRequest(`cli-auth:${path}:${clientKeyFromHeaders(headers)}`, limit, now),
+    countRequest(limit, clientKeyFromHeaders(headers), now),
   );
   return answer === "limited";
 }
@@ -119,7 +116,7 @@ async function answerPost(path: string, request: Request, now: Date): Promise<Re
   if (post === undefined) {
     return new Response(null, { status: HTTP_STATUS.notFound });
   }
-  if (await isLimited(path, post, { headers: request.headers, now })) {
+  if (await isLimited(post, request.headers, now)) {
     return oauthError(HTTP_STATUS.tooManyRequests, "temporarily_unavailable");
   }
   const body = await readSmallText(request, BODY_MAX_BYTES);
@@ -151,14 +148,10 @@ async function answerCliAuthPost(
   request: Request,
   now: Date,
 ): Promise<Response> {
-  try {
-    return await answerPost(`${CLI_AUTH_PATH}/${path.join("/")}`, request, now);
-  } catch (error) {
-    if (error instanceof AppError) {
-      return oauthError(HTTP_STATUS.serviceUnavailable, "temporarily_unavailable");
-    }
-    throw error;
-  }
+  return await orOnAppError(
+    () => answerPost(`${CLI_AUTH_PATH}/${path.join("/")}`, request, now),
+    oauthError(HTTP_STATUS.serviceUnavailable, "temporarily_unavailable"),
+  );
 }
 
 function approvalFrom(location: string | null): Approval {
@@ -181,7 +174,7 @@ function approvalFrom(location: string | null): Approval {
 async function checkedApproval(request: Request, now: Date): Promise<Approval> {
   const { headers, url } = request;
   const query = allowedParameters(new URL(url).searchParams, AUTHORIZE);
-  if (query === undefined || (await isLimited(CLI_AUTHORIZE_PATH, AUTHORIZE, { headers, now }))) {
+  if (query === undefined || (await isLimited(AUTHORIZE, headers, now))) {
     return { kind: "refused" };
   }
   // Without this, someone who approved once would never be asked again.
@@ -201,14 +194,7 @@ async function checkedApproval(request: Request, now: Date): Promise<Approval> {
  * what to ask the person, or where to send an error that the CLI should get.
  */
 async function startCliApproval(request: Request, now: Date): Promise<Approval> {
-  try {
-    return await checkedApproval(request, now);
-  } catch (error) {
-    if (error instanceof AppError) {
-      return { kind: "refused" };
-    }
-    throw error;
-  }
+  return await orOnAppError(() => checkedApproval(request, now), { kind: "refused" });
 }
 
 export { APPROVAL_COOKIE, answerCliAuthPost, startCliApproval };

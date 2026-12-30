@@ -55,8 +55,10 @@ async function list(): Promise<ZoteroGrimoire> {
 }
 
 const FORMS = {
-  "zotero.connect": (form: FormData): Promise<unknown> => connectZoteroAction({}, form),
-  "zotero.add-list": (form: FormData): Promise<unknown> => createZoteroPassageAction({}, form),
+  "zotero.connect": (form: FormData): Promise<unknown> =>
+    connectZoteroAction({ kind: "idle" }, form),
+  "zotero.add-list": (form: FormData): Promise<unknown> =>
+    createZoteroPassageAction({ kind: "idle" }, form),
   "zotero.change-list": saveZoteroPassageSettingsAction,
 } as const;
 
@@ -201,7 +203,7 @@ describe("a Zotero form", () => {
     const configured = readZoteroClientIfSet()?.key;
     vi.stubEnv("ZOTERO_CLIENT_KEY", "");
     try {
-      await connectZoteroAction({}, formOf(fieldsOf("zotero.connect", here)));
+      await connectZoteroAction({ kind: "idle" }, formOf(fieldsOf("zotero.connect", here)));
     } finally {
       vi.stubEnv("ZOTERO_CLIENT_KEY", configured);
     }
@@ -218,7 +220,9 @@ describe("a Zotero form", () => {
       kind: "add-collection",
       name: `${MARK} later`,
     });
-    await settled(() => createZoteroPassageAction({}, formOf({ grimoireId, collectionKey })));
+    await settled(() =>
+      createZoteroPassageAction({ kind: "idle" }, formOf({ grimoireId, collectionKey })),
+    );
     await saveZoteroPassageSettingsAction(formOf(fieldsOf("zotero.change-list", here)));
     const passages = await readPassages(owner.id, grimoireId);
     const added = passages.find(({ name }) => name === `${MARK} later`);

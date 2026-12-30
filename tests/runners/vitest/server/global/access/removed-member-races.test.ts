@@ -138,12 +138,12 @@ describe("a write that waits for the grimoire", () => {
       write: "a passage's pin",
       start: ({ member, grimoire, passageId }: SharedTask) =>
         pinPassage(member.id, grimoire.id, passageId, true),
-      answer: "missing",
+      answer: { kind: "missing" },
     },
     {
       write: "a grimoire's pin",
       start: ({ member, grimoire }: SharedTask) => pinGrimoire(member.id, grimoire.id, true),
-      answer: "missing",
+      answer: { kind: "missing" },
     },
   ])("saves nothing once its member is removed: $write", async ({ start, answer }) => {
     const shared = await sharedTask();
@@ -176,7 +176,7 @@ describe("a write that waits for the grimoire", () => {
           amount: "1",
         }),
       ),
-    ).resolves.toStrictEqual([{ status: "fulfilled", value: "missing" }]);
+    ).resolves.toStrictEqual([{ status: "fulfilled", value: { kind: "missing" } }]);
     await expect(
       getDb().select().from(tallyDays).where(eq(tallyDays.taskId, tally.id)),
     ).resolves.toStrictEqual([]);

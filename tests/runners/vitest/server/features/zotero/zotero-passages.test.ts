@@ -48,9 +48,9 @@ describe("access to a Zotero List passage", () => {
       ),
     ).resolves.toStrictEqual(
       others.map(() => ({
-        sync: "missing",
-        settings: "missing",
-        remove: "missing",
+        sync: { kind: "missing" },
+        settings: { kind: "missing" },
+        remove: { kind: "missing" },
         import: { kind: "missing" },
       })),
     );
@@ -85,12 +85,16 @@ describe("a Zotero List passage that is gone", () => {
 
     await expect(
       doesWriteExpireRead(overview, async () => {
-        await expect(syncZoteroPassage(owner.id, grimoireId, passageId)).resolves.toBe("missing");
+        await expect(syncZoteroPassage(owner.id, grimoireId, passageId)).resolves.toStrictEqual({
+          kind: "missing",
+        });
       }),
     ).resolves.toBe(true);
     await expect(
       doesWriteExpireRead(overview, async () => {
-        await expect(removeZoteroPassage(owner.id, grimoireId, passageId)).resolves.toBe("missing");
+        await expect(removeZoteroPassage(owner.id, grimoireId, passageId)).resolves.toStrictEqual({
+          kind: "missing",
+        });
       }),
     ).resolves.toBe(true);
   });
@@ -107,10 +111,11 @@ describe("a Zotero List passage's name", () => {
     await signIn(owner);
 
     await expect(
-      createZoteroPassageAction({}, formOf({ grimoireId, collectionKey })),
+      createZoteroPassageAction({ kind: "idle" }, formOf({ grimoireId, collectionKey })),
     ).resolves.toMatchObject({
       draft: { collectionKey },
-      error: "Thesis already has a passage named Tasks.",
+      kind: "problem",
+      text: "Thesis already has a passage named Tasks.",
     });
     expect((await readPassages(owner.id, grimoireId)).map(({ name }) => name)).toStrictEqual([
       "Tasks",
@@ -128,8 +133,9 @@ describe("a Zotero List passage's name", () => {
     await expect(
       saveZoteroPassageSettingsAction(formOf({ grimoireId, passageId, name: "  tasks  " })),
     ).resolves.toMatchObject({
-      draft: { name: "  tasks  " },
-      error: "Thesis already has a passage named Tasks.",
+      kind: "problem",
+      text: "Thesis already has a passage named Tasks.",
+      field: "name",
     });
     expect((await zoteroPassageOf(owner, grimoire)).passage.name).toBe("Reading");
   });

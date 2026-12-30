@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
+import { pageMetadata } from "@/i18n/page-metadata.ts";
 import { inboxTasks } from "@/rules/features/inbox/inbox.ts";
 import { tasksConsistency } from "@/rules/features/streaks/consistency.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
@@ -16,9 +17,8 @@ import { InboxTasks, UnsnoozeTasks } from "@/web/features/inbox/inbox-tasks.tsx"
 import { ConsistencyMonitor } from "@/web/features/streaks/consistency-monitor.tsx";
 import { RecurringTasks } from "@/web/features/streaks/recurring-tasks.tsx";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations();
-  return { title: t("site.pageTitle", { page: t("home.heading") }) };
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata((t) => t("home.heading"));
 }
 
 export default async function HomePage(): Promise<JSX.Element> {

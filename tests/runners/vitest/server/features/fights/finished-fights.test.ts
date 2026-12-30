@@ -167,7 +167,7 @@ describe("a finished fight", () => {
     const before = await outcomeFor(owner);
 
     expect(before.fightResult?.outcome).toBe("slaying");
-    await expect(removeEssay(owner.id, address)).resolves.toBe("removed");
+    await expect(removeEssay(owner.id, address)).resolves.toStrictEqual({ kind: "saved" });
 
     const after = await outcomeFor(owner);
 

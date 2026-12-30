@@ -44,13 +44,13 @@ describe("a sync of a library that may not have changed", () => {
     const grimoire = await zoteroGrimoire(owner, { items: TWO_BOOKS });
     await steerZotero(grimoire.username, { kind: "fail", isFailing: true });
 
-    await expect(sync(grimoire)).resolves.toBe("zotero-unavailable");
+    await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "zotero-unavailable" });
 
     await steerZotero(grimoire.username, { kind: "fail", isFailing: false });
     await spoilEntries(grimoire);
     const { references } = await zoteroPassageOf(owner, grimoire);
 
-    await expect(sync(grimoire, () => syncedAt)).resolves.toBe("synced");
+    await expect(sync(grimoire, () => syncedAt)).resolves.toStrictEqual({ kind: "saved" });
     await expect(zoteroPassageOf(owner, grimoire)).resolves.toMatchObject({
       syncedAt,
       lastSyncProblem: null,
@@ -73,7 +73,7 @@ describe("a sync of a library that may not have changed", () => {
       edit: { bib: bookBib("Zola, Émile", "Nana") },
     });
 
-    await expect(sync(grimoire)).resolves.toBe("synced");
+    await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "saved" });
 
     const after = await lastWrites(grimoire);
 
@@ -94,7 +94,7 @@ describe("a sync of a library that may not have changed", () => {
       })
       .where(eq(zoteroPassages.passageId, grimoire.passageId));
 
-    await expect(sync(grimoire)).resolves.toBe("synced");
+    await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "saved" });
     await expect(zoteroPassageOf(owner, grimoire)).resolves.toMatchObject({
       references,
     });
@@ -115,7 +115,7 @@ describe("a sync of a library that may not have changed", () => {
       });
       await spoilEntries(grimoire);
 
-      await expect(sync(grimoire)).resolves.toBe("synced");
+      await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "saved" });
       expect(entriesOf(await zoteroPassageOf(owner, grimoire))).toStrictEqual(
         expect.arrayContaining([
           "Austen, Jane. Emma. Example Press, 2020.",

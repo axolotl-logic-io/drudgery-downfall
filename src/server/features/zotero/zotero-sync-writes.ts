@@ -21,6 +21,7 @@ import {
 } from "@/server/shared/db/owner-scope.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
+import { saveChange, type WriteResult } from "@/server/shared/db/save-change.ts";
 import { essayCitations } from "@/server/shared/db/tables/essays.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import {
@@ -179,20 +180,21 @@ function renamed(
   return sql`renamed as ${update}`;
 }
 
-async function finishZoteroSync(
+function finishZoteroSync(
   owner: UserId,
   held: HeldPassage,
   { collectionName, items, itemsVersion, syncedAt }: FoundCollection,
-): Promise<"synced" | "missing" | "already-syncing"> {
-  const outcome = await writeTransaction(
-    "finishZoteroSync",
-    async (tx) => {
+): Promise<WriteResult<"missing" | "already-syncing">> {
+  const changed = { grimoires: [held.grimoireId] };
+  return saveChange(
+    { name: "finishZoteroSync", user: owner, changed },
+    async (tx): Promise<WriteResult<"missing" | "already-syncing">> => {
       const locked = await lockOwnedZoteroPassage(tx, owner, held, "update");
       if (locked === undefined) {
-        return "missing";
+        return { kind: "missing" };
       }
       if (locked.heldSince !== held.heldSince) {
-        return "already-syncing";
+        return { kind: "already-syncing" };
       }
       const zotero = tx
         .update(zoteroPassages)
@@ -213,12 +215,9 @@ async function finishZoteroSync(
         parts.push(renamed(tx, owner, held, collectionName));
       }
       await tx.execute(sql`with ${sql.join(parts, sql.raw(", "))} select 1`);
-      return "synced";
+      return { kind: "saved" };
     },
-    owner,
   );
-  expireReads({ grimoires: [held.grimoireId] });
-  return outcome;
 }
 
 export type { FoundCollection };

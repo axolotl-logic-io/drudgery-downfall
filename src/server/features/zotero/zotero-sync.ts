@@ -22,6 +22,7 @@ import {
   finishZoteroSync,
 } from "@/server/features/zotero/zotero-sync-writes.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
+import type { WriteResult } from "@/server/shared/db/save-change.ts";
 import { systemNow } from "@/shared/clock.ts";
 
 async function readCollection(
@@ -75,13 +76,13 @@ async function syncZoteroPassage(
   grimoireId: GrimoireId,
   passageId: PassageId,
   now: Clock = systemNow,
-): Promise<"synced" | "missing" | "already-syncing" | SyncProblem> {
+): Promise<WriteResult<"missing" | "already-syncing" | SyncProblem>> {
   const held = await beginZoteroSync(owner, { grimoireId, passageId });
   if (typeof held === "string") {
     if (held === "missing") {
       expireReads({ accounts: [owner] });
     }
-    return held;
+    return { kind: held };
   }
   const { connection, zoteroUserId } = held;
   try {
@@ -95,7 +96,7 @@ async function syncZoteroPassage(
     }
     if (typeof found === "string") {
       await failZoteroSync(owner, held, found);
-      return found;
+      return { kind: found };
     }
     return await finishZoteroSync(owner, held, found);
   } catch (error) {

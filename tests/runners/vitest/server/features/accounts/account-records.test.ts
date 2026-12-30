@@ -1,9 +1,6 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test, vi } from "vitest";
-import {
-  doesWriteExpireRead,
-  tagsExpiredBy,
-} from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
+import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { emailedLoginToken } from "#tests/runners/vitest/server/shared/sign-in-link-test-kit.ts";
 import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import { addInvitee, addMember } from "#tests/shared/stored-members-test-kit.ts";
@@ -88,12 +85,12 @@ describe.for([
 });
 
 describe("users", () => {
-  test("a time zone that Postgres doesn't know expires nothing", async () => {
+  test("a time zone that Postgres doesn't know is refused", async () => {
     const user = await testUser();
 
-    await expect(
-      tagsExpiredBy(() => saveTimeZone(user.id, "Mars/Olympus_Mons")),
-    ).resolves.toStrictEqual(new Set());
+    await expect(saveTimeZone(user.id, "Mars/Olympus_Mons")).resolves.toMatchObject({
+      kind: expect.not.stringMatching("saved"),
+    });
   });
 
   test("endEverySession ends the user's sessions and sign-in links, and no one else's", async () => {

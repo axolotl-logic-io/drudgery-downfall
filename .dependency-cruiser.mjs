@@ -260,7 +260,7 @@ export default {
     {
       name: "rendering-without-writes",
       comment:
-        "Rendering cannot import server writes. Rendering can import current-user.ts, local-path.ts, and the modules named *-reads.ts. Submit writes through an action. Name a route handler that writes in this rule.",
+        "Rendering cannot import server writes. Rendering can import browser-access.ts, current-user.ts, local-path.ts, and the modules named *-reads.ts. Submit writes through an action. Name a route handler that writes in this rule.",
       from: {
         path: "^src/(app|web)/",
         pathNot:
@@ -268,7 +268,10 @@ export default {
       },
       to: {
         path: "^src/server/features/",
-        pathNot: ["-reads[.]ts$", "^src/server/features/accounts/(current-user|local-path)[.]ts$"],
+        pathNot: [
+          "-reads[.]ts$",
+          "^src/server/features/accounts/(browser-access|current-user|local-path)[.]ts$",
+        ],
       },
     },
   ].map((rule) => ({ ...rule, severity: "error" })),

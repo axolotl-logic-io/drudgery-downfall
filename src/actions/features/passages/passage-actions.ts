@@ -1,28 +1,26 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
 import type { z } from "zod";
+import { nameTaken, passageNameProblem } from "@/actions/features/passages/passage-name-problem.ts";
 import { draftOf } from "@/actions/shared/form-draft.ts";
-import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import {
-  nameReason,
-  recordRefusedInput,
-  requestedPlace,
-} from "@/actions/shared/requested-action.ts";
+  type InvalidInput,
+  type UserAction,
+  type UserActionContext,
+  userFormAction,
+} from "@/actions/shared/user-action.ts";
 import type { ActionName } from "@/domain/features/analytics/usage-event.ts";
 import {
   NAMED_PASSAGE_SETTINGS,
   PASSAGE_ID,
-  type PassageFormResult,
+  type SavedPassage,
 } from "@/domain/features/passages/passage.ts";
+import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
 import type { Translate } from "@/i18n/translate.ts";
-import { requireUser } from "@/server/features/accounts/current-user.ts";
-import { type ActionRecord, recordAction } from "@/server/features/analytics/record-action.ts";
 import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { ESSAY_WORD_GOAL_MAX } from "@/shared/constants/essays.ts";
-import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
 const PASSAGE_FORM = NAMED_PASSAGE_SETTINGS.extend({
@@ -31,9 +29,11 @@ const PASSAGE_FORM = NAMED_PASSAGE_SETTINGS.extend({
   destination: GRIMOIRE_ID.optional(),
 });
 
-type PassageDraft = Readonly<Record<string, string>>;
-
-function passageAction({ grimoireId, passageId, destination }: Partial<PassageDraft>): ActionName {
+function passageAction({
+  grimoireId,
+  passageId,
+  destination,
+}: Partial<Record<string, string>>): ActionName {
   if (passageId === undefined) {
     return "passage.create";
   }
@@ -43,79 +43,38 @@ function passageAction({ grimoireId, passageId, destination }: Partial<PassageDr
   return "passage.move";
 }
 
-function refusedForm(
-  t: Translate,
-  record: ActionRecord,
-  draft: PassageDraft,
-  { issues: [issue] }: z.ZodError,
-): PassageFormResult {
-  if (issue?.path[0] === "name") {
-    recordRefusedInput(record, nameReason(issue.message));
+function invalidForm(t: Translate, error: z.ZodError): InvalidInput {
+  const field = error.issues[0]?.path[0];
+  if (field === "name") {
+    return passageNameProblem(t, error);
+  }
+  if (field === "wordGoal") {
     return {
-      kind: "name-problem",
-      draft,
-      nameProblem: t("passages.nameProblem", {
-        problem: issue.message,
-        max: PASSAGE_WORD_MAX,
-      }),
+      text: t("essay.invalidWordGoal", { max: ESSAY_WORD_GOAL_MAX }),
+      reason: "out-of-range",
+      field: "wordGoal",
     };
   }
-  if (issue?.path[0] === "wordGoal") {
-    recordRefusedInput(record, "out-of-range");
-    return {
-      kind: "problem",
-      draft,
-      error: t("essay.invalidWordGoal", { max: ESSAY_WORD_GOAL_MAX }),
-    };
-  }
-  recordRefusedInput(record, "invalid-input");
-  return {
-    kind: "problem",
-    draft,
-    error: t("passages.changeProblems.invalid"),
-  };
+  return { text: t("passages.changeProblems.invalid"), reason: "invalid-input" };
 }
 
 async function saveForm(
-  t: Translate,
-  record: ActionRecord,
-  draft: PassageDraft,
-): Promise<PassageFormResult> {
-  record.at(requestedPlace(draft));
-  const input = PASSAGE_FORM.safeParse(draft);
-  if (!input.success) {
-    return refusedForm(t, record, draft, input.error);
-  }
-  const user = await requireUser();
-  record.by(user.id);
-  const { grimoireId, passageId, destination, ...settings } = input.data;
-  const outcome = await savePassage(user.id, grimoireId, settings, {
-    passageId,
-    destination,
-  });
+  { t, user, record, refuse }: UserActionContext,
+  { grimoireId, passageId, destination, ...settings }: z.infer<typeof PASSAGE_FORM>,
+): Promise<ActionResult<SavedPassage>> {
+  const outcome = await savePassage(user.id, grimoireId, settings, { passageId, destination });
   switch (outcome.kind) {
     case "saved":
       break;
     case "name-taken":
-      record.refused("name-taken");
-      return {
-        kind: "name-problem",
-        draft,
-        nameProblem: t("passages.nameTaken", {
-          grimoire: outcome.grimoireName,
-          passage: outcome.passageName.trim(),
-        }),
-      };
+      return refuse("name-taken", nameTaken(t, outcome), "name");
     case "missing":
-      record.refused("missing");
-      return { kind: "problem", draft, error: t("passages.unavailable") };
+      return refuse("missing", t("passages.unavailable"));
     default:
-      record.refused(outcome.kind === "invalid" ? "invalid-input" : outcome.kind);
-      return {
-        kind: "problem",
-        draft,
-        error: t(`passages.changeProblems.${outcome.kind}`),
-      };
+      return refuse(
+        outcome.kind === "invalid" ? "invalid-input" : outcome.kind,
+        t(`passages.changeProblems.${outcome.kind}`),
+      );
   }
   const { passage } = outcome;
   record.saved();
@@ -129,17 +88,15 @@ async function saveForm(
   return { kind: "saved" };
 }
 
-async function savePassageAction(form: FormData): Promise<PassageFormResult> {
-  const t = await getTranslations();
-  const draft = draftOf(form);
-  const action = passageAction(draft);
-  return await refuseAppError(
-    () => recordAction(action, (record) => saveForm(t, record, draft)),
-    (error) => ({ kind: "problem", draft, error }),
-    action === "passage.create"
-      ? t("grimoireOverview.newPassage.failed")
-      : t("passages.saveFailed"),
+async function savePassageAction(form: FormData): Promise<ActionResult<SavedPassage>> {
+  const name = passageAction(draftOf(form));
+  const failed =
+    name === "passage.create" ? "grimoireOverview.newPassage.failed" : "passages.saveFailed";
+  const save: UserAction<FormData, ActionResult<SavedPassage>> = userFormAction(
+    { name, schema: PASSAGE_FORM, failed, invalid: invalidForm },
+    saveForm,
   );
+  return await save(form);
 }
 
 export { savePassageAction };

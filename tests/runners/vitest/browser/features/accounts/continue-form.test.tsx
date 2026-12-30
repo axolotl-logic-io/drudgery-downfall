@@ -14,7 +14,6 @@ import { chooseOption } from "#tests/runners/vitest/browser/shared/stable/combob
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
-import type { FormState } from "@/domain/shared/form-state.ts";
 import { SiteTextProvider } from "@/i18n/site-text-provider.tsx";
 import { DEFAULT_TIME_ZONE, USER_NAME_MAX } from "@/shared/constants/accounts.ts";
 import { ContinueForm } from "@/web/features/accounts/continue-form.tsx";
@@ -49,14 +48,15 @@ describe("the form that continues from a link", () => {
 
     expect(form.get("timeZone")).toBe("Pacific/Auckland");
 
-    sent.answer({ kind: "idle" });
+    sent.answer({ kind: "problem", text: t("linkPage.continueFailed") });
   });
 
   test("a name over the limit stays in the field, which says how to fix it", async () => {
     const long = "f".repeat(USER_NAME_MAX + 1);
     vi.mocked(continueSignInAction).mockResolvedValueOnce({
-      kind: "invalid",
-      message: t("account.nameProblems.too-long", { max: USER_NAME_MAX }),
+      kind: "problem",
+      text: t("account.nameProblems.too-long", { max: USER_NAME_MAX }),
+      field: "name",
     });
     await render(signUpForm());
     const name = page.getByRole(...named("textbox", t("account.nameLabel")));
@@ -80,16 +80,17 @@ describe("the form that continues from a link", () => {
   test.for([
     {
       answer: "a refused name",
-      reply: (): Promise<FormState<never, "invalid" | "error">> =>
+      reply: (): ReturnType<typeof continueSignInAction> =>
         Promise.resolve({
-          kind: "invalid",
-          message: t("account.nameProblems.multi-line"),
+          kind: "problem",
+          text: t("account.nameProblems.multi-line"),
+          field: "name",
         }),
       message: t("account.nameProblems.multi-line"),
     },
     {
       answer: "no answer",
-      reply: (): Promise<FormState<never, "invalid" | "error">> =>
+      reply: (): ReturnType<typeof continueSignInAction> =>
         Promise.reject(new TypeError("Failed to fetch")),
       message: t("linkPage.continueFailed"),
     },

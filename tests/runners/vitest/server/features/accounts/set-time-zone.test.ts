@@ -29,8 +29,9 @@ describe("setting a time zone", () => {
       await expect(
         setTimeZoneAction({ kind: "idle" }, formOf({ timeZone })),
       ).resolves.toStrictEqual({
-        kind: "invalid",
-        message: t("account.timeZoneUnknown"),
+        kind: "problem",
+        field: "timeZone",
+        text: t("account.timeZoneUnknown"),
       });
       expect((await findUserByEmail(user.email))?.timeZone).toBe("UTC");
     },

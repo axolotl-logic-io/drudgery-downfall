@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { isFromThisSite, readSmallJson } from "@/server/features/analytics/small-json.ts";
+import { isFromThisSite } from "@/server/features/accounts/browser-access.ts";
+import { readSmallJson } from "@/server/features/analytics/small-json.ts";
 
 const LIMIT = 20;
 

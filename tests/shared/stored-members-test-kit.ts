@@ -34,7 +34,7 @@ async function addInvitee(owner: User, grimoireId: GrimoireId, user: User): Prom
 
 async function addMember(owner: User, grimoireId: GrimoireId, user: User): Promise<void> {
   await addInvitee(owner, grimoireId, user);
-  if ((await answerInvitation(user.id, grimoireId, "accept")) !== "accepted") {
+  if ((await answerInvitation(user.id, grimoireId, "accept")).kind !== "saved") {
     throw new Error("The member's invitation wasn't accepted");
   }
 }
@@ -45,7 +45,7 @@ async function addRemovedMember(owner: User, grimoireId: GrimoireId, user: User)
     grimoireId,
     person: user.id,
   });
-  if (outcome !== "member") {
+  if (outcome.kind !== "saved") {
     throw new Error("The member wasn't removed");
   }
 }

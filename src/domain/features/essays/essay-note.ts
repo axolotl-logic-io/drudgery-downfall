@@ -25,5 +25,5 @@ interface NoteProblem extends ActionProblem {
 
 type NoteAnswer = SavedNote | NoteProblem;
 
-export type { EssayNote, NoteAnswer, RemovedNote };
+export type { EssayNote, NoteAnswer, RemovedNote, SavedNote };
 export { REMOVED_NOTE };

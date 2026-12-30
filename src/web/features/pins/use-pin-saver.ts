@@ -4,7 +4,7 @@ import { useCallback, useLayoutEffect, useOptimistic, useRef } from "react";
 import type { PinChange, PinEdge } from "@/domain/features/passages/passage-pin-layout.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
-import { useRequest } from "@/web/shared/use-request.ts";
+import { useAction } from "@/web/shared/use-action.ts";
 
 interface PinSaver<Id extends string, Pin, Change> {
   readonly pins: readonly Pin[];
@@ -30,7 +30,7 @@ function usePinSaver<Id extends string, Pin extends { readonly id: Id }, Change 
   readonly failed: string;
 }): PinSaver<Id, Pin, Change> {
   const [pins, changePins] = useOptimistic(saved, reduce);
-  const { request } = useRequest(failed);
+  const { run } = useAction(failed);
   const unpinnedRef = useRef<Id | undefined>(undefined);
   useLayoutEffect(() => {
     const id = unpinnedRef.current;
@@ -46,10 +46,12 @@ function usePinSaver<Id extends string, Pin extends { readonly id: Id }, Change 
   });
   const save = useCallback(
     (change: Change | PinChange<Id>, send: () => Promise<ActionResult>): Promise<boolean> =>
-      request(send, () => {
-        changePins(change);
+      run(send, {
+        show: () => {
+          changePins(change);
+        },
       }),
-    [changePins, request],
+    [changePins, run],
   );
   function pin(id: Id, isPinned: boolean): void {
     if (!isPinned) {

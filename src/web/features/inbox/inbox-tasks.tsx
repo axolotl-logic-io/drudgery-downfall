@@ -7,11 +7,8 @@ import type { InboxTask, SnoozeChange } from "@/domain/features/inbox/inbox-task
 import { awakeTasks, withInboxChange } from "@/rules/features/inbox/inbox.ts";
 import { Button } from "@/web/base/button.tsx";
 import { Icon } from "@/web/base/icon.tsx";
-import {
-  useGrimoireAction,
-  useGrimoireActionNotification,
-} from "@/web/features/grimoires/use-grimoire-action.ts";
 import { InboxContext, useInboxTasks } from "@/web/features/inbox/inbox-context.ts";
+import { useAction } from "@/web/shared/use-action.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
 
 // The Inbox's list and its card's header show the same unsaved changes.
@@ -24,16 +21,14 @@ function InboxTasks({
 }): JSX.Element {
   const t = useTranslations();
   const [shown, showChange] = useOptimistic(tasks, withInboxChange);
-  const report = useGrimoireActionNotification();
-  const { start } = useGrimoireAction(changeSnoozesAction, t("inbox.failed"));
+  const { start } = useAction(t("inbox.failed"));
 
   function unsnoozeAll(): void {
     const change: SnoozeChange = { kind: "unsnooze-all" };
-    start(change, {
+    start(() => changeSnoozesAction(change), {
       show: () => {
         showChange(change);
       },
-      report,
     });
   }
 

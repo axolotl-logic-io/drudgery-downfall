@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { readGrimoirePins } from "#tests/runners/vitest/server/shared/grimoire-list-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
@@ -37,7 +38,7 @@ describe("personal grimoire pins", () => {
     ).resolves.toStrictEqual({
       kind: "saved",
     });
-    await expect(pinGrimoire(her.id, first.id, true)).resolves.toBe("unchanged");
+    await expect(pinGrimoire(her.id, first.id, true)).resolves.toStrictEqual({ kind: "unchanged" });
     expect((await read()).map(({ id }) => id)).toStrictEqual([first.id, second.id]);
     await expect(
       doesWriteExpireRead(read, () =>
@@ -84,7 +85,9 @@ describe("personal grimoire pins", () => {
       ),
     ).resolves.toBe(true);
     expect(pinRows(await read())).toStrictEqual([[first.id], [second.id, third.id]]);
-    await expect(placeGrimoirePin(her.id, { grimoireId: first.id })).resolves.toBe("saved");
+    await expect(placeGrimoirePin(her.id, { grimoireId: first.id })).resolves.toStrictEqual({
+      kind: "saved",
+    });
     expect(pinRows(await read())).toStrictEqual([[second.id], [third.id, first.id]]);
   });
 
@@ -101,12 +104,12 @@ describe("personal grimoire pins", () => {
 
     await expect(
       doesWriteExpireRead(read, () =>
-        setGrimoirePinPassagesAction(source.id, [ideas.id, tasks.id]),
+        setGrimoirePinPassagesAction({ grimoireId: source.id, passageIds: [ideas.id, tasks.id] }),
       ),
     ).resolves.toBe(true);
     await expect(
-      setGrimoirePinPassagesAction(source.id, [foreign.tasks.id]),
-    ).resolves.toStrictEqual({ kind: "problem" });
+      setGrimoirePinPassagesAction({ grimoireId: source.id, passageIds: [foreign.tasks.id] }),
+    ).resolves.toStrictEqual({ kind: "problem", text: t("grimoiresPage.failed") });
     await expect(read()).resolves.toStrictEqual([
       { id: source.id, row: null, shownPassageIds: [ideas.id, tasks.id] },
     ]);
@@ -123,7 +126,9 @@ describe("personal grimoire pins", () => {
     await expect(read()).resolves.toStrictEqual([
       { id: source.id, row: null, shownPassageIds: [tasks.id] },
     ]);
-    await expect(setGrimoirePinPassagesAction(source.id, [])).resolves.toStrictEqual({
+    await expect(
+      setGrimoirePinPassagesAction({ grimoireId: source.id, passageIds: [] }),
+    ).resolves.toStrictEqual({
       kind: "saved",
     });
     await expect(read()).resolves.toStrictEqual([
@@ -146,9 +151,7 @@ describe("personal grimoire pins", () => {
     await expect(read()).resolves.toStrictEqual([]);
     await expect(
       changeGrimoirePinAction({ kind: "pin", id: grimoire.id, pinned: false }),
-    ).resolves.toStrictEqual({
-      kind: "problem",
-    });
+    ).resolves.toStrictEqual({ kind: "problem", text: t("grimoiresPage.failed") });
     await expect(
       doesWriteExpireRead(read, () => changeGrimoireStatus(other.id, grimoire.id, "active")),
     ).resolves.toBe(true);
@@ -167,17 +170,16 @@ describe("personal grimoire pins", () => {
     await expect(read()).resolves.toStrictEqual([]);
     await expect(
       changeGrimoirePinAction({ kind: "pin", id: grimoire.id, pinned: true }),
-    ).resolves.toStrictEqual({
-      kind: "problem",
-    });
+    ).resolves.toStrictEqual({ kind: "problem", text: t("grimoiresPage.failed") });
     await expect(changeGrimoirePinAction({ kind: "move", id: grimoire.id })).resolves.toStrictEqual(
       {
         kind: "problem",
+        text: t("grimoiresPage.failed"),
       },
     );
-    await expect(setGrimoirePinPassagesAction(grimoire.id, [])).resolves.toStrictEqual({
-      kind: "problem",
-    });
+    await expect(
+      setGrimoirePinPassagesAction({ grimoireId: grimoire.id, passageIds: [] }),
+    ).resolves.toStrictEqual({ kind: "problem", text: t("grimoiresPage.failed") });
 
     await addMember(other, grimoire.id, her);
 
@@ -193,16 +195,16 @@ describe("personal grimoire pins", () => {
     await pinGrimoire(her.id, grimoire.id, true);
 
     await expect(
-      setGrimoirePinPassagesAction(
-        grimoire.id,
-        Array.from({ length: 200 }, () => tasks.id),
-      ),
+      setGrimoirePinPassagesAction({
+        grimoireId: grimoire.id,
+        passageIds: Array.from({ length: 200 }, () => tasks.id),
+      }),
     ).resolves.toStrictEqual({ kind: "saved" });
     await expect(
-      setGrimoirePinPassagesAction(
-        grimoire.id,
-        Array.from({ length: 201 }, () => ideas.id),
-      ),
+      setGrimoirePinPassagesAction({
+        grimoireId: grimoire.id,
+        passageIds: Array.from({ length: 201 }, () => ideas.id),
+      }),
     ).resolves.toStrictEqual({
       kind: "problem",
       text: t("grimoiresPage.failed"),
@@ -220,11 +222,13 @@ describe("personal grimoire pins", () => {
       doesWriteExpireRead(
         () => readGrimoirePins(her.id),
         () =>
-          changeGrimoirePinAction({
-            kind: "pin",
-            id: crypto.randomUUID(),
-            pinned: true,
-          }),
+          changeGrimoirePinAction(
+            sentRequest({
+              kind: "pin",
+              id: crypto.randomUUID(),
+              pinned: true,
+            }),
+          ),
       ),
     ).resolves.toBe(true);
   });
@@ -233,14 +237,14 @@ describe("personal grimoire pins", () => {
     const { her, herData } = await twoUsers();
     const grimoire = await herData.grimoire();
     const pin = { kind: "pin", id: grimoire.id, pinned: true };
-    await expect(changeGrimoirePinAction(pin)).resolves.toStrictEqual({
+    await expect(changeGrimoirePinAction(sentRequest(pin))).resolves.toStrictEqual({
       kind: "saved",
     });
 
     await expect(
       doesWriteExpireRead(
         () => readGrimoirePins(her.id),
-        () => changeGrimoirePinAction(pin),
+        () => changeGrimoirePinAction(sentRequest(pin)),
       ),
     ).resolves.toBe(true);
   });

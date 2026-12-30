@@ -27,7 +27,7 @@ async function placeTask(
   { grimoireId, passageId }: PassageAddress,
   { id, before }: ChangeOf<"place">,
 ): Promise<RefusedChange | SavedChange> {
-  if ((await lockGrimoires(tx, user, [grimoireId])) === "missing") {
+  if ((await lockGrimoires(tx, user, [grimoireId])) === undefined) {
     return "missing";
   }
   const [row] = await readStatement(

@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { describe, expect, test, vi } from "vitest";
 import { readInbox } from "#tests/runners/vitest/server/shared/home-reads-test-kit.ts";
 import { signInAs } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { readTasksNow, startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
@@ -88,7 +89,7 @@ describe("the Prioritize flag", () => {
     const request = await lastWins(user.id);
     signInAs(user);
 
-    await expect(ratePairAction(request)).resolves.toStrictEqual({
+    await expect(ratePairAction(sentRequest(request))).resolves.toStrictEqual({
       kind: "problem",
       text: t("priorities.failed"),
     });
@@ -96,7 +97,7 @@ describe("the Prioritize flag", () => {
 
     signInAs({ ...user, isPrioritizeOn: true });
 
-    await expect(ratePairAction(request)).resolves.toStrictEqual({
+    await expect(ratePairAction(sentRequest(request))).resolves.toStrictEqual({
       kind: "saved",
     });
     await expect(savedMatches(user.id)).resolves.toBe(2);
@@ -107,7 +108,7 @@ describe("the Prioritize flag", () => {
     await twoTasks(user);
     await setPrioritize(user.id, true);
     signInAs({ ...user, isPrioritizeOn: true });
-    await ratePairAction(await lastWins(user.id));
+    await ratePairAction(sentRequest(await lastWins(user.id)));
     await setPrioritize(user.id, false);
 
     await expect(savedMatches(user.id)).resolves.toBe(2);
@@ -123,7 +124,7 @@ describe("the Prioritize flag", () => {
 
     await setPrioritize(user.id, true);
     signInAs({ ...user, isPrioritizeOn: true });
-    await ratePairAction(await lastWins(user.id));
+    await ratePairAction(sentRequest(await lastWins(user.id)));
 
     await expect(savedMatches(user.id)).resolves.toBe(2);
     await expect(passageOrder(user.id, grimoire)).resolves.toStrictEqual(usual);

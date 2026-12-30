@@ -7,7 +7,7 @@ import type { Transaction } from "@/server/shared/db/client.ts";
 import { lockedGrimoires, lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
 import { integersById } from "@/server/shared/db/integers-by-id.ts";
 import { passageOpenTo } from "@/server/shared/db/owner-scope.ts";
-import { writePins } from "@/server/shared/db/pin-write.ts";
+import { saveChange } from "@/server/shared/db/save-change.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { withPinChange } from "@/shared/features/passages/passage-pin-layout.ts";
 
@@ -18,9 +18,9 @@ function pinPassage(
   shouldPin: boolean,
 ): Promise<PinResult> {
   const changed = { grimoires: [grimoireId] };
-  return writePins("pinPassage", user, changed, async (tx) => {
-    if ((await lockGrimoires(tx, user, [grimoireId])) === "missing") {
-      return "missing";
+  return saveChange({ name: "pinPassage", user, changed }, async (tx): Promise<PinResult> => {
+    if ((await lockGrimoires(tx, user, [grimoireId])) === undefined) {
+      return { kind: "missing" };
     }
     let pinnedPosition = sql`null`;
     if (shouldPin) {
@@ -49,12 +49,12 @@ function pinPassage(
     `);
     const [row] = rows;
     if (row === undefined) {
-      return "missing";
+      return { kind: "missing" };
     }
     if (row.saved) {
-      return "saved";
+      return { kind: "saved" };
     }
-    return "unchanged";
+    return { kind: "unchanged" };
   });
 }
 
@@ -103,49 +103,52 @@ function placePinnedPassage(
   },
 ): Promise<PinResult> {
   const changed = { grimoires: [grimoireId] };
-  return writePins("placePinnedPassage", user, changed, async (tx) => {
-    const pins = await lockPins(tx, user, grimoireId);
-    const ids = pins.map(({ id }) => id);
-    if (!ids.includes(passageId) || (target !== undefined && !ids.includes(target))) {
-      return "missing";
-    }
-    const arranged = withPinChange(pins, {
-      kind: "move",
-      id: passageId,
-      target,
-      edge,
-    });
-    const open = and(
-      eq(passages.grimoireId, grimoireId),
-      inArray(passages.id, ids),
-      passageOpenTo(user),
-    );
-    if (arranged === pins) {
-      const still = await tx.select({ id: passages.id }).from(passages).where(open);
-      if (still.length === 0) {
-        return "missing";
+  return saveChange(
+    { name: "placePinnedPassage", user, changed },
+    async (tx): Promise<PinResult> => {
+      const pins = await lockPins(tx, user, grimoireId);
+      const ids = pins.map(({ id }) => id);
+      if (!ids.includes(passageId) || (target !== undefined && !ids.includes(target))) {
+        return { kind: "missing" };
       }
-      return "unchanged";
-    }
-    const saved = await tx
-      .update(passages)
-      .set({
-        pinnedPosition: integersById(
-          passages.id,
-          arranged.map(({ id }, position) => [id, position]),
-        ),
-        pinnedRow: integersById(
-          passages.id,
-          arranged.map(({ id, row }) => [id, row]),
-        ),
-      })
-      .where(open)
-      .returning({ id: passages.id });
-    if (saved.length === 0) {
-      return "missing";
-    }
-    return "saved";
-  });
+      const arranged = withPinChange(pins, {
+        kind: "move",
+        id: passageId,
+        target,
+        edge,
+      });
+      const open = and(
+        eq(passages.grimoireId, grimoireId),
+        inArray(passages.id, ids),
+        passageOpenTo(user),
+      );
+      if (arranged === pins) {
+        const still = await tx.select({ id: passages.id }).from(passages).where(open);
+        if (still.length === 0) {
+          return { kind: "missing" };
+        }
+        return { kind: "unchanged" };
+      }
+      const saved = await tx
+        .update(passages)
+        .set({
+          pinnedPosition: integersById(
+            passages.id,
+            arranged.map(({ id }, position) => [id, position]),
+          ),
+          pinnedRow: integersById(
+            passages.id,
+            arranged.map(({ id, row }) => [id, row]),
+          ),
+        })
+        .where(open)
+        .returning({ id: passages.id });
+      if (saved.length === 0) {
+        return { kind: "missing" };
+      }
+      return { kind: "saved" };
+    },
+  );
 }
 
 export { pinPassage, placePinnedPassage };

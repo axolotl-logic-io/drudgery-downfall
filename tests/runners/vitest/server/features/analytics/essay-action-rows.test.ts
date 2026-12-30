@@ -4,6 +4,7 @@ import {
   forgetSessionCookie,
   signIn,
 } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { readEssayNotes } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import {
   changeOutlineAction,
@@ -25,6 +26,7 @@ import {
   failed,
   failNextWrite,
   MARK,
+  nextMoment,
   refused,
   saved,
   signedOutCount,
@@ -124,7 +126,7 @@ describe(changeOutlineAction, () => {
   test.for(OUTLINE_CASES)("records the %s", async ([, expected, change]) => {
     const here = await essay();
     const { owner, address, place } = here;
-    await changeOutlineAction({ ...address, change: change(here) });
+    await changeOutlineAction(sentRequest({ ...address, change: change(here) }));
 
     expect((await actionRows(owner.id)).at(-1)).toMatchObject({
       ...expected,
@@ -167,7 +169,7 @@ describe(saveParagraphAction, () => {
   test.for(PARAGRAPH_CASES)("records the %s", async ([, expected, change]) => {
     const here = await essay();
     const { owner, address, place } = here;
-    await saveParagraphAction({ ...address, change: change(here) });
+    await saveParagraphAction(sentRequest({ ...address, change: change(here) }));
 
     expect((await actionRows(owner.id)).at(-1)).toMatchObject({
       ...expected,
@@ -180,9 +182,9 @@ describe(saveParagraphAction, () => {
     const { owner, address, place } = await essay();
     const before = (await actionRows(owner.id)).length;
     const change = { place: { kind: "end" }, text: `${MARK} again.` };
-    await saveParagraphAction({ ...address, change });
-    await saveParagraphAction({ ...address, change });
-    await saveParagraphAction({ ...address, change });
+    await saveParagraphAction(sentRequest({ ...address, change }));
+    await saveParagraphAction(sentRequest({ ...address, change }));
+    await saveParagraphAction(sentRequest({ ...address, change }));
 
     expect((await actionRows(owner.id)).slice(before)).toMatchObject([
       { ...saved(PARAGRAPH), ...place, count: 3 },
@@ -197,7 +199,7 @@ describe(saveEssayNoteAction, () => {
     const { owner, address, place } = await essay();
     const before = (await actionRows(owner.id)).length;
     function save(fields: object): Promise<NoteAnswer> {
-      return saveEssayNoteAction({ ...address, ...fields });
+      return saveEssayNoteAction(sentRequest({ ...address, ...fields }));
     }
     await save({ text: `${MARK} note` });
     const [note] = await readEssayNotes(owner.id, address);
@@ -209,6 +211,7 @@ describe(saveEssayNoteAction, () => {
     await save({ id, opened: `${MARK} edited`, text: MARK });
     await save({ undo: "undo" in removed ? removed.undo : undefined });
     await save({ text: " " });
+    await nextMoment();
     await save({ text: 1 });
 
     expect((await actionRows(owner.id)).slice(before)).toMatchObject([
@@ -225,7 +228,7 @@ describe(removeEssayAction, () => {
   test("records an address that isn't one, and a failure", async () => {
     const { owner, address, place } = await essay();
     const before = (await actionRows(owner.id)).length;
-    await removeEssayAction({ ...address, essayId: MARK });
+    await removeEssayAction(sentRequest({ ...address, essayId: MARK }));
     await failNextWrite();
     await removeEssayAction(address);
 
@@ -270,10 +273,10 @@ describe("an essay's writes that can't be saved", () => {
       const change = "change" in fields ? { ...fields.change, id: first.id, text } : undefined;
       const request = { ...address, text, change };
       await failNextWrite(action === NOTE ? "insert" : "transaction");
-      await act(request);
+      await act(sentRequest(request));
       const count = await signedOutCount(action);
       forgetSessionCookie();
-      await act(request);
+      await act(sentRequest(request));
 
       expect((await actionRows(owner.id)).slice(before)).toMatchObject([
         { ...failed(action), ...place },

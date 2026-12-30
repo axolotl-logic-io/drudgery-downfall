@@ -7,9 +7,9 @@ import { hexSha256 } from "@/server/shared/crypto.ts";
 import { getDb, type Transaction } from "@/server/shared/db/client.ts";
 import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
-import { expireAfterWrite, expireReads } from "@/server/shared/db/read-cache.ts";
+import { expireReads } from "@/server/shared/db/read-cache.ts";
+import { saveChange, type WriteResult } from "@/server/shared/db/save-change.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
-import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
 const UUID_HASH =
@@ -46,61 +46,42 @@ async function updateLockedGrimoire(
   user: UserId,
   id: GrimoireId,
   change: { readonly name: GrimoireName } | { readonly status: GrimoireStatus },
-): Promise<"saved" | "missing"> {
+): Promise<WriteResult> {
   const updated = await tx
     .update(grimoires)
     .set(change)
     .where(and(eq(grimoires.id, id), grimoireOpenTo(user)))
     .returning({ id: grimoires.id });
-  if (updated.length === 0) {
-    return "missing";
-  }
-  return "saved";
+  return { kind: updated.length === 0 ? "missing" : "saved" };
 }
 
-async function renameGrimoire(
-  user: UserId,
-  id: GrimoireId,
-  name: GrimoireName,
-): Promise<"saved" | "missing"> {
-  const outcome = await writeTransaction(
-    "renameGrimoire",
-    async (tx): Promise<"saved" | "missing"> => {
-      if ((await lockGrimoires(tx, user, [id])) === "missing") {
-        return "missing";
-      }
-      return await updateLockedGrimoire(tx, user, id, { name });
-    },
-    user,
-  );
-  if (outcome === "saved") {
-    expireReads({ accounts: [user], grimoires: [id] });
-  }
-  return outcome;
+function renameGrimoire(user: UserId, id: GrimoireId, name: GrimoireName): Promise<WriteResult> {
+  const changed = { accounts: [user], grimoires: [id] };
+  return saveChange({ name: "renameGrimoire", user, changed }, async (tx): Promise<WriteResult> => {
+    if ((await lockGrimoires(tx, user, [id])) === undefined) {
+      return { kind: "missing" };
+    }
+    return await updateLockedGrimoire(tx, user, id, { name });
+  });
 }
 
-async function changeGrimoireStatus(
+function changeGrimoireStatus(
   user: UserId,
   id: GrimoireId,
   status: GrimoireStatus,
-): Promise<"saved" | "missing"> {
-  const outcome = await writeTransaction(
-    "changeGrimoireStatus",
-    async (tx): Promise<"saved" | "missing"> => {
+): Promise<WriteResult> {
+  const changed = { accounts: [user], grimoires: [id] };
+  return saveChange(
+    { name: "changeGrimoireStatus", user, changed },
+    async (tx): Promise<WriteResult> => {
       const fighters = await lockGrimoires(tx, user, [id]);
-      if (fighters === "missing") {
-        return "missing";
+      if (fighters === undefined) {
+        return { kind: "missing" };
       }
       await saveEndedFights(tx, fighters);
       return await updateLockedGrimoire(tx, user, id, { status });
     },
-    user,
   );
-  expireAfterWrite(user, outcome === "saved", {
-    accounts: [user],
-    grimoires: [id],
-  });
-  return outcome;
 }
 
 export { changeGrimoireStatus, renameGrimoire, startGrimoire };

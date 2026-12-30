@@ -1,7 +1,7 @@
 import { isAPIError } from "better-auth/api";
 import { and, eq } from "drizzle-orm";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { countRequest } from "@/server/features/accounts/rate-limits.ts";
+import { countSender } from "@/server/features/accounts/rate-limits.ts";
 import { requestHeaders } from "@/server/features/accounts/sessions.ts";
 import { readAnalyticsSettingsNow } from "@/server/features/analytics/analytics-settings-reads.ts";
 import { cliAuth } from "@/server/features/cli/cli-auth.ts";
@@ -12,7 +12,7 @@ import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 import { CLI_CALLBACK_HOST } from "@/shared/constants/cli.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
-const DEVICE_LIMIT = { requests: 10, windowMinutes: 15 } as const;
+const DEVICE_LIMIT = { name: "cli-device", requests: 10, windowMinutes: 15 } as const;
 
 // People copy a code with spaces or a hyphen in it.
 const BETWEEN_CHARACTERS = /[^a-z\d]/giu;
@@ -73,8 +73,7 @@ async function approveCliDevice(user: UserId, typed: string, now: Date): Promise
   return await withAppErrors(
     "approveCliDevice",
     async () => {
-      const key = `cli-device:account:${user}`;
-      if ((await countRequest(key, DEVICE_LIMIT, now)) === "limited") {
+      if ((await countSender(DEVICE_LIMIT, user, now)) === "limited") {
         return "limited";
       }
       const headers = await requestHeaders();

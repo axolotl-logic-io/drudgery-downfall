@@ -74,8 +74,8 @@ describe("new Zotero List passages at the same time", () => {
     );
 
     expect([floods, droughts]).toStrictEqual([
-      saved({ kind: "added", id: expect.any(String) }),
-      saved({ kind: "added", id: expect.any(String) }),
+      saved({ kind: "saved", id: expect.any(String) }),
+      saved({ kind: "saved", id: expect.any(String) }),
     ]);
     expect(again).toMatchObject({
       value: { kind: "name-taken", passageName: "Floods" },
@@ -122,7 +122,7 @@ describe("settings of Zotero Lists at the same time", () => {
       () => save(floods, "Lakes", false),
     );
 
-    expect([first, third]).toStrictEqual([saved("saved"), saved("saved")]);
+    expect([first, third]).toStrictEqual([saved({ kind: "saved" }), saved({ kind: "saved" })]);
     expect(second).toMatchObject({
       value: { kind: "name-taken", passageName: "Rivers" },
     });
@@ -155,13 +155,13 @@ describe("changes to Zotero Lists while a paragraph save is open", () => {
           { grimoireId, passageId },
           { name: "Rivers", checkable: true },
         ),
-      ).resolves.toBe("saved");
+      ).resolves.toStrictEqual({ kind: "saved" });
       await expect(
         importZoteroCollection(owner.id, grimoireId, {
           collectionKey,
           checkable: false,
         }),
-      ).resolves.toMatchObject({ kind: "added" });
+      ).resolves.toMatchObject({ kind: "saved" });
     });
   });
 });

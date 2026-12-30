@@ -118,13 +118,13 @@ function useDraftNavigation(
       }
     }
 
-    globalThis.addEventListener("beforeunload", unload);
-    document.addEventListener("click", follow, true);
-    globalThis.addEventListener("popstate", interrupt, true);
+    const listening = new AbortController();
+    const { signal } = listening;
+    globalThis.addEventListener("beforeunload", unload, { signal });
+    document.addEventListener("click", follow, { capture: true, signal });
+    globalThis.addEventListener("popstate", interrupt, { capture: true, signal });
     return (): void => {
-      globalThis.removeEventListener("beforeunload", unload);
-      document.removeEventListener("click", follow, true);
-      globalThis.removeEventListener("popstate", interrupt, true);
+      listening.abort();
     };
   }, [hasUnsavedChanges]);
 

@@ -3,14 +3,14 @@
 import { useTranslations } from "next-intl";
 import type { JSX, ReactNode } from "react";
 import { disconnectZoteroAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
-import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
+import type { DisconnectedZotero } from "@/domain/features/zotero/zotero-setup.ts";
 import { Button } from "@/web/base/button.tsx";
 import { ConfirmDialog } from "@/web/base/confirm-dialog.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { Heading } from "@/web/base/typography.tsx";
 import { KeyWarning } from "@/web/features/zotero/key-warning.tsx";
+import { useAction } from "@/web/shared/use-action.ts";
 import { useNotification } from "@/web/shared/use-notification.ts";
-import { useRequest } from "@/web/shared/use-request.ts";
 
 type StepState = "done" | "now" | "later";
 
@@ -49,20 +49,16 @@ function SetupStep({
 
 function ConnectedStep({ username }: { readonly username: string }): JSX.Element {
   const t = useTranslations();
-  const { busy, request } = useRequest(t("zotero.setup.disconnectFailed"));
+  const { busy, start } = useAction(t("zotero.setup.disconnectFailed"));
   const notify = useNotification();
   function disconnect(): void {
-    reportAsyncEventFailure(
-      request(async () => {
-        const result = await disconnectZoteroAction();
-        if (result.kind === "saved" && !result.revoked) {
-          notify(<KeyWarning>{t("zotero.setup.keyKept")}</KeyWarning>, {
-            error: true,
-          });
+    start(() => disconnectZoteroAction(), {
+      onSaved: ({ revoked }: DisconnectedZotero): void => {
+        if (!revoked) {
+          notify(<KeyWarning>{t("zotero.setup.keyKept")}</KeyWarning>, { error: true });
         }
-        return result;
-      }),
-    );
+      },
+    });
   }
   const title = (
     <>

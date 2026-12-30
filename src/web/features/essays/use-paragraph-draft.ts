@@ -1,6 +1,6 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { type TransitionStartFunction, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { saveParagraphAction } from "@/actions/features/essays/essay-actions.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
@@ -52,7 +52,6 @@ interface ParagraphDraft {
   readonly draft: string;
   readonly canSave: boolean;
   readonly busy: boolean;
-  readonly startSave: TransitionStartFunction;
   readonly conflict: ParagraphConflict | undefined;
   readonly problem: string | undefined;
   readonly edit: (text: string) => void;
@@ -258,7 +257,6 @@ function useParagraphDraft(
     draft,
     canSave: (hasUnsavedChanges || saved === undefined) && conflict === undefined,
     busy,
-    startSave,
     conflict,
     problem,
     edit: setDraft,

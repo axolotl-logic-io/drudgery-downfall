@@ -71,8 +71,9 @@ describe(CliDeviceForm, () => {
 
   test("keeps a refused code in the field, which says what is wrong", async () => {
     vi.mocked(approveDeviceAction).mockResolvedValueOnce({
-      kind: "invalid",
-      message: t("cli.deviceCodeUnknown"),
+      kind: "problem",
+      text: t("cli.deviceCodeUnknown"),
+      field: CLI_CODE_FIELD,
     });
     await renderInSite(<CliDeviceForm />);
     await codeField().fill(CODE);

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
 import { USER_ID } from "@/domain/shared/ids.ts";
+import { pageMetadata } from "@/i18n/page-metadata.ts";
 import { readSharedTimer } from "@/server/features/timer/current-timer-reads.ts";
 import { TIMER_MODE_PARAM } from "@/shared/constants/timer.ts";
 import { isTimerFocus } from "@/shared/features/timer/timer-path.ts";
@@ -12,13 +12,8 @@ import { TimerLinkPage } from "@/web/features/timer/timer-link-page.tsx";
 export async function generateMetadata({
   params,
 }: PageProps<"/timer/user/[account]">): Promise<Metadata> {
-  const t = await getTranslations();
   const { success: isAccount } = USER_ID.safeParse((await params).account);
-  return {
-    title: isAccount
-      ? t("site.pageTitle", { page: t("timer.sharedTitle") })
-      : t("site.pageTitle", { page: t("timer.invalidHeading") }),
-  };
+  return pageMetadata((t) => (isAccount ? t("timer.sharedTitle") : t("timer.invalidHeading")));
 }
 
 export default async function StreamTimerPage({

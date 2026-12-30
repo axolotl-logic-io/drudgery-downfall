@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import { saveQuickAddAction } from "@/actions/features/quick-add/quick-add-actions.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import {
@@ -41,7 +42,9 @@ describe(saveQuickAddAction, () => {
     await signIn(owner);
 
     await expect(
-      rowOf(owner.id, () => saveQuickAddAction({ grimoireId, passageId, ...fields(here) })),
+      rowOf(owner.id, () =>
+        saveQuickAddAction(sentRequest({ grimoireId, passageId, ...fields(here) })),
+      ),
     ).resolves.toMatchObject({ ...expected, grimoireId, passageId });
   });
 
@@ -49,7 +52,7 @@ describe(saveQuickAddAction, () => {
     const { owner, grimoireId, passageId } = await page();
     await signIn(owner);
     const task = { grimoireId, passageId, text: `${MARK} new` };
-    await saveQuickAddAction({ ...task, passageId: crypto.randomUUID() });
+    await saveQuickAddAction(sentRequest({ ...task, passageId: crypto.randomUUID() }));
     await failNextWrite();
     await saveQuickAddAction(task);
     await changeGrimoireStatus(owner.id, grimoireId, "deleted");

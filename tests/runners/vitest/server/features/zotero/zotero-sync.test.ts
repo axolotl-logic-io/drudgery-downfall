@@ -29,7 +29,7 @@ describe("syncing a Zotero List passage", () => {
       name: "Tasks",
     });
 
-    await expect(sync(grimoire)).resolves.toBe("synced");
+    await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "saved" });
 
     const passage = await zoteroPassageOf(owner, grimoire);
 
@@ -99,7 +99,7 @@ describe("syncing a Zotero List passage", () => {
 
     await expect(
       doesWriteExpireRead(readEssay, async () => {
-        await expect(sync(grimoire, () => syncedAt)).resolves.toBe("synced");
+        await expect(sync(grimoire, () => syncedAt)).resolves.toStrictEqual({ kind: "saved" });
       }),
     ).resolves.toBe(true);
 
@@ -150,11 +150,11 @@ describe("syncing a Zotero List passage", () => {
         { grimoireId: grimoire.grimoireId, passageId: grimoire.passageId },
         { name: "Thesis sources", checkable: false },
       ),
-    ).resolves.toBe("saved");
+    ).resolves.toStrictEqual({ kind: "saved" });
 
     await rename("Old reading");
 
-    await expect(sync(grimoire)).resolves.toBe("synced");
+    await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "saved" });
 
     const renamed = await zoteroPassageOf(owner, grimoire);
 
@@ -174,7 +174,7 @@ describe("syncing a Zotero List passage", () => {
       edit: { bib: "" },
     });
 
-    await expect(sync(grimoire)).resolves.toBe("synced");
+    await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "saved" });
     await expect(referenceBy(grimoire, "Austen")).resolves.toMatchObject({
       id: emma.id,
       entry: emma.entry,
@@ -193,7 +193,7 @@ describe("syncing a Zotero List passage", () => {
       new Response("", { status: HTTP_STATUS.tooManyRequests }),
     );
 
-    await expect(sync(grimoire)).resolves.toBe("zotero-busy");
+    await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "zotero-busy" });
     await expect(zoteroPassageOf(owner, grimoire)).resolves.toMatchObject({
       lastSyncProblem: "zotero-busy",
       unavailable: null,
@@ -208,7 +208,7 @@ describe("syncing a Zotero List passage", () => {
     spyOnErrorLog();
     answerWithTooManyItems();
 
-    await expect(sync(grimoire)).resolves.toBe("collection-too-large");
+    await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "collection-too-large" });
     await expect(zoteroPassageOf(owner, grimoire)).resolves.toMatchObject({
       lastSyncProblem: "collection-too-large",
       unavailable: null,
@@ -235,7 +235,7 @@ describe("syncing a Zotero List passage", () => {
       lastSyncProblem: "site-fault",
       unavailable: null,
     });
-    await expect(sync(grimoire)).resolves.toBe("synced");
+    await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "saved" });
   });
 
   test("a failed sync keeps the references, and the next one brings what is new", async () => {
@@ -252,7 +252,7 @@ describe("syncing a Zotero List passage", () => {
     });
     await steerZotero(username, { kind: "fail", isFailing: true });
 
-    await expect(sync(grimoire)).resolves.toBe("zotero-unavailable");
+    await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "zotero-unavailable" });
     await expect(zoteroPassageOf(owner, grimoire)).resolves.toStrictEqual({
       ...before,
       lastSyncProblem: "zotero-unavailable",
@@ -260,7 +260,7 @@ describe("syncing a Zotero List passage", () => {
 
     await steerZotero(username, { kind: "fail", isFailing: false });
 
-    await expect(sync(grimoire)).resolves.toBe("synced");
+    await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "saved" });
 
     const after = await zoteroPassageOf(owner, grimoire);
 

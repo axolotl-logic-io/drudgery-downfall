@@ -52,11 +52,30 @@ class AppError extends Error {
   }
 }
 
+/**
+ * Does the work, or gives the fallback if it fails with an AppError. Whatever
+ * made the AppError has already logged the failure.
+ */
+async function orOnAppError<Result, const Fallback>(
+  work: () => Promise<Result>,
+  fallback: Fallback,
+): Promise<Result | Fallback> {
+  try {
+    return await work();
+  } catch (error) {
+    if (error instanceof AppError) {
+      return fallback;
+    }
+    throw error;
+  }
+}
+
 export {
   AppError,
   appErrorCaseOf,
   digestOf,
   isUnrecognisedCaseName,
   namedAppErrorCase,
+  orOnAppError,
   readAppErrorCase,
 };

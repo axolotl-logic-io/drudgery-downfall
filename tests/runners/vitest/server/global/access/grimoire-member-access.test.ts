@@ -178,8 +178,8 @@ describe("access to a shared grimoire", () => {
           savePassageAction(passageForm(shared, tasksPassage.id)),
         ]),
       ).resolves.toMatchObject([
-        { error: t("passages.unavailable") },
-        { error: t("passages.unavailable") },
+        { kind: "problem", text: t("passages.unavailable") },
+        { kind: "problem", text: t("passages.unavailable") },
       ]);
       await expect(
         saveQuickAddAction({

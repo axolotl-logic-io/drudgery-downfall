@@ -153,7 +153,8 @@ describe("continuing from an emailed link", () => {
     const before = await signedOutCount("account.finish-signup", "refused");
     for (const name of REFUSED_NAMES) {
       await expect(continueSignInAction(continueForm(token, name))).resolves.toMatchObject({
-        kind: "invalid",
+        kind: "problem",
+        field: "name",
       });
     }
 
@@ -192,7 +193,7 @@ describe("continuing from an emailed link", () => {
     spyOnErrorLog();
     await whileChangesFail(() =>
       expect(continueSignInAction(continueForm(token))).resolves.toMatchObject({
-        kind: "error",
+        kind: "problem",
       }),
     );
 

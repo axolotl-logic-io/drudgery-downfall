@@ -1,19 +1,17 @@
 "use server";
 
 import { RedirectType, redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
 import { z } from "zod";
-import { recordedAction } from "@/actions/shared/recorded-action.ts";
+import { type InvalidInput, type UserAction, userAction } from "@/actions/shared/user-action.ts";
 import { EMAIL_FIELD } from "@/domain/features/accounts/email.ts";
 import type { RemovedPerson } from "@/domain/features/grimoires/membership.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { GRIMOIRE_ID, USER_ID } from "@/domain/shared/ids.ts";
-import { requireUser } from "@/server/features/accounts/current-user.ts";
+import type { Translate } from "@/i18n/translate.ts";
 import { linkOrigin } from "@/server/features/accounts/emailed-link.ts";
 import { answerInvitation } from "@/server/features/grimoires/invitation-answer-writes.ts";
 import { inviteToGrimoire } from "@/server/features/grimoires/invitation-writes.ts";
 import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
-import { systemNow } from "@/shared/clock.ts";
 import { INVITATIONS_PER_HOUR } from "@/shared/constants/grimoires.ts";
 import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
 
@@ -27,113 +25,75 @@ const INVITE_REQUEST = z.object({
 });
 const REMOVE_REQUEST = z.object({ grimoireId: GRIMOIRE_ID, person: USER_ID });
 
-async function answerInvitationAction(request: unknown): Promise<ActionResult> {
-  const t = await getTranslations();
-  return await recordedAction(
-    "grimoire.answer-invitation",
-    async (record): Promise<ActionResult> => {
-      const user = await requireUser();
-      record.by(user.id);
-      const answer = ANSWER_REQUEST.safeParse(request).data;
-      if (answer === undefined) {
-        record.refused("invalid-input");
-        return { kind: "problem", text: t("invitations.failed") };
-      }
-      const { grimoireId, accept } = answer;
-      record.at({ grimoireId });
-      const outcome = await answerInvitation(user.id, grimoireId, accept ? "accept" : "decline");
-      if (outcome === "missing") {
-        record.refused("missing");
-        return { kind: "problem", text: t("invitations.failed") };
-      }
-      return { kind: "saved" };
-    },
-    t("invitations.unanswered"),
-  );
-}
+const answerInvitationAction: UserAction<z.infer<typeof ANSWER_REQUEST>> = userAction(
+  {
+    name: "grimoire.answer-invitation",
+    schema: ANSWER_REQUEST,
+    failed: "invitations.unanswered",
+    invalid: "invitations.failed",
+  },
+  async ({ t, user, refuse }, { grimoireId, accept }) => {
+    const answer = accept ? "accept" : "decline";
+    if ((await answerInvitation(user.id, grimoireId, answer)).kind === "missing") {
+      return refuse("missing", t("invitations.failed"));
+    }
+    return { kind: "saved" };
+  },
+);
 
-async function inviteToGrimoireAction(request: unknown): Promise<ActionResult> {
-  const t = await getTranslations();
-  return await recordedAction(
-    "grimoire.invite",
-    async (record): Promise<ActionResult> => {
-      const user = await requireUser();
-      record.by(user.id);
-      const input = INVITE_REQUEST.safeParse(request);
-      if (!input.success) {
-        const isEmail = input.error.issues[0]?.path[0] === "email";
-        record.refused(isEmail ? "invalid-text" : "invalid-input");
+const inviteToGrimoireAction: UserAction<z.infer<typeof INVITE_REQUEST>> = userAction(
+  {
+    name: "grimoire.invite",
+    schema: INVITE_REQUEST,
+    failed: "grimoireMembers.inviteFailed",
+    invalid: (t: Translate, error: z.ZodError): InvalidInput =>
+      error.issues[0]?.path[0] === "email"
+        ? { text: t("grimoireMembers.invalidEmail"), reason: "invalid-text", field: "email" }
+        : { text: t("grimoire.unavailable"), reason: "invalid-input" },
+  },
+  async ({ t, user, refuse, now }, invite) => {
+    const { email } = invite;
+    const result = await inviteToGrimoire(t, user.id, { ...invite, origin: linkOrigin() }, now);
+    switch (result.kind) {
+      case "invited":
+      case "unsent":
         return {
-          kind: "problem",
-          text: isEmail ? t("grimoireMembers.invalidEmail") : t("grimoire.unavailable"),
+          kind: "saved",
+          message: t(`grimoireMembers.invitationResult.${result.kind}`, { email }),
         };
-      }
-      const invite = input.data;
-      record.at({ grimoireId: invite.grimoireId });
-      const result = await inviteToGrimoire(
-        t,
-        user.id,
-        { ...invite, origin: linkOrigin() },
-        systemNow(),
-      );
-      switch (result.kind) {
-        case "invited":
-        case "unsent":
-          return {
-            kind: "saved",
-            message: t(`grimoireMembers.invitationResult.${result.kind}`, {
-              email: invite.email,
-            }),
-          };
-        case "in-grimoire":
-          record.refused("duplicate");
-          return {
-            kind: "problem",
-            text: t("grimoireMembers.inGrimoire", { email: invite.email }),
-          };
-        case "limited":
-          record.refused("limited");
-          return {
-            kind: "problem",
-            text: t("grimoireMembers.limited", { max: INVITATIONS_PER_HOUR }),
-          };
-        case "missing":
-          record.refused("missing");
-          return { kind: "problem", text: t("grimoire.unavailable") };
-        default:
-          return result.kind satisfies never;
-      }
-    },
-    t("grimoireMembers.inviteFailed"),
-  );
-}
+      case "in-grimoire":
+        return refuse("duplicate", t("grimoireMembers.inGrimoire", { email }));
+      case "limited":
+        return refuse("limited", t("grimoireMembers.limited", { max: INVITATIONS_PER_HOUR }));
+      case "missing":
+        return refuse("missing", t("grimoire.unavailable"));
+      default:
+        return result.kind satisfies never;
+    }
+  },
+);
 
-async function removeFromGrimoireAction(request: unknown): Promise<ActionResult<RemovedPerson>> {
-  const t = await getTranslations();
-  return await recordedAction(
-    "grimoire.remove-member",
-    async (record): Promise<ActionResult<RemovedPerson>> => {
-      const user = await requireUser();
-      record.by(user.id);
-      const removal = REMOVE_REQUEST.safeParse(request).data;
-      if (removal === undefined) {
-        record.refused("invalid-input");
-        return { kind: "problem", text: t("grimoireMembers.failed") };
-      }
-      record.at({ grimoireId: removal.grimoireId });
-      const removed = await removeFromGrimoire(user.id, removal);
-      if (removed === "missing") {
-        record.refused("missing");
-        return { kind: "problem", text: t("grimoireMembers.failed") };
-      }
-      if (removal.person === user.id) {
-        record.saved();
-        return redirect(GRIMOIRES_PATH, RedirectType.replace);
-      }
-      return { kind: "saved", removed };
-    },
-    t("grimoireMembers.removeFailed"),
-  );
-}
+const removeFromGrimoireAction: UserAction<
+  z.infer<typeof REMOVE_REQUEST>,
+  ActionResult<RemovedPerson>
+> = userAction(
+  {
+    name: "grimoire.remove-member",
+    schema: REMOVE_REQUEST,
+    failed: "grimoireMembers.removeFailed",
+    invalid: "grimoireMembers.failed",
+  },
+  async ({ t, user, record, refuse }, removal) => {
+    const result = await removeFromGrimoire(user.id, removal);
+    if (result.kind === "missing") {
+      return refuse("missing", t("grimoireMembers.failed"));
+    }
+    if (removal.person === user.id) {
+      record.saved();
+      return redirect(GRIMOIRES_PATH, RedirectType.replace);
+    }
+    return result;
+  },
+);
 
 export { answerInvitationAction, inviteToGrimoireAction, removeFromGrimoireAction };

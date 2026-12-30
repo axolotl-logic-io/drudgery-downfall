@@ -62,7 +62,10 @@ describe("account settings", () => {
     const user = await testUser();
     await signIn(user);
 
-    await expect(setNameAction(IDLE, formOf({ name }))).resolves.toMatchObject({ kind: "invalid" });
+    await expect(setNameAction(IDLE, formOf({ name }))).resolves.toMatchObject({
+      kind: "problem",
+      field: "name",
+    });
     await expect(takeSavedActions(user)).resolves.toStrictEqual([
       savedAction("account.change-name", "refused", reason),
     ]);

@@ -51,8 +51,9 @@ describe("joining a grimoire from an emailed link", () => {
       needsName: true,
     });
     await expect(continueSignInAction(continueForm(token))).resolves.toStrictEqual({
-      kind: "invalid",
-      message: "Enter your name.",
+      kind: "problem",
+      field: "name",
+      text: "Enter your name.",
     });
     expect((await accountOf(email)).accountState).toBe("invited");
     await expect(currentUser()).resolves.toBeUndefined();
@@ -191,7 +192,8 @@ describe("joining a grimoire from an emailed link", () => {
     const invited = await accountOf(email);
 
     await expect(continueSignInAction(continueForm(token))).resolves.toMatchObject({
-      kind: "invalid",
+      kind: "problem",
+      field: "name",
     });
 
     await expectRedirect(() => continueSignInAction(continueForm(token, "Rae")), HOME_PATH);

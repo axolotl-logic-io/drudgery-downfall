@@ -23,6 +23,8 @@ async function send(context: PlayContext, text: string): Promise<void> {
   await userEvent.click(dialog.getByRole("button", { name: t("feedback.send") }));
 }
 
+let sending = Promise.withResolvers<ActionResult>();
+
 const meta = preview.meta({
   component: FeedbackDialog,
   args: {
@@ -70,7 +72,14 @@ export const Empty = meta.story({
 
 export const Sending = meta.story({
   args: {
-    sendAction: fn((): Promise<ActionResult> => Promise.withResolvers<ActionResult>().promise),
+    sendAction: fn((): Promise<ActionResult> => sending.promise),
+  },
+  // React holds back the next story's updates while an action is unfinished.
+  beforeEach: (): (() => void) => {
+    sending = Promise.withResolvers<ActionResult>();
+    return (): void => {
+      sending.resolve({ kind: "saved" });
+    };
   },
   play: async (context: PlayContext): Promise<void> => {
     await send(context, TEXT);

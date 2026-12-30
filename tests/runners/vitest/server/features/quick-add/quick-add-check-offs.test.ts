@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
+import { sentRequest } from "#tests/shared/sent-request.ts";
 import {
   savedPassage,
   testData,
@@ -93,7 +94,7 @@ describe("tasks that Quick Add checks off or repeats", () => {
       checkedOff: true,
     };
 
-    await expect(saveQuickAddAction({ ...request, passageId })).resolves.toStrictEqual(
+    await expect(saveQuickAddAction(sentRequest({ ...request, passageId }))).resolves.toStrictEqual(
       savedWithHistory(grimoire.id, passageId, 2),
     );
     await expect(readTasksNow(owner.id, grimoire.id, passageId)).resolves.toMatchObject([task]);
@@ -104,10 +105,12 @@ describe("tasks that Quick Add checks off or repeats", () => {
         .where(and(eq(events.userId, owner.id), eq(events.event, "checking-off"))),
     ).resolves.toStrictEqual([{ cadence: "weekly" }]);
 
-    const saved = await saveQuickAddAction({
-      ...request,
-      newPassage: "Studio",
-    });
+    const saved = await saveQuickAddAction(
+      sentRequest({
+        ...request,
+        newPassage: "Studio",
+      }),
+    );
     requireTestCondition(
       saved.kind === "saved" && saved.newPassage !== undefined,
       "No passage was made",

@@ -21,6 +21,7 @@ const SESSION_SECRET = "session-secret-of-the-sealing-test";
 const KEY_SECRET = "zotero-key-secret-of-the-sealing-test";
 const LOCK_DEADLINE_MS = 10_000;
 const SEALED_WITH_KEY_SECRET = /^enc:v2:/u;
+const ANY_KEY = /plain-api-key|enc:/u;
 
 const database = scratchDatabase("ops_seal_zotero");
 let opsDir = "";
@@ -128,7 +129,8 @@ describe("sealing the stored Zotero keys again", () => {
 
     await expect(run("--count")).resolves.toStrictEqual({
       status: 0,
-      stdout: "Plain text: 1\nSealed with SESSION_SECRET: 2\nSealed with ZOTERO_KEY_SECRET: 1\n",
+      stdout:
+        "Environment: production\nPlain text: 1\nSealed with SESSION_SECRET: 2\nSealed with ZOTERO_KEY_SECRET: 1\n",
       stderr: "",
     });
     await expect(Promise.all(all.map(({ owner }) => storedKeyOf(owner)))).resolves.toStrictEqual(
@@ -138,7 +140,7 @@ describe("sealing the stored Zotero keys again", () => {
     await expect(run()).resolves.toStrictEqual({
       status: 0,
       stdout:
-        "Sealed with ZOTERO_KEY_SECRET now: 2\nSealed with ZOTERO_KEY_SECRET before: 1\nChanged by the site meanwhile, so run this again: 0\nLeft, because these secrets can't open them: 1\n",
+        "Environment: production\nSealed with ZOTERO_KEY_SECRET now: 2\nSealed with ZOTERO_KEY_SECRET before: 1\nChanged by the site meanwhile, so run this again: 0\nLeft, because these secrets can't open them: 1\n",
       stderr: "",
     });
 
@@ -219,9 +221,31 @@ describe("sealing the stored Zotero keys again", () => {
 
     await expect(run()).resolves.toMatchObject({
       status: 1,
-      stdout: "",
+      stdout: "Environment: production\n",
       stderr: expect.stringContaining("Nothing changed"),
     });
+    await expect(storedKeyOf(owner)).resolves.toBe("plain-api-key");
+  });
+
+  test("prints no key when the database refuses one", async () => {
+    const { owner } = await store(() => Promise.resolve("plain-api-key"));
+    await pool.query(
+      "alter table zotero_connections add constraint refuses_sealed check (api_key not like 'enc:%')",
+    );
+    try {
+      const { status, stdout, stderr } = await run();
+
+      expect({ status, stdout }).toStrictEqual({
+        status: 1,
+        stdout: "Environment: production\n",
+      });
+      expect(stderr).toContain("[app-error] failed in ops:seal-zotero-keys");
+      expect(stderr).toContain("refuses_sealed");
+      expect(stderr).not.toMatch(ANY_KEY);
+      expect(stderr).not.toContain(owner);
+    } finally {
+      await pool.query("alter table zotero_connections drop constraint refuses_sealed");
+    }
     await expect(storedKeyOf(owner)).resolves.toBe("plain-api-key");
   });
 
@@ -236,7 +260,7 @@ describe("sealing the stored Zotero keys again", () => {
 
       await expect(run()).resolves.toMatchObject({
         status: 1,
-        stdout: "",
+        stdout: "Environment: production\n",
         stderr: expect.stringContaining(`has no ${missing}.`),
       });
       await expect(storedKeyOf(owner)).resolves.toBe("plain-api-key");

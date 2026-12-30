@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
+import { pageMetadata } from "@/i18n/page-metadata.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { readAnalyticsSettings } from "@/server/features/analytics/analytics-settings-reads.ts";
 import { Stack } from "@/web/base/stack.tsx";
@@ -20,9 +21,8 @@ const PRIORITIZE_ID = "prioritize";
 const ANALYTICS_ID = "analytics";
 const SECURITY_ID = "security";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations();
-  return { title: t("site.pageTitle", { page: t("settings.heading") }) };
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata((t) => t("settings.heading"));
 }
 
 export default async function SettingsPage(): Promise<JSX.Element> {

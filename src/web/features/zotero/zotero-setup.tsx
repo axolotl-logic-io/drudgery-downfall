@@ -5,6 +5,7 @@ import type { ComponentProps, JSX, ReactNode } from "react";
 import { createZoteroPassageAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import type {
   CollectionNode,
+  ZoteroFormState,
   ZoteroOutcome,
   ZoteroSetup,
 } from "@/domain/features/zotero/zotero-setup.ts";
@@ -26,7 +27,10 @@ import {
   ConnectedStep,
   SetupStep,
 } from "@/web/features/zotero/zotero-setup-steps.tsx";
+import { formProblems } from "@/web/shared/form-problems.ts";
 import { useFormAction } from "@/web/shared/use-form-action.ts";
+
+const IDLE: ZoteroFormState = { kind: "idle" };
 
 function CreateForm({
   grimoireId,
@@ -40,13 +44,18 @@ function CreateForm({
   readonly shared: boolean;
 }): JSX.Element {
   const t = useTranslations();
-  const { state, form, busy } = useFormAction(createZoteroPassageAction, {}, (previous) => ({
-    ...previous,
-    error: t("grimoireOverview.newPassage.failed"),
-  }));
+  const { state, form, busy } = useFormAction<ZoteroFormState>(
+    createZoteroPassageAction,
+    IDLE,
+    ({ draft }) => ({
+      kind: "problem",
+      text: t("grimoireOverview.newPassage.failed"),
+      draft,
+    }),
+  );
   useReportSetupBusy(busy);
   const { collectionKey, checkable } = state.draft ?? {};
-  const problem = state.error;
+  const { formProblem } = formProblems(state);
   const createLabel: string = busy ? t("zotero.setup.creating") : t("zotero.setup.create");
   return (
     <Stack as="form" {...form} gap={3} aria-label={t("zotero.setup.title")}>
@@ -67,7 +76,7 @@ function CreateForm({
         </SetupStep>
       </ol>
       {shared === true && <Notice>{t("zotero.setup.shared")}</Notice>}
-      {problem !== undefined && <Alert>{problem}</Alert>}
+      {formProblem !== undefined && <Alert>{formProblem}</Alert>}
       <DialogStepFoot>
         <DialogCancel disabled={busy}>{t("grimoireOverview.newPassage.cancel")}</DialogCancel>
         <Button type="submit" busy={busy}>

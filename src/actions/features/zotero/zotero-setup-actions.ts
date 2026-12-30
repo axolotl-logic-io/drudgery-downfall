@@ -3,27 +3,23 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
+import { nameTaken, passageNameProblem } from "@/actions/features/passages/passage-name-problem.ts";
 import { draftOf } from "@/actions/shared/form-draft.ts";
 import { recordedAction } from "@/actions/shared/recorded-action.ts";
-import { refuseAppError } from "@/actions/shared/refuse-app-error.ts";
 import {
-  nameReason,
-  recordRefusedInput,
-  requestedPlace,
-} from "@/actions/shared/requested-action.ts";
-import {
-  PASSAGE_ID,
-  PASSAGE_WORD,
-  type PassageFormResult,
-  type PassageNameConflict,
-} from "@/domain/features/passages/passage.ts";
+  type InvalidInput,
+  type UserAction,
+  userFormAction,
+} from "@/actions/shared/user-action.ts";
+import { PASSAGE_ID, PASSAGE_WORD } from "@/domain/features/passages/passage.ts";
 import { ZOTERO_KEY } from "@/domain/features/zotero/zotero.ts";
-import type { ActionResult, SavedAction } from "@/domain/shared/action-result.ts";
+import type { DisconnectedZotero, ZoteroFormState } from "@/domain/features/zotero/zotero-setup.ts";
+import type { ActionProblem, ActionResult } from "@/domain/shared/action-result.ts";
+import type { FormState } from "@/domain/shared/form-state.ts";
 import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/domain/shared/ids.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { linkOrigin } from "@/server/features/accounts/emailed-link.ts";
-import { recordAction } from "@/server/features/analytics/record-action.ts";
 import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
 import {
   beginZoteroConnection,
@@ -32,18 +28,8 @@ import {
 } from "@/server/features/zotero/zotero-connection.ts";
 import { saveZoteroPassageSettings } from "@/server/features/zotero/zotero-settings-writes.ts";
 import { importZoteroCollection } from "@/server/features/zotero/zotero-sync.ts";
-import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
 import { MOST_ZOTERO_OBJECTS } from "@/shared/constants/zotero.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
-
-interface ZoteroFormState {
-  readonly draft?: Partial<Record<string, string>>;
-  readonly error?: string;
-}
-
-interface DisconnectedZotero extends SavedAction {
-  readonly revoked: boolean;
-}
 
 const CHECKBOX = z
   .literal("on")
@@ -57,14 +43,14 @@ const CONNECT_FORM = z.object({
 
 const CREATE_FORM = z.object({
   grimoireId: GRIMOIRE_ID,
-  collectionKey: ZOTERO_KEY.optional(),
+  collectionKey: ZOTERO_KEY,
   checkable: CHECKBOX,
 });
 
 const SETTINGS_FORM = z.object({
   grimoireId: GRIMOIRE_ID,
   passageId: PASSAGE_ID,
-  name: z.string(),
+  name: PASSAGE_WORD,
   checkable: CHECKBOX,
 });
 
@@ -73,161 +59,108 @@ async function isGrimoireOwner(user: UserId, grimoireId: GrimoireId): Promise<bo
   return grimoire !== undefined && grimoire.sharing.kind !== "joined";
 }
 
-function nameTaken(t: Translate, { grimoireName, passageName }: PassageNameConflict): string {
-  return t("passages.nameTaken", {
-    grimoire: grimoireName,
-    passage: passageName.trim(),
-  });
+const connectZotero: UserAction<FormData, ActionProblem> = userFormAction(
+  {
+    name: "zotero.connect",
+    schema: CONNECT_FORM,
+    failed: "zotero.setup.connectUnsent",
+    invalid: "grimoire.unavailable",
+  },
+  async ({ t, user, record, refuse }, { grimoireId, section }) => {
+    if (!(await isGrimoireOwner(user.id, grimoireId))) {
+      return refuse("missing", t("grimoire.unavailable"));
+    }
+    const started = await beginZoteroConnection(user.id, {
+      siteName: t("site.name"),
+      origin: linkOrigin(),
+      grimoireId,
+      section,
+    });
+    if (started.kind === "authorize") {
+      record.saved();
+      return redirect(started.url);
+    }
+    return refuse(
+      started.kind,
+      started.kind === "not-configured"
+        ? t("zotero.setup.notConfigured")
+        : t("zotero.setup.connectUnavailable"),
+    );
+  },
+);
+
+async function connectZoteroAction(_previous: FormState, form: FormData): Promise<FormState> {
+  return await connectZotero(form);
 }
 
-async function connectZoteroAction(
-  _previous: ZoteroFormState,
-  form: FormData,
-): Promise<ZoteroFormState> {
-  const t = await getTranslations();
-  const draft = draftOf(form);
-  return await refuseAppError(
-    () =>
-      recordAction("zotero.connect", async (record): Promise<ZoteroFormState> => {
-        record.at(requestedPlace(draft));
-        const input = CONNECT_FORM.safeParse(draft);
-        if (!input.success) {
-          recordRefusedInput(record, "invalid-input");
-          return { error: t("grimoire.unavailable") };
-        }
-        const { grimoireId, section } = input.data;
-        const user = await requireUser();
-        record.by(user.id);
-        if (!(await isGrimoireOwner(user.id, grimoireId))) {
-          record.refused("missing");
-          return { error: t("grimoire.unavailable") };
-        }
-        const started = await beginZoteroConnection(user.id, {
-          siteName: t("site.name"),
-          origin: linkOrigin(),
-          grimoireId,
-          section,
-        });
-        if (started.kind !== "authorize") {
-          record.refused(started.kind);
-          return {
-            error:
-              started.kind === "not-configured"
-                ? t("zotero.setup.notConfigured")
-                : t("zotero.setup.connectUnavailable"),
-          };
-        }
+const createZoteroPassage: UserAction<FormData, ActionProblem> = userFormAction(
+  {
+    name: "zotero.add-list",
+    schema: CREATE_FORM,
+    failed: "grimoireOverview.newPassage.failed",
+    invalid: (t: Translate, error: z.ZodError): InvalidInput => ({
+      text:
+        error.issues[0]?.path[0] === "collectionKey"
+          ? t("zotero.setup.chooseCollection")
+          : t("grimoire.unavailable"),
+      reason: "invalid-input",
+    }),
+  },
+  async ({ t, user, record, refuse }, { grimoireId, ...collection }) => {
+    const outcome = await importZoteroCollection(user.id, grimoireId, collection);
+    switch (outcome.kind) {
+      case "saved":
         record.saved();
-        return redirect(started.url);
-      }),
-    (error) => ({ error }),
-    t("zotero.setup.connectUnsent"),
-  );
-}
+        record.at({ passageId: outcome.id });
+        return redirect(grimoirePath(grimoireId, outcome.id));
+      case "missing":
+        return refuse("missing", t("grimoire.unavailable"));
+      case "name-taken":
+        return refuse("name-taken", nameTaken(t, outcome));
+      default:
+        break;
+    }
+    const { problem } = outcome;
+    if (problem === "access-ended") {
+      record.refused(problem);
+      return redirect(withOutcome(grimoirePath(grimoireId, "zotero"), problem));
+    }
+    return refuse(
+      problem,
+      t(`zotero.setup.importProblems.${problem}`, { max: MOST_ZOTERO_OBJECTS }),
+    );
+  },
+);
 
 async function createZoteroPassageAction(
   _previous: ZoteroFormState,
   form: FormData,
 ): Promise<ZoteroFormState> {
-  const t = await getTranslations();
-  const draft = draftOf(form);
-  return await refuseAppError(
-    () =>
-      recordAction("zotero.add-list", async (record): Promise<ZoteroFormState> => {
-        record.at(requestedPlace(draft));
-        const input = CREATE_FORM.safeParse(draft);
-        if (!input.success) {
-          recordRefusedInput(record, "invalid-input");
-          return { draft, error: t("grimoire.unavailable") };
-        }
-        const { grimoireId, collectionKey, checkable } = input.data;
-        if (collectionKey === undefined) {
-          recordRefusedInput(record, "invalid-input");
-          return { draft, error: t("zotero.setup.chooseCollection") };
-        }
-        const user = await requireUser();
-        record.by(user.id);
-        const outcome = await importZoteroCollection(user.id, grimoireId, {
-          collectionKey,
-          checkable,
-        });
-        if (outcome.kind === "added") {
-          record.saved();
-          record.at({ passageId: outcome.id });
-          return redirect(grimoirePath(grimoireId, outcome.id));
-        }
-        if (outcome.kind !== "problem") {
-          record.refused(outcome.kind);
-          return {
-            draft,
-            error: outcome.kind === "missing" ? t("grimoire.unavailable") : nameTaken(t, outcome),
-          };
-        }
-        const { problem } = outcome;
-        record.refused(problem);
-        if (problem === "access-ended") {
-          return redirect(withOutcome(grimoirePath(grimoireId, "zotero"), problem));
-        }
-        return {
-          draft,
-          error: t(`zotero.setup.importProblems.${problem}`, {
-            max: MOST_ZOTERO_OBJECTS,
-          }),
-        };
-      }),
-    (error) => ({ draft, error }),
-    t("grimoireOverview.newPassage.failed"),
-  );
+  return { ...(await createZoteroPassage(form)), draft: draftOf(form) };
 }
 
-async function saveZoteroPassageSettingsAction(form: FormData): Promise<PassageFormResult> {
-  const t = await getTranslations();
-  const draft = draftOf(form);
-  return await refuseAppError(
-    () =>
-      recordAction("zotero.change-list", async (record): Promise<PassageFormResult> => {
-        record.at(requestedPlace(draft));
-        const unavailable = t("zotero.settings.unavailable");
-        const input = SETTINGS_FORM.safeParse(draft);
-        if (!input.success) {
-          recordRefusedInput(record, "invalid-input");
-          return { kind: "problem", draft, error: unavailable };
-        }
-        const { grimoireId, passageId, checkable, ...typed } = input.data;
-        const name = PASSAGE_WORD.safeParse(typed.name);
-        if (!name.success) {
-          const problem = name.error.issues[0]?.message ?? "missing";
-          recordRefusedInput(record, nameReason(problem));
-          return {
-            kind: "name-problem",
-            draft,
-            nameProblem: t("passages.nameProblem", {
-              problem,
-              max: PASSAGE_WORD_MAX,
-            }),
-          };
-        }
-        const user = await requireUser();
-        record.by(user.id);
-        const outcome = await saveZoteroPassageSettings(
-          user.id,
-          { grimoireId, passageId },
-          { name: name.data, checkable },
-        );
-        if (outcome === "saved") {
-          return { kind: "saved" };
-        }
-        if (outcome === "missing") {
-          record.refused("missing");
-          return { kind: "problem", draft, error: unavailable };
-        }
-        record.refused("name-taken");
-        return { kind: "problem", draft, error: nameTaken(t, outcome) };
-      }),
-    (error) => ({ kind: "problem", draft, error }),
-    t("passages.saveFailed"),
-  );
-}
+const saveZoteroPassageSettingsAction: UserAction<FormData> = userFormAction(
+  {
+    name: "zotero.change-list",
+    schema: SETTINGS_FORM,
+    failed: "passages.saveFailed",
+    invalid: (t: Translate, error: z.ZodError): InvalidInput =>
+      error.issues[0]?.path[0] === "name"
+        ? passageNameProblem(t, error)
+        : { text: t("zotero.settings.unavailable"), reason: "invalid-input" },
+  },
+  async ({ t, user, refuse }, { grimoireId, passageId, ...settings }) => {
+    const outcome = await saveZoteroPassageSettings(user.id, { grimoireId, passageId }, settings);
+    switch (outcome.kind) {
+      case "missing":
+        return refuse("missing", t("zotero.settings.unavailable"));
+      case "name-taken":
+        return refuse("name-taken", nameTaken(t, outcome), "name");
+      default:
+        return { kind: "saved" };
+    }
+  },
+);
 
 async function disconnectZoteroAction(): Promise<ActionResult<DisconnectedZotero>> {
   const t = await getTranslations();

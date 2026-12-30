@@ -138,8 +138,7 @@ function ParagraphEditor({
   const {
     draft,
     canSave,
-    busy,
-    startSave,
+    busy: saving,
     conflict,
     problem,
     edit,
@@ -154,8 +153,17 @@ function ParagraphEditor({
     discardAndLeave,
     citationEditor,
   } = useParagraphDraft(address, target, view, show);
-  const { moveRef, openMove, moving, moveProblem, closeMove, restoreMoveFocus, submitMove } =
-    useParagraphMove(address, show, { busy, startSave });
+  const {
+    moveRef,
+    openMove,
+    moving,
+    moveBusy,
+    moveProblem,
+    closeMove,
+    restoreMoveFocus,
+    submitMove,
+  } = useParagraphMove(address, saving);
+  const busy = saving || moveBusy;
   const { paragraphs, index, current } = view;
   const hydrated = useIsHydrated();
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type JSX, type SubmitEvent, useState } from "react";
+import type { JSX, SubmitEvent } from "react";
 import type { MoveGrimoire, MovePassage } from "@/domain/features/passages/move-choices.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
@@ -20,6 +20,7 @@ import { OriginalText } from "@/web/features/passages/original-text.tsx";
 import type { PassageChanges } from "@/web/features/passages/use-passage-changes.ts";
 import { usePassageDestination } from "@/web/features/passages/use-passage-destination.ts";
 import { itemWords } from "@/web/shared/features/passages/item-words.ts";
+import { useSavingDialog } from "@/web/shared/use-form-dialog.ts";
 
 function carriedOver(task: Task): "plain" | "recurring" | "checkedOff" {
   if (task.recurring) {
@@ -61,7 +62,7 @@ function TaskMoveDialog({
   passage,
   grimoires,
   grimoireId,
-  changes: { runOn, busy },
+  changes: { runOn, busy: blocked },
   finalFocus,
   onClosed,
 }: {
@@ -74,8 +75,10 @@ function TaskMoveDialog({
   readonly onClosed: () => void;
 }): JSX.Element {
   const t = useTranslations();
-  const [open, setOpen] = useState(true);
-  const [problem, setProblem] = useState<string | undefined>();
+  const { frame, busy, problem, refuse, submitted, save } = useSavingDialog({
+    initiallyOpen: true,
+    blocked,
+  });
   const {
     grimoireId: destinationGrimoire,
     grimoire,
@@ -87,27 +90,22 @@ function TaskMoveDialog({
   if (grimoire?.active === true && chosen !== undefined) {
     destination = { grimoire, passage: chosen };
   }
-  async function move(target: MovePassage): Promise<void> {
-    setProblem(undefined);
-    if (
-      await runOn(
-        passage.id,
-        {
-          kind: "move",
-          id: task.id,
-          destination: target.passage.id,
-          destinationGrimoire: target.grimoire.id,
-        },
-        { formProblem: setProblem },
-      )
-    ) {
-      setOpen(false);
-    }
+  function didMove(target: MovePassage): Promise<boolean> {
+    return runOn(
+      passage.id,
+      {
+        kind: "move",
+        id: task.id,
+        destination: target.passage.id,
+        destinationGrimoire: target.grimoire.id,
+      },
+      { formProblem: refuse },
+    );
   }
   function submit(event: SubmitEvent<HTMLFormElement>): void {
-    event.preventDefault();
-    if (!busy && destination !== undefined) {
-      reportAsyncEventFailure(move(destination));
+    if (submitted(event) !== undefined && destination !== undefined) {
+      const target = destination;
+      reportAsyncEventFailure(save(() => didMove(target)));
     }
   }
   const words = itemWords(passage.type);
@@ -123,9 +121,7 @@ function TaskMoveDialog({
       title={t(`${words}.move.title`)}
       description={t(`${words}.move.description`)}
       closeLabel={t("passages.close")}
-      closeDisabled={busy}
-      open={open}
-      onOpenChange={setOpen}
+      {...frame}
       onClosed={onClosed}
       finalFocus={finalFocus}
     >
@@ -153,7 +149,7 @@ function TaskMoveDialog({
           options={options}
         />
         {hint !== "" && <FieldHint aria-live="polite">{hint}</FieldHint>}
-        {problem !== undefined && <Alert>{problem}</Alert>}
+        {problem !== undefined && <Alert>{problem.text}</Alert>}
         <DialogActions>
           <DialogCancel disabled={busy}>{t("passages.cancel")}</DialogCancel>
           <Button type="submit" busy={busy} disabled={destination === undefined} icon="move-task">

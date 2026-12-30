@@ -1,13 +1,11 @@
 "use server";
 
-import { getTranslations } from "next-intl/server";
 import { z } from "zod";
-import { recordedAction } from "@/actions/shared/recorded-action.ts";
 import { requestedAction } from "@/actions/shared/requested-action.ts";
+import { type UserAction, userAction } from "@/actions/shared/user-action.ts";
+import type { ActionName } from "@/domain/features/analytics/usage-event.ts";
 import { FIGHT_ID } from "@/domain/features/fights/fight.ts";
 import { MONSTER_ID } from "@/domain/features/fights/monsters.ts";
-import type { ActionResult } from "@/domain/shared/action-result.ts";
-import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { changeFight } from "@/server/features/fights/fight-writes.ts";
 
 const CHANGE = z.discriminatedUnion("kind", [
@@ -27,26 +25,19 @@ const FIGHT_ACTIONS = {
   "undo-flee": "fight.undo-flee",
 } as const;
 
-async function changeFightAction(request: unknown): Promise<ActionResult> {
-  const t = await getTranslations();
-  return await recordedAction(
-    requestedAction({ change: request }, FIGHT_ACTIONS, "fight.start"),
-    async (record): Promise<ActionResult> => {
-      const user = await requireUser();
-      record.by(user.id);
-      const change = CHANGE.safeParse(request).data;
-      if (change === undefined) {
-        record.refused("invalid-input");
-        return { kind: "problem", text: t("fights.unavailable") };
-      }
-      if ((await changeFight(user.id, change)) === "unavailable") {
-        record.refused("unavailable");
-        return { kind: "problem", text: t("fights.unavailable") };
-      }
-      return { kind: "saved" };
-    },
-    t("fights.unavailable"),
-  );
-}
+const changeFightAction: UserAction<z.infer<typeof CHANGE>> = userAction(
+  {
+    name: (request: unknown): ActionName =>
+      requestedAction({ change: request }, FIGHT_ACTIONS, "fight.start"),
+    schema: CHANGE,
+    failed: "fights.unavailable",
+  },
+  async ({ t, user, refuse }, change) => {
+    if ((await changeFight(user.id, change)).kind === "unavailable") {
+      return refuse("unavailable", t("fights.unavailable"));
+    }
+    return { kind: "saved" };
+  },
+);
 
 export { changeFightAction };

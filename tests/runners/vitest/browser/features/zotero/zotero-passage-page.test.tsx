@@ -93,7 +93,10 @@ describe("the page of a Zotero List passage", () => {
 
       await userEvent.click(page.getByRole(...named("button", t("zotero.list.sync"))));
 
-      expect(syncZoteroPassageAction).toHaveBeenCalledWith(GRIMOIRE_ID, PASSAGE);
+      expect(syncZoteroPassageAction).toHaveBeenCalledWith({
+        grimoireId: GRIMOIRE_ID,
+        passageId: PASSAGE,
+      });
     });
   });
 
@@ -110,9 +113,11 @@ describe("the page of a Zotero List passage", () => {
       await userEvent.click(check);
 
       await expect(mark.called).resolves.toStrictEqual([
-        GRIMOIRE_ID,
-        PASSAGE,
-        { kind: "mark", id: AUSTEN.id, checked: false },
+        {
+          grimoireId: GRIMOIRE_ID,
+          passageId: PASSAGE,
+          change: { kind: "mark", id: AUSTEN.id, checked: false },
+        },
       ]);
 
       mark.answer({ kind: "saved" });
@@ -135,9 +140,11 @@ describe("the page of a Zotero List passage", () => {
       await userEvent.keyboard("{ArrowDown}");
 
       await expect(move.called).resolves.toStrictEqual([
-        GRIMOIRE_ID,
-        PASSAGE,
-        { kind: "move", id: UNCHECKED_AUSTEN.id, before: CARROLL.id },
+        {
+          grimoireId: GRIMOIRE_ID,
+          passageId: PASSAGE,
+          change: { kind: "move", id: UNCHECKED_AUSTEN.id, before: CARROLL.id },
+        },
       ]);
       await expect.element(references).toMatchTextContent(AUSTEN_SECOND);
       await expect.element(handleOf(UNCHECKED_AUSTEN)).toHaveFocus();
@@ -171,9 +178,11 @@ describe("the page of a Zotero List passage", () => {
       await userEvent.click(page.getByRole(...named("menuitem", t("zotero.list.bury"))));
 
       await expect(bury.called).resolves.toStrictEqual([
-        GRIMOIRE_ID,
-        PASSAGE,
-        { kind: "bury", id: BRONTE.id, buried: true },
+        {
+          grimoireId: GRIMOIRE_ID,
+          passageId: PASSAGE,
+          change: { kind: "bury", id: BRONTE.id, buried: true },
+        },
       ]);
       await expect.element(references).toMatchTextContent(AUSTEN_THEN_CARROLL);
       await expect.element(references).not.toMatchTextContent(BRONTE_TEXT);

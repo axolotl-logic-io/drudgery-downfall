@@ -9,27 +9,26 @@ import { Button } from "@/web/base/button.tsx";
 import { TextField } from "@/web/base/field.tsx";
 import { Alert, Notice } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
+import { formProblems } from "@/web/shared/form-problems.ts";
 import { useFormAction } from "@/web/shared/use-form-action.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
 
-type DeviceState = FormState<unknown, "invalid" | "error">;
-
-const IDLE: DeviceState = { kind: "idle" };
+const IDLE: FormState = { kind: "idle" };
 
 function CliDeviceForm(): JSX.Element {
   const t = useTranslations();
   const codeRef = useRef<HTMLInputElement>(null);
   const focusNext = useNextFocus();
-  async function approve(previous: DeviceState, sent: FormData): Promise<DeviceState> {
+  async function approve(previous: FormState, sent: FormData): Promise<FormState> {
     const result = await approveDeviceAction(previous, sent);
-    if (result.kind === "invalid") {
+    if (formProblems(result).fieldProblem !== undefined) {
       focusNext(() => codeRef.current);
     }
     return result;
   }
-  const { state, form, busy } = useFormAction<DeviceState>(approve, IDLE, () => ({
-    kind: "error",
-    message: t("cli.approveFailed"),
+  const { state, form, busy } = useFormAction<FormState>(approve, IDLE, () => ({
+    kind: "problem",
+    text: t("cli.approveFailed"),
   }));
   if (state.kind === "saved") {
     return (
@@ -38,6 +37,7 @@ function CliDeviceForm(): JSX.Element {
       </Notice>
     );
   }
+  const { fieldProblem, formProblem } = formProblems(state);
   return (
     <Stack as="form" {...form} gap={4}>
       <TextField
@@ -49,10 +49,10 @@ function CliDeviceForm(): JSX.Element {
         autoCapitalize="characters"
         spellCheck={false}
         required={true}
-        error={state.kind === "invalid" ? state.message : undefined}
+        error={fieldProblem}
       />
       <Notice>{t("cli.deviceWarning")}</Notice>
-      {state.kind === "error" && <Alert>{state.message}</Alert>}
+      {formProblem !== undefined && <Alert>{formProblem}</Alert>}
       <Button type="submit" busy={busy}>
         {t("cli.approve")}
       </Button>

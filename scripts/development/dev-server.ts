@@ -4,6 +4,8 @@ import process from "node:process";
 import { setInterval } from "node:timers/promises";
 import { PROCESS_INFO_BUDGET } from "#scripts/subprocess-budgets.ts";
 import { createSubprocesses } from "#scripts/subprocesses.mts";
+// @/ needs site-imports.mts, which nothing has loaded this early.
+import { hasCode } from "../../src/shared/has-code.ts";
 
 const NEXT_SERVER_TITLE = "next-server (v";
 const SHUTDOWN_TIMEOUT_MS = 5000;
@@ -29,12 +31,7 @@ async function lockedServer(root: string): Promise<DevelopmentServer | undefined
       }
     }
   } catch (error) {
-    if (
-      !(
-        error instanceof SyntaxError ||
-        (error instanceof Error && "code" in error && error.code === "ENOENT")
-      )
-    ) {
+    if (!(error instanceof SyntaxError || hasCode(error, "ENOENT"))) {
       throw error;
     }
   }
@@ -79,7 +76,7 @@ function signalServer(pid: number, signal: NodeJS.Signals | 0): "signalled" | "g
     process.kill(pid, signal);
     return "signalled";
   } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ESRCH") {
+    if (hasCode(error, "ESRCH")) {
       return "gone";
     }
     throw error;

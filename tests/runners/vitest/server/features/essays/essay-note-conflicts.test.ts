@@ -37,7 +37,7 @@ describe("essay note conflicts", () => {
           await expect(edit("Opened", "Member's")).resolves.toStrictEqual(changedTo("Owner's"));
         },
       ),
-    ).resolves.toBe(false);
+    ).resolves.toBe(true);
 
     await signIn(owner);
     await edit("Owner's", "Owner's second");

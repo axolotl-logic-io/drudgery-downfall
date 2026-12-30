@@ -2,7 +2,7 @@ import process from "node:process";
 import { reportUsage } from "#scripts/development/steps.ts";
 import { ROOT } from "#scripts/repository-root.mts";
 import { developmentDatabase, type LocalDatabase } from "./database-names.mts";
-import { abandonedDatabases, dropDatabase, WrongServerError } from "./local-databases.ts";
+import { abandonedDatabases, dropDatabase, reportDatabaseFailure } from "./local-databases.ts";
 
 const DROP_FLAG = "--drop";
 
@@ -44,15 +44,10 @@ if (import.meta.main) {
     try {
       await cleanUp(shouldDrop);
     } catch (error) {
-      if (error instanceof WrongServerError) {
-        console.error(error.message);
-      } else {
-        console.error(
-          "The development database server is unavailable: check that Docker is running, then run mise run db:up.",
-          error,
-        );
-      }
-      process.exitCode = 1;
+      reportDatabaseFailure(
+        error,
+        "The development database server is unavailable: check that Docker is running, then run mise run db:up.",
+      );
     }
   }
 }

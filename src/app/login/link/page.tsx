@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
+import { pageMetadata } from "@/i18n/page-metadata.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { localPath, signInPath } from "@/server/features/accounts/local-path.ts";
 import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
@@ -24,9 +25,8 @@ function singleToken(token: string | string[] | undefined): string {
   return "";
 }
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations();
-  return { title: t("site.pageTitle", { page: t("linkPage.title") }) };
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata((t) => t("linkPage.title"));
 }
 
 // Opening the page signs no one in, because mail programs open links to check

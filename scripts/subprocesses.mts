@@ -2,6 +2,8 @@ import { type ChildProcess, spawn } from "node:child_process";
 import process from "node:process";
 import type { Readable } from "node:stream";
 import { clearTimeout, setTimeout } from "node:timers";
+// Setup runs this without site-imports.mts, which @/ needs.
+import { hasCode } from "../src/shared/has-code.ts";
 
 const OUTPUT_LINES = 20;
 const MAX_BUFFER_BYTES = 1_048_576;
@@ -66,17 +68,15 @@ function killGroup(child: ChildProcess): "killed" | "gone" {
     process.kill(-pid, "SIGKILL");
     return "killed";
   } catch (error) {
-    if (error instanceof Error && "code" in error) {
-      if (error.code === "ESRCH") {
-        return "gone";
+    if (hasCode(error, "ESRCH")) {
+      return "gone";
+    }
+    // macOS can report EPERM for a group whose last member just exited.
+    if (hasCode(error, "EPERM")) {
+      if (child.kill("SIGKILL")) {
+        return "killed";
       }
-      // macOS can report EPERM for a group whose last member just exited.
-      if (error.code === "EPERM") {
-        if (child.kill("SIGKILL")) {
-          return "killed";
-        }
-        return "gone";
-      }
+      return "gone";
     }
     throw error;
   }

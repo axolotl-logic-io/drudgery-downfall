@@ -8,6 +8,7 @@ import { sprintStartMs } from "@/shared/features/timer/schedule.ts";
 import { isSameSchedule } from "@/shared/features/timer/sprints.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { useSavedWords } from "@/web/features/essays/use-saved-words.ts";
+import { whenPageShown } from "@/web/shared/page-shown.ts";
 
 interface SprintRead {
   readonly account: UserId;
@@ -51,10 +52,10 @@ function useSprintWords(
       }
     }
     const timeout = setTimeout(endDay, Math.max(dayEndsMs - systemNowMs(), 0));
-    document.addEventListener("visibilitychange", checkDay);
+    const stopListening = whenPageShown(checkDay);
     return (): void => {
       clearTimeout(timeout);
-      document.removeEventListener("visibilitychange", checkDay);
+      stopListening();
     };
   }, [words, dayEndsMs, readDay]);
   useEffect((): (() => void) | undefined => {
@@ -95,18 +96,14 @@ function useSprintWords(
       }
       isReading = false;
     }
-    function retry(): void {
-      if (!document.hidden) {
-        reportAsyncEventFailure(refresh());
-      }
+    function startRefresh(): void {
+      reportAsyncEventFailure(refresh());
     }
-    reportAsyncEventFailure(refresh());
-    globalThis.addEventListener("online", retry);
-    document.addEventListener("visibilitychange", retry);
+    startRefresh();
+    const stopListening = whenPageShown(startRefresh, ["online"]);
     return (): void => {
       isCurrent = false;
-      globalThis.removeEventListener("online", retry);
-      document.removeEventListener("visibilitychange", retry);
+      stopListening();
     };
   }, [account, grimoireId, history, saved, day, doesReadMatch, read, readDay]);
   if (words !== undefined && readDay !== day) {

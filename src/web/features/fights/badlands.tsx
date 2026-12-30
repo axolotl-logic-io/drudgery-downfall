@@ -10,17 +10,13 @@ import { Notice } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { LockedCard, MonsterCard } from "@/web/features/fights/monster-card.tsx";
 import { MonsterMedallion } from "@/web/features/fights/monster-details.tsx";
-import {
-  useGrimoireAction,
-  useGrimoireActionNotification,
-} from "@/web/features/grimoires/use-grimoire-action.ts";
 import { licenseLink, sourceLink } from "@/web/features/site/credit-links.tsx";
+import { useAction } from "@/web/shared/use-action.ts";
 
 function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
   const t = useTranslations();
   const { fight, needsHealing, work, withinReach, lockedCircles } = view;
-  const report = useGrimoireActionNotification();
-  const { start, busy } = useGrimoireAction(changeFightAction, t("fights.unavailable"));
+  const { start, busy } = useAction(t("fights.unavailable"));
   const [chosen, setChosen] = useState<MonsterId | undefined>(undefined);
   const [startedFight, setStartedFight] = useState(false);
   const focusFightText = useCallback(
@@ -33,15 +29,11 @@ function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
   );
   function choose(monster: MonsterId): void {
     setChosen(monster);
-    start(
-      { kind: "start", monster },
-      {
-        keep: () => {
-          setStartedFight(true);
-        },
-        report,
+    start(() => changeFightAction({ kind: "start", monster }), {
+      onSaved: () => {
+        setStartedFight(true);
       },
-    );
+    });
   }
   const fightChoice: typeof choose | undefined =
     fight === undefined && !needsHealing ? choose : undefined;

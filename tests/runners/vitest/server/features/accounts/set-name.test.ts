@@ -26,8 +26,9 @@ describe("setting a name", () => {
     form.set("name", "x".repeat(USER_NAME_MAX + 1));
 
     await expect(setNameAction({ kind: "idle" }, form)).resolves.toStrictEqual({
-      kind: "invalid",
-      message: t("account.nameProblems.too-long", { max: USER_NAME_MAX }),
+      kind: "problem",
+      field: "name",
+      text: t("account.nameProblems.too-long", { max: USER_NAME_MAX }),
     });
     await expect(findUserByEmail(user.email)).resolves.toMatchObject({
       name: "Mabel",
@@ -38,8 +39,9 @@ describe("setting a name", () => {
     await signIn(await testUser());
 
     await expect(setNameAction({ kind: "idle" }, new FormData())).resolves.toStrictEqual({
-      kind: "invalid",
-      message: t("account.nameRequired"),
+      kind: "problem",
+      field: "name",
+      text: t("account.nameRequired"),
     });
   });
 });

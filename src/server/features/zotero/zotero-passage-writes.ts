@@ -9,9 +9,8 @@ import { passageNameOf } from "@/server/features/zotero/zotero-values.ts";
 import { lockOwnedGrimoire } from "@/server/features/zotero/zotero-write-locks.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { passageOwnedBy } from "@/server/shared/db/owner-scope.ts";
-import { expireAfterWrite, expireReads } from "@/server/shared/db/read-cache.ts";
+import { saveChange, type WriteResult } from "@/server/shared/db/save-change.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
-import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 
 interface ImportedCollection extends FoundCollection {
   readonly items: readonly ZoteroItem[];
@@ -21,7 +20,7 @@ interface ImportedCollection extends FoundCollection {
 }
 
 type AddedPassage =
-  | { readonly kind: "added"; readonly id: PassageId }
+  | { readonly kind: "saved"; readonly id: PassageId }
   | { readonly kind: "missing" }
   | PassageNameConflict;
 
@@ -32,7 +31,7 @@ async function addPassage(
   { items, syncedAt, ...source }: ImportedCollection,
 ): Promise<AddedPassage> {
   const locked = await lockOwnedGrimoire(tx, owner, grimoireId, "no key update");
-  if (locked === "missing") {
+  if (locked === undefined) {
     return { kind: "missing" };
   }
   const name = passageNameOf(source.collectionName);
@@ -73,36 +72,32 @@ async function addPassage(
   if (row.conflict !== null) {
     return { kind: "name-taken", ...row.conflict };
   }
-  return { kind: "added", id: row.id };
+  return { kind: "saved", id: row.id };
 }
 
-async function insertZoteroPassage(
+function insertZoteroPassage(
   owner: UserId,
   grimoireId: GrimoireId,
   imported: ImportedCollection,
 ): Promise<AddedPassage> {
-  const outcome = await writeTransaction(
-    "insertZoteroPassage",
-    (tx) => addPassage(tx, owner, grimoireId, imported),
-    owner,
+  const changed = { grimoires: [grimoireId] };
+  return saveChange({ name: "insertZoteroPassage", user: owner, changed }, (tx) =>
+    addPassage(tx, owner, grimoireId, imported),
   );
-  if (outcome.kind === "added") {
-    expireReads({ grimoires: [grimoireId] });
-  }
-  return outcome;
 }
 
-async function removeZoteroPassage(
+function removeZoteroPassage(
   owner: UserId,
   grimoireId: GrimoireId,
   passageId: PassageId,
-): Promise<"removed" | "missing"> {
-  const outcome = await writeTransaction(
-    "removeZoteroPassage",
-    async (tx) => {
+): Promise<WriteResult> {
+  const changed = { grimoires: [grimoireId] };
+  return saveChange(
+    { name: "removeZoteroPassage", user: owner, changed },
+    async (tx): Promise<WriteResult> => {
       const locked = await lockOwnedGrimoire(tx, owner, grimoireId, "update");
-      if (locked === "missing") {
-        return "missing";
+      if (locked === undefined) {
+        return { kind: "missing" };
       }
       const removed = await tx
         .delete(passages)
@@ -115,15 +110,9 @@ async function removeZoteroPassage(
           ),
         )
         .returning({ id: passages.id });
-      if (removed.length === 0) {
-        return "missing";
-      }
-      return "removed";
+      return { kind: removed.length === 0 ? "missing" : "saved" };
     },
-    owner,
   );
-  expireAfterWrite(owner, outcome === "removed", { grimoires: [grimoireId] });
-  return outcome;
 }
 
 export type { AddedPassage };

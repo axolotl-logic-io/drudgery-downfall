@@ -243,7 +243,7 @@ describe("grimoire Overview", () => {
       await expect.element(close).toBeDisabled();
 
       const problem = "Use a shorter name, of at most 80 characters.";
-      saving.answer({ kind: "name-problem", draft: {}, nameProblem: problem });
+      saving.answer({ kind: "problem", text: problem, field: "name" });
 
       await expect
         .poll(() => fieldState(name))

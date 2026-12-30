@@ -35,7 +35,8 @@ const NEW_PASSAGE_QUICK_ADD = QUICK_ADD_REQUEST.omit({
 }).extend({ newPassage: PASSAGE_WORD });
 type NewPassageQuickAdd = z.infer<typeof NEW_PASSAGE_QUICK_ADD>;
 
-type QuickAddRequest = z.infer<typeof QUICK_ADD_REQUEST> | NewPassageQuickAdd;
+const ANY_QUICK_ADD = z.union([NEW_PASSAGE_QUICK_ADD, QUICK_ADD_REQUEST]);
+type QuickAddRequest = z.infer<typeof ANY_QUICK_ADD>;
 
 interface SavedQuickAdd extends SavedPassageChange {
   /** The passage made for the task, when the request asked for a new one. */
@@ -49,4 +50,4 @@ export type {
   QuickAddRequest,
   SavedQuickAdd,
 };
-export { NEW_PASSAGE_QUICK_ADD, QUICK_ADD_REQUEST };
+export { ANY_QUICK_ADD, QUICK_ADD_REQUEST };

@@ -7,6 +7,7 @@ import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts"
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import { ZOTERO_OUTCOME, type ZoteroOutcome } from "@/domain/features/zotero/zotero-setup.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import { pageMetadata } from "@/i18n/page-metadata.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import {
@@ -215,14 +216,13 @@ export async function generateMetadata({
   params,
   searchParams,
 }: PageProps<"/grimoires/[grimoireId]">): Promise<Metadata> {
-  const t = await getTranslations();
   const [{ grimoireId }, query, { id: user }] = await Promise.all([
     params,
     searchParams,
     requireUser(),
   ]);
   const page = await readDestination(user, grimoireId, grimoireDestination(query));
-  return { title: t("site.pageTitle", { page: titleOf(t, page) }) };
+  return pageMetadata((t) => titleOf(t, page));
 }
 
 export const viewport: Viewport = { interactiveWidget: "resizes-content" };

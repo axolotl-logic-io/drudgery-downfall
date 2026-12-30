@@ -130,7 +130,7 @@ describe(signInWithBrowser, () => {
           [CLI_ANSWER_FIELD]: CLI_ANSWERS.approve,
         }),
       ),
-    ).resolves.toMatchObject({ kind: "error" });
+    ).resolves.toMatchObject({ kind: "problem" });
     await expect(takeSavedActions(ada)).resolves.toStrictEqual([
       savedAction("cli.approve", "refused", "expired-link"),
     ]);
@@ -176,8 +176,8 @@ describe(signInWithCode, () => {
       answers.push(await approveDeviceAction({ kind: "idle" }, form));
     }
 
-    expect(answers[0]).toMatchObject({ kind: "invalid" });
-    expect(answers.at(-1)).toMatchObject({ kind: "error" });
+    expect(answers[0]).toMatchObject({ kind: "problem", field: CLI_CODE_FIELD });
+    expect(answers.at(-1)).toMatchObject({ kind: "problem" });
     await expect(getDb().select().from(oauthAccessTokens)).resolves.toStrictEqual([]);
   });
 });

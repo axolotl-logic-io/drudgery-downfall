@@ -122,7 +122,7 @@ describe("a write that waits while its writer leaves the grimoire", () => {
 async function citingEssay(): Promise<{
   readonly address: EssayAddress;
   readonly save: () => Promise<ParagraphResult>;
-  readonly removePassage: () => Promise<"removed" | "missing">;
+  readonly removePassage: () => ReturnType<typeof removeZoteroPassage>;
   readonly citations: () => Promise<unknown[]>;
 }> {
   const { owner, address, passageId, austen } = await essayWithReferences();
@@ -155,7 +155,7 @@ describe("a picked reference whose passage is removed at the same time", () => {
     await expect(
       inTurn((tx) => lockGrimoire(tx, address.grimoireId), removePassage, save),
     ).resolves.toStrictEqual([
-      { status: "fulfilled", value: "removed" },
+      { status: "fulfilled", value: { kind: "saved" } },
       { status: "fulfilled", value: { kind: "reference-unavailable" } },
     ]);
     await expect(citations()).resolves.toStrictEqual([]);
@@ -166,7 +166,7 @@ describe("a picked reference whose passage is removed at the same time", () => {
 
     await expect(writeInTurn(address, save, removePassage)).resolves.toMatchObject([
       { kind: "saved" },
-      "removed",
+      { kind: "saved" },
     ]);
     await expect(citations()).resolves.toStrictEqual([
       { referenceId: null, defaultText: "Austen" },
@@ -180,7 +180,7 @@ describe("an essay's removal that waits while its writer leaves the grimoire", (
 
     await expect(
       writeOnceRemoved(member.id, address.grimoireId, () => removeEssay(member.id, address)),
-    ).resolves.toStrictEqual([{ status: "fulfilled", value: "missing" }]);
+    ).resolves.toStrictEqual([{ status: "fulfilled", value: { kind: "missing" } }]);
     await expect(readEssayOutline(owner.id, address)).resolves.toMatchObject({
       nodes: [{ id: first.id }],
     });

@@ -74,7 +74,9 @@ function GrimoiresBrowse({
   const tableHeadingId = useId();
   function choosePassages(id: GrimoireId, passages: readonly PassageId[]): void {
     reportAsyncEventFailure(
-      save({ kind: "shows", id, passages }, () => setGrimoirePinPassagesAction(id, passages)),
+      save({ kind: "shows", id, passages }, () =>
+        setGrimoirePinPassagesAction({ grimoireId: id, passageIds: passages }),
+      ),
     );
   }
   function toggleDeleted(): void {

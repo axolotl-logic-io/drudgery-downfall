@@ -35,12 +35,9 @@ async function lockOwnedGrimoire(
   owner: UserId,
   grimoireId: GrimoireId,
   strength: GrimoireLock,
-): Promise<"locked" | "missing"> {
+): Promise<{ readonly id: string } | undefined> {
   const [grimoire] = await lockingOwnedGrimoire(tx, owner, grimoireId, strength);
-  if (grimoire === undefined) {
-    return "missing";
-  }
-  return "locked";
+  return grimoire;
 }
 
 async function lockOwnedZoteroPassage(

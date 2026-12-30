@@ -20,11 +20,12 @@ describe("passage settings", () => {
     };
 
     await expect(savePassageAction(formOf({ ...fields, name: " " }))).resolves.toMatchObject({
-      nameProblem: t("passages.nameProblem", {
+      kind: "problem",
+      text: t("passages.nameProblem", {
         problem: "missing",
         max: PASSAGE_WORD_MAX,
       }),
-      draft: { type: "task" },
+      field: "name",
     });
     expect((await readPassages(owner.id, grimoireId)).map(({ name }) => name)).toStrictEqual([
       "Tasks",
@@ -63,16 +64,19 @@ describe("passage settings", () => {
     const moved = { ...fields, passageId: added.id, destination: gone.id };
 
     await expect(savePassageAction(formOf(moved))).resolves.toMatchObject({
-      error: t("passages.changeProblems.inactive"),
+      kind: "problem",
+      text: t("passages.changeProblems.inactive"),
     });
     await expect(savePassageAction(formOf({ ...moved, type: "essay" }))).resolves.toMatchObject({
-      error: t("passages.changeProblems.invalid"),
+      kind: "problem",
+      text: t("passages.changeProblems.invalid"),
     });
 
     await signIn(stranger);
 
     await expect(savePassageAction(edit)).resolves.toMatchObject({
-      error: t("passages.unavailable"),
+      kind: "problem",
+      text: t("passages.unavailable"),
     });
     await expect(readPassages(stranger.id, grimoireId)).resolves.toStrictEqual([]);
   });

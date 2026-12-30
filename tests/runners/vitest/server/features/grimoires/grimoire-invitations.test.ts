@@ -114,7 +114,9 @@ describe("inviting someone to a grimoire", () => {
     expect(people?.invited).toStrictEqual([{ id: named.id, displayName: named.email }]);
     expect(JSON.stringify(people)).not.toContain("Pat Pending");
 
-    await expect(answerInvitation(named.id, first.id, "accept")).resolves.toBe("accepted");
+    await expect(answerInvitation(named.id, first.id, "accept")).resolves.toStrictEqual({
+      kind: "saved",
+    });
     expect((await listGrimoirePeople(owner.id, first.id))?.members).toStrictEqual([
       {
         id: named.id,
