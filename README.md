@@ -111,6 +111,16 @@ tests/
 
 To call the action from a component, use `useAction` from `src/web/shared/use-action.ts`. It sends the request, says whether it is busy, and shows the problem or the notice. If a form has to work before JavaScript loads, use `useFormAction` from `src/web/shared/use-form-action.ts` instead.
 
+If the form is in a dialog, use `useFormDialog` from `src/web/shared/use-form-dialog.ts`. It also opens the dialog, shows the problem in it, and closes it after a save. If the form saves through something other than a Server Action, use `useSavingDialog` from the same file.
+
+### Write to the database
+
+To change what a person has stored, use `saveChange` from `src/server/shared/db/save-change.ts`. It runs the work in one transaction, and then expires the cached reads that the change made outdated. Return `{ kind: "saved" }`, or another `kind` that names why the change was refused.
+
+### Answer the browser from an API route
+
+If one of the site's own pages sends the request, wrap the handler in `answerThisSite` from `src/server/features/accounts/browser-access.ts`. It refuses other sites and anyone who is signed out, and it stops the browser from storing the answer. To refuse a request yourself, return the name of the refusal, such as `"invalid"`.
+
 ## Use the command line
 
 The `drudgery` command signs in to the site as you. Anyone with an account can use it.

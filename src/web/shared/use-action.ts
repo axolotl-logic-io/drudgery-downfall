@@ -136,5 +136,5 @@ function useAction(
   return { busy, run, start, clearNotice };
 }
 
-export type { ActionNotice, ActionOutcome };
+export type { ActionNotice, ActionOutcome, Send, UseAction };
 export { useAction };

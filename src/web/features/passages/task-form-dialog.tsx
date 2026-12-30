@@ -13,8 +13,8 @@ import { CadenceMenu } from "@/web/features/passages/cadence-menu.tsx";
 import { PassageLink } from "@/web/features/passages/passage-link.tsx";
 import type { Refuse, TaskDraft } from "@/web/features/passages/task-draft.ts";
 import type { ValidateText } from "@/web/features/passages/task-editor.ts";
-import { useOneSave } from "@/web/features/passages/use-one-save.ts";
 import { useTaskText } from "@/web/features/passages/use-task-text.ts";
+import { useSavingDialog } from "@/web/shared/use-form-dialog.ts";
 
 function TaskFormDialog({
   label,
@@ -50,42 +50,36 @@ function TaskFormDialog({
   readonly submitLabel: string;
   readonly busyLabel?: string;
 }): JSX.Element {
-  const [open, setOpen] = useState(initiallyOpen);
   const { text, invalid, problem, setProblem, inputRef, write, check, reset } = useTaskText(
     validate,
     initial,
   );
   const [cadence, setCadence] = useState(defaultCadence);
-  const { saving, sendOne } = useOneSave();
+  const { frame, busy: saving, close, submitted, save } = useSavingDialog({ initiallyOpen });
   const busy = blocked || saving;
   function discardDraft(): void {
     reset();
     setCadence(defaultCadence);
     onClosed?.();
   }
-  async function save(draft: TaskDraft): Promise<void> {
-    if (await sendOne(() => onSave(draft, setProblem))) {
-      setOpen(false);
-    } else {
+  async function send(draft: TaskDraft): Promise<void> {
+    if (!(await save(() => onSave(draft, setProblem)))) {
       inputRef.current?.focus();
     }
   }
   function submit(event: SubmitEvent<HTMLFormElement>): void {
-    event.preventDefault();
-    if (busy) {
+    if (submitted(event) === undefined || blocked) {
       return;
     }
     const checked = check();
     if (checked !== undefined) {
-      reportAsyncEventFailure(save({ text: checked, cadence }));
+      reportAsyncEventFailure(send({ text: checked, cadence }));
     }
   }
   return (
     <FormDialog
       {...dialog}
-      closeDisabled={saving}
-      open={open}
-      onOpenChange={setOpen}
+      {...frame}
       onClosed={discardDraft}
       initialFocus={(): false => {
         inputRef.current?.focus();
@@ -114,7 +108,7 @@ function TaskFormDialog({
             edited={text !== initial || cadence !== defaultCadence}
             onLeave={(): void => {
               // Otherwise the dialog is still open when Back returns to it.
-              setOpen(false);
+              close();
             }}
           />
         )}

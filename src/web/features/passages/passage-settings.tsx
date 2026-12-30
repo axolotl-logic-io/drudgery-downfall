@@ -1,14 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import {
-  type JSX,
-  type ReactNode,
-  type RefObject,
-  type SubmitEvent,
-  useRef,
-  useState,
-} from "react";
+import { type JSX, type ReactNode, type RefObject, type SubmitEvent, useRef } from "react";
 import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import { removeZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
@@ -38,6 +31,7 @@ import type {
 import { PassageSettingsRemove } from "@/web/features/passages/passage-settings-remove.tsx";
 import { CheckableFields } from "@/web/features/zotero/checkable-fields.tsx";
 import { useAction } from "@/web/shared/use-action.ts";
+import { useFormDialog } from "@/web/shared/use-form-dialog.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
 
 function savePassageSettings(t: Translate, sent: FormData): Promise<ActionResult> {
@@ -78,48 +72,34 @@ function SettingsDialog({
   readonly children: ReactNode;
 }): JSX.Element {
   const t = useTranslations();
-  const [open, setOpen] = useState(false);
-  const [problem, setProblem] = useState<ShownProblem | undefined>();
   const nameRef = useRef<HTMLInputElement>(null);
   const focusNext = useNextFocus();
-  const { busy, start: startSaving } = useAction(t("passages.saveFailed"), {
-    onProblem: setProblem,
-  });
   const { busy: removing, start: startRemoving } = useAction(t("passages.removeFailed"));
-  const isBusy = busy || removing;
+  const { frame, busy, sending, problem, submitted, start } = useFormDialog(
+    t("passages.saveFailed"),
+    { blocked: removing },
+  );
   const isNameRefused = problem?.field === "name";
   function save(event: SubmitEvent<HTMLFormElement>): void {
-    event.preventDefault();
-    if (isBusy) {
+    const form = submitted(event);
+    if (form === undefined) {
       return;
     }
-    const sent = new FormData(event.currentTarget);
-    startSaving(() => action(sent), {
-      onSaved: () => {
-        setOpen(false);
-      },
-      onProblem: (refusal: ShownProblem): void => {
-        setProblem(refusal);
-        if (refusal.field === "name") {
+    const sent = new FormData(form);
+    start(() => action(sent), {
+      onProblem: ({ field }: ShownProblem): void => {
+        if (field === "name") {
           focusNext(() => nameRef.current);
         }
       },
       notice: t("passages.saved"),
     });
   }
-  function changeOpen(isOpen: boolean): void {
-    if (isOpen) {
-      setProblem(undefined);
-    }
-    setOpen(isOpen);
-  }
   return (
     <FormDialog
       title={t("passages.settings")}
       closeLabel={closeLabel ?? t("passages.closeSettings")}
-      closeDisabled={isBusy}
-      open={open}
-      onOpenChange={changeOpen}
+      {...frame}
       initialFocus={(): boolean => {
         focusRef?.current?.focus();
         return focusRef === undefined;
@@ -142,8 +122,8 @@ function SettingsDialog({
           {children}
           {problem !== undefined && !isNameRefused && <Alert>{problem.text}</Alert>}
           <DialogActions>
-            <DialogCancel disabled={isBusy}>{t("passages.cancel")}</DialogCancel>
-            <Button type="submit" busy={busy}>
+            <DialogCancel disabled={busy}>{t("passages.cancel")}</DialogCancel>
+            <Button type="submit" busy={sending}>
               {t("passages.save")}
             </Button>
           </DialogActions>

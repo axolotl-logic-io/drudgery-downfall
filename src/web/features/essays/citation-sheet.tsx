@@ -256,18 +256,13 @@ function CitationSheet({
   function firstField(): HTMLInputElement | null {
     return fieldRef.current;
   }
-  function onOpenChange(shouldOpen: boolean): void {
-    if (!shouldOpen) {
-      onClose();
-    }
-  }
   return (
     <FormDialog
       sheet={true}
       title={title}
       closeLabel={t("essay.close")}
       open={true}
-      onOpenChange={onOpenChange}
+      onClose={onClose}
       finalFocus={finalFocus}
       initialFocus={firstField}
     >

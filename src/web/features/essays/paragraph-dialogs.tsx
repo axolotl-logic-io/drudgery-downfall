@@ -20,18 +20,13 @@ function ParagraphLeaveDialog({
   readonly onSaveAndLeave: () => void;
 }): JSX.Element {
   const t = useTranslations();
-  function onOpenChange(shouldOpen: boolean): void {
-    if (!shouldOpen) {
-      onClose();
-    }
-  }
   return (
     <FormDialog
       title={t("essay.unsaved")}
       closeLabel={t("essay.close")}
       closeDisabled={busy}
       open={true}
-      onOpenChange={onOpenChange}
+      onClose={onClose}
       finalFocus={finalFocus}
     >
       <DialogActions>

@@ -19,6 +19,7 @@ import {
   refuseGrimoireName,
 } from "@/web/features/grimoires/grimoire-name-input.ts";
 import { useAction } from "@/web/shared/use-action.ts";
+import { useFormDialog } from "@/web/shared/use-form-dialog.ts";
 
 const STATUS_CONTROL = {
   active: {
@@ -69,13 +70,6 @@ function GrimoireSettings({
 }): JSX.Element {
   const t = useTranslations();
   const settingsRef = useRef<HTMLButtonElement>(null);
-  const [editing, setEditing] = useState(false);
-  const [problem, setProblem] = useState<ShownProblem | undefined>();
-  const {
-    busy: renaming,
-    run,
-    clearNotice: clearRenamed,
-  } = useAction(t("grimoire.nameFailed"), { onProblem: setProblem });
   const [statusProblem, setStatusProblem] = useState<ShownProblem | undefined>();
   const {
     busy: changingStatus,
@@ -85,21 +79,18 @@ function GrimoireSettings({
     t("grimoireStatus.failed"),
     status === "active" ? { onProblem: setStatusProblem } : {},
   );
-  const pending = renaming || changingStatus;
-  function changeOpen(shouldOpen: boolean): void {
-    if (shouldOpen) {
-      clearRenamed();
-      clearStatus();
-      setProblem(undefined);
-      setStatusProblem(undefined);
-    }
-    setEditing(shouldOpen);
-  }
+  const { frame, busy, sending, close, problem, refuse, submitted, run } = useFormDialog(
+    t("grimoire.nameFailed"),
+    {
+      blocked: changingStatus,
+      onOpen: () => {
+        clearStatus();
+        setStatusProblem(undefined);
+      },
+    },
+  );
   async function rename(form: FormData, field: HTMLInputElement | null): Promise<void> {
     const isSaved = await run(() => renameGrimoireAction(form), {
-      onSaved: () => {
-        setEditing(false);
-      },
       notice: t("grimoire.nameSaved"),
     });
     if (!isSaved) {
@@ -107,18 +98,16 @@ function GrimoireSettings({
     }
   }
   function saveTitle(event: SubmitEvent<HTMLFormElement>): void {
-    event.preventDefault();
-    if (pending) {
+    const form = submitted(event);
+    if (form === undefined) {
       return;
     }
-    const refusedName = refuseGrimoireName(t, event.currentTarget);
+    const refusedName = refuseGrimoireName(t, form);
     if (refusedName !== undefined) {
-      setProblem({ kind: "problem", text: refusedName, field: "name" });
+      refuse(refusedName, "name");
       return;
     }
-    reportAsyncEventFailure(
-      rename(new FormData(event.currentTarget), grimoireNameInput(event.currentTarget)),
-    );
+    reportAsyncEventFailure(rename(new FormData(form), grimoireNameInput(form)));
   }
   const selectTitle = useCallback((popup: HTMLDivElement): boolean => {
     const field = grimoireNameInput(popup);
@@ -129,7 +118,7 @@ function GrimoireSettings({
   function changeStatus(next: GrimoireStatus): void {
     startStatus(() => changeGrimoireStatusAction({ grimoireId: id, status: next }), {
       onSaved: () => {
-        setEditing(false);
+        close();
         if (next === "active") {
           settingsRef.current?.focus({ preventScroll: true });
         }
@@ -149,7 +138,7 @@ function GrimoireSettings({
         <GrimoireStatusButton
           status="active"
           busy={changingStatus}
-          disabled={renaming}
+          disabled={sending}
           onChange={restore}
         />
       )}
@@ -157,9 +146,7 @@ function GrimoireSettings({
       <FormDialog
         title={t("grimoire.settings")}
         closeLabel={t("grimoire.closeSettings")}
-        closeDisabled={pending}
-        open={editing}
-        onOpenChange={changeOpen}
+        {...frame}
         initialFocus={selectTitle}
         trigger={
           <Button variant="icon" icon="settings" label={t("grimoire.settings")} ref={settingsRef} />
@@ -171,11 +158,11 @@ function GrimoireSettings({
             label={t("grimoire.nameLabel")}
             defaultValue={name}
             error={problem?.text}
-            readOnly={pending}
+            readOnly={busy}
           />
           <DialogActions>
-            <DialogCancel disabled={pending}>{t("grimoire.cancelName")}</DialogCancel>
-            <Button type="submit" busy={renaming} disabled={changingStatus}>
+            <DialogCancel disabled={busy}>{t("grimoire.cancelName")}</DialogCancel>
+            <Button type="submit" busy={sending} disabled={changingStatus}>
               {t("grimoire.saveName")}
             </Button>
           </DialogActions>
@@ -184,7 +171,7 @@ function GrimoireSettings({
           <GrimoireStatusButton
             status="deleted"
             busy={changingStatus}
-            disabled={renaming}
+            disabled={sending}
             problem={statusProblem?.text}
             onChange={deleteGrimoire}
           />

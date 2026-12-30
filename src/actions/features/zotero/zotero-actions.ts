@@ -14,7 +14,6 @@ import {
   moveZoteroReference,
 } from "@/server/features/zotero/zotero-reference-writes.ts";
 import { syncZoteroPassage } from "@/server/features/zotero/zotero-sync.ts";
-import type { WriteResult } from "@/server/shared/db/save-change.ts";
 import { MOST_ZOTERO_OBJECTS } from "@/shared/constants/zotero.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 
@@ -60,7 +59,7 @@ const syncZoteroPassageAction: UserAction<PassageRequest> = userAction(
 function changeReference(
   user: UserId,
   { change, ...place }: ReferenceRequest,
-): Promise<WriteResult<"unchanged" | "missing" | "closed">> {
+): ReturnType<typeof editZoteroReference> {
   const where = { ...place, referenceId: change.id };
   switch (change.kind) {
     case "mark":

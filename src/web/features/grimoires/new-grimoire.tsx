@@ -1,9 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type JSX, type SubmitEvent, useRef, useState } from "react";
+import { type JSX, type SubmitEvent, useRef } from "react";
 import { startGrimoireAction } from "@/actions/features/grimoires/grimoire-actions.ts";
-import type { ShownProblem } from "@/domain/shared/action-result.ts";
 import { MOTIVATION_MAX } from "@/shared/constants/grimoires.ts";
 import { Button } from "@/web/base/button.tsx";
 import { DialogActions, DialogCancel } from "@/web/base/dialog-actions.tsx";
@@ -17,37 +16,37 @@ import {
   refuseGrimoireName,
 } from "@/web/features/grimoires/grimoire-name-input.ts";
 import { focusStarted } from "@/web/features/passages/arrival-note.ts";
-import { useAction } from "@/web/shared/use-action.ts";
+import { useFormDialog } from "@/web/shared/use-form-dialog.ts";
 
 function NewGrimoire(): JSX.Element {
   const t = useTranslations();
-  const [open, setOpen] = useState(false);
-  const [problem, setProblem] = useState<ShownProblem | undefined>();
-  const { busy, start } = useAction(t("newGrimoire.failed"), { onProblem: setProblem });
   // Sending the same form again makes one grimoire, even if an answer was lost.
   const submissionRef = useRef<string | undefined>(undefined);
-  function changeOpen(shouldOpen: boolean): void {
-    submissionRef.current = undefined;
-    setProblem(undefined);
-    setOpen(shouldOpen);
-  }
+  const { frame, busy, problem, refuse, submitted, start } = useFormDialog(
+    t("newGrimoire.failed"),
+    {
+      onOpen: () => {
+        submissionRef.current = undefined;
+      },
+    },
+  );
   function submit(event: SubmitEvent<HTMLFormElement>): void {
-    event.preventDefault();
-    if (busy) {
+    const form = submitted(event);
+    if (form === undefined) {
       return;
     }
-    const refusedName = refuseGrimoireName(t, event.currentTarget);
+    const refusedName = refuseGrimoireName(t, form);
     if (refusedName !== undefined) {
-      setProblem({ kind: "problem", text: refusedName, field: "name" });
+      refuse(refusedName, "name");
       return;
     }
-    const form = new FormData(event.currentTarget);
+    const sent = new FormData(form);
     const submissionId = submissionRef.current ?? crypto.randomUUID();
     submissionRef.current = submissionId;
     const request = {
       submissionId,
-      name: String(form.get("name") ?? ""),
-      motivation: String(form.get("motivation") ?? ""),
+      name: String(sent.get("name") ?? ""),
+      motivation: String(sent.get("motivation") ?? ""),
     };
     start(() => focusStarted(() => startGrimoireAction(request)));
   }
@@ -56,9 +55,7 @@ function NewGrimoire(): JSX.Element {
       title={t("newGrimoire.title")}
       description={t("newGrimoire.description")}
       closeLabel={t("newGrimoire.close")}
-      closeDisabled={busy}
-      open={open}
-      onOpenChange={changeOpen}
+      {...frame}
       initialFocus={grimoireNameInput}
       trigger={
         <Button className="shrink-0" size="sm" variant="secondary" icon="plus">

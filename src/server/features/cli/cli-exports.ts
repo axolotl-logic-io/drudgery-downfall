@@ -1,7 +1,7 @@
 import { answerCli, cliProblem } from "@/server/features/cli/cli-access.ts";
 import type { CliPermission } from "@/server/features/cli/cli-permissions.ts";
 import type { ExportRefusal, ExportRequest } from "@/server/shared/export/export-download.ts";
-import { isForEveryone } from "@/server/shared/export/export-users.ts";
+import { isForEveryone } from "@/shared/export-users.ts";
 
 interface CliExport {
   /** What someone needs to export their own rows. */
