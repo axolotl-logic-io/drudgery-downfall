@@ -1,5 +1,4 @@
 import {
-  // biome-ignore lint/suspicious/noDeprecatedImports: the library marks it only to discourage it outside local sites
   allowInsecureRequests,
   ClientError,
   Configuration,

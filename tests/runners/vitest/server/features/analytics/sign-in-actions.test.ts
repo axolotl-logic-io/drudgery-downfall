@@ -73,7 +73,6 @@ describe("asking for a sign-in link", () => {
     await signIn(user);
     try {
       for (const email of [user.email, testAddress()]) {
-        // biome-ignore lint/performance/noAwaitInLoops: Each count follows the last request.
         const asked = await signedOutCount("account.request-sign-in-link", "saved");
         const sent = await signedOutCount("account.send-sign-in-email", "saved");
 
@@ -104,7 +103,6 @@ describe("asking for a sign-in link", () => {
 
     try {
       for (let sent = 0; sent < LINK_REQUESTS_ALLOWED; sent += 1) {
-        // biome-ignore lint/performance/noAwaitInLoops: The limit counts them in order.
         await ask(user.email);
       }
 
@@ -154,7 +152,6 @@ describe("continuing from an emailed link", () => {
     const token = await emailedLoginToken(email);
     const before = await signedOutCount("account.finish-signup", "refused");
     for (const name of REFUSED_NAMES) {
-      // biome-ignore lint/performance/noAwaitInLoops: The same link is used again.
       await expect(continueSignInAction(continueForm(token, name))).resolves.toMatchObject({
         kind: "problem",
         field: "name",

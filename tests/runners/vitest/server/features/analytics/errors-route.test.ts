@@ -118,7 +118,6 @@ describe(POST, () => {
     await twoUsers();
     const answers: number[] = [];
     for (let sent = 0; sent < 61; sent += 1) {
-      // biome-ignore lint/performance/noAwaitInLoops: The last request must be the one over the limit.
       answers.push(await send("{"));
     }
 

@@ -35,12 +35,12 @@ async function runDashboard(args: readonly string[]): Promise<void> {
     if (!(process.stdin.isTTY && process.stdout.isTTY)) {
       throw new CommandError(NO_TERMINAL);
     }
-    const start = {
+    const initialChoices = {
       since: typed.since,
       includeTests: typed.includeTests === true,
       excludeAdmins: typed.excludeAdmins === true,
     };
-    await render(<Dashboard site={host} start={start} />, {
+    await render(<Dashboard site={host} initialChoices={initialChoices} />, {
       alternateScreen: true,
       // Ink would otherwise draw only the last screen where CI is set.
       interactive: true,

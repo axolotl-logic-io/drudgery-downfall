@@ -166,7 +166,7 @@ function QuickAdd({
       >
         <QuickAddForm
           grimoires={state.grimoires}
-          grimoireId={state.grimoireId}
+          initialGrimoireId={state.grimoireId}
           step={step}
           onStep={setStep}
           onPassageMade={keepPassage}

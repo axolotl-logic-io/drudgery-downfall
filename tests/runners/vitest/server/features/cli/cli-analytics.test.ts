@@ -59,7 +59,6 @@ describe("drudgery analytics export", () => {
     const saved = await savedExport(file);
     expect(saved.accountId).toBe(ada.id);
     expect(JSON.stringify(saved)).not.toContain(ben.id);
-    // biome-ignore lint/suspicious/noBitwiseOperators: file modes are bits
     expect((await stat(file)).mode & ANY_ACCESS).toBe(0);
     await expect(readdir(folder)).resolves.toStrictEqual(["mine.json"]);
   });

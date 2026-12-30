@@ -284,7 +284,6 @@ describe(POST, () => {
   test("refuses a time in the future or long ago", async () => {
     await signedIn();
     for (const msAgo of [-1, 60_001]) {
-      // biome-ignore lint/performance/noAwaitInLoops: Each request stands alone.
       const response = await sendEntries({ ...HOME_VIEW, msAgo });
 
       expect(response.status).toBe(400);

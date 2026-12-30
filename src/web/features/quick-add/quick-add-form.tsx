@@ -65,7 +65,7 @@ interface Destination {
 
 function QuickAddForm({
   grimoires,
-  grimoireId,
+  initialGrimoireId,
   step,
   onStep,
   onPassageMade,
@@ -74,7 +74,7 @@ function QuickAddForm({
   busy,
 }: {
   readonly grimoires: readonly QuickAddGrimoire[];
-  readonly grimoireId: GrimoireId | undefined;
+  readonly initialGrimoireId: GrimoireId | undefined;
   readonly step: QuickAddStep;
   readonly onStep: (step: QuickAddStep) => void;
   readonly onPassageMade: (grimoire: GrimoireId, passage: ListPassage) => void;
@@ -86,7 +86,7 @@ function QuickAddForm({
   readonly busy: boolean;
 }): JSX.Element {
   const t = useTranslations();
-  const [chosenGrimoire, setChosenGrimoire] = useState(grimoireId);
+  const [chosenGrimoire, setChosenGrimoire] = useState(initialGrimoireId);
   const [chosenPassage, setChosenPassage] = useState<PassageChoice | undefined>();
   const [repeat, setRepeat] = useState<RepeatChoice>(ONE_OFF);
   const [checkedOff, setCheckedOff] = useState<boolean>(false);

@@ -34,6 +34,7 @@ function localDate(moment: Date, timeZone: string): LocalDate {
     DATE_FORMATS,
     timeZone,
     () =>
+      // react-doctor-disable-next-line react-doctor/js-hoist-intl -- formatIn keeps one for each time zone
       new Intl.DateTimeFormat("en-CA", {
         timeZone,
         year: "numeric",
@@ -52,6 +53,7 @@ function zoneOffset(moment: number, timeZone: string): number {
     CLOCK_FORMATS,
     timeZone,
     () =>
+      // react-doctor-disable-next-line react-doctor/js-hoist-intl -- formatIn keeps one for each time zone
       new Intl.DateTimeFormat("en-US", {
         timeZone,
         hourCycle: "h23",

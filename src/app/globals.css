@@ -4,24 +4,17 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 
 @import "../web/features/appearance/theme.css" layer(base);
-/* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
+/* The files imported without a layer choose their layers themselves. Most have
+   to: Tailwind refuses @utility and @custom-variant inside a layered import. */
 @import "../web/base/buttons.css";
-/* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
 @import "../web/features/notes/note-layout.css";
-/* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
 @import "../web/features/passages/passage-layout.css";
-/* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
 @import "../web/features/pins/pin-layout.css";
-/* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
 @import "../web/features/site/site-layout.css";
-/* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
 @import "../web/features/timer/timer-layout.css";
-/* biome-ignore lint/nursery/useLayeredStyles: Tailwind registers custom utilities at the top level and emits them in the utilities layer. */
 @import "../web/features/fights/fight-layout.css";
-/* biome-ignore lint/nursery/useLayeredStyles: Essay styles declare their own components layer. */
 @import "../web/features/essays/essay-layout.css";
 
-/* biome-ignore lint/nursery/useLayeredStyles: Combobox styles declare their own base layer. */
 @import "../web/base/field.css";
 @import "../web/features/grimoires/grimoire-layout.css" layer(theme);
 @import "../web/features/streaks/consistency-table.css" layer(theme);

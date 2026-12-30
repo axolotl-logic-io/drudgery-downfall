@@ -5,6 +5,7 @@ const SOUND_LOCK = "timer-sounds";
 
 function useIsSoundTab(isWanted: boolean): boolean {
   const [isHolder, setHolder] = useState(false);
+  // react-doctor-disable-next-line react-doctor/no-set-state-after-await-in-effect -- ask() checks the signal after it waits
   useEffect((): (() => void) | undefined => {
     if (!isWanted) {
       return undefined;

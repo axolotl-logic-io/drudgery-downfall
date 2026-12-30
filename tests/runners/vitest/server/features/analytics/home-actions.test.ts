@@ -276,7 +276,6 @@ describe("task and timer actions on Home", () => {
       },
       { action: "task.snooze", run: () => changeSnoozesAction(sentRequest(MARKED)) },
     ] as const) {
-      // biome-ignore lint/performance/noAwaitInLoops: Each count follows the last request.
       const before = await signedOutCount(action, "refused");
 
       await expect(run()).resolves.toMatchObject({ kind: "problem" });

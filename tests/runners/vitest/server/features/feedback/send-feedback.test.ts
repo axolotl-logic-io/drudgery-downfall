@@ -63,7 +63,6 @@ async function textsFrom(user: UserId): Promise<string[]> {
 async function sendUntilLimit(): Promise<unknown[]> {
   const answers: unknown[] = [];
   for (let sent = 0; sent < FEEDBACK_PER_HOUR; sent += 1) {
-    // biome-ignore lint/performance/noAwaitInLoops: the limit counts them in order
     answers.push(await sendFeedbackAction(unique("More")));
   }
   return answers;
@@ -116,7 +115,6 @@ describe(sendFeedbackAction, () => {
     const { her } = await twoUsers();
 
     for (const sent of ["", " \n\0", "a".repeat(FEEDBACK_MAX + 1), { a: 1 }]) {
-      // biome-ignore lint/performance/noAwaitInLoops: one session sends them in order
       await expect(Reflect.apply(sendFeedbackAction, undefined, [sent])).resolves.toStrictEqual(
         FAILED,
       );

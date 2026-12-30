@@ -27,7 +27,6 @@ const TOKEN_RESPONSE = z.object({
 });
 
 const KEY_RESPONSE = z.object({
-  // biome-ignore lint/style/useNamingConvention: Zotero names the user's id userID.
   userID: z.union([z.number().int(), z.string().min(1)]),
   username: z.string(),
   access: z

@@ -141,7 +141,6 @@ describe("the Inbox's usual order", () => {
       for (const task of [walk, floss, brush]) {
         const { number } = taskIdentity(task);
         // Each is filled in after the one before it.
-        // biome-ignore lint/performance/noAwaitInLoops: the order matters
         const { kind } = await markTaskPeriod(user.id, grimoire.id, {
           number,
           date,
@@ -174,7 +173,6 @@ describe("the Inbox's usual order", () => {
     const report = await testData(user).task(work, "Report", "weekly");
     for (const daysAgo of [7, 14, 21]) {
       const at = new Date(TODAY.getTime() - daysAgo * MS_PER_DAY);
-      // biome-ignore lint/performance/noAwaitInLoops: the last one sets the task
       await checkOffAt(user, work, taskIdentity(report), {
         timeZone: "UTC",
         cadence: "weekly",

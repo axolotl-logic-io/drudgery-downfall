@@ -68,7 +68,6 @@ describe(signInWithBrowser, () => {
 
     const file = savedSignInFile();
     await expect(readFile(file, "utf8")).resolves.toContain(refreshToken);
-    // biome-ignore lint/suspicious/noBitwiseOperators: file modes are bits
     expect((await stat(file)).mode & ANY_ACCESS).toBe(0);
   });
 
@@ -174,7 +173,6 @@ describe(signInWithCode, () => {
     }));
     const answers: unknown[] = [];
     for (const { form } of attempts) {
-      // biome-ignore lint/performance/noAwaitInLoops: the limit counts them in order
       answers.push(await approveDeviceAction({ kind: "idle" }, form));
     }
 

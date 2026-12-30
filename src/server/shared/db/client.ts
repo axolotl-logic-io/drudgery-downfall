@@ -85,6 +85,7 @@ function inTransaction<T>(
   { limitMs = WAIT_LIMIT_MS, ...config }: TransactionOptions = {},
 ): Promise<T> {
   return getDb().transaction(async (tx) => {
+    // react-doctor-disable-next-line react-doctor/raw-sql-injection-risk -- SET takes no parameters, and the limit is a number from our code
     await tx.execute(sql.raw(`set local statement_timeout = ${limitMs}`));
     return await work(tx);
   }, config);

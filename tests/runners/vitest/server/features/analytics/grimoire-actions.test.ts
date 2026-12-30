@@ -127,7 +127,6 @@ describe("grimoire actions", () => {
     const found = await place();
     forgetSessionCookie();
     for (const { action, run } of CHANGES) {
-      // biome-ignore lint/performance/noAwaitInLoops: Each count follows the last request.
       const before = await signedOutCount(action, "refused");
       await redirectOf(() => run(found));
 
