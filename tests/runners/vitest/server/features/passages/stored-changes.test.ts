@@ -89,7 +89,7 @@ describe("a change stores the keys that other releases read", () => {
 
   test("for a check-off and an uncheck", async () => {
     const kit = await storedChangesKit();
-    const { owner, member, grimoire } = kit;
+    const { owner, grimoire } = kit;
     const { stored, before, after } = await changed(kit, (id) => ({
       kind: "check",
       id: TASK_ID.parse(id),
@@ -107,7 +107,9 @@ describe("a change stores the keys that other releases read", () => {
       earnedGrimoireId: null,
       earnedSource: null,
       checkOffDay: null,
-      recipients: [member.id],
+      gold: expect.any(Number),
+      skirmishId: null,
+      recipients: [],
     };
 
     expect(stored).toStrictEqual({
@@ -161,6 +163,8 @@ describe("a change stores the keys that other releases read", () => {
         earnedGrimoireId: null,
         earnedSource: null,
         checkOffDay: null,
+        gold: expect.any(Number),
+        skirmishId: null,
         recipients: [],
       },
     });

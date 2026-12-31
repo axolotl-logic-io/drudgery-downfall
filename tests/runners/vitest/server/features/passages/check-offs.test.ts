@@ -8,14 +8,12 @@ import {
 } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { fromHome, fromPassage } from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
 import {
-  checkedByMember,
   checkOffsIn,
   type SharedTask,
   sharedTask,
 } from "#tests/runners/vitest/server/shared/shared-task-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import { readTasksNow } from "#tests/shared/test-database/page-reads-test-kit.ts";
-import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { localDate } from "@/shared/local-date.ts";
@@ -43,28 +41,11 @@ describe("a check-off by one member", () => {
 
     await fromHome(owner, shared, true, yesterday);
 
-    await expect(checkOffsIn(grimoire)).resolves.toStrictEqual([
-      { by: owner.id, healed: member.id },
-    ]);
+    await expect(checkOffsIn(grimoire)).resolves.toStrictEqual([{ by: owner.id }]);
 
     await fromHome(member, shared, false, yesterday);
 
     await expect(checkOffsIn(grimoire)).resolves.toStrictEqual([]);
-  });
-
-  test("heals no one else when the task does not repeat", async () => {
-    const shared = await sharedTask();
-    const { member, grimoire, passageId, stretch } = shared;
-    await writePassageContents(member.id, grimoire.id, passageId, {
-      kind: "edit",
-      id: stretch.id,
-      text: stretch.text,
-      cadence: null,
-    });
-
-    await checkedByMember(shared, true);
-
-    await expect(checkOffsIn(grimoire)).resolves.toStrictEqual([{ by: member.id, healed: null }]);
   });
 });
 

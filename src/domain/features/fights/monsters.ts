@@ -1,6 +1,16 @@
 import { z } from "zod";
 
-const MONSTER_ID = z.enum(["gnome", "glutton", "troglodyte", "parasite", "ifrit", "daemon"]);
+const MONSTER_ID = z.enum([
+  "gnome",
+  "glutton",
+  "troglodyte",
+  "parasite",
+  "ifrit",
+  "daemon",
+  "minotaur",
+  "cyclops",
+  "hydra",
+]);
 
 type MonsterId = z.infer<typeof MONSTER_ID>;
 
@@ -14,6 +24,17 @@ interface WordShortfall {
   readonly goal: number;
 }
 
+interface Prize {
+  readonly experience: number;
+  readonly gold: number;
+}
+
+/** What makes a monster one that people fight together. */
+interface SkirmishTraits {
+  readonly attack: number;
+  readonly suggestedFighters: number;
+}
+
 type Weakness = "any-check-off" | "recurring-check-off" | "essay-words";
 
 interface Monster {
@@ -25,7 +46,11 @@ interface Monster {
   readonly bite: number;
   readonly wordShortfall?: WordShortfall;
   readonly hitPoints: number;
+  readonly prize: Prize;
+  readonly skirmish?: SkirmishTraits;
 }
 
-export type { DamageKinds, Monster, MonsterId, Weakness, WordShortfall };
+type SkirmishMonster = Monster & Required<Pick<Monster, "skirmish">>;
+
+export type { DamageKinds, Monster, MonsterId, Prize, SkirmishMonster, Weakness, WordShortfall };
 export { MONSTER_ID };

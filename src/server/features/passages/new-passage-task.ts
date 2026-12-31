@@ -52,7 +52,7 @@ function addTaskToNewPassage(
       if (typeof added === "string" || "kind" in added) {
         throw new Error("A new passage refused its first task");
       }
-      accounts.push(...(added.healed ?? []));
+      accounts.push(...(added.affected ?? []));
       return { kind: "saved", passage, version: added.version };
     },
   );

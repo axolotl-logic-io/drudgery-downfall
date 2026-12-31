@@ -11,11 +11,11 @@ import type { TaskYear } from "@/domain/features/streaks/consistency.ts";
 import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
-import { homePins } from "@/server/features/home/home-pins.ts";
 import { ONE_OFFS_COLUMN } from "@/server/features/inbox/one-off-reads.ts";
 import { snoozesColumn } from "@/server/features/inbox/snooze-reads.ts";
 import { usualPlacesColumn } from "@/server/features/inbox/usual-order-reads.ts";
 import { movesColumn, toMoveChoices } from "@/server/features/passages/passage-move-reads.ts";
+import { HOME_PAGE, widgetPins } from "@/server/features/pins/widget-pins.ts";
 import {
   lastAddedColumn,
   TASK_PASSAGES_COLUMN,
@@ -75,10 +75,10 @@ async function readHome(user: UserId, at?: Date): Promise<Home> {
       }
       keepRead(user, row.grimoireIds, {
         secondsLeft: row.secondsLeft ?? undefined,
-        ownReads: ["home-pins", "snoozes"],
+        ownReads: [HOME_PAGE.read, "snoozes"],
       });
       return {
-        pins: homePins(row.pins),
+        pins: widgetPins(HOME_PAGE, row.pins),
         streaks: toStreakGrimoires(row),
         taskYears: toTaskYears(row.checkOffs),
         oneOffs: row.oneOffs,

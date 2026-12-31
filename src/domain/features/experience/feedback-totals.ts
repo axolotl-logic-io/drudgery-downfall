@@ -14,7 +14,7 @@ interface FeedbackTotals {
   readonly experience: number;
   readonly checkOffs: number;
   readonly wordSaves: number;
-  readonly healing: number;
+  readonly goldEarned: number;
   readonly damage: readonly MonsterDamage[];
   readonly slain: readonly MonsterSlayings[];
 }

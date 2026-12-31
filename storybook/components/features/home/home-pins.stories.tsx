@@ -14,16 +14,16 @@ import { NO_EVENTS } from "@/shared/constants/experience.ts";
 import { FightCard } from "@/web/features/fights/fight-card.tsx";
 import { Vitals } from "@/web/features/health/vitals.tsx";
 import { HomePins } from "@/web/features/home/home-pins.tsx";
-import type { HomeWidgetView } from "@/web/features/home/home-widget-view.ts";
 import { HomeInbox } from "@/web/features/inbox/home-inbox.tsx";
 import { InboxTasks, UnsnoozeTasks } from "@/web/features/inbox/inbox-tasks.tsx";
+import type { WidgetView } from "@/web/features/pins/widget-pins.tsx";
 import { ConsistencyMonitor } from "@/web/features/streaks/consistency-monitor.tsx";
 import { RecurringTasks } from "@/web/features/streaks/recurring-tasks.tsx";
 
 const CHECKING_OFF_STEPS = 40;
 const EXPERIENCE = experienceOf({ ...NO_EVENTS, "checking-off": CHECKING_OFF_STEPS }, 0);
 
-const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
+const WIDGETS: Readonly<Record<HomeWidget, WidgetView>> = {
   vitals: {
     detail: t("health.circle", { circle: EXPERIENCE.circle }),
     body: <Vitals experience={EXPERIENCE} health={MAX_HEALTH} />,
@@ -51,7 +51,6 @@ const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
     body: <RecurringTasks grimoires={STREAK_GRIMOIRES} taskPassages={STREAK_PASSAGES} />,
   },
   consistency: {
-    detail: undefined,
     body: <ConsistencyMonitor tasks={CONSISTENCY} />,
   },
   inbox: {

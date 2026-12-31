@@ -1,9 +1,8 @@
 import { and, eq, isNotNull, type SQL, type SQLWrapper, sql, type WithSubquery } from "drizzle-orm";
 import { alias, QueryBuilder } from "drizzle-orm/pg-core";
-import type { UserId } from "@/domain/shared/ids.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
-import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
+import { grimoireOpenTo, type UserRef } from "@/server/shared/db/owner-scope.ts";
 import type { NamedSelect } from "@/server/shared/db/read-rows.ts";
 import { isAnyOf, type StatementPart, statementPart } from "@/server/shared/db/statement-part.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
@@ -34,7 +33,7 @@ const OPEN_GRIMOIRES: StatementPart<typeof OPEN_FIELDS> = statementPart(
   OPEN_FIELDS,
 );
 
-function openGrimoires(user: UserId): WithSubquery {
+function openGrimoires(user: UserRef): WithSubquery {
   return OPEN_GRIMOIRES.as((select) =>
     select
       .from(grimoires)

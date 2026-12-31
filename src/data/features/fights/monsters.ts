@@ -17,6 +17,7 @@ const MONSTERS: readonly Monster[] = [
     missedRecurring: 0,
     bite: 7,
     hitPoints: 6,
+    prize: { experience: 6, gold: 2 },
   },
   {
     id: "glutton",
@@ -26,6 +27,7 @@ const MONSTERS: readonly Monster[] = [
     missedRecurring: 4,
     bite: 0,
     hitPoints: 9,
+    prize: { experience: 9, gold: 3 },
   },
   {
     id: "troglodyte",
@@ -36,6 +38,7 @@ const MONSTERS: readonly Monster[] = [
     bite: 0,
     wordShortfall: { goal: 350 },
     hitPoints: 15,
+    prize: { experience: 15, gold: 5 },
   },
   {
     id: "parasite",
@@ -45,6 +48,7 @@ const MONSTERS: readonly Monster[] = [
     missedRecurring: 0,
     bite: 14,
     hitPoints: 24,
+    prize: { experience: 24, gold: 8 },
   },
   {
     id: "ifrit",
@@ -54,6 +58,7 @@ const MONSTERS: readonly Monster[] = [
     missedRecurring: 7,
     bite: 0,
     hitPoints: 30,
+    prize: { experience: 30, gold: 10 },
   },
   {
     id: "daemon",
@@ -64,6 +69,40 @@ const MONSTERS: readonly Monster[] = [
     bite: 0,
     wordShortfall: { goal: 700 },
     hitPoints: 45,
+    prize: { experience: 45, gold: 15 },
+  },
+  {
+    id: "minotaur",
+    name: "Minotaur",
+    circle: 12,
+    weakness: "any-check-off",
+    missedRecurring: 0,
+    bite: 0,
+    hitPoints: 30,
+    prize: { experience: 30, gold: 10 },
+    skirmish: { attack: 5, suggestedFighters: 5 },
+  },
+  {
+    id: "cyclops",
+    name: "Cyclops",
+    circle: 17,
+    weakness: "any-check-off",
+    missedRecurring: 0,
+    bite: 0,
+    hitPoints: 120,
+    prize: { experience: 40, gold: 15 },
+    skirmish: { attack: 5, suggestedFighters: 20 },
+  },
+  {
+    id: "hydra",
+    name: "Hydra",
+    circle: 22,
+    weakness: "any-check-off",
+    missedRecurring: 0,
+    bite: 0,
+    hitPoints: 300,
+    prize: { experience: 60, gold: 25 },
+    skirmish: { attack: 8, suggestedFighters: 50 },
   },
 ];
 

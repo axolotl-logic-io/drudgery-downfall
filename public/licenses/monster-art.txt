@@ -14,6 +14,9 @@ Lorc
   Gluttonous smile  https://game-icons.net/1x1/lorc/gluttonous-smile.html    /monsters/glutton.svg
   Ifrit             https://game-icons.net/1x1/lorc/ifrit.html    /monsters/ifrit.svg
   Daemon skull      https://game-icons.net/1x1/lorc/daemon-skull.html    /monsters/daemon.svg
+  Minotaur          https://game-icons.net/1x1/lorc/minotaur.html    /monsters/minotaur.svg
+  Cyclops           https://game-icons.net/1x1/lorc/cyclops.html    /monsters/cyclops.svg
+  Hydra             https://game-icons.net/1x1/lorc/hydra.html    /monsters/hydra.svg
 
 Delapouite
 

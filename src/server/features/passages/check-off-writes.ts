@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { newCheckOff, takenBackCheckOff } from "@/server/features/experience/check-off-parts.ts";
 import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
@@ -8,6 +9,7 @@ import {
   type SavedChange,
   saveTaskChange,
 } from "@/server/features/passages/passage-inverse.ts";
+import { settleSkirmish, skirmishToHit } from "@/server/features/skirmishes/skirmish-hits.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import type { LockedTask } from "@/server/shared/db/grimoire-write-lock.ts";
@@ -23,15 +25,18 @@ async function checkOff(
   }
   const source = String(task.taskNumber);
   let event = takenBackCheckOff(source);
+  let skirmish: SkirmishId | undefined;
   let side: keyof InverseOf<"check"> = "checkOff";
   if (checkedOff) {
     let cadence: LockedTask["task"]["cadence"] | undefined;
     if (task.recurring) {
       ({ cadence } = task);
     }
+    skirmish = await skirmishToHit(tx, user);
     event = newCheckOff(user, {
       source,
       cadence,
+      skirmish,
       gainedAt: databaseInstant(now),
       recordedAt: databaseInstant(now),
     });
@@ -39,7 +44,7 @@ async function checkOff(
   } else {
     await saveEndedFights(tx, fighters);
   }
-  return await saveTaskChange(tx, user, task, {
+  const saved = await saveTaskChange(tx, user, task, {
     inverse: { kind: "check", before: task },
     parts: sql`
       ${event},
@@ -56,6 +61,10 @@ async function checkOff(
       )
     `,
   });
+  if (typeof saved === "string") {
+    return saved;
+  }
+  return { ...saved, affected: await settleSkirmish(tx, skirmish) };
 }
 
 export { checkOff };

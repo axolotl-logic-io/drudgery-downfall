@@ -39,6 +39,7 @@ async function startFight(
     activity.fight !== undefined ||
     activity.health === 0 ||
     monster === undefined ||
+    monster.skirmish !== undefined ||
     !canHit(monster, activity.badlandsFightWork) ||
     monster.circle > activity.experience.circle
   ) {

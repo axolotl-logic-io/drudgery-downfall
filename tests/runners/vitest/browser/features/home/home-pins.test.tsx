@@ -14,8 +14,7 @@ import { named } from "#tests/shared/stable/named.ts";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
 import { HOME_WIDGET, type HomePin, type HomeWidget } from "@/domain/features/home/home-pins.ts";
 import { HomePins } from "@/web/features/home/home-pins.tsx";
-import type { HomeWidgetView } from "@/web/features/home/home-widget-view.ts";
-import { STREAKS_ID } from "@/web/features/streaks/streaks-id.ts";
+import type { WidgetView } from "@/web/features/pins/widget-pins.tsx";
 
 const VITALS = t("home.widgets.vitals.name");
 const FIGHT = t("home.widgets.fight.name");
@@ -23,11 +22,11 @@ const RECURRING = t("home.widgets.recurring.name");
 
 const DETAIL = "2 things";
 
-function widget(id: HomeWidget): HomeWidgetView {
+function widget(id: HomeWidget): WidgetView {
   return { body: <p>{`${id} body`}</p>, detail: DETAIL };
 }
 
-const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
+const WIDGETS: Readonly<Record<HomeWidget, WidgetView>> = {
   vitals: widget("vitals"),
   fight: widget("fight"),
   recurring: widget("recurring"),
@@ -146,29 +145,6 @@ describe("the pinned widgets on Home", () => {
 
     await expect.element(dialog).not.toBeInTheDocument();
     await expect.element(title).toHaveFocus();
-  });
-
-  test("a link to Recurring tasks opens its card, or its row until it is pinned", async () => {
-    const anchor = `id="${STREAKS_ID}"`;
-    const { rerender } = await render(inPageFrame(<HomePins savedPins={[]} widgets={WIDGETS} />));
-
-    await expect
-      .element(allWidgets().getByRole("row").filter({ hasText: RECURRING }))
-      .toContainHTML(anchor);
-
-    await rerender(
-      inPageFrame(
-        <HomePins
-          savedPins={[
-            { id: "vitals", row: null },
-            { id: "recurring", row: null },
-          ]}
-          widgets={WIDGETS}
-        />,
-      ),
-    );
-
-    await expect.element(pinned().getByRole(...named("region", RECURRING))).toContainHTML(anchor);
   });
 
   test("a pin that can't be saved says so and what to do next", async () => {

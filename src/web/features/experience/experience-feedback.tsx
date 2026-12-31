@@ -30,7 +30,7 @@ interface ExperienceSnapshot extends FeedbackTotals {
 interface Gain {
   readonly experience: number;
   readonly circle: number | undefined;
-  readonly healing: number;
+  readonly gold: number;
   readonly damage: readonly MonsterDamage[];
   readonly slain: readonly MonsterSlayings["monster"][];
 }
@@ -89,23 +89,23 @@ function slainSince(
 
 function gainBetween(before: FeedbackTotals, after: FeedbackTotals): Gain {
   const hasActed = after.checkOffs > before.checkOffs || after.wordSaves > before.wordSaves;
-  let healing = 0;
+  let gold = 0;
   let damage: readonly MonsterDamage[] = [];
   if (hasActed) {
-    healing = Math.max(0, after.healing - before.healing);
+    gold = Math.max(0, after.goldEarned - before.goldEarned);
     damage = damageSince(before.damage, after.damage);
   }
   return {
     experience: after.experience - before.experience,
     circle: circleReached(before.experience, after.experience),
-    healing,
+    gold,
     damage,
     slain: slainSince(before.slain, after.slain),
   };
 }
 
-function displayMs({ experience, circle, healing, damage, slain }: Gain): number {
-  const single = [experience > 0, circle !== undefined, healing > 0];
+function displayMs({ experience, circle, gold, damage, slain }: Gain): number {
+  const single = [experience > 0, circle !== undefined, gold > 0];
   const messages = single.filter(Boolean).length + damage.length + slain.length;
   const time = FIRST_MESSAGE_MS + (messages - 1) * FURTHER_MESSAGE_MS;
   return circle !== undefined || slain.length > 0 ? time + BIG_NEWS_MS : time;
@@ -123,12 +123,7 @@ function ExperienceFeedback({ children }: { readonly children: ReactNode }): JSX
       return;
     }
     const next = gainBetween(before, snapshot);
-    if (
-      next.experience > 0 ||
-      next.healing > 0 ||
-      next.damage.length > 0 ||
-      next.slain.length > 0
-    ) {
+    if (next.experience > 0 || next.gold > 0 || next.damage.length > 0 || next.slain.length > 0) {
       setGain((previous) => ({
         ...next,
         revision: (previous?.revision ?? 0) + 1,
@@ -179,10 +174,10 @@ function ExperienceFeedback({ children }: { readonly children: ReactNode }): JSX
                 <MessageEnd />
               </span>
             )}
-            {gain.healing > 0 && (
-              <span className="flex items-start gap-0.5 text-heal sm:gap-2">
-                <Icon name="heart" size="banner" />
-                {t("experience.healthRestored", { health: gain.healing })}
+            {gain.gold > 0 && (
+              <span className="flex items-start gap-0.5 text-experience sm:gap-2">
+                <Icon name="coins" size="banner" />
+                {t("experience.goldFound", { gold: gain.gold })}
                 <MessageEnd />
               </span>
             )}

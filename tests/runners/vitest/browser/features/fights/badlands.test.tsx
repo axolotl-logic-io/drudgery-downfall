@@ -17,14 +17,18 @@ const FLED_FIGHT: FightInProgress = {
 
 const VIEW: BadlandsView = {
   fight: undefined,
+  skirmish: undefined,
   work: { recurring: 1, oneOff: 0, words: 0 },
   needsHealing: false,
-  withinReach: [GNOME, GLUTTON].map((monster) => ({
-    monster,
-    locked: false,
-    slayings: 0,
-  })),
-  lockedCircles: [],
+  fightMonsters: {
+    withinReach: [GNOME, GLUTTON].map((monster) => ({
+      monster,
+      locked: false,
+      slayings: 0,
+    })),
+    lockedCircles: [],
+  },
+  skirmishMonsters: { withinReach: [], lockedCircles: [] },
 };
 
 describe("fighting after fleeing", () => {

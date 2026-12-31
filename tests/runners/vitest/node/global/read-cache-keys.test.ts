@@ -9,7 +9,7 @@ const SOURCES: Readonly<Record<string, string>> = import.meta.glob<string>("/src
 
 const CACHED_FUNCTION =
   /function (?<name>\w+)\((?<parameters>[^)]*)\)[^{]*\{\s*"use cache(?<kind>[^"]*)";/gu;
-const READER_FIRST = /^\s*(?:user|owner): UserId\b/u;
+const READER_FIRST = /^\s*(?:(?:user|owner): UserId\b|people: readonly UserId\[\])/u;
 
 function sharedCachedFunctions(): { name: string; parameters: string }[] {
   return Object.values(SOURCES).flatMap((source) =>
@@ -24,7 +24,7 @@ function sharedCachedFunctions(): { name: string; parameters: string }[] {
 }
 
 describe("read cache keys", () => {
-  test("every cached read takes its reader first", () => {
+  test("every cached read takes its reader, or the people it reads, first", () => {
     const cached = sharedCachedFunctions();
 
     expect(cached.map(({ name }) => name)).toContain("readGrimoireIndex");

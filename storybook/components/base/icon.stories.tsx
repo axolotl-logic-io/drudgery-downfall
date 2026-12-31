@@ -51,6 +51,12 @@ const ICON_NAMES: { readonly [Name in IconName]: Name } = {
   snooze: "snooze",
   unsnooze: "unsnooze",
   split: "split",
+  coins: "coins",
+  crown: "crown",
+  eye: "eye",
+  minus: "minus",
+  scroll: "scroll",
+  "invite-person": "invite-person",
 };
 
 const meta = preview.meta({

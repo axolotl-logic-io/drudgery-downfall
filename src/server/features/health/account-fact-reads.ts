@@ -6,10 +6,10 @@ import {
   type EventCounts,
   type RecordedEventKind,
 } from "@/domain/features/experience/experience.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { GrimoireId } from "@/domain/shared/ids.ts";
 import type { ME } from "@/server/features/health/account-parts.ts";
 import { inActiveGrimoire, OPEN_GRIMOIRES } from "@/server/shared/db/open-grimoires.ts";
-import { eventOwnedBy } from "@/server/shared/db/owner-scope.ts";
+import { eventOwnedBy, type UserRef } from "@/server/shared/db/owner-scope.ts";
 import { type Row, readRows } from "@/server/shared/db/read-rows.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
@@ -54,7 +54,7 @@ const COUNT_FIELDS = {
 
 type EventCount = Row<typeof COUNT_FIELDS>;
 
-function countsColumn(user: UserId): SQL<readonly EventCount[]> {
+function countsColumn(user: UserRef): SQL<readonly EventCount[]> {
   return readRows(COUNT_FIELDS, (select) =>
     select.from(events).where(eventOwnedBy(user)).groupBy(events.event),
   );

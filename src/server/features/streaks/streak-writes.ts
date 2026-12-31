@@ -26,6 +26,8 @@ type MarkResult =
     };
 
 interface Marker {
+  /** Everyone whose activity the change affects. */
+  readonly accounts: UserId[];
   readonly user: UserId;
   readonly grimoireId: GrimoireId;
   readonly now?: Date | undefined;
@@ -33,7 +35,7 @@ interface Marker {
 
 async function markWithin(
   tx: Transaction,
-  { user, grimoireId, now }: Marker,
+  { accounts, user, grimoireId, now }: Marker,
   { number, date, done }: MarkChange,
 ): Promise<MarkResult> {
   const locked = await lockTask(tx, user, { grimoireId, number }, now);
@@ -55,6 +57,7 @@ async function markWithin(
     if (saved === "unchanged") {
       return { kind: "saved" };
     }
+    accounts.push(...(saved.affected ?? []));
     const { passageId } = task;
     return { kind: "saved", change: { passageId, version: saved.version } };
   }
@@ -107,9 +110,10 @@ function markTaskPeriod(
   change: MarkChange,
   now?: Date,
 ): Promise<MarkResult> {
-  const changed = { accounts: [user], grimoires: [grimoireId] };
+  const accounts = [user];
+  const changed = { accounts, grimoires: [grimoireId] };
   return saveChange({ name: "markTaskPeriod", user, changed }, (tx) =>
-    markWithin(tx, { user, grimoireId, now }, change),
+    markWithin(tx, { accounts, user, grimoireId, now }, change),
   );
 }
 

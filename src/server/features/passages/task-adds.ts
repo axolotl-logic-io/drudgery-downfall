@@ -15,6 +15,7 @@ import {
   hasTextIn,
   type RefusedChange,
 } from "@/server/features/passages/task-changes.ts";
+import { settleSkirmish, skirmishToHit } from "@/server/features/skirmishes/skirmish-hits.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
 import { lockPassage, type PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
@@ -97,6 +98,7 @@ async function insertCheckedOff(
   task: NewTask,
 ): Promise<SavedChange | "missing"> {
   const { grimoireId, passageId } = target;
+  const skirmish = await skirmishToHit(tx, user);
   const [row] = await readStatement(
     tx,
     { version: sql`version`.mapWith(passages.version) },
@@ -109,6 +111,7 @@ async function insertCheckedOff(
     ${newCheckOff(user, {
       source: sql`(select value::text from number)`,
       cadence: task.cadence,
+      skirmish,
     })},
     passage as (
       update passages
@@ -139,7 +142,10 @@ async function insertCheckedOff(
     select ${columns} from passage
   `,
   );
-  return row ?? "missing";
+  if (row === undefined) {
+    return "missing";
+  }
+  return { ...row, affected: await settleSkirmish(tx, skirmish) };
 }
 
 async function addTask(

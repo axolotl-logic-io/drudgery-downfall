@@ -18,7 +18,7 @@ const GLUTTON: MonsterDamage["monster"] = { id: "glutton", name: "Glutton" };
 const CHECK_OFF = "Check off a task";
 const SLAY = "Slay the glutton";
 const CHECK_OFF_EXPERIENCE = 15;
-const CHECK_OFF_HEALING = 2;
+const CHECK_OFF_GOLD = 8;
 const CHECK_OFF_DAMAGE = 3;
 const SLAYING_EXPERIENCE = 50;
 
@@ -27,7 +27,7 @@ const START: Snapshot = {
   experience: 40,
   checkOffs: 3,
   wordSaves: 0,
-  healing: 4,
+  goldEarned: 4,
   damage: [{ monster: GLUTTON, amount: 6 }],
   slain: [],
 };
@@ -38,7 +38,7 @@ function checkedOff(before: Snapshot): Snapshot {
     ...before,
     experience: before.experience + CHECK_OFF_EXPERIENCE,
     checkOffs: before.checkOffs + 1,
-    healing: before.healing + CHECK_OFF_HEALING,
+    goldEarned: before.goldEarned + CHECK_OFF_GOLD,
     damage: [{ monster: GLUTTON, amount: dealt + CHECK_OFF_DAMAGE }],
   };
 }

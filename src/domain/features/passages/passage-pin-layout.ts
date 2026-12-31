@@ -19,6 +19,10 @@ type PinChange<Id extends string> =
       readonly edge?: PinEdge | undefined;
     };
 
+function savedPin<Id extends string>(id: z.core.$ZodType<Id>): z.ZodType<PassagePin<Id>> {
+  return z.object({ id, row: z.number().int().nullable() });
+}
+
 function pinChange<Id extends string>(id: z.core.$ZodType<Id>): z.ZodType<PinChange<Id>> {
   return z.discriminatedUnion("kind", [
     z.object({ kind: z.literal("pin"), id, pinned: z.boolean() }),
@@ -34,4 +38,4 @@ function pinChange<Id extends string>(id: z.core.$ZodType<Id>): z.ZodType<PinCha
 }
 
 export type { PassagePin, PinChange, PinEdge };
-export { pinChange };
+export { pinChange, savedPin };

@@ -1,10 +1,10 @@
 import { and, eq, gt, lte, type SQL, sql, type WithSubquery } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { EssayWords } from "@/domain/features/health/health.ts";
-import type { UserId } from "@/domain/shared/ids.ts";
 import { changeDay, dayHigh, dayTotal } from "@/server/features/essays/word-gains.ts";
 import { ME } from "@/server/features/health/account-parts.ts";
 import { inOpenGrimoire, OPEN_GRIMOIRES } from "@/server/shared/db/open-grimoires.ts";
+import type { UserRef } from "@/server/shared/db/owner-scope.ts";
 import { readRows } from "@/server/shared/db/read-rows.ts";
 import { isAnyOf, type StatementPart, statementPart } from "@/server/shared/db/statement-part.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
@@ -70,7 +70,7 @@ const WORD_FIELDS = {
   active: GAINS.columns.active,
 } as const;
 
-function wordsColumn(user: UserId): SQL<readonly EssayWords[]> {
+function wordsColumn(user: UserRef): SQL<readonly EssayWords[]> {
   const { id, userId, kind, endsChange, words } = GAINS.columns;
   return readRows(WORD_FIELDS, (select) =>
     select

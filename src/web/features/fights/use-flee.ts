@@ -2,7 +2,9 @@ import { useTranslations } from "next-intl";
 import { type RefObject, useLayoutEffect, useRef } from "react";
 import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
 import type { FightInProgress } from "@/domain/features/fights/fight.ts";
-import { useAction } from "@/web/shared/use-action.ts";
+import type { Monster } from "@/domain/features/fights/monsters.ts";
+import type { SavedAction } from "@/domain/shared/action-result.ts";
+import { type Send, useAction } from "@/web/shared/use-action.ts";
 
 interface Flee {
   readonly busy: boolean;
@@ -10,36 +12,54 @@ interface Flee {
   readonly headingRef: RefObject<HTMLHeadingElement | null>;
 }
 
-function useFlee(fight: FightInProgress | undefined): Flee {
+interface Escape {
+  readonly id: string;
+  readonly monster: Monster;
+  readonly flee: Send<SavedAction>;
+  /** Left out when there is no way back. */
+  readonly undo?: Send<SavedAction> | undefined;
+}
+
+/** Leaves a fight or a skirmish, and offers to return to it. */
+function useFlee(from: Escape | undefined, failed: string): Flee {
   const t = useTranslations();
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const { start, run, busy, clearNotice } = useAction(t("fights.unavailable"));
+  const { start, run, busy, clearNotice } = useAction(failed);
   useLayoutEffect(() => clearNotice, [clearNotice]);
-  const fightId = fight?.id;
-  const lastFightRef = useRef(fightId);
+  const id = from?.id;
+  const lastIdRef = useRef(id);
   useLayoutEffect(() => {
-    if (fightId !== undefined && fightId !== lastFightRef.current) {
-      lastFightRef.current = fightId;
+    if (id !== undefined && id !== lastIdRef.current) {
+      lastIdRef.current = id;
       clearNotice();
     }
-  }, [fightId, clearNotice]);
+  }, [id, clearNotice]);
   function flee(): void {
-    if (fight === undefined) {
+    if (from === undefined) {
       return;
     }
-    const { id, monster } = fight;
+    const { monster, undo } = from;
     headingRef.current?.focus({ preventScroll: true });
-    start(() => changeFightAction({ kind: "flee", fight: id }), {
+    start(from.flee, {
       notice: {
         message: t("fights.result.fled", { monster: monster.name }),
-        undo: (): Promise<boolean> =>
-          run(() => changeFightAction({ kind: "undo-flee", fight: id }), {
-            notice: t("fights.fleeUndone"),
-          }),
+        undo: undo && ((): Promise<boolean> => run(undo, { notice: t("fights.fleeUndone") })),
       },
     });
   }
   return { busy, flee, headingRef };
 }
 
-export { useFlee };
+function useFightFlee(fight: FightInProgress | undefined): Flee {
+  const t = useTranslations();
+  return useFlee(
+    fight && {
+      ...fight,
+      flee: () => changeFightAction({ kind: "flee", fight: fight.id }),
+      undo: () => changeFightAction({ kind: "undo-flee", fight: fight.id }),
+    },
+    t("fights.unavailable"),
+  );
+}
+
+export { useFightFlee, useFlee };

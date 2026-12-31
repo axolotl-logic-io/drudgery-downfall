@@ -15,6 +15,7 @@ import {
   findDuplicate,
   type RefusedChange,
 } from "@/server/features/passages/task-changes.ts";
+import { settleSkirmish } from "@/server/features/skirmishes/skirmish-hits.ts";
 import { unsavedFighters } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import {
@@ -117,7 +118,8 @@ async function undoPassageChange(
   if (typeof saved === "string" || inverse.kind !== "check") {
     return saved;
   }
-  return { ...saved, healed: inverse.checkOff?.recipients };
+  const { recipients = [], skirmishId } = inverse.checkOff ?? {};
+  return { ...saved, affected: [...recipients, ...(await settleSkirmish(tx, skirmishId))] };
 }
 
 export { undoPassageChange };

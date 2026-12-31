@@ -8,7 +8,8 @@ import { t } from "#tests/shared/site-text.ts";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
 import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
-import { changeHomePins } from "@/server/features/home/home-pin-writes.ts";
+import { changeWidgetPins } from "@/server/features/pins/widget-pin-writes.ts";
+import { HOME_PAGE } from "@/server/features/pins/widget-pins.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { pinRows } from "@/shared/features/passages/passage-pin-layout.ts";
@@ -29,7 +30,7 @@ describe("the pins on Home", () => {
       changeHomePinAction({ kind: "pin", id: "fight", pinned: true }),
     ).resolves.toStrictEqual({ kind: "saved" });
     await expect(
-      changeHomePins(her.id, { kind: "pin", id: "vitals", pinned: true }),
+      changeWidgetPins(her.id, HOME_PAGE, { kind: "pin", id: "vitals", pinned: true }),
     ).resolves.toStrictEqual({ kind: "unchanged" });
     await expect(
       changeHomePinAction({ kind: "pin", id: "vitals", pinned: false }),
@@ -56,7 +57,7 @@ describe("the pins on Home", () => {
     await expect(
       doesWriteExpireRead(
         () => readActivityNow(her.id),
-        () => changeHomePins(her.id, { kind: "pin", id: "vitals", pinned: true }),
+        () => changeWidgetPins(her.id, HOME_PAGE, { kind: "pin", id: "vitals", pinned: true }),
       ),
     ).resolves.toBe(false);
     await expect(
@@ -71,12 +72,14 @@ describe("the pins on Home", () => {
   test("pinning a section that is already pinned refreshes the user's pins", async () => {
     const { her } = await twoUsers();
     const pin = { kind: "pin", id: "vitals", pinned: true } as const;
-    await expect(changeHomePins(her.id, pin)).resolves.toStrictEqual({ kind: "saved" });
+    await expect(changeWidgetPins(her.id, HOME_PAGE, pin)).resolves.toStrictEqual({
+      kind: "saved",
+    });
 
     await expect(
       doesWriteExpireRead(
         () => readHomePins(her.id),
-        () => changeHomePins(her.id, pin),
+        () => changeWidgetPins(her.id, HOME_PAGE, pin),
       ),
     ).resolves.toBe(true);
   });
@@ -95,7 +98,7 @@ describe("the pins on Home", () => {
 
     expect(pinRows(await readHomePins(her.id))).toStrictEqual([["vitals"]]);
 
-    await changeHomePins(her.id, { kind: "pin", id: "fight", pinned: true });
+    await changeWidgetPins(her.id, HOME_PAGE, { kind: "pin", id: "fight", pinned: true });
 
     expect(pinRows(await readHomePins(her.id))).toStrictEqual([["vitals", "fight"]]);
   });

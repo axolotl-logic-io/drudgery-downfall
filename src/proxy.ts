@@ -9,6 +9,7 @@ import {
   SIGN_IN_LINK_PATH,
   SIGN_IN_PATH,
   SIGN_UP_PATH,
+  SKIRMISHES_PATH,
 } from "@/shared/constants/routes.ts";
 import { TIMER_PATH } from "@/shared/constants/timer.ts";
 
@@ -21,7 +22,9 @@ const PUBLIC_PATHS: ReadonlySet<string> = new Set([
 
 function isPublicPath(pathname: string): boolean {
   return (
-    PUBLIC_PATHS.has(pathname) || pathname === TIMER_PATH || pathname.startsWith(`${TIMER_PATH}/`)
+    PUBLIC_PATHS.has(pathname) ||
+    pathname === TIMER_PATH ||
+    [TIMER_PATH, SKIRMISHES_PATH].some((place) => pathname.startsWith(`${place}/`))
   );
 }
 

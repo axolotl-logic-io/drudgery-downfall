@@ -21,8 +21,9 @@ import { useIsSoundTab } from "@/web/features/timer/use-sound-tab.ts";
 import { useTimerBroadcast } from "@/web/features/timer/use-timer-broadcast.ts";
 import { useTimerNow } from "@/web/features/timer/use-timer-now.ts";
 import { useHasSoloTimer, useTimerSounds } from "@/web/features/timer/use-timer-sounds.ts";
-import { fetchTimer, useTimerSync } from "@/web/features/timer/use-timer-sync.ts";
+import { useTimerSync } from "@/web/features/timer/use-timer-sync.ts";
 import { useAction } from "@/web/shared/use-action.ts";
+import { fetchJson } from "@/web/shared/use-polled-json.ts";
 
 const TIMER_RESPONSE = z.object({ account: USER_ID, timer: CURRENT_TIMER });
 
@@ -89,7 +90,7 @@ function CurrentTimerProvider({
   const follow = useCallback(
     async (shared: SharedSchedule, signal: AbortSignal): Promise<void> => {
       if (shared.revision > revision) {
-        receive(await fetchTimer("/api/timer", signal));
+        receive(await fetchJson("/api/timer", signal));
       }
     },
     [revision, receive],
