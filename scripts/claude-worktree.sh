@@ -16,7 +16,7 @@ cd "$WORKTREE_PATH"
 
 git pull origin main
 
-mise trust
-mise setup
+npm install
+npx drudgery-db setup
 
 claude

@@ -8,7 +8,7 @@ work="$(mktemp -d)"
 trap 'rm -rf -- "$work"' EXIT
 
 mkdir "$work/bin" "$work/temp"
-cat > "$work/bin/mise" <<'SH'
+cat > "$work/bin/npm" <<'SH'
 #!/usr/bin/env bash
 printf '{"auditReportVersion":2,"vulnerabilities":{},"metadata":{"vulnerabilities":{"high":%s,"total":%s}}}\n' "$NPM_TOTAL" "$NPM_TOTAL"
 (( NPM_TOTAL == 0 ))
@@ -24,7 +24,7 @@ case "$*" in
   *"issue create"* | *"issue edit"*) cat "${!#}" > "$ISSUE_BODY" ;;
 esac
 SH
-chmod +x "$work/bin/mise" "$work/bin/gh"
+chmod +x "$work/bin/npm" "$work/bin/gh"
 export PATH="$work/bin:$PATH" RUNNER_TEMP="$work/temp" GITHUB_OUTPUT="$work/output"
 export GH_CALLS="$work/calls" ISSUE_BODY="$work/body" ISSUES='[]' NPM_TOTAL=0 FAILS=none
 export GITHUB_REF_NAME=main GITHUB_SHA=abc GITHUB_SERVER_URL=https://github.com

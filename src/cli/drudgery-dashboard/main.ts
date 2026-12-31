@@ -1,6 +1,6 @@
 #!/usr/bin/env -S node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON
 import { argv, env } from "node:process";
-import "#scripts/site-imports.mts";
+import "../base/site-imports.mts";
 import type * as Program from "@/cli/drudgery-dashboard/features/analytics/program.tsx";
 import { compileComponents } from "./base/compile-components.ts";
 

@@ -72,6 +72,8 @@
         }
       },
       "suspicious": {
+        // It can't allow React Doctor's license, so lint/licenses.sh checks them.
+        "noUntrustedLicenses": "off",
         "noConsole": "error",
         "noEmptyBlockStatements": "error",
         "noImportCycles": "error"
@@ -90,13 +92,13 @@
     },
     {
       "includes": [
-        "scripts/node-environment.mts",
         "src/cli/drudgery-dashboard/main.ts",
+        "src/cli/shared/node-environment.mts",
         "src/cli/shared/settings.ts",
         "src/instrumentation.ts",
         "src/server/shared/env.ts",
         "tests/runners/vitest/node/global/scripts/patch-next-cache.test.ts",
-        "tests/runners/vitest/server/global/scripts/release-migrate.test.ts",
+        "tests/runners/vitest/server/features/cli/release-migrate.test.ts",
         "tests/runners/vitest/shared/dev-server-test-kit.ts"
       ],
       "linter": {
@@ -113,7 +115,7 @@
       "linter": { "rules": { "complexity": { "useLiteralKeys": "off" } } }
     },
     {
-      "includes": ["scripts/development/sign-in-link.ts"],
+      "includes": ["src/cli/drudgery-db/features/sign-in/create-sign-in-link.ts"],
       "linter": { "rules": { "nursery": { "noUnsafeMemberAccess": "off" } } }
     },
     {

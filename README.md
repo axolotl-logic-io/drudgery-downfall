@@ -4,36 +4,57 @@ A web app that turns doing tasks and brainstorming into an adventure.
 
 ## Prerequisites
 
-- [mise](https://mise.jdx.dev/)
+- Node.js 24. If you use [nvm](https://github.com/nvm-sh/nvm), `nvm install` reads the version from `.nvmrc`.
 - Docker with Compose, running
+- _Optional:_ [scc](https://github.com/boyter/scc), for `npx code-report`
 
 ## Set up
 
 From the repository root, run:
 
 ```sh
-mise trust
-mise install
-mise run setup
+npm install
+npx drudgery-db setup
 ```
+
+The second command makes the checkout's settings, starts the database servers, migrates the checkout's database, and installs the browser for the tests. It is safe to run again.
 
 ## Start
 
 ```sh
-mise run dev
+npm run dev
 ```
 
-The site runs at <http://localhost:3000>. To sign in, run `mise run sign-in-link` in a second terminal and open the link it prints.
+The site runs at <http://localhost:3000>. To sign in, run `npx drudgery-db sign-in-link` in a second terminal and open the link it prints.
 
-The first link for the developer account makes the account and fills it with sample data. Later links leave the account as it is. To get fresh sample data, run `mise run db:reset`, which erases everything in the checkout's database, then `mise run sign-in-link`. To try signing up instead, run `mise run sign-in-link EMAIL` with an address that has no account: `EMAIL` is that address.
+The first link for the developer account makes the account and fills it with sample data. Later links leave the account as it is. To get fresh sample data, run `npx drudgery-db reset`, which erases everything in the checkout's database, then `npx drudgery-db sign-in-link`. To try signing up instead, run `npx drudgery-db sign-in-link EMAIL` with an address that has no account: `EMAIL` is that address.
 
 ## Development databases
 
 Each checkout has its own development database. The main checkout uses `pb_dev`. Every other git worktree starts with an empty one.
 
-`mise run setup`, `mise run dev` and `mise run sign-in-link` migrate the checkout's database first. The database can have a migration that the checkout lacks or has changed, for example after you switch branches. In a worktree, the task then erases the database and migrates it afresh. In the main checkout, the task stops and keeps the data. To erase the data yourself, run `mise run db:reset`.
+`npx drudgery-db setup`, `npm run dev` and `npx drudgery-db sign-in-link` migrate the checkout's database first. The database can have a migration that the checkout lacks or has changed, for example after you switch branches. In a worktree, the command then erases the database and migrates it afresh. In the main checkout, the command stops and keeps the data. To erase the data yourself, run `npx drudgery-db reset`.
 
-To list the databases of worktrees that no longer exist, run `mise run db:cleanup`. To drop them, run `mise run db:cleanup --drop`.
+To list the databases of worktrees that no longer exist, run `npx drudgery-db cleanup`. To drop them, run `npx drudgery-db cleanup --drop`.
+
+To see every database command, such as those that start the servers or write a migration, run `npx drudgery-db help`.
+
+## Check your work
+
+- `npm run lint` runs every static check. It uses Docker to check the shell scripts and workflows.
+- `npm test` runs every test except the Playwright tests.
+- `npx playwright test` runs the Playwright tests, which build the site.
+
+To run one group of tests, name its Vitest project: `node`, `server`, `browser*`, or `storybook`. For example, run `npx vitest run --project server`.
+
+## Run other commands
+
+The npm scripts are only `dev`, `build`, `lint`, and `test`. Run everything else with `npx`, from any folder in the checkout. For example, `npx storybook dev` shows the stories, and `npx biome format --write` formats the code.
+
+`tools/` holds the repository's own programs, such as `drudgery-db`. Most are symbolic links to their code. `npx` runs their current code, so a change to the code needs no install. To add a program, or to use one that somebody else added:
+
+1. To add one, put a symbolic link to it in `tools/`, and name it under `bin` in that folder's `package.json`.
+2. Run `npm rebuild @drudgery-downfall/tools`.
 
 ## Where code goes
 
@@ -61,6 +82,16 @@ src/
       base/         charts and lists that know nothing about the app
       features/
       main.ts
+    drudgery-db/    setup and the local databases
+      features/     each feature's commands
+      shared/       code that no feature owns
+      main.ts
+      program.ts    the list of every command
+    drudgery-ops/   work on the deployed environments
+      features/     each feature's commands
+      shared/       code that no feature owns
+      main.ts
+      program.ts    the list of every command
     drudgery-simulation/
       features/     each feature's simulations
       main.ts
@@ -83,7 +114,9 @@ src/
     features/
 
 messages/           the words people read
-scripts/            commands behind the mise tasks
+scripts/            the servers that the tests use
+lint/               checks that npm has no package for
+tools/              the commands that npx runs, mostly links to src/cli/
 drizzle/            database migrations
 storybook/          stories, for design review
 
@@ -136,7 +169,7 @@ mkdir -p ~/.local/bin
 ln -s "$PWD/src/cli/drudgery/main.ts" ~/.local/bin/drudgery
 ```
 
-The command then works in any folder, and runs the code in that checkout. It needs Node.js 24 or later, and `~/.local/bin` in your `PATH`. To run it without installing it, use `mise run drudgery` in place of `drudgery`.
+The command then works in any folder, and runs the code in that checkout. It needs Node.js 24 or later, and `~/.local/bin` in your `PATH`. To run it without installing it, use `npx drudgery` in place of `drudgery`.
 
 To see the commands, run `drudgery help`. To see the commands in a group, or the options of one command, put `help` last, such as `drudgery analytics help` or `drudgery analytics export help`.
 
@@ -182,7 +215,7 @@ To install it, run this in the main checkout:
 ln -s "$PWD/src/cli/drudgery-dashboard/main.ts" ~/.local/bin/drudgery-dashboard
 ```
 
-It needs the checkout's packages, so run `npm ci` there first. To run it without installing it, use `mise run drudgery-dashboard`.
+It needs the checkout's packages, so run `npm install` there first. To run it without installing it, use `npx drudgery-dashboard`.
 
 To sign in, use `drudgery login`. Both commands share that sign-in, and both read `DRUDGERY_SITE`. Then run:
 
@@ -219,7 +252,7 @@ To install it, run this in the main checkout:
 ln -s "$PWD/src/cli/drudgery-simulation/main.ts" ~/.local/bin/drudgery-simulation
 ```
 
-To run it without installing it, use `mise run drudgery-simulation`.
+To run it without installing it, use `npx drudgery-simulation`.
 
 To simulate Prioritize, run:
 
@@ -233,17 +266,24 @@ To print the numbers as JSON, add `--json`.
 
 To add a simulation, list its command in `src/cli/drudgery-simulation/features/<feature>/commands.ts`, and add that list to `src/cli/drudgery-simulation/program.ts`.
 
-## Turn on Prioritize for an account
+## Manage the deployed site
+
+The `drudgery-ops` command changes accounts and stored keys in a deployed environment. It needs access to the site's Vercel project. To see its commands, run `npx drudgery-ops help`.
+
+To add a command, list it in `src/cli/drudgery-ops/features/<feature>/commands.ts`, and add that list to `src/cli/drudgery-ops/program.ts`.
+
+### Turn on Prioritize for an account
 
 Prioritize adds a page where a person compares two tasks at a time and sees their unfinished tasks ranked by the answers. It changes the order of nothing else. It is behind a feature flag, `is_prioritize_on` in the `users` table, which is off for every new account. While it is off, the account has no **Prioritize** link or page.
 
 Each person can turn it on or off for themselves in **Settings**, under **Prioritize**. To turn it on for someone else's account, run:
 
 ```sh
-mise run ops:prioritize ENVIRONMENT EMAIL
+npx drudgery-ops env pull ENVIRONMENT
+npx drudgery-ops accounts prioritize ENVIRONMENT EMAIL
 ```
 
-`ENVIRONMENT` is `production`, `preview`, or `development`, and `EMAIL` is the account's address. To turn it off again, add `--off`. The ratings stay saved. To see the change on a page that is already open, reload it.
+The first command saves the environment's settings on your computer, outside the checkout. You need it only once for each environment, or after a setting changes. `ENVIRONMENT` is `production`, `preview`, or `development`, and `EMAIL` is the account's address. To turn it off again, add `--off`. The ratings stay saved. To see the change on a page that is already open, reload it.
 
 To see how many comparisons it needs, and how good its ranking is, [simulate it](#simulate-the-rules).
 
@@ -255,13 +295,13 @@ To see how many comparisons it needs, and how good its ranking is, [simulate it]
 - `{count, plural, one {# task} other {# tasks}}` picks the form that fits the number, and `#` shows the number.
 - `<link>words</link>` marks words that the code turns into a link or other element. Keep the tags.
 
-To add a text, add a key to the file. Then read it with `useTranslations` in a component or hook, or with `getTranslations` in an async component or a Server Action. The type check in `mise run lint` reports a key that doesn't exist, but it doesn't check the values passed to a message.
+To add a text, add a key to the file. Then read it with `useTranslations` in a component or hook, or with `getTranslations` in an async component or a Server Action. The type check in `npm run lint` reports a key that doesn't exist, but it doesn't check the values passed to a message.
 
 A change to the wording never needs a change to a test. Tests and stories that check the site's text read it by its key, with `t` from `tests/shared/site-text.ts`, and never repeat the words. The _Reworded text tests_ workflow rewords every message and then runs all the suites, so a test that repeats the words fails there.
 
 To find such a test on your computer:
 
 1. Commit your changes to `messages/en.json`.
-2. Run `mise run test:reword`.
+2. Run `npx reword-messages`.
 3. Run the tests.
 4. Run `git checkout -- messages/en.json` to get the original text back.

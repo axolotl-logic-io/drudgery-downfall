@@ -9,7 +9,7 @@ node_modules/
 .env*
 !.env.example
 
-# Vercel. `vercel link` (mise run ops:link) adds this line when it is missing.
+# Vercel. `vercel link` (npx drudgery-ops env link) adds this line when it is missing.
 .vercel
 
 # test output

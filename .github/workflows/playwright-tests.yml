@@ -10,9 +10,6 @@ on:
 permissions:
   contents: read
 
-env:
-  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
-
 concurrency:
   group: ${{ github.workflow }}-${{ (github.event.action == 'edited' && !github.event.changes.base && github.run_id) || github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -38,9 +35,8 @@ jobs:
       - run: docker compose --file compose.test-db.yml up --detach --wait
 
       - id: playwright
-        run: mise run test:playwright -- "--shard=$SHARD/$SHARD_TOTAL"
+        run: npx playwright test "--shard=$SHARD/$SHARD_TOTAL"
         env:
-          MISE_TASK_SKIP_DEPENDS: 1
           NEXT_TELEMETRY_DISABLED: 1
           SHARD: ${{ matrix.shard }}
           SHARD_TOTAL: ${{ strategy.job-total }}
