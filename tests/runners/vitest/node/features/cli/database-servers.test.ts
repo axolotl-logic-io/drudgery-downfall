@@ -90,7 +90,13 @@ describe("a checkout without Docker", () => {
   function runWithoutDocker(command: string): Promise<SubprocessResult> {
     return subprocesses().run(
       "env",
-      [`PATH=${join(ROOT, "no-such-folder")}`, process.execPath, PROGRAM, command],
+      [
+        `PATH=${join(ROOT, "no-such-folder")}`,
+        process.execPath,
+        "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON",
+        PROGRAM,
+        command,
+      ],
       { allowFailure: true },
     );
   }
