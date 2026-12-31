@@ -3,7 +3,6 @@ import tailwindcss from "@tailwindcss/vite";
 import { type PlaywrightProviderOptions, playwright } from "@vitest/browser-playwright";
 import { configDefaults, defineConfig, type TestProjectInlineConfiguration } from "vitest/config";
 import type { BrowserCommandContext, BrowserInstanceOption } from "vitest/node";
-import { ROOT } from "#scripts/repository-root.mts";
 import { browserServerGate } from "#scripts/test-env/browser-server-gate.mts";
 import { suiteEnvironment } from "#scripts/test-env/suite-environment.mts";
 import { testRequestHeaders } from "#scripts/test-env/test-http.mts";
@@ -11,6 +10,7 @@ import { NODE_TEST_BUDGET, SERVER_TEST_BUDGET } from "#tests/shared/test-timeout
 import { compiledReactPlugin } from "./.storybook/compiled-react-plugin.mts";
 import { NEXT_INTL_SERVER } from "./.storybook/next-intl-server-alias.mts";
 import { mockServerActionsPlugin } from "./.storybook/server-actions-plugin.mts";
+import { ROOT } from "./src/cli/base/repository-root.mts";
 import { prebundledBrowserDeps } from "./vitest.browser-deps.mts";
 
 const PHONE_WIDTH_SETUP = "./vitest.phone-width-setup.ts";

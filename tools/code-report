@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Reports the repository's size, complexity, hotspots, coupling and timeline as
+# a web page, and opens it. Runs on macOS.
+set -euo pipefail
+# npx runs this through a symbolic link.
+cd -- "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/.."
+
+if ! command -v scc > /dev/null; then
+  echo "This needs scc. To install it, run: brew install scc" >&2
+  exit 1
+fi
+# How many recent commits to read. 0 reads them all.
+depth="${1:-100}"
+report="$(mktemp -d)/code-report.html"
+scc --report="$report" --report-title "Drudgery's Downfall" \
+  --exclude-file package-lock.json --depth "$depth" .
+open "$report"

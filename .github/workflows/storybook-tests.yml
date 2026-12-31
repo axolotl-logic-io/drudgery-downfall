@@ -10,9 +10,6 @@ on:
 permissions:
   contents: read
 
-env:
-  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
-
 concurrency:
   group: ${{ github.workflow }}-${{ (github.event.action == 'edited' && !github.event.changes.base && github.run_id) || github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -30,6 +27,4 @@ jobs:
 
       - uses: ./.github/actions/setup-playwright # zizmor: ignore[self-repository]
 
-      - run: mise run test:storybook
-        env:
-          MISE_TASK_SKIP_DEPENDS: 1
+      - run: npx vitest run --project storybook --reporter=default

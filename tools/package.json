@@ -1,0 +1,15 @@
+{
+  "name": "@drudgery-downfall/tools",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Links to the repository's own programs, so that npx runs their current code",
+  "bin": {
+    "code-report": "code-report",
+    "drudgery": "drudgery",
+    "drudgery-dashboard": "drudgery-dashboard",
+    "drudgery-db": "drudgery-db",
+    "drudgery-ops": "drudgery-ops",
+    "drudgery-simulation": "drudgery-simulation",
+    "reword-messages": "reword-messages"
+  }
+}

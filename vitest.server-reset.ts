@@ -1,8 +1,8 @@
 import type { TestProject } from "vitest/node";
-import { holdDatabase } from "#scripts/db/database-lock.ts";
-import { localDatabase } from "#scripts/db/database-names.mts";
-import { resetDatabase } from "#scripts/db/local-databases.ts";
 import { startTestClock } from "#tests/runners/vitest/server/shared/server-clock-test-kit.ts";
+import { holdDatabase } from "@/cli/drudgery-db/shared/database-lock.ts";
+import { localDatabase } from "@/cli/drudgery-db/shared/database-names.mts";
+import { resetDatabase } from "@/cli/drudgery-db/shared/local-databases.ts";
 
 export default async function setup(project: TestProject): Promise<() => Promise<void>> {
   const database = localDatabase("server");

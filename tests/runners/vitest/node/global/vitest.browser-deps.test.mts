@@ -2,8 +2,8 @@
 import { afterEach, describe, expect, test } from "vitest";
 import type { ViteUserConfig } from "vitest/config";
 import { createViteServer } from "vitest/node";
-import { ROOT } from "#scripts/repository-root.mts";
 import { prebundledBrowserDeps } from "#vitest.browser-deps.mts";
+import { ROOT } from "@/cli/base/repository-root.mts";
 
 const APP_FILE = `${ROOT}/src/x.tsx`;
 const UNLISTED_PACKAGE = "memfs";

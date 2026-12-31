@@ -1,7 +1,7 @@
 import { mkdir, readFile, rm } from "node:fs/promises";
 import { resolve } from "node:path";
 
-import { createSubprocesses } from "#scripts/subprocesses.mts";
+import { createSubprocesses } from "@/cli/shared/subprocesses.ts";
 
 const CERTIFICATE_BUDGET = { name: "site certificate", timeout: 10_000 };
 

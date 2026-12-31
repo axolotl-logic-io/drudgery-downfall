@@ -108,7 +108,7 @@ describe("release configuration", () => {
       "--without-database",
     );
     expect(textAt(stepOf(release, "release", "id", "smoke"), "run")).toBe(
-      'mise run release:smoke -- "https://$PRODUCTION_HOST"',
+      'npx drudgery-ops release smoke "https://$PRODUCTION_HOST"',
     );
   });
 
@@ -136,7 +136,9 @@ describe("release configuration", () => {
   });
 
   test("the Vercel build is plain next build", () => {
-    expect(packageJson).not.toHaveProperty("scripts");
+    // Vercel runs vercel-build in place of build.
+    expect(packageJson.scripts).toMatchObject({ build: "next build" });
+    expect(packageJson.scripts).not.toHaveProperty("vercel-build");
     expect(vercelJson).not.toHaveProperty("buildCommand");
   });
 });

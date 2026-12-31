@@ -37,7 +37,7 @@ production_report() {
     state="The new build is live and failed its smoke test."
   else
     verb=failed
-    step="Setup (checkout, mise or npm ci)"
+    step="Setup (checkout, Node.js or npm ci)"
     state="This run did not change production."
   fi
   echo "The release of $GITHUB_SHA $verb at step **$step**."

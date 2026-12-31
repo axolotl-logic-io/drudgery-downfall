@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, realpathSync } from "node:fs";
 import { cp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
-import { ROOT } from "#scripts/repository-root.mts";
+import { ROOT } from "@/cli/base/repository-root.mts";
 
 const CHECKOUT_SCRATCH = join(ROOT, ".test-scratch");
 const LABEL = /^[a-z0-9-]+$/u;

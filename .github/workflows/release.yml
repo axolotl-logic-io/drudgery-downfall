@@ -10,9 +10,6 @@ concurrency:
 
 permissions: {}
 
-env:
-  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
-
 jobs:
   release:
     name: release
@@ -34,14 +31,13 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
 
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         timeout-minutes: 5
         with:
-          env: false
-        env:
-          MISE_GITHUB_TOKEN: ${{ github.token }}
+          node-version-file: .nvmrc
+          package-manager-cache: false
 
-      - run: mise exec -- npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
         timeout-minutes: 5
 
       - name: Build, not live
@@ -49,7 +45,7 @@ jobs:
         timeout-minutes: 25
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: mise exec -- bash .github/scripts/vercel-build.sh production
+        run: PATH="$PWD/node_modules/.bin:$PATH" bash .github/scripts/vercel-build.sh production
 
       - name: Check the live commit
         id: check
@@ -69,7 +65,7 @@ jobs:
         timeout-minutes: 5
         env:
           DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
-        run: mise run release:migrate
+        run: npx drudgery-ops release migrate
 
       - name: Go live
         id: promote
@@ -85,7 +81,7 @@ jobs:
         timeout-minutes: 5
         env:
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
-        run: mise run release:smoke -- "https://$PRODUCTION_HOST"
+        run: npx drudgery-ops release smoke "https://$PRODUCTION_HOST"
 
       - name: Report the failure
         if: failure() || cancelled()
