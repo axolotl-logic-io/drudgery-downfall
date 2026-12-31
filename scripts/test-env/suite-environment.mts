@@ -1,7 +1,10 @@
 import process from "node:process";
-import { localDatabase } from "#scripts/db/database-names.mts";
-import { processSetting, updateProcessEnvironment } from "#scripts/node-environment.mts";
 import { fakeZoteroClientEnvironment } from "#tests/shared/zotero/fake-zotero-client.mts";
+import { localDatabase } from "../../src/cli/drudgery-db/shared/database-names.mts";
+import {
+  processSetting,
+  updateProcessEnvironment,
+} from "../../src/cli/shared/node-environment.mts";
 
 type Suite = "server" | "playwright";
 type SuiteEnvironment = Record<
@@ -64,7 +67,7 @@ function checkSuiteEnvironment(): void {
   const isSuiteDatabase = suites.some((suite) => localDatabase(suite).url === databaseUrl);
   if (!isSuiteDatabase || emailTransport !== "outbox") {
     throw new Error(
-      "These tests run only with their suite's settings: run them through mise run test:vitest:server or test:playwright.",
+      "These tests run only with their suite's settings: run them through npx vitest run --project server or npx playwright test.",
     );
   }
 }

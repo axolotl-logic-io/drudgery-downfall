@@ -1,4 +1,4 @@
-import { ROOT } from "#scripts/repository-root.mts";
+import { ROOT } from "../src/cli/base/repository-root.mts";
 
 // next-intl's own server module works only in React Server Components.
 const NEXT_INTL_SERVER = {

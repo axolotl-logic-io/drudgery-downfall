@@ -1,5 +1,5 @@
 import type { Interface } from "node:readline";
-import type { Subprocesses } from "#scripts/subprocesses.mts";
+import type { Subprocesses } from "@/cli/shared/subprocesses.ts";
 
 const NEXT_ORIGIN = /http:\/\/(?:localhost|127\.0\.0\.1):\d+/u;
 

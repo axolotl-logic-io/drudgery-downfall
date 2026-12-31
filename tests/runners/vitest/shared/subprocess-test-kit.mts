@@ -1,5 +1,5 @@
 import { TestRunner } from "vitest";
-import { createSubprocesses, type Subprocesses } from "#scripts/subprocesses.mts";
+import { createSubprocesses, type Subprocesses } from "@/cli/shared/subprocesses.ts";
 
 function subprocesses(): Subprocesses {
   // Vitest's current test is worker-wide, so concurrent tests could take each
@@ -11,5 +11,5 @@ function subprocesses(): Subprocesses {
   return createSubprocesses(task);
 }
 
-export type { SubprocessResult } from "#scripts/subprocesses.mts";
+export type { SubprocessResult } from "@/cli/shared/subprocesses.ts";
 export { subprocesses };

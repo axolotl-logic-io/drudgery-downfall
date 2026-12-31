@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, vi } from "vitest";
-import { scratchDatabase } from "#scripts/db/database-names.mts";
-import { dropDatabase, resetDatabase } from "#scripts/db/local-databases.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
+import { scratchDatabase } from "@/cli/drudgery-db/shared/database-names.mts";
+import { dropDatabase, resetDatabase } from "@/cli/drudgery-db/shared/local-databases.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { closeDb, getDb } from "@/server/shared/db/client.ts";
 import { errorEvents, errorGroups } from "@/server/shared/db/tables/tracked-errors.ts";
