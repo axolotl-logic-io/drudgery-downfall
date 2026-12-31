@@ -17,11 +17,14 @@ import {
   zoteroReferences,
 } from "@/server/shared/db/tables/zotero.ts";
 
-function grimoireOwnedBy(owner: UserId): SQL {
+/** One user, or the column that holds each user of a statement about several. */
+type UserRef = UserId | SQL<UserId>;
+
+function grimoireOwnedBy(owner: UserRef): SQL {
   return eq(grimoires.userId, owner);
 }
 
-function grimoireOpenTo(user: UserId): SQL {
+function grimoireOpenTo(user: UserRef): SQL {
   return sql`(${grimoireOwnedBy(user)} or ${exists(
     new QueryBuilder()
       .select({ grimoireId: grimoireMembers.grimoireId })
@@ -121,7 +124,7 @@ function grimoireInvitationTo(invitee: UserId): SQL {
   return eq(grimoireInvitations.inviteeId, invitee);
 }
 
-function eventOwnedBy(owner: UserId): SQL {
+function eventOwnedBy(owner: UserRef): SQL {
   return eq(events.userId, owner);
 }
 
@@ -132,6 +135,7 @@ function checkOffInGrimoireOpenTo(user: UserId): SQL {
   )})`;
 }
 
+export type { UserRef };
 export {
   checkOffInGrimoireOpenTo,
   eventOwnedBy,

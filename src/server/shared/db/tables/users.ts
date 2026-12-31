@@ -5,7 +5,7 @@ import { isOneLine } from "@/server/shared/db/one-line.ts";
 import { isOneOf } from "@/server/shared/db/one-of.ts";
 import { ACCOUNT_STATES, DEFAULT_TIME_ZONE, USER_NAME_MAX } from "@/shared/constants/accounts.ts";
 
-// home_pins has no type, because its shape can be older than the build that
+// home_pins and skirmish_pins have no type, because their shape can be older than the build that
 // reads it.
 const users = pgTable(
   "users",
@@ -18,6 +18,7 @@ const users = pgTable(
     timeZone: text("time_zone").notNull().default(DEFAULT_TIME_ZONE),
     healthSince: timestamp("health_since", { withTimezone: true }).notNull().defaultNow(),
     homePins: jsonb("home_pins"),
+    skirmishPins: jsonb("skirmish_pins"),
     emailVerified: boolean("email_verified").notNull().default(true),
     image: text("image"),
     isAdmin: boolean("is_admin").notNull().default(false),

@@ -5,28 +5,23 @@ import {
   readExperience,
 } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import {
-  fixedMorning,
   gluttonMorning,
   HEALTH_SINCE,
   healthFrom,
-  healthFromTwoDaysAgo,
   markFloss,
   missedMorning,
 } from "#tests/runners/vitest/server/shared/health-morning-test-kit.ts";
-import { addedAt, fromPassage, NOW } from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
+import { fromPassage, NOW } from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { checkOffAt } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
-import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import { GLUTTON, GNOME } from "#tests/shared/fight-view-test-kit.ts";
+import { GLUTTON } from "#tests/shared/fight-view-test-kit.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
-import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
-import { HEALING, MAX_HEALTH } from "@/data/features/health/health.ts";
+import { MAX_HEALTH } from "@/data/features/health/health.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
-import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
 import { addDays } from "@/shared/local-date.ts";
@@ -50,7 +45,7 @@ describe("a user's health", () => {
     await markFloss(morningGrimoire, "2026-03-09", true);
     const activity = await readActivity(owner.id, NOW);
 
-    expect(activity.health).toBe(MAX_HEALTH - (2 * 2 - 1) * GLUTTON.missedRecurring + 2 * HEALING);
+    expect(activity.health).toBe(MAX_HEALTH - (2 * 2 - 1) * GLUTTON.missedRecurring);
     expect(activity.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints - 2 * CHECK_OFF_DAMAGE);
   });
 
@@ -65,7 +60,7 @@ describe("a user's health", () => {
     await markFloss(morningGrimoire, addDays(today, -2), true);
     let activity = await readActivity(owner.id, NOW);
 
-    expect(activity.health).toBe(damaged + 2 * (GLUTTON.missedRecurring + HEALING));
+    expect(activity.health).toBe(damaged + 2 * GLUTTON.missedRecurring);
     expect(activity.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints - 2 * CHECK_OFF_DAMAGE);
     expect((await readExperience(owner.id)).experience).toBe(
       experience + 2 * EVENT_KIND_WEIGHTS["checking-off"],
@@ -74,7 +69,7 @@ describe("a user's health", () => {
     await markFloss(morningGrimoire, addDays(today, -2), false);
     activity = await readActivity(owner.id, NOW);
 
-    expect(activity.health).toBe(damaged + GLUTTON.missedRecurring + HEALING);
+    expect(activity.health).toBe(damaged + GLUTTON.missedRecurring);
 
     await markFloss(morningGrimoire, addDays(today, -1), false);
     activity = await readActivity(owner.id, NOW);
@@ -83,7 +78,7 @@ describe("a user's health", () => {
     expect((await readExperience(owner.id)).experience).toBe(experience);
   });
 
-  test("a late recurring check-off takes back the damage and heals everyone", async () => {
+  test("a late recurring check-off takes back the damage for everyone", async () => {
     const morningGrimoire = await gluttonMorning();
     const { owner, grimoire } = morningGrimoire;
     const member = await testUser();
@@ -107,8 +102,8 @@ describe("a user's health", () => {
       readActivity(member.id, NOW),
     ]);
 
-    expect(activity.health).toBe(ownerBefore.health + GLUTTON.missedRecurring + HEALING);
-    expect(theirs.health).toBe(memberBefore.health + GLUTTON.missedRecurring + HEALING);
+    expect(activity.health).toBe(ownerBefore.health + GLUTTON.missedRecurring);
+    expect(theirs.health).toBe(memberBefore.health + GLUTTON.missedRecurring);
     expect(activity.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints);
     expect(theirs.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints - 2);
 
@@ -118,34 +113,11 @@ describe("a user's health", () => {
     expect((await readActivity(member.id, NOW)).health).toBe(memberBefore.health);
   });
 
-  test("unchecking takes back healing outside a fight", async () => {
-    const setup = await fixedMorning();
-    const { owner, grimoire } = setup;
-    const startedAt = new Date("2026-01-01T00:00:00Z");
-    await addedAt(grimoire, startedAt);
-    await seedFight(owner, GLUTTON.id, startedAt);
-
-    await markFloss(setup, "2026-03-09", true);
-    const healed = await readActivity(owner.id, NOW);
-
-    expect(healed.health).toBe(HEALING);
-    expect(healed.fight).toBeUndefined();
-
-    await markFloss(setup, "2026-03-09", false);
-
-    expect((await readActivity(owner.id, NOW)).health).toBe(0);
-  });
-
-  test("a recurring check-off expires both health reads and Undo restores the original healing", async () => {
+  test("a recurring check-off expires both health reads", async () => {
     const morningGrimoire = await missedMorning();
-    const { owner, grimoire, passageId } = morningGrimoire;
+    const { owner, grimoire } = morningGrimoire;
     const member = await testUser();
     await addMember(owner, grimoire.id, member);
-    await healthFromTwoDaysAgo(member);
-    const yesterday = daysFromNow(-1);
-    await seedFight(owner, GNOME.id, yesterday);
-    await seedFight(member, GNOME.id, yesterday);
-    const wounded = MAX_HEALTH - GNOME.bite;
 
     await expect(
       doesWriteExpireRead(
@@ -153,41 +125,12 @@ describe("a user's health", () => {
         () => fromPassage(member, morningGrimoire, true),
       ),
     ).resolves.toBe(true);
-    expect((await readActivityNow(owner.id)).health).toBe(wounded + HEALING);
-    expect((await readActivityNow(member.id)).health).toBe(wounded + HEALING);
-
-    let version = 0;
-
     await expect(
       doesWriteExpireRead(
         () => readActivityNow(member.id),
-        async () => {
-          const unchecked = await fromPassage(owner, morningGrimoire, false);
-          requireTestCondition(unchecked.kind === "saved", "The task was unchecked");
-          ({ version } = unchecked);
-        },
+        () => fromPassage(owner, morningGrimoire, false),
       ),
     ).resolves.toBe(true);
-
-    expect((await readActivityNow(owner.id)).health).toBe(wounded);
-    expect((await readActivityNow(member.id)).health).toBe(wounded);
-
-    const laterMember = await testUser();
-    await addMember(owner, grimoire.id, laterMember);
-    await healthFromTwoDaysAgo(laterMember);
-    await seedFight(laterMember, GNOME.id, yesterday);
-
-    expect(
-      (
-        await writePassageContents(owner.id, grimoire.id, passageId, {
-          kind: "undo",
-          version,
-        })
-      ).kind,
-    ).toBe("saved");
-    expect((await readActivityNow(owner.id)).health).toBe(wounded + HEALING);
-    expect((await readActivityNow(member.id)).health).toBe(wounded + HEALING);
-    expect((await readActivityNow(laterMember.id)).health).toBe(wounded);
   });
 
   test("a deleted grimoire does no damage", async () => {

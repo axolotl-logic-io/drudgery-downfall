@@ -1,88 +1,26 @@
-"use client";
-
-import { useTranslations } from "next-intl";
-import { type JSX, useCallback, useState } from "react";
-import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
-import type { MonsterId } from "@/domain/features/fights/monsters.ts";
-import { canHit } from "@/rules/features/fights/monsters.ts";
+import type { JSX } from "react";
 import type { BadlandsView } from "@/shared/features/fights/badlands-view.ts";
-import { Notice } from "@/web/base/form-message.tsx";
-import { Stack } from "@/web/base/stack.tsx";
-import { LockedCard, MonsterCard } from "@/web/features/fights/monster-card.tsx";
-import { MonsterMedallion } from "@/web/features/fights/monster-details.tsx";
-import { licenseLink, sourceLink } from "@/web/features/site/credit-links.tsx";
-import { useAction } from "@/web/shared/use-action.ts";
+import { PageWorkspace } from "@/web/base/page-workspace.tsx";
+import { MonsterArtCredit } from "@/web/features/fights/monster-art-credit.tsx";
+import { NoHealthNotice } from "@/web/features/fights/no-health-notice.tsx";
+import { SoloMonsters } from "@/web/features/fights/solo-monsters.tsx";
+import { CurrentSkirmish } from "@/web/features/skirmishes/current-skirmish.tsx";
+import { FindSkirmish } from "@/web/features/skirmishes/find-skirmish.tsx";
+import { SkirmishMonsters } from "@/web/features/skirmishes/skirmish-monsters.tsx";
 
 function Badlands({ view }: { readonly view: BadlandsView }): JSX.Element {
-  const t = useTranslations();
-  const { fight, needsHealing, work, withinReach, lockedCircles } = view;
-  const { start, busy } = useAction(t("fights.unavailable"));
-  const [chosen, setChosen] = useState<MonsterId | undefined>(undefined);
-  const [startedFight, setStartedFight] = useState(false);
-  const focusFightText = useCallback(
-    (text: HTMLSpanElement | null): void => {
-      if (startedFight === true) {
-        text?.focus();
-      }
-    },
-    [startedFight],
-  );
-  function choose(monster: MonsterId): void {
-    setChosen(monster);
-    start(() => changeFightAction({ kind: "start", monster }), {
-      onSaved: () => {
-        setStartedFight(true);
-      },
-    });
-  }
-  const fightChoice: typeof choose | undefined =
-    fight === undefined && !needsHealing ? choose : undefined;
   return (
-    <Stack className="@container" gap={4}>
-      {fight !== undefined && (
-        <Notice leading={<MonsterMedallion monster={fight.monster} />}>
-          <span ref={focusFightText} tabIndex={-1}>
-            {t("fights.currentFight", { monster: fight.monster.name })}{" "}
-            {t("home.canPin", { widget: t("home.widgets.fight.name") })}
-          </span>
-        </Notice>
+    <PageWorkspace>
+      {view.skirmish === undefined ? (
+        <FindSkirmish />
+      ) : (
+        <CurrentSkirmish skirmish={view.skirmish} />
       )}
-      <ul aria-label={t("fights.monstersLabel")} className="grid grid-cols-badlands-monsters gap-4">
-        {withinReach.map((row) => {
-          const reason: string | undefined =
-            fightChoice !== undefined && !canHit(row.monster, work)
-              ? t(`fights.requiredWork.${row.monster.weakness}`, {
-                  monster: row.monster.name,
-                })
-              : undefined;
-          return (
-            <MonsterCard
-              busy={busy}
-              onFight={fightChoice}
-              fight={fight}
-              key={row.monster.id}
-              reason={reason}
-              row={row}
-              starting={busy && chosen === row.monster.id}
-            />
-          );
-        })}
-        {lockedCircles.map((circle) => (
-          <LockedCard circle={circle} key={circle} />
-        ))}
-      </ul>
-      {needsHealing === true && (
-        <p className="text-sm wrap-anywhere text-muted">
-          {t("fights.noHealth")} {t("home.canPin", { widget: t("home.widgets.recurring.name") })}
-        </p>
-      )}
-      <p className="mt-2 border-t border-line-row pt-2 text-xs text-muted">
-        {t.rich("fights.artCredit", {
-          source: sourceLink("https://game-icons.net"),
-          license: licenseLink("monster-art.txt"),
-        })}
-      </p>
-    </Stack>
+      {view.needsHealing && <NoHealthNotice />}
+      <SkirmishMonsters view={view} />
+      <SoloMonsters view={view} />
+      <MonsterArtCredit />
+    </PageWorkspace>
   );
 }
 

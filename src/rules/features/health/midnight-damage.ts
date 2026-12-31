@@ -10,6 +10,8 @@ import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { shortfallDamage } from "@/rules/features/fights/monsters.ts";
 import { addPeriods, firstPeriod, periodOf } from "@/rules/features/streaks/streaks.ts";
+import { msUntilInactive } from "@/rules/shared/inactivity.ts";
+import { FIGHT_RESTING_DAYS } from "@/shared/constants/fights.ts";
 import { addDays, localDate, startOfDate } from "@/shared/local-date.ts";
 
 function activeTasks(tasks: readonly WatchedTask[]): readonly WatchedTask[] {
@@ -111,11 +113,20 @@ function nightlyAttacks(
   return attacks;
 }
 
+/** The monster leaves someone alone after days without any activity. */
+function activityBefore(fight: Fight, { events, words }: ActivityFacts): (at: Date) => Date {
+  const active = [...events.map(({ recordedAt }) => recordedAt), ...words.map(({ at }) => at)]
+    .filter((at) => at > fight.startedAt)
+    .toSorted((a, b) => a.getTime() - b.getTime());
+  return (at) => active.findLast((moment) => moment <= at) ?? fight.startedAt;
+}
+
 function midnightDamage(
   fight: Fight,
-  { now, timeZone, tasks }: ActivityFacts,
+  facts: ActivityFacts,
   words: ReadonlyMap<LocalDate, number>,
 ): readonly (MissedDamage | NightlyAttack)[] {
+  const { now, timeZone, tasks } = facts;
   const { startedAt, fledAt, closedAt } = fight;
   const until = new Date(
     Math.min(...[now, fledAt, closedAt].flatMap((end) => end?.getTime() ?? [])),
@@ -131,7 +142,8 @@ function midnightDamage(
     damage.push(...nightlyAttacks(fight, midnight, words.get(day) ?? 0));
     day = next;
   }
-  return damage;
+  const lastActive = activityBefore(fight, facts);
+  return damage.filter(({ at }) => msUntilInactive(lastActive(at), at, FIGHT_RESTING_DAYS) > 0);
 }
 
 export { activeTasks, midnightDamage, wordsByDay };

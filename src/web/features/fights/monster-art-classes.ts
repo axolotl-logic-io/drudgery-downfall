@@ -7,6 +7,9 @@ const MONSTER_MASK: Readonly<Record<MonsterId, string>> = {
   parasite: "mask-[url(/monsters/parasite.svg)]",
   ifrit: "mask-[url(/monsters/ifrit.svg)]",
   daemon: "mask-[url(/monsters/daemon.svg)]",
+  minotaur: "mask-[url(/monsters/minotaur.svg)]",
+  cyclops: "mask-[url(/monsters/cyclops.svg)]",
+  hydra: "mask-[url(/monsters/hydra.svg)]",
 };
 
 const MONSTER_INK = "text-monster-ink bg-monster-portrait";

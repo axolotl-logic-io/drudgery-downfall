@@ -11,9 +11,15 @@ import {
   SIGN_UP_PATH,
 } from "@/shared/constants/routes.ts";
 import { PanelLabel, PanelRule } from "@/web/base/panel-section.tsx";
+import { HeaderGold } from "@/web/features/site/header-gold.tsx";
 import { HeaderPanelControl } from "@/web/features/site/header-panel-control.tsx";
 import { PageChangeBand } from "@/web/features/site/page-change-band.tsx";
-import { BADLANDS_PLACE, GRIMOIRES_PLACE, TIMER_PLACE } from "@/web/features/site/places.ts";
+import {
+  BADLANDS_PLACE,
+  GRIMOIRES_PLACE,
+  STORE_PLACE,
+  TIMER_PLACE,
+} from "@/web/features/site/places.ts";
 import { PanelLink } from "@/web/features/site/site-panel.tsx";
 import { TimerPanel } from "@/web/features/timer/timer-panel.tsx";
 
@@ -26,6 +32,7 @@ interface PanelPage {
     | "priorities.heading"
     | "timer.heading"
     | "fights.badlands"
+    | "store.heading"
     | "settings.heading"
     | "login.signUpLink"
     | "signup.signInLink";
@@ -37,6 +44,7 @@ const PLACES: readonly PanelPage[] = [
   { ...GRIMOIRES_PLACE, opens: "signed-in" },
   { ...TIMER_PLACE, opens: "anyone" },
   { ...BADLANDS_PLACE, opens: "signed-in" },
+  { ...STORE_PLACE, opens: "signed-in" },
   {
     href: PRIORITIES_PATH,
     icon: "scale",
@@ -105,12 +113,14 @@ function SiteLinks({
 function PageHeader({
   panel,
   trail,
+  gold,
   showTimerPanel = true,
   grimoireId,
   timerFocus = false,
 }: {
   readonly panel: ReactNode;
   readonly trail?: ReactNode;
+  readonly gold?: number | undefined;
   readonly showTimerPanel?: boolean;
   readonly grimoireId?: GrimoireId | undefined;
   readonly timerFocus?: boolean;
@@ -119,7 +129,7 @@ function PageHeader({
     <header className="sticky top-0 z-(--z-header) shadow-raised" hidden={timerFocus}>
       <PageChangeBand>
         {panel}
-        {trail}
+        {gold === undefined ? trail : <HeaderGold gold={gold}>{trail}</HeaderGold>}
         {showTimerPanel === true && <TimerPanel grimoireId={grimoireId} />}
         <HeaderPanelControl className="pointer-events-none absolute inset-y-0 inset-e-0 empty:hidden has-[:is(button[data-side=right])]:w-panel-tab-width" />
       </PageChangeBand>

@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { type JSX, type ReactNode, use, useId } from "react";
+import { type JSX, type ReactNode, useId } from "react";
 import type { FightInProgress } from "@/domain/features/fights/fight.ts";
 import type { FightResult } from "@/domain/features/health/health.ts";
-import { BADLANDS_PATH } from "@/shared/constants/routes.ts";
+import { BADLANDS_PATH, STORE_PATH } from "@/shared/constants/routes.ts";
 import type { FightView } from "@/shared/features/fights/fight-view.ts";
 import { Button } from "@/web/base/button.tsx";
 import { buttonAppearance } from "@/web/base/button-appearance.ts";
-import { CloseDialogContext } from "@/web/base/dialog-close.ts";
 import { HeldRoom } from "@/web/base/held-room.tsx";
 import { Icon } from "@/web/base/icon.tsx";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
@@ -18,8 +17,7 @@ import { FIGHT_HEADING_CLASSES, FIGHT_LABEL_CLASSES } from "@/web/features/fight
 import { FightPortrait } from "@/web/features/fights/fight-portrait.tsx";
 import { FightHitPoints, FightStatSheet } from "@/web/features/fights/fight-stats.tsx";
 import { HealthChange } from "@/web/features/fights/health-change.tsx";
-import { useFlee } from "@/web/features/fights/use-flee.ts";
-import { STREAKS_ID } from "@/web/features/streaks/streaks-id.ts";
+import { useFightFlee } from "@/web/features/fights/use-flee.ts";
 
 const OUTCOME_TONES: Readonly<Record<FightResult["outcome"], string>> = {
   slaying: "text-experience",
@@ -128,8 +126,7 @@ interface FightCardProps {
 function FightCardContents({ view: { fight, result, needsHealing } }: FightCardProps): JSX.Element {
   const t = useTranslations();
   const headingId = useId();
-  const { busy, flee, headingRef } = useFlee(fight);
-  const closeDialog = use(CloseDialogContext);
+  const { busy, flee, headingRef } = useFightFlee(fight);
   const shown = fight === undefined ? result : undefined;
   const monster = fight?.monster ?? shown?.monster;
   let figure: ReactNode;
@@ -177,10 +174,7 @@ function FightCardContents({ view: { fight, result, needsHealing } }: FightCardP
           {t("fights.noHealth")}{" "}
           <TextLink
             className="pointer-coarse:inline-flex pointer-coarse:min-h-target pointer-coarse:max-w-full pointer-coarse:min-w-target pointer-coarse:items-center pointer-coarse:wrap-anywhere"
-            href={`/#${STREAKS_ID}`}
-            onNavigate={(): void => {
-              closeDialog?.();
-            }}
+            href={STORE_PATH}
           >
             {t("fights.healAction")}
           </TextLink>

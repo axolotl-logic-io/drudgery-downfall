@@ -1,5 +1,6 @@
 // Every cached read takes the acting user first, because Next keys the result
-// by its arguments.
+// by its arguments. A read that is the same for every reader takes the people
+// that it reads instead.
 
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
@@ -19,7 +20,7 @@ function grimoireTag(grimoire: GrimoireId): string {
   return `grimoire:${grimoire}`;
 }
 
-type OwnRead = "timer" | "home-pins" | "grimoire-pins" | "snoozes" | "user";
+type OwnRead = "timer" | "home-pins" | "skirmish-pins" | "grimoire-pins" | "snoozes" | "user";
 
 function ownReadTag(user: UserId, read: OwnRead): string {
   return `${read}:${user}`;
@@ -37,18 +38,15 @@ interface KeptRead {
   readonly ownReads?: readonly OwnRead[];
 }
 
-function keepRead(
-  user: UserId,
+function keepTagged(
+  own: readonly string[],
   grimoires: readonly GrimoireId[],
-  { secondsLeft, ownReads = [] }: KeptRead = {},
+  secondsLeft: number | undefined,
 ): void {
-  if (!isNextServer()) {
-    return;
-  }
-  const own = ownReads.map((read) => ownReadTag(user, read));
-  const tags = new Set([accountTag(user), ...own, ...grimoires.map(grimoireTag)]);
+  const tags = new Set([...own, ...grimoires.map(grimoireTag)]);
   if (tags.size > MAX_TAGS) {
-    cacheTag(accountTag(user), ...own, WIDE_READ_TAG);
+    // Every change to an account or a grimoire expires the wide reads too.
+    cacheTag(...own.slice(0, MAX_TAGS - 1), WIDE_READ_TAG);
   } else {
     cacheTag(...tags);
   }
@@ -61,6 +59,27 @@ function keepRead(
     revalidate: secondsLeft,
     expire: secondsLeft,
   });
+}
+
+function keepRead(
+  user: UserId,
+  grimoires: readonly GrimoireId[],
+  { secondsLeft, ownReads = [] }: KeptRead = {},
+): void {
+  if (isNextServer()) {
+    const own = [accountTag(user), ...ownReads.map((read) => ownReadTag(user, read))];
+    keepTagged(own, grimoires, secondsLeft);
+  }
+}
+
+function keepSharedRead(
+  people: readonly UserId[],
+  grimoires: readonly GrimoireId[],
+  secondsLeft: number,
+): void {
+  if (isNextServer()) {
+    keepTagged(people.map(accountTag), grimoires, secondsLeft);
+  }
 }
 
 function keepOwnRead(user: UserId, read: OwnRead): void {
@@ -124,4 +143,12 @@ function expireAfterWrite(
 }
 
 export type { Changed, OwnRead };
-export { expireAfterWrite, expireOwnRead, expireReads, keepOwnRead, keepRead, tagUserRead };
+export {
+  expireAfterWrite,
+  expireOwnRead,
+  expireReads,
+  keepOwnRead,
+  keepRead,
+  keepSharedRead,
+  tagUserRead,
+};

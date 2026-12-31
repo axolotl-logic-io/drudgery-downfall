@@ -27,14 +27,14 @@ async function undo({ owner, grimoire, passageId }: SharedTask, version: number)
 }
 
 describe("undoing a check-off's change", () => {
-  test("takes back the healing of the others in the grimoire, or gives it again", async () => {
+  test("takes back the check-off, or gives it again to whoever made it", async () => {
     const shared = await sharedTask();
-    const { owner, member, grimoire } = shared;
-    const healing = [{ by: member.id, healed: owner.id }];
+    const { member, grimoire } = shared;
+    const checkOffs = [{ by: member.id }];
 
     const checked = await checkedByMember(shared, true);
 
-    await expect(checkOffsIn(grimoire)).resolves.toStrictEqual(healing);
+    await expect(checkOffsIn(grimoire)).resolves.toStrictEqual(checkOffs);
 
     await undo(shared, checked);
 
@@ -47,7 +47,7 @@ describe("undoing a check-off's change", () => {
 
     await undo(shared, unchecked);
 
-    await expect(checkOffsIn(grimoire)).resolves.toStrictEqual(healing);
+    await expect(checkOffsIn(grimoire)).resolves.toStrictEqual(checkOffs);
   });
 
   test("keeps the text edited since, and takes back its author's experience", async () => {

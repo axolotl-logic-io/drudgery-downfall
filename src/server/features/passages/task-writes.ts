@@ -99,7 +99,7 @@ function writePassageContents(
     async (tx) => {
       const written = await changeWithin(tx, user, { grimoireId, passageId }, change);
       if (typeof written === "object" && "version" in written) {
-        accounts.push(...(written.healed ?? []));
+        accounts.push(...(written.affected ?? []));
       }
       return resultOf(written);
     },

@@ -2,6 +2,7 @@ import type { Route } from "next";
 import { getTranslations } from "next-intl/server";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { ParagraphTarget } from "@/domain/features/essays/paragraph.ts";
+import { MONSTER_ID } from "@/domain/features/fights/monsters.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { Passage, PassageId } from "@/domain/features/passages/passage.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
@@ -12,7 +13,12 @@ import {
   type GrimoireSection,
   readGrimoirePage,
 } from "@/server/features/grimoires/grimoire-page-reads.ts";
-import { GRIMOIRES_PATH, GRIMOIRES_SEGMENT, HOME_PATH } from "@/shared/constants/routes.ts";
+import {
+  BADLANDS_PATH,
+  GRIMOIRES_PATH,
+  GRIMOIRES_SEGMENT,
+  HOME_PATH,
+} from "@/shared/constants/routes.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import {
   type GrimoireDestination,
@@ -36,9 +42,14 @@ interface HeaderTrail {
   readonly hasEssayPanel?: boolean;
 }
 
+// These sections have pages below them that share one trail.
+const SHARED_TRAIL_SECTIONS: ReadonlySet<string> = new Set(["timer", "s"]);
+
 interface SiteBreadcrumbs {
   readonly home: Breadcrumb & { readonly href: Route };
   readonly grimoires: Breadcrumb & { readonly href: Route };
+  readonly badlands: Breadcrumb & { readonly href: Route };
+  readonly skirmish: Breadcrumb;
   readonly timer: Breadcrumb;
   readonly credits: Breadcrumb;
 }
@@ -47,20 +58,22 @@ function siteBreadcrumbs(t: Translate): SiteBreadcrumbs {
   return {
     home: { label: t("home.heading"), href: HOME_PATH },
     grimoires: { label: t("grimoiresPage.name"), href: GRIMOIRES_PATH },
+    badlands: { label: t("fights.badlands"), href: BADLANDS_PATH },
+    skirmish: { label: t("skirmish.heading") },
     timer: { label: t("timer.heading") },
     credits: { label: t("credits.heading") },
   };
 }
 
 function publicBreadcrumbs(t: Translate, path: readonly string[]): readonly HeaderBreadcrumb[] {
-  const { timer, credits } = siteBreadcrumbs(t);
+  const { skirmish, timer, credits } = siteBreadcrumbs(t);
   if (path.length === 1 && path[0] === "credits") {
     return [credits];
   }
-  if (path[0] !== "timer") {
-    return [];
+  if (path[0] === "s") {
+    return [skirmish];
   }
-  return [timer];
+  return path[0] === "timer" ? [timer] : [];
 }
 
 function sectionBreadcrumbs(
@@ -68,14 +81,18 @@ function sectionBreadcrumbs(
   section: string,
   isPrioritizeOn: boolean,
 ): readonly HeaderBreadcrumb[] {
-  const { home, grimoires, timer, credits } = siteBreadcrumbs(t);
+  const { home, grimoires, badlands, skirmish, timer, credits } = siteBreadcrumbs(t);
   switch (section) {
     case GRIMOIRES_SEGMENT:
       return [home, { label: grimoires.label }];
     case "timer":
       return [home, timer];
     case "badlands":
-      return [home, { label: t("fights.badlands") }];
+      return [home, { label: badlands.label }];
+    case "s":
+      return [home, badlands, skirmish];
+    case "store":
+      return [home, { label: t("store.heading") }];
     case "priorities":
       return isPrioritizeOn ? [home, { label: t("priorities.heading") }] : [];
     case "settings":
@@ -96,13 +113,16 @@ async function headerBreadcrumbs(
   if (section === GRIMOIRES_SEGMENT && id !== undefined && path.length === 2) {
     return await grimoireTrail(user.id, id, query);
   }
-  // Every timer page shares one trail. Elsewhere, an unknown page has none.
-  if (id !== undefined && section !== "timer") {
+  const t = await getTranslations();
+  if (section === "badlands" && MONSTER_ID.safeParse(id).success && path.length === 2) {
+    const { home, badlands } = siteBreadcrumbs(t);
+    return { breadcrumbs: [home, badlands, { label: t("skirmish.startHeading") }] };
+  }
+  // Elsewhere, an unknown page has no trail.
+  if (id !== undefined && !SHARED_TRAIL_SECTIONS.has(section)) {
     return { breadcrumbs: [] };
   }
-  return {
-    breadcrumbs: sectionBreadcrumbs(await getTranslations(), section, user.isPrioritizeOn),
-  };
+  return { breadcrumbs: sectionBreadcrumbs(t, section, user.isPrioritizeOn) };
 }
 
 function passageSettings(

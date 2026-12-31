@@ -87,7 +87,7 @@ const COMPACT =
   "button-hit-area m-(--button-inset) min-h-(--action-small-size) min-w-(--action-small-size) gap-1.5 px-3 text-sm";
 
 const ATTACHED =
-  "w-full shrink-0 rounded-t-none border-t-0 px-2 text-sm focus-visible:-outline-offset-(--focus-offset)";
+  "w-full shrink-0 rounded-t-none border-t-0 px-2 py-1.5 text-sm focus-visible:-outline-offset-(--focus-offset)";
 
 const DOCKED = "max-sm:flex-col max-sm:gap-0 max-sm:px-0.5 max-sm:text-xs max-sm:whitespace-nowrap";
 

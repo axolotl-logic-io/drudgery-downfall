@@ -56,6 +56,9 @@ export default async function CreditsPage(): Promise<JSX.Element> {
             gluttonousSmile: sourceLink("https://game-icons.net/1x1/lorc/gluttonous-smile.html"),
             ifrit: sourceLink("https://game-icons.net/1x1/lorc/ifrit.html"),
             daemonSkull: sourceLink("https://game-icons.net/1x1/lorc/daemon-skull.html"),
+            minotaur: sourceLink("https://game-icons.net/1x1/lorc/minotaur.html"),
+            cyclops: sourceLink("https://game-icons.net/1x1/lorc/cyclops.html"),
+            hydra: sourceLink("https://game-icons.net/1x1/lorc/hydra.html"),
           })}
         </p>
         <p>

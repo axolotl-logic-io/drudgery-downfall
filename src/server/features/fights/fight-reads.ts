@@ -1,8 +1,8 @@
 import { and, eq, gte, lte, type SQL, sql } from "drizzle-orm";
 import { type Fight, SAVED_RESULT, type SavedResult } from "@/domain/features/fights/fight.ts";
-import type { UserId } from "@/domain/shared/ids.ts";
 import { monsterById } from "@/rules/features/fights/monsters.ts";
 import { ME } from "@/server/features/health/account-parts.ts";
+import type { UserRef } from "@/server/shared/db/owner-scope.ts";
 import { type Row, readRows } from "@/server/shared/db/read-rows.ts";
 import { fightRecords } from "@/server/shared/db/tables/fights.ts";
 
@@ -21,7 +21,7 @@ const FIGHT_FIELDS = {
 
 type FightRow = Row<typeof FIGHT_FIELDS>;
 
-function fightsColumn(user: UserId): SQL<readonly FightRow[]> {
+function fightsColumn(user: UserRef): SQL<readonly FightRow[]> {
   return readRows(FIGHT_FIELDS, (select) =>
     select
       .from(fightRecords)

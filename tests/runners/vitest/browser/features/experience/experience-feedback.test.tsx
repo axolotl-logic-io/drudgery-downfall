@@ -1,10 +1,11 @@
 import type { JSX } from "react";
 import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { readFeedbackTotals } from "#tests/runners/vitest/browser/shared/experience-reads-test-kit.ts";
+import { readActivityNow } from "#tests/runners/vitest/browser/shared/health-reads-test-kit.ts";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { boxOfNow, setViewport } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { SIGNED_IN_USER, signInAs } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
+import { sampleActivity } from "#tests/runners/vitest/shared/health-test-kit.ts";
 import { GLUTTON } from "#tests/shared/fight-view-test-kit.ts";
 import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
@@ -20,8 +21,8 @@ import { SiteHeader } from "@/web/features/site/site-header.tsx";
 import { TrailBand } from "@/web/features/site/trail-band.tsx";
 
 vi.mock(
-  import("@/server/features/experience/experience-reads.ts"),
-  () => import("#tests/runners/vitest/browser/shared/experience-reads-test-kit.ts"),
+  import("@/server/features/health/health-reads.ts"),
+  () => import("#tests/runners/vitest/browser/shared/health-reads-test-kit.ts"),
 );
 const BEFORE = experienceOf(
   {
@@ -39,12 +40,12 @@ async function frame(
   experience: Experience,
   route = "Tasks",
   {
-    healing = 0,
+    goldEarned = 0,
     damage = 0,
     wordSaves = 0,
     slayings = 0,
   }: {
-    readonly healing?: number;
+    readonly goldEarned?: number;
     readonly damage?: number;
     readonly wordSaves?: number;
     readonly slayings?: number;
@@ -58,13 +59,16 @@ async function frame(
   if (slayings > 0) {
     slain.push({ monster: GLUTTON, count: slayings });
   }
-  readFeedbackTotals.mockResolvedValueOnce({
-    experience: experience.experience,
-    checkOffs: experience.counts["checking-off"],
-    wordSaves,
-    healing,
-    damage: hits,
-    slain,
+  readActivityNow.mockResolvedValueOnce({
+    ...sampleActivity(),
+    feedback: {
+      experience: experience.experience,
+      checkOffs: experience.counts["checking-off"],
+      wordSaves,
+      goldEarned,
+      damage: hits,
+      slain,
+    },
   });
   const header = await SiteHeader({
     trail: <TrailBand items={[{ label: route }]} />,
@@ -116,7 +120,7 @@ describe("experience feedback", () => {
     {
       shown: "two messages",
       after: BEFORE,
-      gains: { wordSaves: 1, healing: 2, damage: 3 },
+      gains: { wordSaves: 1, goldEarned: 2, damage: 3 },
       stays: 4000,
     },
     {
@@ -145,7 +149,7 @@ describe("experience feedback", () => {
   });
 
   test("a notice of several gains reads as separate sentences", async () => {
-    const gains = { healing: 2, damage: 3, slayings: 1 };
+    const gains = { goldEarned: 2, damage: 3, slayings: 1 };
     signInAs(SIGNED_IN_USER);
     const screen = await render(await frame(BEFORE));
     await screen.rerender(await frame(NEXT_CIRCLE, "Tasks", gains));
@@ -156,7 +160,7 @@ describe("experience feedback", () => {
         sentences([
           t("experience.worth", { experience: 120 }),
           t("experience.circleReached", { circle: 7, title: "Initiate" }),
-          t("experience.healthRestored", { health: gains.healing }),
+          t("experience.goldFound", { gold: gains.goldEarned }),
           t("experience.damageDealt", { damage: gains.damage }),
           t("experience.slew", { monster: GLUTTON.name }),
         ]),

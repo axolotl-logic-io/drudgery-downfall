@@ -9,6 +9,7 @@ import {
 } from "#tests/shared/test-database/data-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
+import { seedSkirmish } from "#tests/shared/test-database/stored-skirmish-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { bookBib, zoteroGrimoire } from "#tests/shared/zotero/zotero-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
@@ -16,6 +17,7 @@ import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { SkirmishCode } from "@/domain/features/skirmishes/skirmish.ts";
 import type { GrimoireId } from "@/domain/shared/ids.ts";
 import { saveUserName } from "@/server/features/accounts/user-writes.ts";
 import { addEssayNote } from "@/server/features/essays/essay-note-writes.ts";
@@ -27,6 +29,7 @@ import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
 import { USER_NAME_MAX } from "@/shared/constants/accounts.ts";
 import { GRIMOIRE_NAME_MAX } from "@/shared/constants/grimoires.ts";
 import { PASSAGE_WORD_MAX, TASK_LINE_MAX } from "@/shared/constants/passages.ts";
+import { NICKNAME_MAX } from "@/shared/constants/skirmishes.ts";
 
 interface SiteSize {
   readonly grimoires: number;
@@ -55,6 +58,10 @@ interface SeededSite {
   readonly paragraph: ParagraphView["id"];
   readonly zoteroGrimoire: GrimoireId;
   readonly zoteroPassage: PassageId;
+  /** The one that the account hosts. */
+  readonly skirmish: SkirmishCode;
+  /** One that the account has not joined. */
+  readonly otherSkirmish: SkirmishCode;
 }
 
 const SMALL: SiteSize = {
@@ -207,6 +214,18 @@ function largeTestData(account: User): TestData {
   };
 }
 
+async function seedSkirmishes(
+  account: User,
+  { members, named }: SiteSize,
+): Promise<Pick<SeededSite, "skirmish" | "otherSkirmish">> {
+  const nickname = named("Dipper", NICKNAME_MAX);
+  const guests = await Array.fromAsync({ length: members }, () => testUser());
+  return {
+    skirmish: await seedSkirmish(account, { guests, nickname }),
+    otherSkirmish: await seedSkirmish(await testUser(), { nickname }),
+  };
+}
+
 async function seedSite(account: User, size: SiteSize): Promise<SeededSite> {
   const first = await makeInTurn(size.grimoires, async (index) => {
     const { id } = await testData(account).grimoire(
@@ -228,6 +247,7 @@ async function seedSite(account: User, size: SiteSize): Promise<SeededSite> {
     ...first,
     zoteroGrimoire: zotero.grimoireId,
     zoteroPassage: zotero.passageId,
+    ...(await seedSkirmishes(account, size)),
   };
 }
 

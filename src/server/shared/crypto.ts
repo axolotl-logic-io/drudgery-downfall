@@ -1,6 +1,6 @@
 // Stored rows, emailed links and cookies hold these values, so a changed result
 // breaks them.
-import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 
 function sha256(text: string): Buffer {
   return createHash("sha256").update(text).digest();
@@ -27,4 +27,8 @@ function randomText(bytes: number, encoding: "hex" | "base64url"): string {
   return randomBytes(bytes).toString(encoding);
 }
 
-export { hexHmacSha256, hexSha256, hmac, isEqualInConstantTime, randomText };
+function randomCode(characters: string, length: number): string {
+  return Array.from({ length }, () => characters.charAt(randomInt(characters.length))).join("");
+}
+
+export { hexHmacSha256, hexSha256, hmac, isEqualInConstantTime, randomCode, randomText };

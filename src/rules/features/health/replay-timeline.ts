@@ -12,18 +12,36 @@ import {
   takeDamage,
 } from "@/rules/features/health/battle.ts";
 import { midnightDamage } from "@/rules/features/health/midnight-damage.ts";
+import {
+  attacksOn,
+  type SkirmishRun,
+  takeSkirmishAttack,
+  winSkirmish,
+  wonAt,
+} from "@/rules/features/health/skirmish-run.ts";
 import { addPeriods, periodOf } from "@/rules/features/streaks/streaks.ts";
 import { localDate, startOfDate } from "@/shared/local-date.ts";
 
-const MIDNIGHT = 0;
+const ATTACKING = 0;
 const ENDING = 1;
 const STARTING = 2;
 const WORKING = 3;
 const SAVED = 4;
 
+/** Everything that the replay fights through. */
+interface Contests {
+  readonly battles: readonly Battle[];
+  readonly skirmishes: readonly SkirmishRun[];
+}
+
 interface Happening {
   readonly at: Date;
-  readonly phase: typeof MIDNIGHT | typeof ENDING | typeof STARTING | typeof WORKING | typeof SAVED;
+  readonly phase:
+    | typeof ATTACKING
+    | typeof ENDING
+    | typeof STARTING
+    | typeof WORKING
+    | typeof SAVED;
   readonly tie?: string;
   readonly replay: () => void;
 }
@@ -71,21 +89,18 @@ function checkOffsOf(
         });
       },
     };
-    if (event.cadence === undefined || at >= recordedAt) {
-      return [checkOff];
-    }
-    return [checkOff, healingAt(player, recordedAt)];
+    return [checkOff];
   });
 }
 
-function healingAt(player: Player, at: Date): Happening {
-  return {
-    at,
+function healingOf(player: Player, { healing }: ActivityFacts): readonly Happening[] {
+  return healing.map((healed) => ({
+    at: healed.at,
     phase: WORKING,
-    replay: (): void => {
-      heal(player, at);
+    replay: () => {
+      heal(player, healed);
     },
-  };
+  }));
 }
 
 function writingKey(essay: string, at: Date): string {
@@ -144,13 +159,13 @@ function fightHappenings(
     },
   });
   if (result !== null) {
-    const { outcome, healthAfter, healing } = result;
+    const { outcome, healthAfter } = result;
     happenings.push({
       at: result.endedAt,
       phase: SAVED,
       replay: () => {
         endBattle(player, battle, outcome, result.endedAt);
-        Object.assign(player, { health: healthAfter, healing });
+        player.health = healthAfter;
       },
     });
     return happenings;
@@ -158,7 +173,7 @@ function fightHappenings(
   for (const entry of midnightDamage(fight, facts, words)) {
     happenings.push({
       at: entry.at,
-      phase: MIDNIGHT,
+      phase: ATTACKING,
       replay: () => {
         takeDamage(player, battle, entry);
       },
@@ -167,18 +182,40 @@ function fightHappenings(
   return happenings;
 }
 
+function skirmishHappenings(player: Player, run: SkirmishRun): readonly Happening[] {
+  const happenings: Happening[] = attacksOn(run).map(({ at }) => ({
+    at,
+    phase: ATTACKING,
+    replay: () => {
+      takeSkirmishAttack(player, run, at);
+    },
+  }));
+  const won = wonAt(run);
+  if (won !== undefined) {
+    happenings.push({
+      at: won,
+      phase: WORKING,
+      replay: () => {
+        winSkirmish(player, run, won);
+      },
+    });
+  }
+  return happenings;
+}
+
 function replayTimeline(
   player: Player,
-  battles: readonly Battle[],
+  { battles, skirmishes }: Contests,
   facts: ActivityFacts,
   words: ReadonlyMap<LocalDate, number>,
 ): void {
   const { since, now } = facts;
   const ordered = [
-    ...facts.receivedHealing.map((at) => healingAt(player, at)),
+    ...healingOf(player, facts),
     ...checkOffsOf(player, facts),
     ...wordSavesOf(player, facts),
     ...battles.flatMap((battle) => fightHappenings(player, battle, facts, words)),
+    ...skirmishes.flatMap((run) => skirmishHappenings(player, run)),
   ]
     .filter(({ at }) => at >= since && at <= now)
     .sort(byTime);

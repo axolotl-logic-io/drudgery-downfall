@@ -16,7 +16,6 @@ const SAVED_RESULT = z.object({
   health: z.number(),
   damage: z.number(),
   healthAfter: z.number(),
-  healing: z.number(),
 });
 type SavedResult = z.infer<typeof SAVED_RESULT>;
 

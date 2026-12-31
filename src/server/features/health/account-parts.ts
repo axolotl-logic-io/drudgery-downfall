@@ -1,6 +1,6 @@
 import { eq, type SQL, sql, type WithSubquery } from "drizzle-orm";
-import type { UserId } from "@/domain/shared/ids.ts";
 import { CLOCK, clock, openGrimoires } from "@/server/shared/db/open-grimoires.ts";
+import type { UserRef } from "@/server/shared/db/owner-scope.ts";
 import { type StatementPart, statementPart } from "@/server/shared/db/statement-part.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
@@ -25,7 +25,7 @@ const ME_FIELDS = {
 const ME: StatementPart<typeof ME_FIELDS> = statementPart("me", ME_FIELDS);
 
 function accountParts(
-  user: UserId,
+  user: UserRef,
   { clock: instant, isLocked = false }: ReplayMoment,
 ): readonly WithSubquery[] {
   return [

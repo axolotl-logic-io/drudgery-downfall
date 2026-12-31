@@ -1,0 +1,3 @@
+@theme {
+  --grid-template-columns-store: minmax(0, 1fr) 18.75rem;
+}
