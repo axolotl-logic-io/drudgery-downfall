@@ -2,7 +2,7 @@ import type { CheckOffDay } from "@/domain/features/passages/item.ts";
 import type { HabitRecord } from "@/domain/features/streaks/habit-goal.ts";
 import type { Cadence, DayMark, MarkChange } from "@/domain/features/streaks/streaks.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
-import { isPossibleDay, timesFrom, withTime } from "@/rules/features/schedules/schedule.ts";
+import { timesFrom, withTime } from "@/rules/features/schedules/schedule.ts";
 import { DAYS_PER_WEEK } from "@/shared/constants/time.ts";
 import { addDays, dateMoment, localDate } from "@/shared/local-date.ts";
 import { utcDate } from "@/shared/utc-date.ts";
@@ -49,21 +49,14 @@ function recentCheckOffs(
   return checkOffs.filter(({ date }) => date >= start);
 }
 
-function dayMark(
-  { habit: { days }, since, days: checkOffs }: HabitRecord,
-  date: LocalDate,
-  today: LocalDate,
-): DayMark {
-  if (timesFrom(checkOffs, date) > 0) {
+function dayMark({ since, days }: HabitRecord, date: LocalDate, today: LocalDate): DayMark {
+  if (timesFrom(days, date) > 0) {
     return "done";
   }
   if (date < since) {
     return "unadded";
   }
-  if (!isPossibleDay(days, date)) {
-    return "unscheduled";
-  }
-  return date === today ? "pending" : "missed";
+  return date === today ? "pending" : "empty";
 }
 
 function withMark(
