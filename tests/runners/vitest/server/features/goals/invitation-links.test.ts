@@ -150,7 +150,7 @@ describe("joining a goal from an emailed link", () => {
     await expect(getGoal(user.id, first.id)).resolves.toBeUndefined();
   });
 
-  test("a link reopened after joining says it no longer works, points to Goals only if pending, and names nothing", async () => {
+  test("a link reopened after joining says it no longer works, links to Home and Goals, and names nothing", async () => {
     const { owner, first } = await ownerWithTwoGoals();
     const user = await testUser();
     const token = await emailedInvitationToken(owner, first.id, user.email);
@@ -159,15 +159,17 @@ describe("joining a goal from an emailed link", () => {
     const signedIn = await linkPageHtml(token);
 
     expect(signedIn).toContain(t("linkPage.expired"));
-    expect(signedIn).toContain(
+    expect(signedIn.replaceAll(/<\/?a\b[^>]*>/gu, "")).toContain(
       siteHtml(
-        t("linkPage.expiredNext", {
+        t.markup("linkPage.expiredNext", {
           minutes: SIGN_IN_LINK_MINUTES,
           days: INVITATION_LINK_LIFETIME_DAYS,
+          goals: (chunks) => chunks,
         }),
       ),
     );
-    expect(signedIn).toContain(`href="/goals">${t("linkPage.openGoals")}</a>`);
+    expect(signedIn).toContain('href="/goals">Goals page</a>');
+    expect(signedIn).toContain(`href="/">${t("linkPage.openHome")}</a>`);
     expect(signedIn).not.toContain(first.name);
     expect(signedIn).not.toContain('href="/login"');
 
@@ -176,7 +178,7 @@ describe("joining a goal from an emailed link", () => {
 
     expect(signedOut).toContain(t("linkPage.expired"));
     expect(signedOut).toContain(`href="/login">${t("linkPage.signIn")}</a>`);
-    expect(signedOut).not.toContain(t("linkPage.openGoals"));
+    expect(signedOut).not.toContain(t("linkPage.openHome"));
     expect(signedOut).not.toContain(first.name);
   });
 

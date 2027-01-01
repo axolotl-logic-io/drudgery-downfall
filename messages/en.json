@@ -721,9 +721,9 @@
     "continueFailed": "You couldn’t be signed in. Try again.",
     "signupIntro": "Enter your name to finish creating your account.",
     "expired": "This link has expired or no longer works.",
-    "expiredNext": "A sign-in link works once, for {minutes, number} minutes, and a goal invitation link works once, for {days, number} days. If your invitation is still pending, it’s waiting at the top of the Goals page.",
+    "expiredNext": "A sign-in link works once, for {minutes, number} minutes, and a goal invitation link works once, for {days, number} days. If your invitation is still pending, it’s waiting at the top of the <goals>Goals page</goals>.",
     "signIn": "Sign in",
-    "openGoals": "Open Goals"
+    "openHome": "Open Home"
   },
   "login": {
     "title": "Sign in or sign up",

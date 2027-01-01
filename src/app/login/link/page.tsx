@@ -11,9 +11,10 @@ import { readInvitationLink } from "@/server/features/goals/membership-reads.ts"
 import { systemNow } from "@/shared/clock.ts";
 import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
 import { INVITATION_LINK_LIFETIME_DAYS } from "@/shared/constants/goals.ts";
-import { GOALS_PATH } from "@/shared/constants/routes.ts";
+import { GOALS_PATH, HOME_PATH } from "@/shared/constants/routes.ts";
 import { buttonAppearance } from "@/web/base/button-appearance.ts";
 import { Notice } from "@/web/base/form-message.tsx";
+import { TextLink } from "@/web/base/typography.tsx";
 import { ContinueForm } from "@/web/features/accounts/continue-form.tsx";
 import { SignInPanel } from "@/web/features/accounts/sign-in-panel.tsx";
 import { timeZoneChoices } from "@/web/features/accounts/time-zone.ts";
@@ -75,9 +76,10 @@ export default async function SignInLinkPage({
     return (
       <SignInPanel intro={t("linkPage.expired")}>
         <p className="text-center text-balance">
-          {t("linkPage.expiredNext", {
+          {t.rich("linkPage.expiredNext", {
             minutes: SIGN_IN_LINK_MINUTES,
             days: INVITATION_LINK_LIFETIME_DAYS,
+            goals: (chunks) => <TextLink href={GOALS_PATH}>{chunks}</TextLink>,
           })}
         </p>
         {viewer === undefined && (
@@ -86,8 +88,8 @@ export default async function SignInLinkPage({
           </Link>
         )}
         {viewer !== undefined && (
-          <Link href={GOALS_PATH} {...buttonAppearance({})}>
-            {t("linkPage.openGoals")}
+          <Link href={HOME_PATH} {...buttonAppearance({})}>
+            {t("linkPage.openHome")}
           </Link>
         )}
       </SignInPanel>
