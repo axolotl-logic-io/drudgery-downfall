@@ -1,32 +1,16 @@
 import preview from "#.storybook/preview.tsx";
-import { GOALS, goalPartPage } from "#storybook/shared/goal-page.ts";
-import { THESIS_GOAL, THESIS_PASSAGES } from "#storybook/shared/goals.ts";
+import { goalPartPage, overviewPage } from "#storybook/shared/goal-page.ts";
+import {
+  JOINED_GOAL,
+  THESIS_CONTENTS,
+  THESIS_GOAL,
+  THESIS_MEMBERS,
+  THESIS_PASSAGES,
+} from "#storybook/shared/goals.ts";
 import { THESIS_HABITS } from "#storybook/shared/habits.ts";
-import { LIFE, THESIS } from "#storybook/shared/passages.ts";
-import { MEMBER_ID, OWNER_ID, SHARED_PEOPLE } from "#storybook/shared/people.ts";
-import { sitePage } from "#storybook/shared/site-page.tsx";
+import { MEMBER_ID, OWNER_ID } from "#storybook/shared/people.ts";
 import { t } from "#tests/shared/site-text.ts";
-import type { Goal } from "@/domain/features/goals/goal.ts";
-import { goalOverviewBreadcrumb } from "@/web/features/goals/goal-overview-breadcrumb.tsx";
-import { GoalPage, type GoalPageSection } from "@/web/features/goals/goal-page.tsx";
-
-const JOINED_GOAL: Goal = {
-  ...THESIS_GOAL,
-  sharing: { kind: "joined", owner: SHARED_PEOPLE.owner.displayName },
-};
-
-const CONTENTS: Extract<GoalPageSection, { kind: "contents" }> = {
-  kind: "contents",
-  folio: THESIS_PASSAGES,
-  habits: THESIS_HABITS,
-  moveGoals: [THESIS, LIFE],
-};
-
-const MEMBERS: GoalPageSection = { kind: "members", people: SHARED_PEOPLE };
-
-function overviewPage(goal: Goal): ReturnType<typeof sitePage> {
-  return sitePage(GOALS, goalOverviewBreadcrumb(t, goal));
-}
+import { GoalPage } from "@/web/features/goals/goal-page.tsx";
 
 const meta = preview.meta({
   component: GoalPage,
@@ -34,7 +18,7 @@ const meta = preview.meta({
   args: {
     viewer: OWNER_ID,
     goal: THESIS_GOAL,
-    section: CONTENTS,
+    section: THESIS_CONTENTS,
   },
 });
 
@@ -45,7 +29,7 @@ export const Empty = meta.story({
   decorators: [overviewPage(THESIS_GOAL)],
   args: {
     section: {
-      ...CONTENTS,
+      ...THESIS_CONTENTS,
       folio: THESIS_PASSAGES.flatMap((summary) =>
         summary.content.kind === "list"
           ? [{ ...summary, content: { kind: "list", contents: [] } }]
@@ -63,10 +47,10 @@ export const Joined = meta.story({
 
 export const Members = meta.story({
   decorators: [goalPartPage(t("goalMembers.heading"))],
-  args: { section: MEMBERS },
+  args: { section: THESIS_MEMBERS },
 });
 
 export const MembersOfJoinedGoal = meta.story({
   decorators: [goalPartPage(t("goalMembers.heading"))],
-  args: { viewer: MEMBER_ID, goal: JOINED_GOAL, section: MEMBERS },
+  args: { viewer: MEMBER_ID, goal: JOINED_GOAL, section: THESIS_MEMBERS },
 });

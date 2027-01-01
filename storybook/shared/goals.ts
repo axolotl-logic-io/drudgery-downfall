@@ -1,4 +1,5 @@
 import { NODES } from "#storybook/shared/essays.ts";
+import { THESIS_HABITS } from "#storybook/shared/habits.ts";
 import {
   CHAPTER_TWO,
   DONE_TASK,
@@ -10,6 +11,7 @@ import {
   TASKS,
   THESIS,
 } from "#storybook/shared/passages.ts";
+import { SHARED_PEOPLE } from "#storybook/shared/people.ts";
 import { sampleTask } from "#tests/shared/passage-test-kit.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
 import type { GoalListEntry } from "@/domain/features/goals/goal-list.ts";
@@ -21,6 +23,7 @@ import { outlineSummary } from "@/shared/features/essays/outline.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import type { GoalFolio, GoalsBrowsing } from "@/shared/features/goals/goals-view.ts";
 import type { PassageSummary } from "@/shared/features/passages/passage-summary.ts";
+import type { GoalPageSection } from "@/web/features/goals/goal-page.tsx";
 
 const SEMINAR_ID = GOAL_ID.parse("00000000-0000-4000-8000-000000000703");
 const ARCHIVE_ID = GOAL_ID.parse("00000000-0000-4000-8000-000000000704");
@@ -103,6 +106,12 @@ const GOAL_ENTRIES: readonly GoalListEntry[] = [
 
 const THESIS_GOAL: Goal = THESIS_ENTRY.goal;
 
+/** The same goal, for someone who joined it. */
+const JOINED_GOAL: Goal = {
+  ...THESIS_GOAL,
+  sharing: { kind: "joined", owner: SHARED_PEOPLE.owner.displayName },
+};
+
 const THESIS_PASSAGES: readonly PassageSummary[] = [
   {
     passage: TASKS,
@@ -120,6 +129,15 @@ const THESIS_PASSAGES: readonly PassageSummary[] = [
     href: goalPath(THESIS.id, CHAPTER_TWO.id),
   },
 ];
+
+const THESIS_CONTENTS: Extract<GoalPageSection, { kind: "contents" }> = {
+  kind: "contents",
+  folio: THESIS_PASSAGES,
+  habits: THESIS_HABITS,
+  moveGoals: [THESIS, LIFE],
+};
+
+const THESIS_MEMBERS: GoalPageSection = { kind: "members", people: SHARED_PEOPLE };
 
 const FOLIOS: readonly GoalFolio[] = [
   {
@@ -180,4 +198,13 @@ const INVITATIONS: readonly PendingGoal[] = [
   },
 ];
 
-export { BROWSING, FOUND, INVITATIONS, THESIS_GOAL, THESIS_PASSAGES };
+export {
+  BROWSING,
+  FOUND,
+  INVITATIONS,
+  JOINED_GOAL,
+  THESIS_CONTENTS,
+  THESIS_GOAL,
+  THESIS_MEMBERS,
+  THESIS_PASSAGES,
+};

@@ -2,36 +2,10 @@ import preview from "#.storybook/preview.tsx";
 import { itemPage } from "#storybook/shared/goal-page.ts";
 import { THESIS_GOAL } from "#storybook/shared/goals.ts";
 import { HABIT_RECORD } from "#storybook/shared/habits.ts";
-import {
-  DONE_TASK,
-  HABIT,
-  HABITS,
-  LIFE,
-  TASK,
-  TASKS,
-  THESIS,
-  TODAY,
-} from "#storybook/shared/passages.ts";
+import { itemSection } from "#storybook/shared/items.ts";
+import { DONE_TASK, HABIT, HABITS, TASK, TASKS, TODAY } from "#storybook/shared/passages.ts";
 import { OWNER_ID } from "#storybook/shared/people.ts";
-import type { ItemHistory } from "@/domain/features/passages/item.ts";
-import type { Passage } from "@/domain/features/passages/passage.ts";
-import type { Task as Item } from "@/domain/features/passages/task.ts";
-import { GoalPage, type GoalPageSection } from "@/web/features/goals/goal-page.tsx";
-
-function itemSection(
-  passage: Passage,
-  item: Item,
-  history: Partial<ItemHistory> = {},
-): GoalPageSection {
-  return {
-    kind: "item",
-    passage,
-    item,
-    history: { since: "2026-11-02", checkOffs: [], ...history },
-    today: TODAY,
-    moveGoals: [THESIS, LIFE],
-  };
-}
+import { GoalPage } from "@/web/features/goals/goal-page.tsx";
 
 const meta = preview.meta({
   component: GoalPage,

@@ -15,9 +15,12 @@ import {
   sampleHomeTask,
   sampleRecord,
 } from "#tests/shared/home-test-kit.ts";
+import type { Activity } from "@/domain/features/health/health.ts";
 import { HOME_WIDGET } from "@/domain/features/home/home-pins.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
+import { experienceOf } from "@/rules/features/experience/experience.ts";
 import type { Home } from "@/server/features/home/home-reads.ts";
+import { NO_EVENTS } from "@/shared/constants/experience.ts";
 
 const THIS_WEEK = new Date("2026-12-17T12:00:00Z");
 const WEEKS_SHOWN = 26;
@@ -177,4 +180,10 @@ const NEW_HOME: Home = {
   moveGoals: [],
 };
 
-export { HOME, NEW_HOME };
+const ACTIVITY: Pick<Activity, "experience" | "health" | "potions"> = {
+  experience: experienceOf({ ...NO_EVENTS, "checking-off": 40 }, 0),
+  health: 85,
+  potions: { healing: 2, resurrection: 1 },
+};
+
+export { ACTIVITY, HOME, NEW_HOME };

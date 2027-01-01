@@ -6,6 +6,7 @@ import type { EssayOutline } from "@/domain/features/essays/essay-outline.ts";
 import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
 import { NODE_ID, type OutlineNode } from "@/domain/features/essays/outline.ts";
 import type { ParagraphEditorView, ParagraphView } from "@/domain/features/essays/paragraph.ts";
+import type { EssayShown, GoalPageSection } from "@/web/features/goals/goal-page.tsx";
 
 const SECTION_ID = NODE_ID.parse("22222222-2222-4222-8222-222222222710");
 const SUBSECTION_ID = NODE_ID.parse("22222222-2222-4222-8222-222222222711");
@@ -196,4 +197,16 @@ const EXPORT: EssayExport = {
   ],
 };
 
-export { CURRENT_ID, EXPORT, NODES, NOTES, OUTLINE, PARAGRAPH, TOOLS };
+function essaySection(shown: EssayShown): GoalPageSection {
+  return { kind: "essay", passage: CHAPTER_TWO, tools: TOOLS, notes: NOTES, shown };
+}
+
+const OUTLINE_SECTION = essaySection({ kind: "outline", outline: OUTLINE });
+
+const PARAGRAPH_SECTION = essaySection({
+  kind: "paragraph",
+  target: { id: CURRENT_ID },
+  view: PARAGRAPH,
+});
+
+export { EXPORT, essaySection, NODES, OUTLINE, OUTLINE_SECTION, PARAGRAPH_SECTION };
