@@ -92,7 +92,7 @@ function GoalStatusButton({
   }
   return (
     <Button
-      {...(next === "deleted" ? { variant: "link", tone: "danger" } : { variant: "secondary" })}
+      variant="secondary"
       busy={isBusy}
       disabled={disabled || (changing !== undefined && !isBusy)}
       onClick={select}

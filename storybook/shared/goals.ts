@@ -39,7 +39,6 @@ const LIFE_ENTRY: GoalListEntry = {
   openTasks: 1,
   habitCount: 2,
   activity: "Today",
-  resting: false,
 };
 
 const THESIS_ENTRY: GoalListEntry = {
@@ -55,7 +54,6 @@ const THESIS_ENTRY: GoalListEntry = {
   openTasks: 2,
   habitCount: 4,
   activity: "Yesterday",
-  resting: false,
 };
 
 const GOAL_ENTRIES: readonly GoalListEntry[] = [
@@ -73,7 +71,6 @@ const GOAL_ENTRIES: readonly GoalListEntry[] = [
     openTasks: 0,
     habitCount: 3,
     activity: "3 months ago",
-    resting: true,
   },
   {
     goal: {
@@ -88,7 +85,6 @@ const GOAL_ENTRIES: readonly GoalListEntry[] = [
     openTasks: 2,
     habitCount: 1,
     activity: "3 months ago",
-    resting: true,
   },
   {
     goal: {
@@ -102,7 +98,6 @@ const GOAL_ENTRIES: readonly GoalListEntry[] = [
     openTasks: 0,
     habitCount: 1,
     activity: "7 months ago",
-    resting: true,
   },
 ];
 

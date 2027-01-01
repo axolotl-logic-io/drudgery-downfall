@@ -36,7 +36,6 @@ const SEARCH_GOAL_FIELDS = {
 interface SearchGoal extends SharingRow, Row<typeof SEARCH_GOAL_FIELDS> {
   readonly status: GoalStatus;
   readonly lastActive: Date;
-  readonly now: Date;
   readonly secondsLeft: number;
 }
 
@@ -60,7 +59,6 @@ async function readSearchRows(user: UserId, search: string): Promise<SearchRow[]
         ownerName: SHARING_COLUMNS.ownerName.as("owner_name"),
         hasMembers: SHARING_COLUMNS.hasMembers.as("has_members"),
         lastActive: lastActive(user).as("last_active"),
-        now: databaseInstant().mapWith(goals.createdAt).as("read_at"),
         today: dateInTimeZone(databaseInstant(), sql`${users.timeZone}`).as("today"),
         secondsLeft: secondsToMidnight(databaseInstant(), users.timeZone).as("seconds_left"),
       })
@@ -95,7 +93,6 @@ async function readSearchRows(user: UserId, search: string): Promise<SearchRow[]
         ownerName: open.ownerName,
         hasMembers: open.hasMembers,
         lastActive: open.lastActive,
-        now: open.now,
         secondsLeft: open.secondsLeft,
       },
       passage: PASSAGE_FIELDS,

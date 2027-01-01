@@ -1,5 +1,4 @@
 import type {
-  GoalNameMatch,
   GoalSearch,
   GoalSearchGoal,
   PassageMatch,
@@ -13,7 +12,6 @@ import {
 } from "@/domain/features/passages/passage.ts";
 import type { Task, TaskId } from "@/domain/features/passages/task.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
-import { isResting, secondsToRest } from "@/rules/features/goals/resting.ts";
 import {
   MAX_MATCHES,
   readSearchRows,
@@ -41,7 +39,6 @@ interface FoundGoal {
   readonly createdAt: Date;
   readonly lastActive: Date;
   readonly nextTaskNumber: number;
-  readonly resting: boolean;
   readonly secondsLeft: number;
   readonly passages: Map<PassageId, FoundPassage>;
 }
@@ -57,8 +54,7 @@ function toFoundGoal(user: UserId, row: SearchGoal): FoundGoal {
     createdAt: row.createdAt,
     lastActive: row.lastActive,
     nextTaskNumber: row.nextTaskNumber,
-    resting: isResting(row, row.now),
-    secondsLeft: Math.min(row.secondsLeft, secondsToRest(row, row.now) ?? row.secondsLeft),
+    secondsLeft: row.secondsLeft,
     passages: new Map(),
   };
 }
@@ -134,12 +130,12 @@ function passageMatches(goals: readonly FoundGoal[]): PassageMatch[] {
   return [...named, ...others].map(({ match }) => match);
 }
 
-function nameMatches(goals: readonly FoundGoal[], search: string): GoalNameMatch[] {
+function nameMatches(goals: readonly FoundGoal[], search: string): GoalSearchGoal[] {
   const text = search.toLocaleLowerCase();
   return goals
     .filter(({ goal }) => goal.name.toLocaleLowerCase().includes(text))
     .toSorted((left, right) => right.lastActive.getTime() - left.lastActive.getTime())
-    .map(({ goal, resting }) => ({ goal, resting }));
+    .map(({ goal }) => goal);
 }
 
 async function searchGoals(user: UserId, search: string): Promise<GoalSearchPage> {
