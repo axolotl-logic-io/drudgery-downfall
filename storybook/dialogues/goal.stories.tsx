@@ -32,10 +32,10 @@ export const EditWhy = meta.story({
   play: opensDialog(t("goalOverview.why.dialog"), click("button", t("goalOverview.why.edit"))),
 });
 
-export const AddTask = meta.story({ play: opensDialog(t("taskWords.addTask"), ADD_TASK) });
+export const AddSubgoal = meta.story({ play: opensDialog(t("taskWords.addTask"), ADD_TASK) });
 
-/** A repeatable task also has an aim. */
-export const AddRepeatableTask = meta.story({
+/** A repeatable subgoal also has an aim. */
+export const AddRepeatableSubgoal = meta.story({
   play: opensDialog(t("taskWords.addTask"), ADD_TASK, click("radio", t("passages.kinds.habit"))),
 });
 

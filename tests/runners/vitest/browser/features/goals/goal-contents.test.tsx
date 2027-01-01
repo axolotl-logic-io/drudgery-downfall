@@ -33,6 +33,12 @@ function taskField(): Locator {
 }
 
 describe("the one button that adds a task to a goal", () => {
+  test("says what a subgoal is", async () => {
+    const dialog = await openAdd();
+
+    await expect.element(dialog).toHaveAccessibleDescription(t("passages.taskDefinition"));
+  });
+
   test("adds a one-off task unless someone chooses otherwise", async () => {
     const add = holdAction(vi.mocked(changeTaskAction));
     const dialog = await openAdd();

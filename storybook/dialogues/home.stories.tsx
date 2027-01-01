@@ -34,15 +34,15 @@ const meta = preview.meta({
 });
 
 /** The Menu's button opens Quick Add. */
-export const AddTask = meta.story({
+export const AddSubgoal = meta.story({
   beforeEach: (): void => {
     mocked(listQuickAddGoalsAction).mockResolvedValue({ kind: "saved", goals: QUICK_ADD_GOALS });
   },
   play: opensDialog(t("quickAdd.heading"), click("button", t("home.addTask"))),
 });
 
-/** From here, the dialog also links to the task's goal. */
-export const EditTask = meta.story({ play: opensDialog(t("taskWords.editTask"), ...EDIT) });
+/** From here, the dialog also links to the subgoal's goal. */
+export const EditSubgoal = meta.story({ play: opensDialog(t("taskWords.editTask"), ...EDIT) });
 
 export const LeaveWithoutSaving = meta.story({
   play: opensConfirmation(

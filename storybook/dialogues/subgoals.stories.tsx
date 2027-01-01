@@ -24,7 +24,7 @@ export const Edit = meta.story({
   play: opensDialog(t("taskWords.editTask"), TASK_MENU, click("menuitem", t("taskWords.editTask"))),
 });
 
-/** Says what happens to the task that becomes repeatable. */
+/** Says what happens to the subgoal that becomes repeatable. */
 export const EditIntoRepeatable = meta.story({
   play: opensDialog(
     t("taskWords.editTask"),

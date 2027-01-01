@@ -46,7 +46,10 @@ function TaskFormDialog({
   submitLabel,
   busyLabel,
   ...dialog
-}: Pick<ComponentProps<typeof FormDialog>, "title" | "closeLabel" | "finalFocus" | "onClosed"> & {
+}: Pick<
+  ComponentProps<typeof FormDialog>,
+  "title" | "description" | "closeLabel" | "finalFocus" | "onClosed"
+> & {
   readonly label: string;
   readonly initial?: string;
   readonly validate: (text: string, kind: PassageKind) => ReturnType<ValidateText>;

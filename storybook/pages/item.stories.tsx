@@ -17,9 +17,9 @@ const meta = preview.meta({
   },
 });
 
-export const Task = meta.story({ decorators: [itemPage(TASK)] });
+export const Subgoal = meta.story({ decorators: [itemPage(TASK)] });
 
-export const CompletedTask = meta.story({
+export const CompletedSubgoal = meta.story({
   decorators: [itemPage(DONE_TASK)],
   args: { section: itemSection(TASKS, DONE_TASK) },
 });

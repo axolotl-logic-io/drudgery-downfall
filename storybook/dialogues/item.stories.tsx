@@ -18,25 +18,25 @@ const meta = preview.meta({
   },
 });
 
-export const EditTask = meta.story({
+export const EditSubgoal = meta.story({
   decorators: [itemPage(TASK)],
   play: opensDialog(t("taskWords.editTask"), click("button", t("itemPage.edit"))),
 });
 
-/** A repeatable task has an aim, and can have set days. */
-export const EditRepeatableTask = meta.story({
+/** A repeatable subgoal has an aim, and can have set days. */
+export const EditRepeatableSubgoal = meta.story({
   decorators: [itemPage(HABIT)],
   args: { section: itemSection(HABITS, HABIT) },
   play: opensDialog(t("habitWords.editTask"), click("button", t("itemPage.edit"))),
 });
 
-export const MoveTask = meta.story({
+export const MoveSubgoal = meta.story({
   decorators: [itemPage(TASK)],
   play: opensDialog(t("taskWords.move.title"), click("button", t("itemPage.move"))),
 });
 
-/** The task's number and its record go along. */
-export const MoveRepeatableTask = meta.story({
+/** The subgoal's number and its record go along. */
+export const MoveRepeatableSubgoal = meta.story({
   decorators: [itemPage(HABIT)],
   args: { section: itemSection(HABITS, HABIT) },
   play: opensDialog(t("habitWords.move.title"), click("button", t("itemPage.move"))),

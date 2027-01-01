@@ -136,15 +136,40 @@ describe("what the Inbox lists", () => {
   });
 });
 
-describe("when a habit is for today", () => {
+describe("when a habit is in the Inbox", () => {
+  test.for<{
+    readonly name: string;
+    readonly days: number[];
+    readonly done: string;
+    readonly isListed: boolean;
+  }>([
+    { name: "its day is today", days: [WEDNESDAY], done: "", isListed: true },
+    { name: "its day is today and its aim is met", days: [WEDNESDAY], done: "x", isListed: true },
+    { name: "its days are others", days: [TUESDAY, THURSDAY], done: "", isListed: false },
+    {
+      name: "it was done today on another day's schedule",
+      days: [THURSDAY],
+      done: "x",
+      isListed: false,
+    },
+    { name: "it has no day", days: [], done: "", isListed: false },
+  ])("$name: $isListed", ({ days, done, isListed }) => {
+    const item = habit("Write", { days });
+
+    expect(names({ tasks: [item], records: [sampleRecord(item.id, done)] })).toStrictEqual(
+      isListed ? ["Write"] : [],
+    );
+  });
+});
+
+describe("when a habit still needs doing today", () => {
   test.for<{
     readonly name: string;
     readonly values: Partial<HomeTask>;
     readonly done: string;
     readonly isDue: boolean;
   }>([
-    { name: "its day has come", values: { days: [WEDNESDAY] }, done: "", isDue: true },
-    { name: "today isn't its day", values: { days: [THURSDAY] }, done: "", isDue: false },
+    { name: "it isn't done", values: {}, done: "", isDue: true },
     { name: "its aim for today is met", values: {}, done: "x", isDue: false },
     { name: "its aim for today isn't met", values: { aimTimes: 2 }, done: "x", isDue: true },
     {
@@ -180,13 +205,13 @@ describe("when a habit is for today", () => {
   ])("$name: $isDue", ({ values, done, isDue }) => {
     const item = habit("Write", values);
 
-    const notDue = habit("Read", { days: [THURSDAY] });
+    const notDue = habit("Read");
 
-    // The other habit usually comes first, so only one that is for today comes before it.
+    // The other habit usually comes first, so only one that still needs doing comes before it.
     expect(
       names({
         tasks: [notDue, item],
-        records: [sampleRecord(item.id, done)],
+        records: [sampleRecord(item.id, done), sampleRecord(notDue.id, "x")],
         usualPlaces: [{ id: notDue.id, earliness: 1 }],
       }),
     ).toStrictEqual(isDue ? ["Write", "Read"] : ["Read", "Write"]);

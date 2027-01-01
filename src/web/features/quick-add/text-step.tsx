@@ -22,6 +22,7 @@ function TextStep({
   const t = useTranslations();
   return (
     <>
+      <p className="text-muted">{t("passages.taskDefinition")}</p>
       <TextField
         label={t("quickAdd.text")}
         hint={t("forms.characterLimit", { max: TASK_LINE_MAX })}

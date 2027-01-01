@@ -26,7 +26,7 @@ function habitReason(
   today: LocalDate,
 ): string {
   if (days.length === 0) {
-    return t("schedule.neverDue");
+    return t("schedule.never");
   }
   if (timesInPeriod >= aimTimes) {
     return t(`itemPage.aimMet.${cadence}`);

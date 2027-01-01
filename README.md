@@ -1,6 +1,6 @@
 # Drudgery's Downfall
 
-A web app that turns doing tasks and brainstorming into an adventure.
+A web app that turns goals and brainstorming into an adventure.
 
 ## Prerequisites
 
@@ -21,7 +21,7 @@ npm run dev
 
 The site runs at <http://localhost:3000>. To sign in, run `npx drudgery-db sign-in-link` in a second terminal and open the link it prints.
 
-The first link for the developer account makes the account and fills it with sample data. The sample data has five active goals, and one each that is postponed, completed and retired. Each goal has repeatable and one-off tasks, and a history that ends today. To change the sample data, edit `src/cli/drudgery-db/features/sign-in/sample/sample-goals.ts`. Later links leave the account as it is. To get fresh sample data, run `npx drudgery-db reset`, which erases everything in the checkout's database, then `npx drudgery-db sign-in-link`. To try signing up instead, run `npx drudgery-db sign-in-link EMAIL` with an address that has no account: `EMAIL` is that address.
+The first link for the developer account makes the account and fills it with sample data. The sample data has five active goals, and one each that is postponed, completed and retired. Each goal has repeatable and one-off subgoals, and a history that ends today. To change the sample data, edit `src/cli/drudgery-db/features/sign-in/sample/sample-goals.ts`. Later links leave the account as it is. To get fresh sample data, run `npx drudgery-db reset`, which erases everything in the checkout's database, then `npx drudgery-db sign-in-link`. To try signing up instead, run `npx drudgery-db sign-in-link EMAIL` with an address that has no account: `EMAIL` is that address.
 
 ## Local databases
 
@@ -311,7 +311,7 @@ To add a command, list it in `src/cli/drudgery-ops/features/<feature>/commands.t
 `messages/en.json` holds the words people read, and [next-intl](https://next-intl.dev/docs/usage/translations) puts them on the page. To change a text, search this file for it and edit it there.
 
 - `{name}` marks a value that the code fills in. Keep its name the same.
-- `{count, plural, one {# task} other {# tasks}}` picks the form that fits the number, and `#` shows the number.
+- `{count, plural, one {# subgoal} other {# subgoals}}` picks the form that fits the number, and `#` shows the number.
 - `<link>words</link>` marks words that the code turns into a link or other element. Keep the tags.
 
 To add a text, add a key to the file. Then read it with `useTranslations` in a component or hook, or with `getTranslations` in an async component or a Server Action. The type check in `npm run lint` reports a key that doesn't exist, but it doesn't check the values passed to a message.

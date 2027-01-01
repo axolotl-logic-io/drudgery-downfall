@@ -126,7 +126,7 @@ function AimFields({
   );
 }
 
-/** The days that an item is for, and for a habit, how often someone aims to do it. */
+/** The days that an item is in the Inbox, and for a habit, how often someone aims to do it. */
 function ScheduleFields({
   kind,
   schedule,
@@ -144,9 +144,7 @@ function ScheduleFields({
   return (
     <>
       <fieldset className="m-0 min-w-0 border-0 p-0">
-        <legend className="mb-2 p-0 text-sm font-medium">
-          {t(kind === "habit" ? "schedule.possibleDays" : "schedule.menuDays")}
-        </legend>
+        <legend className="mb-2 p-0 text-sm font-medium">{t("schedule.menuDays")}</legend>
         <div className="grid grid-cols-7 gap-1">
           {EVERY_DAY.map((day) => (
             <DayChoice

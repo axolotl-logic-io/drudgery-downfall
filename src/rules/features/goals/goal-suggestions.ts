@@ -1,14 +1,17 @@
 import type { ItemRecord } from "@/domain/features/home/home-items.ts";
 import type { InboxItem } from "@/domain/features/inbox/inbox-item.ts";
 import type { MarkChange } from "@/domain/features/streaks/streaks.ts";
-import { awakeItems, inboxItems, withInboxChange } from "@/rules/features/inbox/inbox.ts";
+import {
+  awakeItems,
+  habitsAndDueItems,
+  type InboxSource,
+  withInboxChange,
+} from "@/rules/features/inbox/inbox.ts";
 import { isHabitDue } from "@/rules/features/schedules/schedule.ts";
 
 const HASH_START = 2_166_136_261;
 const HASH_STEP = 16_777_619;
 const HASH_SHIFT = 15;
-
-type InboxSource = Parameters<typeof inboxItems>[0];
 
 /** What someone did to a suggested item, before the server saves it. */
 type SuggestionChange =
@@ -73,8 +76,8 @@ function afterWork(item: InboxItem): InboxItem {
  * suggestion all day, also once the item is done.
  */
 function goalSuggestions(source: InboxSource): readonly InboxItem[] {
-  const now = new Map(inboxItems(source).map((item) => [item.id, item]));
-  const thisMorning = awakeItems(inboxItems(atStartOfDay(source)));
+  const now = new Map(habitsAndDueItems(source).map((item) => [item.id, item]));
+  const thisMorning = awakeItems(habitsAndDueItems(atStartOfDay(source)));
   return [...Map.groupBy(thisMorning, ({ goal }) => goal.id).values()].flatMap((items) => {
     const suggestion = suggestionFrom(items);
     return suggestion === undefined ? [] : [now.get(suggestion.id) ?? afterWork(suggestion)];

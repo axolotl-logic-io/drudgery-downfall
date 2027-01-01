@@ -27,6 +27,11 @@ interface GoalHabits extends Pick<InboxHabit, "goal" | "today"> {
   readonly habits: readonly InboxHabit[];
 }
 
+interface InboxSource extends HomeItems {
+  readonly snoozes: readonly { readonly id: ItemId }[];
+  readonly usualPlaces: readonly UsualPlace[];
+}
+
 type Unplaced<Item extends InboxItem> = Omit<Item, "goal" | "today" | "snoozed">;
 
 function hasActivityToday(record: ItemRecord | undefined): boolean {
@@ -57,7 +62,7 @@ function duePart(
   return { kind: type, id, passage: { id, name, type } };
 }
 
-/** Whether an item is for today and isn't done. Only a habit stays when it isn't. */
+/** Whether an item still needs doing today. Only a habit stays when it doesn't. */
 function isDue(item: InboxItem): boolean {
   return item.kind !== "habit" || isHabitDue(item.habit, item.today);
 }
@@ -67,17 +72,14 @@ function isDue(item: InboxItem): boolean {
  * stay with their goal, where the ones that are due come first. Everything else
  * is in someone's usual order.
  */
-function inboxItems({
+function habitsAndDueItems({
   goals,
   tasks,
   parts,
   records,
   snoozes,
   usualPlaces,
-}: HomeItems & {
-  readonly snoozes: readonly { readonly id: ItemId }[];
-  readonly usualPlaces: readonly UsualPlace[];
-}): readonly InboxItem[] {
+}: InboxSource): readonly InboxItem[] {
   const recordOf = new Map(records.map((record) => [record.id, record]));
   const snoozed = new Set(snoozes.map(({ id }) => id));
   const earliness = new Map<ItemId, number>(
@@ -104,6 +106,13 @@ function inboxItems({
       habitPlace(one) - habitPlace(other) ||
       Number(isDue(other)) - Number(isDue(one)) ||
       (earliness.get(other.id) ?? NO_USUAL_PLACE) - (earliness.get(one.id) ?? NO_USUAL_PLACE),
+  );
+}
+
+/** The items that are for today. A habit stays after it's done, and the others leave. */
+function inboxItems(source: InboxSource): readonly InboxItem[] {
+  return habitsAndDueItems(source).filter(
+    (item) => item.kind !== "habit" || isPossibleDay(item.habit.days, item.today),
   );
 }
 
@@ -152,4 +161,5 @@ function withInboxChange(items: readonly InboxItem[], change: InboxChange): read
     : items.flatMap((item) => (item.id === change.id ? changedItem(item, change) : [item]));
 }
 
-export { awakeItems, habitsByGoal, inboxItems, inKeptOrder, withInboxChange };
+export type { InboxSource };
+export { awakeItems, habitsAndDueItems, habitsByGoal, inboxItems, inKeptOrder, withInboxChange };

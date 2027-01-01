@@ -26,19 +26,13 @@ async function listedOnMonday(
 }
 
 describe("the days of a task in the Menu", () => {
-  test.each([
-    { name: "shows on one of its days", days: [MONDAY, 3], listed: [TEXT] },
-    { name: "stays out on other days", days: OTHER_DAYS, listed: [] },
-    { name: "stays out without days", days: [], listed: [] },
-  ])("a one-off task $name", async ({ days, listed }) => {
-    await expect(listedOnMonday("tasks", days)).resolves.toStrictEqual(listed);
-  });
-
-  test.each([
-    { name: "one of its days", days: [MONDAY] },
-    { name: "other days", days: OTHER_DAYS },
-    { name: "no days", days: [] },
-  ])("a repeatable task shows on $name", async ({ days }) => {
-    await expect(listedOnMonday("habits", days)).resolves.toStrictEqual([TEXT]);
+  describe.each(["habits", "tasks"] as const)("one of the %s", (kind) => {
+    test.each([
+      { name: "shows on one of its days", days: [MONDAY, 3], listed: [TEXT] },
+      { name: "stays out on other days", days: OTHER_DAYS, listed: [] },
+      { name: "stays out without days", days: [], listed: [] },
+    ])("$name", async ({ days, listed }) => {
+      await expect(listedOnMonday(kind, days)).resolves.toStrictEqual(listed);
+    });
   });
 });

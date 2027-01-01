@@ -68,7 +68,7 @@ function timesFrom(
 }
 
 /**
- * A habit is in the Inbox on its days until its aim is met. One that was done
+ * A habit is due on its days until its aim is met. One that was done
  * today waits for its next day, unless its aim is for each day.
  */
 function isHabitDue(
