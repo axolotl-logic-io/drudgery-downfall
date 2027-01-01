@@ -4,7 +4,6 @@ import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
 import { click, fill, open } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 
 const HOUSE = "House";
@@ -32,7 +31,6 @@ test.describe("adding a habit on Home", () => {
   }) => {
     const goal = await testData.goal(HOUSE);
     await testData.task(goal, CALL, "weekly");
-    const { habits } = await startingPassages(account.id, goal.id);
     await logIn(page, account);
     const row = await addDialog(page);
     await expect(field(row)).toBeFocused();
@@ -52,8 +50,11 @@ test.describe("adding a habit on Home", () => {
     await expect(row).toBeHidden();
     await expect(card(page).getByRole(...named("button", t("home.addTask")))).toBeFocused();
 
-    await open(page, goalPath(goal.id, habits.id));
-    const task = page.getByRole("listitem").filter({ hasText: CLEAN });
+    await open(page, goalPath(goal.id));
+    const task = page
+      .getByRole(...named("region", t("passages.kinds.habit")))
+      .getByRole("row")
+      .filter({ hasText: CLEAN });
     await expect(task.getByText(count)).toBeVisible();
   });
 });

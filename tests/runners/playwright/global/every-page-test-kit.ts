@@ -1,4 +1,4 @@
-import { goalPath, zoteroSetupPath } from "@/shared/features/goals/goal-path.ts";
+import { goalHistoryPath, goalPath, zoteroSetupPath } from "@/shared/features/goals/goal-path.ts";
 import {
   fightModePath,
   skirmishPath,
@@ -171,6 +171,11 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
   ],
   "goals/[goalId]/[part]/page.tsx": [
     {
+      name: "History",
+      path: ({ goal }: SeededSite) => goalHistoryPath(goal),
+      exception: REVIEWED,
+    },
+    {
       name: "Members",
       path: ({ goal }: SeededSite) => goalPath(goal, "members"),
       exception: REVIEWED,
@@ -196,13 +201,8 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
       exception: REVIEWED,
     },
     {
-      name: "Tasks",
+      name: "Former address of a collection",
       path: ({ goal, tasks }: SeededSite) => goalPath(goal, tasks),
-      exception: REVIEWED,
-    },
-    {
-      name: "Tallies",
-      path: ({ goal, tallies }: SeededSite) => goalPath(goal, tallies),
       exception: REVIEWED,
     },
     {
@@ -236,7 +236,7 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
       exception: {
         limit: 6,
         reason:
-          "after the review read, the page reads the Overview once it finds that the passage is gone",
+          "after the review read, the page reads the goal's own page once it finds that the passage is gone",
       },
     },
   ],

@@ -24,13 +24,15 @@ test.describe("moving a task", () => {
     await logIn(page, account, `/goals/${goal.id}`);
     const header = page.getByRole("banner");
     const settings = header.getByRole(...named("button", t("goal.settings")));
-    await click(page.getByRole(...named("region", TASKS)).getByRole(...named("link", TASKS)));
+    const tasks = page.getByRole(...named("list", TASKS));
+    await click(tasks.getByRole(...named("link", task.text)));
     const back = page
       .getByRole(...named("navigation", t("site.breadcrumbs")))
       .getByRole(...named("link", goal.name));
     await expect(back).toBeVisible();
     await expect(settings).toHaveCount(0);
-    const tasks = page.getByRole(...named("list", TASKS));
+    await click(back);
+    await expect(settings).toBeVisible();
     const taskRow = tasks.getByRole("listitem").filter({ hasText: task.text });
     const actions = taskRow.getByRole(
       ...named("button", t("passages.actions", { text: task.text })),
