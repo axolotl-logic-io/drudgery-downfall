@@ -21,7 +21,15 @@ describe("seed account", () => {
     requireTestCondition(account !== undefined, "The account was saved");
 
     expect(account).toMatchObject({ name: NAME, accountState: "signed_up" });
-    await expect(listGoals(account.id)).resolves.not.toHaveLength(0);
+
+    const goals = await listGoals(account.id);
+
+    expect(goals.every(({ motivation }) => motivation !== undefined)).toBe(true);
+    expect(Object.groupBy(goals, ({ status }) => status)).toMatchObject({
+      active: { length: 5 },
+      postponed: { length: 1 },
+      completed: { length: 1 },
+    });
   });
 
   test("an account that exists gets no sample data", async () => {

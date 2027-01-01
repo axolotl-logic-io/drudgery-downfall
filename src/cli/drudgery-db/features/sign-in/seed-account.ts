@@ -1,19 +1,14 @@
 import { eq } from "drizzle-orm";
-import { LARGE, seedSite } from "#tests/runners/playwright/global/seeded-site-test-kit.ts";
 import { deleteTestUsers, findUserByEmail } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import { saveUserName } from "@/server/features/accounts/user-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
+import { fillSampleAccount } from "./sample/fill-sample-account.ts";
 
 interface NewAccount {
   readonly email: string;
   readonly name: string;
-}
-
-async function fillAccount(account: User): Promise<void> {
-  await seedSite(account, LARGE);
 }
 
 async function insertAccount({ email, name }: NewAccount): Promise<User | undefined> {
@@ -40,7 +35,7 @@ async function deleteAccount({ id }: User): Promise<void> {
  */
 async function seedNewAccount(
   account: NewAccount,
-  fill: (user: User) => Promise<void> = fillAccount,
+  fill: (user: User) => Promise<void> = fillSampleAccount,
 ): Promise<"seeded" | "kept"> {
   const user = await insertAccount(account);
   if (user === undefined) {
@@ -48,8 +43,6 @@ async function seedNewAccount(
   }
   try {
     await fill(user);
-    // The sample data renames the account.
-    await saveUserName(user.id, account.name);
   } catch (error) {
     await deleteAccount(user);
     throw error;
