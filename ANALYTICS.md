@@ -155,16 +155,16 @@ The export still works when analytics is off.
 
 ## Access for admins
 
-An admin is an account with `is_admin` set in the `users` table. Only the `mise run ops:admin` command can set it.
+An admin is an account with `is_admin` set in the `users` table. Only the `npx drudgery-ops accounts admin` command can set it.
 
 Admins can select **Export all users** to download everyone's analytics records, the errors from signed-out visitors, and the totals. The file shows account IDs, but no names or email addresses.
 
 Admins can also read reports on the command line:
 
 ```sh
-mise run drudgery analytics health
-mise run drudgery analytics error GROUP_ID
-mise run drudgery analytics usage --since 30d --period week
+npx drudgery analytics health
+npx drudgery analytics error GROUP_ID
+npx drudgery analytics usage --since 30d --period week
 ```
 
 - `health` shows errors, failed actions, and slow pages.
@@ -212,13 +212,14 @@ A scheduled task runs once a day. It saves the totals for each finished day, wee
 To delete one person's tracking data and keep their account, run:
 
 ```sh
-mise run ops:delete-tracking ENVIRONMENT EMAIL
+npx drudgery-ops env pull ENVIRONMENT
+npx drudgery-ops accounts delete-tracking ENVIRONMENT EMAIL
 ```
 
 - `ENVIRONMENT` is `production`, `preview`, or `development`.
 - `EMAIL` is the address of the person's account.
 
-The command shows how many rows it found and asks before it deletes them. It deletes the account's actions, page views, page speed rows, and errors. It also deletes any error description that no other row uses.
+The first command saves the environment's settings on your computer, outside the checkout. The second shows how many rows it found and asks before it deletes them. It deletes the account's actions, page views, page speed rows, and errors. It also deletes any error description that no other row uses.
 
 The command doesn't delete feedback that the person sent.
 

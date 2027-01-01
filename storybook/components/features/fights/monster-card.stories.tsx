@@ -1,16 +1,9 @@
 import type { ComponentType, JSX } from "react";
-import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { GLUTTON, GNOME, TROGLODYTE } from "#tests/shared/fight-view-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { FIGHT_ID, type FightInProgress } from "@/domain/features/fights/fight.ts";
+import { Button } from "@/web/base/button.tsx";
 import { LockedCard, MonsterCard } from "@/web/features/fights/monster-card.tsx";
-
-const FIGHT: FightInProgress = {
-  id: FIGHT_ID.parse("11111111-1111-4111-8111-111111111113"),
-  monster: GLUTTON,
-  hitPointsLeft: 5,
-};
 
 const MANY_SLAYINGS = 1234;
 
@@ -30,11 +23,14 @@ const meta = preview.meta({
       locked: false,
       slayings: 0,
     },
-    fight: undefined,
-    reason: undefined,
-    onFight: fn(),
-    busy: false,
-    starting: false,
+    fighting: undefined,
+    headingRef: null,
+    action: (
+      <Button attached={true} variant="secondary">
+        {t("fights.fight")}
+      </Button>
+    ),
+    note: undefined,
   },
   decorators: [listFrame],
 });
@@ -63,25 +59,16 @@ export const SlainManyTimes = meta.story({
 
 export const Blocked = meta.story({
   args: {
-    reason: t(`fights.requiredWork.${GLUTTON.weakness}`, {
-      monster: GLUTTON.name,
-    }),
+    note: {
+      children: t(`fights.requiredWork.${GLUTTON.weakness}`, {
+        monster: GLUTTON.name,
+      }),
+    },
   },
 });
 
-export const Starting = meta.story({ args: { busy: true, starting: true } });
-
-export const Fighting = meta.story({ args: { fight: FIGHT } });
-
-export const FightingAnother = meta.story({
-  args: {
-    row: {
-      monster: TROGLODYTE,
-      locked: false,
-      slayings: 0,
-    },
-    fight: FIGHT,
-  },
+export const Fighting = meta.story({
+  args: { fighting: { label: t("fights.fightingLabel"), hitPointsLeft: 5 } },
 });
 
 export const Locked = meta.story({

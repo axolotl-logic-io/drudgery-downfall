@@ -12,7 +12,8 @@ const PORTRAIT_CLASSES: Readonly<
 > = {
   sheet: {
     figure: FIGHT_PORTRAIT_STRETCH_CLASSES,
-    drawing: `min-h-0 flex-1 ${MONSTER_INK}`,
+    // Beside a long card, the art stays next to the monster's name.
+    drawing: `min-h-0 flex-1 *:max-h-60 ${MONSTER_INK}`,
   },
   result: {
     figure: FIGHT_PORTRAIT_STRETCH_CLASSES,
@@ -34,7 +35,7 @@ function FightPortrait({
     <div className={mergeClasses("flex flex-col", figure)}>
       <div
         className={mergeClasses(
-          "relative w-full p-2.5 has-[+button]:rounded-t-action has-[+button]:rounded-b-none has-[+button]:border-(length:--action-line-width) has-[+button]:border-line",
+          "relative w-full p-2.5 has-[+[data-button]]:rounded-t-action has-[+[data-button]]:rounded-b-none has-[+[data-button]]:border-(length:--action-line-width) has-[+[data-button]]:border-line",
           drawing,
         )}
       >

@@ -123,7 +123,7 @@
     "ratings": "Priority ratings follow the Glicko-2 rating system of <lichess>Lichess</lichess>, as in its open source library <scalachess>scalachess</scalachess>.",
     "drawings": {
       "cathelineau": "Cathelineau drew <badGnome>Bad Gnome</badGnome>.",
-      "lorc": "Lorc drew <gluttonousSmile>Gluttonous Smile</gluttonousSmile>, <ifrit>Ifrit</ifrit> and <daemonSkull>Daemon Skull</daemonSkull>.",
+      "lorc": "Lorc drew <gluttonousSmile>Gluttonous Smile</gluttonousSmile>, <ifrit>Ifrit</ifrit>, <daemonSkull>Daemon Skull</daemonSkull>, <minotaur>Minotaur</minotaur>, <cyclops>Cyclops</cyclops> and <hydra>Hydra</hydra>.",
       "delapouite": "Delapouite drew <troglodyte>Troglodyte</troglodyte> and <metroid>Metroid</metroid>."
     }
   },
@@ -305,11 +305,11 @@
     "heading": "Experience",
     "progressLabel": "Progress to circle {next, number}",
     "worth": "+{experience, number, integer} experience",
-    "healthRestored": "+{health, number, integer} health",
     "damageDealt": "{damage, number} damage dealt",
     "circleReached": "Reached circle {circle, number} · {title}",
     "slew": "Slew the {monster}",
-    "messageEnd": ". "
+    "messageEnd": ". ",
+    "goldFound": "+{gold, number, integer} gold"
   },
   "feedback": {
     "panelItem": "Send Feedback",
@@ -327,7 +327,7 @@
   "fights": {
     "resultHeading": "Fight result",
     "badlands": "Badlands",
-    "healAction": "Check off a habit",
+    "healAction": "Go to the store",
     "choose": "Fight a monster",
     "fight": "Fight",
     "fightMonster": "Fight {monster}",
@@ -354,7 +354,7 @@
     "weakAgainstLabel": "Weak against",
     "currentFight": "You’re fighting the {monster}. To choose another monster, finish this fight or flee.",
     "slain": "Slain {count, number}",
-    "noHealth": "Heal by checking off habits before starting a fight.",
+    "noHealth": "You have no health left. Use a Resurrection potion before you fight again.",
     "noMonster": "To start a fight, select {button} below.",
     "flee": "Flee",
     "fleeUndone": "Flee undone.",
@@ -372,9 +372,14 @@
     "attackRules": {
       "bite": "Deals {damage, number, integer} damage at midnight",
       "missedRecurring": "Deals {damage, number, integer} damage per missed habit",
-      "wordShortfall": "Deals 1 damage per {words, number} words below the daily target of {goal, number} (round up)"
+      "wordShortfall": "Deals 1 damage per {words, number} words below the daily target of {goal, number} (round up)",
+      "skirmish": "Deals {damage, number, integer} damage to everyone after each break"
     },
-    "artCredit": "Monster art by Cathelineau, Lorc and Delapouite, from <source>game-icons.net</source>, <license>CC BY 3.0</license>"
+    "artCredit": "Monster art by Cathelineau, Lorc and Delapouite, from <source>game-icons.net</source>, <license>CC BY 3.0</license>",
+    "soloMonstersHint": "You fight these alone, at your own pace. They attack at midnight.",
+    "prizeLabel": "Prize",
+    "prize": "{experience, number} experience and {gold, number} gold",
+    "prizeEach": "{experience, number} experience and {gold, number} gold each"
   },
   "forms": {
     "characterLimit": "Up to {max, number} characters.",
@@ -818,6 +823,31 @@
     "name": "Name",
     "close": "Close"
   },
+  "potions": {
+    "gold": "{gold, number} gold",
+    "goldUnit": "gold",
+    "names": {
+      "healing": "Healing potion",
+      "resurrection": "Resurrection potion"
+    },
+    "held": {
+      "healing": "Healing potions",
+      "resurrection": "Resurrection potions"
+    },
+    "carried": "You have {healing, number} Healing and {resurrection, number} Resurrection.",
+    "use": "Use",
+    "useNamed": "Use a {potion}",
+    "used": {
+      "healing": "You used a Healing potion.",
+      "resurrection": "You used a Resurrection potion."
+    },
+    "useFailed": "The potion couldn’t be used. Try again.",
+    "refused": {
+      "none-left": "You don’t have that potion. You can buy one in the store.",
+      "no-effect": "That potion wouldn’t help right now.",
+      "unavailable": "That fighter isn’t in your skirmish anymore."
+    }
+  },
   "priorities": {
     "heading": "Prioritize",
     "question": "Would A win over B if you could only do one?",
@@ -932,6 +962,220 @@
     "placesLabel": "Places",
     "youLabel": "You"
   },
+  "skirmish": {
+    "heading": "Skirmish",
+    "startHeading": "Start a skirmish",
+    "factsLabel": "How a skirmish works",
+    "start": "Start skirmish",
+    "startNamed": "Start skirmish against the {monster}",
+    "startFailed": "The skirmish couldn’t be started. Try again.",
+    "chooseMonster": "Choose another monster",
+    "monstersLabel": "Skirmish monsters",
+    "monstersHint": "You fight these live with other people. They attack after each break.",
+    "suggestedFighters": "Suggested fighters",
+    "suggestedFightersCount": "Suggested fighters: {count, number}",
+    "fightingLabel": "In a skirmish",
+    "finishFirst": "Finish your skirmish with the {monster} first.",
+    "current": "You’re in a skirmish against the {monster}. To start another, finish this one or flee.",
+    "return": "Return to skirmish",
+    "nicknameLabel": "Nickname",
+    "nicknameProblem": "{problem, select, multiLine {Keep the nickname on one line.} tooLong {Use a shorter nickname, of at most {max, number} characters.} other {{purpose, select, start {Enter a nickname to start.} other {Enter a nickname to join.}}}}",
+    "joinWithCode": "Join with a code",
+    "joinWithCodeHint": "If you have an invite link, open it instead.",
+    "codeLabel": "Join code",
+    "codeMissing": "Enter a join code.",
+    "findFailed": "The code couldn’t be checked. Try again.",
+    "find": "Join",
+    "join": "Join skirmish",
+    "joinHeading": "Join a skirmish",
+    "joinFailed": "You couldn’t join the skirmish. Try again.",
+    "invitedBy": "{host} invited you to a skirmish",
+    "underWay": "Round {round, number} is under way. {phase, select, break {The break} other {Work}} ends in {time}.",
+    "strength": "{left, number} of {total, number} hit points, {count, plural, one {# fighter} other {# fighters}}",
+    "needsAccount": "You need an account to join. You return to this skirmish after you sign in.",
+    "closed": "The host isn’t letting new fighters in right now.",
+    "codeIs": "Join code <strong>{code}</strong>",
+    "refused": {
+      "busy": "You’re already in a skirmish. Finish it or flee first.",
+      "dead": "You have no health left. Use a Resurrection potion first.",
+      "unavailable": "You can’t fight that monster yet.",
+      "missing": "No skirmish has this code.",
+      "ended": "This skirmish has ended.",
+      "closed": "The host isn’t letting new fighters in right now.",
+      "removed": "The host removed you from this skirmish."
+    },
+    "facts": {
+      "invite": {
+        "title": "Fight alone or invite people",
+        "text": "You get an invite link and a join code after you start."
+      },
+      "timer": {
+        "title": "The timer runs for everyone",
+        "text": "The {monster} attacks each time a break ends. The timer keeps running if you close the page."
+      },
+      "tasks": {
+        "title": "Tasks and habits count twice",
+        "text": "They hit the {monster} and the monster in your own Badlands fight."
+      },
+      "end": {
+        "title": "The skirmish ends in one of three ways",
+        "text": "The {monster} dies, nobody hurts it for {rounds, number} rounds, or you flee as the host."
+      },
+      "damage": {
+        "title": "Tasks and habits do the damage",
+        "text": "Each task or habit you do deals {damage, number} damage. It also counts in your own Badlands fight."
+      },
+      "attack": {
+        "title": "The {monster} attacks after each break",
+        "text": "Everyone loses {attack, number} health if it is still alive."
+      },
+      "death": {
+        "title": "You can die here",
+        "text": "You use the same health and potions as in the rest of the app."
+      },
+      "privacy": {
+        "title": "Others see your nickname and health",
+        "text": "Your tasks and habits stay private. Your nickname can appear on a live stream."
+      }
+    },
+    "phaseRound": "{phase, select, break {Break} other {Work}}, round {round, number}",
+    "phaseGoal": "{phase, select, break {The {monster} attacks everyone for {attack, number} when the break ends.} other {Do tasks and habits to kill the {monster} before the break ends.}}",
+    "hostedBy": "Hosted by {host}",
+    "youHost": "You are the host",
+    "invite": "Invite",
+    "closeInvite": "Close invite",
+    "changeFailed": "The skirmish couldn’t be changed. Try again.",
+    "pinFailed": "The change to the skirmish page couldn’t be saved. Try again.",
+    "hostFlee": {
+      "title": "Flee and end the skirmish?",
+      "description": "You are the host, so the skirmish ends for {count, plural, one {you} other {all # fighters}}. Nobody gets the prize for the {monster}.",
+      "confirm": "Flee and end skirmish",
+      "cancel": "Keep fighting"
+    },
+    "widgets": {
+      "monster": {
+        "name": "Monster",
+        "type": "Fight",
+        "shows": "The monster, its hit points, and the prize"
+      },
+      "tasks": {
+        "name": "Your Inbox",
+        "type": "Tasks and habits",
+        "shows": "Your tasks and habits for today, which only you can see"
+      },
+      "fighters": {
+        "name": "Fighters",
+        "type": "People",
+        "shows": "Everyone in the skirmish, lowest health first"
+      },
+      "log": {
+        "name": "Battle log",
+        "type": "Log",
+        "shows": "Damage, heals, and arrivals as they happen"
+      },
+      "vitals": {
+        "name": "Health and potions",
+        "type": "Vitals",
+        "shows": "Your health and the potions you carry"
+      },
+      "invite": {
+        "name": "Invite",
+        "type": "Link",
+        "shows": "The invite link and the join code"
+      },
+      "host": {
+        "name": "Host controls",
+        "type": "Settings",
+        "shows": "Who can join, and the stream view. Only you see this."
+      }
+    },
+    "alsoHits": "Each task or habit also hits the {monster} in your Badlands fight.",
+    "you": "You",
+    "people": "{count, plural, one {# person} other {# people}}",
+    "dead": "Dead",
+    "healthLeft": "{health, number} health",
+    "doomed": "{health, number} health. Won’t survive",
+    "healthOf": "{fighter}’s health",
+    "heal": "Heal",
+    "healNamed": "Heal {fighter}",
+    "resurrect": "Resurrect",
+    "resurrectNamed": "Resurrect {fighter}",
+    "showAll": "Show all {count, number}",
+    "showFewer": "Show fewer",
+    "inviteLink": "Invite link",
+    "copyInviteLink": "Copy invite link",
+    "copyCode": "Copy join code",
+    "copy": "Copy",
+    "linkCopied": "Invite link copied.",
+    "codeCopied": "Join code copied.",
+    "linkCopyFailed": "The link couldn’t be copied. Copy it from here: {text}",
+    "codeCopyFailed": "The code couldn’t be copied. Copy it from here: {text}",
+    "inviteHint": "People need an account to join. Anyone who joins during a break skips that attack.",
+    "newFighters": "New fighters",
+    "newFightersHint": "Let people join with the link or code.",
+    "streamView": "Stream view",
+    "streamViewHint": "Shows no tasks, habits, gold, or potions.",
+    "openStream": "Open",
+    "openStreamNamed": "Open stream view",
+    "removeSomeone": "Remove someone",
+    "removeSomeoneHint": "They get no prize, and they can’t join again.",
+    "choosePerson": "Choose",
+    "closeChoosePerson": "Close remove someone",
+    "nobodyToRemove": "Nobody else is in the skirmish.",
+    "remove": "Remove",
+    "removeNamed": "Remove {fighter}",
+    "removed": "You removed {fighter}.",
+    "hostHint": "The skirmish continues if you close this page.",
+    "log": {
+      "empty": "Nothing has happened yet.",
+      "began": "The skirmish against the {monster} began.",
+      "joined": "{fighter} joined the skirmish.",
+      "left": "{fighter} left the skirmish.",
+      "damage": "{fighter} dealt {damage, number} damage.",
+      "damageByMany": "{count, number} people dealt {damage, number} damage.",
+      "drank": "{fighter} used a {potion, select, resurrection {resurrection} other {healing}} potion. +{restored, number} health.",
+      "healed": "{fighter} cast a healing potion on {target, select, you {you} other {{name}}}. +{restored, number} health.",
+      "resurrected": "{fighter} resurrected {target, select, you {you} other {{name}}} at {restored, number} health.",
+      "break": "The break began. The {monster} attacks when it ends.",
+      "doomed": "{fighters} won’t survive the attack.",
+      "attack": "Round {round, number} ended. The {monster} attacked everyone for {attack, number}.",
+      "died": "{fighters} died.",
+      "slain": "{fighter} killed the {monster}.",
+      "slainByNobody": "The {monster} died.",
+      "idle": "Nobody hurt the {monster} for {rounds, number} rounds. The skirmish ended.",
+      "hostFled": "The host fled. The skirmish ended."
+    },
+    "ended": {
+      "won": "The {monster} is dead",
+      "wonBy": "{fighter} dealt the last hit in round {round, number}. Every fighter gets the same prize.",
+      "wonByNobody": "Every fighter gets the same prize.",
+      "over": "The skirmish ended",
+      "idle": "Nobody hurt the {monster} for {rounds, number} rounds.",
+      "youFled": "You fled from the {monster}, so the skirmish ended for everyone.",
+      "hostFled": "{host}, the host, fled from the {monster}, so the skirmish ended for everyone.",
+      "hostGone": "The host fled from the {monster}, so the skirmish ended for everyone.",
+      "survived": "Survived with {left, number} hit points",
+      "noPrize": "None",
+      "yourDamage": "Your damage",
+      "yourHealth": "Your health",
+      "healthOutOf": "{health, number} of {max, number}",
+      "fled": "You fled from the {monster}",
+      "fledText": "The other fighters carry on without you. You can join again with the invite link or the code.",
+      "removed": "The host removed you from this skirmish.",
+      "badlands": "Go to Badlands",
+      "undoFlee": "Undo"
+    },
+    "stream": {
+      "standing": "Round {round, number}, {count, plural, one {# fighter} other {# fighters}}",
+      "hitPoints": "<strong>{left, number}</strong> / {total, number} hit points",
+      "then": "Then the {monster} attacks everyone for {attack, number}.",
+      "needsHelp": "Needs help",
+      "joinAt": "Join at",
+      "closed": "New fighters can’t join right now."
+    },
+    "missingHeading": "No skirmish has this code",
+    "missing": "Check the link or the code, or ask the host for a new one."
+  },
   "sounds": {
     "heading": "Sounds",
     "kinds": {
@@ -942,6 +1186,28 @@
       "timer": "A low bell as each work period begins, and a harp as each break begins.",
       "experience": "A soft chime for experience earned, fuller for a bigger gain, and a slow swell for a new circle."
     }
+  },
+  "store": {
+    "heading": "Store",
+    "potions": "Potions",
+    "offers": {
+      "healing": "Restores {health, number} health to you or a fighter in your skirmish.",
+      "resurrection": "Returns you or a fighter in your skirmish at {health, number} health."
+    },
+    "fewer": "Fewer {potions}",
+    "more": "More {potions}",
+    "count": "Number of {potions}",
+    "goldChance": "Each time you do a task or habit, it has a 1 in {oneIn, number} chance to drop {least, number} to {most, number} gold.",
+    "purchase": "Your purchase",
+    "line": "{potion} × {count, number}",
+    "total": "Total",
+    "goldAfter": "Gold left after",
+    "buy": "Buy",
+    "bought": "Your potions are in your satchel.",
+    "buyFailed": "The potions couldn’t be bought. Try again.",
+    "tooExpensive": "You don’t have enough gold for this.",
+    "satchel": "Your satchel",
+    "useInSkirmish": "Use in your skirmish"
   },
   "tallies": {
     "todayAmount": "{amount} today",
@@ -1290,7 +1556,7 @@
     "otherDay": "{weekday} isn’t one of its days, but you can still do it.",
     "doneToday": "You’ve done it today. It comes back to your Inbox on its next day.",
     "stillDue": "{weekday} is one of its days, and you haven’t reached your aim yet.",
-    "everyTime": "Every time earns experience, healing and damage, even past your aim.",
+    "everyTime": "Every time earns experience, deals damage and can drop gold, even past your aim.",
     "consistency": "Consistency",
     "selectDay": "Select one of the last seven days to add a time or take one away.",
     "addTime": "Add a time",

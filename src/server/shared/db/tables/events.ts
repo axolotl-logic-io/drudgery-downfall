@@ -3,16 +3,19 @@ import {
   check,
   date,
   index,
+  integer,
   pgTable,
   text,
   timestamp,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { isOneOf } from "@/server/shared/db/one-of.ts";
 import { CADENCES } from "@/shared/constants/streaks.ts";
 import { goals } from "./goals.ts";
+import { skirmishes } from "./skirmishes.ts";
 import { users } from "./users.ts";
 
 // The database doesn't check event, so an older build can run beside a newer
@@ -38,12 +41,20 @@ const events = pgTable(
     checkOffCadence: text("check_off_cadence", {
       enum: CADENCES,
     }),
+    gold: integer("gold").notNull().default(0),
+    /** The skirmish whose monster this check-off hit. */
+    skirmishId: uuid("skirmish_id")
+      .$type<SkirmishId>()
+      .references(() => skirmishes.id, { onDelete: "set null" }),
     gainedAt: timestamp("gained_at", { withTimezone: true }).notNull().defaultNow(),
     recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     index("events_user_id_event_idx").on(table.userId, table.event),
     index("events_goal_id_event_source_idx").on(table.goalId, table.event, table.source),
+    index("events_skirmish_id_idx")
+      .on(table.skirmishId)
+      .where(sql`${table.skirmishId} is not null`),
     check(
       "events_check_off_cadence_valid",
       sql`${table.checkOffCadence} is null or ${isOneOf(table.checkOffCadence, CADENCES)}`,
@@ -51,6 +62,7 @@ const events = pgTable(
   ],
 );
 
+// What check-offs restored before potions replaced them. Nothing adds to it.
 const sharedHealing = pgTable(
   "shared_healing",
   {

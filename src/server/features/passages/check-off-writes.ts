@@ -1,4 +1,5 @@
 import { type SQL, sql } from "drizzle-orm";
+import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { newCheckOff, takenBackCheckOff } from "@/server/features/experience/check-off-parts.ts";
@@ -9,6 +10,7 @@ import {
   type SavedChange,
   saveTaskChange,
 } from "@/server/features/passages/passage-inverse.ts";
+import { settleSkirmish, skirmishToHit } from "@/server/features/skirmishes/skirmish-hits.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import type { LockedTask } from "@/server/shared/db/goal-write-lock.ts";
@@ -23,7 +25,7 @@ interface CheckOffChange {
 function checkOffAdded(
   user: UserId,
   { task, timeZone }: LockedTask,
-  { pastDay, now }: CheckOffChange,
+  { pastDay, now, skirmish }: CheckOffChange & { readonly skirmish: SkirmishId | undefined },
 ): SQL {
   return newCheckOff(user, {
     source: String(task.taskNumber),
@@ -34,6 +36,7 @@ function checkOffAdded(
         : sql`(${pastDay}::date + time '12:00') at time zone ${timeZone}`,
     recordedAt: databaseInstant(now),
     day: pastDay,
+    skirmish,
   });
 }
 
@@ -63,14 +66,16 @@ async function checkOff(
   if (!checkedOff || pastDay !== undefined) {
     await saveEndedFights(tx, fighters);
   }
+  // A monster in a skirmish is hit only by what happens now.
+  const skirmish = checkedOff && pastDay === undefined ? await skirmishToHit(tx, user) : undefined;
   const event = checkedOff
-    ? checkOffAdded(user, locked, change)
+    ? checkOffAdded(user, locked, { ...change, skirmish })
     : takenBackCheckOff(
         String(task.taskNumber),
         task.recurring ? { day: pastDay ?? today, timeZone } : undefined,
       );
   const side: keyof InverseOf<"check"> = checkedOff ? "checkOffAfter" : "checkOff";
-  return await saveTaskChange(tx, user, task, {
+  const saved = await saveTaskChange(tx, user, task, {
     inverse: { kind: "check", before: task },
     parts: sql`
       ${event},
@@ -86,6 +91,10 @@ async function checkOff(
       )
     `,
   });
+  if (typeof saved === "string") {
+    return saved;
+  }
+  return { ...saved, affected: await settleSkirmish(tx, skirmish) };
 }
 
 export { checkOff };

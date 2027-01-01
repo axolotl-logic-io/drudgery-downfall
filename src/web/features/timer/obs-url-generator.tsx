@@ -14,11 +14,11 @@ import { FieldHint } from "@/web/base/field-hint.tsx";
 import { FormDialog } from "@/web/base/form-dialog.tsx";
 import { Icon } from "@/web/base/icon.tsx";
 import { Stack } from "@/web/base/stack.tsx";
-import { useIsHydrated } from "@/web/base/use-hydrated.ts";
 import { TIMER_STAGE_CLASSES } from "@/web/features/timer/timer-classes.ts";
 import { TimerFace } from "@/web/features/timer/timer-display.tsx";
-import { useCopyUrl } from "@/web/features/timer/use-copy-url.ts";
 import { obsTimerPath } from "@/web/shared/features/timer/shared-timer-path.ts";
+import { useCopy } from "@/web/shared/use-copy.ts";
+import { useFullUrl } from "@/web/shared/use-full-url.ts";
 
 function ObsPreview({ schedule }: { readonly schedule: TimerSchedule }): JSX.Element {
   const t = useTranslations();
@@ -46,11 +46,13 @@ function ObsUrlGenerator({
   readonly schedule: TimerSchedule | undefined;
 }): JSX.Element {
   const t = useTranslations();
-  const hydrated = useIsHydrated();
   const [opened, setOpened] = useState(false);
   const path = obsTimerPath(account);
-  const url = hydrated ? new URL(path, globalThis.location.origin).href : "";
-  const { copy, forget } = useCopyUrl(url, t("timer.obsCopyFailed"));
+  const url = useFullUrl(path);
+  const { copy, forget } = useCopy(url, {
+    copied: t("timer.copied"),
+    failed: t("timer.obsCopyFailed"),
+  });
   useEffect(() => forget, [forget]);
 
   function changeOpened(shouldOpen: boolean): void {

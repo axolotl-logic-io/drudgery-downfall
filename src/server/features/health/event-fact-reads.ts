@@ -1,17 +1,18 @@
 import { and, eq, getTableColumns, gte, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
-import type { RecordedEvent } from "@/domain/features/health/health.ts";
-import type { GoalId, UserId } from "@/domain/shared/ids.ts";
+import { CHECK_OFF_HEALING } from "@/data/features/health/health.ts";
+import type { Healing, RecordedEvent } from "@/domain/features/health/health.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
 import { writingEssay } from "@/server/features/essays/word-gains.ts";
 import { type AccountFacts, recordedKind } from "@/server/features/health/account-fact-reads.ts";
 import { ME } from "@/server/features/health/account-parts.ts";
-import { eventOwnedBy } from "@/server/shared/db/owner-scope.ts";
+import { eventOwnedBy, type UserRef } from "@/server/shared/db/owner-scope.ts";
 import { type Row, readRows } from "@/server/shared/db/read-rows.ts";
 import { events, sharedHealing } from "@/server/shared/db/tables/events.ts";
 
 interface EventFacts {
   readonly events: readonly RecordedEvent[];
-  readonly receivedHealing: readonly Date[];
+  readonly healing: readonly Healing[];
   readonly goalIds: readonly GoalId[];
 }
 
@@ -30,7 +31,7 @@ const EVENT_FIELDS = {
 
 type EventRow = Row<typeof EVENT_FIELDS>;
 
-function eventsColumn(user: UserId): SQL<readonly EventRow[]> {
+function eventsColumn(user: UserRef): SQL<readonly EventRow[]> {
   const isRecent = gte(events.recordedAt, ME.only.since);
   const own = new QueryBuilder()
     .select({
@@ -54,7 +55,7 @@ function eventsColumn(user: UserId): SQL<readonly EventRow[]> {
 
 function eventFactsOf(rows: readonly EventRow[], { timeZone, open }: AccountFacts): EventFacts {
   const own: RecordedEvent[] = [];
-  const receivedHealing: Date[] = [];
+  const healing: Healing[] = [];
   const goalIds: GoalId[] = [];
   for (const row of rows) {
     const { id, event, goalId, cadence, gainedAt, recordedAt } = row;
@@ -65,7 +66,7 @@ function eventFactsOf(rows: readonly EventRow[], { timeZone, open }: AccountFact
       goalIds.push(goalId);
     }
     if (row.received) {
-      receivedHealing.push(recordedAt);
+      healing.push({ at: recordedAt, amount: CHECK_OFF_HEALING });
       continue;
     }
     let { goalId: scope, source } = row;
@@ -86,7 +87,7 @@ function eventFactsOf(rows: readonly EventRow[], { timeZone, open }: AccountFact
       open: goalTimeZone !== undefined,
     });
   }
-  return { events: own, receivedHealing, goalIds };
+  return { events: own, healing, goalIds };
 }
 
 export { eventFactsOf, eventsColumn };

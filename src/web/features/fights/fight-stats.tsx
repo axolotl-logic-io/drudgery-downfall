@@ -8,7 +8,7 @@ import {
   FIGHT_STAT_SHEET_CLASSES,
   FIGHT_STAT_STACK_CLASSES,
 } from "@/web/features/fights/fight-classes.ts";
-import { MonsterAttackStat } from "@/web/features/fights/monster-details.tsx";
+import { MonsterAttackStat, MonsterPrizeStat } from "@/web/features/fights/monster-details.tsx";
 import { HealthMeter } from "@/web/features/health/health-meter.tsx";
 import { VitalLabel, VitalRows, VitalValue } from "@/web/features/health/vital-rows.tsx";
 import { formatAmount, formatCount } from "@/web/shared/utils/count.ts";
@@ -34,6 +34,7 @@ function FightStatSheet({
         <dd>{t(`fights.weaknesses.${monster.weakness}`)}</dd>
       </div>
       <MonsterAttackStat monster={monster} />
+      <MonsterPrizeStat monster={monster} />
     </dl>
   );
 }

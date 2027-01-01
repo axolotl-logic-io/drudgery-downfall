@@ -2,8 +2,9 @@ import { describe, expect, test } from "vitest";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import { changeHomePins } from "@/server/features/home/home-pin-writes.ts";
 import { readHome } from "@/server/features/home/home-reads.ts";
+import { changeWidgetPins } from "@/server/features/pins/widget-pin-writes.ts";
+import { HOME_PAGE } from "@/server/features/pins/widget-pins.ts";
 
 const NAMES = ["First", "Second", "Third"] as const;
 
@@ -28,7 +29,7 @@ describe("the read of what only Home shows", () => {
     });
 
     await Promise.all(NAMES.map((name) => dailyGoal(user, name)));
-    await changeHomePins(user.id, { kind: "pin", id: "vitals", pinned: true });
+    await changeWidgetPins(user.id, HOME_PAGE, { kind: "pin", id: "vitals", pinned: true });
 
     const home = await readHome(user.id);
 

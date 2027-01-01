@@ -6,10 +6,11 @@ import {
   sampleActivity,
   sampleFight,
   sampleReplay,
+  savedWords,
   weekly,
 } from "#tests/runners/vitest/shared/health-test-kit.ts";
 import { GLUTTON } from "#tests/shared/fight-view-test-kit.ts";
-import { HEALING, MAX_HEALTH } from "@/data/features/health/health.ts";
+import { MAX_HEALTH } from "@/data/features/health/health.ts";
 
 const WORN = 60;
 const WORN_AND_MISSED: number = WORN - GLUTTON.missedRecurring;
@@ -32,7 +33,7 @@ describe("late check-off replay", () => {
       ],
     });
 
-    expect(activity.health).toBe(MAX_HEALTH - 2 * GLUTTON.missedRecurring + 2 * HEALING);
+    expect(activity.health).toBe(MAX_HEALTH - 2 * GLUTTON.missedRecurring);
   });
 
   describe("a check-off made after its period ended", () => {
@@ -43,7 +44,13 @@ describe("late check-off replay", () => {
       watchedFrom: new Date("2026-11-18T00:00:00Z"),
     });
     const since = new Date("2026-11-18T00:00:00Z");
-    const background = { since, fights: [sampleFight(since)] };
+    const background = {
+      since,
+      fights: [sampleFight(since)],
+      words: ["2026-11-20", "2026-11-22", "2026-11-24", "2026-11-26"].map((day) =>
+        savedWords(1, `${day}T12:00:00Z`),
+      ),
+    };
     const lateStretch = checkOffEvent("Stretch", "2026-11-28T09:00:00Z", "2026-11-27T12:00:00Z");
     const missedYesterday = sampleActivity({
       ...background,
@@ -57,7 +64,7 @@ describe("late check-off replay", () => {
 
     test("undoes its period's damage and hits the monster", () => {
       expect(missedYesterday.health).toBe(WORN_AND_MISSED);
-      expect(checkedOff.health).toBe(WORN + HEALING);
+      expect(checkedOff.health).toBe(WORN);
       expect(checkedOff.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints - 2);
     });
 
@@ -98,14 +105,17 @@ describe("late check-off replay", () => {
   test("does no damage for a weekly task checked off for its week after the week ended", () => {
     const since = new Date("2026-11-09T00:00:00Z");
     const fights = [sampleFight(since)];
+    const words = [savedWords(1, "2026-11-14T12:00:00Z")];
     const missedWeek = sampleActivity({
       since,
       fights,
+      words,
       tasks: [weekly([])],
     });
     const caughtUp = sampleActivity({
       since,
       fights,
+      words,
       tasks: [weekly(["2026-11-10"])],
     });
 

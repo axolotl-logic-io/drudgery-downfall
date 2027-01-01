@@ -1,4 +1,4 @@
-import { eq, type SQL, sql } from "drizzle-orm";
+import { asc, eq, inArray, type SQL, sql } from "drizzle-orm";
 import type { UserId } from "@/domain/shared/ids.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
@@ -29,5 +29,15 @@ async function lockAccountForWrite(
   return row?.fighters;
 }
 
+/** Locks the accounts in one order, so two people can change each other at once. */
+async function lockAccounts(tx: Transaction, accounts: readonly UserId[]): Promise<void> {
+  await tx
+    .select({ id: users.id })
+    .from(users)
+    .where(inArray(users.id, [...accounts]))
+    .orderBy(asc(users.id))
+    .for("no key update");
+}
+
 export type { AccountLock };
-export { lockAccountForWrite, unsavedFighters };
+export { lockAccountForWrite, lockAccounts, unsavedFighters };

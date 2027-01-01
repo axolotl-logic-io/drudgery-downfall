@@ -4,7 +4,7 @@ import type { Translate } from "@/i18n/translate.ts";
 
 function attackRules(
   t: Translate,
-  { bite, missedRecurring, wordShortfall }: Monster,
+  { bite, missedRecurring, wordShortfall, skirmish }: Monster,
 ): readonly string[] {
   const rules: string[] = [];
   if (bite > 0) {
@@ -20,6 +20,9 @@ function attackRules(
         goal: wordShortfall.goal,
       }),
     );
+  }
+  if (skirmish !== undefined) {
+    rules.push(t("fights.attackRules.skirmish", { damage: skirmish.attack }));
   }
   return rules;
 }

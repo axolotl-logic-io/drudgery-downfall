@@ -217,4 +217,4 @@ function InvalidTimer(): JSX.Element {
   );
 }
 
-export { InvalidTimer, TimerDisplay, TimerFace };
+export { InvalidTimer, PhaseAnnouncement, TimerDisplay, TimerFace };

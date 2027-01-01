@@ -2,6 +2,7 @@ import { and, eq, exists, isNull, type SQL, type SQLWrapper, sql } from "drizzle
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { GoalStatus } from "@/domain/features/goals/goal-status.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import type { UserRef } from "@/server/shared/db/owner-scope.ts";
 import { goalPostponements } from "@/server/shared/db/tables/goal-postponements.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
 
@@ -21,7 +22,7 @@ function isPostponedFor(user: UserId | SQLWrapper): SQL {
 }
 
 /** The goal's status for one person. Reads the `goals` table of the query that it is in. */
-function goalStatusFor(user: UserId): SQL<GoalStatus> {
+function goalStatusFor(user: UserRef): SQL<GoalStatus> {
   return sql<GoalStatus>`case
     when ${goals.status} = 'active' and ${isPostponedFor(user)} then 'postponed'
     else ${goals.status}

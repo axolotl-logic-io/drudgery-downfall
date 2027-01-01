@@ -25,7 +25,6 @@ import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
 import { localDate } from "@/shared/local-date.ts";
 import {
   bothOutcomes,
-  type CheckOffs,
   changeTasks,
   type FinishedFights,
   finishedFights,
@@ -54,28 +53,24 @@ async function moveStretch(setup: MissedMorning): Promise<unknown> {
 interface PastChange {
   readonly change: string;
   readonly write: (setup: FinishedFights) => Promise<unknown>;
-  readonly owners?: CheckOffs;
-  readonly members?: CheckOffs;
+  readonly earned?: number;
 }
 
 const PAST_CHANGES: readonly PastChange[] = [
   {
     change: "the uncheck of the task that ended it",
     write: (setup: FinishedFights) => fromPassage(setup.owner, setup, false, setup.floss),
-    owners: { earned: -1 },
-    members: { healed: -1 },
+    earned: -1,
   },
   {
     change: "the Undo of the check-off that ended it",
     write: (setup: FinishedFights) => changeTasks(setup, { kind: "undo", version: setup.version }),
-    owners: { earned: -1 },
-    members: { healed: -1 },
+    earned: -1,
   },
   {
-    change: "a late check-off, which earns and heals",
+    change: "a late check-off, which earns",
     write: (setup: FinishedFights) => markYesterday(setup, true),
-    owners: { earned: 1, healed: 1 },
-    members: { healed: 1 },
+    earned: 1,
   },
   {
     change: "a late check-off taken back",
@@ -135,20 +130,17 @@ const PAST_CHANGES: readonly PastChange[] = [
 ];
 
 describe("a finished fight", () => {
-  test.for(PAST_CHANGES)(
-    "stays as it was after $change",
-    async ({ write, owners = {}, members = {} }) => {
-      const setup = await finishedFights();
-      const [ownerBefore, memberBefore] = await bothOutcomes(setup);
+  test.for(PAST_CHANGES)("stays as it was after $change", async ({ write, earned = 0 }) => {
+    const setup = await finishedFights();
+    const [ownerBefore, memberBefore] = await bothOutcomes(setup);
 
-      await write(setup);
+    await write(setup);
 
-      await expect(bothOutcomes(setup)).resolves.toStrictEqual([
-        withCheckOffs(ownerBefore, owners),
-        withCheckOffs(memberBefore, members),
-      ]);
-    },
-  );
+    await expect(bothOutcomes(setup)).resolves.toStrictEqual([
+      withCheckOffs(ownerBefore, earned),
+      memberBefore,
+    ]);
+  });
 
   test("stays as it was after the removal of the essay that won it", async () => {
     const { owner, goal } = await missedMorning();

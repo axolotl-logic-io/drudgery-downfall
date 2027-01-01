@@ -13,10 +13,12 @@
 @import "../web/features/site/site-layout.css";
 @import "../web/features/timer/timer-layout.css";
 @import "../web/features/fights/fight-layout.css";
+@import "../web/features/skirmishes/skirmish-layout.css";
 @import "../web/features/essays/essay-layout.css";
 
 @import "../web/base/field.css";
 @import "../web/features/goals/goal-layout.css" layer(theme);
+@import "../web/features/potions/store-layout.css" layer(theme);
 @import "../web/features/streaks/consistency-table.css" layer(theme);
 @import "../web/features/streaks/streak-table.css" layer(theme);
 @import "../web/features/zotero/zotero-layout.css" layer(theme);

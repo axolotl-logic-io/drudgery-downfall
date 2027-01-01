@@ -2,7 +2,7 @@ import { z } from "zod";
 import { ESSAY_WORD_GOAL } from "@/domain/features/essays/essay-goal.ts";
 import { DAYS_FIELD } from "@/domain/features/schedules/schedule.ts";
 import type { SavedAction } from "@/domain/shared/action-result.ts";
-import { isWithinLength, LINE_BREAK } from "@/domain/shared/one-line-text.ts";
+import { oneLine } from "@/domain/shared/one-line-text.ts";
 import type { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
 import {
@@ -11,15 +11,6 @@ import {
   PASSAGE_WORD_MAX,
   TASK_LINE_MAX,
 } from "@/shared/constants/passages.ts";
-
-function oneLine(max: number): z.ZodString {
-  return z
-    .string()
-    .trim()
-    .min(1, { error: "missing" })
-    .refine((text) => !LINE_BREAK.test(text), { error: "multiLine" })
-    .refine((text) => isWithinLength(text, max), { error: "tooLong" });
-}
 
 const PASSAGE_WORD: z.ZodString = oneLine(PASSAGE_WORD_MAX);
 const TASK_TEXT: z.ZodString = oneLine(TASK_LINE_MAX);

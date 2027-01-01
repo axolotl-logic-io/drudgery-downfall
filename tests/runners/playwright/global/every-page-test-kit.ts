@@ -1,4 +1,9 @@
 import { goalPath, zoteroSetupPath } from "@/shared/features/goals/goal-path.ts";
+import {
+  skirmishPath,
+  skirmishStreamPath,
+  startSkirmishPath,
+} from "@/shared/features/skirmishes/skirmish-path.ts";
 import { essayExportPath, paragraphPath } from "@/web/shared/features/essays/essay-path.ts";
 import { sharedTimerPath } from "@/web/shared/features/timer/shared-timer-path.ts";
 import type { SeededSite } from "./seeded-site-test-kit.ts";
@@ -39,6 +44,42 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
     { name: "Home, signed out", path: fixedPath("/"), isSignedOut: true },
   ],
   "badlands/page.tsx": [{ name: "Badlands", path: fixedPath("/badlands"), exception: REVIEWED }],
+  "badlands/[monster]/page.tsx": [
+    {
+      name: "New skirmish",
+      path: fixedPath(startSkirmishPath("minotaur")),
+      exception: REVIEWED,
+    },
+  ],
+  "s/[code]/page.tsx": [
+    {
+      name: "Skirmish",
+      path: ({ skirmish }: SeededSite) => skirmishPath(skirmish),
+      exception: {
+        limit: 7,
+        reason: "the page reads the skirmish, its fighters and its pins besides what Home reads",
+      },
+    },
+    {
+      name: "Skirmish invitation",
+      path: ({ otherSkirmish }: SeededSite) => skirmishPath(otherSkirmish),
+      exception: {
+        limit: 5,
+        reason: "the page reads who fights once it finds the skirmish",
+      },
+    },
+    {
+      name: "Skirmish invitation, signed out",
+      path: ({ skirmish }: SeededSite) => skirmishPath(skirmish),
+      isSignedOut: true,
+    },
+    {
+      name: "Skirmish stream",
+      path: ({ skirmish }: SeededSite) => skirmishStreamPath(skirmish),
+      isSignedOut: true,
+    },
+  ],
+  "store/page.tsx": [{ name: "Store", path: fixedPath("/store") }],
   "cli/approve/page.tsx": [
     { name: "CLI approval, nothing waiting", path: fixedPath("/cli/approve") },
   ],

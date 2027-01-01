@@ -19,16 +19,16 @@ import { FightCard } from "@/web/features/fights/fight-card.tsx";
 import { GoalsWidget } from "@/web/features/goals/goals-widget.tsx";
 import { Vitals } from "@/web/features/health/vitals.tsx";
 import { HomePins } from "@/web/features/home/home-pins.tsx";
-import type { HomeWidgetView } from "@/web/features/home/home-widget-view.ts";
 import { HomeInbox } from "@/web/features/inbox/home-inbox.tsx";
 import { InboxCount, InboxItems } from "@/web/features/inbox/inbox-items.tsx";
+import type { WidgetView } from "@/web/features/pins/widget-pins.tsx";
 import { ConsistencyMonitor } from "@/web/features/streaks/consistency-monitor.tsx";
 import { HabitsWidget } from "@/web/features/streaks/habits-widget.tsx";
 
 const CHECKING_OFF_STEPS = 40;
 const EXPERIENCE = experienceOf({ ...NO_EVENTS, "checking-off": CHECKING_OFF_STEPS }, 0);
 
-const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
+const WIDGETS: Readonly<Record<HomeWidget, WidgetView>> = {
   vitals: {
     detail: t("health.circle", { circle: EXPERIENCE.circle }),
     body: <Vitals experience={EXPERIENCE} health={MAX_HEALTH} />,
@@ -57,7 +57,6 @@ const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
     body: <HabitsWidget goals={HABIT_GOALS} taskPassages={STREAK_PASSAGES} />,
   },
   consistency: {
-    detail: undefined,
     body: <ConsistencyMonitor goals={CONSISTENCY} />,
   },
   inbox: {

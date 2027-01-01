@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import type { JSX } from "react";
 import type { Monster } from "@/domain/features/fights/monsters.ts";
+import { isSkirmishMonster } from "@/rules/features/fights/monsters.ts";
 import { Medallion } from "@/web/base/medallion.tsx";
 import { attackRules } from "@/web/features/fights/attack-rules.ts";
 import { FIGHT_STAT_STACK_CLASSES } from "@/web/features/fights/fight-classes.ts";
@@ -20,6 +21,18 @@ function MonsterAttackStat({ monster }: { readonly monster: Monster }): JSX.Elem
   );
 }
 
+function MonsterPrizeStat({ monster }: { readonly monster: Monster }): JSX.Element {
+  const t = useTranslations();
+  return (
+    <div className={FIGHT_STAT_STACK_CLASSES}>
+      <dt>{t("fights.prizeLabel")}</dt>
+      <dd>
+        {t(isSkirmishMonster(monster) ? "fights.prizeEach" : "fights.prize", { ...monster.prize })}
+      </dd>
+    </div>
+  );
+}
+
 function MonsterMedallion({ monster }: { readonly monster: Monster }): JSX.Element {
   return (
     <Medallion>
@@ -28,4 +41,4 @@ function MonsterMedallion({ monster }: { readonly monster: Monster }): JSX.Eleme
   );
 }
 
-export { MonsterAttackStat, MonsterMedallion };
+export { MonsterAttackStat, MonsterMedallion, MonsterPrizeStat };

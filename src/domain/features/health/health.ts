@@ -1,4 +1,8 @@
-import type { Experience, RecordedEventKind } from "@/domain/features/experience/experience.ts";
+import type {
+  EventCounts,
+  Experience,
+  RecordedEventKind,
+} from "@/domain/features/experience/experience.ts";
 import type { FeedbackTotals } from "@/domain/features/experience/feedback-totals.ts";
 import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
 import type {
@@ -9,6 +13,12 @@ import type {
   SavedResult,
 } from "@/domain/features/fights/fight.ts";
 import type { DamageKinds, Monster } from "@/domain/features/fights/monsters.ts";
+import type { PotionCounts } from "@/domain/features/potions/potions.ts";
+import type {
+  JoinedSkirmish,
+  SkirmishCode,
+  SkirmishId,
+} from "@/domain/features/skirmishes/skirmish.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import type { WORD_FIELDS } from "@/server/features/health/word-fact-reads.ts";
@@ -24,6 +34,12 @@ interface RecordedEvent {
   readonly recordedAt: Date;
   readonly timeZone: string;
   readonly open: boolean;
+}
+
+/** Health that a potion restored, or that a check-off did before potions. */
+interface Healing {
+  readonly at: Date;
+  readonly amount: number;
 }
 
 interface WatchedTask {
@@ -50,11 +66,20 @@ interface ActivityFacts {
   readonly since: Date;
   readonly timeZone: string;
   readonly events: readonly RecordedEvent[];
-  readonly receivedHealing: readonly Date[];
+  readonly healing: readonly Healing[];
   readonly tasks: readonly WatchedTask[];
   readonly words: readonly EssayWords[];
   readonly activeEssays: number;
   readonly fights: readonly Fight[];
+  readonly skirmishes: readonly JoinedSkirmish[];
+}
+
+/** What the user earned and carries, whatever their health did. */
+interface Belongings {
+  readonly counts: EventCounts;
+  readonly goldFound: number;
+  readonly goldSpent: number;
+  readonly potions: PotionCounts;
 }
 
 interface EntryChange {
@@ -75,6 +100,11 @@ type ActivityEntry = EntryChange &
     | {
         readonly kind: "fight-started" | FightOutcome;
         readonly fightId: FightId;
+        readonly monster: Monster;
+      }
+    | {
+        readonly kind: "skirmish-attack" | "skirmish-won";
+        readonly skirmishId: SkirmishId;
         readonly monster: Monster;
       }
   );
@@ -110,13 +140,32 @@ interface FightResult {
   readonly health: number;
 }
 
+/** The skirmish that the user joined last. */
+interface SkirmishPart {
+  readonly id: SkirmishId;
+  readonly code: SkirmishCode;
+  readonly monster: Monster;
+  readonly isFighting: boolean;
+  readonly nextAttackAt: Date;
+}
+
+/** An attack that brought the user to zero health. */
+interface SkirmishDeath {
+  readonly skirmishId: SkirmishId;
+  readonly at: Date;
+}
+
 interface Activity {
   readonly experience: Experience;
   readonly bestiary: readonly BestiaryRow[];
   readonly fight: FightInProgress | undefined;
   readonly fightResult: FightResult | undefined;
+  readonly skirmish: SkirmishPart | undefined;
+  readonly skirmishDeaths: readonly SkirmishDeath[];
   readonly badlandsFightWork: DamageKinds;
   readonly health: number;
+  readonly gold: number;
+  readonly potions: PotionCounts;
   readonly feedback: FeedbackTotals;
 }
 
@@ -131,11 +180,15 @@ export type {
   ActivityEntry,
   ActivityFacts,
   ActivityReplay,
+  Belongings,
   EssayWords,
   FightResult,
+  Healing,
   Hit,
   MissedDamage,
   NightlyAttack,
   RecordedEvent,
+  SkirmishDeath,
+  SkirmishPart,
   WatchedTask,
 };

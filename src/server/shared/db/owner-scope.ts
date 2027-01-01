@@ -15,11 +15,14 @@ import {
   zoteroReferences,
 } from "@/server/shared/db/tables/zotero.ts";
 
-function goalOwnedBy(owner: UserId): SQL {
+/** One user, or the column that holds each user of a statement about several. */
+type UserRef = UserId | SQL<UserId>;
+
+function goalOwnedBy(owner: UserRef): SQL {
   return eq(goals.userId, owner);
 }
 
-function goalOpenTo(user: UserId): SQL {
+function goalOpenTo(user: UserRef): SQL {
   return sql`(${goalOwnedBy(user)} or ${exists(
     new QueryBuilder()
       .select({ goalId: goalMembers.goalId })
@@ -112,7 +115,7 @@ function goalInvitationTo(invitee: UserId): SQL {
   return eq(goalInvitations.inviteeId, invitee);
 }
 
-function eventOwnedBy(owner: UserId): SQL {
+function eventOwnedBy(owner: UserRef): SQL {
   return eq(events.userId, owner);
 }
 
@@ -123,6 +126,7 @@ function checkOffInGoalOpenTo(user: UserId): SQL {
   )})`;
 }
 
+export type { UserRef };
 export {
   checkOffInGoalOpenTo,
   eventOwnedBy,

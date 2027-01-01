@@ -2,7 +2,7 @@ import type { IncomingMessage, RequestListener, ServerResponse } from "node:http
 import process from "node:process";
 import { setDefaultCACertificates } from "node:tls";
 import next from "next";
-import { processSetting, updateProcessEnvironment } from "#scripts/node-environment.mts";
+import { processSetting, updateProcessEnvironment } from "@/cli/shared/node-environment.mts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { createSiteCertificate, type SiteCertificate } from "./site-certificate.mts";
 import { type SiteServer, startSiteServer } from "./site-server.mts";

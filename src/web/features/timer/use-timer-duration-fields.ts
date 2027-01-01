@@ -12,6 +12,7 @@ function useTimerLength(
   period: "work" | "break",
   label: string,
   initial: number,
+  shortest = 0,
 ): { minutes: number; field: DurationField } {
   const t = useTranslations();
   const [chosen, setChosen] = useState<number | undefined>(undefined);
@@ -19,17 +20,19 @@ function useTimerLength(
   function choose(option: string): void {
     setChosen(Number(option));
   }
-  const options = menuMinutes(period, initial, minutes).map((length) => ({
-    value: length,
-    label: durationName(t, length),
-  }));
+  const options = menuMinutes(period, initial, minutes)
+    .filter((length) => length >= shortest)
+    .map((length) => ({ value: length, label: durationName(t, length) }));
   return {
     minutes,
     field: { label, value: minutes, options, onValueChange: choose },
   };
 }
 
-function useTimerDurationFields(initial?: TimerDurations): {
+function useTimerDurationFields(
+  initial?: TimerDurations,
+  shortestWorkMinutes?: number,
+): {
   work: DurationField;
   rest: DurationField;
   durations: TimerDurations;
@@ -37,7 +40,7 @@ function useTimerDurationFields(initial?: TimerDurations): {
   const t = useTranslations();
   const defaults = useRememberedDurations();
   const { workMinutes, breakMinutes } = initial ?? defaults;
-  const work = useTimerLength("work", t("timer.workLabel"), workMinutes);
+  const work = useTimerLength("work", t("timer.workLabel"), workMinutes, shortestWorkMinutes);
   const rest = useTimerLength("break", t("timer.breakLabel"), breakMinutes);
   return {
     durations: { workMinutes: work.minutes, breakMinutes: rest.minutes },

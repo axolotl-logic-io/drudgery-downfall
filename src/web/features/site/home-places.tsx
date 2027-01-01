@@ -14,14 +14,14 @@ function HomePlaces(): JSX.Element {
         {t("home.heading")}
       </h1>
       <nav aria-label={t("sitePanel.placesLabel")} className="@container min-w-0 flex-1">
-        <ul className="flex flex-wrap items-center justify-center gap-x-1.5">
+        <ul className="flex flex-wrap items-center justify-center gap-x-1.5 @max-3xs:gap-x-0">
           {PLACES.map(({ href, icon, label }) => (
             <li
               className="flex items-center not-first:before:h-5 not-first:before:border-s not-first:before:border-line @max-sm:not-first:before:hidden"
               key={href}
             >
               <Link
-                className="flex min-h-target items-center gap-2 rounded-control px-3 font-heading text-lg text-foreground hover:underline hover:underline-offset-4 @max-sm:gap-1 @max-sm:px-1 @max-sm:text-base"
+                className="flex min-h-target items-center gap-2 rounded-control px-3 font-heading text-lg text-foreground hover:underline hover:underline-offset-4 @max-sm:gap-1 @max-sm:px-1 @max-sm:text-base @max-3xs:text-sm"
                 href={href}
               >
                 <Icon className="@max-xs:hidden" name={icon} />

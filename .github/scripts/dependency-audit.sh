@@ -51,7 +51,7 @@ repository_advisories() {
 case "${1:-}" in
   scan)
     status=0
-    mise run --quiet audit:dependencies -- --json > "$report" || status=$?
+    npm audit --package-lock-only --audit-level=info --include=dev --include=optional --include=peer --json > "$report" || status=$?
     # npm exits 1 for findings and for registry errors alike.
     if ! total="$(jq -er 'select(.auditReportVersion == 2 and (.vulnerabilities | type == "object")) | .metadata.vulnerabilities.total | numbers' "$report")"; then
       echo "::error::npm audit did not return an advisory report (exit $status)." >&2

@@ -6,7 +6,7 @@ import {
 } from "@/actions/features/quick-add/quick-add-actions.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
-import { readFeedbackTotals } from "@/server/features/experience/experience-reads.ts";
+import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { ReportExperienceTotal } from "@/web/features/experience/experience-feedback.tsx";
 import { FeedbackDialog } from "@/web/features/feedback/feedback-dialog.tsx";
 import { QuickAdd } from "@/web/features/quick-add/quick-add.tsx";
@@ -27,8 +27,10 @@ async function SiteHeader({
   const user = await currentUser();
   let links = <SiteLinks signedIn={false} />;
   let feedback = <ReportExperienceTotal />;
+  let gold: number | undefined;
   if (user !== undefined) {
-    const totals = await readFeedbackTotals(user.id);
+    const activity = await readActivityNow(user.id);
+    ({ gold } = activity);
     links = (
       <SiteLinks
         signedIn={true}
@@ -36,7 +38,7 @@ async function SiteHeader({
         quickAdd={<QuickAdd loadAction={listQuickAddGoalsAction} saveAction={saveQuickAddAction} />}
       />
     );
-    feedback = <ReportExperienceTotal snapshot={{ user: user.id, ...totals }} />;
+    feedback = <ReportExperienceTotal snapshot={{ user: user.id, ...activity.feedback }} />;
   }
   return (
     <>
@@ -45,6 +47,7 @@ async function SiteHeader({
           <SitePanel links={links} feedback={<FeedbackDialog sendAction={sendFeedbackAction} />} />
         }
         trail={trail}
+        gold={gold}
         showTimerPanel={showTimerPanel}
         goalId={goalId}
         timerFocus={timerFocus}

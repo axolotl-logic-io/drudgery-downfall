@@ -2,6 +2,7 @@ import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
 import { SAVED_INSTANT, TASK_RECORD } from "@/domain/features/passages/task-record.ts";
+import { SKIRMISH_ID } from "@/domain/features/skirmishes/skirmish.ts";
 import { GOAL_ID, USER_ID, type UserId } from "@/domain/shared/ids.ts";
 import { openGoal, savedInstant } from "@/server/features/experience/check-off-parts.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
@@ -24,6 +25,8 @@ const CHECK_OFF = z.object({
   earnedSource: z.string().nullable(),
   checkOffDay: z.iso.date().nullable(),
   recipients: z.array(USER_ID),
+  gold: z.number().int().default(0),
+  skirmishId: SKIRMISH_ID.nullable().default(null),
 });
 
 const PASSAGE_INVERSE = z.discriminatedUnion("kind", [
@@ -59,7 +62,8 @@ type InverseOf<Kind extends Inverse["kind"]> = Extract<Inverse, { kind: Kind }>;
 
 interface SavedChange {
   readonly version: number;
-  readonly healed?: readonly UserId[] | undefined;
+  /** Other people whose health or prizes this changed. */
+  readonly affected?: readonly UserId[];
 }
 
 const SAVED_VERSION = {

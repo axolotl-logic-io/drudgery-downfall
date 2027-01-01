@@ -1,8 +1,8 @@
 import { once } from "node:events";
 import process from "node:process";
-import { DatabaseInUseError, holdDatabase } from "#scripts/db/database-lock.ts";
-import { localDatabase } from "#scripts/db/database-names.mts";
-import { resetDatabase } from "#scripts/db/local-databases.ts";
+import { DatabaseInUseError, holdDatabase } from "@/cli/drudgery-db/shared/database-lock.ts";
+import { localDatabase } from "@/cli/drudgery-db/shared/database-names.mts";
+import { resetDatabase } from "@/cli/drudgery-db/shared/local-databases.ts";
 
 async function holdPlaywrightDatabase(): Promise<void> {
   const database = localDatabase("playwright");

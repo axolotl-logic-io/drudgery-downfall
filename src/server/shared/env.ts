@@ -12,7 +12,7 @@ function readRequired(name: string): string {
   const value = readIfSet(name);
   if (value === undefined) {
     throw new Error(
-      `${name} is not set. .env.example describes it. To make .env.local, run \`mise run setup\`.`,
+      `${name} is not set. .env.example describes it. To make .env.local, run \`npx drudgery-db setup\`.`,
     );
   }
   return value;

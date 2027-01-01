@@ -7,18 +7,20 @@ function givenBack(checkOff: NonNullable<InverseOf<"check">["checkOff"]>): SQL {
     check_off as (
       insert into events (
         id, user_id, event, goal_id, source, gained_at, recorded_at,
-        check_off_cadence, earned_goal_id, earned_source, check_off_day
+        check_off_cadence, earned_goal_id, earned_source, check_off_day,
+        gold, skirmish_id
       )
       select
         saved.id, "userId", event, "goalId", source, "gainedAt", "recordedAt",
         "checkOffCadence",
         (select id from goals where id = saved."earnedGoalId"),
-        "earnedSource", "checkOffDay"
+        "earnedSource", "checkOffDay", gold,
+        (select id from skirmishes where id = saved."skirmishId")
       from jsonb_to_recordset(${JSON.stringify([checkOff])}::jsonb) as saved (
         id uuid, "userId" uuid, event text, "goalId" uuid, source text,
         "gainedAt" timestamptz, "recordedAt" timestamptz,
         "checkOffCadence" text, "earnedGoalId" uuid, "earnedSource" text,
-        "checkOffDay" date
+        "checkOffDay" date, gold integer, "skirmishId" uuid
       )
         cross join ready
       on conflict do nothing

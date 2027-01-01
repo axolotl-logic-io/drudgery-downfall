@@ -1,6 +1,6 @@
 {
-  "id": "7441cd2b-a01a-4700-b121-d45f273d32b7",
-  "prevId": "a77da036-c4c0-467a-83eb-422c7b269666",
+  "id": "a77da036-c4c0-467a-83eb-422c7b269666",
+  "prevId": "65311422-f2b7-4f96-810d-f744952e034a",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -637,8 +637,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "goal_id": {
-          "name": "goal_id",
+        "grimoire_id": {
+          "name": "grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
@@ -649,8 +649,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "earned_goal_id": {
-          "name": "earned_goal_id",
+        "earned_grimoire_id": {
+          "name": "earned_grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
@@ -686,6 +686,19 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "gold": {
+          "name": "gold",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "skirmish_id": {
+          "name": "skirmish_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -710,11 +723,11 @@
           "method": "btree",
           "with": {}
         },
-        "events_goal_id_event_source_idx": {
-          "name": "events_goal_id_event_source_idx",
+        "events_grimoire_id_event_source_idx": {
+          "name": "events_grimoire_id_event_source_idx",
           "columns": [
             {
-              "expression": "goal_id",
+              "expression": "grimoire_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -736,6 +749,22 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "events_skirmish_id_idx": {
+          "name": "events_skirmish_id_idx",
+          "columns": [
+            {
+              "expression": "skirmish_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"events\".\"skirmish_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -752,12 +781,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "events_goal_id_goals_id_fk": {
-          "name": "events_goal_id_goals_id_fk",
+        "events_grimoire_id_grimoires_id_fk": {
+          "name": "events_grimoire_id_grimoires_id_fk",
           "tableFrom": "events",
-          "tableTo": "goals",
+          "tableTo": "grimoires",
           "columnsFrom": [
-            "goal_id"
+            "grimoire_id"
           ],
           "columnsTo": [
             "id"
@@ -765,12 +794,25 @@
           "onDelete": "set null",
           "onUpdate": "no action"
         },
-        "events_earned_goal_id_goals_id_fk": {
-          "name": "events_earned_goal_id_goals_id_fk",
+        "events_earned_grimoire_id_grimoires_id_fk": {
+          "name": "events_earned_grimoire_id_grimoires_id_fk",
           "tableFrom": "events",
-          "tableTo": "goals",
+          "tableTo": "grimoires",
           "columnsFrom": [
-            "earned_goal_id"
+            "earned_grimoire_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "events_skirmish_id_skirmishes_id_fk": {
+          "name": "events_skirmish_id_skirmishes_id_fk",
+          "tableFrom": "events",
+          "tableTo": "skirmishes",
+          "columnsFrom": [
+            "skirmish_id"
           ],
           "columnsTo": [
             "id"
@@ -1067,8 +1109,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.goal_invitations": {
-      "name": "goal_invitations",
+    "public.grimoire_invitations": {
+      "name": "grimoire_invitations",
       "schema": "",
       "columns": {
         "id": {
@@ -1078,8 +1120,8 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "goal_id": {
-          "name": "goal_id",
+        "grimoire_id": {
+          "name": "grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -1117,11 +1159,11 @@
         }
       },
       "indexes": {
-        "goal_invitations_goal_id_invitee_id_idx": {
-          "name": "goal_invitations_goal_id_invitee_id_idx",
+        "grimoire_invitations_grimoire_id_invitee_id_idx": {
+          "name": "grimoire_invitations_grimoire_id_invitee_id_idx",
           "columns": [
             {
-              "expression": "goal_id",
+              "expression": "grimoire_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1138,8 +1180,8 @@
           "method": "btree",
           "with": {}
         },
-        "goal_invitations_invitee_id_idx": {
-          "name": "goal_invitations_invitee_id_idx",
+        "grimoire_invitations_invitee_id_idx": {
+          "name": "grimoire_invitations_invitee_id_idx",
           "columns": [
             {
               "expression": "invitee_id",
@@ -1155,12 +1197,12 @@
         }
       },
       "foreignKeys": {
-        "goal_invitations_goal_id_goals_id_fk": {
-          "name": "goal_invitations_goal_id_goals_id_fk",
-          "tableFrom": "goal_invitations",
-          "tableTo": "goals",
+        "grimoire_invitations_grimoire_id_grimoires_id_fk": {
+          "name": "grimoire_invitations_grimoire_id_grimoires_id_fk",
+          "tableFrom": "grimoire_invitations",
+          "tableTo": "grimoires",
           "columnsFrom": [
-            "goal_id"
+            "grimoire_id"
           ],
           "columnsTo": [
             "id"
@@ -1168,9 +1210,9 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "goal_invitations_invitee_id_users_id_fk": {
-          "name": "goal_invitations_invitee_id_users_id_fk",
-          "tableFrom": "goal_invitations",
+        "grimoire_invitations_invitee_id_users_id_fk": {
+          "name": "grimoire_invitations_invitee_id_users_id_fk",
+          "tableFrom": "grimoire_invitations",
           "tableTo": "users",
           "columnsFrom": [
             "invitee_id"
@@ -1181,9 +1223,9 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "goal_invitations_inviter_id_users_id_fk": {
-          "name": "goal_invitations_inviter_id_users_id_fk",
-          "tableFrom": "goal_invitations",
+        "grimoire_invitations_inviter_id_users_id_fk": {
+          "name": "grimoire_invitations_inviter_id_users_id_fk",
+          "tableFrom": "grimoire_invitations",
           "tableTo": "users",
           "columnsFrom": [
             "inviter_id"
@@ -1197,8 +1239,8 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "goal_invitations_token_hash_unique": {
-          "name": "goal_invitations_token_hash_unique",
+        "grimoire_invitations_token_hash_unique": {
+          "name": "grimoire_invitations_token_hash_unique",
           "nullsNotDistinct": false,
           "columns": [
             "token_hash"
@@ -1207,19 +1249,19 @@
       },
       "policies": {},
       "checkConstraints": {
-        "goal_invitations_link_complete": {
-          "name": "goal_invitations_link_complete",
-          "value": "(\"goal_invitations\".\"token_hash\" is null) = (\"goal_invitations\".\"link_expires_at\" is null)"
+        "grimoire_invitations_link_complete": {
+          "name": "grimoire_invitations_link_complete",
+          "value": "(\"grimoire_invitations\".\"token_hash\" is null) = (\"grimoire_invitations\".\"link_expires_at\" is null)"
         }
       },
       "isRLSEnabled": false
     },
-    "public.goal_members": {
-      "name": "goal_members",
+    "public.grimoire_members": {
+      "name": "grimoire_members",
       "schema": "",
       "columns": {
-        "goal_id": {
-          "name": "goal_id",
+        "grimoire_id": {
+          "name": "grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -1239,11 +1281,11 @@
         }
       },
       "indexes": {
-        "goal_members_goal_id_user_id_idx": {
-          "name": "goal_members_goal_id_user_id_idx",
+        "grimoire_members_grimoire_id_user_id_idx": {
+          "name": "grimoire_members_grimoire_id_user_id_idx",
           "columns": [
             {
-              "expression": "goal_id",
+              "expression": "grimoire_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1260,8 +1302,8 @@
           "method": "btree",
           "with": {}
         },
-        "goal_members_user_id_idx": {
-          "name": "goal_members_user_id_idx",
+        "grimoire_members_user_id_idx": {
+          "name": "grimoire_members_user_id_idx",
           "columns": [
             {
               "expression": "user_id",
@@ -1277,12 +1319,12 @@
         }
       },
       "foreignKeys": {
-        "goal_members_goal_id_goals_id_fk": {
-          "name": "goal_members_goal_id_goals_id_fk",
-          "tableFrom": "goal_members",
-          "tableTo": "goals",
+        "grimoire_members_grimoire_id_grimoires_id_fk": {
+          "name": "grimoire_members_grimoire_id_grimoires_id_fk",
+          "tableFrom": "grimoire_members",
+          "tableTo": "grimoires",
           "columnsFrom": [
-            "goal_id"
+            "grimoire_id"
           ],
           "columnsTo": [
             "id"
@@ -1290,9 +1332,9 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "goal_members_user_id_users_id_fk": {
-          "name": "goal_members_user_id_users_id_fk",
-          "tableFrom": "goal_members",
+        "grimoire_members_user_id_users_id_fk": {
+          "name": "grimoire_members_user_id_users_id_fk",
+          "tableFrom": "grimoire_members",
           "tableTo": "users",
           "columnsFrom": [
             "user_id"
@@ -1310,8 +1352,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.goal_pins": {
-      "name": "goal_pins",
+    "public.grimoire_pins": {
+      "name": "grimoire_pins",
       "schema": "",
       "columns": {
         "user_id": {
@@ -1320,8 +1362,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "goal_id": {
-          "name": "goal_id",
+        "grimoire_id": {
+          "name": "grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -1346,11 +1388,11 @@
         }
       },
       "indexes": {
-        "goal_pins_goal_id_idx": {
-          "name": "goal_pins_goal_id_idx",
+        "grimoire_pins_grimoire_id_idx": {
+          "name": "grimoire_pins_grimoire_id_idx",
           "columns": [
             {
-              "expression": "goal_id",
+              "expression": "grimoire_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1363,9 +1405,9 @@
         }
       },
       "foreignKeys": {
-        "goal_pins_user_id_users_id_fk": {
-          "name": "goal_pins_user_id_users_id_fk",
-          "tableFrom": "goal_pins",
+        "grimoire_pins_user_id_users_id_fk": {
+          "name": "grimoire_pins_user_id_users_id_fk",
+          "tableFrom": "grimoire_pins",
           "tableTo": "users",
           "columnsFrom": [
             "user_id"
@@ -1376,12 +1418,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "goal_pins_goal_id_goals_id_fk": {
-          "name": "goal_pins_goal_id_goals_id_fk",
-          "tableFrom": "goal_pins",
-          "tableTo": "goals",
+        "grimoire_pins_grimoire_id_grimoires_id_fk": {
+          "name": "grimoire_pins_grimoire_id_grimoires_id_fk",
+          "tableFrom": "grimoire_pins",
+          "tableTo": "grimoires",
           "columnsFrom": [
-            "goal_id"
+            "grimoire_id"
           ],
           "columnsTo": [
             "id"
@@ -1392,12 +1434,12 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "goal_pins_user_id_goal_id_unique": {
-          "name": "goal_pins_user_id_goal_id_unique",
+        "grimoire_pins_user_id_grimoire_id_unique": {
+          "name": "grimoire_pins_user_id_grimoire_id_unique",
           "nullsNotDistinct": false,
           "columns": [
             "user_id",
-            "goal_id"
+            "grimoire_id"
           ]
         }
       },
@@ -1405,8 +1447,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.goal_status_changes": {
-      "name": "goal_status_changes",
+    "public.grimoire_status_changes": {
+      "name": "grimoire_status_changes",
       "schema": "",
       "columns": {
         "id": {
@@ -1416,8 +1458,8 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "goal_id": {
-          "name": "goal_id",
+        "grimoire_id": {
+          "name": "grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -1437,11 +1479,11 @@
         }
       },
       "indexes": {
-        "goal_status_changes_goal_id_changed_at_idx": {
-          "name": "goal_status_changes_goal_id_changed_at_idx",
+        "grimoire_status_changes_grimoire_id_changed_at_idx": {
+          "name": "grimoire_status_changes_grimoire_id_changed_at_idx",
           "columns": [
             {
-              "expression": "goal_id",
+              "expression": "grimoire_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1460,12 +1502,12 @@
         }
       },
       "foreignKeys": {
-        "goal_status_changes_goal_id_goals_id_fk": {
-          "name": "goal_status_changes_goal_id_goals_id_fk",
-          "tableFrom": "goal_status_changes",
-          "tableTo": "goals",
+        "grimoire_status_changes_grimoire_id_grimoires_id_fk": {
+          "name": "grimoire_status_changes_grimoire_id_grimoires_id_fk",
+          "tableFrom": "grimoire_status_changes",
+          "tableTo": "grimoires",
           "columnsFrom": [
-            "goal_id"
+            "grimoire_id"
           ],
           "columnsTo": [
             "id"
@@ -1478,15 +1520,15 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
-        "goal_status_changes_status_valid": {
-          "name": "goal_status_changes_status_valid",
-          "value": "\"goal_status_changes\".\"status\" in ('active', 'deleted')"
+        "grimoire_status_changes_status_valid": {
+          "name": "grimoire_status_changes_status_valid",
+          "value": "\"grimoire_status_changes\".\"status\" in ('active', 'deleted')"
         }
       },
       "isRLSEnabled": false
     },
-    "public.goals": {
-      "name": "goals",
+    "public.grimoires": {
+      "name": "grimoires",
       "schema": "",
       "columns": {
         "id": {
@@ -1537,8 +1579,8 @@
         }
       },
       "indexes": {
-        "goals_user_id_idx": {
-          "name": "goals_user_id_idx",
+        "grimoires_user_id_idx": {
+          "name": "grimoires_user_id_idx",
           "columns": [
             {
               "expression": "user_id",
@@ -1554,9 +1596,9 @@
         }
       },
       "foreignKeys": {
-        "goals_user_id_users_id_fk": {
-          "name": "goals_user_id_users_id_fk",
-          "tableFrom": "goals",
+        "grimoires_user_id_users_id_fk": {
+          "name": "grimoires_user_id_users_id_fk",
+          "tableFrom": "grimoires",
           "tableTo": "users",
           "columnsFrom": [
             "user_id"
@@ -1572,17 +1614,17 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
-        "goals_name_valid": {
-          "name": "goals_name_valid",
-          "value": "\"goals\".\"name\" = btrim(\"goals\".\"name\") and char_length(\"goals\".\"name\") between 1 and 80 and \"goals\".\"name\" !~ U&'[\\0001-\\001F\\007F-\\009F\\2028\\2029]'"
+        "grimoires_name_valid": {
+          "name": "grimoires_name_valid",
+          "value": "\"grimoires\".\"name\" = btrim(\"grimoires\".\"name\") and char_length(\"grimoires\".\"name\") between 1 and 80 and \"grimoires\".\"name\" !~ U&'[\\0001-\\001F\\007F-\\009F\\2028\\2029]'"
         },
-        "goals_starting_context_valid": {
-          "name": "goals_starting_context_valid",
-          "value": "\"goals\".\"starting_context\" is null or char_length(\"goals\".\"starting_context\") <= 2000"
+        "grimoires_starting_context_valid": {
+          "name": "grimoires_starting_context_valid",
+          "value": "\"grimoires\".\"starting_context\" is null or char_length(\"grimoires\".\"starting_context\") <= 2000"
         },
-        "goals_status_valid": {
-          "name": "goals_status_valid",
-          "value": "\"goals\".\"status\" in ('active', 'deleted')"
+        "grimoires_status_valid": {
+          "name": "grimoires_status_valid",
+          "value": "\"grimoires\".\"status\" in ('active', 'deleted')"
         }
       },
       "isRLSEnabled": false
@@ -2974,8 +3016,8 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "goal_id": {
-          "name": "goal_id",
+        "grimoire_id": {
+          "name": "grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -3025,11 +3067,11 @@
         }
       },
       "indexes": {
-        "passages_goal_id_position_idx": {
-          "name": "passages_goal_id_position_idx",
+        "passages_grimoire_id_position_idx": {
+          "name": "passages_grimoire_id_position_idx",
           "columns": [
             {
-              "expression": "goal_id",
+              "expression": "grimoire_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -3046,11 +3088,11 @@
           "method": "btree",
           "with": {}
         },
-        "passages_goal_id_name_idx": {
-          "name": "passages_goal_id_name_idx",
+        "passages_grimoire_id_name_idx": {
+          "name": "passages_grimoire_id_name_idx",
           "columns": [
             {
-              "expression": "goal_id",
+              "expression": "grimoire_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -3069,12 +3111,12 @@
         }
       },
       "foreignKeys": {
-        "passages_goal_id_goals_id_fk": {
-          "name": "passages_goal_id_goals_id_fk",
+        "passages_grimoire_id_grimoires_id_fk": {
+          "name": "passages_grimoire_id_grimoires_id_fk",
           "tableFrom": "passages",
-          "tableTo": "goals",
+          "tableTo": "grimoires",
           "columnsFrom": [
-            "goal_id"
+            "grimoire_id"
           ],
           "columnsTo": [
             "id"
@@ -3085,11 +3127,11 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "passages_goal_id_id_unique": {
-          "name": "passages_goal_id_id_unique",
+        "passages_grimoire_id_id_unique": {
+          "name": "passages_grimoire_id_id_unique",
           "nullsNotDistinct": false,
           "columns": [
-            "goal_id",
+            "grimoire_id",
             "id"
           ]
         }
@@ -3122,8 +3164,8 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "goal_id": {
-          "name": "goal_id",
+        "grimoire_id": {
+          "name": "grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -3221,11 +3263,11 @@
           "method": "btree",
           "with": {}
         },
-        "tasks_goal_id_task_number_idx": {
-          "name": "tasks_goal_id_task_number_idx",
+        "tasks_grimoire_id_task_number_idx": {
+          "name": "tasks_grimoire_id_task_number_idx",
           "columns": [
             {
-              "expression": "goal_id",
+              "expression": "grimoire_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -3244,16 +3286,16 @@
         }
       },
       "foreignKeys": {
-        "tasks_goal_id_passage_id_passages_goal_id_id_fk": {
-          "name": "tasks_goal_id_passage_id_passages_goal_id_id_fk",
+        "tasks_grimoire_id_passage_id_passages_grimoire_id_id_fk": {
+          "name": "tasks_grimoire_id_passage_id_passages_grimoire_id_id_fk",
           "tableFrom": "tasks",
           "tableTo": "passages",
           "columnsFrom": [
-            "goal_id",
+            "grimoire_id",
             "passage_id"
           ],
           "columnsTo": [
-            "goal_id",
+            "grimoire_id",
             "id"
           ],
           "onDelete": "cascade",
@@ -3718,8 +3760,8 @@
       "name": "tally_days",
       "schema": "",
       "columns": {
-        "goal_id": {
-          "name": "goal_id",
+        "grimoire_id": {
+          "name": "grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -3765,11 +3807,11 @@
           "method": "btree",
           "with": {}
         },
-        "tally_days_goal_id_idx": {
-          "name": "tally_days_goal_id_idx",
+        "tally_days_grimoire_id_idx": {
+          "name": "tally_days_grimoire_id_idx",
           "columns": [
             {
-              "expression": "goal_id",
+              "expression": "grimoire_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -3782,12 +3824,12 @@
         }
       },
       "foreignKeys": {
-        "tally_days_goal_id_goals_id_fk": {
-          "name": "tally_days_goal_id_goals_id_fk",
+        "tally_days_grimoire_id_grimoires_id_fk": {
+          "name": "tally_days_grimoire_id_grimoires_id_fk",
           "tableFrom": "tally_days",
-          "tableTo": "goals",
+          "tableTo": "grimoires",
           "columnsFrom": [
-            "goal_id"
+            "grimoire_id"
           ],
           "columnsTo": [
             "id"
@@ -3927,8 +3969,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "goal_id": {
-          "name": "goal_id",
+        "grimoire_id": {
+          "name": "grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
@@ -4053,11 +4095,11 @@
           "method": "btree",
           "with": {}
         },
-        "error_events_goal_id_idx": {
-          "name": "error_events_goal_id_idx",
+        "error_events_grimoire_id_idx": {
+          "name": "error_events_grimoire_id_idx",
           "columns": [
             {
-              "expression": "goal_id",
+              "expression": "grimoire_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -4096,12 +4138,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "error_events_goal_id_goals_id_fk": {
-          "name": "error_events_goal_id_goals_id_fk",
+        "error_events_grimoire_id_grimoires_id_fk": {
+          "name": "error_events_grimoire_id_grimoires_id_fk",
           "tableFrom": "error_events",
-          "tableTo": "goals",
+          "tableTo": "grimoires",
           "columnsFrom": [
-            "goal_id"
+            "grimoire_id"
           ],
           "columnsTo": [
             "id"
@@ -4250,8 +4292,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "goal_id": {
-          "name": "goal_id",
+        "grimoire_id": {
+          "name": "grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
@@ -4385,11 +4427,11 @@
           "method": "btree",
           "with": {}
         },
-        "action_events_goal_id_idx": {
-          "name": "action_events_goal_id_idx",
+        "action_events_grimoire_id_idx": {
+          "name": "action_events_grimoire_id_idx",
           "columns": [
             {
-              "expression": "goal_id",
+              "expression": "grimoire_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -4445,12 +4487,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "action_events_goal_id_goals_id_fk": {
-          "name": "action_events_goal_id_goals_id_fk",
+        "action_events_grimoire_id_grimoires_id_fk": {
+          "name": "action_events_grimoire_id_grimoires_id_fk",
           "tableFrom": "action_events",
-          "tableTo": "goals",
+          "tableTo": "grimoires",
           "columnsFrom": [
-            "goal_id"
+            "grimoire_id"
           ],
           "columnsTo": [
             "id"
@@ -4659,8 +4701,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "goal_id": {
-          "name": "goal_id",
+        "grimoire_id": {
+          "name": "grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
@@ -4757,11 +4799,11 @@
           "method": "btree",
           "with": {}
         },
-        "page_views_goal_id_idx": {
-          "name": "page_views_goal_id_idx",
+        "page_views_grimoire_id_idx": {
+          "name": "page_views_grimoire_id_idx",
           "columns": [
             {
-              "expression": "goal_id",
+              "expression": "grimoire_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -4802,12 +4844,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "page_views_goal_id_goals_id_fk": {
-          "name": "page_views_goal_id_goals_id_fk",
+        "page_views_grimoire_id_grimoires_id_fk": {
+          "name": "page_views_grimoire_id_grimoires_id_fk",
           "tableFrom": "page_views",
-          "tableTo": "goals",
+          "tableTo": "grimoires",
           "columnsFrom": [
-            "goal_id"
+            "grimoire_id"
           ],
           "columnsTo": [
             "id"
@@ -5013,6 +5055,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "skirmish_pins": {
+          "name": "skirmish_pins",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {},
@@ -5186,8 +5234,8 @@
           "primaryKey": true,
           "notNull": true
         },
-        "goal_id": {
-          "name": "goal_id",
+        "grimoire_id": {
+          "name": "grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -5270,11 +5318,11 @@
           "tableFrom": "zotero_passages",
           "tableTo": "passages",
           "columnsFrom": [
-            "goal_id",
+            "grimoire_id",
             "passage_id"
           ],
           "columnsTo": [
-            "goal_id",
+            "grimoire_id",
             "id"
           ],
           "onDelete": "cascade",
@@ -5307,8 +5355,8 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "goal_id": {
-          "name": "goal_id",
+        "grimoire_id": {
+          "name": "grimoire_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -5433,11 +5481,11 @@
           "tableFrom": "zotero_references",
           "tableTo": "passages",
           "columnsFrom": [
-            "goal_id",
+            "grimoire_id",
             "passage_id"
           ],
           "columnsTo": [
-            "goal_id",
+            "grimoire_id",
             "id"
           ],
           "onDelete": "cascade",
@@ -5446,6 +5494,391 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.potions": {
+      "name": "potions",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "price": {
+          "name": "price",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bought_at": {
+          "name": "bought_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "used_at": {
+          "name": "used_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "used_on": {
+          "name": "used_on",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "restored": {
+          "name": "restored",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "skirmish_id": {
+          "name": "skirmish_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "potions_owner_id_idx": {
+          "name": "potions_owner_id_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "potions_used_on_idx": {
+          "name": "potions_used_on_idx",
+          "columns": [
+            {
+              "expression": "used_on",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "potions_skirmish_id_idx": {
+          "name": "potions_skirmish_id_idx",
+          "columns": [
+            {
+              "expression": "skirmish_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "potions_owner_id_users_id_fk": {
+          "name": "potions_owner_id_users_id_fk",
+          "tableFrom": "potions",
+          "tableTo": "users",
+          "columnsFrom": [
+            "owner_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "potions_used_on_users_id_fk": {
+          "name": "potions_used_on_users_id_fk",
+          "tableFrom": "potions",
+          "tableTo": "users",
+          "columnsFrom": [
+            "used_on"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "potions_skirmish_id_skirmishes_id_fk": {
+          "name": "potions_skirmish_id_skirmishes_id_fk",
+          "tableFrom": "potions",
+          "tableTo": "skirmishes",
+          "columnsFrom": [
+            "skirmish_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.skirmish_fighters": {
+      "name": "skirmish_fighters",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "skirmish_id": {
+          "name": "skirmish_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nickname": {
+          "name": "nickname",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "joined_at": {
+          "name": "joined_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "left_at": {
+          "name": "left_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_removed": {
+          "name": "is_removed",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {
+        "skirmish_fighters_user_id_joined_at_idx": {
+          "name": "skirmish_fighters_user_id_joined_at_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "joined_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "skirmish_fighters_one_open_stay_idx": {
+          "name": "skirmish_fighters_one_open_stay_idx",
+          "columns": [
+            {
+              "expression": "skirmish_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"skirmish_fighters\".\"left_at\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "skirmish_fighters_skirmish_id_skirmishes_id_fk": {
+          "name": "skirmish_fighters_skirmish_id_skirmishes_id_fk",
+          "tableFrom": "skirmish_fighters",
+          "tableTo": "skirmishes",
+          "columnsFrom": [
+            "skirmish_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "skirmish_fighters_user_id_users_id_fk": {
+          "name": "skirmish_fighters_user_id_users_id_fk",
+          "tableFrom": "skirmish_fighters",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "skirmish_fighters_nickname_valid": {
+          "name": "skirmish_fighters_nickname_valid",
+          "value": "\"skirmish_fighters\".\"nickname\" = btrim(\"skirmish_fighters\".\"nickname\") and char_length(\"skirmish_fighters\".\"nickname\") between 1 and 24 and \"skirmish_fighters\".\"nickname\" !~ U&'[\\000A\\000D\\2028\\2029]'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.skirmishes": {
+      "name": "skirmishes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "host_id": {
+          "name": "host_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "monster": {
+          "name": "monster",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "work_minutes": {
+          "name": "work_minutes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "break_minutes": {
+          "name": "break_minutes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_open": {
+          "name": "is_open",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ended_at": {
+          "name": "ended_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "outcome": {
+          "name": "outcome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "skirmishes_host_id_users_id_fk": {
+          "name": "skirmishes_host_id_users_id_fk",
+          "tableFrom": "skirmishes",
+          "tableTo": "users",
+          "columnsFrom": [
+            "host_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "skirmishes_code_unique": {
+          "name": "skirmishes_code_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "code"
+          ]
+        }
+      },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false

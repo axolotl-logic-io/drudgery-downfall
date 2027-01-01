@@ -1,0 +1,42 @@
+@theme inline {
+  --color-monster-surface: var(--monster-portrait-surface);
+  --color-sidebar-surface: var(--sidebar-surface);
+  --grid-template-columns-skirmish-entry: minmax(0, 5fr) minmax(0, 7fr);
+  --text-poster-name: 3rem;
+  --text-poster-name--line-height: 1.1;
+  --text-poster-name-phone: 2.125rem;
+  --text-poster-name-phone--line-height: 1.1;
+  --text-skirmish-countdown: 3.5rem;
+  --text-skirmish-countdown--line-height: 1;
+  --text-skirmish-countdown-phone: 2.875rem;
+  --text-skirmish-countdown-phone--line-height: 1;
+  --spacing-battle-log: 20rem;
+  --spacing-page-bleed: calc(-1 * (var(--page-column-margin) + var(--page-column-wide-gutter)));
+  --spacing-page-start: calc(-1 * var(--page-frame-top));
+
+  /* The stream view is drawn for 1920 by 1080, and scales to the screen. */
+  --grid-template-columns-stream: minmax(0, 1fr) calc(700 * var(--stream-unit));
+  --text-stream-title: calc(92 * var(--stream-unit));
+  --text-stream-title--line-height: 1.1;
+  --text-stream-timer: calc(150 * var(--stream-unit));
+  --text-stream-timer--line-height: 1;
+  --text-stream-link: calc(46 * var(--stream-unit));
+  --text-stream-link--line-height: 1.25;
+  --text-stream-heading: calc(34 * var(--stream-unit));
+  --text-stream-heading--line-height: 1.4;
+  --text-stream-body: calc(30 * var(--stream-unit));
+  --text-stream-body--line-height: 1.5;
+}
+
+/* Paints the band to both edges of the window without widening the page. */
+@utility skirmish-band-* {
+  border-image:
+    linear-gradient(to top, var(--line) var(--line-width), --value(--color-*) var(--line-width))
+    fill 0 / 0 / 0 100vw;
+}
+
+@utility skirmish-stream {
+  --stream-unit: min(100vw / 1920, 100vh / 1080);
+  --spacing: calc(4 * var(--stream-unit));
+  --health-meter-height: calc(26 * var(--stream-unit));
+}

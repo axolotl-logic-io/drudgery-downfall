@@ -1,4 +1,7 @@
 import { and, eq, type SQL, sql } from "drizzle-orm";
+import { GOLD_DROP } from "@/data/features/potions/potions.ts";
+import type { GoldDrop } from "@/domain/features/potions/potions.ts";
+import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
@@ -31,11 +34,24 @@ const SAVED_CHECK_OFF: SQL = sql`
       'earnedGoalId', earned_goal_id,
       'earnedSource', earned_source,
       'checkOffDay', check_off_day,
-      'recipients', array(select user_id from healing order by user_id)
+      'gold', gold,
+      'skirmishId', skirmish_id,
+      'recipients', array(
+        select user_id from shared_healing where event_id = check_off.id order by user_id
+      )
     ) as saved
     from check_off
   )
 `;
+
+function droppedGold({ oneIn, least, most }: GoldDrop): SQL {
+  return sql`
+    case when random() * ${oneIn}::int < 1
+      then ${least}::int + floor(random() * ${most - least + 1}::int)::int
+      else 0
+    end
+  `;
+}
 
 interface NewCheckOff {
   readonly source: string | SQL;
@@ -44,37 +60,26 @@ interface NewCheckOff {
   readonly recordedAt?: SQL;
   /** Only for a check-off made later than the day it is for. */
   readonly day?: LocalDate | undefined;
+  /** The skirmish whose monster this hits. */
+  readonly skirmish?: SkirmishId | undefined;
 }
 
 function newCheckOff(
   user: UserId,
-  { source, cadence, gainedAt = sql`now()`, recordedAt = sql`now()`, day }: NewCheckOff,
+  { source, cadence, gainedAt = sql`now()`, recordedAt = sql`now()`, day, skirmish }: NewCheckOff,
 ): SQL {
   return sql`
     check_off as (
       insert into events (
         user_id, event, goal_id, source,
-        check_off_cadence, gained_at, recorded_at, check_off_day
+        check_off_cadence, gained_at, recorded_at, check_off_day, gold, skirmish_id
       )
       select
         ${user}::uuid, 'checking-off', id, ${source},
-        ${cadence ?? null}, ${gainedAt}, ${recordedAt},
-        ${day ?? null}::date
+        ${cadence ?? null}, ${gainedAt}, ${recordedAt}, ${day ?? null}::date,
+        ${droppedGold(GOLD_DROP)}, ${skirmish ?? null}::uuid
       from open_goal
       returning *
-    ),
-    healing as (
-      insert into shared_healing (user_id, event_id)
-      select person.user_id, check_off.id
-      from check_off cross join (
-        select user_id from open_goal
-        union all
-        select user_id from goal_members
-        where goal_id = (select id from open_goal)
-      ) as person
-      where check_off.check_off_cadence is not null
-        and person.user_id <> check_off.user_id
-      returning user_id
     ),
     ${SAVED_CHECK_OFF}
   `;
@@ -99,10 +104,6 @@ function takenBackCheckOff(
         limit 1
       )
       returning *
-    ),
-    healing as (
-      select user_id from shared_healing
-      where event_id = (select id from check_off)
     ),
     ${SAVED_CHECK_OFF}
   `;

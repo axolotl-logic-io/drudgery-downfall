@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
 import ts from "typescript";
 import type { Plugin } from "vite";
-import { ROOT } from "#scripts/repository-root.mts";
+import { ROOT } from "../src/cli/base/repository-root.mts";
 
 const ACTIONS_DIRECTORY = join(ROOT, "src/actions");
 const SERVER_DIRECTIVE = "use server";

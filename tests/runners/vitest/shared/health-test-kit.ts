@@ -1,10 +1,10 @@
 import { GLUTTON } from "#tests/shared/fight-view-test-kit.ts";
-import type { EventCounts } from "@/domain/features/experience/experience.ts";
 import { FIGHT_ID, type Fight } from "@/domain/features/fights/fight.ts";
 import type {
   Activity,
   ActivityFacts,
   ActivityReplay,
+  Belongings,
   EssayWords,
   RecordedEvent,
   WatchedTask,
@@ -92,20 +92,26 @@ function sampleFight(startedAt: Date): Fight {
 function sampleReplay({
   counts = NO_EVENTS,
   ...rest
-}: Partial<ActivityFacts & { readonly counts: EventCounts }>): ActivityReplay {
+}: Partial<ActivityFacts & Pick<Belongings, "counts">>): ActivityReplay {
   const facts: ActivityFacts = {
     now: NOW,
     since: SINCE,
     timeZone: "UTC",
     events: [],
-    receivedHealing: [],
+    healing: [],
     tasks: [],
     words: [],
     activeEssays: 0,
     fights: [],
+    skirmishes: [],
     ...rest,
   };
-  return replayActivity(facts, counts);
+  return replayActivity(facts, {
+    counts,
+    goldFound: 0,
+    goldSpent: 0,
+    potions: { healing: 0, resurrection: 0 },
+  });
 }
 
 function sampleActivity(facts: Parameters<typeof sampleReplay>[0] = {}): Activity {

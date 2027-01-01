@@ -1,11 +1,10 @@
 import { and, eq, type SQL, type SQLWrapper, sql, type WithSubquery } from "drizzle-orm";
 import { alias, QueryBuilder } from "drizzle-orm/pg-core";
 import type { GoalStatus } from "@/domain/features/goals/goal-status.ts";
-import type { UserId } from "@/domain/shared/ids.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { goalStatusFor } from "@/server/shared/db/goal-status-for.ts";
 import { dateInTimeZone } from "@/server/shared/db/goal-today.ts";
-import { goalOpenTo } from "@/server/shared/db/owner-scope.ts";
+import { goalOpenTo, type UserRef } from "@/server/shared/db/owner-scope.ts";
 import type { NamedSelect } from "@/server/shared/db/read-rows.ts";
 import { isAnyOf, type StatementPart, statementPart } from "@/server/shared/db/statement-part.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
@@ -34,7 +33,7 @@ const OPEN_FIELDS = {
 // `openGoals` gives the status that the goal has for one person.
 const OPEN_GOALS: StatementPart<typeof OPEN_FIELDS> = statementPart("open_goal", OPEN_FIELDS);
 
-function openGoals(user: UserId): WithSubquery {
+function openGoals(user: UserRef): WithSubquery {
   const fields = { ...OPEN_FIELDS, status: goalStatusFor(user) };
   return statementPart("open_goal", fields).as((select) =>
     select.from(goals).innerJoin(owner, eq(owner.id, goals.userId)).where(goalOpenTo(user)),

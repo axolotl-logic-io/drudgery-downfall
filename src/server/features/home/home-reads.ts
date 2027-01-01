@@ -12,10 +12,10 @@ import {
   homePartsColumn,
   itemRecordsColumn,
 } from "@/server/features/home/home-item-reads.ts";
-import { homePins } from "@/server/features/home/home-pins.ts";
 import { snoozesColumn } from "@/server/features/inbox/snooze-reads.ts";
 import { usualPlacesColumn } from "@/server/features/inbox/usual-order-reads.ts";
 import { movesColumn, toMoveChoices } from "@/server/features/passages/passage-move-reads.ts";
+import { HOME_PAGE, widgetPins } from "@/server/features/pins/widget-pins.ts";
 import {
   lastAddedColumn,
   TASK_PASSAGES_COLUMN,
@@ -67,10 +67,10 @@ async function readHome(user: UserId, at?: Date): Promise<Home> {
       }
       keepRead(user, row.goalIds, {
         secondsLeft: row.secondsLeft ?? undefined,
-        ownReads: ["home-pins", "snoozes"],
+        ownReads: [HOME_PAGE.read, "snoozes"],
       });
       return {
-        pins: homePins(row.pins),
+        pins: widgetPins(HOME_PAGE, row.pins),
         goals: row.goals,
         tasks: row.tasks,
         parts: row.parts,

@@ -7,7 +7,7 @@ import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
 import { goals } from "./goals.ts";
 
 // A label groups habits, tasks and tallies in a goal. A label that was a
-// passage before 0163 keeps that passage's ID.
+// passage before 0164 keeps that passage's ID.
 const goalLabels = pgTable(
   "goal_labels",
   {

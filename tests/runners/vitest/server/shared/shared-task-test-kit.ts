@@ -6,7 +6,7 @@ import type { User } from "@/domain/features/accounts/user.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import { events, sharedHealing } from "@/server/shared/db/tables/events.ts";
+import { events } from "@/server/shared/db/tables/events.ts";
 import { fromPassage, type Morning, morning } from "./morning-test-kit.ts";
 
 interface SharedTask extends Morning {
@@ -33,13 +33,10 @@ async function checkedByMember(shared: SharedTask, isCheckedOff: boolean): Promi
   return written.version;
 }
 
-async function checkOffsIn(
-  goal: Goal,
-): Promise<{ readonly by: string; readonly healed: string | null }[]> {
+async function checkOffsIn(goal: Goal): Promise<{ readonly by: string }[]> {
   return await getDb()
-    .select({ by: events.userId, healed: sharedHealing.userId })
+    .select({ by: events.userId })
     .from(events)
-    .leftJoin(sharedHealing, eq(sharedHealing.eventId, events.id))
     .where(and(eq(events.goalId, goal.id), eq(events.event, "checking-off")));
 }
 

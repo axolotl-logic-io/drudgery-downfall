@@ -42,21 +42,11 @@ describe("a check-off by one member", () => {
 
     await fromHome(owner, shared, true, yesterday);
 
-    await expect(checkOffsIn(goal)).resolves.toStrictEqual([{ by: owner.id, healed: member.id }]);
+    await expect(checkOffsIn(goal)).resolves.toStrictEqual([{ by: owner.id }]);
 
     await fromHome(member, shared, false, yesterday);
 
     await expect(checkOffsIn(goal)).resolves.toStrictEqual([]);
-  });
-
-  test("heals no one else when the task does not repeat", async () => {
-    const shared = await sharedTask();
-    const { owner, member, goal } = shared;
-    const task = await testData(owner).task(goal, "Buy a mat");
-
-    await fromPassage(member, shared, true, task);
-
-    await expect(checkOffsIn(goal)).resolves.toStrictEqual([{ by: member.id, healed: null }]);
   });
 });
 

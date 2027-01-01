@@ -10,9 +10,6 @@ on:
 permissions:
   contents: read
 
-env:
-  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
-
 concurrency:
   group: ${{ github.workflow }}-${{ (github.event.action == 'edited' && !github.event.changes.base && github.run_id) || github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -25,7 +22,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: ["vitest:node", "vitest:server", "vitest:browser", storybook]
+        include:
+          - { suite: "vitest:node", project: node }
+          - { suite: "vitest:server", project: server }
+          - { suite: "vitest:browser", project: "browser*" }
+          - { suite: storybook, project: storybook }
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -39,12 +40,11 @@ jobs:
       - if: matrix.suite == 'vitest:server'
         run: docker compose --file compose.test-db.yml up --detach --wait
 
-      - run: mise run test:reword
+      - run: npx reword-messages
 
-      - run: mise run "test:$SUITE"
+      - run: npx vitest run --project "$PROJECT" --reporter=default
         env:
-          MISE_TASK_SKIP_DEPENDS: 1
-          SUITE: ${{ matrix.suite }}
+          PROJECT: ${{ matrix.project }}
 
   test-reworded-playwright:
     name: test-reworded playwright shard ${{ matrix.shard }}
@@ -65,12 +65,11 @@ jobs:
 
       - run: docker compose --file compose.test-db.yml up --detach --wait
 
-      - run: mise run test:reword
+      - run: npx reword-messages
 
       - id: playwright
-        run: mise run test:playwright -- "--shard=$SHARD/$SHARD_TOTAL"
+        run: npx playwright test "--shard=$SHARD/$SHARD_TOTAL"
         env:
-          MISE_TASK_SKIP_DEPENDS: 1
           NEXT_TELEMETRY_DISABLED: 1
           SHARD: ${{ matrix.shard }}
           SHARD_TOTAL: ${{ strategy.job-total }}

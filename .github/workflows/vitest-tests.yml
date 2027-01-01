@@ -10,9 +10,6 @@ on:
 permissions:
   contents: read
 
-env:
-  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
-
 concurrency:
   group: ${{ github.workflow }}-${{ (github.event.action == 'edited' && !github.event.changes.base && github.run_id) || github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -29,7 +26,7 @@ jobs:
       - uses: ./.github/actions/setup-node-tools # zizmor: ignore[self-repository]
 
       - id: node
-        run: mise run test:vitest:node -- --reporter=json --outputFile.json="$RUNNER_TEMP/node.json"
+        run: npx vitest run --project node --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/node.json"
 
       - name: Upload test timings
         if: always() && contains(fromJSON('["success","failure"]'), steps.node.outcome)
@@ -54,7 +51,7 @@ jobs:
       - run: docker compose --file compose.test-db.yml up --detach --wait
 
       - id: server
-        run: mise run test:vitest:server -- --reporter=json --outputFile.json="$RUNNER_TEMP/server.json"
+        run: npx vitest run --project server --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/server.json"
 
       - name: Upload test timings
         if: always() && contains(fromJSON('["success","failure"]'), steps.server.outcome)
@@ -79,9 +76,7 @@ jobs:
       - uses: ./.github/actions/setup-playwright # zizmor: ignore[self-repository]
 
       - id: browser
-        run: mise run test:vitest:browser -- --reporter=json --outputFile.json="$RUNNER_TEMP/browser.json"
-        env:
-          MISE_TASK_SKIP_DEPENDS: 1
+        run: npx vitest run --project 'browser*' --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/browser.json"
 
       - name: Upload test timings
         if: always() && contains(fromJSON('["success","failure"]'), steps.browser.outcome)

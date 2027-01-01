@@ -11,9 +11,6 @@ concurrency:
 
 permissions: {}
 
-env:
-  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
-
 jobs:
   preview:
     name: preview
@@ -36,14 +33,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         timeout-minutes: 5
         with:
-          env: false
-        env:
-          MISE_GITHUB_TOKEN: ${{ github.token }}
+          node-version-file: .nvmrc
+          package-manager-cache: false
 
-      - run: mise exec -- npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
         timeout-minutes: 5
 
       - name: Build the preview
@@ -51,11 +47,11 @@ jobs:
         timeout-minutes: 25
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: mise exec -- bash .github/scripts/vercel-build.sh preview
+        run: PATH="$PWD/node_modules/.bin:$PATH" bash .github/scripts/vercel-build.sh preview
 
       - name: Smoke test
         timeout-minutes: 5
         env:
           PREVIEW_URL: ${{ steps.build.outputs.url }}
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
-        run: mise exec -- node --import ./scripts/site-imports.mts scripts/release/smoke.ts --without-database "https://$PREVIEW_URL"
+        run: npx drudgery-ops release smoke --without-database "https://$PREVIEW_URL"

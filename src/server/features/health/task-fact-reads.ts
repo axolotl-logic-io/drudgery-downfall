@@ -1,9 +1,9 @@
 import { and, eq, gte, isNotNull, type SQL, sql, type WithSubquery } from "drizzle-orm";
 import type { WatchedTask } from "@/domain/features/health/health.ts";
-import type { UserId } from "@/domain/shared/ids.ts";
 import { ME } from "@/server/features/health/account-parts.ts";
 import { checkedOffOnDate, checkOffDay } from "@/server/shared/db/goal-today.ts";
 import { inActiveGoal, inOpenGoal, OPEN_GOALS } from "@/server/shared/db/open-goals.ts";
+import type { UserRef } from "@/server/shared/db/owner-scope.ts";
 import { type Row, readRows } from "@/server/shared/db/read-rows.ts";
 import { type StatementPart, statementPart } from "@/server/shared/db/statement-part.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
@@ -67,7 +67,7 @@ const TASK_FACT_FIELDS = {
 
 type TaskFactRow = Row<typeof TASK_FACT_FIELDS>;
 
-function tasksColumn(user: UserId): SQL<readonly TaskFactRow[]> {
+function tasksColumn(user: UserRef): SQL<readonly TaskFactRow[]> {
   return readRows(TASK_FACT_FIELDS, (select) =>
     select
       .from(tasks)

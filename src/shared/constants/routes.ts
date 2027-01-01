@@ -9,6 +9,9 @@ const NEW_GOAL_SEGMENT = "new";
 const NEW_GOAL_PATH = "/goals/new";
 const REVIEW_PATH = "/review";
 const BADLANDS_PATH = "/badlands";
+// Short, because people read it aloud and type it from a stream.
+const SKIRMISHES_PATH = "/s";
+const STORE_PATH = "/store";
 const PRIORITIES_PATH = "/priorities";
 const SETTINGS_PATH = "/settings";
 const CREDITS_PATH = "/credits";
@@ -34,4 +37,6 @@ export {
   SIGN_IN_LINK_PATH,
   SIGN_IN_PATH,
   SIGN_UP_PATH,
+  SKIRMISHES_PATH,
+  STORE_PATH,
 };

@@ -1,4 +1,5 @@
 const MAX_HEALTH = 100;
-const HEALING = 3;
+// What a check-off restored before potions replaced it.
+const CHECK_OFF_HEALING = 3;
 
-export { HEALING, MAX_HEALTH };
+export { CHECK_OFF_HEALING, MAX_HEALTH };
