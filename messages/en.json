@@ -892,7 +892,7 @@
         "text": "The {monster} attacks each time a break ends."
       },
       "end": {
-        "title": "The fight ends in one of three ways",
+        "title": "The fight ends when…",
         "live": "The {monster} dies, nobody hurts it for {rounds, number} rounds, or you flee as the host.",
         "correspondence": "The {monster} dies, its last fighter dies, or you flee as the host."
       },
