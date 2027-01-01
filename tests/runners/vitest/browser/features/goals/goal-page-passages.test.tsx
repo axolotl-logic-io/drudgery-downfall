@@ -1,9 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
-import {
-  mockGoalOverview,
-  TASKS_AND_HABITS,
-} from "#tests/runners/vitest/browser/shared/goal-overview-test-kit.ts";
+import { mockGoalOverview } from "#tests/runners/vitest/browser/shared/goal-overview-test-kit.ts";
 import { FOX_GOAL } from "#tests/runners/vitest/browser/shared/goal-samples.ts";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import {
@@ -17,113 +14,16 @@ import { newPassageKindName } from "#tests/shared/parts/new-passage/names.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { saveEssayAction } from "@/actions/features/essays/essay-settings-actions.ts";
-import { changePassagePinAction } from "@/actions/features/passages/passage-pin-actions.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { openGoalPage, setUpGoalPage } from "./render-goal-page-test-kit.tsx";
 
-const DROPPED = new TypeError("Failed to fetch");
-
-const HABITS = t("passages.kinds.habit");
-const TASKS = t("passages.kinds.task");
 const KITES = { id: samplePassageId(), name: "Kites", type: "essay" } as const;
-
-function mockKites(): void {
-  mockGoalOverview({
-    ...TASKS_AND_HABITS,
-    passages: [...TASKS_AND_HABITS.passages, { passage: KITES, contents: [] }],
-  });
-}
 
 type NewPassageKind = Parameters<typeof newPassageKindName>[0];
 
-function pinnedNames(): (string | null)[] {
-  return page
-    .getByRole(...named("list", t("goalOverview.pinned.title")))
-    .getByRole("heading", { level: 3 })
-    .elements()
-    .map((heading) => heading.textContent);
-}
-
-describe("goal Overview", () => {
+describe("a goal's page", () => {
   beforeEach(setUpGoalPage);
-
-  describe("pinning collections and essays", () => {
-    function pinned(): Locator {
-      return page.getByRole(...named("region", t("goalOverview.pinned.title")));
-    }
-
-    function allPassages(): Locator {
-      return page.getByRole(...named("region", t("goalOverview.allPassages.title")));
-    }
-
-    beforeEach(() => {
-      mockKites();
-    });
-
-    test("pins an essay from All collections at the end of Pinned, before the server replies", async () => {
-      const pin = holdAction(vi.mocked(changePassagePinAction));
-      await openGoalPage();
-
-      await expect.poll(pinnedNames).toStrictEqual([TASKS, HABITS]);
-      await expect
-        .element(pinned().getByRole(...named("region", KITES.name)))
-        .not.toBeInTheDocument();
-
-      await allPassages()
-        .getByRole(...named("button", t("goalOverview.pin", { name: KITES.name })))
-        .click();
-
-      await expect(pin.called).resolves.toStrictEqual([
-        {
-          goalId: FOX_GOAL.id,
-          change: { kind: "pin", id: KITES.id, pinned: true },
-        },
-      ]);
-      await expect.poll(pinnedNames).toStrictEqual([TASKS, HABITS, KITES.name]);
-      await expect.element(pinned().getByRole(...named("region", KITES.name))).toBeVisible();
-      await expect
-        .element(
-          allPassages().getByRole(
-            ...named("button", t("goalOverview.unpin", { name: KITES.name })),
-          ),
-        )
-        .toBeVisible();
-
-      pin.answer({ kind: "saved" });
-    });
-
-    test("unpinning from a card focuses the collection's pin in the table, and a refusal pins it again", async () => {
-      const pin = holdAction(vi.mocked(changePassagePinAction));
-      await openGoalPage();
-      await pinned()
-        .getByRole(...named("button", t("goalOverview.unpin", { name: HABITS })))
-        .click();
-
-      await expect.poll(pinnedNames).toStrictEqual([TASKS]);
-      await expect
-        .element(
-          allPassages().getByRole(...named("button", t("goalOverview.pin", { name: HABITS }))),
-        )
-        .toHaveFocus();
-
-      pin.answer({ kind: "problem", text: t("passages.unavailable") });
-
-      await expect.element(page.getByText(t("passages.unavailable"))).toBeVisible();
-      await expect.poll(pinnedNames).toStrictEqual([TASKS, HABITS]);
-    });
-
-    test("a pin that gets no answer goes back and says that it wasn't saved", async () => {
-      vi.mocked(changePassagePinAction).mockRejectedValueOnce(DROPPED);
-      await openGoalPage();
-      await allPassages()
-        .getByRole(...named("button", t("goalOverview.pin", { name: KITES.name })))
-        .click();
-
-      await expect.element(page.getByText(t("passages.pinFailed"))).toBeVisible();
-      await expect.poll(pinnedNames).toStrictEqual([TASKS, HABITS]);
-    });
-  });
 
   describe("the dialog that adds an essay or a Zotero List", () => {
     function dialog(): Locator {

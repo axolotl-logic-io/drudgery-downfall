@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { type UserAction, userAction } from "@/actions/shared/user-action.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
-import { pinChange } from "@/domain/features/passages/passage-pin-layout.ts";
+import { pinChange } from "@/domain/features/pins/pin-layout.ts";
 import { GOAL_ID, type GoalId, type UserId } from "@/domain/shared/ids.ts";
 import type { PinResult } from "@/domain/shared/pins.ts";
 import {

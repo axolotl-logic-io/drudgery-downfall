@@ -41,8 +41,8 @@ async function areGoalsIn(
 }
 
 /**
- * Moves an essay or a Zotero List to another active goal, at the end and not
- * pinned. Everything in it goes along, and so does what it earned.
+ * Moves an essay or a Zotero List to the end of another active goal.
+ * Everything in it goes along, and so does what it earned.
  */
 async function movePart(
   tx: Transaction,
@@ -80,12 +80,7 @@ async function movePart(
   await saveEndedFights(tx, fighters);
   await tx
     .update(passages)
-    .set({
-      goalId: destination,
-      position: lastPlace(destination),
-      pinnedPosition: null,
-      pinnedRow: null,
-    })
+    .set({ goalId: destination, position: lastPlace(destination) })
     .where(and(eq(passages.id, passageId), eq(passages.goalId, goalId), passageOpenTo(user)));
   // An essay's events have its ID first in their source.
   await tx.execute(sql`

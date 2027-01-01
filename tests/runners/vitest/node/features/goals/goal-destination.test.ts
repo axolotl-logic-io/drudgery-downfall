@@ -30,6 +30,7 @@ describe("the destination of an address inside a goal", () => {
     ["the goal itself", undefined, {}, OVERVIEW],
     ["an unknown part", "nowhere", {}, undefined],
     ["Members", "members", {}, { ...OVERVIEW, view: { section: "members", citing: false } }],
+    ["History", "history", {}, { ...OVERVIEW, view: { section: "history", citing: false } }],
     ["Zotero setup", undefined, { section: "zotero" }, { ...OVERVIEW, settingUpZotero: true }],
     ["a part or an item", PASSAGE, {}, PASSAGE_PAGE],
     ["a paragraph", PASSAGE, { paragraph: PARAGRAPH }, { ...EDITOR, target: { id: PARAGRAPH } }],
@@ -51,6 +52,7 @@ describe("the new address of a part that was in the query", () => {
     ["an unknown part", { section: "nowhere" }, undefined],
     ["a repeated part", { section: [PASSAGE, PASSAGE] }, undefined],
     ["Members", { section: "members" }, `/goals/${GOAL}/members`],
+    ["History", { section: "history" }, `/goals/${GOAL}/history`],
     [
       "a part, with the rest of its query",
       { section: PASSAGE, paragraph: PARAGRAPH, export: "1" },

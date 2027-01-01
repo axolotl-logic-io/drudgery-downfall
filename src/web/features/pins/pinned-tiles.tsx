@@ -1,7 +1,7 @@
 "use client";
 
 import type { JSX, ReactNode } from "react";
-import type { PinEdge } from "@/domain/features/passages/passage-pin-layout.ts";
+import type { PinEdge } from "@/domain/features/pins/pin-layout.ts";
 import type { ReorderTile } from "@/web/base/reorder-context.ts";
 import { ReorderableItem } from "@/web/base/reorderable-item.tsx";
 import { ReorderableList } from "@/web/base/reorderable-list.tsx";

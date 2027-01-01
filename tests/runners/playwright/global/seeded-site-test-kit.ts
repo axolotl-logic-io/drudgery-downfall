@@ -25,7 +25,6 @@ import { saveUserName } from "@/server/features/accounts/user-writes.ts";
 import { addEssayNote } from "@/server/features/essays/essay-note-writes.ts";
 import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { pinPassage } from "@/server/features/passages/passage-pin-writes.ts";
 import { writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
 import { startCurrentTimer } from "@/server/features/timer/current-timer-writes.ts";
 import type { PassageAddress } from "@/server/shared/db/goal-write-lock.ts";
@@ -57,11 +56,9 @@ interface SeededSite {
   /** Someone with a goal who isn't in a fight. */
   readonly resting: User;
   readonly goal: GoalId;
-  readonly habits: PassageId;
   readonly habit: TaskId;
   readonly tasks: PassageId;
   readonly task: TaskId;
-  readonly tallies: PassageId;
   readonly tally: TaskId;
   readonly essay: PassageId;
   readonly paragraph: ParagraphView["id"];
@@ -110,11 +107,10 @@ async function seedTallies(
   { goalId, passageId }: PassageAddress,
   { items, named }: ItemSize,
 ): Promise<TaskId> {
-  const first = await makeInTurn(items, async (number) => {
+  return await makeInTurn(items, async (number) => {
     const { passage } = await writeAndReadPassage(account.id, goalId, passageId, {
       kind: "add",
       text: named(`Words ${number}`, TASK_LINE_MAX),
-      label: named("Counts", PASSAGE_WORD_MAX),
     });
     const tally = passage?.tasks.at(-1);
     requireTestCondition(tally !== undefined, "The tally was not saved");
@@ -125,9 +121,6 @@ async function seedTallies(
     });
     return tally.id;
   });
-  const pinned = await pinPassage(account.id, goalId, passageId, true);
-  requireTestCondition(pinned.kind === "saved", "The tallies were not pinned");
-  return first;
 }
 
 async function fillEssay(
@@ -168,8 +161,6 @@ async function seedEssays(
       goal,
       size.named(`Floods ${index}`, PASSAGE_WORD_MAX),
     );
-    const pinned = await pinPassage(account.id, goal, address.essayId, true);
-    requireTestCondition(pinned.kind === "saved", "The essay was not pinned");
     return { essay: address.essayId, paragraph: await fillEssay(account, address, size) };
   });
 }
@@ -184,7 +175,6 @@ async function fillTasks(
     const { passage } = await writeAndReadPassage(account.id, goalId, passageId, {
       kind: "add",
       text: named(`Water the ferns ${number}`, TASK_LINE_MAX),
-      ...(number % 2 === 1 && { label: named("Greenhouse", PASSAGE_WORD_MAX) }),
     });
     const added = passage?.tasks.at(-1);
     requireTestCondition(added !== undefined, "The task was not saved");
@@ -215,11 +205,9 @@ async function fillGoal(
   const tally = await seedTallies(account, { goalId: goal, passageId: tallies.id }, size);
   return {
     goal,
-    habits: habits.id,
     habit,
     tasks: tasks.id,
     task,
-    tallies: tallies.id,
     tally,
     ...(await seedEssays(account, goal, size)),
   };

@@ -10,7 +10,6 @@ import type { TestData } from "#tests/shared/test-database/data-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import { pinPassage } from "@/server/features/passages/passage-pin-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
@@ -139,7 +138,6 @@ async function seedPageChange(
   }
   if (change === "increment-tally") {
     const { tallies } = await startingPassages(owner.id, goal.id);
-    await pinPassage(owner.id, goal.id, tallies.id, true);
     const seeded = await writePassageContents(owner.id, goal.id, tallies.id, {
       kind: "add",
       text: TALLY,

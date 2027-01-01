@@ -12,7 +12,7 @@ import { changeWidgetPins } from "@/server/features/pins/widget-pin-writes.ts";
 import { HOME_PAGE } from "@/server/features/pins/widget-pins.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { pinRows } from "@/shared/features/passages/passage-pin-layout.ts";
+import { pinRows } from "@/shared/features/pins/pin-layout.ts";
 
 describe("the pins on Home", () => {
   test("pins, unpins and moves only the user's own sections", async () => {

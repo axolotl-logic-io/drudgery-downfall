@@ -25,9 +25,9 @@ test.describe("adding an item with Quick Add", () => {
     );
     await expect(quickAdd.text(dialog)).toHaveValue("");
     await revisit(page, "reload");
-    const habits = page.getByRole(...named("list", HABITS));
+    const habits = page.getByRole(...named("region", HABITS));
     await expect(habits.getByText(note, { exact: true })).toHaveCount(1);
-    const tasks = page.getByRole(...named("list", TASKS));
+    const tasks = page.getByRole(...named("region", TASKS));
     await expect(tasks.getByText(note, { exact: true })).toHaveCount(0);
   });
 });

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { HOME_WIDGET } from "@/domain/features/home/home-pins.ts";
-import { type PassagePin, savedPin } from "@/domain/features/passages/passage-pin-layout.ts";
+import { type SavedPin, savedPin } from "@/domain/features/pins/pin-layout.ts";
 import { SKIRMISH_WIDGET } from "@/domain/features/skirmishes/skirmish-pins.ts";
 import type { OwnRead } from "@/server/shared/db/read-cache.ts";
 
@@ -10,7 +10,7 @@ interface WidgetPage<Widget extends string> {
   readonly read: OwnRead;
   readonly widget: z.ZodType<Widget>;
   /** What is pinned until the person changes it. */
-  readonly initial: readonly PassagePin<Widget>[];
+  readonly initial: readonly SavedPin<Widget>[];
 }
 
 function widgetPage<Widget extends string>(page: WidgetPage<Widget>): WidgetPage<Widget> {
@@ -39,7 +39,7 @@ const SAVED_PINS = z.array(z.unknown());
 function widgetPins<Widget extends string>(
   { widget, initial }: WidgetPage<Widget>,
   saved: unknown,
-): readonly PassagePin<Widget>[] {
+): readonly SavedPin<Widget>[] {
   const pins = SAVED_PINS.safeParse(saved).data;
   if (pins === undefined) {
     return initial;

@@ -1,5 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
+import { shownCollection } from "#tests/runners/vitest/browser/shared/goal-contents-test-kit.tsx";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import {
@@ -20,7 +21,6 @@ import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import { SPLIT_PARTS } from "@/shared/constants/passages.ts";
-import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";
 
 const GOAL_ID = sampleGoalId();
 const PASSAGE = samplePassage({
@@ -32,15 +32,7 @@ const SHOP = "Buy flour, yeast and salt";
 const SHOP_TASK = sampleTask({ id: sampleTaskId(), text: SHOP });
 
 function passage(contents: readonly Task[]): React.JSX.Element {
-  return (
-    <EditablePassage
-      view="page"
-      goalId={GOAL_ID}
-      passage={PASSAGE}
-      contents={contents}
-      moveGoals={[]}
-    />
-  );
+  return shownCollection({ goalId: GOAL_ID, passage: PASSAGE, contents });
 }
 
 function actions(): Locator {
@@ -205,7 +197,7 @@ describe("the Split dialog", () => {
     await expect.element(part(2)).toHaveValue("Buy yeast");
   });
 
-  test("a split of a task that is gone says why in the dialog, then leaves focus on the add field", async () => {
+  test("a split of a task that is gone says why in the dialog, then leaves focus on the button that adds one", async () => {
     const split = holdAction(vi.mocked(changeTaskAction));
     const view = await renderInSite(passage([SHOP_TASK]));
     const dialog = await openSplit();
@@ -226,7 +218,7 @@ describe("the Split dialog", () => {
     await dialog.getByRole(...named("button", t("passages.cancel"))).click();
 
     await expect.element(dialog).not.toBeInTheDocument();
-    await expect.element(page.getByRole(...named("textbox", t("taskWords.addTask")))).toHaveFocus();
+    await expect.element(page.getByRole(...named("button", t("taskWords.addTask")))).toHaveFocus();
   });
 
   test("removing the first part leaves focus on the part that takes its place", async () => {

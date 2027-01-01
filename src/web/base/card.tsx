@@ -8,7 +8,6 @@ const TONES = {
   plain: "",
   health: "border-health",
   muted: "bg-muted-surface text-muted",
-  target: "border-primary ring-2 ring-primary",
 };
 
 interface CardLook {

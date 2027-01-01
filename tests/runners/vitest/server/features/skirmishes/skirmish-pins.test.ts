@@ -3,7 +3,7 @@ import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { readSkirmishPins } from "@/server/features/pins/widget-pin-reads.ts";
 import { changeWidgetPins } from "@/server/features/pins/widget-pin-writes.ts";
 import { SKIRMISH_PAGE } from "@/server/features/pins/widget-pins.ts";
-import { pinRows } from "@/shared/features/passages/passage-pin-layout.ts";
+import { pinRows } from "@/shared/features/pins/pin-layout.ts";
 
 describe("the pins on the fight page", () => {
   test("start as the monster above the tasks, and a new pin goes below them", async () => {

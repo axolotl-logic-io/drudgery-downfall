@@ -3,11 +3,12 @@ import { savedParagraph } from "#tests/runners/vitest/server/shared/essay-test-k
 import { isGoalPageNotFound } from "#tests/runners/vitest/server/shared/missing-goal-test-kit.tsx";
 import { redirectOf } from "#tests/runners/vitest/server/shared/navigation-test-kit.ts";
 import { siteHtml } from "#tests/runners/vitest/server/shared/page-html-test-kit.tsx";
+import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit.ts";
 import { createGoal } from "#tests/shared/create-goal-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { addRemovedMember } from "#tests/shared/stored-members-test-kit.ts";
+import { addRemovedMember, sharedGoal } from "#tests/shared/stored-members-test-kit.ts";
 import { testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
@@ -47,7 +48,6 @@ interface Address {
 interface OpenGoal {
   readonly user: User;
   readonly goalId: GoalId;
-  readonly tasks: string;
   readonly task: string;
   readonly essay: string;
   readonly paragraph: string;
@@ -57,7 +57,6 @@ async function openGoal(): Promise<OpenGoal> {
   const { her, herData } = await twoUsers();
   const goal = await herData.goal("Fox den");
   const { id: goalId } = goal;
-  const { tasks } = await startingPassages(her.id, goalId);
   const task = await herData.task(goal, "Sweep the den");
   const address = await testEssay(her.id, goalId, "Rivers");
   const paragraph = savedParagraph(
@@ -69,7 +68,6 @@ async function openGoal(): Promise<OpenGoal> {
   return {
     user: her,
     goalId,
-    tasks: tasks.id,
     task: task.id,
     essay: address.essayId,
     paragraph: paragraph.id,
@@ -89,7 +87,7 @@ async function readsOf(work: () => Promise<unknown>): Promise<unknown[][]> {
 const ADDRESSES: [string, (open: OpenGoal) => Address][] = [
   ["Overview", (): Address => ({})],
   ["Members", (): Address => ({ part: "members" })],
-  ["a collection", ({ tasks }: OpenGoal): Address => ({ part: tasks })],
+  ["History", (): Address => ({ part: "history" })],
   ["an item", ({ task }: OpenGoal): Address => ({ part: task })],
   ["an essay", ({ essay }: OpenGoal): Address => ({ part: essay })],
   [
@@ -162,6 +160,20 @@ async function titleOf(goalId: string, part?: string): Promise<unknown> {
   return title;
 }
 
+describe("the address that a collection had as a page of its own", () => {
+  test.for(["tasks", "habits", "tallies"] as const)(
+    "leads a member from the goal's %s to the goal",
+    async (collection) => {
+      const { owner, member, goal } = await sharedGoal("Fox den");
+      const { id } = (await startingPassages(owner.id, goal.id))[collection];
+      await signIn(member);
+
+      await expect(redirectOf(() => pageHtml(goal.id, id))).resolves.toBe(goalPath(goal.id));
+      await expect(redirectOf(() => titleOf(goal.id, id))).resolves.toBe(goalPath(goal.id));
+    },
+  );
+});
+
 describe("an address that something moved from", () => {
   test("an item's address inside its old goal leads to its new goal", async () => {
     const { her, herData } = await twoUsers();
@@ -201,19 +213,18 @@ describe("an address that something moved from", () => {
 });
 
 describe("goal page", () => {
-  test("the title names the goal, the part or item it shows, or Members", async () => {
-    const { her, herData } = await twoUsers();
+  test("the title names the goal, the item it shows, History or Members", async () => {
+    const { herData } = await twoUsers();
     const goal = await herData.goal("Fox den");
     const { id } = goal;
-    const { tasks } = await startingPassages(her.id, id);
     const task = await herData.task(goal, "Sweep the den");
 
     await expect(titleOf(id, task.id)).resolves.toBe(
       t("site.pageTitle", { page: "Sweep the den" }),
     );
     await expect(titleOf(id)).resolves.toBe(t("site.pageTitle", { page: "Fox den" }));
-    await expect(titleOf(id, tasks.id)).resolves.toBe(
-      t("site.pageTitle", { page: t("passages.kinds.task") }),
+    await expect(titleOf(id, "history")).resolves.toBe(
+      t("site.pageTitle", { page: t("goalHistory.title") }),
     );
     await expect(titleOf(id, "members")).resolves.toBe(
       t("site.pageTitle", { page: t("goalMembers.heading") }),

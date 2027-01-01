@@ -10,7 +10,7 @@ import { buttonAppearance } from "@/web/base/button-appearance.ts";
 import { ConfirmDialog } from "@/web/base/confirm-dialog.tsx";
 
 /** Asks first when following the link would lose an edit. */
-function PassageLink({
+function GoalLink({
   href,
   text,
   edited,
@@ -46,4 +46,4 @@ function PassageLink({
   );
 }
 
-export { PassageLink };
+export { GoalLink };

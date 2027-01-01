@@ -17,12 +17,10 @@ function PassageEmpty({ children }: { readonly children: ReactNode }): JSX.Eleme
 function PassageSection({
   title,
   count,
-  action,
   children,
 }: {
   readonly title: string;
   readonly count: number;
-  readonly action?: ReactNode;
   readonly children: ReactNode;
 }): JSX.Element {
   const id = useId();
@@ -30,7 +28,7 @@ function PassageSection({
     <>
       <FolioDivider />
       <section aria-labelledby={id} className="flex min-w-0 flex-col">
-        <div className="flex flex-wrap items-center justify-between gap-x-3 px-2.5 pb-1">
+        <div className="px-2.5 pb-1">
           <Heading size="subsection" id={id}>
             <span className="flex items-baseline gap-2">
               {title}
@@ -39,7 +37,6 @@ function PassageSection({
               </span>
             </span>
           </Heading>
-          {action}
         </div>
         {children}
       </section>

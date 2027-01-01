@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type JSX, useId, useOptimistic, useRef, useState } from "react";
+import { type JSX, type RefObject, useId, useOptimistic, useRef, useState } from "react";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { HabitGoal } from "@/domain/features/streaks/habit-goal.ts";
@@ -75,17 +75,18 @@ function Habits({ goal: saved }: { readonly goal: HabitGoal }): JSX.Element {
 
 /** Adds a tally, or a task of either kind. */
 function AddItem({
+  addRef,
   goalId,
   summary: { passage, content },
   other,
 }: {
+  readonly addRef: RefObject<HTMLButtonElement | null>;
   readonly goalId: GoalId;
   readonly summary: ListSummary;
   /** The list for the other kind of task, which the form then offers too. */
   readonly other?: ListSummary | undefined;
 }): JSX.Element {
   const t = useTranslations();
-  const addRef = useRef<HTMLButtonElement>(null);
   const [isAdding, setIsAdding] = useState(false);
   const { runOn } = usePassageChanges(goalId);
   return (
@@ -177,6 +178,8 @@ function GoalContents({
   readonly newPassageZotero: NewPassageZotero | undefined;
 }): JSX.Element {
   const t = useTranslations();
+  const addTaskRef = useRef<HTMLButtonElement>(null);
+  const addTallyRef = useRef<HTMLButtonElement>(null);
   const lists = passages.filter(isList);
   const writing = passages.filter((summary) => !isList(summary));
   const isShown = (type: Passage["type"]): boolean =>
@@ -190,6 +193,7 @@ function GoalContents({
           .map((summary) => (
             <AddItem
               key={summary.passage.id}
+              addRef={summary.passage.type === "tally" ? addTallyRef : addTaskRef}
               goalId={goalId}
               summary={summary}
               other={
@@ -215,6 +219,7 @@ function GoalContents({
           <EditablePassage
             key={passage.id}
             view="section"
+            addRef={passage.type === "tally" ? addTallyRef : addTaskRef}
             goalId={goalId}
             passage={passage}
             contents={content.contents}

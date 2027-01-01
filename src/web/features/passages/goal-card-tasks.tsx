@@ -30,7 +30,6 @@ function GoalCardTasks({
 }): JSX.Element {
   const t = useTranslations();
   const name = passageName(t, passage);
-  const sectionRef = useRef<HTMLElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
   const [isAdding, setIsAdding] = useState(false);
   const { runOn, busy } = usePassageChanges(goalId);
@@ -40,18 +39,12 @@ function GoalCardTasks({
     contents,
     runOn,
     isCard: true,
-    sectionRef,
     fallback: addRef,
   });
   const shown = shownTasks(passage, tasks);
   return (
     <>
-      <section
-        ref={sectionRef}
-        tabIndex={-1}
-        aria-label={label}
-        className={mergeClasses("min-w-0 px-3 pt-1 pb-2", className)}
-      >
+      <section aria-label={label} className={mergeClasses("min-w-0 px-3 pt-1 pb-2", className)}>
         {heading === true && (
           <Heading as="h4" className="goal-card-passage-heading" size="group">
             {name}

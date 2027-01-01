@@ -83,10 +83,7 @@ async function readSearchRows(user: UserId, search: string): Promise<SearchRow[]
       .innerJoin(passages, eq(passages.id, tasks.passageId))
       .innerJoin(open, eq(open.id, tasks.goalId))
       .where(
-        and(
-          inArray(passages.type, LIST_PASSAGE_KIND.options),
-          containsText(tasks.text, search),
-        ),
+        and(inArray(passages.type, LIST_PASSAGE_KIND.options), containsText(tasks.text, search)),
       )
       .orderBy(open.createdAt, open.id, passages.position, tasks.position, tasks.id)
       .limit(MAX_MATCHES),

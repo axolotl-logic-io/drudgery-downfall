@@ -1,8 +1,8 @@
 import type { PassageId } from "@/domain/features/passages/passage.ts";
-import type { PassagePin } from "@/domain/features/passages/passage-pin-layout.ts";
+import type { SavedPin } from "@/domain/features/pins/pin-layout.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 
-interface GoalPin extends PassagePin<GoalId> {
+interface GoalPin extends SavedPin<GoalId> {
   readonly shownPassageIds: readonly PassageId[] | null;
 }
 

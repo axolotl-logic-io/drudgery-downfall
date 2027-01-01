@@ -164,7 +164,7 @@ async function fillTally(
 async function fillSampleItems(
   filled: FilledGoal,
   sample: SampleGoal,
-): Promise<{ readonly tallies: PassageId; readonly today: readonly TodaysHabit[] }> {
+): Promise<readonly TodaysHabit[]> {
   const passages = await startingPassages(filled.people.owner.id, filled.goalId);
   // Each item takes the next place in its goal, so they're added in order.
   const today = await Array.fromAsync(sample.habits, async (habit) => {
@@ -184,7 +184,7 @@ async function fillSampleItems(
     await addItem(filled, passages.tallies.id, { text, schedule: { days } });
     await fillTally(filled, passages.tallies.id, tally);
   });
-  return { tallies: passages.tallies.id, today };
+  return today;
 }
 
 export type { FilledGoal, TodaysHabit };

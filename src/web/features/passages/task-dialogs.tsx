@@ -1,10 +1,9 @@
 "use client";
 
 import type { ComponentProps, JSX, RefObject } from "react";
-import { goalLabels } from "@/web/features/passages/goal-labels.ts";
 import { TaskMoveDialog } from "@/web/features/passages/move-task-dialog.tsx";
 import { otherTaskList } from "@/web/features/passages/other-task-list.ts";
-import type { PassageData, PassageDialog } from "@/web/features/passages/passage-view.ts";
+import type { PassageData, TaskDialogChoice } from "@/web/features/passages/passage-view.ts";
 import { returnFocus } from "@/web/features/passages/return-focus.ts";
 import { SplitDialog } from "@/web/features/passages/split-dialog.tsx";
 import { TaskDialog } from "@/web/features/passages/task-dialog.tsx";
@@ -15,7 +14,7 @@ import type { TaskRuns } from "@/web/features/passages/use-task-runs.ts";
 function TaskDialogs({
   dialog,
   passage,
-  passageHref,
+  goalHref,
   contents,
   goalId,
   moveGoals,
@@ -23,15 +22,13 @@ function TaskDialogs({
   onSave,
   fallback,
   onClosed,
-  hasLabelField = true,
 }: Omit<PassageData, "tallies"> & {
-  readonly dialog: PassageDialog;
-  readonly passageHref?: ComponentProps<typeof TaskDialog>["passageHref"];
+  readonly dialog: TaskDialogChoice;
+  readonly goalHref?: ComponentProps<typeof TaskDialog>["goalHref"];
   readonly changes: PassageChanges;
   readonly onSave: TaskRuns["run"];
-  readonly fallback: RefObject<HTMLElement | null>;
+  readonly fallback: RefObject<HTMLElement | null> | undefined;
   readonly onClosed: () => void;
-  readonly hasLabelField?: boolean;
 }): JSX.Element {
   const closing = {
     finalFocus: (): false => {
@@ -65,18 +62,15 @@ function TaskDialogs({
       />
     );
   }
-  // A list's own Add button adds to that list. Only a saved task can change its kind here.
-  const other = dialog.kind === "add" ? undefined : otherTaskList(moveGoals, goalId, passage);
+  const other = otherTaskList(moveGoals, goalId, passage);
   return (
     <TaskDialog
       {...closing}
       other={other && { passage: other }}
       task={dialog.task}
       passage={passage}
-      passageHref={passageHref}
+      goalHref={goalHref}
       contents={contents}
-      labels={hasLabelField ? goalLabels(moveGoals, goalId) : undefined}
-      label={dialog.kind === "add" ? dialog.label : undefined}
       onSave={changes.runOn}
     />
   );

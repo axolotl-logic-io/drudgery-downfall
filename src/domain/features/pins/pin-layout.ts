@@ -1,11 +1,10 @@
 import { z } from "zod";
-import type { PassageId } from "@/domain/features/passages/passage.ts";
 
 const PIN_EDGE = z.enum(["above", "below", "left", "right"]);
 
 type PinEdge = z.infer<typeof PIN_EDGE>;
 
-interface PassagePin<Id extends string = PassageId> {
+interface SavedPin<Id extends string> {
   readonly id: Id;
   readonly row: number | null;
 }
@@ -19,7 +18,7 @@ type PinChange<Id extends string> =
       readonly edge?: PinEdge | undefined;
     };
 
-function savedPin<Id extends string>(id: z.core.$ZodType<Id>): z.ZodType<PassagePin<Id>> {
+function savedPin<Id extends string>(id: z.core.$ZodType<Id>): z.ZodType<SavedPin<Id>> {
   return z.object({ id, row: z.number().int().nullable() });
 }
 
@@ -37,5 +36,5 @@ function pinChange<Id extends string>(id: z.core.$ZodType<Id>): z.ZodType<PinCha
   ]);
 }
 
-export type { PassagePin, PinChange, PinEdge };
+export type { PinChange, PinEdge, SavedPin };
 export { pinChange, savedPin };

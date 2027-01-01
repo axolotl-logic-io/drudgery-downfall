@@ -1,5 +1,4 @@
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
-import { LABEL_ID, type Label } from "@/domain/features/passages/label.ts";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import { PASSAGE_ID, type Passage } from "@/domain/features/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
@@ -9,12 +8,6 @@ import type { LocalDate } from "@/domain/shared/local-date.ts";
 
 /** A Saturday. */
 const TODAY: LocalDate = "2026-12-19";
-
-const SECTION_TWO: Label = {
-  id: LABEL_ID.parse("00000000-0000-4000-8000-000000000841"),
-  name: "Section two",
-  position: 0,
-};
 
 const TASKS: Passage = samplePassage({
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000811"),
@@ -63,7 +56,6 @@ const THESIS: MoveGoal = {
   sharing: { kind: "private" },
   nextTaskNumber: 5,
   passages: [HABITS, TASKS, TALLIES],
-  labels: [SECTION_TWO],
 };
 
 const LIFE: MoveGoal = {
@@ -81,14 +73,12 @@ const LIFE: MoveGoal = {
       type: "tally",
     }),
   ],
-  labels: [],
 };
 
 const TASK: Task = sampleTask({
   id: TASK_ID.parse("00000000-0000-4000-8000-000000000821"),
   text: "Tighten the opening argument in section two",
   taskNumber: 1,
-  label: SECTION_TWO,
   days: [],
 });
 

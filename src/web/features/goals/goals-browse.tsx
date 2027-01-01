@@ -10,13 +10,13 @@ import {
 import type { GoalListEntry } from "@/domain/features/goals/goal-list.ts";
 import type { GoalPin } from "@/domain/features/goals/goal-pin.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
-import type { PinChange } from "@/domain/features/passages/passage-pin-layout.ts";
+import type { PinChange } from "@/domain/features/pins/pin-layout.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import { ACTIVE_GOALS_MAX } from "@/shared/constants/goals.ts";
 import { NEW_GOAL_PATH } from "@/shared/constants/routes.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import type { GoalFolio } from "@/shared/features/goals/goals-view.ts";
-import { pinRows, withPinChange } from "@/shared/features/passages/passage-pin-layout.ts";
+import { pinRows, withPinChange } from "@/shared/features/pins/pin-layout.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
 import { buttonAppearance } from "@/web/base/button-appearance.ts";

@@ -1,0 +1,7 @@
+-- The site no longer uses the objects below, but the build that is live while
+-- this runs still names them, so they stay. A later release must drop:
+--   tasks.label_id, with tasks_label_id_idx and tasks_label_id_goal_labels_id_fk
+--   goal_labels.name, with goal_labels_goal_id_name_idx and goal_labels_name_valid
+--   goal_labels.position
+-- The site still reads goal_labels.id and goal_labels.goal_id, to lead a label's
+-- old address to its goal.

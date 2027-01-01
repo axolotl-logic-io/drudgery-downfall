@@ -23,12 +23,10 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { type TestData, testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
-import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { bookBib, zoteroGoal } from "#tests/shared/zotero/zotero-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
-import type { PassageAddress } from "@/server/shared/db/goal-write-lock.ts";
 import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { startFightPath } from "@/shared/features/skirmishes/skirmish-path.ts";
@@ -91,15 +89,6 @@ function squareChange(name: "check-off-task" | "uncheck-task"): ChangeRow {
   };
 }
 
-/** The goal's tasks come with it, from `largeTestData`. */
-async function largeTaskPassage({ account, testData }: Setup): Promise<PassageAddress> {
-  const { id: goalId } = await testData.goal("Delta history");
-  const {
-    tasks: { id: passageId },
-  } = await startingPassages(account.id, goalId);
-  return { goalId, passageId };
-}
-
 async function largeEssay({ account, testData }: Setup): Promise<EssayAddress> {
   const { id: goalId } = await testData.goal("Delta history");
   const address = await testEssay(account.id, goalId, "Rivers");
@@ -133,22 +122,10 @@ async function addEssayNote(setup: Setup): Promise<Perform> {
   };
 }
 
-async function pinPassage(setup: Setup): Promise<Perform> {
-  const { page, account } = setup;
-  const { goalId } = await largeTaskPassage(setup);
-  const name = "Rivers";
-  await testEssay(account.id, goalId, name);
+async function removeTask({ page, account, testData }: Setup): Promise<Perform> {
+  // The goal's tasks come with it, from `largeTestData`.
+  const { id: goalId } = await testData.goal("Delta history");
   await logIn(page, account, goalPath(goalId));
-  return async (): Promise<void> => {
-    await click(page.getByRole(...named("button", t("goalOverview.pin", { name }))));
-    await expect(page.getByRole(...named("heading", name))).toBeVisible();
-  };
-}
-
-async function removeTask(setup: Setup): Promise<Perform> {
-  const { page, account } = setup;
-  const { goalId, passageId } = await largeTaskPassage(setup);
-  await logIn(page, account, goalPath(goalId, passageId));
   const task = "Water the ferns 1";
   const actions = page.getByRole(...named("button", t("passages.actions", { text: task })));
   await click(actions);
@@ -244,7 +221,6 @@ const CHANGE_ROWS: readonly ChangeRow[] = [
     },
   },
   { name: "add an essay note", prepare: addEssayNote },
-  { name: "pin a passage", prepare: pinPassage },
   {
     name: "start a fight",
     prepare: startFight,

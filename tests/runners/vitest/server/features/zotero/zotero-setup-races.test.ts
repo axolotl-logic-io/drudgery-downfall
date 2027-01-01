@@ -39,9 +39,9 @@ async function holdConnection(tx: Transaction, owner: UserId): Promise<void> {
     .for("update");
 }
 
-function placesIn(goalId: GoalId): Promise<{ position: number; pinned: number | null }[]> {
+function placesIn(goalId: GoalId): Promise<{ position: number }[]> {
   return getDb()
-    .select({ position: passages.position, pinned: passages.pinnedPosition })
+    .select({ position: passages.position })
     .from(passages)
     .where(eq(passages.goalId, goalId))
     .orderBy(passages.position);
@@ -80,10 +80,7 @@ describe("new Zotero List passages at the same time", () => {
     expect(again).toMatchObject({
       value: { kind: "name-taken", passageName: "Floods" },
     });
-    await expect(placesIn(goalId)).resolves.toStrictEqual([
-      { position: 0, pinned: null },
-      { position: 1, pinned: null },
-    ]);
+    await expect(placesIn(goalId)).resolves.toStrictEqual([{ position: 0 }, { position: 1 }]);
   });
 });
 

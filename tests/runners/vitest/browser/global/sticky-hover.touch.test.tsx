@@ -55,7 +55,7 @@ const CONTROLS = [
   ["button", t("essay.save")],
   ["button", t("essay.removeEssay")],
   ["button", t("essay.cancel")],
-  ["button", t("goalOverview.pinned.title")],
+  ["button", t("goalOverview.pinAction")],
   ["button", t("settings.heading")],
   ["button", t("essay.remove")],
   ["button", t("essay.rename")],
@@ -75,7 +75,7 @@ describe("controls on touch", () => {
         <Button variant="primary">{t("essay.save")}</Button>
         <Button tone="danger">{t("essay.removeEssay")}</Button>
         <Button variant="secondary">{t("essay.cancel")}</Button>
-        <Button variant="chip">{t("goalOverview.pinned.title")}</Button>
+        <Button variant="chip">{t("goalOverview.pinAction")}</Button>
         <Button variant="icon" icon="settings" label={t("settings.heading")} />
         <Button variant="icon" icon="trash" tone="danger" label={t("essay.remove")} />
         <PanelRows>

@@ -1,5 +1,5 @@
 import { type UserAction, userAction } from "@/actions/shared/user-action.ts";
-import { type PinChange, pinChange } from "@/domain/features/passages/passage-pin-layout.ts";
+import { type PinChange, pinChange } from "@/domain/features/pins/pin-layout.ts";
 import { changeWidgetPins } from "@/server/features/pins/widget-pin-writes.ts";
 import type { WidgetPage } from "@/server/features/pins/widget-pins.ts";
 

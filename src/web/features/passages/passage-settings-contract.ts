@@ -26,10 +26,4 @@ interface ZoteroSettings extends MoveSettings {
 
 type Settings = EssaySettings | ZoteroSettings;
 
-export type {
-  EssaySettings,
-  MoveDestination,
-  MoveSettings,
-  Settings,
-  ZoteroSettings,
-};
+export type { EssaySettings, MoveDestination, MoveSettings, Settings, ZoteroSettings };
