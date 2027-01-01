@@ -115,7 +115,7 @@ const tasks = pgTable(
     check("tasks_days_valid", areWeekdays(table.days)),
     check(
       "tasks_aim_times_valid",
-      sql`${table.aimTimes} between ${sql.raw(String(AIM_TIMES.min))} and ${sql.raw(String(AIM_TIMES.max))}`,
+      sql`${table.aimTimes} between ${AIM_TIMES.min} and ${AIM_TIMES.max}`.inlineParams(),
     ),
     check("tasks_cadence_valid", isOneOf(table.cadence, CADENCES)),
   ],
