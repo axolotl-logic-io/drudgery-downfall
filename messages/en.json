@@ -1059,7 +1059,7 @@
       "slainByNobody": "The {monster} died.",
       "idle": "Nobody hurt the {monster} for {rounds, number} rounds. The fight ended.",
       "hostFled": "The host fled. The fight ended.",
-      "midnight": "At midnight, the {monster} attacked {target, select, you {you} other {{name}}} for {damage, number}.",
+      "midnight": "The {monster} attacked {target, select, you {you} other {{name}}} for {damage, number}.",
       "defeated": "The {monster} defeated its last fighter. The fight ended."
     },
     "ended": {

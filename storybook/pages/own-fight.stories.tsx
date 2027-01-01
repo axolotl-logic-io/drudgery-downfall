@@ -29,6 +29,7 @@ const meta = preview.meta({
     },
     home: HOME,
     pins: SKIRMISH_WIDGET.options.map((id, row) => ({ id, row })),
+    timeZone: "UTC",
   },
 });
 

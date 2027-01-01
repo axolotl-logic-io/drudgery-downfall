@@ -1,6 +1,8 @@
-import { ON_BREAK, WORKING } from "#storybook/shared/timer.ts";
+import { NOW, ON_BREAK, WORKING } from "#storybook/shared/timer.ts";
 import { sampleMonster } from "#tests/shared/fight-view-test-kit.ts";
 import { FIGHTER_ID, SKIRMISH_CODE, SKIRMISH_ID } from "@/domain/features/skirmishes/skirmish.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
 import type {
   SkirmishFighter,
   SkirmishInProgress,
@@ -32,51 +34,102 @@ const REMY: SkirmishFighter = {
   isHost: false,
 };
 
-function minutesIn(minutes: number): number {
-  return WORKING.startMs + minutes * 60_000;
+/** The same moment of a timer, two rounds into the fight. */
+function inRoundThree(timer: TimerSchedule): TimerSchedule {
+  const { workMinutes, breakMinutes, startMs } = timer;
+  return { ...timer, startMs: startMs - 2 * (workMinutes + breakMinutes) * MS_PER_MINUTE };
 }
 
-const SKIRMISH_VIEW: SkirmishView = {
-  code: CODE,
-  monster: MINOTAUR,
-  schedule: WORKING,
-  host: MARLOW,
-  isOpen: true,
-  round: 1,
-  hitPointsLeft: 18,
-  fighters: [REMY, JUNIPER, MARLOW],
-  log: [
+function liveLog({ startMs }: TimerSchedule): SkirmishView["log"] {
+  function minutesIn(minutes: number): number {
+    return startMs + minutes * MS_PER_MINUTE;
+  }
+  return [
     { kind: "began", at: minutesIn(0) },
-    { kind: "joined", fighter: JUNIPER, at: minutesIn(1) },
-    { kind: "joined", fighter: REMY, at: minutesIn(2) },
-    { kind: "damage", fighters: [MARLOW, JUNIPER], damage: 12, at: minutesIn(6) },
+    { kind: "joined", fighter: JUNIPER, at: minutesIn(4) },
+    { kind: "joined", fighter: REMY, at: minutesIn(6) },
+    { kind: "damage", fighters: [MARLOW, JUNIPER, REMY], damage: 7, at: minutesIn(18) },
+    { kind: "attack", round: 1, died: [], at: minutesIn(30) },
+    { kind: "damage", fighters: [JUNIPER], damage: 2, at: minutesIn(41) },
     {
       kind: "potion",
       potion: "healing",
       by: MARLOW,
       on: JUNIPER,
       restored: 15,
-      at: minutesIn(8),
+      at: minutesIn(52),
     },
-  ],
+    { kind: "attack", round: 2, died: [REMY], at: minutesIn(60) },
+    { kind: "damage", fighters: [MARLOW], damage: 3, at: minutesIn(66) },
+  ];
+}
+
+const IN_ROUND_THREE = inRoundThree(WORKING);
+const ON_THIRD_BREAK = inRoundThree(ON_BREAK);
+
+const SKIRMISH_VIEW: SkirmishView = {
+  code: CODE,
+  monster: MINOTAUR,
+  schedule: IN_ROUND_THREE,
+  host: MARLOW,
+  isOpen: true,
+  round: 3,
+  hitPointsLeft: 18,
+  fighters: [REMY, JUNIPER, MARLOW],
+  log: liveLog(IN_ROUND_THREE),
   outcome: undefined,
-  readAt: minutesIn(10),
+  readAt: NOW,
 };
 
-const ON_BREAK_VIEW: SkirmishView = { ...SKIRMISH_VIEW, schedule: ON_BREAK };
+const ON_BREAK_VIEW: SkirmishView = {
+  ...SKIRMISH_VIEW,
+  schedule: ON_THIRD_BREAK,
+  log: [
+    ...liveLog(ON_THIRD_BREAK),
+    { kind: "break", doomed: [], at: Date.parse("2026-12-19T14:08:00Z") },
+  ],
+};
+
+const SECOND_DAY = Date.parse("2026-12-18T00:00:00Z");
+const THIRD_DAY = Date.parse("2026-12-19T00:00:00Z");
 
 const CORRESPONDENCE_VIEW: SkirmishView = {
   ...SKIRMISH_VIEW,
   schedule: undefined,
   round: undefined,
   log: [
-    ...SKIRMISH_VIEW.log,
+    { kind: "began", at: Date.parse("2026-12-17T18:12:00Z") },
+    { kind: "joined", fighter: JUNIPER, at: Date.parse("2026-12-17T19:40:00Z") },
+    { kind: "joined", fighter: REMY, at: Date.parse("2026-12-17T20:05:00Z") },
     {
-      kind: "midnight",
-      fighter: JUNIPER,
-      damage: MINOTAUR.bite,
-      died: false,
-      at: minutesIn(9),
+      kind: "damage",
+      fighters: [JUNIPER],
+      damage: 4,
+      at: Date.parse("2026-12-17T21:26:00Z"),
+    },
+    { kind: "midnight", fighter: JUNIPER, damage: MINOTAUR.bite, died: false, at: SECOND_DAY },
+    { kind: "midnight", fighter: REMY, damage: MINOTAUR.bite, died: false, at: SECOND_DAY },
+    {
+      kind: "damage",
+      fighters: [MARLOW],
+      damage: 5,
+      at: Date.parse("2026-12-18T10:33:00Z"),
+    },
+    {
+      kind: "potion",
+      potion: "healing",
+      by: MARLOW,
+      on: JUNIPER,
+      restored: 15,
+      at: Date.parse("2026-12-18T17:02:00Z"),
+    },
+    { kind: "midnight", fighter: JUNIPER, damage: MINOTAUR.bite, died: false, at: THIRD_DAY },
+    { kind: "midnight", fighter: REMY, damage: MINOTAUR.bite, died: true, at: THIRD_DAY },
+    {
+      kind: "damage",
+      fighters: [MARLOW],
+      damage: 3,
+      at: Date.parse("2026-12-19T09:47:00Z"),
     },
   ],
 };
@@ -85,7 +138,7 @@ const WON_VIEW: SkirmishView = {
   ...SKIRMISH_VIEW,
   isOpen: false,
   hitPointsLeft: 0,
-  log: [...SKIRMISH_VIEW.log, { kind: "slain", by: JUNIPER, at: minutesIn(9) }],
+  log: [...SKIRMISH_VIEW.log, { kind: "slain", by: JUNIPER, at: NOW }],
   outcome: "slaying",
 };
 
@@ -114,9 +167,11 @@ export {
   CORRESPONDENCE_VIEW,
   GUEST,
   HOST,
+  JUNIPER,
   MARLOW,
   MINOTAUR,
   ON_BREAK_VIEW,
+  REMY,
   SKIRMISH_IN_PROGRESS,
   SKIRMISH_VIEW,
   WON_VIEW,

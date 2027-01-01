@@ -24,4 +24,4 @@ function stopClock(): () => void {
   };
 }
 
-export { ON_BREAK, stopClock, TIMER_ACCOUNT, WORKING };
+export { NOW, ON_BREAK, stopClock, TIMER_ACCOUNT, WORKING };

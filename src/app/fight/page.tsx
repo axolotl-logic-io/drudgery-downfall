@@ -24,7 +24,15 @@ export default async function Page(): Promise<JSX.Element> {
   const skirmish = last && (await readSkirmishFor(user.id, last.code));
   if (skirmish !== undefined && isInFight(skirmish)) {
     const [home, pins] = await Promise.all([readHome(user.id), readSkirmishPins(user.id)]);
-    return <OwnFight activity={activity} home={home} pins={pins} skirmish={skirmish} />;
+    return (
+      <OwnFight
+        activity={activity}
+        home={home}
+        pins={pins}
+        skirmish={skirmish}
+        timeZone={user.timeZone}
+      />
+    );
   }
   return (
     <FightChoices
