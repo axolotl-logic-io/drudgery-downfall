@@ -58,6 +58,16 @@ async function appliedMigrations(tx: Transaction): Promise<AppliedMigrations> {
   return APPLIED_MIGRATIONS.parse(rows);
 }
 
+// The limit ends with the transaction. A connection pooler would pass a session's
+// limit to the next client.
+async function limitTransaction(
+  tx: Transaction,
+  name: "lock_timeout" | "statement_timeout",
+  limitMs: number,
+): Promise<void> {
+  await tx.execute(sql`select set_config(${name}, ${String(limitMs)}, true)`);
+}
+
 async function inMigrationTransaction<T>(
   databaseUrl: string,
   work: (tx: Transaction) => Promise<T>,
@@ -84,7 +94,7 @@ async function migrationState(
     throw new Error(`${migrationsFolder} has no migrations.`);
   }
   const applied = await inMigrationTransaction(databaseUrl, async (tx) => {
-    await tx.execute(sql.raw(`set local statement_timeout = ${DATABASE_TIMEOUT_MS}`));
+    await limitTransaction(tx, "statement_timeout", DATABASE_TIMEOUT_MS);
     return await appliedMigrations(tx);
   });
   if (replacementFor(applied, migrations, migrationsFolder) !== undefined) {
@@ -118,10 +128,8 @@ async function applyMigrations(
 ): Promise<void> {
   const migrations = readMigrationFiles({ migrationsFolder });
   await inMigrationTransaction(databaseUrl, async (tx) => {
-    // These limits end with the transaction. A connection pooler would pass a
-    // session's limits to the next client.
-    await tx.execute(sql.raw(`set local lock_timeout = ${LOCK_TIMEOUT_MS}`));
-    await tx.execute(sql`set local statement_timeout = 0`);
+    await limitTransaction(tx, "lock_timeout", LOCK_TIMEOUT_MS);
+    await limitTransaction(tx, "statement_timeout", 0);
     const replacement = replacementFor(await appliedMigrations(tx), migrations, migrationsFolder);
     if (replacement !== undefined) {
       await replaceHistory(tx, replacement);
