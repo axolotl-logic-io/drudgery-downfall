@@ -5,7 +5,7 @@ import type {
 } from "@/domain/features/experience/experience.ts";
 import type { FeedbackTotals } from "@/domain/features/experience/feedback-totals.ts";
 import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
-import type { DamageKinds, Monster } from "@/domain/features/fights/monsters.ts";
+import type { DamageKinds, Monster, Prize } from "@/domain/features/fights/monsters.ts";
 import type { PotionCounts } from "@/domain/features/potions/potions.ts";
 import type {
   FighterId,
@@ -26,6 +26,8 @@ interface RecordedEvent {
   readonly taskKey: string;
   readonly essay: string | undefined;
   readonly cadence: Cadence | undefined;
+  /** What the user found with a check-off. */
+  readonly gold: number;
   readonly gainedAt: Date;
   readonly recordedAt: Date;
   readonly timeZone: string;
@@ -144,12 +146,22 @@ interface SkirmishDeath {
   readonly at: Date;
 }
 
+/** What the user earned while they were in one fight. */
+interface SkirmishGains {
+  readonly skirmishId: SkirmishId;
+  /** Left out unless the user was there when the monster died. */
+  readonly prize: Prize | undefined;
+  /** The prize, and everything that their work earned, whether or not it hurt the monster. */
+  readonly total: Prize;
+}
+
 interface Activity {
   readonly experience: Experience;
   readonly bestiary: readonly BestiaryRow[];
   readonly skirmish: SkirmishPart | undefined;
   readonly skirmishDeaths: readonly SkirmishDeath[];
   readonly skirmishWounds: readonly SkirmishWound[];
+  readonly skirmishGains: readonly SkirmishGains[];
   readonly fightWork: DamageKinds;
   readonly health: number;
   readonly gold: number;
@@ -177,6 +189,7 @@ export type {
   RecordedEvent,
   SkirmishDeath,
   SkirmishEnding,
+  SkirmishGains,
   SkirmishPart,
   SkirmishWound,
   WatchedTask,

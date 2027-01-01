@@ -34,10 +34,5 @@ export default async function Page(): Promise<JSX.Element> {
       />
     );
   }
-  return (
-    <FightChoices
-      lastFight={skirmish && { view: skirmish.view, own: { viewer: skirmish.viewer, health } }}
-      needsHealing={health === 0}
-    />
-  );
+  return <FightChoices lastFight={skirmish} needsHealing={health === 0} />;
 }

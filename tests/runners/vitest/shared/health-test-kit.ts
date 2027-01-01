@@ -43,6 +43,7 @@ function event(
     timeZone: "UTC",
     open: true,
     cadence: undefined,
+    gold: 0,
     ...rest,
   };
 }

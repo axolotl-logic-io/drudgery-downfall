@@ -9,6 +9,8 @@ import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
+import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
+import { checkOffDamage } from "@/rules/features/fights/monsters.ts";
 import { startSkirmish } from "@/server/features/skirmishes/skirmish-writes.ts";
 import { FIGHT_MODES } from "@/shared/constants/fights.ts";
 import { SKIRMISH_DURATIONS } from "@/shared/constants/skirmishes.ts";
@@ -148,7 +150,14 @@ test.describe("the Fight page", () => {
     const ending = page.getByRole(
       ...named("region", t("skirmish.ended.won", { monster: GNOME.name })),
     );
-    await expect(ending.getByText(t("fights.prize", { ...GNOME.prize }))).toBeVisible();
+    const { experience, gold } = GNOME.prize;
+    const earned = GNOME.hitPoints * EVENT_KIND_WEIGHTS["checking-off"];
+    await expect(ending.getByRole("definition")).toHaveText([
+      t("skirmish.ended.experience", { experience }),
+      t("skirmish.ended.gold", { gold }),
+      t("skirmish.ended.damage", { damage: GNOME.hitPoints * checkOffDamage(GNOME, "daily") }),
+      t("skirmish.ended.total", { experience: experience + earned, gold }),
+    ]);
     await expect(ending.getByRole("paragraph")).toHaveCount(0);
     await expect(
       page.getByRole(...named("link", t("fights.chooseMonsterFor", { mode: "live" }))),

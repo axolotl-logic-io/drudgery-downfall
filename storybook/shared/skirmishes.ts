@@ -1,5 +1,6 @@
 import { NOW, ON_BREAK, WORKING } from "#storybook/shared/timer.ts";
 import { sampleMonster } from "#tests/shared/fight-view-test-kit.ts";
+import type { SkirmishGains } from "@/domain/features/health/health.ts";
 import { FIGHTER_ID, SKIRMISH_CODE, SKIRMISH_ID } from "@/domain/features/skirmishes/skirmish.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
@@ -142,15 +143,35 @@ const WON_VIEW: SkirmishView = {
   outcome: "slaying",
 };
 
+/** What the guest's check-offs earned, when the monster gave no prize. */
+const WORK_GAINS: SkirmishGains = {
+  skirmishId: SKIRMISH,
+  prize: undefined,
+  total: { experience: 18, gold: 11 },
+};
+
 const HOST: SkirmishViewer = {
   skirmish: SKIRMISH,
   standing: "fighting",
   fighter: MARLOW.id,
   isHost: true,
   damage: 8,
+  gains: WORK_GAINS,
 };
 
 const GUEST: SkirmishViewer = { ...HOST, fighter: JUNIPER.id, isHost: false, damage: 4 };
+
+const WINNER: SkirmishViewer = {
+  ...GUEST,
+  gains: {
+    ...WORK_GAINS,
+    prize: MINOTAUR.prize,
+    total: {
+      experience: WORK_GAINS.total.experience + MINOTAUR.prize.experience,
+      gold: WORK_GAINS.total.gold + MINOTAUR.prize.gold,
+    },
+  },
+};
 
 const SKIRMISH_IN_PROGRESS: SkirmishInProgress = {
   id: SKIRMISH,
@@ -174,5 +195,6 @@ export {
   REMY,
   SKIRMISH_IN_PROGRESS,
   SKIRMISH_VIEW,
+  WINNER,
   WON_VIEW,
 };
