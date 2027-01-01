@@ -1145,17 +1145,14 @@
       "healing": "Restores {health, number} health to you or a fighter in your fight.",
       "resurrection": "Returns you or a fighter in your fight at {health, number} health."
     },
-    "fewer": "Fewer {potions}",
-    "more": "More {potions}",
-    "count": "Number of {potions}",
     "goldChance": "Each time you do a task, it has a 1 in {oneIn, number} chance to drop {least, number} to {most, number} gold.",
-    "purchase": "Your purchase",
-    "line": "{potion} × {count, number}",
-    "total": "Total",
-    "goldAfter": "Gold left after",
     "buy": "Buy",
-    "bought": "Your potions are in your satchel.",
-    "buyFailed": "The potions couldn’t be bought. Try again.",
+    "buyNamed": "Buy a {potion}",
+    "bought": {
+      "healing": "Your new Healing potion is in your satchel.",
+      "resurrection": "Your new Resurrection potion is in your satchel."
+    },
+    "buyFailed": "The potion couldn’t be bought. Try again.",
     "tooExpensive": "You don’t have enough gold for this.",
     "satchel": "Your satchel",
     "useInSkirmish": "Use in your fight"

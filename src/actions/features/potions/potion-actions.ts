@@ -2,16 +2,18 @@
 
 import { z } from "zod";
 import { type UserAction, userAction } from "@/actions/shared/user-action.ts";
-import { POTION_KIND, PURCHASE } from "@/domain/features/potions/potions.ts";
+import { POTION_KIND } from "@/domain/features/potions/potions.ts";
 import { FIGHTER_ID } from "@/domain/features/skirmishes/skirmish.ts";
-import { buyPotions, givePotion } from "@/server/features/potions/potion-writes.ts";
+import { buyPotion, givePotion } from "@/server/features/potions/potion-writes.ts";
+
+const PURCHASE = z.strictObject({ potion: POTION_KIND });
 
 const USE = z.strictObject({ potion: POTION_KIND, fighter: FIGHTER_ID.optional() });
 
-const buyPotionsAction: UserAction<z.infer<typeof PURCHASE>> = userAction(
+const buyPotionAction: UserAction<z.infer<typeof PURCHASE>> = userAction(
   { name: "potion.buy", schema: PURCHASE, failed: "store.buyFailed" },
-  async ({ t, user, refuse }, counts) => {
-    if ((await buyPotions(user.id, counts)).kind === "too-expensive") {
+  async ({ t, user, refuse }, { potion }) => {
+    if ((await buyPotion(user.id, potion)).kind === "too-expensive") {
       return refuse("unavailable", t("store.tooExpensive"));
     }
     return { kind: "saved" };
@@ -29,4 +31,4 @@ const givePotionAction: UserAction<z.infer<typeof USE>> = userAction(
   },
 );
 
-export { buyPotionsAction, givePotionAction };
+export { buyPotionAction, givePotionAction };
