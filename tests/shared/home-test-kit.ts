@@ -47,7 +47,6 @@ function sampleHomeTask(
     aimTimes: 1,
     cadence: "daily",
     scheduledSince: null,
-    label: null,
     createdAt,
     ...values,
   };

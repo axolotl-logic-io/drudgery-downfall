@@ -5,7 +5,6 @@ import type {
   PassageMatch,
 } from "@/domain/features/goals/goal-search.ts";
 import type { PendingGoal } from "@/domain/features/goals/membership.ts";
-import type { Label } from "@/domain/features/passages/label.ts";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import {
   LIST_PASSAGE_KIND,
@@ -45,7 +44,6 @@ interface FoundGoal {
   readonly createdAt: Date;
   readonly lastActive: Date;
   readonly nextTaskNumber: number;
-  readonly labels: readonly Label[];
   readonly today: LocalDate;
   readonly resting: boolean;
   readonly secondsLeft: number;
@@ -63,7 +61,6 @@ function toFoundGoal(user: UserId, row: SearchGoal): FoundGoal {
     createdAt: row.createdAt,
     lastActive: row.lastActive,
     nextTaskNumber: row.nextTaskNumber,
-    labels: row.labels,
     today: row.today,
     resting: isResting(row, row.now),
     secondsLeft: Math.min(row.secondsLeft, secondsToRest(row, row.now) ?? row.secondsLeft),
@@ -121,13 +118,12 @@ function foundGoals(user: UserId, rows: readonly SearchRow[]): FoundGoal[] {
 function moveChoices(goals: readonly FoundGoal[]): MoveGoal[] {
   return goals
     .toSorted((left, right) => right.createdAt.getTime() - left.createdAt.getTime())
-    .map(({ goal, nextTaskNumber, labels, passages: found }) => ({
+    .map(({ goal, nextTaskNumber, passages: found }) => ({
       id: goal.id,
       name: goal.name,
       active: goal.status === "active",
       sharing: goal.sharing,
       nextTaskNumber,
-      labels,
       passages: Array.from(found.values(), ({ passage }) => passage).filter(
         ({ type }) => LIST_PASSAGE_KIND.safeParse(type).success,
       ),

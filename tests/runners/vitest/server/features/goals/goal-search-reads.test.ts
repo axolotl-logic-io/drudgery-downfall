@@ -36,13 +36,12 @@ async function addTask(
   owner: User,
   goal: Goal,
   kind: "habits" | "tasks" | "tallies",
-  { text, label }: { readonly text: string; readonly label?: string },
+  text: string,
 ): Promise<Task> {
   const { [kind]: collection } = await startingPassages(owner.id, goal.id);
   const { passage: saved } = await writeAndReadPassage(owner.id, goal.id, collection.id, {
     kind: "add",
     text,
-    label,
   });
   const task = saved?.tasks.find((each) => each.text === text);
   requireTestCondition(task !== undefined, "Task was not saved");
@@ -50,7 +49,7 @@ async function addTask(
 }
 
 describe("search across a user's goals", () => {
-  test("returns each collection with the items whose text or label matches", async () => {
+  test("returns each collection with the items whose text matches", async () => {
     const owner = await testUser();
     const goal = await testData(owner).goal("Garden");
     const daily = await testData(owner).task(goal, "RaIn check", "daily");
@@ -65,11 +64,8 @@ describe("search across a user's goals", () => {
       timeZone: "UTC",
     });
     await testData(owner).task(goal, "Water plants");
-    const labelled = await addTask(owner, goal, "tasks", {
-      text: "Buy boots",
-      label: "Rain plans",
-    });
-    const tally = await addTask(owner, goal, "tallies", { text: "Rain drops" });
+    const later = await addTask(owner, goal, "tasks", "Buy rain boots");
+    const tally = await addTask(owner, goal, "tallies", "Rain drops");
 
     const { passages } = await searchGoals(owner.id, "rain");
 
@@ -86,11 +82,11 @@ describe("search across a user's goals", () => {
       {
         ...at,
         passage: { id: tasks.id, type: "task" },
-        matches: [earlier.id, labelled.id],
+        matches: [earlier.id, later.id],
         contents: [
           { id: earlier.id, checkedOff: true },
           { text: "Water plants", checkedOff: false },
-          { id: labelled.id, label: { name: "Rain plans" } },
+          { id: later.id, checkedOff: false },
         ],
       },
       {
@@ -134,8 +130,8 @@ describe("search across a user's goals", () => {
     const literal = `Save 10${pattern}`;
     const { goalId, essayId } = await testEssay(owner.id, goal.id, literal);
     await testEssay(owner.id, goal.id, otherText);
-    const match = await addTask(owner, goal, "tasks", { text: literal });
-    await addTask(owner, goal, "tasks", { text: otherText });
+    const match = await addTask(owner, goal, "tasks", literal);
+    await addTask(owner, goal, "tasks", otherText);
     const { tasks } = await startingPassages(owner.id, goalId);
     const results = await searchGoals(owner.id, pattern);
 
@@ -148,21 +144,15 @@ describe("search across a user's goals", () => {
   test("groups across goals open to the user", async () => {
     const [viewer, owner] = await Promise.all([testUser(), testUser()]);
     const ownGoal = await testData(viewer).goal("Own");
-    const ownTask = await addTask(viewer, ownGoal, "tasks", {
-      text: "Garden advice",
-    });
+    const ownTask = await addTask(viewer, ownGoal, "tasks", "Garden advice");
     const shared = await testData(owner).goal("Shared", daysFromNow(1));
-    const sharedTask = await addTask(owner, shared, "tasks", {
-      text: "Garden flowers",
-    });
+    const sharedTask = await addTask(owner, shared, "tasks", "Garden flowers");
     await addMember(owner, shared.id, viewer);
     const deleted = await testData(viewer).goal("Deleted", daysFromNow(2));
-    const deletedTask = await addTask(viewer, deleted, "tasks", {
-      text: "Garden tools",
-    });
+    const deletedTask = await addTask(viewer, deleted, "tasks", "Garden tools");
     await changeGoalStatus(viewer.id, deleted.id, "deleted");
     const privateGoal = await testData(owner).goal("Private");
-    await addTask(owner, privateGoal, "tasks", { text: "Garden gate" });
+    await addTask(owner, privateGoal, "tasks", "Garden gate");
     await addInvitee(owner, privateGoal.id, viewer);
 
     const search = await searchGoals(viewer.id, "garden");
@@ -188,7 +178,7 @@ describe("search across a user's goals", () => {
     await expect(
       doesWriteExpireRead(
         () => searchGoals(viewer.id, "never seen"),
-        () => addTask(owner, shared, "tasks", { text: "Never seen flowers" }),
+        () => addTask(owner, shared, "tasks", "Never seen flowers"),
       ),
     ).resolves.toBe(true);
   });
@@ -196,10 +186,10 @@ describe("search across a user's goals", () => {
   test("shows the matches of two collections with their contents, one in a deleted goal", async () => {
     const owner = await testUser();
     const garden = await testData(owner).goal("Garden");
-    const plant = await addTask(owner, garden, "tasks", { text: "Plant ferns" });
-    const water = await addTask(owner, garden, "tasks", { text: "Water" });
+    const plant = await addTask(owner, garden, "tasks", "Plant ferns");
+    const water = await addTask(owner, garden, "tasks", "Water");
     const old = await testData(owner).goal("Old garden", daysFromNow(1));
-    const seen = await addTask(owner, old, "tallies", { text: "Ferns seen" });
+    const seen = await addTask(owner, old, "tallies", "Ferns seen");
     await changeGoalStatus(owner.id, old.id, "deleted");
 
     const { passages } = await searchGoals(owner.id, "ferns");

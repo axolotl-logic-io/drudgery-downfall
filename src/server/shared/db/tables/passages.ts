@@ -13,7 +13,6 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { LabelId } from "@/domain/features/passages/label.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
@@ -29,7 +28,6 @@ import {
 } from "@/shared/constants/passages.ts";
 import { AIM_TIMES, EVERY_DAY, NO_DAYS } from "@/shared/constants/schedules.ts";
 import { CADENCES } from "@/shared/constants/streaks.ts";
-import { goalLabels } from "./goal-labels.ts";
 import { goals } from "./goals.ts";
 
 const passages = snakeCase.table(
@@ -81,9 +79,6 @@ const tasks = snakeCase.table(
     id: uuid().$type<TaskId>().primaryKey().defaultRandom(),
     goalId: uuid().$type<GoalId>().notNull(),
     passageId: uuid().$type<PassageId>().notNull(),
-    labelId: uuid()
-      .$type<LabelId>()
-      .references(() => goalLabels.id, { onDelete: "set null" }),
     position: integer().notNull(),
     text: text().notNull(),
     taskNumber: integer(),
@@ -108,7 +103,6 @@ const tasks = snakeCase.table(
       columns: [table.goalId, table.passageId],
       foreignColumns: [passages.goalId, passages.id],
     }).onDelete("cascade"),
-    index("tasks_label_id_idx").on(table.labelId),
     index("tasks_passage_id_position_idx").on(table.passageId, table.position),
     uniqueIndex("tasks_goal_id_task_number_idx").on(table.goalId, table.taskNumber),
     check("tasks_text_valid", isOneLine(table.text, TASK_LINE_MAX)),

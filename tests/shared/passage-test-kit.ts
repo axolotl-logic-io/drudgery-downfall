@@ -16,7 +16,6 @@ function sampleTask(values: Pick<Task, "id" | "text"> & Partial<Task>): Task {
     cadence: "daily",
     timesToday: 0,
     timesInPeriod: 0,
-    label: null,
     createdAt: new Date("2026-04-01T14:00:00Z"),
     ...values,
   };

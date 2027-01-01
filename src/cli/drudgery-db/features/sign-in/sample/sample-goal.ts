@@ -29,7 +29,6 @@ interface SampleHabit {
 
 interface SampleTask {
   readonly text: string;
-  readonly label?: string;
   readonly days: readonly number[];
   readonly added: number;
   /** It was done on its last possible day that is at least this old. */

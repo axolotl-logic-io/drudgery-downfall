@@ -1,11 +1,9 @@
 import { type SQL, sql } from "drizzle-orm";
-import type { LabelId } from "@/domain/features/passages/label.ts";
 import { LIST_PASSAGE_KIND } from "@/domain/features/passages/passage.ts";
 import type { Aim, Schedule } from "@/domain/features/schedules/schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { checkOffDamage } from "@/rules/features/fights/monsters.ts";
 import { newCheckOff, openGoal } from "@/server/features/experience/check-off-parts.ts";
-import { labelNamed } from "@/server/features/passages/label-writes.ts";
 import {
   SAVED_ROW,
   type SavedChange,
@@ -37,7 +35,6 @@ interface QuickAdd {
 interface NewTask {
   readonly text: string;
   readonly hasText: SQL;
-  readonly labelId: LabelId | null;
   readonly days: readonly number[];
   /** Only a habit has one. */
   readonly aim: Aim | undefined;
@@ -48,7 +45,7 @@ interface NewTask {
 function insertedTask(
   user: UserId,
   { passageId }: PassageAddress,
-  { text, hasText, labelId, days, aim, isNumbered, isQuickAdd }: NewTask,
+  { text, hasText, days, aim, isNumbered, isQuickAdd }: NewTask,
   { isCheckedOff }: { readonly isCheckedOff: boolean },
 ): SQL {
   const isRecurring = aim !== undefined;
@@ -72,13 +69,12 @@ function insertedTask(
     ),
     new_task as (
       insert into tasks (
-        goal_id, passage_id, label_id, text, task_number, position,
+        goal_id, passage_id, text, task_number, position,
         days, recurring, aim_times, cadence, recurring_since, checked_off, checked_off_on
       )
       select
         id,
         ${passageId},
-        ${labelId}::uuid,
         ${text},
         (select value from number),
         (
@@ -181,12 +177,10 @@ async function addTask(
   if ((isHabit || isQuickAdd) && passage.status !== "active") {
     return "inactive";
   }
-  const labelId = await labelNamed(tx, target.goalId, isQuickAdd ? null : (change.label ?? null));
-  const hasText = hasTextIn({ ...target, labelId }, [text]);
+  const hasText = hasTextIn(target, [text]);
   const task = {
     text,
     hasText,
-    labelId,
     days: change.schedule?.days ?? FIRST_DAYS[type],
     aim: isHabit ? (change.schedule?.aim ?? FIRST_AIM) : undefined,
     isNumbered: type !== "tally",

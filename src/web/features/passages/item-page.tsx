@@ -70,12 +70,11 @@ function ItemPage({
   });
   const { type: kind } = passage;
   const isHabit = kind === "habit";
-  const { label, taskNumber } = item;
+  const { taskNumber } = item;
   const actions = { item, passage, changes };
   const details = (
     <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm wrap-anywhere text-muted empty:hidden">
       {taskNumber !== null && <span>{t("passages.taskNumber", { kind, number: taskNumber })}</span>}
-      {label !== null && <span>{t("itemPage.label", { name: label.name })}</span>}
     </span>
   );
   let progress = <TaskProgress {...actions}>{details}</TaskProgress>;

@@ -11,7 +11,6 @@ import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
 import { announceSaved } from "@/web/features/passages/arrival-note.ts";
-import { goalLabels } from "@/web/features/passages/goal-labels.ts";
 import { itemWords } from "@/web/features/passages/item-words.ts";
 import { TaskMoveDialog } from "@/web/features/passages/move-task-dialog.tsx";
 import { otherTaskList } from "@/web/features/passages/other-task-list.ts";
@@ -102,7 +101,6 @@ function ItemActions({
           passage={passage}
           other={other && { passage: other }}
           contents={[item]}
-          labels={goalLabels(moveGoals, goalId)}
           onSave={changes.runOn}
         />
       )}

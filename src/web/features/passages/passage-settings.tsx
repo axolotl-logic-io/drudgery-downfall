@@ -26,7 +26,6 @@ import { Alert } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { announceOn } from "@/web/features/passages/arrival-note.ts";
 import { EssayWordGoalField } from "@/web/features/passages/essay-word-goal-field.tsx";
-import { LabelsDialog } from "@/web/features/passages/labels-dialog.tsx";
 import { PartMoveDialog } from "@/web/features/passages/part-move-dialog.tsx";
 import type {
   EssaySettings,
@@ -242,10 +241,7 @@ function PassageSettings(settings: Settings): JSX.Element {
   if ("essay" in settings) {
     return <EssaySettingsDialog {...settings} />;
   }
-  if ("zotero" in settings) {
-    return <ZoteroSettingsDialog {...settings} />;
-  }
-  return <LabelsDialog {...settings} />;
+  return <ZoteroSettingsDialog {...settings} />;
 }
 
 export { PassageSettings };

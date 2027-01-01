@@ -1511,25 +1511,6 @@
       "original": "This task"
     }
   },
-  "labels": {
-    "field": "Label",
-    "hint": "Optional. Items with the same label are grouped together.",
-    "title": "Labels",
-    "close": "Close labels",
-    "description": "A label groups items in this goal. When you remove a label, its items stay.",
-    "name": "Label name",
-    "save": "Save",
-    "saveNamed": "Save {name}",
-    "remove": "Remove",
-    "removeNamed": "Remove {name}",
-    "renamed": "Label renamed.",
-    "removed": "Label removed. Its items stay.",
-    "unavailable": "This label is no longer available.",
-    "nameProblem": "{problem, select, multiLine {Keep the label on one line.} tooLong {Use a shorter label, of at most {max, number} characters.} other {A label needs a name.}}",
-    "nameTaken": "This goal already has a label named {name}.",
-    "failed": "The change to the label couldn’t be saved. Try again.",
-    "addIn": "Add to {name}"
-  },
   "partMove": {
     "open": "Move to another goal",
     "title": "Move to another goal",
@@ -1547,7 +1528,6 @@
     "checkOff": "Check off",
     "takeBack": "Take it back",
     "streak": "{count, plural, =0 {No streak at the moment} other {# {unit} in a row at your aim}}",
-    "label": "Label: {name}",
     "aimMet": {
       "daily": "You’ve reached your aim for today. You can still add another time.",
       "weekly": "You’ve reached your aim for this week. You can still add another time.",

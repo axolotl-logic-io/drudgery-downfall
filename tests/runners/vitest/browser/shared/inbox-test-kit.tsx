@@ -42,7 +42,6 @@ const MOVES: readonly MoveGoal[] = [
     sharing: { kind: "private" },
     nextTaskNumber: 4,
     passages: [STREAK_PASSAGE, TASKS_PASSAGE],
-    labels: [],
   },
 ];
 const AWAKE = itemsOf(STREAK_HOME);

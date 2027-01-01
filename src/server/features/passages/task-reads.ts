@@ -1,7 +1,6 @@
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { TASK_LABEL } from "@/server/features/passages/label-reads.ts";
 import {
   CHECKED_OFF_NOW,
   GOAL_TODAY,
@@ -24,7 +23,6 @@ const TASK_FIELDS = {
   timesToday: sql<number>`(case when ${tasks.recurring} then ${timesOnDate(GOAL_TODAY)} else 0 end)`,
   timesInPeriod: sql<number>`(case when ${tasks.recurring} then ${timesInPeriod(GOAL_TODAY)} else 0 end)`,
   createdAt: tasks.createdAt,
-  label: TASK_LABEL,
 } as const;
 
 function tasksColumn(user: UserId): SQL<readonly Task[]> {

@@ -22,11 +22,11 @@ function ItemSchedule({ item, passage, changes: { runOn } }: ItemActionProps): J
     if (isSameSchedule(changed, schedule)) {
       return;
     }
-    const { id, text, label } = item;
+    const { id, text } = item;
     reportAsyncEventFailure(
       runOn(
         passage.id,
-        { kind: "edit", id, text, label: label?.name, schedule: changed },
+        { kind: "edit", id, text, schedule: changed },
         {
           show: () => {
             showSchedule(changed);

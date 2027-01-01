@@ -51,7 +51,7 @@ const RACE: SampleGoal = {
   ],
   tasks: [
     { text: "Sign up for the race", days: EVERY_DAY, added: 20, done: 3 },
-    { text: "Buy new running shoes", label: "Gear", days: [6], added: 12 },
+    { text: "Buy new running shoes", days: [6], added: 12 },
     { text: "Ask the physiotherapist about my knee", days: WEEKDAYS, added: 4 },
     { text: "Find a flat route for the long run", days: [5], added: 2 },
   ],
@@ -179,14 +179,13 @@ const THESIS: SampleGoal = {
     },
   ],
   tasks: [
-    { text: "Scan the mill’s wage list", label: "Archive", days: WEEKDAYS, added: 25, done: 2 },
+    { text: "Scan the mill’s wage list", days: WEEKDAYS, added: 25, done: 2 },
     {
       text: "Ask the archive about the school’s attendance book",
-      label: "Archive",
       days: [2],
       added: 9,
     },
-    { text: "Redraw the map of the lowest street", label: "Maps", days: WEEKDAYS, added: 6 },
+    { text: "Redraw the map of the lowest street", days: WEEKDAYS, added: 6 },
     { text: "Send Chapter 2 to my adviser", days: [5], added: 1 },
   ],
   tallies: [
@@ -234,7 +233,7 @@ const GARDEN: SampleGoal = {
   ],
   tasks: [
     { text: "Mend the gate", days: WEEKEND, added: 18, done: 6 },
-    { text: "Order onion seeds", label: "Spring", days: WEEKDAYS, added: 8 },
+    { text: "Order onion seeds", days: WEEKDAYS, added: 8 },
     { text: "Ask the council for a second water barrel", days: [1, 2], added: 5 },
   ],
   tallies: [

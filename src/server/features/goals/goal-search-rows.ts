@@ -1,7 +1,6 @@
 import { and, eq, inArray, or, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { GoalStatus } from "@/domain/features/goals/goal-status.ts";
-import type { Label } from "@/domain/features/passages/label.ts";
 import { LIST_PASSAGE_KIND, type Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { TallyDay } from "@/domain/features/tallies/tally.ts";
@@ -14,7 +13,6 @@ import {
   type PendingRows,
   pendingColumn,
 } from "@/server/features/goals/pending-invitation-reads.ts";
-import { GOAL_LABELS } from "@/server/features/passages/label-reads.ts";
 import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import { TASK_FIELDS } from "@/server/features/passages/task-reads.ts";
 import { totalsColumns } from "@/server/features/tallies/tally-reads.ts";
@@ -25,7 +23,6 @@ import { goalStatusFor } from "@/server/shared/db/goal-status-for.ts";
 import { checkedOffOnDate, dateInTimeZone } from "@/server/shared/db/goal-today.ts";
 import { goalOpenTo, tallyDayOpenTo } from "@/server/shared/db/owner-scope.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
-import { goalLabels } from "@/server/shared/db/tables/goal-labels.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
@@ -43,7 +40,6 @@ const SEARCH_GOAL_FIELDS = {
 
 interface SearchGoal extends SharingRow, Row<typeof SEARCH_GOAL_FIELDS> {
   readonly status: GoalStatus;
-  readonly labels: readonly Label[];
   readonly lastActive: Date;
   readonly now: Date;
   readonly today: LocalDate;
@@ -68,7 +64,6 @@ async function readSearchRows(user: UserId, search: string): Promise<SearchRow[]
       .select({
         ...SEARCH_GOAL_FIELDS,
         status: goalStatusFor(user).as("status"),
-        labels: GOAL_LABELS.as("labels"),
         ownerId: SHARING_COLUMNS.ownerId,
         ownerName: SHARING_COLUMNS.ownerName.as("owner_name"),
         hasMembers: SHARING_COLUMNS.hasMembers.as("has_members"),
@@ -87,11 +82,10 @@ async function readSearchRows(user: UserId, search: string): Promise<SearchRow[]
       .from(tasks)
       .innerJoin(passages, eq(passages.id, tasks.passageId))
       .innerJoin(open, eq(open.id, tasks.goalId))
-      .leftJoin(goalLabels, eq(goalLabels.id, tasks.labelId))
       .where(
         and(
           inArray(passages.type, LIST_PASSAGE_KIND.options),
-          or(containsText(tasks.text, search), containsText(goalLabels.name, search)),
+          containsText(tasks.text, search),
         ),
       )
       .orderBy(open.createdAt, open.id, passages.position, tasks.position, tasks.id)
@@ -127,7 +121,6 @@ async function readSearchRows(user: UserId, search: string): Promise<SearchRow[]
         id: open.id,
         name: open.name,
         status: open.status,
-        labels: open.labels,
         createdAt: open.createdAt,
         nextTaskNumber: open.nextTaskNumber,
         ownerId: open.ownerId,

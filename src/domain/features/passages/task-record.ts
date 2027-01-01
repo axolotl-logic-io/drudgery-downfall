@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { LABEL_ID } from "@/domain/features/passages/label.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
 import { GOAL_ID } from "@/domain/shared/ids.ts";
@@ -13,7 +12,6 @@ const TASK_RECORD = z.object({
   id: TASK_ID,
   goalId: GOAL_ID,
   passageId: PASSAGE_ID,
-  labelId: LABEL_ID.nullable().default(null),
   position: z.number().int(),
   text: z.string(),
   taskNumber: z.number().int().positive().nullable(),

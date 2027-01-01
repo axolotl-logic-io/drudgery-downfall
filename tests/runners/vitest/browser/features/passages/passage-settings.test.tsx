@@ -1,6 +1,6 @@
 import { RedirectType, redirect } from "next/navigation";
 import type { ComponentProps, JSX } from "react";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import {
@@ -22,10 +22,8 @@ import {
   moveEssayAction,
   saveEssayAction,
 } from "@/actions/features/essays/essay-settings-actions.ts";
-import { removeLabelAction, renameLabelAction } from "@/actions/features/passages/label-actions.ts";
 import { removeZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
 import { saveZoteroPassageSettingsAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
-import { LABEL_ID } from "@/domain/features/passages/label.ts";
 import { WORDS_PER_PARAGRAPH } from "@/shared/constants/essays.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
@@ -182,58 +180,6 @@ describe("the settings of an essay or a Zotero List", () => {
     await renderInSite(<PassageArrival />);
 
     await expect.element(page.getByText(t("passages.removed"))).toBeVisible();
-  });
-});
-
-describe("the labels of a goal", () => {
-  const STUDIO = {
-    id: LABEL_ID.parse("9d1c7a52-3f0e-4b6d-8a21-5e4f3c2b1a09"),
-    name: "Studio",
-    position: 0,
-  };
-  const GARDEN = {
-    id: LABEL_ID.parse("9d1c7a52-3f0e-4b6d-8a21-5e4f3c2b1a10"),
-    name: "Garden",
-    position: 1,
-  };
-
-  function labelForm(name: string): Locator {
-    return page.getByRole(...named("form", name));
-  }
-
-  function nameField(name: string): Locator {
-    return labelForm(name).getByRole(...named("textbox", t("labels.name")));
-  }
-
-  beforeEach(async () => {
-    await renderInSite(<PassageSettings goalId={GOAL_ID} labels={[STUDIO, GARDEN]} />);
-    await button(t("labels.title")).click();
-  });
-
-  test("a new name goes along with its label, and a refusal shows on that label's field only", async () => {
-    const problem = t("labels.nameProblem", { problem: "tooLong", max: PASSAGE_WORD_MAX });
-    vi.mocked(renameLabelAction).mockResolvedValueOnce({ kind: "problem", text: problem });
-    await nameField("Garden").fill("Greenhouse");
-    await button(t("labels.saveNamed", { name: "Garden" })).click();
-
-    await expect.element(nameField("Garden")).toHaveAccessibleDescription(problem);
-    await expect.element(nameField("Studio")).not.toHaveAccessibleDescription(problem);
-    expect(renameLabelAction).toHaveBeenCalledExactlyOnceWith({
-      goalId: GOAL_ID,
-      labelId: GARDEN.id,
-      name: "Greenhouse",
-    });
-  });
-
-  test("removes the chosen label and says that its items are still there", async () => {
-    vi.mocked(removeLabelAction).mockResolvedValueOnce({ kind: "saved" });
-    await button(t("labels.removeNamed", { name: "Studio" })).click();
-
-    await expect.element(page.getByText(t("labels.removed"))).toBeVisible();
-    expect(removeLabelAction).toHaveBeenCalledExactlyOnceWith({
-      goalId: GOAL_ID,
-      labelId: STUDIO.id,
-    });
   });
 });
 

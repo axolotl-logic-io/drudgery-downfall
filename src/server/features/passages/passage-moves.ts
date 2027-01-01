@@ -1,5 +1,4 @@
 import { and, eq, type SQL, sql } from "drizzle-orm";
-import type { LabelId } from "@/domain/features/passages/label.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { openGoal } from "@/server/features/experience/check-off-parts.ts";
 import { saveEndedFights } from "@/server/features/skirmishes/ended-stays.ts";
@@ -70,11 +69,9 @@ function movingTasks(condition: SQL): SQL {
  */
 function relocatedTasks({
   isChangingGoal,
-  labelId,
   placed,
 }: {
   readonly isChangingGoal: boolean;
-  readonly labelId: LabelId | null;
   readonly placed: SQL;
 }): SQL {
   return sql`
@@ -145,7 +142,6 @@ function relocatedTasks({
         passage_id = placed.passage_id,
         position = placed.position,
         goal_id = (select id from destination),
-        label_id = case when is_moving then ${labelId}::uuid else label_id end,
         task_number = case
           when not is_moving then tasks.task_number
           when is_numbered then coalesce(numbered.number, moving.number)

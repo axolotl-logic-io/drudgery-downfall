@@ -9,7 +9,6 @@ import type {
 import type { UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { changeDay, dayHigh, dayTotal } from "@/server/features/essays/word-gains.ts";
-import { TASK_LABEL } from "@/server/features/passages/label-reads.ts";
 import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import { checkOffDay, dateInTimeZone } from "@/server/shared/db/goal-today.ts";
 import { activeTasks, CLOCK, inActiveGoal, OPEN_GOALS } from "@/server/shared/db/open-goals.ts";
@@ -63,7 +62,6 @@ const HOME_TASK_FIELDS = {
   cadence: tasks.cadence,
   scheduledSince: tasks.scheduledSince,
   createdAt: tasks.createdAt,
-  label: TASK_LABEL,
   passage: readObject(PASSAGE_FIELDS),
 } as const;
 

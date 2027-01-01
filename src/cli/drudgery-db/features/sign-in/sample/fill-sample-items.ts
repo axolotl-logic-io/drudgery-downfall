@@ -175,8 +175,8 @@ async function fillSampleItems(
     return await fillHabit(filled, passages.habits.id, habit);
   });
   await Array.fromAsync(sample.tasks ?? [], async (task) => {
-    const { text, days, label } = task;
-    await addItem(filled, passages.tasks.id, { text, schedule: { days }, label });
+    const { text, days } = task;
+    await addItem(filled, passages.tasks.id, { text, schedule: { days } });
     await fillTask(filled, passages.tasks.id, task);
   });
   await Array.fromAsync(sample.tallies ?? [], async (tally) => {

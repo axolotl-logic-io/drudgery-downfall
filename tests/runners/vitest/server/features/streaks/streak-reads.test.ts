@@ -57,7 +57,6 @@ describe("a goal's streak history", () => {
             timesInPeriod: 1,
             checkedOff: true,
             createdAt: STREAKS_ADDED,
-            label: null,
           },
           since: "2026-03-09",
           days: [

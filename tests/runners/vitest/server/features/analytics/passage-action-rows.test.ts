@@ -14,14 +14,12 @@ import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.
 import {
   readGoalTallies,
   readPassages,
-  readTasksNow,
   startingPassages,
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import {
   moveEssayAction,
   saveEssayAction,
 } from "@/actions/features/essays/essay-settings-actions.ts";
-import { removeLabelAction, renameLabelAction } from "@/actions/features/passages/label-actions.ts";
 import {
   changeSkirmishAction,
   startSkirmishAction,
@@ -32,7 +30,6 @@ import {
   undoIncrementAction,
 } from "@/actions/features/tallies/tally-actions.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import type { LabelId } from "@/domain/features/passages/label.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
@@ -55,7 +52,6 @@ interface Shelf {
   readonly goalId: GoalId;
   readonly otherGoal: GoalId;
   readonly essayId: PassageId;
-  readonly labelId: LabelId;
 }
 
 async function shelf(): Promise<Shelf> {
@@ -63,18 +59,7 @@ async function shelf(): Promise<Shelf> {
   const { id: goalId } = await herData.goal(`${MARK} workshop`);
   const { id: otherGoal } = await herData.goal(`${MARK} garden`);
   const { essayId } = await testEssay(her.id, goalId, `${MARK} plans`);
-  const { tasks } = await startingPassages(her.id, goalId);
-  for (const label of [`${MARK} tools`, `${MARK} wood`]) {
-    await writePassageContents(her.id, goalId, tasks.id, {
-      kind: "add",
-      text: `${label} to buy`,
-      label,
-    });
-  }
-  const [first] = await readTasksNow(her.id, goalId, tasks.id);
-  const labelId = first?.label?.id;
-  requireTestCondition(labelId !== undefined, "The label was not saved");
-  return { owner: her, goalId, otherGoal, essayId, labelId };
+  return { owner: her, goalId, otherGoal, essayId };
 }
 
 type Fields = Readonly<Record<string, string>>;
@@ -170,32 +155,6 @@ describe(moveEssayAction, () => {
       { ...saved("essay.change"), goalId },
       { ...saved("essay.move"), goalId },
       { ...refused("essay.move", "missing"), goalId },
-    ]);
-  });
-});
-
-describe("label actions", () => {
-  test("record each result without the label's name", async () => {
-    const { owner, goalId, labelId } = await shelf();
-    const label = { goalId, labelId };
-    const steps = [
-      (): Promise<unknown> => renameLabelAction({ ...label, name: "" }),
-      (): Promise<unknown> => renameLabelAction({ ...label, name: `${MARK} WOOD` }),
-      (): Promise<unknown> => renameLabelAction({ ...label, name: `${MARK} paint` }),
-      (): Promise<unknown> => removeLabelAction(label),
-      (): Promise<unknown> => removeLabelAction(label),
-    ];
-    for (const step of steps) {
-      await step();
-      await nextMoment();
-    }
-
-    await expect(actionRows(owner.id)).resolves.toMatchObject([
-      { ...refused("label.rename", "needs-name"), goalId },
-      { ...refused("label.rename", "name-taken"), goalId },
-      { ...saved("label.rename"), goalId },
-      { ...saved("label.remove"), goalId },
-      { ...refused("label.remove", "missing"), goalId },
     ]);
   });
 });
@@ -317,10 +276,6 @@ describe("someone who is signed out", () => {
         moveEssayAction({ goalId, essayId, destination: otherGoal }),
     ],
     ["essay.create", ({ goalId }: Shelf): Promise<unknown> => saveEssayAction(formOf({ goalId }))],
-    [
-      "label.remove",
-      ({ goalId, labelId }: Shelf): Promise<unknown> => removeLabelAction({ goalId, labelId }),
-    ],
     [
       "tally.add",
       ({ goalId }: Shelf): Promise<unknown> =>
