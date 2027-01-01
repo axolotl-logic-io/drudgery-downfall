@@ -9,11 +9,18 @@ interface InboxState {
   readonly unsnoozeAll: () => void;
 }
 
+/** The row of an item, or the first row. A habit's row is in a table, and the others are in a list. */
+function inboxRow(list: ParentNode | null | undefined, id?: string): Element | null | undefined {
+  return list?.querySelector(
+    id === undefined
+      ? "[data-habit-row], [data-reorder-item]"
+      : `[data-habit-row="${id}"], [data-reorder-item="${id}"]`,
+  );
+}
+
 /** What checks an item off or adds a time to it, or else its first link. */
 function mainControl(list: ParentNode | null | undefined, id?: string): HTMLElement | null {
-  const row = list?.querySelector(
-    id === undefined ? "[data-reorder-item]" : `[data-reorder-item="${id}"]`,
-  );
+  const row = inboxRow(list, id);
   return (
     row?.querySelector<HTMLElement>("input, [data-add-time]") ??
     row?.querySelector<HTMLElement>("a, button") ??
@@ -32,4 +39,4 @@ function useInboxItems(): InboxState {
   return inbox;
 }
 
-export { InboxContext, mainControl, useInboxItems };
+export { InboxContext, inboxRow, mainControl, useInboxItems };

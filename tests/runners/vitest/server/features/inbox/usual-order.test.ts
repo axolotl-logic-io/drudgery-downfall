@@ -125,7 +125,7 @@ describe("the Inbox's usual order", () => {
     await repeat(home, [-1], [walk, floss, brush]);
     const later = new Date(TODAY.getTime() + 2 * MS_PER_DAY);
 
-    await expect(inbox(user)).resolves.toStrictEqual(["Renew passport"]);
+    await expect(inbox(user)).resolves.toStrictEqual(NOT_LEARNED);
 
     const next = await readInbox(user.id, later);
 

@@ -6,7 +6,6 @@ import {
   button,
   checkbox,
   homeInbox,
-  itemsOf,
   sketch,
   TWO_AWAKE,
 } from "#tests/runners/vitest/browser/shared/inbox-test-kit.tsx";
@@ -16,9 +15,6 @@ import {
   SKETCH,
   SKETCH_ID,
   STREAK_GOAL,
-  STREAK_HOME,
-  STREAK_PASSAGE,
-  TODAY,
 } from "#tests/runners/vitest/browser/shared/streak-goal-samples.ts";
 import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
@@ -27,11 +23,10 @@ import { named } from "#tests/shared/stable/named.ts";
 import { smallTargets } from "#tests/shared/touch-targets-test-kit.ts";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
-import { markHabitDayAction } from "@/actions/features/streaks/streak-actions.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 
 function row(text: string): Locator {
-  return page.getByRole("listitem").filter({ hasText: text });
+  return page.getByRole("row").or(page.getByRole("listitem")).filter({ hasText: text });
 }
 
 function actionsButton(text: string): Locator {
@@ -106,54 +101,6 @@ describe("the Inbox on Home", () => {
     snooze.answer({ kind: "problem", text: t("inbox.failed") });
 
     await expect.element(page.getByRole("alert")).toHaveTextContent(t("inbox.failed"));
-  });
-
-  test("adding a habit's last time takes it from the Inbox, moves the focus, and offers Undo", async () => {
-    const mark = holdAction(vi.mocked(markHabitDayAction));
-    await renderInSite(homeInbox(TWO_AWAKE));
-    await sketch().click();
-
-    await expect.element(sketch()).not.toBeInTheDocument();
-    await expect.element(checkbox(FERN.text)).toHaveFocus();
-    await expect(mark.called).resolves.toStrictEqual([
-      { goalId: STREAK_GOAL.id, number: 2, date: TODAY, done: true },
-    ]);
-
-    mark.answer(savedWithHistory(STREAK_GOAL.id, STREAK_PASSAGE.id, 1));
-
-    await expect.element(page.getByText(t("schedule.timeAdded"))).toBeVisible();
-
-    const undo = holdAction(vi.mocked(changeTaskAction));
-    await button(t("passages.undo")).click();
-
-    await expect(undo.called).resolves.toStrictEqual([
-      {
-        goalId: STREAK_GOAL.id,
-        passageId: STREAK_PASSAGE.id,
-        change: { kind: "undo", version: 1 },
-      },
-    ]);
-
-    undo.answer({ kind: "saved" });
-  });
-
-  test("a habit that isn't at its aim stays in the Inbox with its new count and the focus", async () => {
-    const twiceADay = STREAK_HOME.tasks.map((task) => ({ ...task, aimTimes: 2 }));
-    const mark = holdAction(vi.mocked(markHabitDayAction));
-    await renderInSite(homeInbox(itemsOf({ ...STREAK_HOME, tasks: twiceADay })));
-
-    await expect
-      .element(row(SKETCH).getByText(t("schedule.count.daily", { times: 0, aim: 2 })))
-      .toBeVisible();
-
-    await sketch().click();
-
-    await expect
-      .element(row(SKETCH).getByText(t("schedule.count.daily", { times: 1, aim: 2 })))
-      .toBeVisible();
-    await expect.element(sketch()).toHaveFocus();
-
-    mark.answer(savedWithHistory(STREAK_GOAL.id, STREAK_PASSAGE.id, 1));
   });
 
   test("only a habit shows how close it is to its aim, and each item links to its goal", async () => {

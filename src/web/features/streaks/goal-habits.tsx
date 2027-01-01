@@ -11,9 +11,9 @@ import { TextLink } from "@/web/base/typography.tsx";
 import { GoalTitle } from "@/web/features/goals/goal-title.tsx";
 import { AimCount } from "@/web/features/schedules/aim-count.tsx";
 import { daysText } from "@/web/features/schedules/schedule-text.ts";
+import { DAY_COLUMN, DayHeading } from "@/web/features/streaks/day-heading.tsx";
 import { HabitDay } from "@/web/features/streaks/habit-day.tsx";
 import type { Mark } from "@/web/features/streaks/mark.ts";
-import { dayOfMonth, weekdayOf } from "@/web/shared/utils/calendar-days.ts";
 import { formatCount } from "@/web/shared/utils/count.ts";
 
 const ROW = "grid grid-cols-streak items-center @max-streak-table:grid-cols-streak-compact";
@@ -21,30 +21,7 @@ const NAME_CELL = "text-start @max-streak-table:col-span-4 @max-streak-table:row
 const AIM_CELL =
   "ps-3 text-start @max-streak-table:col-span-2 @max-streak-table:col-start-5 @max-streak-table:row-start-1 @max-streak-table:ps-1";
 const STREAK_CELL = "text-end @max-streak-table:col-start-7 @max-streak-table:row-start-1";
-const DAY_CELL = "self-stretch data-[today=true]:bg-period-current @max-streak-table:row-start-2";
-
-function DayHeading({
-  date,
-  isToday,
-}: {
-  readonly date: LocalDate;
-  readonly isToday: boolean;
-}): JSX.Element {
-  const t = useTranslations();
-  return (
-    <th
-      className={mergeClasses(
-        DAY_CELL,
-        "flex flex-col items-center py-1 text-xs leading-tight font-normal text-muted data-[today=true]:font-bold data-[today=true]:text-foreground",
-      )}
-      data-today={isToday}
-      scope="col"
-    >
-      <span>{isToday ? t("home.today") : weekdayOf(date)}</span>
-      <span>{dayOfMonth(date)}</span>
-    </th>
-  );
-}
+const DAY_CELL = mergeClasses(DAY_COLUMN, "@max-streak-table:row-start-2");
 
 function HabitRow({
   record,
@@ -124,7 +101,12 @@ function GoalHabits({
             {heading ?? <GoalTitle goal={goal} />}
           </th>
           {dates.map((date) => (
-            <DayHeading date={date} isToday={date === today} key={date} />
+            <DayHeading
+              className="@max-streak-table:row-start-2"
+              date={date}
+              isToday={date === today}
+              key={date}
+            />
           ))}
           <th className={mergeClasses(AIM_CELL, "py-1 text-xs text-muted")} scope="col">
             {t("schedule.aimHeading")}

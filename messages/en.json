@@ -600,11 +600,6 @@
         "type": "Goals",
         "shows": "Your active goals, and why each one matters to you"
       },
-      "recurring": {
-        "name": "Repeatable tasks",
-        "type": "Streaks",
-        "shows": "The last seven days of each repeatable task, and how close you are to its aim"
-      },
       "consistency": {
         "name": "Consistency Monitor",
         "type": "Streaks",
@@ -613,7 +608,7 @@
       "inbox": {
         "name": "Menu",
         "type": "Items",
-        "shows": "What’s scheduled for today and isn’t done yet"
+        "shows": "Your repeatable tasks with their last seven days, and what else is scheduled for today"
       }
     },
     "noFight": "No fight",
@@ -622,11 +617,13 @@
     "markUnavailable": "That can’t be changed. You can change a repeatable task only for today and earlier days, and take a time back only from a day it was done.",
     "noTasks": "To add a repeatable task, select {button} below.",
     "noGoals": "To add a repeatable task, first start a goal. Go to {page}, then select {newGoal}.",
-    "habitsOf": "Repeatable tasks of {goal}",
-    "habitsKey": "A number shows how many times that day. A dot is a day you didn’t choose. Select a day to add a time or take one back."
+    "habitsOf": "Repeatable tasks of {goal}"
   },
   "inbox": {
     "empty": "Your Menu is empty.",
+    "habits": "Repeatable tasks",
+    "habitsOn": "Repeatable tasks, where today is {day}",
+    "habitsKey": "A number shows how many times that day. A dot is a day you didn’t choose. Select an earlier day to add a time or take one back.",
     "snooze": "Snooze until tomorrow",
     "snoozeTask": "Snooze “{text}” until tomorrow",
     "snoozed": "Snoozed “{text}” until tomorrow.",
@@ -1259,7 +1256,7 @@
       "monthly": "You’ve reached your aim for this month. You can still add another time."
     },
     "otherDay": "{weekday} isn’t one of its days, but you can still do it.",
-    "doneToday": "You’ve done it today. It comes back to your Menu on its next day.",
+    "doneToday": "You’ve done it today. It’s due again on its next day.",
     "stillDue": "{weekday} is one of its days, and you haven’t reached your aim yet.",
     "everyTime": "Every time earns experience, deals damage and can drop gold, even past your aim.",
     "consistency": "Consistency"
@@ -1295,15 +1292,16 @@
       "monthly": "{times, number} this month"
     },
     "never": "It never shows in your Menu. You can still open it from its goal.",
+    "neverDue": "It stays in your Menu, but it’s never due.",
     "everyDay": "any day",
     "shows": "Shows in your Menu on {days}, until {until}.",
+    "due": "Due on {days}, until {until}. It stays in your Menu on other days too.",
     "untilAim": {
       "daily": "you’ve done it {times, plural, one {once} other {# times}} that day",
       "weekly": "you’ve done it {times, plural, one {once} other {# times}} that week",
       "monthly": "you’ve done it {times, plural, one {once} other {# times}} that month"
     },
     "until": {
-      "habit": "you’ve done it",
       "task": "you check it off",
       "essay": "you write in it that day"
     },

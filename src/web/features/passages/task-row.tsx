@@ -177,4 +177,4 @@ function TaskRow({
   );
 }
 
-export { TaskRow };
+export { TaskActions, TaskRow };

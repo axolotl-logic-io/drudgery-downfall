@@ -18,7 +18,8 @@ import type { Widget } from "@/web/features/pins/widget-pins.tsx";
 
 const VITALS = t("home.widgets.vitals.name");
 const FIGHT = t("home.widgets.fight.name");
-const RECURRING = t("home.widgets.recurring.name");
+const MENU = t("home.widgets.inbox.name");
+const CONSISTENCY = t("home.widgets.consistency.name");
 
 const DETAIL = "2 things";
 
@@ -37,7 +38,6 @@ const WIDGETS: Readonly<Record<HomeWidget, Widget>> = {
   vitals: widget("vitals"),
   fight: widget("fight"),
   goals: widget("goals"),
-  recurring: widget("recurring"),
   consistency: widget("consistency"),
   inbox: widget("inbox"),
 };
@@ -73,10 +73,10 @@ function allWidgets(): Locator {
 }
 
 describe("the pinned widgets on Home", () => {
-  test("starts empty and pins Vitals, Fight, and Recurring tasks from All widgets", async () => {
+  test("starts empty and pins Vitals, Fight, and the Menu from All widgets", async () => {
     const pinVitals = holdAction(vi.mocked(changeHomePinAction));
     const pinFight = holdAction(vi.mocked(changeHomePinAction));
-    const pinRecurring = holdAction(vi.mocked(changeHomePinAction));
+    const pinMenu = holdAction(vi.mocked(changeHomePinAction));
     await renderPins([]);
 
     await expect
@@ -122,23 +122,23 @@ describe("the pinned widgets on Home", () => {
       .toBeVisible();
 
     await allWidgets()
-      .getByRole(...named("button", t("goalOverview.pin", { name: RECURRING })))
+      .getByRole(...named("button", t("goalOverview.pin", { name: MENU })))
       .click();
 
-    await expect(pinRecurring.called).resolves.toStrictEqual([
-      { kind: "pin", id: "recurring", pinned: true },
+    await expect(pinMenu.called).resolves.toStrictEqual([
+      { kind: "pin", id: "inbox", pinned: true },
     ]);
     await expect
       .element(
         pinned()
-          .getByRole(...named("region", RECURRING))
-          .getByText("recurring body"),
+          .getByRole(...named("region", MENU))
+          .getByText("inbox body"),
       )
       .toBeVisible();
 
     pinVitals.answer({ kind: "saved" });
     pinFight.answer({ kind: "saved" });
-    pinRecurring.answer({ kind: "saved" });
+    pinMenu.answer({ kind: "saved" });
   });
 
   test("a widget's title in All widgets opens the widget in a dialog", async () => {
@@ -178,13 +178,13 @@ describe("the pinned widgets on Home", () => {
 
   test("wraps a card's name and detail between words on a phone", async () => {
     await setViewport(PHONE_VIEWPORT);
-    await renderPins([{ id: "recurring", row: null }]);
-    const card = pinned().getByRole(...named("region", RECURRING));
-    const name = await card.getByRole(...named("heading", RECURRING)).findElement();
+    await renderPins([{ id: "consistency", row: null }]);
+    const card = pinned().getByRole(...named("region", CONSISTENCY));
+    const name = await card.getByRole(...named("heading", CONSISTENCY)).findElement();
     const detail = await card.getByText(DETAIL).findElement();
     await settled();
 
-    expect(lineCount(name)).toBeLessThanOrEqual(wordCount(RECURRING));
+    expect(lineCount(name)).toBeLessThanOrEqual(wordCount(CONSISTENCY));
     expect(lineCount(detail)).toBeLessThanOrEqual(wordCount(DETAIL));
   });
 });

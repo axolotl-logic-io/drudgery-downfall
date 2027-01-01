@@ -28,7 +28,7 @@ function OwnFight({
         activity={{ experience, health, potions }}
         initial={view}
         savedPins={pins}
-        tasks={inboxWidget(t, home.moveGoals)}
+        tasks={inboxWidget(t, home)}
         viewer={viewer}
       />
     </InboxItems>

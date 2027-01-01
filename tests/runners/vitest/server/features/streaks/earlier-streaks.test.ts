@@ -6,7 +6,7 @@ import {
 } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
 import { habitGoalOf, morningTasks } from "#tests/runners/vitest/server/shared/streak-test-kit.ts";
 
-describe("the check-offs the Habits widget shows", () => {
+describe("the check-offs that a habit's table shows", () => {
   test.for([
     {
       cadence: "daily",

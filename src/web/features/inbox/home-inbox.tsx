@@ -3,23 +3,29 @@
 import { useTranslations } from "next-intl";
 import type { JSX } from "react";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
-import type { InboxItem, InboxTask, SnoozeChange } from "@/domain/features/inbox/inbox-item.ts";
-import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
-import { Inbox } from "@/web/features/inbox/inbox.tsx";
+import type {
+  InboxHabit,
+  InboxItem,
+  InboxTask,
+  SnoozeChange,
+} from "@/domain/features/inbox/inbox-item.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
+import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
+import { Inbox, type InboxChoices } from "@/web/features/inbox/inbox.tsx";
 import { useInboxItems } from "@/web/features/inbox/inbox-context.ts";
-import { passageName } from "@/web/features/passages/item-words.ts";
+import { itemText } from "@/web/features/inbox/item-text.ts";
 import { usePassageChangeAction } from "@/web/features/passages/use-passage-changes.ts";
 import { useHabitMarks } from "@/web/features/streaks/use-habit-days.ts";
 import { useAction } from "@/web/shared/use-action.ts";
 
 function snoozeOf(item: InboxItem, snoozed: boolean): SnoozeChange {
   const { goal } = item;
-  return "task" in item
-    ? { kind: "snooze", goalId: goal.id, id: item.id, snoozed }
-    : { kind: "snooze-passage", goalId: goal.id, id: item.id, snoozed };
+  return item.kind === "essay"
+    ? { kind: "snooze-passage", goalId: goal.id, id: item.id, snoozed }
+    : { kind: "snooze", goalId: goal.id, id: item.id, snoozed };
 }
 
-function HomeInbox({ moveGoals }: { readonly moveGoals: readonly MoveGoal[] }): JSX.Element {
+function HomeInbox({ moveGoals, taskPassages }: InboxChoices): JSX.Element {
   const t = useTranslations();
   const { items, showChange, unsnoozeAll } = useInboxItems();
   const mark = useHabitMarks();
@@ -27,29 +33,33 @@ function HomeInbox({ moveGoals }: { readonly moveGoals: readonly MoveGoal[] }): 
   const changes = usePassageChangeAction();
   const { start, run } = useAction(t("inbox.failed"));
 
-  function didCheck(
-    { kind, id, goal, passage, today, task }: InboxTask,
-    done: boolean,
-  ): Promise<boolean> {
-    function show(): void {
-      showChange({ kind: "check", id, done });
-    }
-    if (kind === "habit" && task.taskNumber !== null) {
-      const change = { goalId: goal.id, number: task.taskNumber, date: today, done };
-      return mark(change, today, show);
-    }
+  function checkOff({ id, goal, passage }: InboxTask): Promise<boolean> {
     return checkOffOnce(
       {
         goalId: goal.id,
         passageId: passage.id,
-        change: { kind: "check", id, checkedOff: done },
+        change: { kind: "check", id, checkedOff: true },
       },
-      { show },
+      {
+        show: () => {
+          showChange({ kind: "check", id });
+        },
+      },
     );
   }
 
+  function markDay({ id, goal, habit, today }: InboxHabit, date: LocalDate, done: boolean): void {
+    if (habit.taskNumber !== null) {
+      reportAsyncEventFailure(
+        mark({ goalId: goal.id, number: habit.taskNumber, date, done }, today, () => {
+          showChange({ kind: "mark", id, date, done });
+        }),
+      );
+    }
+  }
+
   function snooze(item: InboxItem): void {
-    const text = "task" in item ? item.task.text : passageName(t, item.passage);
+    const text = itemText(t, item);
     const change = snoozeOf(item, true);
     const undo = snoozeOf(item, false);
     start(() => changeSnoozesAction(change), {
@@ -73,8 +83,10 @@ function HomeInbox({ moveGoals }: { readonly moveGoals: readonly MoveGoal[] }): 
     <Inbox
       items={items}
       moveGoals={moveGoals}
+      taskPassages={taskPassages}
       changes={changes}
-      onCheck={didCheck}
+      onCheck={checkOff}
+      onMark={markDay}
       onSnooze={snooze}
       onUnsnoozeAll={unsnoozeAll}
     />

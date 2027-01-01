@@ -11,7 +11,7 @@ const CALL = "Call Mum";
 const CLEAN = "Clean the bathroom";
 
 function card(page: Page): Locator {
-  return page.getByRole(...named("region", t("home.widgets.recurring.name")));
+  return page.getByRole(...named("region", t("home.widgets.inbox.name")));
 }
 
 async function addDialog(page: Page): Promise<Locator> {
@@ -38,8 +38,8 @@ test.describe("adding a habit on Home", () => {
     await fill(field(row), CLEAN);
     await click(row.getByRole(...named("button", t("home.add"))));
 
-    const ofHouse = card(page).getByRole(...named("table", t("home.habitsOf", { goal: HOUSE })));
-    const added = ofHouse.getByRole("row").filter({ hasText: CLEAN });
+    const habits = card(page).getByRole(...named("table", t("inbox.habits")));
+    const added = habits.getByRole("row").filter({ hasText: CLEAN });
     const count = t("schedule.count.weekly", { times: 0, aim: 1 });
     await expect(added.getByText(count)).toBeVisible();
     const taskAdded = t("home.taskAdded", {
