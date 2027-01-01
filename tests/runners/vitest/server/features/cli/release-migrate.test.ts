@@ -1,6 +1,8 @@
 import { readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { connect, createServer, type Server } from "node:net";
 import { join } from "node:path";
 import process from "node:process";
+import { setTimeout as sleep } from "node:timers/promises";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import pg from "pg";
 import { describe, expect, test, vi } from "vitest";
@@ -27,6 +29,7 @@ import { openPool } from "@/server/shared/db/client.ts";
 
 const UNKNOWN_HISTORY = /could not verify the applied migration history/u;
 const LOCK_NOT_AVAILABLE = "55P03";
+const SLOW_CONNECTION_MS = 4000;
 const MIGRATION_FAILURE = /Applying the pending migrations failed/u;
 
 async function releaseStep(id: string): Promise<string> {
@@ -59,7 +62,46 @@ async function writeMigrations(
   );
 }
 
+/** Stands in front of a database, and makes each new connection wait. */
+async function slowServer(databaseUrl: string): Promise<{ server: Server; url: string }> {
+  const target = new URL(databaseUrl);
+  const server = createServer(async (client) => {
+    client.on("error", () => client.destroy());
+    await sleep(SLOW_CONNECTION_MS);
+    const database = connect(Number(target.port), target.hostname);
+    database.on("error", () => client.destroy());
+    client.pipe(database).pipe(client);
+  });
+  await new Promise<void>((resolve) => {
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  const address = server.address();
+  if (address === null || typeof address === "string") {
+    throw new Error("The slow server has no port.");
+  }
+  const url = new URL(databaseUrl);
+  url.hostname = address.address;
+  url.port = String(address.port);
+  return { server, url: url.href };
+}
+
 describe("the release's migration step", () => {
+  test("a database that is slow to accept a connection still gives its history", async () => {
+    const root = scratchDirectory("pb-release-slow");
+    const database = scratchDatabase("release_slow");
+    const { server, url } = await slowServer(database.url);
+    try {
+      const migrations = join(root, "drizzle");
+      await writeMigrations(migrations, [NOTES]);
+      await resetDatabase(database, migrations);
+
+      await expect(migrationState(url, migrations)).resolves.toBe("current");
+    } finally {
+      server.close();
+      await Promise.all([dropDatabase(database), rm(root, { recursive: true, force: true })]);
+    }
+  });
+
   test("a release can retry a failed migration and verify the applied history", async ({
     signal,
   }) => {
@@ -109,6 +151,15 @@ describe("the release's migration step", () => {
         status: 1,
         stderr: expect.stringMatching(UNKNOWN_HISTORY),
       });
+
+      const refused = await runMigration("postgres://someone:secret@127.0.0.1:1/absent", true);
+
+      expect(refused).toMatchObject({
+        status: 1,
+        stderr: expect.stringMatching(UNKNOWN_HISTORY),
+      });
+      expect(refused.stderr).toContain("ECONNREFUSED");
+      expect(refused.stderr).not.toContain("127.0.0.1");
 
       await pool.query("update release_notes set body = 'kept'");
       await runMigration();
