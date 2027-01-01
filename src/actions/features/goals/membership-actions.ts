@@ -62,7 +62,7 @@ const inviteToGoalAction: UserAction<z.infer<typeof INVITE_REQUEST>> = userActio
           message: t(`goalMembers.invitationResult.${result.kind}`, { email }),
         };
       case "in-goal":
-        return refuse("duplicate", t("goalMembers.inGoal", { email }));
+        return refuse("duplicate", t("goalMembers.inGoal", { email }), "email");
       case "limited":
         return refuse("limited", t("goalMembers.limited", { max: INVITATIONS_PER_HOUR }));
       case "missing":

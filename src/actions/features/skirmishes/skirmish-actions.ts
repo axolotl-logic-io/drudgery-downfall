@@ -3,7 +3,7 @@
 import { RedirectType, redirect } from "next/navigation";
 import { z } from "zod";
 import { requestedAction } from "@/actions/shared/requested-action.ts";
-import { type UserAction, userAction } from "@/actions/shared/user-action.ts";
+import { type InvalidInput, type UserAction, userAction } from "@/actions/shared/user-action.ts";
 import type { ActionName } from "@/domain/features/analytics/usage-event.ts";
 import { MONSTER_ID } from "@/domain/features/fights/monsters.ts";
 import {
@@ -13,6 +13,7 @@ import {
   SKIRMISH_ID,
 } from "@/domain/features/skirmishes/skirmish.ts";
 import type { ActionProblem } from "@/domain/shared/action-result.ts";
+import type { Translate } from "@/i18n/translate.ts";
 import { hasSkirmish } from "@/server/features/skirmishes/skirmish-reads.ts";
 import {
   changeSkirmish,
@@ -80,11 +81,15 @@ const findSkirmishAction: UserAction<z.input<typeof WHICH>, ActionProblem> = use
     name: "skirmish.find",
     schema: WHICH,
     failed: "skirmish.findFailed",
-    invalid: "skirmish.refused.missing",
+    invalid: (t: Translate): InvalidInput => ({
+      text: t("skirmish.refused.missing"),
+      reason: "invalid-input",
+      field: "code",
+    }),
   },
   async ({ t, record, refuse }, { code }) => {
     if (!(await hasSkirmish(code))) {
-      return refuse("missing", t("skirmish.refused.missing"));
+      return refuse("missing", t("skirmish.refused.missing"), "code");
     }
     record.saved();
     return redirect(skirmishPath(code), RedirectType.push);
