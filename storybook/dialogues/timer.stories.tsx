@@ -33,6 +33,12 @@ export const PanelWhileRunning = meta.story({
   play: opensDialog(t("timer.panelLabel"), PANEL),
 });
 
+/** Someone in a live fight can't start or stop their own timer. */
+export const PanelDuringFight = meta.story({
+  decorators: [PAGE, withTimer(WORKING, { followsFight: true })],
+  play: opensDialog(t("timer.panelLabel"), PANEL),
+});
+
 export const CopyObsUrl = meta.story({
   decorators: [PAGE, withTimer()],
   play: opensDialog(t("timer.copyObsUrl"), PANEL, OBS_URL),

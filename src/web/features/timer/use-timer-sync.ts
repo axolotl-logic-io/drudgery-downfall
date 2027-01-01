@@ -3,6 +3,7 @@ import type { UserId } from "@/domain/shared/ids.ts";
 import { usePolledJson } from "@/web/shared/use-polled-json.ts";
 
 const SHARED_SYNC_INTERVAL_MS = 30_000;
+const OWN_TIMER_PATH = "/api/timer";
 
 // With an interval, it also asks as the page opens.
 function useTimerSync(
@@ -22,4 +23,12 @@ function useTimerSync(
   );
 }
 
-export { SHARED_SYNC_INTERVAL_MS, useTimerSync };
+/**
+ * Follows the account's own timer during a live fight, which time or someone
+ * else's hit can end.
+ */
+function useFightSync(isInFight: boolean, receive: (data: unknown) => void): void {
+  usePolledJson(isInFight ? OWN_TIMER_PATH : undefined, receive, SHARED_SYNC_INTERVAL_MS);
+}
+
+export { OWN_TIMER_PATH, SHARED_SYNC_INTERVAL_MS, useFightSync, useTimerSync };

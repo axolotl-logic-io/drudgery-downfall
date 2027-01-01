@@ -4,7 +4,12 @@ import type { Activity } from "@/domain/features/health/health.ts";
 import type { SkirmishCode, SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { battleLog } from "@/rules/features/skirmishes/battle-log.ts";
-import { canReturn, damageOf, isPresent } from "@/rules/features/skirmishes/skirmish-state.ts";
+import {
+  canReturn,
+  damageOf,
+  isPresent,
+  scheduleOf,
+} from "@/rules/features/skirmishes/skirmish-state.ts";
 import { readActivitiesNow } from "@/server/features/health/health-reads.ts";
 import {
   readSkirmishRecord,
@@ -123,14 +128,14 @@ function logOf(
 
 async function viewOf(record: SkirmishRecord, activities: Activities): Promise<SkirmishView> {
   const { code, hostId, isOpen, now, facts, state } = record;
-  const { monster, timer, startedAt } = facts;
+  const { monster } = facts;
   const t = await getTranslations();
   const people = peopleOf(record, t("skirmish.unnamed"));
   const combatants = combatantsOf(record, people, activities);
   return {
     code,
     monster,
-    schedule: timer && { ...timer, startMs: startedAt.getTime() },
+    schedule: scheduleOf(facts),
     host: hostId === null ? undefined : people.get(hostId),
     isOpen,
     round: state.round,

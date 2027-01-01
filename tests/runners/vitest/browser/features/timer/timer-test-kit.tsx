@@ -46,6 +46,7 @@ async function renderPanelTimer(): Promise<
       value={{
         account: PANEL_ACCOUNT,
         schedule: undefined,
+        followsFight: false,
         history: [],
         start: startTimer,
         stop: () => Promise.resolve(),

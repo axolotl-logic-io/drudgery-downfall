@@ -1,14 +1,21 @@
 import type { JSX } from "react";
 import { beforeEach, describe, expect, type MockInstance, onTestFinished, test, vi } from "vitest";
-import { page } from "vitest/browser";
+import { type Locator, page } from "vitest/browser";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import type { CurrentTimer, SharedSchedule } from "@/domain/features/timer/current-timer.ts";
+import { named } from "#tests/shared/stable/named.ts";
+import { readSprintWordsAction } from "@/actions/features/timer/sprint-action.ts";
+import type {
+  CurrentTimer,
+  FightTimer,
+  SharedSchedule,
+} from "@/domain/features/timer/current-timer.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
 import { EMPTY_TIMER } from "@/shared/constants/timer.ts";
 import { CurrentTimerProvider } from "@/web/features/timer/current-timer-provider.tsx";
+import { PanelTimer } from "@/web/features/timer/panel-timer.tsx";
 import { SharedTimer } from "@/web/features/timer/shared-timer.tsx";
 import { countdown, PANEL_ACCOUNT, T } from "./timer-test-kit.tsx";
 
@@ -71,9 +78,13 @@ async function asksOn(target: EventTarget, type: string): Promise<unknown> {
   return asks();
 }
 
-function accountTimer(initial: CurrentTimer, content?: JSX.Element): JSX.Element {
+function accountTimer(
+  initial: CurrentTimer,
+  content?: JSX.Element,
+  fight?: FightTimer,
+): JSX.Element {
   return (
-    <CurrentTimerProvider account={PANEL_ACCOUNT} initial={initial}>
+    <CurrentTimerProvider account={PANEL_ACCOUNT} initial={initial} fight={fight}>
       {content}
     </CurrentTimerProvider>
   );
@@ -128,6 +139,50 @@ describe("a change on another device", () => {
     await expect(asksOn(globalThis, "focus")).resolves.toStrictEqual({
       [PANEL_PATH]: 1,
     });
+  });
+});
+
+describe("a live fight", () => {
+  const FIGHT: FightTimer = { schedule: SCHEDULE, readAt: T };
+  const WON: FightTimer = { schedule: null, readAt: T + 1 };
+
+  function startButton(): Locator {
+    return page.getByRole(...named("button", t("timer.startAgain")));
+  }
+
+  test("makes the page ask for the account's own timer every 30 seconds, until the fight ends", async () => {
+    vi.mocked(readSprintWordsAction).mockResolvedValue(undefined);
+    answerPaths({ [OWN_PATH]: { account: PANEL_ACCOUNT, timer: RUNNING, fight: FIGHT } });
+    await render(accountTimer(RUNNING, <PanelTimer />, FIGHT));
+    await expect.element(page.getByText(t("timer.followsFight"))).toBeVisible();
+    await expect(asksPerMinute()).resolves.toStrictEqual({ [OWN_PATH]: 2 });
+    await expect.element(startButton()).not.toBeInTheDocument();
+
+    answerPaths({ [OWN_PATH]: { account: PANEL_ACCOUNT, timer: RUNNING, fight: WON } });
+    await asksPerMinute();
+    await expect.element(startButton()).toBeVisible();
+
+    await expect(asksPerMinute()).resolves.toStrictEqual({});
+  });
+
+  test("that one tab finds over is over in the other tabs at once", async () => {
+    vi.mocked(readSprintWordsAction).mockResolvedValue(undefined);
+    const { rerender } = await render(
+      <>
+        {accountTimer(RUNNING, <PanelTimer />, FIGHT)}
+        {accountTimer(RUNNING, undefined, FIGHT)}
+      </>,
+    );
+    await expect.element(page.getByText(t("timer.followsFight"))).toBeVisible();
+
+    await rerender(
+      <>
+        {accountTimer(RUNNING, <PanelTimer />, FIGHT)}
+        {accountTimer(RUNNING, undefined, WON)}
+      </>,
+    );
+
+    await expect.element(startButton()).toBeVisible();
   });
 });
 

@@ -51,6 +51,8 @@ async function startOwnTimer(page: Page): Promise<void> {
 async function expectFightTimer(page: Page): Promise<void> {
   const panel = await timerPanel.open(page);
   await expect(panel.getByText(nextBreak(SKIRMISH_DURATIONS.breakMinutes))).toBeVisible();
+  await expect(panel.getByText(t("timer.followsFight"))).toBeVisible();
+  await expect(panel.getByRole(...named("button", t("timer.stop")))).toHaveCount(0);
 }
 
 test.describe("the site's timer", () => {

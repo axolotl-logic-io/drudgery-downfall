@@ -16,6 +16,7 @@ import type {
   StayResult,
 } from "@/domain/features/skirmishes/skirmish.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import type { WORD_FIELDS } from "@/server/features/health/word-fact-reads.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
@@ -120,6 +121,8 @@ interface SkirmishPart {
   readonly code: SkirmishCode;
   readonly monster: Monster;
   readonly isFighting: boolean;
+  /** The timer of a live fight, which its fighters' own timers follow. */
+  readonly schedule: TimerSchedule | undefined;
   readonly hitPointsLeft: number;
   /** When the monster of a live fight attacks next. */
   readonly nextAttackAt: Date | undefined;

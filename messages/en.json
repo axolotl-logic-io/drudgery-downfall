@@ -897,7 +897,7 @@
       },
       "attack": {
         "title": "The {monster} attacks after each break",
-        "text": "Everyone loses {attack, number} health if it is still alive. Your own timer switches to the fight’s when you join."
+        "text": "Everyone loses {attack, number} health if it is still alive. Your own timer follows the fight’s until the fight ends."
       },
       "death": {
         "title": "You can die here",
@@ -1135,6 +1135,7 @@
     "startFailed": "The timer couldn’t be started. Try again.",
     "stop": "Stop",
     "stopFailed": "The timer couldn’t be stopped. Try again.",
+    "followsFight": "Your timer follows the fight until it ends.",
     "remainingLabel": "Time left",
     "sprintsToday": "Today’s sprints",
     "sprintWords": "{signed} {count, plural, one {word} other {words}}",
