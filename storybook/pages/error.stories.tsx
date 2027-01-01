@@ -1,6 +1,6 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import { barePage, topSitePage } from "#storybook/shared/site-page.tsx";
+import { barePage, sitePage } from "#storybook/shared/site-page.tsx";
 import { PageError } from "@/web/features/site/page-error.tsx";
 
 const meta = preview.meta({
@@ -9,7 +9,7 @@ const meta = preview.meta({
   args: { error: new Error("Unexpected failure"), onRetry: fn() },
 });
 
-export const Default = meta.story({ decorators: [topSitePage()] });
+export const Default = meta.story({ decorators: [sitePage()] });
 
 /** What `global-error.tsx` shows when the site's layout fails, and its header with it. */
 export const WithoutHeader = meta.story({ decorators: [barePage] });

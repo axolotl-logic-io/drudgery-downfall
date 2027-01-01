@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { signedOutPage, topSitePage } from "#storybook/shared/site-page.tsx";
+import { signedOutPage, sitePage } from "#storybook/shared/site-page.tsx";
 import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 import { ExpiredLinkPage } from "@/web/features/accounts/expired-link-page.tsx";
 
@@ -12,6 +12,6 @@ const meta = preview.meta({
 export const SignedOut = meta.story({ decorators: [signedOutPage()] });
 
 export const SignedIn = meta.story({
-  decorators: [topSitePage()],
+  decorators: [sitePage()],
   args: { signIn: undefined },
 });

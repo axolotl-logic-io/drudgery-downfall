@@ -1,12 +1,12 @@
 import preview from "#.storybook/preview.tsx";
 import { GOAL_ENTRIES } from "#storybook/shared/goals.ts";
-import { topSitePage } from "#storybook/shared/site-page.tsx";
+import { sitePage } from "#storybook/shared/site-page.tsx";
 import { t } from "#tests/shared/site-text.ts";
 import { GoalReviewPage } from "@/web/features/goals/goal-review-page.tsx";
 
 const meta = preview.meta({
   component: GoalReviewPage,
-  decorators: [topSitePage({ label: t("review.title") })],
+  decorators: [sitePage({ label: t("review.title") })],
   parameters: { layout: "fullscreen" },
   args: {
     goals: GOAL_ENTRIES.map(

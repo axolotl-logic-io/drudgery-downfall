@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { signedOutPage, topSitePage } from "#storybook/shared/site-page.tsx";
+import { signedOutPage, sitePage } from "#storybook/shared/site-page.tsx";
 import { InvitationLinkPage } from "@/web/features/accounts/invitation-link-page.tsx";
 import { timeZoneChoices } from "@/web/features/accounts/time-zone.ts";
 
@@ -26,6 +26,6 @@ export const SignUp = meta.story({
 });
 
 export const ForOtherAccount = meta.story({
-  decorators: [topSitePage()],
+  decorators: [sitePage()],
   args: { isForOtherAccount: true },
 });

@@ -1,15 +1,16 @@
 import preview from "#.storybook/preview.tsx";
-import { belowHome, signedInPage } from "#storybook/shared/site-page.tsx";
+import { signedInPage } from "#storybook/shared/site-page.tsx";
 import { CODE } from "#storybook/shared/skirmishes.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { MAX_HEALTH } from "@/data/features/health/health.ts";
 import { Store } from "@/web/features/potions/store.tsx";
+import { TrailBand } from "@/web/features/site/trail-band.tsx";
 
 const GOLD = 185;
 const LITTLE_GOLD = 12;
 
 function storePage(gold: number): ReturnType<typeof signedInPage> {
-  return signedInPage(belowHome({ label: t("store.heading") }), { gold });
+  return signedInPage(<TrailBand items={[{ label: t("store.heading") }]} />, { gold });
 }
 
 const meta = preview.meta({

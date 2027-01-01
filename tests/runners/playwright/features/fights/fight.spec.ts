@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
+import { sitePanel } from "#tests/runners/playwright/shared/parts/site-panel/playwright.ts";
 import { timerPanel } from "#tests/runners/playwright/shared/parts/timer-panel/playwright.ts";
 import { click, press, revisit } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
@@ -26,7 +27,7 @@ async function expectFightTrail(page: Page): Promise<void> {
   ).toHaveText(t("fights.heading"));
   await expect(
     page.getByRole(...named("navigation", t("site.breadcrumbs"))).getByRole("link"),
-  ).toHaveText([t("home.heading")]);
+  ).toHaveCount(0);
 }
 
 function nextBreak(minutes: number): string {
@@ -116,7 +117,7 @@ test.describe("the Fight page", () => {
       await expect(page.getByText(t("skirmish.refused.busy"))).toBeVisible();
       await expect(page.getByRole(...named("button", t("skirmish.start")))).toHaveCount(0);
 
-      await click(page.getByRole(...named("link", t("home.heading"))));
+      await sitePanel.goHome(page);
       const card = page.getByRole(...named("region", GNOME.name));
       await expect(hitPoints(page)).toHaveAttribute("value", String(GNOME.hitPoints));
       await click(card.getByRole(...named("link", t("skirmish.return"))));

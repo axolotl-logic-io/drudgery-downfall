@@ -19,7 +19,6 @@ import {
   FIGHT_PATH,
   GOALS_PATH,
   GOALS_SEGMENT,
-  HOME_PATH,
   NEW_GOAL_SEGMENT,
 } from "@/shared/constants/routes.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
@@ -58,7 +57,6 @@ interface HeaderTrail {
 const SHARED_TRAIL_SECTIONS: ReadonlySet<string> = new Set(["timer", "s"]);
 
 interface SiteBreadcrumbs {
-  readonly home: Breadcrumb & { readonly href: Route };
   readonly goals: Breadcrumb & { readonly href: Route };
   readonly fight: Breadcrumb & { readonly href: Route };
   readonly timer: Breadcrumb;
@@ -67,7 +65,6 @@ interface SiteBreadcrumbs {
 
 function siteBreadcrumbs(t: Translate): SiteBreadcrumbs {
   return {
-    home: { label: t("home.heading"), href: HOME_PATH },
     goals: { label: t("goalsPage.name"), href: GOALS_PATH },
     fight: { label: t("fights.heading"), href: FIGHT_PATH },
     timer: { label: t("timer.heading") },
@@ -87,19 +84,19 @@ function publicBreadcrumbs(t: Translate, path: readonly string[]): readonly Head
 }
 
 function sectionBreadcrumbs(t: Translate, section: string): readonly HeaderBreadcrumb[] {
-  const { home, goals, fight, timer, credits } = siteBreadcrumbs(t);
+  const { goals, fight, timer, credits } = siteBreadcrumbs(t);
   switch (section) {
     case GOALS_SEGMENT:
-      return [home, { label: goals.label }];
+      return [{ label: goals.label }];
     case "review":
       return [{ label: t("review.title") }];
     case "timer":
-      return [home, timer];
+      return [timer];
     case "fight":
     case "s":
-      return [home, { label: fight.label }];
+      return [{ label: fight.label }];
     case "store":
-      return [home, { label: t("store.heading") }];
+      return [{ label: t("store.heading") }];
     case "settings":
       return [{ label: t("settings.heading") }];
     case "credits":
@@ -117,8 +114,8 @@ async function headerBreadcrumbs(
   const [section = "", id, part] = path;
   if (section === GOALS_SEGMENT && id === NEW_GOAL_SEGMENT && path.length === 2) {
     const t = await getTranslations();
-    const { home, goals } = siteBreadcrumbs(t);
-    return { breadcrumbs: [home, goals, { label: t("newGoal.title") }] };
+    const { goals } = siteBreadcrumbs(t);
+    return { breadcrumbs: [goals, { label: t("newGoal.title") }] };
   }
   if (section === GOALS_SEGMENT && id !== undefined && path.length <= GOAL_PART_DEPTH) {
     return await goalTrail(user.id, id, part, query);
@@ -127,14 +124,14 @@ async function headerBreadcrumbs(
   const [, , monster] = path;
   const mode = FIGHT_MODE.safeParse(id).data;
   if (section === "fight" && mode !== undefined && path.length <= 3) {
-    const { home, fight } = siteBreadcrumbs(t);
+    const { fight } = siteBreadcrumbs(t);
     const label = t(`fights.modes.${mode}.name`);
     if (monster === undefined) {
-      return { breadcrumbs: [home, fight, { label }] };
+      return { breadcrumbs: [fight, { label }] };
     }
     if (MONSTER_ID.safeParse(monster).success) {
       const start = { label: t("skirmish.startHeading") };
-      return { breadcrumbs: [home, fight, { label, href: fightModePath(mode) }, start] };
+      return { breadcrumbs: [fight, { label, href: fightModePath(mode) }, start] };
     }
   }
   // Elsewhere, an unknown page has no trail.
@@ -231,11 +228,11 @@ async function goalBreadcrumbs(
   { target, exporting }: GoalDestination,
 ): Promise<readonly HeaderBreadcrumb[]> {
   const t = await getTranslations();
-  const { home, goals } = siteBreadcrumbs(t);
+  const { goals } = siteBreadcrumbs(t);
   if (section.kind === "contents" || section.kind === "collection" || section.kind === "missing") {
-    return [home, goals, { label: goal.name, overview: goal }];
+    return [goals, { label: goal.name, overview: goal }];
   }
-  const trail = [home, goals, { label: goal.name, href: goalPath(goal.id) }];
+  const trail = [goals, { label: goal.name, href: goalPath(goal.id) }];
   if (section.kind === "members") {
     return [...trail, { label: t("goalMembers.heading") }];
   }
