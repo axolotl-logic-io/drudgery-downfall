@@ -84,8 +84,8 @@
     "account": "Account: {email}",
     "permissionsHeading": "It will be able to:",
     "permissions": {
-      "analytics:read": "Download the actions, page views, page speeds, and errors we have stored for your account",
-      "analytics:read-all": "Read everyone’s analytics records and errors",
+      "analytics:read": "Download the analytics we have stored for your account",
+      "analytics:read-all": "Download the analytics we have stored for everyone",
       "feedback:read": "Download the feedback that you sent",
       "feedback:read-all": "Download the feedback from everyone"
     },
