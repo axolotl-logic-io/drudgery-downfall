@@ -14,12 +14,7 @@ const HEALING_PRICE = potionByKind("healing").price;
 
 async function renderStore(gold: number): Promise<void> {
   await renderInSite(
-    <Store
-      gold={gold}
-      health={MAX_HEALTH}
-      potions={{ healing: 0, resurrection: 0 }}
-      skirmishCode={undefined}
-    />,
+    <Store gold={gold} health={MAX_HEALTH} potions={{ healing: 0, resurrection: 0 }} />,
   );
 }
 

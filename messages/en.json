@@ -1070,8 +1070,8 @@
     "heading": "Store",
     "potions": "Potions",
     "offers": {
-      "healing": "Restores {health, number} health to you or a fighter in your fight.",
-      "resurrection": "Returns you or a fighter in your fight at {health, number} health."
+      "healing": "Restores {health, number} health to you or a party member.",
+      "resurrection": "Returns you or a party member at {health, number} health."
     },
     "goldChance": "Each time you do a task, it has a 1 in {oneIn, number} chance to drop {least, number} to {most, number} gold.",
     "buy": "Buy",
@@ -1082,8 +1082,7 @@
     },
     "buyFailed": "The potion couldn’t be bought. Try again.",
     "tooExpensive": "You don’t have enough gold for this.",
-    "satchel": "Your satchel",
-    "useInSkirmish": "Use in your fight"
+    "satchel": "Your satchel"
   },
   "taskEdit": {
     "saving": "Saving…",

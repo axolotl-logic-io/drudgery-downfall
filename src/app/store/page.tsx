@@ -10,13 +10,6 @@ export function generateMetadata(): Promise<Metadata> {
 }
 export default async function StorePage(): Promise<JSX.Element> {
   const user = await requireUser();
-  const { gold, health, potions, skirmish } = await readActivityNow(user.id);
-  return (
-    <Store
-      gold={gold}
-      health={health}
-      potions={potions}
-      skirmishCode={skirmish?.isFighting === true ? skirmish.code : undefined}
-    />
-  );
+  const { gold, health, potions } = await readActivityNow(user.id);
+  return <Store gold={gold} health={health} potions={potions} />;
 }
