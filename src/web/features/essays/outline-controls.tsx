@@ -8,36 +8,8 @@ import type { NodeId, OutlineNode } from "@/domain/features/essays/outline.ts";
 import { Button } from "@/web/base/button.tsx";
 import { buttonAppearance } from "@/web/base/button-appearance.ts";
 import { Icon } from "@/web/base/icon.tsx";
-import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { EssayDock } from "@/web/features/essays/essay-dock.tsx";
-import { EssayGoalProgress } from "@/web/features/essays/essay-goal-progress.tsx";
 import { paragraphPath } from "@/web/shared/features/essays/essay-path.ts";
-
-function OutlineTotals({
-  words,
-  paragraphs,
-  wordGoal,
-}: {
-  readonly words: number;
-  readonly paragraphs: number;
-  readonly wordGoal: number | null;
-}): JSX.Element {
-  const t = useTranslations();
-  let totals: JSX.Element = (
-    <p className="text-sm text-muted tabular-nums">{t("essay.summary", { words, paragraphs })}</p>
-  );
-  let layout = "flex flex-wrap items-baseline justify-between gap-x-3";
-  if (wordGoal !== null) {
-    layout = "grid gap-1";
-    totals = <EssayGoalProgress words={words} paragraphs={paragraphs} wordGoal={wordGoal} />;
-  }
-  return (
-    <div className={mergeClasses("border-y border-line-soft bg-surface p-2", layout)}>
-      <p className="font-heading text-sm font-semibold">{t("essay.essayTotal")}</p>
-      {totals}
-    </div>
-  );
-}
 
 function OutlineDock({
   address,
@@ -88,4 +60,4 @@ function OutlineDock({
   );
 }
 
-export { OutlineDock, OutlineTotals };
+export { OutlineDock };

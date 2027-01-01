@@ -7,7 +7,6 @@ import { sharedGoal } from "#tests/shared/stored-members-test-kit.ts";
 import { testData, testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import {
   readEssayExport,
-  readEssayOutline,
   readEssayTools,
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
@@ -15,7 +14,7 @@ import { saveEssayAction } from "@/actions/features/essays/essay-settings-action
 import { ESSAY_WORD_GOAL_MAX } from "@/shared/constants/essays.ts";
 
 describe("an essay's word goal, saved with its settings", () => {
-  test("members share the saved goal, and clearing it reaches both views", async () => {
+  test("members share the saved goal, and the essay panel follows when it is cleared", async () => {
     const { owner, member, goal } = await sharedGoal("Transportation");
     const address = await testEssay(owner.id, goal.id, "Night trains");
     const fields = {
@@ -38,13 +37,9 @@ describe("an essay's word goal, saved with its settings", () => {
             saveEssayAction(formOf({ ...fields, wordGoal: "2e3" })),
           ).resolves.toStrictEqual({ kind: "saved" });
         },
-        () => readEssayOutline(owner.id, address),
         () => readEssayTools(owner.id, address),
       ),
-    ).resolves.toStrictEqual([true, true]);
-    await expect(readEssayOutline(owner.id, address)).resolves.toMatchObject({
-      wordGoal: 2000,
-    });
+    ).resolves.toStrictEqual([true]);
     await expect(readEssayTools(owner.id, address)).resolves.toMatchObject({
       wordGoal: 2000,
     });
@@ -63,9 +58,6 @@ describe("an essay's word goal, saved with its settings", () => {
     });
     await expect(saveEssayAction(formOf({ ...renamed, wordGoal: "" }))).resolves.toStrictEqual({
       kind: "saved",
-    });
-    await expect(readEssayOutline(member.id, address)).resolves.toMatchObject({
-      wordGoal: null,
     });
     await expect(readEssayTools(member.id, address)).resolves.toMatchObject({
       wordGoal: null,

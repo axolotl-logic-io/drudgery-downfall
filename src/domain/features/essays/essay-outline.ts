@@ -3,7 +3,6 @@ import type { NodeId, OutlineNode } from "@/domain/features/essays/outline.ts";
 interface EssayOutline {
   readonly nodes: readonly OutlineNode[];
   readonly lastEdited: NodeId | undefined;
-  readonly wordGoal: number | null;
   readonly previews: Readonly<Record<string, string>>;
 }
 

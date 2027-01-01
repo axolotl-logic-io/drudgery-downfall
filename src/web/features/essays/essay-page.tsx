@@ -10,9 +10,9 @@ import { PageWorkspace } from "@/web/base/page-workspace.tsx";
 import { ReorderableList } from "@/web/base/reorderable-list.tsx";
 import { Heading } from "@/web/base/typography.tsx";
 import { EssayNode } from "@/web/features/essays/essay-node.tsx";
-import { OutlineDock, OutlineTotals } from "@/web/features/essays/outline-controls.tsx";
+import { OutlineDock } from "@/web/features/essays/outline-controls.tsx";
 import { OutlineDialog } from "@/web/features/essays/outline-dialog.tsx";
-import { outlineView } from "@/web/features/essays/outline-view.ts";
+import { outlineRows } from "@/web/features/essays/outline-view.ts";
 import { useOutlineEdit } from "@/web/features/essays/use-outline-edit.ts";
 import { PassageEmpty } from "@/web/features/passages/passage-heading.tsx";
 
@@ -39,7 +39,7 @@ function EssayPage({
     restoreDialogFocus,
     listRef,
   } = useOutlineEdit(address, `essay-folds:${viewer}:${address.essayId}`, outline, sectionRef);
-  const { rows, words, paragraphs } = outlineView(nodes, folded);
+  const rows = outlineRows(nodes, folded);
 
   function move(id: NodeId, to: Destination): void {
     submit({ kind: "move", id, to });
@@ -73,37 +73,38 @@ function EssayPage({
         <Heading size="group" className="ms-2 mb-1">
           {t("essay.outline")}
         </Heading>
-        <OutlineTotals words={words} paragraphs={paragraphs} wordGoal={outline.wordGoal} />
-        {nodes.length === 0 && (
-          <PassageEmpty>
-            {t("essay.empty", {
-              paragraph: t("essay.paragraph"),
-              section: t("essay.section"),
-            })}
-          </PassageEmpty>
-        )}
-        <ReorderableList
-          ref={listRef}
-          label={t("essay.outline")}
-          className="min-w-0"
-          tree={{ place, step, busy }}
-        >
-          {rows.map((row) => (
-            <EssayNode
-              key={row.node.id}
-              row={row}
-              preview={outline.previews[row.node.id]}
-              address={address}
-              busy={busy}
-              folded={folded.has(row.node.id)}
-              marked={row.node.id === after}
-              onToggle={toggle}
-              onMove={move}
-              onOpenDialog={open}
-              onRemove={remove}
-            />
-          ))}
-        </ReorderableList>
+        <div className="border-t border-line-soft">
+          {nodes.length === 0 && (
+            <PassageEmpty>
+              {t("essay.empty", {
+                paragraph: t("essay.paragraph"),
+                section: t("essay.section"),
+              })}
+            </PassageEmpty>
+          )}
+          <ReorderableList
+            ref={listRef}
+            label={t("essay.outline")}
+            className="min-w-0"
+            tree={{ place, step, busy }}
+          >
+            {rows.map((row) => (
+              <EssayNode
+                key={row.node.id}
+                row={row}
+                preview={outline.previews[row.node.id]}
+                address={address}
+                busy={busy}
+                folded={folded.has(row.node.id)}
+                marked={row.node.id === after}
+                onToggle={toggle}
+                onMove={move}
+                onOpenDialog={open}
+                onRemove={remove}
+              />
+            ))}
+          </ReorderableList>
+        </div>
       </div>
       <OutlineDock
         address={address}

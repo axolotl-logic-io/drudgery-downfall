@@ -108,7 +108,6 @@ const PARAGRAPHS: readonly ParagraphView[] = [INTRO_PARAGRAPH, CURRENT_PARAGRAPH
 const OUTLINE: EssayOutline = {
   nodes: NODES,
   lastEdited: CURRENT_ID,
-  wordGoal: 1000,
   previews: {
     [INTRO_ID]: INTRO_NODE.content,
     [CURRENT_ID]: CURRENT_NODE.content.replace(CITATION_MARKER, `(${CITATION.text})`),
@@ -209,4 +208,4 @@ const PARAGRAPH_SECTION = essaySection({
   view: PARAGRAPH,
 });
 
-export { EXPORT, essaySection, NODES, OUTLINE, OUTLINE_SECTION, PARAGRAPH_SECTION };
+export { EXPORT, essaySection, NODES, OUTLINE, OUTLINE_SECTION, PARAGRAPH_SECTION, TOOLS };

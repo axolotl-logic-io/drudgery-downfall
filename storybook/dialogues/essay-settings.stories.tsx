@@ -1,6 +1,6 @@
 import type { ComponentProps, ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
-import { OUTLINE, OUTLINE_SECTION } from "#storybook/shared/essays.ts";
+import { OUTLINE_SECTION, TOOLS } from "#storybook/shared/essays.ts";
 import { GOAL, GOALS } from "#storybook/shared/goal-page.ts";
 import { THESIS_GOAL } from "#storybook/shared/goals.ts";
 import { click, opensConfirmation, opensDialog } from "#storybook/shared/open-dialog.ts";
@@ -38,7 +38,7 @@ const meta = preview.meta({
   args: {
     essay: { goalId: THESIS.id, essayId: CHAPTER_TWO.id },
     title: NAME,
-    wordGoal: OUTLINE.wordGoal,
+    wordGoal: TOOLS.wordGoal,
     workDays: [1, 3, 5],
     goalName: THESIS.name,
     destinations: [LIFE],
