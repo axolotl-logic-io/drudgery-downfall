@@ -4,6 +4,7 @@ import type { GoalId } from "@/domain/shared/ids.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { LIST_PASSAGE_KINDS } from "@/shared/constants/passages.ts";
+import { NO_DAYS } from "@/shared/constants/schedules.ts";
 
 /**
  * Gives a new goal its collections and its first habits. The person didn't
@@ -39,6 +40,7 @@ async function fillNewGoal(
         text,
         position,
         taskNumber: position + 1,
+        days: [...NO_DAYS],
         recurring: true,
         recurringSince: sql`now()`,
       })),

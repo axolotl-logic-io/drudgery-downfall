@@ -12,7 +12,7 @@ import { t } from "#tests/shared/site-text.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
-import { EVERY_DAY, NO_DAYS } from "@/shared/constants/schedules.ts";
+import { NO_DAYS } from "@/shared/constants/schedules.ts";
 import {
   HABITS_ID,
   OTHER_GOAL,
@@ -133,7 +133,7 @@ describe("the Quick Add dialog", () => {
         goalId: OTHER_GOAL.id,
         passageId: HABITS_ID,
         text: "Sweep the studio",
-        schedule: { days: EVERY_DAY, aim: { times: 1, cadence: "weekly" } },
+        schedule: { days: NO_DAYS, aim: { times: 1, cadence: "weekly" } },
       });
 
       await quickAdd.toCollections("Wedge the clay");

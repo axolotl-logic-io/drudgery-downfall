@@ -15,7 +15,6 @@ import type { QuickAddGoals } from "@/domain/features/quick-add/quick-add.ts";
 import { changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
-import { EVERY_DAY } from "@/shared/constants/schedules.ts";
 import { ownerWithGoal } from "./quick-add-test-kit.ts";
 
 async function offeredGoals(): Promise<QuickAddGoals["goals"]> {
@@ -47,7 +46,7 @@ describe("what Quick Add offers and saves", () => {
     await expect(readTasksNow(owner.id, goal.id, passageId)).resolves.toHaveLength(1);
   });
 
-  test("a task starts with no days, even checked off, and a habit with every day", async () => {
+  test("tasks and habits start with no days, even checked off", async () => {
     const { owner, goal, passageId } = await ownerWithGoal("Pottery");
     const { habits } = await startingPassages(owner.id, goal.id);
     const request = { goalId: goal.id, passageId, text: "Mix the slip", checkedOff: true };
@@ -67,7 +66,7 @@ describe("what Quick Add offers and saves", () => {
       { text: "Mix the slip", taskNumber: 1, checkedOff: true, days: [] },
     ]);
     await expect(readTasksNow(owner.id, goal.id, habits.id)).resolves.toMatchObject([
-      { text: "Sweep the studio", recurring: true, cadence: "daily", days: EVERY_DAY },
+      { text: "Sweep the studio", recurring: true, cadence: "daily", days: [] },
     ]);
   });
 

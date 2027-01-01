@@ -8,7 +8,7 @@ import type { SavedPassage } from "@/domain/features/passages/passage.ts";
 import type { ShownProblem } from "@/domain/shared/action-result.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
-import { FIRST_DAYS } from "@/shared/constants/schedules.ts";
+import { NO_DAYS } from "@/shared/constants/schedules.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { Button } from "@/web/base/button.tsx";
 import { DialogActions, DialogCancel } from "@/web/base/dialog-actions.tsx";
@@ -72,7 +72,7 @@ function NewEssayDialog({ goalId }: { readonly goalId: GoalId }): JSX.Element {
           error={isNameRefused ? problem.text : undefined}
           required={true}
         />
-        <DaysField days={FIRST_DAYS.essay} />
+        <DaysField days={NO_DAYS} />
         {problem !== undefined && !isNameRefused && <Alert>{problem.text}</Alert>}
         <FormStatus>{busy === true && t("goalOverview.newPassage.creating")}</FormStatus>
         <DialogActions>

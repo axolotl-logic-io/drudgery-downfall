@@ -720,8 +720,8 @@
       "makeEasier": "Make Easier",
       "progressHint": "Do anything that brings the goal closer.",
       "easierHint": "Do anything that makes the next step easier.",
-      "schedule": "Any day, once a day",
-      "change": "You can rename or remove them later."
+      "schedule": "Once a day",
+      "change": "You can choose their days, rename them or remove them later."
     }
   },
   "passages": {

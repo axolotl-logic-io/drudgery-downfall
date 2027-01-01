@@ -18,7 +18,7 @@ import { goalOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { saveChange } from "@/server/shared/db/save-change.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
-import { FIRST_DAYS } from "@/shared/constants/schedules.ts";
+import { NO_DAYS } from "@/shared/constants/schedules.ts";
 
 type SavedEssay =
   | { readonly kind: "saved"; readonly id: PassageId }
@@ -28,7 +28,7 @@ type SavedEssay =
 function addEssay(
   user: UserId,
   goalId: GoalId,
-  { name, wordGoal = null, days = FIRST_DAYS.essay }: EssaySettings,
+  { name, wordGoal = null, days = NO_DAYS }: EssaySettings,
 ): Promise<SavedEssay> {
   const changed = { accounts: [user], goals: [goalId] };
   return saveChange({ name: "addEssay", user, changed }, async (tx): Promise<SavedEssay> => {

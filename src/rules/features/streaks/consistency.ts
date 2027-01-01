@@ -101,7 +101,7 @@ function rollingAverage(
     unit,
     average: mean(times.slice(-over)) * perUnit,
     change,
-    line: rates.map((rate) => rate / most),
+    line: rates.map((rate) => (most === 0 ? 0 : rate / most)),
   };
 }
 

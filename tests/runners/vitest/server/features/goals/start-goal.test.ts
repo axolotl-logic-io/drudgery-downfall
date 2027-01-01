@@ -90,6 +90,7 @@ describe("starting a goal", () => {
         text: t(`newGoal.habits.${habit}`),
         recurring: true,
         cadence: "daily",
+        days: [],
       })),
     );
     await expect(

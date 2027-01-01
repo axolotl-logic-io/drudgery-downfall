@@ -9,7 +9,6 @@ import { t } from "#tests/shared/site-text.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
-import { EVERY_DAY } from "@/shared/constants/schedules.ts";
 import { GoalContents } from "@/web/features/goals/goal-contents.tsx";
 
 const TEXT = "Read one page aloud";
@@ -46,7 +45,7 @@ describe("the one button that adds a task to a goal", () => {
     add.answer({ kind: "saved" });
   });
 
-  test("adds a repeatable task with an aim", async () => {
+  test("adds a repeatable task with an aim and no days", async () => {
     const add = holdAction(vi.mocked(changeTaskAction));
     const dialog = await openAdd();
     await dialog.getByRole(...named("radio", t("passages.kinds.habit"))).click();
@@ -58,7 +57,7 @@ describe("the one button that adds a task to a goal", () => {
         change: {
           kind: "add",
           text: TEXT,
-          schedule: { days: EVERY_DAY, aim: { times: 1, cadence: "daily" } },
+          schedule: { days: [], aim: { times: 1, cadence: "daily" } },
         },
       },
     ]);

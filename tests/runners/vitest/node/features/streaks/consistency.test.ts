@@ -164,6 +164,12 @@ describe("the average", () => {
     expect(habitWith("")?.average).toMatchObject({ average: 0, change: 0 });
   });
 
+  test("has a flat line for a habit that has no days and that nobody did", () => {
+    const line = habitWith("", { days: [] })?.average.line;
+
+    expect(new Set(line)).toStrictEqual(new Set([0]));
+  });
+
   test("waits until a new habit's line can start", () => {
     expect(habitWith("", addedOn("2026-12-23"))?.average).toMatchObject({
       average: undefined,

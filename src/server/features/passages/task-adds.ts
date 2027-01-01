@@ -23,7 +23,7 @@ import { lockPassage, type PassageAddress } from "@/server/shared/db/goal-write-
 import { readStatement } from "@/server/shared/db/read-rows.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { weekdayList } from "@/server/shared/db/weekdays.ts";
-import { FIRST_AIM, FIRST_DAYS } from "@/shared/constants/schedules.ts";
+import { FIRST_AIM, NO_DAYS } from "@/shared/constants/schedules.ts";
 
 interface QuickAdd {
   readonly kind: "quick-add";
@@ -180,7 +180,7 @@ async function addTask(
   const task = {
     text,
     hasText,
-    days: change.schedule?.days ?? FIRST_DAYS[type],
+    days: change.schedule?.days ?? NO_DAYS,
     aim: isHabit ? (change.schedule?.aim ?? FIRST_AIM) : undefined,
     isQuickAdd,
   };
