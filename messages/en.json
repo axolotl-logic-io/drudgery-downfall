@@ -1010,7 +1010,7 @@
       },
       "timer": {
         "title": "The timer runs for everyone",
-        "text": "The {monster} attacks each time a break ends. The timer keeps running if you close the page."
+        "text": "The {monster} attacks each time a break ends. Your own timer switches to this one, and it keeps running if you close the page."
       },
       "end": {
         "title": "The fight ends in one of three ways",
@@ -1025,7 +1025,7 @@
       },
       "attack": {
         "title": "The {monster} attacks after each break",
-        "text": "Everyone loses {attack, number} health if it is still alive."
+        "text": "Everyone loses {attack, number} health if it is still alive. Your own timer switches to the fight’s when you join."
       },
       "death": {
         "title": "You can die here",

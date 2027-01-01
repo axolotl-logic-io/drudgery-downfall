@@ -5,6 +5,7 @@ import {
   SKIRMISH_CODE,
   SKIRMISH_ID,
   type SkirmishCode,
+  type SkirmishFacts,
   type SkirmishId,
 } from "@/domain/features/skirmishes/skirmish.ts";
 import type { TimerDurations } from "@/domain/features/timer/schedule.ts";
@@ -20,6 +21,7 @@ import {
   type SkirmishRecord,
   type WhichSkirmish,
 } from "@/server/features/skirmishes/skirmish-record.ts";
+import { followSchedule } from "@/server/features/timer/current-timer-writes.ts";
 import { randomCode } from "@/server/shared/crypto.ts";
 import { lockAccounts } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
@@ -106,6 +108,20 @@ function fighterRefusal({ skirmish, health }: ReplayRead["activity"]): FighterRe
   return health === 0 ? "dead" : undefined;
 }
 
+/** Sets the fighter's own timer to a live fight's. A correspondence fight has none. */
+async function syncTimer(
+  tx: Transaction,
+  user: UserId,
+  { timer, startedAt }: Pick<SkirmishFacts, "timer" | "startedAt">,
+  now: Date,
+): Promise<void> {
+  if (timer !== undefined) {
+    const { workMinutes, breakMinutes } = timer;
+    const schedule = { workMinutes, breakMinutes, startMs: startedAt.getTime() };
+    await followSchedule(tx, user, schedule, now);
+  }
+}
+
 function startSkirmish(
   user: UserId,
   { monster: monsterId, timer }: NewSkirmish,
@@ -144,6 +160,7 @@ function startSkirmish(
       .with(skirmish)
       .insert(skirmishFighters)
       .values({ skirmishId: id, userId: user, joinedAt: now });
+    await syncTimer(tx, user, { timer, startedAt: now }, now);
     return { kind: "saved", code };
   });
 }
@@ -181,6 +198,7 @@ function joinSkirmish(user: UserId, code: SkirmishCode): Promise<WriteResult<Joi
       await tx
         .insert(skirmishFighters)
         .values({ skirmishId: record.id, userId: user, joinedAt: now });
+      await syncTimer(tx, user, record.facts, now);
       return { kind: "saved" };
     },
   );
@@ -245,6 +263,7 @@ async function reopen(
   }
   await tx.update(skirmishes).set({ endedAt: null, outcome: null }).where(eq(skirmishes.id, id));
   await tx.update(skirmishFighters).set({ result: null }).where(eq(skirmishFighters.id, stay.id));
+  await syncTimer(tx, user, facts, now);
   return { kind: "saved" };
 }
 
@@ -273,6 +292,7 @@ async function undoFlee(tx: Transaction, user: UserId, skirmishId: SkirmishId): 
     .update(skirmishFighters)
     .set({ leftAt: null, result: null })
     .where(eq(skirmishFighters.id, stay.id));
+  await syncTimer(tx, user, record.facts, record.now);
   return { kind: "saved" };
 }
 
