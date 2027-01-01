@@ -431,26 +431,6 @@
     "missing": "Write why this goal matters to you.",
     "tooLong": "Use a shorter Why, of at most {max, number} characters."
   },
-  "review": {
-    "title": "Choose your goals",
-    "intro": "Your grimoires are now goals. Choose up to {max, number} to work on, and write why each one matters to you.",
-    "kept": "Everything in them is still here, including your check-offs and streaks.",
-    "choiceLabel": "What to do with {name}",
-    "counts": {
-      "tasks": "{count, plural, one {# one-off task} other {# one-off tasks}}",
-      "habits": "{count, plural, one {# repeatable task} other {# repeatable tasks}}",
-      "essays": "{count, plural, one {# essay} other {# essays}}",
-      "none": "Nothing in it yet"
-    },
-    "whyMissing": "Write a why to keep this goal active.",
-    "activeCount": "{count, number} of {max, number} active.",
-    "tooMany": "Postpone, complete or delete {count, plural, one {# more goal} other {# more goals}}.",
-    "needWhy": "{count, plural, one {# goal still needs a why} other {# goals still need a why}}.",
-    "save": "Save and continue",
-    "outdated": "Your goals have changed. Reload the page and choose again.",
-    "invalid": "The choices couldn’t be read. Reload the page and try again.",
-    "failed": "Your choices couldn’t be saved. Try again."
-  },
   "goalOverview": {
     "pinAction": "Pin",
     "pin": "Pin {name}",
@@ -530,7 +510,6 @@
     }
   },
   "goalStatus": {
-    "active": "Active",
     "postpone": "Postpone",
     "complete": "Complete",
     "delete": "Delete",

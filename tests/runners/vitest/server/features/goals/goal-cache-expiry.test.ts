@@ -26,8 +26,9 @@ import { GOAL_NAME } from "@/domain/features/goals/goal-name.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { saveTimeZone, saveUserName } from "@/server/features/accounts/user-writes.ts";
+import { readActiveGoalCount } from "@/server/features/goals/active-goal-reads.ts";
 import { getGoal } from "@/server/features/goals/goal-reads.ts";
-import { changeGoalDetails } from "@/server/features/goals/goal-writes.ts";
+import { changeGoalDetails, changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
 import { removeFromGoal } from "@/server/features/goals/membership-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
@@ -82,6 +83,23 @@ describe("a shared goal's kept reads", () => {
       ),
     ).resolves.toBe(true);
     expect((await getGoal(member.id, goal.id))?.name).toBe("Owl roost");
+  });
+
+  test("a member who completes or restores the goal expires the owner's active count", async () => {
+    const { owner, member, goal } = await sharedGoal("Fox den");
+
+    for (const [status, active] of [
+      ["completed", 0],
+      ["active", 1],
+    ] as const) {
+      await expect(
+        doesWriteExpireRead(
+          () => readActiveGoalCount(owner.id),
+          () => changeGoalStatus(member.id, goal.id, status),
+        ),
+      ).resolves.toBe(true);
+      await expect(readActiveGoalCount(owner.id)).resolves.toBe(active);
+    }
   });
 
   test("a removal expires the removed member's reads, which then find nothing", async () => {

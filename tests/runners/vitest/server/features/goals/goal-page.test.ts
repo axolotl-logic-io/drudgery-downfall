@@ -34,8 +34,8 @@ vi.mock(import("@/server/features/goals/goal-page-reads.ts"), async (importOrigi
   };
 });
 
-// The account, whether its goals need a review, and the page.
-const PAGE_STATEMENTS = 3;
+// The account and the page.
+const PAGE_STATEMENTS = 2;
 
 type Query = Readonly<Record<string, string>>;
 type Users = Awaited<ReturnType<typeof twoUsers>>;

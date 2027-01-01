@@ -1,4 +1,4 @@
-import { and, count, eq, isNull, notInArray, type SQL, sql } from "drizzle-orm";
+import { and, count, eq, isNull, ne, type SQL, sql } from "drizzle-orm";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { isActiveFor } from "@/server/shared/db/goal-status-for.ts";
@@ -8,12 +8,12 @@ import { goals } from "@/server/shared/db/tables/goals.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { ACTIVE_GOALS_MAX } from "@/shared/constants/goals.ts";
 
-/** How many active goals the person has besides these. */
-function activeGoalsBesides(tx: Transaction, user: UserId, ids: readonly GoalId[]): SQL<number> {
+/** How many active goals the person has besides this one. */
+function activeGoalsBesides(tx: Transaction, user: UserId, id: GoalId): SQL<number> {
   const active = tx
     .select({ active: count() })
     .from(goals)
-    .where(and(goalOpenTo(user), isActiveFor(user), notInArray(goals.id, [...ids])));
+    .where(and(goalOpenTo(user), isActiveFor(user), ne(goals.id, id)));
   return sql`(${active})`.mapWith(Number);
 }
 
@@ -35,7 +35,7 @@ async function insertGoalWithinLimit(
   const { rows } = await tx.execute<Record<string, unknown>>(sql`
     insert into ${goals} (id, user_id, name, starting_context, next_task_number)
     select ${id}::uuid, ${userId}::uuid, ${name}, ${motivation}, ${nextTaskNumber}::integer
-    where ${activeGoalsBesides(tx, userId, [id])} < ${ACTIVE_GOALS_MAX}
+    where ${activeGoalsBesides(tx, userId, id)} < ${ACTIVE_GOALS_MAX}
     on conflict (id) do nothing
     returning id
   `);
@@ -43,21 +43,16 @@ async function insertGoalWithinLimit(
 }
 
 /**
- * Whether the person can have `added` active goals besides their others. The
+ * Whether the person can have this goal active besides their others. The
  * caller holds the account's lock at "no key update" or above, so that two
  * requests can't both take the last place.
  */
-async function hasRoomForGoals(
-  tx: Transaction,
-  user: UserId,
-  ids: readonly GoalId[],
-  added: number,
-): Promise<boolean> {
+async function hasRoomForGoal(tx: Transaction, user: UserId, id: GoalId): Promise<boolean> {
   const [row] = await tx
-    .select({ active: activeGoalsBesides(tx, user, ids) })
+    .select({ active: activeGoalsBesides(tx, user, id) })
     .from(users)
     .where(eq(users.id, user));
-  return row !== undefined && row.active + added <= ACTIVE_GOALS_MAX;
+  return row !== undefined && row.active < ACTIVE_GOALS_MAX;
 }
 
 async function postponeGoal(tx: Transaction, user: UserId, goalId: GoalId): Promise<void> {
@@ -80,7 +75,7 @@ async function endPostponement(tx: Transaction, user: UserId, goalId: GoalId): P
 /**
  * Postpones a goal for each of its people, among `whose`, who now has more
  * active goals than the limit. It doesn't lock their accounts. If someone
- * starts another goal at the same moment, the review page asks them to choose.
+ * starts another goal at the same moment, they can go over the limit.
  */
 async function postponeBeyondLimit(tx: Transaction, goalId: GoalId, whose: SQL): Promise<void> {
   const person = sql`people.user_id`;
@@ -109,7 +104,7 @@ async function postponeBeyondLimit(tx: Transaction, goalId: GoalId, whose: SQL):
 
 export {
   endPostponement,
-  hasRoomForGoals,
+  hasRoomForGoal,
   insertGoalWithinLimit,
   postponeBeyondLimit,
   postponeGoal,

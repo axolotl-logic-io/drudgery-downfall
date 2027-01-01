@@ -153,12 +153,11 @@ describe("header breadcrumbs", () => {
     expect(reads.readGoalPage).not.toHaveBeenCalled();
   });
 
-  test("a new goal's page comes under Goals, and the review page stands alone", async () => {
+  test("a new goal's page comes under Goals", async () => {
     await expect(trailAt(["goals", "new"])).resolves.toStrictEqual([
       GOALS,
       { label: t("newGoal.title") },
     ]);
-    await expect(trailAt(["review"])).resolves.toStrictEqual([{ label: t("review.title") }]);
     expect(reads.readGoalPage).not.toHaveBeenCalled();
   });
 

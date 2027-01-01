@@ -10,11 +10,6 @@ import { sharedTimerPath } from "@/web/shared/features/timer/shared-timer-path.t
 import type { SeededSite } from "./seeded-site-test-kit.ts";
 
 const PAGE_LIMIT = 4;
-// The read is cached by itself, so most page loads don't send it.
-const REVIEWED = {
-  limit: PAGE_LIMIT + 1,
-  reason: "the page first reads whether the account's goals need a review",
-};
 const MISSING_ID = "00000000-0000-4000-8000-000000000000";
 const TOKEN_LENGTH = 43;
 const UNKNOWN_TOKEN = "a".repeat(TOKEN_LENGTH);
@@ -47,9 +42,8 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
       name: "Home",
       path: fixedPath("/"),
       exception: {
-        limit: 6,
-        reason:
-          "after the review read, Home reads the fight anew once it finds one, because everyone's hits change it",
+        limit: 5,
+        reason: "Home reads the fight anew once it finds one, because everyone's hits change it",
       },
     },
     { name: "Home, signed out", path: fixedPath("/"), isSignedOut: true },
@@ -68,9 +62,8 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
       path: fixedPath("/fight"),
       isResting: true,
       exception: {
-        limit: 6,
-        reason:
-          "the page reads who fought once it finds the last fight, then whether the goals need a review",
+        limit: 5,
+        reason: "the page reads who fought once it finds the last fight",
       },
     },
   ],
@@ -79,13 +72,11 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
       name: "Monsters for a live fight",
       path: fixedPath(fightModePath("live")),
       isResting: true,
-      exception: REVIEWED,
     },
     {
       name: "Monsters for a correspondence fight",
       path: fixedPath(fightModePath("correspondence")),
       isResting: true,
-      exception: REVIEWED,
     },
   ],
   "fight/[mode]/[monster]/page.tsx": [
@@ -93,13 +84,11 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
       name: "New live fight",
       path: fixedPath(startFightPath("live", "gnome")),
       isResting: true,
-      exception: REVIEWED,
     },
     {
       name: "New correspondence fight",
       path: fixedPath(startFightPath("correspondence", "gnome")),
       isResting: true,
-      exception: REVIEWED,
     },
   ],
   "s/[code]/page.tsx": [
@@ -144,85 +133,71 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
     },
   ],
   "goals/page.tsx": [
-    { name: "Goals", path: fixedPath("/goals"), exception: REVIEWED },
-    { name: "Goals search", path: fixedPath("/goals?q=fern"), exception: REVIEWED },
+    { name: "Goals", path: fixedPath("/goals") },
+    { name: "Goals search", path: fixedPath("/goals?q=fern") },
   ],
   "goals/new/page.tsx": [{ name: "New goal", path: fixedPath("/goals/new") }],
   "goals/[goalId]/page.tsx": [
     {
       name: "Overview",
       path: ({ goal }: SeededSite) => goalPath(goal),
-      exception: REVIEWED,
     },
     {
       name: "Former address of Zotero setup",
       path: ({ goal }: SeededSite) => `${goalPath(goal)}?section=zotero`,
-      exception: REVIEWED,
     },
     {
       name: "Missing goal",
       path: fixedPath(`/goals/${MISSING_ID}`),
-      exception: REVIEWED,
     },
   ],
   "goals/[goalId]/[part]/page.tsx": [
     {
       name: "History",
       path: ({ goal }: SeededSite) => goalHistoryPath(goal),
-      exception: REVIEWED,
     },
     {
       name: "Members",
       path: ({ goal }: SeededSite) => goalPath(goal, "members"),
-      exception: REVIEWED,
     },
     {
       name: "Task",
       path: ({ goal, task }: SeededSite) => goalPath(goal, task),
-      exception: REVIEWED,
     },
     {
       name: "Habit",
       path: ({ goal, habit }: SeededSite) => goalPath(goal, habit),
-      exception: REVIEWED,
     },
     {
       name: "Former address of an essay",
       path: ({ goal, essay }: SeededSite) => `${goalPath(goal)}?section=${essay}`,
-      exception: REVIEWED,
     },
     {
       name: "Former address of a collection",
       path: ({ goal, tasks }: SeededSite) => goalPath(goal, tasks),
-      exception: REVIEWED,
     },
     {
       name: "Essay",
       path: ({ goal, essay }: SeededSite) => goalPath(goal, essay),
-      exception: REVIEWED,
     },
     {
       name: "Essay export",
       path: (site: SeededSite) => essayExportPath(essayAddress(site)),
-      exception: REVIEWED,
     },
     {
       name: "Paragraph",
       path: (site: SeededSite) => paragraphPath(essayAddress(site), { id: site.paragraph }),
-      exception: REVIEWED,
     },
     {
       name: "New paragraph",
       path: (site: SeededSite) => paragraphPath(essayAddress(site), { place: { kind: "end" } }),
-      exception: REVIEWED,
     },
     {
       name: "Missing passage",
       path: ({ goal }: SeededSite) => goalPath(goal, MISSING_ID),
       exception: {
-        limit: 6,
-        reason:
-          "after the review read, the page reads the goal's own page once it finds that the passage is gone",
+        limit: 5,
+        reason: "the page reads the goal's own page once it finds that the passage is gone",
       },
     },
   ],
@@ -241,8 +216,6 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
       isSignedOut: true,
     },
   ],
-  // With at most five goals that have a why, the page goes on to Home.
-  "review/page.tsx": [{ name: "Choose your goals, not needed", path: fixedPath("/review") }],
   "settings/page.tsx": [{ name: "Settings", path: fixedPath("/settings") }],
   "signup/page.tsx": [
     { name: "Sign up", path: fixedPath("/signup") },

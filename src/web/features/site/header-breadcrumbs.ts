@@ -88,8 +88,6 @@ function sectionBreadcrumbs(t: Translate, section: string): readonly HeaderBread
   switch (section) {
     case GOALS_SEGMENT:
       return [{ label: goals.label }];
-    case "review":
-      return [{ label: t("review.title") }];
     case "timer":
       return [timer];
     case "fight":
