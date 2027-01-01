@@ -25,7 +25,7 @@ function snoozeOf(item: InboxItem, snoozed: boolean): SnoozeChange {
     : { kind: "snooze", goalId: goal.id, id: item.id, snoozed };
 }
 
-function HomeInbox({ moveGoals, taskPassages }: InboxChoices): JSX.Element {
+function HomeInbox({ moveGoals }: InboxChoices): JSX.Element {
   const t = useTranslations();
   const { items, showChange, unsnoozeAll } = useInboxItems();
   const mark = useHabitMarks();
@@ -83,7 +83,6 @@ function HomeInbox({ moveGoals, taskPassages }: InboxChoices): JSX.Element {
     <Inbox
       items={items}
       moveGoals={moveGoals}
-      taskPassages={taskPassages}
       changes={changes}
       onCheck={checkOff}
       onMark={markDay}

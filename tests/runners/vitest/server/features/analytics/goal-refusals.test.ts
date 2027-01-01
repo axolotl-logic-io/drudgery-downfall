@@ -10,10 +10,6 @@ import { sentRequest } from "#tests/shared/sent-request.ts";
 import { testAddress } from "#tests/shared/test-database/user-test-kit.ts";
 import { changeGoalStatusAction, startGoalAction } from "@/actions/features/goals/goal-actions.ts";
 import {
-  changeGoalPinAction,
-  setGoalPinPassagesAction,
-} from "@/actions/features/goals/goal-pin-actions.ts";
-import {
   answerInvitationAction,
   inviteToGoalAction,
   removeFromGoalAction,
@@ -186,18 +182,6 @@ const REFUSALS: readonly Refusal[] = [
     reason: "missing",
     isPlaced: true,
     run: ({ goalId, outsider }) => removeFromGoalAction({ goalId, person: outsider.id }),
-  },
-  {
-    does: "a malformed pin",
-    action: "goal.move-pin",
-    reason: "invalid-input",
-    run: () => changeGoalPinAction(sentRequest({ kind: MARKED })),
-  },
-  {
-    does: "malformed shown collections",
-    action: "goal.choose-shown-collections",
-    reason: "invalid-input",
-    run: () => setGoalPinPassagesAction(sentRequest({ goalId: MARKED, passageIds: [MARKED] })),
   },
 ];
 

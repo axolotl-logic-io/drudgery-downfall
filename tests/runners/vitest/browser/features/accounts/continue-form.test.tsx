@@ -91,8 +91,8 @@ describe("the form that continues from a link", () => {
     {
       answer: "a link that no longer works",
       reply: (): ReturnType<typeof continueSignInAction> =>
-        Promise.resolve({ kind: "problem", text: t("linkPage.expired") }),
-      message: t("linkPage.expired"),
+        Promise.resolve({ kind: "problem", text: t("linkPage.expiredSignIn") }),
+      message: t("linkPage.expiredSignIn"),
     },
     {
       answer: "no answer",

@@ -1,4 +1,5 @@
 import type { Route } from "next";
+import { unstable_rethrow } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { ParagraphTarget } from "@/domain/features/essays/paragraph.ts";
@@ -7,7 +8,7 @@ import { MONSTER_ID } from "@/domain/features/fights/monsters.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
-import type { GoalId, UserId } from "@/domain/shared/ids.ts";
+import { type GoalId, USER_ID, type UserId } from "@/domain/shared/ids.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { paragraphEditor } from "@/server/features/essays/essay-view-reads.ts";
 import {
@@ -15,6 +16,7 @@ import {
   type GoalSection,
   readGoalPage,
 } from "@/server/features/goals/goal-page-reads.ts";
+import { readTimerOwnerName } from "@/server/features/timer/current-timer-reads.ts";
 import {
   FIGHT_PATH,
   GOALS_PATH,
@@ -53,13 +55,9 @@ interface HeaderTrail {
   readonly hasEssayPanel?: boolean;
 }
 
-// These sections have pages below them that share one trail.
-const SHARED_TRAIL_SECTIONS: ReadonlySet<string> = new Set(["timer", "s"]);
-
 interface SiteBreadcrumbs {
   readonly goals: Breadcrumb & { readonly href: Route };
   readonly fight: Breadcrumb & { readonly href: Route };
-  readonly timer: Breadcrumb;
   readonly credits: Breadcrumb;
 }
 
@@ -67,29 +65,58 @@ function siteBreadcrumbs(t: Translate): SiteBreadcrumbs {
   return {
     goals: { label: t("goalsPage.name"), href: GOALS_PATH },
     fight: { label: t("fights.heading"), href: FIGHT_PATH },
-    timer: { label: t("timer.heading") },
     credits: { label: t("credits.heading") },
   };
 }
 
-function publicBreadcrumbs(t: Translate, path: readonly string[]): readonly HeaderBreadcrumb[] {
-  const { fight, timer, credits } = siteBreadcrumbs(t);
+async function sharedTimerLabel(t: Translate, account: UserId): Promise<string> {
+  let name: string | undefined;
+  try {
+    name = await readTimerOwnerName(account);
+  } catch (error) {
+    unstable_rethrow(error);
+    // The read logs its own failure, and the header can do without the name.
+  }
+  return name === undefined ? t("timer.sharedTitle") : t("timer.titleOf", { name });
+}
+
+/** Names the timer at an address that starts with `/timer`. */
+async function timerBreadcrumb(
+  t: Translate,
+  [, page, id, ...rest]: readonly string[],
+  viewer?: UserId,
+): Promise<Breadcrumb> {
+  if (page === undefined) {
+    return { label: t("timer.ownTitle") };
+  }
+  const account = USER_ID.safeParse(id).data;
+  if (page !== "user" || account === undefined || rest.length > 0) {
+    return { label: t("timer.heading") };
+  }
+  return {
+    label: account === viewer ? t("timer.ownTitle") : await sharedTimerLabel(t, account),
+  };
+}
+
+async function publicBreadcrumbs(
+  t: Translate,
+  path: readonly string[],
+): Promise<readonly HeaderBreadcrumb[]> {
+  const { fight, credits } = siteBreadcrumbs(t);
   if (path.length === 1 && path[0] === "credits") {
     return [credits];
   }
   if (path[0] === "s") {
     return [{ label: fight.label }];
   }
-  return path[0] === "timer" ? [timer] : [];
+  return path[0] === "timer" ? [await timerBreadcrumb(t, path)] : [];
 }
 
 function sectionBreadcrumbs(t: Translate, section: string): readonly HeaderBreadcrumb[] {
-  const { goals, fight, timer, credits } = siteBreadcrumbs(t);
+  const { goals, fight, credits } = siteBreadcrumbs(t);
   switch (section) {
     case GOALS_SEGMENT:
       return [{ label: goals.label }];
-    case "timer":
-      return [timer];
     case "fight":
     case "s":
       return [{ label: fight.label }];
@@ -132,8 +159,11 @@ async function headerBreadcrumbs(
       return { breadcrumbs: [fight, { label, href: fightModePath(mode) }, start] };
     }
   }
-  // Elsewhere, an unknown page has no trail.
-  if (id !== undefined && !SHARED_TRAIL_SECTIONS.has(section)) {
+  if (section === "timer") {
+    return { breadcrumbs: [await timerBreadcrumb(t, path, user.id)] };
+  }
+  // Every page below /s is a fight. Elsewhere, an unknown page has no trail.
+  if (id !== undefined && section !== "s") {
     return { breadcrumbs: [] };
   }
   return { breadcrumbs: sectionBreadcrumbs(t, section) };

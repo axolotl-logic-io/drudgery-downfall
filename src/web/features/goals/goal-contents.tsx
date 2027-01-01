@@ -195,7 +195,6 @@ function GoalContents({
       {habitList !== undefined && hasOpenItems(habitList) && <Habits goal={habits} />}
       {taskList !== undefined && (
         <EditablePassage
-          view="section"
           addRef={addRef}
           goalId={goalId}
           passage={taskList.passage}

@@ -144,12 +144,7 @@ describe("goal members", () => {
       await leaveGoal();
 
       usePathname.mockReturnValue(GOALS_PATH);
-      await renderInSite(
-        await GoalsPage({
-          params: Promise.resolve({}),
-          searchParams: Promise.resolve({}),
-        }),
-      );
+      await renderInSite(await GoalsPage());
 
       await expect
         .element(

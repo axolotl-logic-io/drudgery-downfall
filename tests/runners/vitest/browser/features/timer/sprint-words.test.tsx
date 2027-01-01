@@ -27,6 +27,7 @@ const HISTORY: CurrentTimer["history"] = [{ schedule: FIFTY_TEN, fromMs: T }];
 const ACCOUNT_TIMER: ContextType<typeof TimerContext> = {
   account: PANEL_ACCOUNT,
   schedule: FIFTY_TEN,
+  followsFight: false,
   history: HISTORY,
   start: (): Promise<void> => Promise.resolve(),
   stop: (): Promise<void> => Promise.resolve(),

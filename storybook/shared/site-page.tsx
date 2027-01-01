@@ -21,15 +21,14 @@ function pageWith(header: ReactNode): Decorator {
 
 function signedInPage(
   trail: ReactNode,
-  { gold = GOLD, showTimerPanel = true }: { gold?: number; showTimerPanel?: boolean } = {},
+  {
+    gold = GOLD,
+    panel = <SitePanel links={<SiteLinks signedIn={true} />} />,
+    showTimerPanel = true,
+  }: { gold?: number; panel?: ReactNode; showTimerPanel?: boolean } = {},
 ): Decorator {
   return pageWith(
-    <PageHeader
-      gold={gold}
-      panel={<SitePanel links={<SiteLinks signedIn={true} />} />}
-      showTimerPanel={showTimerPanel}
-      trail={trail}
-    />,
+    <PageHeader gold={gold} panel={panel} showTimerPanel={showTimerPanel} trail={trail} />,
   );
 }
 

@@ -1,158 +1,187 @@
-import { eq } from "drizzle-orm";
-import { afterEach, describe, expect, test, vi } from "vitest";
-import { readGoalEntries } from "#tests/runners/vitest/server/shared/goal-list-test-kit.ts";
+import { describe, expect, test } from "vitest";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
-import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
-import { t } from "#tests/shared/site-text.ts";
+import { taskIdentity } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
+import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { addInvitee, addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { testData, testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import { pinGoal } from "@/server/features/goals/goal-pin-writes.ts";
+import type { Goal } from "@/domain/features/goals/goal.ts";
+import type { InboxItem } from "@/domain/features/inbox/inbox-item.ts";
+import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
+import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
+import { changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
 import { readGoalsPage } from "@/server/features/goals/goals-page-reads.ts";
+import { changeSnoozes } from "@/server/features/inbox/snooze-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
-import { getDb } from "@/server/shared/db/client.ts";
-import { goals } from "@/server/shared/db/tables/goals.ts";
-import { users } from "@/server/shared/db/tables/users.ts";
-import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
+import { markHabitDay } from "@/server/features/streaks/streak-writes.ts";
+import { EVERY_DAY } from "@/shared/constants/schedules.ts";
+import { localDate } from "@/shared/local-date.ts";
 
-const SEARCHES = [
-  { query: "", shown: 4 },
-  { query: "fern", shown: 12 },
-] as const;
-
-async function pinnedGoal(owner: User, name: string): Promise<void> {
-  const goal = await testData(owner).goal(name);
-  await testData(owner).task(goal, "Water the fern", "daily");
-  await testData(owner).task(goal, "Buy a fern");
-  await testEssay(owner.id, goal.id, "Fern essay");
-  await pinGoal(owner.id, goal.id, true);
+/** The only suggestion of someone with one active goal. */
+async function suggestionFor(user: User): Promise<InboxItem> {
+  const { suggestions } = await readGoalsPage(user.id);
+  const [suggestion] = suggestions;
+  requireTestCondition(
+    suggestion !== undefined && suggestions.length === 1,
+    "The goal has one suggestion",
+  );
+  return suggestion;
 }
 
-afterEach(() => {
-  vi.useRealTimers();
-});
-
-describe("the Goals page", () => {
-  test.for([
-    { timeZone: "America/New_York", activity: "yesterday" },
-    { timeZone: "UTC", activity: t("goalsPage.today") },
-  ])("says $activity for the user's own date in $timeZone", async ({ timeZone, activity }) => {
-    const user = await testUser();
-    const { id } = await testData(user).goal("Fox den");
-    await getDb().update(users).set({ timeZone }).where(eq(users.id, user.id));
-    await getDb()
-      .update(goals)
-      .set({ createdAt: new Date("2026-06-10T03:30:00Z") })
-      .where(eq(goals.id, id));
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-06-10T04:30:00Z"));
-
-    const { browsing } = await readGoalsPage(user.id, "");
-
-    expect(browsing?.entries).toMatchObject([{ activity }]);
-  });
-
-  test.for(SEARCHES)(
-    'shows the pinned goals, or what "$query" finds in them, with an invitation',
-    async ({ query, shown }) => {
-      const user = await testUser();
-      const inviter = await testUser();
-      const den = await testData(inviter).goal("Fox den");
-      await addInvitee(inviter, den.id, user);
-      await Promise.all(
-        ["First", "Second", "Third", "Fourth"].map((name) => pinnedGoal(user, name)),
-      );
-
-      const { browsing, found, pending } = await readGoalsPage(user.id, query);
-
-      expect(browsing?.folios.length ?? found?.passages.length).toBe(shown);
-      expect(pending).toMatchObject([{ goalId: den.id }]);
-    },
-  );
-
-  test.for(SEARCHES)(
-    'shows an invitation for the search "$query" to someone with no goals',
-    async ({ query }) => {
-      const [inviter, invited] = [await testUser(), await testUser()];
-      const den = await testData(inviter).goal("Fern den");
-      await addInvitee(inviter, den.id, invited);
-
-      const page = await readGoalsPage(invited.id, query);
-
-      expect(page.pending).toMatchObject([{ goalId: den.id }]);
-      expect(page.browsing?.entries ?? page.found?.goals).toStrictEqual([]);
-    },
-  );
-});
-
-describe("a search longer than any name or task", () => {
-  test("finds nothing without searching, and still shows an invitation", async () => {
-    const [inviter, user] = [await testUser(), await testUser()];
-    const den = await testData(inviter).goal("Fern den");
-    await addInvitee(inviter, den.id, user);
-
-    const long = "fern".repeat(TASK_LINE_MAX);
-
-    await expect(readGoalsPage(user.id, long)).resolves.toMatchObject({
-      pending: [{ goalId: den.id }],
-      browsing: undefined,
-      found: { goals: [], passages: [] },
-    });
-    const browse = await statementsOf(() => readGoalsPage(user.id, ""));
-    const search = await statementsOf(() => readGoalsPage(user.id, long));
-
-    expect(search).toStrictEqual(browse);
-  });
-});
-
-describe("the goals a user can open", () => {
-  test("counts habits in the goals open to the reader", async () => {
-    const owner = await testUser();
-    const member = await testUser();
-    const data = testData(owner);
-    const shared = await data.goal("Garden");
-    await data.goal("Private notes");
-    await addMember(owner, shared.id, member);
-    await data.task(shared, "Water the fern", "daily");
-    await data.task(shared, "Buy a pot");
-    function read(): ReturnType<typeof readGoalEntries> {
-      return readGoalEntries(member.id);
-    }
-
-    await expect(read()).resolves.toMatchObject([
-      { goal: { id: shared.id }, habitCount: 1, openTasks: 1 },
-    ]);
-    await expect(
-      doesWriteExpireRead(read, () => data.task(shared, "Feed the fern", "daily")),
-    ).resolves.toBe(true);
-    await expect(read()).resolves.toMatchObject([{ habitCount: 2 }]);
-  });
-
-  test("lists each goal with its open tasks, newest activity first", async () => {
-    const user = await testUser();
-    const older = await testData(user).goal("Older");
-    const newer = await testData(user).goal("Newer");
-    const done = await testData(user).task(older, "Prune");
-    await testData(user).task(older, "Plant");
-    const { tasks } = await startingPassages(user.id, older.id);
-    await writePassageContents(user.id, older.id, tasks.id, {
+async function check(user: User, item: InboxItem, checkedOff: boolean): Promise<void> {
+  requireTestCondition(item.kind === "task", "The suggestion is a task");
+  await expect(
+    writePassageContents(user.id, item.goal.id, item.passage.id, {
       kind: "check",
-      id: done.id,
+      id: item.id,
+      checkedOff,
+    }),
+  ).resolves.toMatchObject({ kind: "saved" });
+}
+
+describe("the goals on the Goals page", () => {
+  test("are the ones that someone can open, with the newest activity first", async () => {
+    const [owner, member] = [await testUser(), await testUser()];
+    const older = await testData(owner).goal("Older");
+    const newer = await testData(owner).goal("Newer");
+    await testData(owner).goal("Private notes");
+    await addMember(owner, older.id, member);
+    await addMember(owner, newer.id, member);
+    const prune = await testData(owner).task(older, "Prune");
+    const { tasks } = await startingPassages(member.id, older.id);
+    await writePassageContents(member.id, older.id, tasks.id, {
+      kind: "check",
+      id: prune.id,
       checkedOff: true,
     });
 
-    const entries = await readGoalEntries(user.id);
+    const { goals } = await readGoalsPage(member.id);
 
-    expect(
-      entries.map(({ goal, openTasks }) => ({
-        id: goal.id,
-        openTasks,
-      })),
-    ).toStrictEqual([
-      { id: older.id, openTasks: 1 },
-      { id: newer.id, openTasks: 0 },
-    ]);
+    expect(goals.map(({ id }) => id)).toStrictEqual([older.id, newer.id]);
   });
+
+  test.for([
+    { who: "someone with a goal", names: ["Garden"] },
+    { who: "someone with no goals", names: [] },
+  ])("come with an invitation for $who", async ({ names }) => {
+    const [inviter, invited] = [await testUser(), await testUser()];
+    const den = await testData(inviter).goal("Fox den");
+    await addInvitee(inviter, den.id, invited);
+    await Promise.all(names.map((name) => testData(invited).goal(name)));
+
+    const { goals, pending } = await readGoalsPage(invited.id);
+
+    expect(pending).toMatchObject([{ goalId: den.id }]);
+    expect(goals.map(({ name }) => name)).toStrictEqual(names);
+  });
+});
+
+describe("a goal's suggestion", () => {
+  test("is there only while the goal is active and has something to do", async () => {
+    const user = await testUser();
+    const garden = await testData(user).goal("Garden");
+    await testData(user).goal("Empty");
+
+    await expect(readGoalsPage(user.id)).resolves.toMatchObject({ suggestions: [] });
+    await expect(
+      doesWriteExpireRead(
+        () => readGoalsPage(user.id),
+        () => testData(user).task(garden, "Water the fern"),
+      ),
+    ).resolves.toBe(true);
+    await expect(suggestionFor(user)).resolves.toMatchObject({
+      goal: { id: garden.id },
+      task: { text: "Water the fern", checkedOff: false },
+    });
+
+    await changeGoalStatus(user.id, garden.id, "postponed");
+
+    await expect(readGoalsPage(user.id)).resolves.toMatchObject({ suggestions: [] });
+  });
+
+  test.for<{
+    readonly kind: InboxItem["kind"];
+    readonly add: (user: User, goal: Goal, name: string) => Promise<unknown>;
+    readonly work: (user: User, item: InboxItem) => Promise<unknown>;
+  }>([
+    {
+      kind: "task",
+      add: (user, goal, name) => testData(user).task(goal, name),
+      work: (user, item) => check(user, item, true),
+    },
+    {
+      kind: "habit",
+      add: (user, goal, name) => testData(user).task(goal, name, "daily"),
+      work: (user, item) => {
+        requireTestCondition(item.kind === "habit", "The suggestion is a habit");
+        const { number } = taskIdentity(item.habit);
+        return markHabitDay(user.id, item.goal.id, { number, date: item.today, done: true });
+      },
+    },
+    {
+      kind: "essay",
+      add: (user, goal, name) => testEssay(user.id, goal.id, name, EVERY_DAY),
+      work: (user, item) => {
+        requireTestCondition(item.kind === "essay", "The suggestion is an essay");
+        return saveParagraph(
+          user.id,
+          { goalId: item.goal.id, essayId: item.id },
+          { place: { kind: "end" }, text: "Levees held" },
+        );
+      },
+    },
+  ])("stays the same all day, also once its $kind is done", async ({ kind, add, work }) => {
+    const user = await testUser();
+    const goal = await testData(user).goal("Garden");
+    await add(user, goal, "First");
+    await add(user, goal, "Second");
+    await add(user, goal, "Third");
+    const before = await suggestionFor(user);
+    expect(before.kind).toBe(kind);
+
+    await work(user, before);
+
+    const after = await suggestionFor(user);
+    expect(after.id).toBe(before.id);
+  });
+
+  test("shows a task as done until someone takes the check-off back", async () => {
+    const user = await testUser();
+    const goal = await testData(user).goal("Garden");
+    await testData(user).task(goal, "Water the fern");
+    await testData(user).task(goal, "Buy a pot");
+    const { id } = await suggestionFor(user);
+
+    for (const checkedOff of [true, false]) {
+      await check(user, await suggestionFor(user), checkedOff);
+
+      await expect(suggestionFor(user)).resolves.toMatchObject({ id, task: { checkedOff } });
+    }
+  });
+
+  test("is never something that someone snoozed", async () => {
+    const user = await testUser();
+    const goal = await testData(user).goal("Garden");
+    const { id } = await testData(user).task(goal, "Water the fern");
+    await changeSnoozes(user.id, { kind: "snooze", goalId: goal.id, id, snoozed: true });
+
+    await expect(readGoalsPage(user.id)).resolves.toMatchObject({ suggestions: [] });
+  });
+
+  // It's never the same date in these two places.
+  test.for(["Pacific/Kiritimati", "Pacific/Pago_Pago"])(
+    "is for the person's own date in %s",
+    async (timeZone) => {
+      const user = await testUser();
+      const goal = await testData(user).goal("Garden");
+      await testData(user).task(goal, "Water the fern");
+      await saveTimeZone(user.id, timeZone);
+
+      await expect(suggestionFor(user)).resolves.toMatchObject({
+        today: localDate(new Date(), timeZone),
+      });
+    },
+  );
 });

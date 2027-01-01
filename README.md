@@ -85,6 +85,20 @@ The times are for a warm server on the same computer. They can't show how long t
 | Input delay    | Milliseconds of INP before the page starts to respond                    |
 | Done           | Milliseconds from the last click or key until the page stops changing    |
 
+## Review changed stories
+
+To mark stories as needing review, run `npx needs-review NOTE STORY_ID...` in a checkout that has the stories. `NOTE` says what to look at. `STORY_ID` is the end of a story's address in Storybook, such as `pages-home--default`.
+
+Storybook's sidebar then shows a question mark beside each of those stories. After you look at one, select **Mark as reviewed** above it. If the story changes again, run the command again.
+
+The list and your marks are in `review-list/` in the repository's Git folder, outside version control. All the repository's worktrees share them, so they remain after a branch merges and its worktree is removed. Storybook leaves out stories that its checkout doesn't have.
+
+To clear the list for every worktree, delete the folder:
+
+```sh
+rm -r "$(git rev-parse --git-common-dir)/review-list"
+```
+
 ## Run other commands
 
 The npm scripts are only `dev`, `build`, `storybook`, `lint`, and `test`. `npm run storybook` shows the stories. Run everything else with `npx`, from any folder in the checkout. For example, `npx biome format --write` formats the code.
@@ -148,7 +162,7 @@ src/
     features/
 
 messages/           the words people read
-scripts/            the servers that the tests use, and measure-web-vitals
+scripts/            the servers that the tests use, and small programs
 lint/               checks that npm has no package for
 tools/              the commands that npx runs, mostly links to src/cli/
 drizzle/            database migrations

@@ -27,7 +27,7 @@ const HOME_PAGE = widgetPage({
   column: "homePins",
   read: "home-pins",
   widget: HOME_WIDGET,
-  initial: [],
+  initial: [{ id: "inbox", row: 0 }],
   replaced: { id: "recurring", by: "inbox" },
 });
 

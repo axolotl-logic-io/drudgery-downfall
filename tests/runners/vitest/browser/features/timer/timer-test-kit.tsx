@@ -46,6 +46,7 @@ async function renderPanelTimer(): Promise<
       value={{
         account: PANEL_ACCOUNT,
         schedule: undefined,
+        followsFight: false,
         history: [],
         start: startTimer,
         stop: () => Promise.resolve(),
@@ -68,7 +69,7 @@ async function renderTimer(
       <PageHeader
         panel={<SitePanel links={<SiteLinks signedIn={false} />} />}
         showTimerPanel={false}
-        trail={<TrailBand items={[{ label: t("timer.heading") }]} />}
+        trail={<TrailBand items={[{ label: t("timer.ownTitle") }]} />}
       />
       <TimerDisplay schedule={schedule} />
     </>,

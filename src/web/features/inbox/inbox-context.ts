@@ -18,11 +18,11 @@ function inboxRow(list: ParentNode | null | undefined, id?: string): Element | n
   );
 }
 
-/** What checks an item off or adds a time to it, or else its first link. */
+/** What checks an item off, or a habit's square for today, or else its first link. */
 function mainControl(list: ParentNode | null | undefined, id?: string): HTMLElement | null {
   const row = inboxRow(list, id);
   return (
-    row?.querySelector<HTMLElement>("input, [data-add-time]") ??
+    row?.querySelector<HTMLElement>("input, [data-today=true] button") ??
     row?.querySelector<HTMLElement>("a, button") ??
     null
   );

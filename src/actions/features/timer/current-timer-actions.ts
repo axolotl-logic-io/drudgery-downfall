@@ -30,7 +30,8 @@ const startCurrentTimerAction: UserAction<
     if (user.id !== account) {
       return refuse("other-account", t("timer.startFailed"));
     }
-    return { kind: "saved", timer: await startCurrentTimer(account, durations) };
+    const result = await startCurrentTimer(account, durations);
+    return result.kind === "saved" ? result : refuse("unavailable", t("timer.followsFight"));
   },
 );
 
@@ -48,7 +49,8 @@ const stopCurrentTimerAction: UserAction<
     if (user.id !== account) {
       return refuse("other-account", t("timer.stopFailed"));
     }
-    return { kind: "saved", timer: await stopCurrentTimer(account, revision) };
+    const result = await stopCurrentTimer(account, revision);
+    return result.kind === "saved" ? result : refuse("unavailable", t("timer.followsFight"));
   },
 );
 

@@ -311,7 +311,7 @@ describe("an item's page", () => {
       .element(dialog.getByRole(...named("textbox", t("schedule.times"))))
       .not.toBeInTheDocument();
 
-    await dialog.getByRole(...named("button", t("passages.endStreak"))).click();
+    await dialog.getByRole(...named("button", t("passages.saveEdit"))).click();
 
     await expect(edit.called).resolves.toMatchObject([
       { passageId: HABITS.id, change: { kind: "edit", destination: TASKS.id } },

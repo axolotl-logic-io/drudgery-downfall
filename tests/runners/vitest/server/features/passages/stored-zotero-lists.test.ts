@@ -8,9 +8,8 @@ import type { User } from "@/domain/features/accounts/user.ts";
 import { PASSAGE_ID, type PassageId } from "@/domain/features/passages/passage.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import { moveEssay } from "@/server/features/essays/essay-settings-writes.ts";
-import { readGoalIndex } from "@/server/features/goals/goal-index-reads.ts";
 import { readGoalPage } from "@/server/features/goals/goal-page-reads.ts";
-import { searchGoals } from "@/server/features/goals/goal-search-reads.ts";
+import { readGoalsPage } from "@/server/features/goals/goals-page-reads.ts";
 import { readHome } from "@/server/features/home/home-reads.ts";
 import { changeSnoozes } from "@/server/features/inbox/snooze-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
@@ -45,9 +44,8 @@ describe("a Zotero List that an earlier release stored", () => {
     const shown = await Promise.all([
       readGoalPage(owner.id, goalId, { section: "overview" }),
       readGoalPage(owner.id, goalId, { section: "history" }),
-      readGoalIndex(owner.id),
+      readGoalsPage(owner.id),
       readHome(owner.id),
-      searchGoals(owner.id, "reading"),
     ]);
 
     expect(JSON.stringify(shown)).toContain(goalId);

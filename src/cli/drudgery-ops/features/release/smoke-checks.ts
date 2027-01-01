@@ -5,11 +5,10 @@ type SmokeFetch = (url: string, init: RequestInit) => Promise<Response>;
 
 const OK = 200;
 const TEMPORARY_REDIRECT = 307;
+const PERMANENT_REDIRECT = 308;
 const REQUEST_TIMEOUT_MS = 30_000;
 const NON_PAGE_CONTENT =
   /<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script\s*>|<style\b[^>]*>[\s\S]*?<\/style\s*>/giu;
-const ANCHOR = /<a\b(?<attributes>[^>]*)>(?<label>[\s\S]*?)<\/a\s*>/giu;
-const LOGIN_HREF = /(?:^|\s)href\s*=\s*(?:"\/login"|'\/login')(?=\s|$)/u;
 
 function htmlText(text: string): string {
   return text
@@ -51,30 +50,25 @@ function checkMaterialTexture(response: Response): string | undefined {
   return "expected a WebP image";
 }
 
-async function checkSignUpPage(
-  response: Response,
-  explanation: string,
-  signIn: string,
-): Promise<string | undefined> {
+async function checkSignInPage(response: Response): Promise<string | undefined> {
   const problem = statusProblem(response, OK);
   if (problem !== undefined) {
     return problem;
   }
   const body = (await response.text()).replaceAll(NON_PAGE_CONTENT, "");
-  if (!body.includes(htmlText(explanation))) {
-    return `the page does not contain "${explanation}"`;
+  const { intro } = messages.login;
+  if (body.includes(htmlText(intro))) {
+    return undefined;
   }
-  for (const { groups } of body.matchAll(ANCHOR)) {
-    const { attributes, label } = groups ?? {};
-    if (LOGIN_HREF.test(attributes ?? "") && label?.trim() === htmlText(signIn)) {
-      return undefined;
-    }
-  }
-  return `the page does not offer a "${signIn}" link to /login`;
+  return `the page does not contain "${intro}"`;
 }
 
-function checkHome(response: Response, baseUrl: string): string | undefined {
-  const problem = statusProblem(response, TEMPORARY_REDIRECT);
+function checkLeadsToSignIn(
+  response: Response,
+  baseUrl: string,
+  status: number,
+): string | undefined {
+  const problem = statusProblem(response, status);
   if (problem !== undefined) {
     return problem;
   }
@@ -89,7 +83,7 @@ function checkHome(response: Response, baseUrl: string): string | undefined {
 }
 
 const CHECKS: readonly SmokeCheck[] = [
-  { name: "GET /login", path: "/login", check: checkOk },
+  { name: "GET /login", path: "/login", check: checkSignInPage },
   {
     name: "GET /textures/cloth.webp",
     path: "/textures/cloth.webp",
@@ -98,10 +92,15 @@ const CHECKS: readonly SmokeCheck[] = [
   {
     name: "GET /signup",
     path: "/signup",
-    check: (response: Response): Promise<string | undefined> =>
-      checkSignUpPage(response, messages.signup.intro, messages.signup.signInLink),
+    check: (response: Response, baseUrl: string): string | undefined =>
+      checkLeadsToSignIn(response, baseUrl, PERMANENT_REDIRECT),
   },
-  { name: "GET /", path: "/", check: checkHome },
+  {
+    name: "GET /",
+    path: "/",
+    check: (response: Response, baseUrl: string): string | undefined =>
+      checkLeadsToSignIn(response, baseUrl, TEMPORARY_REDIRECT),
+  },
 ];
 
 const DATABASE_CHECK: SmokeCheck = {

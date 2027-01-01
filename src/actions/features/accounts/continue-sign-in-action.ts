@@ -13,6 +13,8 @@ import { recordAction } from "@/server/features/analytics/record-action.ts";
 import { systemNow } from "@/shared/clock.ts";
 import {
   HOME_PATH,
+  INVITATION_LINK_KIND,
+  LINK_KIND_PARAMETER,
   NEW_GOAL_PATH,
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_LINK_PATH,
@@ -44,7 +46,11 @@ async function continueSignInAction(formData: FormData): Promise<ActionProblem> 
         }
         if (authentication.kind !== "authenticated") {
           record.refused("expired-link");
-          return redirect(SIGN_IN_LINK_PATH);
+          return redirect(
+            formData.get(LINK_KIND_PARAMETER) === INVITATION_LINK_KIND
+              ? `${SIGN_IN_LINK_PATH}?${LINK_KIND_PARAMETER}=${INVITATION_LINK_KIND}`
+              : SIGN_IN_LINK_PATH,
+          );
         }
         record.by(authentication.userId);
         record.at({ goalId: authentication.goalId });

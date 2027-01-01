@@ -7,7 +7,7 @@ const DAYS_PER_QUARTER = 91;
 /** The days that the weekday circles cover: 52 of each weekday. */
 const YEAR_DAYS: number = WEEKS_PER_YEAR * DAYS_PER_WEEK;
 
-/** The days after it was done that a task stays in the Consistency Monitor. */
+/** The days after it was done that a task stays in the Goal Monitor. */
 const DONE_TASK_DAYS = 7;
 
 interface AverageSpan {

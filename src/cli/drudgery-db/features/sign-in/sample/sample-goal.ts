@@ -59,7 +59,6 @@ interface SampleGoal {
     readonly status: "postponed" | "completed" | "deleted";
     readonly age: number;
   };
-  readonly isPinned?: boolean;
   /** Whether Mabel and Soos share it, and Wendy has an invitation. */
   readonly isShared?: boolean;
   readonly habits: readonly SampleHabit[];

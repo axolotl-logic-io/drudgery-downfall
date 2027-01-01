@@ -99,7 +99,11 @@ function PanelTimer({ goalId }: { readonly goalId?: GoalId | undefined }): JSX.E
           announcedElsewhere={isBesidePage && isOnTimerPage}
         />
       )}
-      <TimerSettings onStart={start} onStop={stop} schedule={schedule} />
+      {timer?.followsFight === true ? (
+        <p>{t("timer.followsFight")}</p>
+      ) : (
+        <TimerSettings onStart={start} onStop={stop} schedule={schedule} />
+      )}
       {timer !== undefined && (
         <div className="flex min-w-0 flex-col">
           <PanelLabel>{t("timer.share")}</PanelLabel>

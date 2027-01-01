@@ -34,7 +34,7 @@
     "switchHint": "If you turn this off, we do not collect analytics. We still record errors your account encounters, so we can fix them.",
     "switchFailed": "Your choice couldn’t be saved, so nothing changed. Try again.",
     "exportButton": "Export",
-    "exportHint": "Download the actions, page views, page speeds, and errors we have stored for your account.",
+    "exportHint": "Download the analytics we have stored for your account.",
     "exportAllButton": "Export all users",
     "exportAllHint": "Download everyone’s analytics records.",
     "exporting": "Preparing your file…",
@@ -75,7 +75,6 @@
     "never": "Never",
     "everyTime": "Every time",
     "unscheduledKey": "Not one of its days",
-    "lineKey": "Rolling average. Up or Down compares the line’s end with its start",
     "note": "Circles show the last year. Averages and amounts cover the last 30 days, or the last three months for an aim by the month. Finished tasks stay for {days} days.",
     "noItems": "This widget shows how often you work on each item in your active goals."
   },
@@ -85,8 +84,8 @@
     "account": "Account: {email}",
     "permissionsHeading": "It will be able to:",
     "permissions": {
-      "analytics:read": "Download the actions, page views, page speeds, and errors we have stored for your account",
-      "analytics:read-all": "Read everyone’s analytics records and errors",
+      "analytics:read": "Download the analytics we have stored for your account",
+      "analytics:read-all": "Download the analytics we have stored for everyone",
       "feedback:read": "Download the feedback that you sent",
       "feedback:read-all": "Download the feedback from everyone"
     },
@@ -95,9 +94,9 @@
     "decline": "Cancel",
     "approveFailed": "Your answer couldn’t be saved. Try again.",
     "nothingWaiting": "No request is waiting, or it is too old.",
-    "nothingWaitingNext": "To sign in on the command line, run drudgery login again.",
+    "nothingWaitingNext": "To sign in on the command line, run <command>drudgery login</command> again.",
     "deviceTitle": "Connect a command line",
-    "deviceIntro": "Enter the code that drudgery login shows.",
+    "deviceIntro": "Enter the code that <command>drudgery login</command> shows.",
     "deviceWarning": "Enter a code only if you ran the command yourself. Someone who sends you a code is trying to use your account.",
     "deviceCode": "Code",
     "deviceCodeHint": "The code has 8 letters and digits. It works for {minutes, number} minutes.",
@@ -129,10 +128,8 @@
     "words": "{count, plural, one {# word} other {# words}}",
     "wordUnit": "{count, plural, one {word} other {words}}",
     "paragraphs": "{count, plural, one {# paragraph} other {# paragraphs}}",
-    "summary": "{words, plural, one {# word} other {# words}} · {paragraphs, plural, one {# paragraph} other {# paragraphs}}",
     "sectionCount": "{count, number} ¶",
     "outline": "Outline",
-    "essayTotal": "Essay total",
     "goals": "Essay targets",
     "wordGoal": "Word target",
     "paragraphGoal": "Paragraph target",
@@ -485,8 +482,8 @@
     "putBackNamed": "Put back {text}",
     "isBack": "{text} is back with your tasks to do.",
     "dayChanged": "{text} now shows as finished on {day}.",
-    "addTime": "Add one time",
-    "takeTime": "Take back one time",
+    "addTime": "Add 1",
+    "takeTime": "Remove 1",
     "square": "{habit}, {day}, {count, plural, =0 {not done} one {done # time} other {done # times}}",
     "save": "Save",
     "cancel": "Cancel",
@@ -509,6 +506,7 @@
     }
   },
   "goalStatus": {
+    "change": "Change status",
     "postpone": "Postpone",
     "complete": "Complete",
     "delete": "Retire",
@@ -531,38 +529,12 @@
   },
   "goalsPage": {
     "name": "Goals",
-    "search": "Find a goal or item…",
-    "separator": " · ",
-    "searching": "Searching your goals…",
-    "loading": "Loading your goals…",
-    "noMatches": "Nothing in your goals matches.",
-    "results": "Search results",
-    "goals": "Goals",
-    "passageMatches": "In your goals",
-    "pinned": "Pinned goals",
-    "goalCount": "{count, plural, one {# goal} other {# goals}}",
-    "emptyPins": "To show a goal here, select {button} next to it in {list}.",
-    "all": "All goals",
     "none": "To add a goal, select {button} below.",
-    "taskCount": "{count, plural, one {# open task} other {# open tasks}}",
-    "contents": "{habits, plural, one {# repeatable task} other {# repeatable tasks}} · {tasks, plural, one {# open one-off task} other {# open one-off tasks}} · {activity}",
-    "allHidden": "All your goals are postponed or retired. To see them, select {show} below. To add one, select {button}.",
-    "showHidden": "Show hidden goals",
-    "hideHidden": "Hide postponed and retired",
-    "today": "today",
-    "lastWeek": "last week",
-    "open": "Open",
-    "openNamed": "Open {name}",
-    "addTo": "Add to {name}",
-    "shows": "Shows",
-    "showing": "Shows: {names}",
-    "noneShown": "To show a collection here, select it in {menu} above.",
-    "taskNumber": "#{number, number}",
-    "failed": "The change to your goals couldn’t be saved. Try again.",
-    "activeCount": "{count, number} of {max, number} active",
-    "habitCount": "{count, plural, one {# repeatable task} other {# repeatable tasks}}",
-    "collectionIn": "{collection} in {goal}",
-    "showsNothing": "nothing"
+    "allHidden": "You have no active goals. To see the others, select {show} below. To add one, select {button}.",
+    "showHidden": "Show retired and postponed",
+    "hideHidden": "Hide retired and postponed",
+    "suggested": "Suggested",
+    "nothingLeft": "Nothing left to do for now."
   },
   "health": {
     "health": "Health",
@@ -574,11 +546,7 @@
     "heading": "Home",
     "streakColumn": "Streak",
     "today": "Today",
-    "addTask": "Add repeatable task",
-    "add": "Add",
-    "cancel": "Cancel",
-    "close": "Close",
-    "taskAdded": "Added “{text}” to {goal}.",
+    "addTask": "Add task",
     "pinned": "Pinned widgets",
     "noPins": "To show a widget here, select {button} next to it in {list}.",
     "canPin": "You can pin the {widget} widget on Home.",
@@ -595,7 +563,7 @@
         "shows": "Your fight, or how the last one ended"
       },
       "consistency": {
-        "name": "Consistency Monitor",
+        "name": "Goal Monitor",
         "type": "Streaks",
         "shows": "How often you work on each item, and on which days"
       },
@@ -609,15 +577,13 @@
     "pinFailed": "The change to Home couldn’t be saved. Try again.",
     "markFailed": "The change to that day couldn’t be saved. Try again.",
     "markUnavailable": "That can’t be changed. You can change a repeatable task only for today and earlier days, and take a time back only from a day it was done.",
-    "noTasks": "To add a repeatable task, select {button} below.",
+    "noTasks": "To add a task, select {button} below.",
     "noGoals": "You have no active goals. To add tasks, <start>start a goal</start>. To make a postponed one active, go to <goals>Goals</goals> and select {showHidden}.",
     "habitsOf": "Repeatable tasks of {goal}"
   },
   "inbox": {
     "empty": "Your Menu is empty.",
-    "habits": "Repeatable tasks",
-    "habitsOn": "Repeatable tasks, where today is {day}",
-    "habitsKey": "A number shows how many times that day. A dot is a day you didn’t choose. Select an earlier day to add a time or take one back.",
+    "habitsKey": "A number shows how many times that day. A dot is a day you didn’t choose. Select a day to add 1 or remove 1.",
     "snooze": "Snooze until tomorrow",
     "snoozeTask": "Snooze “{text}” until tomorrow",
     "snoozed": "Snoozed “{text}” until tomorrow.",
@@ -626,7 +592,6 @@
     "failed": "The change to your Menu couldn’t be saved. Try again.",
     "unavailable": "That can’t be snoozed. It may have been removed, or its goal may not be active.",
     "unsnoozeItems": "Unsnooze {count, plural, one {# item} other {# items}}",
-    "forToday": "{count, number} for today",
     "work": {
       "essay": "Write"
     },
@@ -670,8 +635,10 @@
     "continue": "Continue",
     "continueFailed": "You couldn’t be signed in. Try again.",
     "signupIntro": "Enter your name to finish creating your account.",
-    "expired": "This link has expired or no longer works.",
-    "expiredNext": "A sign-in link works once, for {minutes, number} minutes, and a goal invitation link works once, for {days, number} days. If your invitation is still pending, it’s waiting at the top of the <goals>Goals page</goals>.",
+    "expiredSignIn": "This sign-in link has expired or no longer works.",
+    "expiredSignInNext": "A sign-in link works once, for {minutes, number} minutes.",
+    "expiredInvitation": "This invitation link has expired or no longer works.",
+    "expiredInvitationNext": "A goal invitation link works once, for {days, number} days. If your invitation is still pending, it’s waiting at the top of the <goals>Goals page</goals>.",
     "signIn": "Sign in",
     "openHome": "Open Home"
   },
@@ -683,8 +650,7 @@
     "sending": "Sending…",
     "sendFailed": "The link couldn’t be sent. Try again.",
     "needsEmail": "Enter your email address, such as name@example.com.",
-    "checkEmail": "Check your email for a sign-in link. It works for {minutes, number} minutes.",
-    "signUpLink": "Sign up"
+    "checkEmail": "Check your email for a sign-in link. It works for {minutes, number} minutes."
   },
   "loginEmail": {
     "subject": "Your sign-in link for Drudgery's Downfall",
@@ -760,7 +726,6 @@
       "habit": "It becomes repeatable, so you can do it again and again.",
       "task": "It becomes one-off, so you check it off once. Its streak ends, and you can’t undo this.{finished, select, true { You’ve met its aim, so it counts as finished.} other {}}"
     },
-    "endStreak": "End streak and save",
     "turned": {
       "habit": "This is a repeatable task now.",
       "task": "This is a one-off task now."
@@ -855,18 +820,9 @@
     "reordered": "Order saved.",
     "failed": "The order couldn’t be saved. Try again."
   },
-  "search": {
-    "clear": "Clear the search"
-  },
   "settings": {
     "heading": "Settings",
     "security": "Security"
-  },
-  "signup": {
-    "title": "Sign up",
-    "intro": "Create your account with an emailed link. Enter your email address to get started.",
-    "signInPrompt": "Already have an account?",
-    "signInLink": "Sign in"
   },
   "site": {
     "breadcrumbSeparator": "/",
@@ -925,7 +881,7 @@
         "text": "The {monster} attacks each time a break ends."
       },
       "end": {
-        "title": "The fight ends in one of three ways",
+        "title": "The fight ends when…",
         "live": "The {monster} dies, nobody hurts it for {rounds, number} rounds, or you flee as the host.",
         "correspondence": "The {monster} dies, its last fighter dies, or you flee as the host."
       },
@@ -937,7 +893,7 @@
       },
       "attack": {
         "title": "The {monster} attacks after each break",
-        "text": "Everyone loses {attack, number} health if it is still alive. Your own timer switches to the fight’s when you join."
+        "text": "Everyone loses {attack, number} health if it is still alive. Your own timer follows the fight’s until the fight ends."
       },
       "death": {
         "title": "You can die here",
@@ -1052,18 +1008,19 @@
       "defeated": "The {monster} defeated its last fighter. The fight ended."
     },
     "ended": {
-      "won": "The {monster} is dead",
-      "over": "The fight ended",
+      "won": "Fight Won",
+      "wonText": "The {monster} is dead.",
+      "lost": "Fight Lost",
+      "abandoned": "Fight Abandoned",
+      "fledByHost": "Host Fled",
       "idle": "Nobody hurt the {monster} for {rounds, number} rounds.",
       "youFled": "You fled from the {monster}, so the fight ended for everyone.",
       "hostFled": "{host}, the host, fled from the {monster}, so the fight ended for everyone.",
       "hostGone": "The host fled from the {monster}, so the fight ended for everyone.",
       "survived": "Survived with {left, number} hit points",
-      "noPrize": "None",
-      "experiencePrize": "Experience Prize",
-      "experience": "{experience, number} experience",
-      "goldPrize": "Gold Prize",
-      "gold": "{gold, number} gold",
+      "loot": "Loot",
+      "gold": "Gold",
+      "experience": "Experience",
       "youDealt": "You dealt",
       "damage": "{damage, number} damage",
       "totalGained": "Total Gained",
@@ -1102,8 +1059,8 @@
     "heading": "Store",
     "potions": "Potions",
     "offers": {
-      "healing": "Restores {health, number} health to you or a fighter in your fight.",
-      "resurrection": "Returns you or a fighter in your fight at {health, number} health."
+      "healing": "Restores {health, number} health to you or a party member.",
+      "resurrection": "Returns you or a party member at {health, number} health."
     },
     "goldChance": "Each time you do a task, it has a 1 in {oneIn, number} chance to drop {least, number} to {most, number} gold.",
     "buy": "Buy",
@@ -1114,8 +1071,7 @@
     },
     "buyFailed": "The potion couldn’t be bought. Try again.",
     "tooExpensive": "You don’t have enough gold for this.",
-    "satchel": "Your satchel",
-    "useInSkirmish": "Use in your fight"
+    "satchel": "Your satchel"
   },
   "taskEdit": {
     "saving": "Saving…",
@@ -1164,6 +1120,8 @@
     "nextWithMinutes": "{label} {minutes, number} min",
     "next": "Next · {phase}",
     "sharedTitle": "Shared timer",
+    "ownTitle": "Your Timer",
+    "titleOf": "{name}’s Timer",
     "idle": "To start a timer, select {panel}, then select {button}.",
     "sharedWaiting": "This timer hasn’t started yet.",
     "workLabel": "Work for",
@@ -1173,6 +1131,7 @@
     "startFailed": "The timer couldn’t be started. Try again.",
     "stop": "Stop",
     "stopFailed": "The timer couldn’t be stopped. Try again.",
+    "followsFight": "Your timer follows the fight until it ends.",
     "remainingLabel": "Time left",
     "sprintsToday": "Today’s sprints",
     "sprintWords": "{signed} {count, plural, one {word} other {words}}",
@@ -1263,7 +1222,7 @@
   "schedule": {
     "heading": "Schedule",
     "possibleDays": "Possible days",
-    "workDays": "Days to work on it",
+    "menuDays": "Days in your Menu",
     "aimField": "How often you’re aiming for",
     "aimHeading": "Aim",
     "times": "Number of times",

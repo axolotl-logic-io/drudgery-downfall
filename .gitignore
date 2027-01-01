@@ -25,6 +25,9 @@ blob-report/
 # Vitest browser mode's failure screenshots
 .vitest/
 
+# the stories to review, from npx needs-review on older branches
+/.storybook/review-list.json
+
 # local mockups
 /.codex-visuals/
 

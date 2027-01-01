@@ -51,6 +51,8 @@ async function startOwnTimer(page: Page): Promise<void> {
 async function expectFightTimer(page: Page): Promise<void> {
   const panel = await timerPanel.open(page);
   await expect(panel.getByText(nextBreak(SKIRMISH_DURATIONS.breakMinutes))).toBeVisible();
+  await expect(panel.getByText(t("timer.followsFight"))).toBeVisible();
+  await expect(panel.getByRole(...named("button", t("timer.stop")))).toHaveCount(0);
 }
 
 test.describe("the site's timer", () => {
@@ -126,7 +128,7 @@ test.describe("the Fight page", () => {
       await expectFightTrail(page);
       await expect(hitPoints(page)).toHaveAttribute("value", String(GNOME.hitPoints));
 
-      const ending = page.getByRole(...named("region", t("skirmish.ended.over")));
+      const ending = page.getByRole(...named("region", t("skirmish.ended.fledByHost")));
       await click(page.getByRole(...named("button", t("fights.flee"))));
       await expect(ending).toBeVisible();
       await expectFightTrail(page);
@@ -147,18 +149,24 @@ test.describe("the Fight page", () => {
     await logIn(page, account, "/fight");
 
     await expectFightTrail(page);
-    const ending = page.getByRole(
-      ...named("region", t("skirmish.ended.won", { monster: GNOME.name })),
-    );
+    const ending = page.getByRole(...named("region", t("skirmish.ended.won")));
     const { experience, gold } = GNOME.prize;
     const earned = GNOME.hitPoints * EVENT_KIND_WEIGHTS["checking-off"];
+    await expect(ending.getByRole("term")).toHaveText([
+      t("skirmish.ended.gold"),
+      t("skirmish.ended.experience"),
+      t("skirmish.ended.youDealt"),
+      t("skirmish.ended.totalGained"),
+    ]);
     await expect(ending.getByRole("definition")).toHaveText([
-      t("skirmish.ended.experience", { experience }),
-      t("skirmish.ended.gold", { gold }),
+      String(gold),
+      String(experience),
       t("skirmish.ended.damage", { damage: GNOME.hitPoints * checkOffDamage(GNOME, "daily") }),
       t("skirmish.ended.total", { experience: experience + earned, gold }),
     ]);
-    await expect(ending.getByRole("paragraph")).toHaveCount(0);
+    await expect(ending.getByRole("paragraph")).toHaveText([
+      t("skirmish.ended.wonText", { monster: GNOME.name }),
+    ]);
     await expect(
       page.getByRole(...named("link", t("fights.chooseMonsterFor", { mode: "live" }))),
     ).toBeVisible();

@@ -6,7 +6,7 @@ import type {
   SkirmishState,
   Stay,
 } from "@/domain/features/skirmishes/skirmish.ts";
-import type { TimerDurations } from "@/domain/features/timer/schedule.ts";
+import type { TimerDurations, TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { IDLE_ROUNDS } from "@/shared/constants/skirmishes.ts";
 import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
 
@@ -122,6 +122,20 @@ function skirmishState<Hit extends SkirmishHit>(
   };
 }
 
+/** The timer that a live fight's rounds follow. A correspondence fight has none. */
+function scheduleOf({
+  timer,
+  startedAt,
+}: Pick<SkirmishFacts, "timer" | "startedAt">): TimerSchedule | undefined {
+  return (
+    timer && {
+      workMinutes: timer.workMinutes,
+      breakMinutes: timer.breakMinutes,
+      startMs: startedAt.getTime(),
+    }
+  );
+}
+
 function isPresent(stays: readonly Stay[], at: Date): boolean {
   return stays.some(({ joinedAt, leftAt }) => joinedAt <= at && (leftAt === null || at < leftAt));
 }
@@ -136,4 +150,4 @@ function canReturn({ leftAt }: Stay, { attacks }: Pick<SkirmishState, "attacks">
   return leftAt !== null && !attacks.some(({ at }) => at >= leftAt);
 }
 
-export { canReturn, damageOf, isHitBy, isPresent, roundAt, skirmishState };
+export { canReturn, damageOf, isHitBy, isPresent, roundAt, scheduleOf, skirmishState };

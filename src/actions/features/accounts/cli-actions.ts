@@ -34,7 +34,8 @@ const answerCli: UserAction<FormData, ActionProblem> = userFormAction(
     const isApproved = form[CLI_ANSWER_FIELD] === CLI_ANSWERS.approve;
     const address = await answerCliApproval(user.id, form[CLI_REQUEST_FIELD], isApproved);
     if (address === undefined) {
-      return refuse("expired-link", `${t("cli.nothingWaiting")} ${t("cli.nothingWaitingNext")}`);
+      const next = t.markup("cli.nothingWaitingNext", { command: (chunks) => chunks });
+      return refuse("expired-link", `${t("cli.nothingWaiting")} ${next}`);
     }
     if (isApproved) {
       record.saved();

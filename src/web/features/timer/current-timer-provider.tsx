@@ -10,6 +10,8 @@ import {
 import {
   CURRENT_TIMER,
   type CurrentTimer,
+  FIGHT_TIMER,
+  type FightTimer,
   type SavedTimer,
   type SharedSchedule,
 } from "@/domain/features/timer/current-timer.ts";
@@ -21,11 +23,27 @@ import { useIsSoundTab } from "@/web/features/timer/use-sound-tab.ts";
 import { useTimerBroadcast } from "@/web/features/timer/use-timer-broadcast.ts";
 import { useTimerNow } from "@/web/features/timer/use-timer-now.ts";
 import { useHasSoloTimer, useTimerSounds } from "@/web/features/timer/use-timer-sounds.ts";
-import { useTimerSync } from "@/web/features/timer/use-timer-sync.ts";
+import { OWN_TIMER_PATH, useFightSync, useTimerSync } from "@/web/features/timer/use-timer-sync.ts";
 import { useAction } from "@/web/shared/use-action.ts";
 import { fetchJson } from "@/web/shared/use-polled-json.ts";
 
-const TIMER_RESPONSE = z.object({ account: USER_ID, timer: CURRENT_TIMER });
+const TIMER_RESPONSE = z.object({
+  account: USER_ID,
+  timer: CURRENT_TIMER,
+  fight: FIGHT_TIMER.optional(),
+});
+
+/** Keeps the newest answer, because a fight can end without a change to the timer. */
+function newestFight(
+  previous: FightTimer | undefined,
+  next: FightTimer | undefined,
+): FightTimer | undefined {
+  if (next === undefined || (previous !== undefined && previous.readAt >= next.readAt)) {
+    return previous;
+  }
+  const isSameFight = previous?.schedule?.startMs === next.schedule?.startMs;
+  return isSameFight && previous !== undefined ? { ...next, schedule: previous.schedule } : next;
+}
 
 function TimerSounds({ schedule }: { readonly schedule: TimerSchedule }): null {
   const time = useTimerNow(schedule);
@@ -37,14 +55,17 @@ function TimerSounds({ schedule }: { readonly schedule: TimerSchedule }): null {
 function CurrentTimerProvider({
   account,
   initial,
+  fight: initialFight,
   children,
 }: {
   readonly account: UserId;
   readonly initial: CurrentTimer;
+  readonly fight?: FightTimer | undefined;
   readonly children: ReactNode;
 }): JSX.Element {
   const t = useTranslations();
   const [received, setReceived] = useState(initial);
+  const [receivedFight, setReceivedFight] = useState(initialFight);
   const { run: runStart } = useAction(t("timer.startFailed"));
   const { run: runStop } = useAction(t("timer.stopFailed"));
   const accept = useCallback((next: CurrentTimer): void => {
@@ -60,6 +81,7 @@ function CurrentTimerProvider({
       const update = TIMER_RESPONSE.safeParse(data).data;
       if (update?.account === account) {
         accept(update.timer);
+        setReceivedFight((previous) => newestFight(previous, update.fight));
       }
     },
     [account, accept],
@@ -86,21 +108,25 @@ function CurrentTimerProvider({
     });
   }, [account, revision, accept, runStop]);
 
-  const schedule = activeTimer(history);
+  const fight = newestFight(receivedFight, initialFight);
+  const fightSchedule = fight?.schedule ?? undefined;
+  const followsFight = fightSchedule !== undefined;
+  const schedule = fightSchedule ?? activeTimer(history);
   const follow = useCallback(
     async (shared: SharedSchedule, signal: AbortSignal): Promise<void> => {
       if (shared.revision > revision) {
-        receive(await fetchJson("/api/timer", signal));
+        receive(await fetchJson(OWN_TIMER_PATH, signal));
       }
     },
     [revision, receive],
   );
-  useTimerSync(account, follow);
-  const update = useMemo(() => ({ account, timer }), [account, timer]);
+  useTimerSync(followsFight ? undefined : account, follow);
+  useFightSync(followsFight, receive);
+  const update = useMemo(() => ({ account, timer, fight }), [account, timer, fight]);
   useTimerBroadcast(update, receive);
   const value = useMemo(
-    () => ({ account, schedule, history, start, stop, follow }),
-    [account, schedule, history, start, stop, follow],
+    () => ({ account, schedule, followsFight, history, start, stop, follow }),
+    [account, schedule, followsFight, history, start, stop, follow],
   );
   return (
     <TimerContext value={value}>

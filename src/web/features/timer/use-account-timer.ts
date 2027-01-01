@@ -6,6 +6,8 @@ import type { UserId } from "@/domain/shared/ids.ts";
 interface AccountTimer {
   readonly account: UserId;
   readonly schedule: TimerSchedule | undefined;
+  /** Whether a live fight decides the timer, so that it can't start or stop now. */
+  readonly followsFight: boolean;
   readonly history: CurrentTimer["history"];
   readonly start: (durations: TimerDurations) => Promise<void>;
   readonly stop: () => Promise<void>;

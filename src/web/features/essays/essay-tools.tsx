@@ -33,12 +33,7 @@ function EssayTools({
       {wordGoal !== null && (
         <section className="grid gap-2 border-b border-line-soft pb-2">
           <Heading size="part">{t("essay.goals")}</Heading>
-          <EssayGoalProgress
-            wordGoal={wordGoal}
-            words={count}
-            paragraphs={paragraphCount}
-            className="grid-cols-1"
-          />
+          <EssayGoalProgress wordGoal={wordGoal} words={count} paragraphs={paragraphCount} />
         </section>
       )}
       <table aria-label={t("essay.dayTotals")}>

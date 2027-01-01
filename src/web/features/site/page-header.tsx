@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import type { ComponentProps, JSX, ReactNode } from "react";
 import type { GoalId } from "@/domain/shared/ids.ts";
-import { HOME_PATH, SETTINGS_PATH, SIGN_IN_PATH, SIGN_UP_PATH } from "@/shared/constants/routes.ts";
+import { HOME_PATH, SETTINGS_PATH, SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 import { PanelLabel, PanelRule } from "@/web/base/panel-section.tsx";
 import { HeaderGold } from "@/web/features/site/header-gold.tsx";
 import { HeaderPanelControl } from "@/web/features/site/header-panel-control.tsx";
@@ -22,8 +22,7 @@ interface PanelPage {
     | "fights.heading"
     | "store.heading"
     | "settings.heading"
-    | "login.signUpLink"
-    | "signup.signInLink";
+    | "login.title";
   readonly opens: "anyone" | "signed-in" | "signed-out";
 }
 
@@ -36,8 +35,7 @@ const PLACES: readonly PanelPage[] = [
 ];
 const YOU: readonly PanelPage[] = [
   { href: SETTINGS_PATH, label: "settings.heading", opens: "signed-in" },
-  { href: SIGN_UP_PATH, label: "login.signUpLink", opens: "signed-out" },
-  { href: SIGN_IN_PATH, label: "signup.signInLink", opens: "signed-out" },
+  { href: SIGN_IN_PATH, label: "login.title", opens: "signed-out" },
 ];
 
 const GROUPS: readonly {

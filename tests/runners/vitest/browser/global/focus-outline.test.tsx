@@ -6,7 +6,6 @@ import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { AddBoxField } from "@/web/base/add-box.tsx";
 import { ChoiceField } from "@/web/base/choice-input.tsx";
 import { DialogChoice } from "@/web/base/dialog-steps.tsx";
-import { SearchField } from "@/web/base/search-field.tsx";
 import { Switch } from "@/web/base/switch.tsx";
 import { TaskCheck } from "@/web/base/task-check.tsx";
 
@@ -35,11 +34,6 @@ const CONTROLS: readonly {
   readonly control: JSX.Element;
   readonly outlined: "control" | "box";
 }[] = [
-  {
-    name: "a search field",
-    control: <SearchField label={LABEL} onValueChange={noop} value="" />,
-    outlined: "box",
-  },
   {
     name: "a dialog's choice",
     control: (

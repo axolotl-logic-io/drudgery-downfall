@@ -16,11 +16,16 @@ const PASSAGES: QuickAddGoal["passages"] = [
   { id: TASKS_ID, name: null, type: "task" },
 ];
 
+/** A Friday, and the day after it in an earlier time zone. */
+const FRIDAY = 5;
+const SATURDAY = 6;
+
 const OTHER_GOAL: QuickAddGoal = {
   id: GOAL_ID.parse("22222222-2222-4222-8222-222222222222"),
   name: "Kiln",
   passages: PASSAGES,
   sharing: { kind: "private" },
+  today: "2026-11-27",
 };
 
 type QuickAddInputs = ComponentProps<typeof QuickAdd>;
@@ -43,6 +48,7 @@ const OFFERED: readonly QuickAddGoal[] = [
     name: FOX_GOAL.name,
     sharing: FOX_GOAL.sharing,
     passages: PASSAGES,
+    today: "2026-11-28",
   },
 ];
 
@@ -65,4 +71,13 @@ async function openQuickAdd(inputs: Partial<QuickAddInputs> = {}): Promise<void>
 }
 
 export type { QuickAddInputs, QuickAddResult };
-export { HABITS_ID, OTHER_GOAL, openQuickAdd, quickAddHeader, TASKS_ID, UNDOABLE };
+export {
+  FRIDAY,
+  HABITS_ID,
+  OTHER_GOAL,
+  openQuickAdd,
+  quickAddHeader,
+  SATURDAY,
+  TASKS_ID,
+  UNDOABLE,
+};

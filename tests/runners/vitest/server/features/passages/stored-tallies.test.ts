@@ -11,7 +11,7 @@ import type { User } from "@/domain/features/accounts/user.ts";
 import { PASSAGE_ID, type PassageId } from "@/domain/features/passages/passage.ts";
 import { TASK_ID, type TaskId } from "@/domain/features/passages/task.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
-import { searchGoals } from "@/server/features/goals/goal-search-reads.ts";
+import { readGoalsPage } from "@/server/features/goals/goals-page-reads.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
@@ -49,7 +49,7 @@ describe("a tally from an earlier release", () => {
       "task",
     ]);
     await expect(readInbox(owner.id)).resolves.toStrictEqual([]);
-    await expect(searchGoals(owner.id, "pages")).resolves.toMatchObject({ passages: [] });
+    await expect(readGoalsPage(owner.id)).resolves.toMatchObject({ suggestions: [] });
     await expect(listQuickAddGoalsAction()).resolves.toMatchObject({
       goals: [{ passages: [{ type: "habit" }, { type: "task" }] }],
     });

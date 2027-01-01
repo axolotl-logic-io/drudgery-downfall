@@ -6,6 +6,8 @@ import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit
 import { sentRequest } from "#tests/shared/sent-request.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
+import type { HomePin } from "@/domain/features/home/home-pins.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { changeWidgetPins } from "@/server/features/pins/widget-pin-writes.ts";
@@ -17,9 +19,43 @@ import { pinRows } from "@/shared/features/pins/pin-layout.ts";
 /** A saved pin's widget and row. */
 type HomeRow = readonly [id: string, row: number];
 
+async function savePins(user: UserId, pins: readonly HomePin[]): Promise<void> {
+  await getDb().update(users).set({ homePins: pins }).where(eq(users.id, user));
+}
+
 describe("the pins on Home", () => {
+  test("a new account has only the Menu, and the first pin goes with it", async () => {
+    const { her, other } = await twoUsers();
+    expect(pinRows(await readHomePins(her.id))).toStrictEqual([["inbox"]]);
+
+    await changeHomePinAction({ kind: "pin", id: "vitals", pinned: true });
+
+    expect(pinRows(await readHomePins(her.id))).toStrictEqual([["inbox"], ["vitals"]]);
+    expect(pinRows(await readHomePins(other.id))).toStrictEqual([["inbox"]]);
+  });
+
+  test("a new account that unpins the Menu has no pins", async () => {
+    const { her } = await twoUsers();
+
+    await expect(
+      changeHomePinAction({ kind: "pin", id: "inbox", pinned: false }),
+    ).resolves.toStrictEqual({ kind: "saved" });
+    await expect(readHomePins(her.id)).resolves.toStrictEqual([]);
+  });
+
+  test.for<{ readonly name: string; readonly pins: readonly HomePin[] }>([
+    { name: "other pins", pins: [{ id: "vitals", row: 0 }] },
+    { name: "no pins", pins: [] },
+  ])("an account that saved $name keeps them", async ({ pins }) => {
+    const { her } = await twoUsers();
+    await savePins(her.id, pins);
+
+    await expect(readHomePins(her.id)).resolves.toStrictEqual(pins);
+  });
+
   test("pins, unpins and moves only the user's own sections", async () => {
     const { her, other } = await twoUsers();
+    await savePins(her.id, []);
     function read(): ReturnType<typeof readHomePins> {
       return readHomePins(her.id);
     }
@@ -51,7 +87,7 @@ describe("the pins on Home", () => {
     ).resolves.toStrictEqual({ kind: "saved" });
 
     expect(pinRows(await read())).toStrictEqual([["inbox"], ["fight"]]);
-    await expect(readHomePins(other.id)).resolves.toStrictEqual([]);
+    expect(pinRows(await readHomePins(other.id))).toStrictEqual([["inbox"]]);
   });
 
   test("a change leaves the user's other reads kept, and a change to the account expires the pins", async () => {
@@ -69,7 +105,7 @@ describe("the pins on Home", () => {
         () => saveTimeZone(her.id, "Asia/Tokyo"),
       ),
     ).resolves.toBe(true);
-    expect(pinRows(await readHomePins(her.id))).toStrictEqual([["vitals"]]);
+    expect(pinRows(await readHomePins(her.id))).toStrictEqual([["inbox"], ["vitals"]]);
   });
 
   test("pinning a section that is already pinned refreshes the user's pins", async () => {
@@ -169,6 +205,6 @@ describe("the pins on Home", () => {
     await expect(
       changeHomePinAction(sentRequest({ kind: "pin", id: "attic", pinned: true })),
     ).resolves.toStrictEqual({ kind: "problem", text: t("home.pinFailed") });
-    await expect(readHomePins(her.id)).resolves.toStrictEqual([]);
+    expect(pinRows(await readHomePins(her.id))).toStrictEqual([["inbox"]]);
   });
 });

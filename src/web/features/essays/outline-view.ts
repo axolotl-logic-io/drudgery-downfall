@@ -54,14 +54,10 @@ function siblingMoves(
   return moves;
 }
 
-function outlineView(
+function outlineRows(
   nodes: readonly OutlineNode[],
   folded: ReadonlySet<string>,
-): {
-  readonly rows: readonly OutlineRow[];
-  readonly words: number;
-  readonly paragraphs: number;
-} {
+): readonly OutlineRow[] {
   const paragraphCounts = new Map<NodeId | null, number>();
   for (const node of nodes.toReversed()) {
     let paragraphs = paragraphCounts.get(node.id) ?? 0;
@@ -73,12 +69,10 @@ function outlineView(
   const moves = siblingMoves(nodes);
   const depths = depthsInView(nodes, folded);
   const rows: OutlineRow[] = [];
-  let words = 0;
   for (const node of nodes) {
     let count = paragraphCounts.get(node.id) ?? 0;
     if (node.kind === "paragraph") {
       count = wordCount(node.content);
-      words += count;
     }
     const depth = depths.get(node.id);
     if (depth !== undefined) {
@@ -92,7 +86,13 @@ function outlineView(
       });
     }
   }
-  return { rows, words, paragraphs: paragraphCounts.get(null) ?? 0 };
+  return rows;
+}
+
+/** The paragraph at a chance from 0 up to 1. Each paragraph has an equal share. */
+function paragraphAt(nodes: readonly OutlineNode[], chance: number): NodeId | undefined {
+  const paragraphs = nodes.filter(({ kind }) => kind === "paragraph");
+  return paragraphs[Math.floor(chance * paragraphs.length)]?.id;
 }
 
 function movePreview(
@@ -124,4 +124,4 @@ function foldsShowing(
 }
 
 export type { OutlineDialogMode, OutlineRow };
-export { foldsShowing, movePreview, outlineView };
+export { foldsShowing, movePreview, outlineRows, paragraphAt };

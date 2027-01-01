@@ -1,83 +1,77 @@
-import { getTranslations } from "next-intl/server";
-import type { GoalEntry } from "@/domain/features/goals/goal-entry.ts";
-import type { GoalListEntry } from "@/domain/features/goals/goal-list.ts";
+import { desc, sql } from "drizzle-orm";
+import type { Goal } from "@/domain/features/goals/goal.ts";
 import type { PendingGoal } from "@/domain/features/goals/membership.ts";
-import type { Passage } from "@/domain/features/passages/passage.ts";
-import type { UserId } from "@/domain/shared/ids.ts";
-import type { Translate } from "@/i18n/translate.ts";
-import { readGoalIndex } from "@/server/features/goals/goal-index-reads.ts";
-import { searchGoals } from "@/server/features/goals/goal-search-reads.ts";
-import { systemNow } from "@/shared/clock.ts";
-import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
-import { DAYS_PER_WEEK, MS_PER_DAY } from "@/shared/constants/time.ts";
-import type { GoalsBrowsing, GoalsProps } from "@/shared/features/goals/goals-view.ts";
-import { localDate } from "@/shared/local-date.ts";
+import type { InboxItem } from "@/domain/features/inbox/inbox-item.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
+import { goalSuggestions } from "@/rules/features/goals/goal-suggestions.ts";
+import { lastActive } from "@/server/features/goals/goal-activity.ts";
+import { goalFields, toGoal } from "@/server/features/goals/goal-reads.ts";
+import { SHARING_COLUMNS } from "@/server/features/goals/goal-sharing.ts";
+import { pendingColumn, toPendingGoals } from "@/server/features/goals/pending-invitation-reads.ts";
+import {
+  HOME_GOALS_COLUMN,
+  HOME_TASKS_COLUMN,
+  homePartsColumn,
+  itemRecordsColumn,
+} from "@/server/features/home/home-item-reads.ts";
+import { snoozesColumn } from "@/server/features/inbox/snooze-reads.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { SOONEST_MIDNIGHT } from "@/server/shared/db/goal-read-cache.ts";
+import { CLOCK, clock, OPEN_IDS, openGoals } from "@/server/shared/db/open-goals.ts";
+import { goalOpenTo } from "@/server/shared/db/owner-scope.ts";
+import { keepRead } from "@/server/shared/db/read-cache.ts";
+import { readRows } from "@/server/shared/db/read-rows.ts";
+import { goals } from "@/server/shared/db/tables/goals.ts";
+import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
-/** What a goal's card shows until someone chooses. */
-const SHOWN_AT_FIRST: ReadonlySet<Passage["type"]> = new Set(["habit", "task"]);
-
-const RELATIVE = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-
-function datesAgo(moment: Date, now: Date, timeZone: string): number {
-  const apart = Date.parse(localDate(now, timeZone)) - Date.parse(localDate(moment, timeZone));
-  return Math.max(0, apart / MS_PER_DAY);
-}
-
-function goalListEntry(t: Translate, entry: GoalEntry, now: Date, timeZone: string): GoalListEntry {
-  const days = datesAgo(entry.lastActive, now, timeZone);
-  let activity = RELATIVE.format(-days, "day");
-  if (days === 0) {
-    activity = t("goalsPage.today");
-  } else if (days === DAYS_PER_WEEK) {
-    activity = t("goalsPage.lastWeek");
-  }
-  return {
-    ...entry,
-    activity,
-  };
-}
-
-async function readGoalsBrowse(user: UserId): Promise<{
-  readonly browsing: GoalsBrowsing;
+interface GoalsPageRead {
+  /** The goals with the newest activity come first. */
+  readonly goals: readonly Goal[];
+  /** At most one item for each active goal. */
+  readonly suggestions: readonly InboxItem[];
   readonly pending: readonly PendingGoal[];
-}> {
-  const { entries, pinned, pending, timeZone } = await readGoalIndex(user);
-  const t = await getTranslations();
-  const now = systemNow();
-  return {
-    browsing: {
-      entries: entries.map((entry) => goalListEntry(t, entry, now, timeZone)),
-      pins: pinned.map(({ pin }) => pin),
-      folios: pinned.map(({ pin, folio: passages }) => ({
-        id: pin.id,
-        passages,
-        defaultPassages: passages.flatMap(({ passage }) =>
-          SHOWN_AT_FIRST.has(passage.type) ? [passage.id] : [],
-        ),
-      })),
-    },
-    pending,
-  };
 }
 
-async function readGoalsPage(
-  user: UserId,
-  query: string,
-): Promise<
-  Omit<GoalsProps, "query"> & {
-    readonly pending: readonly PendingGoal[];
-  }
-> {
-  if (query === "") {
-    return { ...(await readGoalsBrowse(user)), found: undefined };
-  }
-  if (query.length > 2 * TASK_LINE_MAX) {
-    const { pending } = await readGoalIndex(user);
-    const found = { goals: [], passages: [] };
-    return { pending, browsing: undefined, found };
-  }
-  const { pending, ...found } = await searchGoals(user, query);
-  return { pending, browsing: undefined, found };
+async function readGoalsPage(user: UserId): Promise<GoalsPageRead> {
+  "use cache";
+  return await withAppErrors(
+    "readGoalsPage",
+    async () => {
+      const [row] = await getDb()
+        .with(clock(), openGoals(user))
+        .select({
+          secondsLeft: SOONEST_MIDNIGHT,
+          goalIds: sql<readonly GoalId[]>`array(${OPEN_IDS})`,
+          shown: readRows({ ...goalFields(user), ...SHARING_COLUMNS }, (select) =>
+            select
+              .from(goals)
+              .where(goalOpenTo(user))
+              .orderBy(desc(lastActive(user)), desc(goals.id)),
+          ),
+          pending: pendingColumn(user),
+          goals: HOME_GOALS_COLUMN,
+          tasks: HOME_TASKS_COLUMN,
+          parts: homePartsColumn(user),
+          records: itemRecordsColumn(user),
+          snoozes: snoozesColumn(user),
+        })
+        .from(CLOCK.table);
+      if (row === undefined) {
+        throw new Error("The Goals page's read came back empty");
+      }
+      keepRead(user, [...row.goalIds, ...row.pending.map(({ goalId }) => goalId)], {
+        secondsLeft: row.secondsLeft ?? undefined,
+        ownReads: ["snoozes"],
+      });
+      return {
+        goals: row.shown.map((goal) => toGoal(user, goal)),
+        // A suggestion doesn't depend on the usual order of the items.
+        suggestions: goalSuggestions({ ...row, usualPlaces: [] }),
+        pending: toPendingGoals(row.pending),
+      };
+    },
+    user,
+  );
 }
 
 export { readGoalsPage };

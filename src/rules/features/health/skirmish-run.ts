@@ -21,6 +21,7 @@ import {
   damageOf,
   isHitBy,
   isPresent,
+  scheduleOf,
   skirmishState,
 } from "@/rules/features/skirmishes/skirmish-state.ts";
 
@@ -227,6 +228,7 @@ function skirmishPart(run: SkirmishRun, now: Date): SkirmishPart {
     code,
     monster,
     isFighting,
+    schedule: scheduleOf(skirmish),
     hitPointsLeft: state.hitPointsLeft,
     nextAttackAt: state.nextAttack?.at,
     result: isFighting ? undefined : endingOf(run),

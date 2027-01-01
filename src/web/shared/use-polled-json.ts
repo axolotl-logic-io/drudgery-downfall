@@ -11,12 +11,14 @@ async function fetchJson(path: string, signal: AbortSignal): Promise<unknown> {
 
 /**
  * Asks for the path again each time the page is shown. With an interval, it also
- * asks as the page opens. It passes on `undefined` when the site has no answer.
+ * asks as the page opens, unless the page already has a fresh answer. It passes on
+ * `undefined` when the site has no answer.
  */
 function usePolledJson(
   path: string | undefined,
   onData: (data: unknown, signal: AbortSignal) => void | Promise<void>,
   intervalMs?: number,
+  hasFreshAnswer = false,
 ): void {
   const receive = useEffectEvent(onData);
   // react-doctor-disable-next-line react-doctor/no-fetch-in-effect -- it polls, one request at a time, and stops with the effect
@@ -48,7 +50,9 @@ function usePolledJson(
       reportAsyncEventFailure(refresh());
     }
     if (intervalMs !== undefined) {
-      ifPageShown(sync);
+      if (!hasFreshAnswer) {
+        ifPageShown(sync);
+      }
       interval = setInterval(ifPageShown, intervalMs, sync);
     }
     const stopListening = whenPageShown(sync, ["focus", "online"]);
@@ -57,7 +61,7 @@ function usePolledJson(
       clearInterval(interval);
       stopListening();
     };
-  }, [path, intervalMs]);
+  }, [path, intervalMs, hasFreshAnswer]);
 }
 
 export { fetchJson, usePolledJson };

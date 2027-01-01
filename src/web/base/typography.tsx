@@ -55,4 +55,17 @@ function TextLink({
   );
 }
 
-export { Heading, TextLink };
+/** Something to type, such as a command, inside a sentence. */
+function Code({ className = "", ...props }: ComponentProps<"code">): JSX.Element {
+  return (
+    <code
+      {...props}
+      className={mergeClasses(
+        "rounded-control border border-line bg-surface box-decoration-clone px-1 font-mono text-sm",
+        className,
+      )}
+    />
+  );
+}
+
+export { Code, Heading, TextLink };

@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
 import { FOX_GOAL } from "#tests/runners/vitest/browser/shared/goal-samples.ts";
@@ -10,7 +11,7 @@ import {
   stopCurrentTimerAction,
 } from "@/actions/features/timer/current-timer-actions.ts";
 import { readSprintWordsAction } from "@/actions/features/timer/sprint-action.ts";
-import type { CurrentTimer } from "@/domain/features/timer/current-timer.ts";
+import type { CurrentTimer, FightTimer } from "@/domain/features/timer/current-timer.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { EMPTY_TIMER } from "@/shared/constants/timer.ts";
 import { PageHeader } from "@/web/features/site/page-header.tsx";
@@ -35,14 +36,27 @@ const RUNNING: CurrentTimer = {
   history: [{ schedule: TWENTY_FIVE_FIFTEEN, fromMs: T }],
 };
 
-async function renderRunningTimer(): Promise<void> {
+const FIFTY_TEN: TimerSchedule = { workMinutes: 50, breakMinutes: 10, startMs: T };
+
+function runningTimer(fight?: FightTimer): JSX.Element {
+  return (
+    <CurrentTimerProvider account={PANEL_ACCOUNT} initial={RUNNING} fight={fight}>
+      <PanelTimer />
+    </CurrentTimerProvider>
+  );
+}
+
+async function renderRunningTimer(fight?: FightTimer): ReturnType<typeof renderInSite> {
   vi.spyOn(Date, "now").mockReturnValue(T);
   vi.mocked(readSprintWordsAction).mockResolvedValue(undefined);
-  await renderInSite(
-    <CurrentTimerProvider account={PANEL_ACCOUNT} initial={RUNNING}>
-      <PanelTimer />
-    </CurrentTimerProvider>,
-  );
+  return await renderInSite(runningTimer(fight));
+}
+
+function nextBreak({ breakMinutes }: TimerSchedule): string {
+  return t("timer.nextWithMinutes", {
+    label: t("timer.next", { phase: t("timer.phases.break") }),
+    minutes: breakMinutes,
+  });
 }
 
 function stopButton(): Locator {
@@ -178,6 +192,35 @@ describe("the Timer panel", () => {
       await expect.poll(panelState).toStrictEqual(STOPPED);
       await expect.element(workSelect()).toHaveValue("25");
       await expect.element(breakSelect()).toHaveValue("15");
+    });
+  });
+
+  describe("during a live fight", () => {
+    const FIGHT = { schedule: FIFTY_TEN, readAt: T };
+
+    test("shows the fight's timer and offers to share it, with nothing to start or stop it", async () => {
+      await renderRunningTimer(FIGHT);
+
+      await expect.element(page.getByText(t("timer.followsFight"))).toBeVisible();
+      await expect.element(page.getByText(nextBreak(FIFTY_TEN))).toBeVisible();
+      await expect
+        .element(page.getByRole(...named("button", t("timer.copyTimerUrl"))))
+        .toBeVisible();
+      expect(page.getByRole("combobox").length).toBe(0);
+      expect(panelState()).toStrictEqual({ countdowns: 1, stops: 0, starts: 0 });
+      expect(page.getByRole(...named("button", t("timer.startAgain"))).length).toBe(0);
+    });
+
+    test("offers the controls again once the page knows that the fight is over", async () => {
+      const { rerender } = await renderRunningTimer(FIGHT);
+      await expect.element(page.getByText(t("timer.followsFight"))).toBeVisible();
+
+      await rerender(runningTimer({ schedule: null, readAt: T + 1 }));
+
+      await expect.element(stopButton()).toBeVisible();
+      await expect.element(workSelect()).toBeVisible();
+      await expect.element(page.getByText(t("timer.followsFight"))).not.toBeInTheDocument();
+      await expect.element(countdown()).toBeVisible();
     });
   });
 

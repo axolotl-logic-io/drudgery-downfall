@@ -2,10 +2,10 @@
 
 import type { Route } from "next";
 import { useTranslations } from "next-intl";
-import { type ComponentProps, type JSX, type ReactNode, type SubmitEvent, useState } from "react";
+import { type ComponentProps, type JSX, type SubmitEvent, useState } from "react";
 import type { PassageKind } from "@/domain/features/passages/passage.ts";
 import type { Schedule } from "@/domain/features/schedules/schedule.ts";
-import { firstSchedule, isSameSchedule, scheduleAs } from "@/rules/features/schedules/schedule.ts";
+import { isSameSchedule, scheduleAs } from "@/rules/features/schedules/schedule.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
 import { DialogActions, DialogCancel } from "@/web/base/dialog-actions.tsx";
@@ -26,7 +26,6 @@ interface KindChange {
   readonly kind: "habit" | "task";
   /** What happens to a saved task that gets this kind. */
   readonly hint?: string | undefined;
-  readonly submitLabel?: string | undefined;
 }
 
 /** One-off is first, because a new task is one-off unless someone chooses otherwise. */
@@ -39,9 +38,7 @@ function TaskFormDialog({
   onSave,
   kind: firstKind,
   kindChange,
-  defaultSchedule = firstSchedule(firstKind),
-  blocked = false,
-  after,
+  defaultSchedule,
   goalHref,
   initiallyOpen = false,
   onClosed,
@@ -49,10 +46,7 @@ function TaskFormDialog({
   submitLabel,
   busyLabel,
   ...dialog
-}: Pick<
-  ComponentProps<typeof FormDialog>,
-  "title" | "closeLabel" | "trigger" | "finalFocus" | "onClosed"
-> & {
+}: Pick<ComponentProps<typeof FormDialog>, "title" | "closeLabel" | "finalFocus" | "onClosed"> & {
   readonly label: string;
   readonly initial?: string;
   readonly validate: (text: string, kind: PassageKind) => ReturnType<ValidateText>;
@@ -60,9 +54,7 @@ function TaskFormDialog({
   readonly kind: PassageKind;
   /** Without it, the form doesn't offer another kind. */
   readonly kindChange?: KindChange | undefined;
-  readonly defaultSchedule?: Schedule | undefined;
-  readonly blocked?: boolean;
-  readonly after?: ReactNode;
+  readonly defaultSchedule: Schedule;
   readonly goalHref?: Route | undefined;
   readonly initiallyOpen?: boolean;
   readonly cancelLabel: string;
@@ -76,9 +68,7 @@ function TaskFormDialog({
     initial,
   );
   const [schedule, setSchedule] = useState(defaultSchedule);
-  const { frame, busy: saving, close, submitted, save } = useSavingDialog({ initiallyOpen });
-  const busy = blocked || saving;
-  const chosenChange = kind === firstKind ? undefined : kindChange;
+  const { frame, busy, close, submitted, save } = useSavingDialog({ initiallyOpen });
   function chooseKind(next: PassageKind): void {
     setKind(next);
     setSchedule(next === firstKind ? defaultSchedule : scheduleAs(next, schedule));
@@ -96,7 +86,7 @@ function TaskFormDialog({
     }
   }
   function submit(event: SubmitEvent<HTMLFormElement>): void {
-    if (submitted(event) === undefined || blocked) {
+    if (submitted(event) === undefined) {
       return;
     }
     const checked = check();
@@ -128,7 +118,6 @@ function TaskFormDialog({
           readOnly={busy}
           ref={inputRef}
         />
-        {after}
         {goalHref !== undefined && (
           <GoalLink
             href={goalHref}
@@ -154,15 +143,17 @@ function TaskFormDialog({
               disabled={busy}
               onChoose={chooseKind}
             />
-            <FieldHint aria-live="polite">{chosenChange?.hint}</FieldHint>
+            <FieldHint aria-live="polite">
+              {kind === firstKind ? undefined : kindChange?.hint}
+            </FieldHint>
           </div>
         )}
         <ScheduleFields kind={kind} schedule={schedule} onChange={setSchedule} disabled={busy} />
-        {busyLabel !== undefined && <BusyStatus>{saving && busyLabel}</BusyStatus>}
+        {busyLabel !== undefined && <BusyStatus>{busy && busyLabel}</BusyStatus>}
         <DialogActions>
-          <DialogCancel disabled={saving}>{cancelLabel}</DialogCancel>
+          <DialogCancel disabled={busy}>{cancelLabel}</DialogCancel>
           <Button busy={busy} type="submit">
-            {chosenChange?.submitLabel ?? submitLabel}
+            {submitLabel}
           </Button>
         </DialogActions>
       </form>

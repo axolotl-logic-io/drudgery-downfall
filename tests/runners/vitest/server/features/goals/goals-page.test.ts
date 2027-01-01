@@ -16,13 +16,8 @@ vi.mock(import("next/navigation"), async (importOriginal) => {
   };
 });
 
-async function pageHtml(query: Readonly<Record<string, string>>): Promise<string> {
-  return siteHtml(
-    await GoalsPage({
-      params: Promise.resolve({}),
-      searchParams: Promise.resolve(query),
-    }),
-  );
+async function pageHtml(): Promise<string> {
+  return siteHtml(await GoalsPage());
 }
 
 describe("the Goals page", () => {
@@ -31,13 +26,13 @@ describe("the Goals page", () => {
     const hers = await herData.goal("Glaze notes");
     const theirs = await otherData.goal("Evening sketches");
 
-    const herPage = await pageHtml({ view: "all" });
+    const herPage = await pageHtml();
     expect(herPage).toContain(hers.name);
     expect(herPage).not.toContain(theirs.name);
 
     await signIn(other);
 
-    const theirPage = await pageHtml({ view: "all" });
+    const theirPage = await pageHtml();
     expect(theirPage).toContain(theirs.name);
     expect(theirPage).not.toContain(hers.name);
   });

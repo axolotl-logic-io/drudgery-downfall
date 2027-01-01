@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
+import { essayPanel } from "#tests/runners/playwright/shared/parts/essay-panel/playwright.ts";
 import {
   click,
   fillEditable,
@@ -26,7 +27,6 @@ test.describe("essays", () => {
   }) => {
     const goal = await testData.goal("Delta history");
     const address = await testEssay(account.id, goal.id, TITLE);
-    const writtenSummary = t("essay.summary", { words: 11, paragraphs: 2 });
     await changeOutline(account.id, address, {
       place: { kind: "end" },
       kind: "add",
@@ -63,6 +63,8 @@ test.describe("essays", () => {
       .getByRole(...named("navigation", t("site.breadcrumbs")))
       .getByRole(...named("link", TITLE));
     const join = page.getByRole(...named("button", t("essay.join")));
+    const panel = page.getByRole(...named("complementary", t("essayPanel.label")));
+    const rows = page.getByRole(...named("list", t("essay.outline")));
     await expect(page.getByRole(...named("heading", "Downstream"))).toBeVisible();
     await expect(field).toBeFocused();
     await fillEditable(field, "Flood marks remained.\n\nThe river turned.");
@@ -96,20 +98,23 @@ test.describe("essays", () => {
     await expect(field).toHaveText("The levees held overnight.");
     await click(outline);
     await click(leave.getByRole(...named("button", t("essay.saveAndLeave"))));
-    await expect(page.getByText(writtenSummary)).toBeVisible();
-    await click(page.getByRole(...named("link", t("essay.write"))));
+    await expect(rows.getByText(t("essay.paragraphs", { count: 2 }))).toBeVisible();
+    await essayPanel.open(page);
+    await expect(panel.getByText(t("essay.words", { count: 11 }))).toBeVisible();
+    await click(page.getByRole(...named("link", "The levees held overnight.")));
     await expect(field).toHaveText("The levees held overnight.");
 
     await fillEditable(field, "A draft I will discard.");
     await revisit(page, "back");
     await expect(leave).toBeVisible();
     await click(leave.getByRole(...named("button", t("essay.discard"))));
-    await expect(page.getByText(writtenSummary)).toBeVisible();
+    await expect(panel.getByText(t("essay.words", { count: 11 }))).toBeVisible();
 
     await click(page.getByRole(...named("link", "The levees held overnight.")));
     await fillEditable(field, "");
     await click(save);
-    await expect(page.getByText(t("essay.summary", { words: 7, paragraphs: 1 }))).toBeVisible();
+    await expect(rows.getByText(t("essay.paragraphs", { count: 1 }))).toBeVisible();
+    await expect(panel.getByText(t("essay.words", { count: 7 }))).toBeVisible();
     await click(page.getByRole(...named("link", t("essay.write"))));
     await expect(field).toHaveText("Flood marks remained. The river turned west.");
   });

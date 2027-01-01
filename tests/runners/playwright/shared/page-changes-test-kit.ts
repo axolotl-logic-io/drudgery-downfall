@@ -44,8 +44,12 @@ function yesterdaySquare(page: Page, count: number): Locator {
   return button(page, t("goalHistory.square", { habit: TASK, day, count }));
 }
 
-function addTime(page: Page): Promise<PageChange> {
-  return Promise.resolve(visible(yesterdaySquare(page, 0), yesterdaySquare(page, 1)));
+async function addTime(page: Page): Promise<PageChange> {
+  await click(yesterdaySquare(page, 0));
+  return visible(
+    page.getByRole(...named("menuitem", t("goalHistory.addTime"))),
+    yesterdaySquare(page, 1),
+  );
 }
 
 async function undoTime(page: Page): Promise<PageChange> {

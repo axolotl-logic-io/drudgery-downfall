@@ -58,13 +58,8 @@ vi.mock(import("@/server/features/goals/membership-reads.ts"), () => ({
   readInvitationLink: vi.fn(() => Promise.resolve(undefined)),
 }));
 
-vi.mock(import("@/server/features/goals/goal-index-reads.ts"), () => ({
-  readGoalIndex: vi.fn(() =>
-    Promise.resolve({ entries: [], timeZone: "UTC", pinned: [], pending: [] }),
-  ),
-}));
-vi.mock(import("@/server/features/goals/goal-search-reads.ts"), () => ({
-  searchGoals: vi.fn(() => Promise.resolve({ goals: [], passages: [], pending: [] })),
+vi.mock(import("@/server/features/goals/goals-page-reads.ts"), () => ({
+  readGoalsPage: vi.fn(() => Promise.resolve({ goals: [], suggestions: [], pending: [] })),
 }));
 
 vi.mock(import("@/server/features/home/home-reads.ts"), async () => {
@@ -85,6 +80,11 @@ vi.mock(import("@/server/features/home/home-reads.ts"), async () => {
     ),
   };
 });
+
+vi.mock(import("@/server/features/timer/current-timer-reads.ts"), () => ({
+  readSharedTimer: vi.fn(),
+  readTimerOwnerName: vi.fn(),
+}));
 
 vi.mock(import("@/server/features/goals/goal-page-reads.ts"), () => ({
   readGoalPage: vi.fn(() => Promise.resolve(undefined)),

@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { inSiteFrame } from "#tests/runners/vitest/browser/shared/site-frame-test-kit.tsx";
@@ -11,10 +11,6 @@ import StreamTimerPage, { generateMetadata } from "@/app/timer/user/[account]/pa
 import { isTimerFocus } from "@/shared/features/timer/timer-path.ts";
 import { HeaderAt } from "@/web/features/site/header-at.tsx";
 import { PANEL_ACCOUNT } from "./timer-test-kit.tsx";
-
-vi.mock(import("@/server/features/timer/current-timer-reads.ts"), () => ({
-  readSharedTimer: vi.fn(),
-}));
 
 interface Query {
   readonly mode?: string;
@@ -81,6 +77,9 @@ describe("a timer link that names no timer", () => {
 
     await expect
       .element(page.getByRole(...named("heading", t("timer.invalidHeading"))))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("banner").getByRole(...named("heading", t("timer.heading"))))
       .toBeVisible();
     await expect
       .element(page.getByRole("banner").getByRole(...named("button", t("timer.openPanel"))))

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import type { JSX, ReactNode } from "react";
 import { Button } from "@/web/base/button.tsx";
 import { FormDialog } from "@/web/base/form-dialog.tsx";
+import { WidgetInDialog } from "@/web/features/pins/widget-heading.tsx";
 
 function PinTableDialog({
   name,
@@ -20,7 +21,7 @@ function PinTableDialog({
       closeLabel={t("pinTable.close")}
       trigger={<Button variant="title">{name}</Button>}
     >
-      {children}
+      <WidgetInDialog>{children}</WidgetInDialog>
     </FormDialog>
   );
 }

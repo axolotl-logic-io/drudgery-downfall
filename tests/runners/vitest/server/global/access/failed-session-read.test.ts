@@ -6,10 +6,6 @@ import { t } from "#tests/shared/site-text.ts";
 import { signOutEverywhereAction } from "@/actions/features/accounts/settings-actions.ts";
 import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
 import { saveEssayAction } from "@/actions/features/essays/essay-settings-actions.ts";
-import {
-  changeGoalPinAction,
-  setGoalPinPassagesAction,
-} from "@/actions/features/goals/goal-pin-actions.ts";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
@@ -55,15 +51,6 @@ describe("a session that can't be read", () => {
     [
       "a Home pin",
       (): Promise<ActionResult> => changeHomePinAction(sentRequest({ ...PIN, id: "vitals" })),
-    ],
-    [
-      "a goal pin",
-      (): Promise<ActionResult> => changeGoalPinAction(sentRequest({ ...PIN, id: ID })),
-    ],
-    [
-      "a pin's passages",
-      (): Promise<ActionResult> =>
-        setGoalPinPassagesAction(sentRequest({ goalId: ID, passageIds: [] })),
     ],
     ["a snooze", (): Promise<ActionResult> => changeSnoozesAction({ kind: "unsnooze-all" })],
     [

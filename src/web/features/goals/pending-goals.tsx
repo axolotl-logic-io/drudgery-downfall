@@ -88,7 +88,7 @@ function PendingGoals({
     });
   }
   return (
-    <Stack gap={2}>
+    <>
       <p className="sr-only" ref={headingRef} tabIndex={-1}>
         {t("invitations.label")}
       </p>
@@ -99,7 +99,7 @@ function PendingGoals({
           ))}
         </Stack>
       )}
-    </Stack>
+    </>
   );
 }
 

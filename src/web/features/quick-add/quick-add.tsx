@@ -15,6 +15,7 @@ import type { GoalId } from "@/domain/shared/ids.ts";
 import { NEW_GOAL_PATH } from "@/shared/constants/routes.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
+import type { TextVariant } from "@/web/base/button-appearance.ts";
 import { StepDialog } from "@/web/base/dialog-steps.tsx";
 import { FormDialog } from "@/web/base/form-dialog.tsx";
 import { Notice } from "@/web/base/form-message.tsx";
@@ -48,9 +49,16 @@ type QuickAddState =
 function QuickAdd({
   loadAction,
   saveAction,
+  label,
+  className = "w-full justify-start",
+  variant = "primary",
 }: {
   readonly loadAction: () => Promise<ActionResult<QuickAddGoals>>;
   readonly saveAction: (request: QuickAddRequest) => Promise<ActionResult<SavedPassageChange>>;
+  /** What its button says. Without it, the button is an item of the site panel. */
+  readonly label?: string;
+  readonly className?: string;
+  readonly variant?: TextVariant;
 }): JSX.Element {
   const t = useTranslations();
   const pathname = usePathname();
@@ -181,11 +189,12 @@ function QuickAdd({
     <>
       <Button
         busy={state.kind === "loading"}
-        className="w-full justify-start"
+        className={className}
+        variant={variant}
         onClick={openDialog}
         icon="plus"
       >
-        {t("quickAdd.panelItem")}
+        {label ?? t("quickAdd.panelItem")}
       </Button>
       {dialog}
     </>

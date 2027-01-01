@@ -1,18 +1,16 @@
 import preview from "#.storybook/preview.tsx";
-import { HOME } from "#storybook/shared/home.ts";
+import { ACTIVITY, HOME } from "#storybook/shared/home.ts";
 import { sitePage } from "#storybook/shared/site-page.tsx";
 import {
   CORRESPONDENCE_VIEW,
   GUEST,
   HOST,
   ON_BREAK_VIEW,
+  SKIRMISH_PINS,
   SKIRMISH_VIEW,
 } from "#storybook/shared/skirmishes.ts";
 import { stopClock } from "#storybook/shared/timer.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { SKIRMISH_WIDGET } from "@/domain/features/skirmishes/skirmish-pins.ts";
-import { experienceOf } from "@/rules/features/experience/experience.ts";
-import { NO_EVENTS } from "@/shared/constants/experience.ts";
 import { OwnFight } from "@/web/features/skirmishes/own-fight.tsx";
 
 const meta = preview.meta({
@@ -22,13 +20,9 @@ const meta = preview.meta({
   beforeEach: stopClock,
   args: {
     skirmish: { view: SKIRMISH_VIEW, viewer: HOST },
-    activity: {
-      experience: experienceOf({ ...NO_EVENTS, "checking-off": 40 }, 0),
-      health: 85,
-      potions: { healing: 2, resurrection: 1 },
-    },
+    activity: ACTIVITY,
     home: HOME,
-    pins: SKIRMISH_WIDGET.options.map((id, row) => ({ id, row })),
+    pins: SKIRMISH_PINS,
     timeZone: "UTC",
   },
 });

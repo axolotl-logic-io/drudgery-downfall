@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
+import { formOf } from "#tests/runners/vitest/server/shared/form-test-kit.ts";
 import { listPendingGoals } from "#tests/runners/vitest/server/shared/goal-list-test-kit.ts";
 import { emailedInvitationToken } from "#tests/runners/vitest/server/shared/goal-members-test-kit.ts";
 import { lockAccount, writeWhileHeld } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
@@ -12,6 +13,8 @@ import {
 import {
   continueForm,
   emailedLoginToken,
+  emailLinkToken,
+  emailSentTo,
 } from "#tests/runners/vitest/server/shared/sign-in-link-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { accountOf, invite, ownerWithTwoGoals } from "#tests/shared/stored-members-test-kit.ts";
@@ -27,15 +30,25 @@ import { removeFromGoal } from "@/server/features/goals/membership-writes.ts";
 import { goalInvitations } from "@/server/shared/db/tables/goal-members.ts";
 import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
 import { INVITATION_LINK_LIFETIME_DAYS } from "@/shared/constants/goals.ts";
-import { NEW_GOAL_PATH } from "@/shared/constants/routes.ts";
+import { HOME_PATH, NEW_GOAL_PATH } from "@/shared/constants/routes.ts";
 
-async function linkPageHtml(token: string): Promise<string> {
+const INVITATION = { kind: "invitation" };
+const EXPIRED_INVITATION_PATH = "/login/link?kind=invitation";
+
+async function linkPageHtml(
+  token: string,
+  query: Readonly<Record<string, string | string[]>> = {},
+): Promise<string> {
   return siteHtml(
     await SignInLinkPage({
       params: Promise.resolve({}),
-      searchParams: Promise.resolve({ token }),
+      searchParams: Promise.resolve({ token, ...query }),
     }),
   );
+}
+
+function withoutLinks(html: string): string {
+  return html.replaceAll(/<\/?a\b[^>]*>/gu, "");
 }
 
 describe("joining a goal from an emailed link", () => {
@@ -121,7 +134,10 @@ describe("joining a goal from an emailed link", () => {
 
     await Promise.all(
       tokens.map((token) =>
-        expectRedirect(() => continueSignInAction(continueForm(token)), "/login/link"),
+        expectRedirect(
+          () => continueSignInAction(formOf({ token, ...INVITATION })),
+          EXPIRED_INVITATION_PATH,
+        ),
       ),
     );
 
@@ -156,28 +172,28 @@ describe("joining a goal from an emailed link", () => {
     const token = await emailedInvitationToken(owner, first.id, user.email);
     await expectRedirect(() => continueSignInAction(continueForm(token)), `/goals/${first.id}`);
 
-    const signedIn = await linkPageHtml(token);
+    const signedIn = await linkPageHtml(token, INVITATION);
 
-    expect(signedIn).toContain(t("linkPage.expired"));
+    expect(signedIn).toContain(t("linkPage.expiredInvitation"));
     let goalsLink = "";
-    const next = t.markup("linkPage.expiredNext", {
-      minutes: SIGN_IN_LINK_MINUTES,
+    const next = t.markup("linkPage.expiredInvitationNext", {
       days: INVITATION_LINK_LIFETIME_DAYS,
       goals: (chunks) => {
         goalsLink = chunks;
         return chunks;
       },
     });
-    expect(signedIn.replaceAll(/<\/?a\b[^>]*>/gu, "")).toContain(siteHtml(next));
+    expect(withoutLinks(signedIn)).toContain(siteHtml(next));
     expect(signedIn).toContain(`href="/goals">${siteHtml(goalsLink)}</a>`);
     expect(signedIn).toContain(`href="/">${t("linkPage.openHome")}</a>`);
+    expect(signedIn).not.toContain(t("linkPage.expiredSignIn"));
     expect(signedIn).not.toContain(first.name);
     expect(signedIn).not.toContain('href="/login"');
 
     forgetSessionCookie();
-    const signedOut = await linkPageHtml(token);
+    const signedOut = await linkPageHtml(token, INVITATION);
 
-    expect(signedOut).toContain(t("linkPage.expired"));
+    expect(signedOut).toContain(t("linkPage.expiredInvitation"));
     expect(signedOut).toContain(`href="/login">${t("linkPage.signIn")}</a>`);
     expect(signedOut).not.toContain(t("linkPage.openHome"));
     expect(signedOut).not.toContain(first.name);
@@ -203,6 +219,101 @@ describe("joining a goal from an emailed link", () => {
       accountState: "signed_up",
     });
     await expect(listPendingGoals(invited.id)).resolves.toMatchObject([{ goalId: first.id }]);
+  });
+});
+
+describe("the kind in a link's address", () => {
+  test("says in an invitation's email that the link is an invitation", async () => {
+    const { owner, first } = await ownerWithTwoGoals();
+    const email = testAddress();
+    const message = await emailSentTo(email, () => invite(owner, first.id, email));
+    const token = emailLinkToken(message);
+
+    expect(message.text).toContain(`/login/link?token=${token}&kind=invitation\n`);
+  });
+
+  test.for([
+    { query: {} },
+    { query: { kind: "other" } },
+    { query: { kind: "" } },
+    { query: { kind: ["invitation", "invitation"] } },
+  ])("leads an expired link to the sign-in version with $query", async ({ query }) => {
+    const signedOut = await linkPageHtml("old", query);
+
+    expect(signedOut).toContain(t("linkPage.expiredSignIn"));
+    expect(signedOut).toContain(
+      siteHtml(t("linkPage.expiredSignInNext", { minutes: SIGN_IN_LINK_MINUTES })),
+    );
+    expect(signedOut).toContain(`href="/login">${t("linkPage.signIn")}</a>`);
+    expect(signedOut).not.toContain(t("linkPage.expiredInvitation"));
+    expect(signedOut).not.toContain('href="/goals"');
+
+    await signIn(await testUser());
+    const signedIn = await linkPageHtml("old", query);
+
+    expect(signedIn).toContain(t("linkPage.expiredSignIn"));
+    expect(signedIn).toContain(`href="/">${t("linkPage.openHome")}</a>`);
+    expect(signedIn).not.toContain('href="/login"');
+  });
+
+  test("keeps the page that an expired sign-in link was for", async () => {
+    await expect(linkPageHtml("old", { next: "/settings" })).resolves.toContain(
+      `href="/login?next=%2Fsettings">${t("linkPage.signIn")}</a>`,
+    );
+  });
+
+  test.for([{ query: {} }, { query: INVITATION }, { query: { kind: "other" } }])(
+    "doesn't change what a valid link opens, with $query",
+    async ({ query }) => {
+      const { owner, first } = await ownerWithTwoGoals();
+      const user = await testUser();
+      const invitation = await linkPageHtml(
+        await emailedInvitationToken(owner, first.id, user.email),
+        query,
+      );
+      const signInPage = await linkPageHtml(await emailedLoginToken(user.email), query);
+
+      expect(invitation).toContain(first.name);
+      expect(invitation).toContain('name="kind"');
+      expect(signInPage).toContain(siteHtml(t("linkPage.intro")));
+      expect(signInPage).not.toContain('name="kind"');
+
+      for (const html of [invitation, signInPage]) {
+        expect(html).toContain(t("linkPage.continue"));
+        expect(html).not.toContain(t("linkPage.expiredSignIn"));
+        expect(html).not.toContain(t("linkPage.expiredInvitation"));
+      }
+    },
+  );
+
+  test.for([
+    { fields: {}, path: "/login/link" },
+    { fields: { kind: "other" }, path: "/login/link" },
+    { fields: INVITATION, path: EXPIRED_INVITATION_PATH },
+  ])("leads to $path when the link expires before $fields is sent", async ({ fields, path }) => {
+    await expectRedirect(() => continueSignInAction(formOf({ token: "old", ...fields })), path);
+
+    await expect(currentUser()).resolves.toBeUndefined();
+  });
+
+  test("doesn't change what a valid link signs in to", async () => {
+    const { owner, first } = await ownerWithTwoGoals();
+    const user = await testUser();
+    const signInToken = await emailedLoginToken(user.email);
+    await expectRedirect(
+      () => continueSignInAction(formOf({ token: signInToken, ...INVITATION })),
+      HOME_PATH,
+    );
+
+    await expect(getGoal(user.id, first.id)).resolves.toBeUndefined();
+
+    const invitation = await emailedInvitationToken(owner, first.id, user.email);
+    await expectRedirect(
+      () => continueSignInAction(formOf({ token: invitation, kind: "other" })),
+      `/goals/${first.id}`,
+    );
+
+    await expect(getGoal(user.id, first.id)).resolves.toBeDefined();
   });
 });
 

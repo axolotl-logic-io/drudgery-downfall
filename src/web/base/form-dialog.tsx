@@ -25,9 +25,8 @@ function revealFocusedControl(event: FocusEvent<HTMLDivElement>): void {
 function willFieldHandleEscape(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLElement &&
-    ((target instanceof HTMLInputElement && target.type === "search" && target.value !== "") ||
-      (target.getAttribute("role") === "combobox" &&
-        target.getAttribute("aria-expanded") === "true"))
+    target.getAttribute("role") === "combobox" &&
+    target.getAttribute("aria-expanded") === "true"
   );
 }
 

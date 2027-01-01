@@ -1,6 +1,5 @@
 import { useTranslations } from "next-intl";
 import type { JSX } from "react";
-import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { ProgressBar } from "@/web/base/progress-bar.tsx";
 import { paragraphGoal } from "@/web/features/essays/essay-goal.ts";
 import { formatCount } from "@/web/shared/utils/count.ts";
@@ -55,16 +54,14 @@ function EssayGoalProgress({
   wordGoal,
   words,
   paragraphs,
-  className,
 }: {
   readonly wordGoal: number;
   readonly words: number;
   readonly paragraphs: number;
-  readonly className?: string;
 }): JSX.Element {
   const t = useTranslations();
   return (
-    <div className={mergeClasses("grid grid-cols-2 gap-3", className)}>
+    <div className="grid grid-cols-1 gap-3">
       <GoalProgress label={t("essay.wordGoal")} count={words} goal={wordGoal} unit="words" />
       <GoalProgress
         label={t("essay.paragraphGoal")}

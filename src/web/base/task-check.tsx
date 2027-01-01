@@ -14,13 +14,11 @@ function TaskCheck({
   onChange,
   label,
   busy = false,
-  compact = false,
 }: {
   readonly id?: string;
   readonly checked: boolean;
   readonly onChange: (() => void) | undefined;
   readonly label?: string | undefined;
-  readonly compact?: boolean;
   readonly busy?: boolean;
 }): JSX.Element {
   let mark: JSX.Element | undefined;
@@ -54,9 +52,7 @@ function TaskCheck({
         className="absolute inset-0 m-0 size-full cursor-pointer appearance-none opacity-0 aria-disabled:cursor-not-allowed"
         type="checkbox"
       />
-      <CheckSquare mark={appearance} compact={compact}>
-        {mark}
-      </CheckSquare>
+      <CheckSquare mark={appearance}>{mark}</CheckSquare>
     </span>
   );
 }

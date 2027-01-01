@@ -9,10 +9,12 @@ import {
 } from "@/domain/features/passages/passage.ts";
 import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
 import type { QuickAddGoal, QuickAddRequest } from "@/domain/features/quick-add/quick-add.ts";
+import type { Aim, Schedule } from "@/domain/features/schedules/schedule.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import type { Translate } from "@/i18n/translate.ts";
-import { firstSchedule } from "@/rules/features/schedules/schedule.ts";
+import { scheduleAs, weekdayNumber } from "@/rules/features/schedules/schedule.ts";
 import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
+import { NO_DAYS } from "@/shared/constants/schedules.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { DialogStepForm } from "@/web/base/dialog-steps.tsx";
 import type { ValidateText } from "@/web/features/passages/task-editor.ts";
@@ -62,7 +64,8 @@ function QuickAddForm({
   const t = useTranslations();
   const [chosenGoal, setChosenGoal] = useState(initialGoalId);
   const [chosenKind, setChosenKind] = useState<ListPassageKind>("task");
-  const [schedule, setSchedule] = useState(() => firstSchedule(chosenKind));
+  const [chosenDays, setChosenDays] = useState<Schedule["days"] | undefined>();
+  const [chosenAim, setChosenAim] = useState<Aim | undefined>();
   const [checkedOff, setCheckedOff] = useState<boolean>(false);
   const notify = useNotification();
   const { text, invalid, inputRef, write, check, reset } = useTaskText((entered) =>
@@ -71,13 +74,23 @@ function QuickAddForm({
   const { noticeOf } = usePassageChangeAction();
   useEffect(() => clearNotice, [clearNotice]);
   const goal = goals.find(({ id }) => id === chosenGoal);
+  // Until someone chooses days, the item is for today, as the chosen goal has it.
+  const today = goal === undefined ? NO_DAYS : [weekdayNumber(goal.today)];
+  const schedule = scheduleAs(chosenKind, { days: chosenDays ?? today, aim: chosenAim });
 
   function chooseGoal(id: GoalId): void {
     setChosenGoal(id);
   }
   function chooseKind(kind: ListPassageKind): void {
     setChosenKind(kind);
-    setSchedule(firstSchedule(kind));
+  }
+  function changeSchedule({ days, aim }: Schedule): void {
+    if (days.join() !== schedule.days.join()) {
+      setChosenDays(days);
+    }
+    if (aim !== undefined) {
+      setChosenAim(aim);
+    }
   }
   function changeCheckedOff(event: ChangeEvent<HTMLInputElement>): void {
     setCheckedOff(event.target.checked);
@@ -106,7 +119,8 @@ function QuickAddForm({
     );
     if (wasSaved) {
       reset();
-      setSchedule(firstSchedule(type));
+      setChosenDays(undefined);
+      setChosenAim(undefined);
       setCheckedOff(false);
       onStep("text");
     }
@@ -155,7 +169,7 @@ function QuickAddForm({
           chosen={chosenKind}
           onChoose={chooseKind}
           schedule={schedule}
-          onSchedule={setSchedule}
+          onSchedule={changeSchedule}
           checkedOff={checkedOff}
           onCheckedOff={changeCheckedOff}
           busy={busy}

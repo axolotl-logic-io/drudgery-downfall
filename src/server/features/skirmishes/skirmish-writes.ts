@@ -11,7 +11,12 @@ import {
 import type { TimerDurations } from "@/domain/features/timer/schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { canHit, monsterById } from "@/rules/features/fights/monsters.ts";
-import { canReturn, isPresent, skirmishState } from "@/rules/features/skirmishes/skirmish-state.ts";
+import {
+  canReturn,
+  isPresent,
+  scheduleOf,
+  skirmishState,
+} from "@/rules/features/skirmishes/skirmish-state.ts";
 import { type ReplayRead, replayFrom } from "@/server/features/health/activity-replay.ts";
 import { saveStays } from "@/server/features/skirmishes/ended-stays.ts";
 import { settleSkirmish } from "@/server/features/skirmishes/skirmish-hits.ts";
@@ -112,12 +117,11 @@ function fighterRefusal({ skirmish, health }: ReplayRead["activity"]): FighterRe
 async function syncTimer(
   tx: Transaction,
   user: UserId,
-  { timer, startedAt }: Pick<SkirmishFacts, "timer" | "startedAt">,
+  facts: Pick<SkirmishFacts, "timer" | "startedAt">,
   now: Date,
 ): Promise<void> {
-  if (timer !== undefined) {
-    const { workMinutes, breakMinutes } = timer;
-    const schedule = { workMinutes, breakMinutes, startMs: startedAt.getTime() };
+  const schedule = scheduleOf(facts);
+  if (schedule !== undefined) {
     await followSchedule(tx, user, schedule, now);
   }
 }

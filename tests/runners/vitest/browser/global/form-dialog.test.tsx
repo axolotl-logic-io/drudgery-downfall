@@ -6,11 +6,9 @@ import { named } from "#tests/shared/stable/named.ts";
 import { Button } from "@/web/base/button.tsx";
 import { SelectField } from "@/web/base/field.tsx";
 import { FormDialog } from "@/web/base/form-dialog.tsx";
-import { SearchField } from "@/web/base/search-field.tsx";
 
 const OPEN = "Cite";
 const CLOSE = "Close";
-const SEARCH = "Search references";
 const CADENCE = "Cadence";
 const DAILY = "Every day";
 
@@ -68,17 +66,6 @@ describe("a dialog with a form", () => {
 
     await dismiss();
 
-    expect(changeOpen).not.toHaveBeenCalled();
-    await expect.element(dialog()).toBeVisible();
-  });
-
-  test("a filled search takes Escape, to clear itself", async () => {
-    const changeSearch = vi.fn<(value: string) => void>();
-    await openDialog(<SearchField label={SEARCH} onValueChange={changeSearch} value="barry" />);
-    await page.getByRole(...named("searchbox", SEARCH)).click();
-    await pressEscape();
-
-    expect(changeSearch).toHaveBeenCalledExactlyOnceWith("");
     expect(changeOpen).not.toHaveBeenCalled();
     await expect.element(dialog()).toBeVisible();
   });

@@ -1,9 +1,14 @@
 import { describe, expect, test } from "vitest";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
+import { sampleUserId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
+import { saveTimeZone, saveUserName } from "@/server/features/accounts/user-writes.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
-import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts";
+import {
+  readCurrentTimer,
+  readSharedTimer,
+  readTimerOwnerName,
+} from "@/server/features/timer/current-timer-reads.ts";
 import {
   startCurrentTimer,
   stopCurrentTimer,
@@ -66,5 +71,43 @@ describe("an account's current timer", () => {
       ),
     ).resolves.toBe(true);
     expect((await readCurrentTimer(user.id)).history).toHaveLength(1);
+  });
+});
+
+describe("the name on a shared timer", () => {
+  test("is the account's name, and a new name or timer expires the read", async () => {
+    const user = await testUser();
+
+    await expect(
+      doesWriteExpireRead(
+        () => readTimerOwnerName(user.id),
+        () => saveUserName(user.id, "Stan"),
+      ),
+    ).resolves.toBe(true);
+    await expect(readTimerOwnerName(user.id)).resolves.toBe("Stan");
+    await expect(
+      doesWriteExpireRead(
+        () => readSharedTimer(user.id),
+        () => startCurrentTimer(user.id, { workMinutes: 25, breakMinutes: 5 }),
+      ),
+    ).resolves.toBe(true);
+  });
+
+  test("an account without a name answers as an account that doesn't exist, never with its email address", async () => {
+    const user = await testUser();
+
+    await expect(readTimerOwnerName(user.id)).resolves.toBeUndefined();
+    await expect(readTimerOwnerName(sampleUserId())).resolves.toBeUndefined();
+    await expect(readSharedTimer(sampleUserId())).resolves.toStrictEqual({
+      revision: 0,
+      schedule: null,
+    });
+  });
+
+  test("the public answer about a timer leaves the name out", async () => {
+    const user = await testUser();
+    await saveUserName(user.id, "Stan");
+
+    await expect(readSharedTimer(user.id)).resolves.toStrictEqual({ revision: 0, schedule: null });
   });
 });

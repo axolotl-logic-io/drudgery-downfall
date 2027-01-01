@@ -5,6 +5,7 @@ import {
   sampleNodeId,
   samplePassageId,
   sampleTaskId,
+  sampleUserId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { sampleTask } from "#tests/shared/passage-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
@@ -85,6 +86,12 @@ const reads = vi.hoisted(() => ({
 }));
 vi.mock(import("@/server/features/goals/goal-page-reads.ts"), () => reads);
 
+const timerReads = vi.hoisted(() => ({
+  readTimerOwnerName:
+    vi.fn<typeof import("@/server/features/timer/current-timer-reads.ts").readTimerOwnerName>(),
+}));
+vi.mock(import("@/server/features/timer/current-timer-reads.ts"), () => timerReads);
+
 function openMornings(section: GoalSection): void {
   reads.readGoalPage.mockResolvedValue({ goal: MORNINGS, section });
 }
@@ -98,13 +105,24 @@ async function trailAt(
 }
 
 const GOALS = { label: t("goalsPage.name"), href: "/goals" };
-const TIMER = { label: t("timer.heading") };
-const TIMER_PATHS = [
-  ["timer"],
+const YOUR_TIMER = { label: t("timer.ownTitle") };
+const SHARED_TIMER = { label: t("timer.sharedTitle") };
+const STAN = sampleUserId();
+const INVALID_TIMER_PATHS = [
   ["timer", "25", "15", "0"],
   ["timer", "25"],
+  ["timer", "user"],
   ["timer", "user", "x"],
+  ["timer", "user", STAN, "x"],
   ["timer", "setup"],
+];
+
+const VISITORS = [
+  { visitor: "a signed-in user", timerTrailAt: (path: readonly string[]) => trailAt(path) },
+  {
+    visitor: "a signed-out visitor",
+    timerTrailAt: (path: readonly string[]) => publicBreadcrumbs(t, path),
+  },
 ];
 
 describe("header breadcrumbs", () => {
@@ -112,10 +130,43 @@ describe("header breadcrumbs", () => {
     await expect(trailAt([])).resolves.toStrictEqual([]);
   });
 
-  test("every Timer page's trail is Timer", async () => {
-    await expect(Promise.all(TIMER_PATHS.map((path) => trailAt(path)))).resolves.toStrictEqual(
-      TIMER_PATHS.map(() => [TIMER]),
-    );
+  describe.each(VISITORS)("for $visitor", ({ timerTrailAt }) => {
+    test("the Timer page is their own timer", async () => {
+      await expect(timerTrailAt(["timer"])).resolves.toStrictEqual([YOUR_TIMER]);
+      expect(timerReads.readTimerOwnerName).not.toHaveBeenCalled();
+    });
+
+    test("a shared timer has its owner's name", async () => {
+      timerReads.readTimerOwnerName.mockResolvedValue("Stan");
+
+      await expect(timerTrailAt(["timer", "user", STAN])).resolves.toStrictEqual([
+        { label: t("timer.titleOf", { name: "Stan" }) },
+      ]);
+      expect(timerReads.readTimerOwnerName).toHaveBeenCalledWith(STAN);
+    });
+
+    test("a shared timer without a name to show says that it is shared", async () => {
+      timerReads.readTimerOwnerName.mockResolvedValue(undefined);
+      await expect(timerTrailAt(["timer", "user", STAN])).resolves.toStrictEqual([SHARED_TIMER]);
+
+      timerReads.readTimerOwnerName.mockRejectedValue(new Error("down"));
+      await expect(timerTrailAt(["timer", "user", STAN])).resolves.toStrictEqual([SHARED_TIMER]);
+    });
+
+    test("an address that is no timer link stays Timer", async () => {
+      await expect(Promise.all(INVALID_TIMER_PATHS.map(timerTrailAt))).resolves.toStrictEqual(
+        INVALID_TIMER_PATHS.map(() => [{ label: t("timer.heading") }]),
+      );
+      expect(timerReads.readTimerOwnerName).not.toHaveBeenCalled();
+    });
+  });
+
+  test("a user's own shared timer is their own timer, also with capitals in its address", async () => {
+    await expect(trailAt(["timer", "user", MEMBER.id])).resolves.toStrictEqual([YOUR_TIMER]);
+    await expect(trailAt(["timer", "user", MEMBER.id.toUpperCase()])).resolves.toStrictEqual([
+      YOUR_TIMER,
+    ]);
+    expect(timerReads.readTimerOwnerName).not.toHaveBeenCalled();
   });
 
   test("a fight has one trail, whether or not it has started", async () => {
@@ -124,7 +175,7 @@ describe("header breadcrumbs", () => {
     await expect(
       Promise.all([["fight"], ["s", "7KQ4MX"]].map((path) => trailAt(path))),
     ).resolves.toStrictEqual([[fight], [fight]]);
-    expect(publicBreadcrumbs(t, ["s", "7KQ4MX"])).toStrictEqual([fight]);
+    await expect(publicBreadcrumbs(t, ["s", "7KQ4MX"])).resolves.toStrictEqual([fight]);
   });
 
   test("the steps to a new fight sit under Fight", async () => {
@@ -139,17 +190,18 @@ describe("header breadcrumbs", () => {
     ]);
   });
 
-  test("a signed-out visitor gets the Credits' trail", () => {
-    expect(publicBreadcrumbs(t, ["credits"])).toStrictEqual([{ label: t("credits.heading") }]);
+  test("a signed-out visitor gets the Credits' trail", async () => {
+    await expect(publicBreadcrumbs(t, ["credits"])).resolves.toStrictEqual([
+      { label: t("credits.heading") },
+    ]);
   });
 
-  test("a signed-out visitor gets the Timer's trails and no other", () => {
-    expect(TIMER_PATHS.map((path) => publicBreadcrumbs(t, path))).toStrictEqual(
-      TIMER_PATHS.map(() => [TIMER]),
-    );
-    expect(
-      [["goals"], ["goals", "x"], [], ["settings"]].map((path) => publicBreadcrumbs(t, path)),
-    ).toStrictEqual([[], [], [], []]);
+  test("a signed-out visitor gets no trail on a private page", async () => {
+    await expect(
+      Promise.all(
+        [["goals"], ["goals", "x"], [], ["settings"]].map((path) => publicBreadcrumbs(t, path)),
+      ),
+    ).resolves.toStrictEqual([[], [], [], []]);
     expect(reads.readGoalPage).not.toHaveBeenCalled();
   });
 
