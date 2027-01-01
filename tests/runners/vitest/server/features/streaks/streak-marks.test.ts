@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
+import { historyOf } from "#tests/runners/vitest/server/shared/goal-history-test-kit.ts";
 import {
   addedAt,
   type Morning,
@@ -31,7 +32,7 @@ import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 import { changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
 import { markHabitDay } from "@/server/features/streaks/streak-writes.ts";
 import { STREAK_TABLE_DAYS } from "@/shared/constants/streaks.ts";
-import { MS_PER_DAY } from "@/shared/constants/time.ts";
+import { EARLIEST_DAY, MS_PER_DAY } from "@/shared/constants/time.ts";
 import { addDays, localDate } from "@/shared/local-date.ts";
 
 const HUGE_NUMBER = 3_000_000_000;
@@ -47,7 +48,7 @@ async function mark(
   return await markHabitDay(owner.id, goal.id, { number, ...change }, now);
 }
 
-describe("changing a habit's last seven days", () => {
+describe("changing a habit's days", () => {
   test("each mark adds a time to its day, and taking one back removes one", async () => {
     const morning = await morningTasks();
     const { owner, goal, stretch } = morning;
@@ -172,7 +173,7 @@ describe("changing a habit's last seven days", () => {
     ]);
   });
 
-  test("a mark is refused for a future date, a date before the last seven days, a one-off task, a deleted goal or a stranger", async () => {
+  test("a mark is refused for a future date, a date before the earliest, a one-off task, a deleted goal or a stranger", async () => {
     const morning = await morningTasks();
     const { owner, goal, stretch, water } = morning;
     const stranger = await testUser();
@@ -184,7 +185,7 @@ describe("changing a habit's last seven days", () => {
     await expect(
       Promise.all([
         mark(morning, { date: addDays(today, 1), done: true }),
-        mark(morning, { date: addDays(today, -STREAK_TABLE_DAYS), done: true }),
+        mark(morning, { date: addDays(EARLIEST_DAY, -1), done: true }),
         mark(morning, { ...yesterday, number: taskIdentity(water).number }),
         mark({ ...morning, owner: stranger }, yesterday),
       ]),
@@ -204,6 +205,32 @@ describe("changing a habit's last seven days", () => {
     await expect(checkOffDays(owner, goal, taskIdentity(stretch).number)).resolves.toStrictEqual([
       { date: today, times: 1 },
     ]);
+  });
+
+  test("a day that the widget no longer shows can be marked and taken back", async () => {
+    const morning = await morningTasks();
+    const { owner, goal } = morning;
+    await addedAt(goal, STREAKS_ADDED);
+    const old = addDays(localDate(NOW, "UTC"), -10 * STREAK_TABLE_DAYS);
+
+    await expect(mark(morning, { date: old, done: true })).resolves.toStrictEqual(SAVED);
+    await expect(historyOf(owner.id, goal.id)).resolves.toMatchObject({
+      habits: [{ days: [{ date: old, times: 1 }] }],
+    });
+
+    await expect(mark(morning, { date: old, done: false })).resolves.toStrictEqual(SAVED);
+    await expect(historyOf(owner.id, goal.id)).resolves.toMatchObject({ habits: [{ days: [] }] });
+  });
+
+  test("the last day that can be marked is today in the owner's time zone", async () => {
+    const morning = await morningTasks();
+    const { owner } = morning;
+    await saveTimeZone(owner.id, TOKYO);
+    const tomorrow = { date: localDate(TOKYO_MIDNIGHT, TOKYO), done: true };
+    const before = new Date(TOKYO_MIDNIGHT.getTime() - 1);
+
+    await expect(mark(morning, tomorrow, before)).resolves.toStrictEqual({ kind: "out-of-range" });
+    await expect(mark(morning, tomorrow, TOKYO_MIDNIGHT)).resolves.toStrictEqual(SAVED);
   });
 
   test("a habit for the week keeps the exact day it was done", async () => {

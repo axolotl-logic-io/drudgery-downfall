@@ -254,7 +254,7 @@ describe("tally actions", () => {
     const today = daysFromNow(0).toISOString().slice(0, "2026-12-25".length);
     await setTallyDayAction(sentRequest({ ...tally, date: today, total: "4" }));
     await setTallyDayAction(sentRequest({ ...tally, date: today, total: "5" }));
-    await setTallyDayAction(sentRequest({ ...tally, date: "1999-01-01", total: "5" }));
+    await setTallyDayAction(sentRequest({ ...tally, date: "1969-12-31", total: "5" }));
     await undoIncrementAction(sentRequest({ ...tally, date: today, amount: "1" }));
 
     await expect(actionRows(owner.id)).resolves.toMatchObject([

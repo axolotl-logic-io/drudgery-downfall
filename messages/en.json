@@ -561,6 +561,11 @@
     "save": "Save",
     "cancel": "Cancel",
     "earlier": "Show earlier weeks",
+    "finishDayFailed": "The day couldn’t be changed. Try again.",
+    "finishDayProblems": {
+      "missing": "This task is no longer finished, or no longer available.",
+      "out-of-range": "Choose a day from 1970 to today."
+    },
     "empty": "Your finished tasks, repeatable tasks and counts show here, week by week."
   },
   "goalSharing": {
@@ -685,7 +690,7 @@
     "noFight": "No fight",
     "pinFailed": "The change to Home couldn’t be saved. Try again.",
     "markFailed": "The change to that day couldn’t be saved. Try again.",
-    "markUnavailable": "That can’t be changed. You can change only the last seven days of a repeatable task, and take a time back only from a day it was done.",
+    "markUnavailable": "That can’t be changed. You can change a repeatable task only for today and earlier days, and take a time back only from a day it was done.",
     "noTasks": "To add a repeatable task, select {button} below.",
     "noGoals": "To add a repeatable task, first start a goal. Go to {page}, then select {newGoal}.",
     "habitsOf": "Repeatable tasks of {goal}",
@@ -1238,7 +1243,7 @@
     "problems": {
       "invalid-amount": "Enter a number with at most {whole, number} digits before the decimal point and {decimals, number} after it.",
       "missing": "This tally is no longer available.",
-      "out-of-range": "Only the last seven days can be changed.",
+      "out-of-range": "Choose a day from 1970 to today.",
       "too-large": "That would make the day’s total too large."
     }
   },

@@ -11,11 +11,20 @@ import {
   markFloss,
   missedMorning,
 } from "#tests/runners/vitest/server/shared/health-morning-test-kit.ts";
-import { fromPassage, NOW } from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
+import {
+  addedAt,
+  fromHome,
+  fromPassage,
+  NOW,
+} from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
-import { checkOffAt } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
+import {
+  checkOffAt,
+  taskIdentity,
+} from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
 import { GLUTTON } from "#tests/shared/fight-view-test-kit.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
+import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
@@ -24,7 +33,7 @@ import { changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { goalMembers } from "@/server/shared/db/tables/goal-members.ts";
-import { addDays } from "@/shared/local-date.ts";
+import { addDays, localDate, startOfDate } from "@/shared/local-date.ts";
 
 const CHECK_OFF_DAMAGE = 2;
 
@@ -76,6 +85,52 @@ describe("a user's health", () => {
 
     expect(activity.health).toBe(damaged);
     expect((await readExperience(owner.id)).experience).toBe(experience);
+  });
+
+  test("an old day counts in the fight that it is part of, and a day before the fight doesn't", async () => {
+    const morningGoal = await missedMorning();
+    const { owner } = morningGoal;
+    const today = localDate(new Date(), "UTC");
+    const fightDays = 10;
+    const fightSince = startOfDate(addDays(today, -fightDays), "UTC");
+    await addedAt(morningGoal.goal, startOfDate(addDays(today, -2 * fightDays), "UTC"));
+    await healthFrom(owner, fightSince);
+    await seedFight(owner, GLUTTON.id, fightSince);
+    // One-off work doesn't hurt this monster, but keeps it from leaving.
+    const errands = await testData(owner).goal("Errands");
+    const errand = await testData(owner).task(errands, "Call the bank");
+    await checkOffAt(
+      owner,
+      errands,
+      taskIdentity(errand),
+      ...Array.from({ length: fightDays }, (_, day) => ({
+        at: startOfDate(addDays(today, day - fightDays), "UTC"),
+        timeZone: "UTC",
+      })),
+    );
+    async function markDay(daysAgo: number): Promise<void> {
+      const { kind } = await fromHome(owner, morningGoal, true, {
+        task: morningGoal.floss,
+        date: addDays(today, -daysAgo),
+      });
+
+      expect(kind).toBe("saved");
+    }
+    const damaged = MAX_HEALTH - fightDays * 2 * GLUTTON.missedRecurring;
+
+    await markDay(fightDays + 1);
+
+    await expect(readActivityNow(owner.id)).resolves.toMatchObject({
+      health: damaged,
+      skirmish: { hitPointsLeft: GLUTTON.hitPoints },
+    });
+
+    await markDay(fightDays - 1);
+
+    await expect(readActivityNow(owner.id)).resolves.toMatchObject({
+      health: damaged + GLUTTON.missedRecurring,
+      skirmish: { hitPointsLeft: GLUTTON.hitPoints - CHECK_OFF_DAMAGE },
+    });
   });
 
   test("a late recurring check-off takes back the damage for everyone", async () => {

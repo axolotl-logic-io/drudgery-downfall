@@ -4,7 +4,6 @@ import { readGoalTallies } from "#tests/shared/test-database/page-reads-test-kit
 import { writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
-import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
 import { addDays } from "@/shared/local-date.ts";
 import { increment, tallyOf, writing } from "./tally-test-kit.ts";
 
@@ -46,5 +45,5 @@ test("undoing an increment takes the amount off the day it was counted on, after
     { date: yesterday, total: "7.500000" },
     { date: today, total: "4.000000" },
   ]);
-  await expect(undo(addDays(today, -TALLY_DAYS))).resolves.toStrictEqual({ kind: "out-of-range" });
+  await expect(undo(addDays(today, 1))).resolves.toStrictEqual({ kind: "out-of-range" });
 });

@@ -36,6 +36,7 @@ const ACTION_NAMES = [
   "task.snooze",
   "task.end-snoozes",
   "task.mark-period",
+  "task.change-finish-day",
   "essay.create",
   "essay.change",
   "essay.move",

@@ -8,7 +8,8 @@ import { passageOpenTo, taskOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { saveChange } from "@/server/shared/db/save-change.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
-import { AMOUNT_WHOLE_DIGITS, TALLY_DAYS } from "@/shared/constants/tallies.ts";
+import { AMOUNT_WHOLE_DIGITS } from "@/shared/constants/tallies.ts";
+import { EARLIEST_DAY } from "@/shared/constants/time.ts";
 
 type TallyRefusal = "missing" | "out-of-range" | "too-large";
 type TallyResult = SavedTallyDay | { readonly kind: TallyRefusal };
@@ -41,6 +42,7 @@ function dayWrite(change: TallyChange): DayWrite {
   };
 }
 
+/** Changes a tally's total for today or an earlier day. */
 function writeTallyDay(
   user: UserId,
   goalId: GoalId,
@@ -52,14 +54,15 @@ function writeTallyDay(
     if ((await lockGoals(tx, user, [goalId])) === undefined) {
       return { kind: "missing" };
     }
+    // Postgres can't read every day that the request can hold, such as one in the year 0.
+    if (change.kind !== "increment" && change.date < EARLIEST_DAY) {
+      return { kind: "out-of-range" };
+    }
     const tally = tx.$with("tally").as(
       tx
         .select({
           date: date.as("date"),
-          isInRange:
-            sql<boolean>`${date} between ${GOAL_TODAY} - ${TALLY_DAYS - 1}::int and ${GOAL_TODAY}`.as(
-              "is_in_range",
-            ),
+          isInRange: sql<boolean>`${date} <= ${GOAL_TODAY}`.as("is_in_range"),
         })
         .from(tasks)
         .innerJoin(passages, eq(passages.id, tasks.passageId))

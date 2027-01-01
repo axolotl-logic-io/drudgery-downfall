@@ -13,6 +13,7 @@ import { writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
+import { EARLIEST_DAY } from "@/shared/constants/time.ts";
 import { addDays } from "@/shared/local-date.ts";
 import { increment, tallyOf, writing } from "./tally-test-kit.ts";
 
@@ -61,7 +62,7 @@ describe("tally passages", () => {
     expect((await tallyOf(owner, goal))?.days.at(-1)?.total).toBe("123456789012.123456");
   });
 
-  test("only the last seven days change, and a day's total stays below a trillion", async () => {
+  test("any day from the earliest to today can change, and a day's total stays below a trillion", async () => {
     const { owner, goal, words } = await writing();
     const today = (await readGoalTallies(owner.id, goal.id))?.today ?? "";
     function set(date: string, amount: string): ReturnType<typeof writeTallyDay> {
@@ -74,12 +75,14 @@ describe("tally passages", () => {
     }
 
     await expect(set(addDays(today, 1), "1")).resolves.toStrictEqual({ kind: "out-of-range" });
-    await expect(set(addDays(today, -TALLY_DAYS), "1")).resolves.toStrictEqual({
+    await expect(set(addDays(EARLIEST_DAY, -1), "1")).resolves.toStrictEqual({
       kind: "out-of-range",
     });
-    await expect(set(addDays(today, 1 - TALLY_DAYS), "1")).resolves.toMatchObject({
-      kind: "saved",
-    });
+    await expect(set("0000-01-01", "1")).resolves.toStrictEqual({ kind: "out-of-range" });
+    const old = addDays(today, -10 * TALLY_DAYS);
+    for (const date of [EARLIEST_DAY, old]) {
+      await expect(set(date, "1")).resolves.toStrictEqual({ kind: "saved", date });
+    }
 
     await expect(set(today, "999999999999")).resolves.toMatchObject({
       kind: "saved",

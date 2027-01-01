@@ -12,8 +12,15 @@ const SECONDS_PER_DAY: number = SECONDS_PER_HOUR * HOURS_PER_DAY;
 const MS_PER_HOUR: number = MS_PER_MINUTE * MINUTES_PER_HOUR;
 const MS_PER_DAY: number = MS_PER_HOUR * HOURS_PER_DAY;
 
+/**
+ * The first day that someone can record work on. A mistyped year would otherwise
+ * add thousands of empty weeks to a goal's history. Messages name this year.
+ */
+const EARLIEST_DAY = "1970-01-01";
+
 export {
   DAYS_PER_WEEK,
+  EARLIEST_DAY,
   MINUTES_PER_HOUR,
   MONTHS_PER_YEAR,
   MS_PER_DAY,
