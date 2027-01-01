@@ -654,8 +654,7 @@
     "sending": "Sending…",
     "sendFailed": "The link couldn’t be sent. Try again.",
     "needsEmail": "Enter your email address, such as name@example.com.",
-    "checkEmail": "Check your email for a sign-in link. It works for {minutes, number} minutes.",
-    "signUpLink": "Sign up"
+    "checkEmail": "Check your email for a sign-in link. It works for {minutes, number} minutes."
   },
   "loginEmail": {
     "subject": "Your sign-in link for Drudgery's Downfall",
@@ -828,12 +827,6 @@
   "settings": {
     "heading": "Settings",
     "security": "Security"
-  },
-  "signup": {
-    "title": "Sign up",
-    "intro": "Create your account with an emailed link. Enter your email address to get started.",
-    "signInPrompt": "Already have an account?",
-    "signInLink": "Sign in"
   },
   "site": {
     "breadcrumbSeparator": "/",

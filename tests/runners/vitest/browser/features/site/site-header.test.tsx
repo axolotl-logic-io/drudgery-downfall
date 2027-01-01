@@ -19,6 +19,7 @@ import {
   listQuickAddGoalsAction,
   saveQuickAddAction,
 } from "@/actions/features/quick-add/quick-add-actions.ts";
+import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 import { QuickAdd } from "@/web/features/quick-add/quick-add.tsx";
 import type { Breadcrumb } from "@/web/features/site/breadcrumb.ts";
 import { PageHeader, SiteLinks } from "@/web/features/site/page-header.tsx";
@@ -84,6 +85,17 @@ describe("site header", () => {
 
       await expect.element(sitePanel.trigger()).toHaveAttribute("aria-expanded", "false");
       expect(sitePanel.trigger().element()).toHaveFocus();
+    });
+
+    test("gives someone signed out one link, to sign in or sign up", async () => {
+      await render(<PageHeader panel={<SitePanel links={<SiteLinks signedIn={false} />} />} />);
+      await sitePanel.open();
+      const you = sitePanel.dialog().getByRole(...named("list", t("sitePanel.youLabel")));
+      const links = you.getByRole("link").elements();
+
+      expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toStrictEqual([
+        [t("login.title"), SIGN_IN_PATH],
+      ]);
     });
 
     describe("docked over the page", () => {

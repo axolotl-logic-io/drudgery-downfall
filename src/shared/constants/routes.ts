@@ -14,8 +14,6 @@ const STORE_PATH = "/store";
 const SETTINGS_PATH = "/settings";
 const CREDITS_PATH = "/credits";
 
-const SIGN_UP_PATH = "/signup";
-
 const SIGN_IN_LINK_PATH = "/login/link";
 const SIGN_IN_DESTINATION_PARAMETER = "next";
 // Chooses only what a link that no longer works says. The token alone decides
@@ -38,7 +36,6 @@ export {
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_LINK_PATH,
   SIGN_IN_PATH,
-  SIGN_UP_PATH,
   SKIRMISHES_PATH,
   STORE_PATH,
 };

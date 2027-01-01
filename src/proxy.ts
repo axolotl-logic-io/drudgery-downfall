@@ -8,17 +8,11 @@ import {
   PAGE_ADDRESS_HEADER,
   SIGN_IN_LINK_PATH,
   SIGN_IN_PATH,
-  SIGN_UP_PATH,
   SKIRMISHES_PATH,
 } from "@/shared/constants/routes.ts";
 import { TIMER_PATH } from "@/shared/constants/timer.ts";
 
-const PUBLIC_PATHS: ReadonlySet<string> = new Set([
-  SIGN_IN_PATH,
-  CREDITS_PATH,
-  SIGN_UP_PATH,
-  SIGN_IN_LINK_PATH,
-]);
+const PUBLIC_PATHS: ReadonlySet<string> = new Set([SIGN_IN_PATH, CREDITS_PATH, SIGN_IN_LINK_PATH]);
 
 function isPublicPath(pathname: string): boolean {
   return (
