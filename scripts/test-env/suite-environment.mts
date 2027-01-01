@@ -20,10 +20,14 @@ type SuiteEnvironment = Record<
 
 const TEST_SESSION_SECRET = "test-only-session-secret-not-for-any-real-site";
 
-function suiteEnvironment(suite: Suite, runId: string = crypto.randomUUID()): SuiteEnvironment {
+function suiteEnvironment(
+  suite: Suite,
+  root: string,
+  runId: string = crypto.randomUUID(),
+): SuiteEnvironment {
   return {
     APP_ORIGIN: "http://localhost:3494",
-    DATABASE_URL: localDatabase(suite).url,
+    DATABASE_URL: localDatabase(suite, root).url,
     EMAIL_TRANSPORT: "outbox",
     EMAIL_OUTBOX_DIR: `test-email-outbox/${suite}/${runId}`,
     SESSION_SECRET: TEST_SESSION_SECRET,
@@ -33,8 +37,8 @@ function suiteEnvironment(suite: Suite, runId: string = crypto.randomUUID()): Su
   };
 }
 
-function applySuiteEnvironment(suite: Suite, runId: string): void {
-  updateProcessEnvironment(suiteEnvironment(suite, runId));
+function applySuiteEnvironment(suite: Suite, root: string, runId: string): void {
+  updateProcessEnvironment(suiteEnvironment(suite, root, runId));
 }
 
 function playwrightRunId(): string {
@@ -60,11 +64,11 @@ function playwrightCertificatePath(): string {
   return certificatePath;
 }
 
-function checkSuiteEnvironment(): void {
+function checkSuiteEnvironment(root: string): void {
   const databaseUrl = processSetting("databaseUrl");
   const emailTransport = processSetting("emailTransport");
   const suites: readonly Suite[] = ["server", "playwright"];
-  const isSuiteDatabase = suites.some((suite) => localDatabase(suite).url === databaseUrl);
+  const isSuiteDatabase = suites.some((suite) => localDatabase(suite, root).url === databaseUrl);
   if (!isSuiteDatabase || emailTransport !== "outbox") {
     throw new Error(
       "These tests run only with their suite's settings: run them through npx vitest run --project server or npx playwright test.",

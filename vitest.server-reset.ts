@@ -1,11 +1,12 @@
 import type { TestProject } from "vitest/node";
 import { startTestClock } from "#tests/runners/vitest/server/shared/server-clock-test-kit.ts";
+import { ROOT } from "@/cli/base/repository-root.mts";
 import { holdDatabase } from "@/cli/drudgery-db/shared/database-lock.ts";
 import { localDatabase } from "@/cli/drudgery-db/shared/database-names.mts";
-import { resetDatabase } from "@/cli/drudgery-db/shared/local-databases.ts";
+import { dropDatabase, resetDatabase } from "@/cli/drudgery-db/shared/local-databases.ts";
 
 export default async function setup(project: TestProject): Promise<() => Promise<void>> {
-  const database = localDatabase("server");
+  const database = localDatabase("server", ROOT);
   const hold = await holdDatabase(database);
   try {
     await resetDatabase(database);
@@ -14,5 +15,11 @@ export default async function setup(project: TestProject): Promise<() => Promise
     await hold.release();
     throw error;
   }
-  return hold.release;
+  return async () => {
+    try {
+      await dropDatabase(database);
+    } finally {
+      await hold.release();
+    }
+  };
 }

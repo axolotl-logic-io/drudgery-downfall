@@ -33,13 +33,13 @@ const DATABASE_COMMANDS: readonly Command[] = [
       parser.positional("DATABASE", {
         choices: DATABASE_ROLES,
         default: "dev" as const,
-        describe: "The database to empty. dev is this checkout's development database",
+        describe: "Which of this checkout's databases to empty",
       }),
     run: ({ DATABASE: role }) => resetRole(role),
   }),
   command({
     command: "cleanup",
-    describe: "List the development databases of worktrees that no longer exist",
+    describe: "List the development and test databases of worktrees that no longer exist",
     builder: (parser: Parser) =>
       parser.option("drop", { type: "boolean", describe: "Drop the listed databases" }),
     run: ({ drop }) => cleanUp(drop === true),

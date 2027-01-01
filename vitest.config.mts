@@ -146,7 +146,7 @@ const browserProjects: TestProjectInlineConfiguration[] = [
   }),
 ];
 
-const serverEnvironment = suiteEnvironment("server");
+const serverEnvironment = suiteEnvironment("server", ROOT);
 serverEnvironment.EMAIL_OUTBOX_DIR = `${ROOT}/${serverEnvironment.EMAIL_OUTBOX_DIR}`;
 
 const serverProject: TestProjectInlineConfiguration = {
