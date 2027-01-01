@@ -60,7 +60,6 @@ const SKIRMISH_VIEW: SkirmishView = {
     },
   ],
   outcome: undefined,
-  lastHitBy: undefined,
   readAt: minutesIn(10),
 };
 
@@ -88,7 +87,6 @@ const WON_VIEW: SkirmishView = {
   hitPointsLeft: 0,
   log: [...SKIRMISH_VIEW.log, { kind: "slain", by: JUNIPER, at: minutesIn(9) }],
   outcome: "slaying",
-  lastHitBy: JUNIPER,
 };
 
 const HOST: SkirmishViewer = {

@@ -127,7 +127,7 @@ function StreamEnding({
   return (
     <div>
       <h2 className="font-heading text-stream-link font-semibold text-primary">{heading}</h2>
-      <p>{text}</p>
+      {text !== undefined && <p>{text}</p>}
     </div>
   );
 }

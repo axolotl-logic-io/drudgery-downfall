@@ -1064,8 +1064,6 @@
     },
     "ended": {
       "won": "The {monster} is dead",
-      "wonBy": "{fighter} dealt the last hit in round {round, number}. Every fighter gets the same prize.",
-      "wonByNobody": "Every fighter gets the same prize.",
       "over": "The fight ended",
       "idle": "Nobody hurt the {monster} for {rounds, number} rounds.",
       "youFled": "You fled from the {monster}, so the fight ended for everyone.",
