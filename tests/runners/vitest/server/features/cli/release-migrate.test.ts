@@ -13,8 +13,8 @@ import {
   subprocesses,
 } from "#tests/runners/vitest/shared/subprocess-test-kit.mts";
 import { ensureScratchDirectory, scratchDirectory } from "#tests/shared/scratch-directory.mts";
+import { scratchDatabase } from "#tests/shared/test-database/scratch-database.ts";
 import { ROOT } from "@/cli/base/repository-root.mts";
-import { scratchDatabase } from "@/cli/drudgery-db/shared/database-names.mts";
 import { dropDatabase, resetDatabase } from "@/cli/drudgery-db/shared/local-databases.ts";
 import { applyMigrations, migrationState } from "@/cli/shared/migrations.ts";
 import { openPool } from "@/server/shared/db/client.ts";

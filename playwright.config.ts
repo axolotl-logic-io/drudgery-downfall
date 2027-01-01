@@ -23,6 +23,7 @@ import {
 
 const CPUS_PER_WORKER = 2;
 const SERVER_START_TIMEOUT_MS = 180_000;
+const SERVER_STOP_TIMEOUT_MS = 15_000;
 const runId = playwrightRunId();
 const runDirectory = `playwright-runs/${runId}`;
 
@@ -53,7 +54,7 @@ function runSettings(): RunSettings {
   return LOCAL_RUN;
 }
 
-applySuiteEnvironment("playwright", runId);
+applySuiteEnvironment("playwright", __dirname, runId);
 
 const run = runSettings();
 
@@ -70,6 +71,8 @@ function testWebServers(): NonNullable<PlaywrightTestConfig["webServer"]> {
     stderr: "pipe",
     reuseExistingServer: false,
     timeout: SERVER_START_TIMEOUT_MS,
+    // Gives the site's script time to drop its database.
+    gracefulShutdown: { signal: "SIGTERM", timeout: SERVER_STOP_TIMEOUT_MS },
     env: serverEmailEnvironment,
   } as const;
   return [

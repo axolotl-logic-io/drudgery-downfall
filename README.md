@@ -29,11 +29,13 @@ The site runs at <http://localhost:3000>. To sign in, run `npx drudgery-db sign-
 
 The first link for the developer account makes the account and fills it with sample data. Later links leave the account as it is. To get fresh sample data, run `npx drudgery-db reset`, which erases everything in the checkout's database, then `npx drudgery-db sign-in-link`. To try signing up instead, run `npx drudgery-db sign-in-link EMAIL` with an address that has no account: `EMAIL` is that address.
 
-## Development databases
+## Local databases
 
 Each checkout has its own development database. The main checkout uses `pb_dev`. Every other git worktree starts with an empty one.
 
 `npx drudgery-db setup`, `npm run dev` and `npx drudgery-db sign-in-link` migrate the checkout's database first. The database can have a migration that the checkout lacks or has changed, for example after you switch branches. In a worktree, the command then erases the database and migrates it afresh. In the main checkout, the command stops and keeps the data. To erase the data yourself, run `npx drudgery-db reset`.
+
+Each checkout also has its own test databases, so different worktrees can run the same tests at the same time. One test server holds them all. The server and Playwright tests make their database when they start, and drop it when they end. Within a checkout, only one run of each can go at a time.
 
 To list the databases of worktrees that no longer exist, run `npx drudgery-db cleanup`. To drop them, run `npx drudgery-db cleanup --drop`.
 

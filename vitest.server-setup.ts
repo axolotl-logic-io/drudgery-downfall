@@ -14,11 +14,14 @@ import {
   endTestSession,
 } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { deleteTestUsers } from "#tests/shared/test-database/user-test-kit.ts";
+import { ROOT } from "@/cli/base/repository-root.mts";
 import { closeDb } from "@/server/shared/db/client.ts";
 
 setTestClock(inject("testClockOffset"));
 
-beforeAll(checkSuiteEnvironment);
+beforeAll(() => {
+  checkSuiteEnvironment(ROOT);
+});
 
 const zoteroOrigin = inject("zoteroOrigin");
 vi.stubEnv("ZOTERO_API_ORIGIN", zoteroOrigin);

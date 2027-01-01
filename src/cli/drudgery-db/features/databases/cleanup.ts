@@ -3,6 +3,7 @@ import { ROOT } from "@/cli/base/repository-root.mts";
 import {
   developmentDatabase,
   type LocalDatabase,
+  localDatabase,
 } from "@/cli/drudgery-db/shared/database-names.mts";
 import {
   abandonedDatabases,
@@ -10,11 +11,11 @@ import {
   withAdvice,
 } from "@/cli/drudgery-db/shared/local-databases.ts";
 
-async function cleanUpDatabases(
-  database: LocalDatabase,
-  shouldDrop: boolean,
-): Promise<LocalDatabase[]> {
-  const abandoned = await abandonedDatabases(database);
+async function cleanUpDatabases(shouldDrop: boolean): Promise<LocalDatabase[]> {
+  const abandoned = [
+    ...(await abandonedDatabases(developmentDatabase(ROOT))),
+    ...(await abandonedDatabases(localDatabase("server", ROOT))),
+  ];
   if (shouldDrop) {
     for await (const each of abandoned) {
       await dropDatabase(each);
@@ -25,7 +26,7 @@ async function cleanUpDatabases(
 
 function cleanupText(abandoned: readonly LocalDatabase[], wereDropped: boolean): string {
   if (abandoned.length === 0) {
-    return "Every worktree with a development database still exists.";
+    return "Every worktree with a local database still exists.";
   }
   const lines = abandoned.map(
     ({ name, checkout }) =>
@@ -39,9 +40,9 @@ function cleanupText(abandoned: readonly LocalDatabase[], wereDropped: boolean):
 
 async function cleanUp(shouldDrop: boolean): Promise<CommandAnswer> {
   const abandoned = await withAdvice(
-    "The development database server is unavailable: check that Docker is running, then run npx drudgery-db up.",
+    "A database server is unavailable: check that Docker is running, then run npx drudgery-db up.",
     "cleanup",
-    () => cleanUpDatabases(developmentDatabase(ROOT), shouldDrop),
+    () => cleanUpDatabases(shouldDrop),
   );
   return {
     text: cleanupText(abandoned, shouldDrop),
@@ -52,4 +53,4 @@ async function cleanUp(shouldDrop: boolean): Promise<CommandAnswer> {
   };
 }
 
-export { cleanUp, cleanUpDatabases };
+export { cleanUp };

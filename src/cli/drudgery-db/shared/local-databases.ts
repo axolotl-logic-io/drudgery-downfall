@@ -5,9 +5,9 @@ import { applyMigrations } from "@/cli/shared/migrations.ts";
 import { printFailure } from "@/server/shared/errors/print-failure.ts";
 import {
   isLocalDatabaseName,
+  isWorktreeDatabaseName,
   type LocalDatabase,
   SERVER_VERSION,
-  worktreeDatabaseName,
 } from "./database-names.mts";
 
 const MAINTENANCE_DATABASE = "postgres";
@@ -126,7 +126,7 @@ async function abandonedDatabases(database: LocalDatabase): Promise<LocalDatabas
     return rows
       .filter(
         ({ name, checkout }) =>
-          name === worktreeDatabaseName(checkout) &&
+          isWorktreeDatabaseName(name, checkout) &&
           statSync(checkout, { throwIfNoEntry: false }) === undefined,
       )
       .map(({ name, checkout }) => ({

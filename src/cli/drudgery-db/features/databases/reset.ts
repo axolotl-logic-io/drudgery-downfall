@@ -19,7 +19,7 @@ async function resetTestDatabase(database: LocalDatabase): Promise<void> {
 }
 
 async function resetRole(role: DatabaseRole): Promise<CommandAnswer> {
-  const database = role === "dev" ? developmentDatabase(ROOT) : localDatabase(role);
+  const database = role === "dev" ? developmentDatabase(ROOT) : localDatabase(role, ROOT);
   await withAdvice(
     `The ${role} database wasn't reset: check that Docker is running, then run npx drudgery-db up.`,
     "reset",
