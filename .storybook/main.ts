@@ -3,6 +3,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { type InlineConfig, mergeConfig } from "vite";
 import { compiledReactPlugin } from "./compiled-react-plugin.mts";
 import { NEXT_INTL_SERVER } from "./next-intl-server-alias.mts";
+import { reviewListPlugin } from "./review-list.mts";
 import { mockServerActionsPlugin } from "./server-actions-plugin.mts";
 
 // Storybook's Next.js framework redirects "react" to a file, which breaks the
@@ -27,6 +28,7 @@ export default defineMain({
           caller: "story",
         }),
         tailwindcss(),
+        reviewListPlugin(),
       ],
       resolve: { alias: [COMPILER_RUNTIME, NEXT_INTL_SERVER] },
     });

@@ -45,6 +45,14 @@ To see every database command, such as the one that writes a migration, run `npx
 
 To run one group of tests, name its Vitest project: `node`, `shell`, `server`, `browser*`, or `storybook`. For example, run `npx vitest run --project server`.
 
+## Review changed stories
+
+To mark stories as needing review, run `npx needs-review NOTE STORY_ID...` in the checkout that runs Storybook. `NOTE` says what to look at. `STORY_ID` is the end of a story's address in Storybook, such as `pages-home--default`.
+
+Storybook's sidebar then shows a question mark beside each of those stories. After you look at one, select **Mark as reviewed** above it. If the story changes again, run the command again.
+
+The list and your marks are in `.storybook/review-list.json`, which Git ignores. Each checkout has its own. To clear them, delete the file.
+
 ## Run other commands
 
 The npm scripts are only `dev`, `build`, `storybook`, `lint`, and `test`. `npm run storybook` shows the stories. Run everything else with `npx`, from any folder in the checkout. For example, `npx biome format --write` formats the code.
@@ -108,7 +116,7 @@ src/
     features/
 
 messages/           the words people read
-scripts/            the servers that the tests use
+scripts/            the servers that the tests use, and small programs
 lint/               checks that npm has no package for
 tools/              the commands that npx runs, mostly links to src/cli/
 drizzle/            database migrations
