@@ -9,6 +9,7 @@ import {
   sketch,
   square,
 } from "#tests/runners/vitest/browser/shared/inbox-test-kit.tsx";
+import { closeNotification } from "#tests/runners/vitest/browser/shared/notification-locator-test-kit.ts";
 import { quickAdd } from "#tests/runners/vitest/browser/shared/parts/quick-add/browser.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { boxOf } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
@@ -27,12 +28,11 @@ import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-cha
 import { sampleRecord } from "#tests/shared/home-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { listQuickAddGoalsAction } from "@/actions/features/quick-add/quick-add-actions.ts";
 import { markHabitDayAction } from "@/actions/features/streaks/streak-actions.ts";
 import { GOALS_PATH, NEW_GOAL_PATH } from "@/shared/constants/routes.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
-import { dayName, dayOfMonth } from "@/web/shared/utils/calendar-days.ts";
+import { dayOfMonth } from "@/web/shared/utils/calendar-days.ts";
 
 const CALL = "Call grandma";
 const EARLIER = "2026-11-23";
@@ -61,7 +61,7 @@ function choice(name: "addTime" | "takeTime"): Locator {
 }
 
 describe("counting a habit in the Inbox", () => {
-  test("adding a time to today shows at once, keeps the focus, and offers Undo", async () => {
+  test("adding a time to today shows at once and keeps the focus, without a notification", async () => {
     const mark = holdAction(vi.mocked(markHabitDayAction));
     await renderInSite(homeInbox(itemsOf(SKETCH_HOME)));
 
@@ -75,20 +75,9 @@ describe("counting a habit in the Inbox", () => {
 
     mark.answer(SAVED);
 
-    await expect.element(page.getByText(t("schedule.timeAdded"))).toBeVisible();
-
-    const undo = holdAction(vi.mocked(changeTaskAction));
-    await button(t("passages.undo")).click();
-
-    await expect(undo.called).resolves.toStrictEqual([
-      {
-        goalId: STREAK_GOAL.id,
-        passageId: STREAK_PASSAGE.id,
-        change: { kind: "undo", version: 1 },
-      },
-    ]);
-
-    undo.answer({ kind: "saved" });
+    // The items still have the old count, so it comes back once the save has ended.
+    await expect.element(sketch(0)).toBeVisible();
+    await expect.element(closeNotification()).not.toBeInTheDocument();
   });
 
   test("a day with no times asks first, and has no time to remove", async () => {
@@ -153,7 +142,7 @@ describe("counting a habit in the Inbox", () => {
 
     mark.answer(SAVED);
 
-    await expect.element(page.getByText(t("schedule.timeAdded"))).toBeVisible();
+    await expect.element(sketch(0)).toBeVisible();
 
     await rerender(homeInbox(BOTH_DONE.toReversed()));
 
@@ -163,7 +152,7 @@ describe("counting a habit in the Inbox", () => {
 });
 
 describe("a habit's last seven days in the Inbox", () => {
-  test("adding a time to an earlier day offers Undo", async () => {
+  test("adding a time to an earlier day opens no notification", async () => {
     const mark = holdAction(vi.mocked(markHabitDayAction));
     await renderInSite(homeInbox(BOTH));
     await square(SKETCH, EARLIER, 0).click();
@@ -176,10 +165,8 @@ describe("a habit's last seven days in the Inbox", () => {
 
     mark.answer(SAVED);
 
-    await expect
-      .element(page.getByText(t("schedule.timeAddedOn", { day: dayName(EARLIER) })))
-      .toBeVisible();
-    await expect.element(button(t("passages.undo"))).toBeVisible();
+    await expect.element(square(SKETCH, EARLIER, 0)).toBeVisible();
+    await expect.element(closeNotification()).not.toBeInTheDocument();
   });
 
   test("a day it was already done can lose its time", async () => {
@@ -195,9 +182,8 @@ describe("a habit's last seven days in the Inbox", () => {
 
     mark.answer(SAVED);
 
-    await expect
-      .element(page.getByText(t("schedule.timeTakenOn", { day: dayName(ALREADY_DONE) })))
-      .toBeVisible();
+    await expect.element(square(SKETCH, ALREADY_DONE, 1)).toBeVisible();
+    await expect.element(closeNotification()).not.toBeInTheDocument();
   });
 
   test("each goal has a table with its name, its own date today, and its habits", async () => {

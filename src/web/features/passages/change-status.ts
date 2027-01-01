@@ -4,6 +4,7 @@ import type { Translate } from "@/i18n/translate.ts";
 import { itemWords } from "@/web/features/passages/item-words.ts";
 import { otherTaskKind } from "@/web/features/passages/other-task-list.ts";
 
+/** What to say after a change. One that shows in place, and that people can reverse there, says nothing. */
 function changeStatus(t: Translate, change: TaskChange, kind: PassageKind): string | undefined {
   const words = itemWords(kind);
   const other = otherTaskKind(kind);
@@ -13,12 +14,8 @@ function changeStatus(t: Translate, change: TaskChange, kind: PassageKind): stri
   switch (change.kind) {
     case "move":
     case "place":
-      return undefined;
     case "check":
-      if (kind !== "habit") {
-        return undefined;
-      }
-      return t(change.checkedOff ? "schedule.timeAdded" : "schedule.timeTaken");
+      return undefined;
     case "split":
       return t(`${words}.taskSplit`, { count: change.texts.length });
     case "add":

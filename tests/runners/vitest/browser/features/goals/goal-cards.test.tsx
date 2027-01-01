@@ -2,6 +2,7 @@ import type { ComponentProps, JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { closeNotification } from "#tests/runners/vitest/browser/shared/notification-locator-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import {
   sampleGoalId,
@@ -18,7 +19,7 @@ import {
 } from "#tests/shared/home-test-kit.ts";
 import { samplePassage } from "#tests/shared/passage-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { containing, named } from "#tests/shared/stable/named.ts";
+import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { markHabitDayAction } from "@/actions/features/streaks/streak-actions.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
@@ -26,6 +27,7 @@ import type { GoalStatus } from "@/domain/features/goals/goal-status.ts";
 import { goalSuggestions } from "@/rules/features/goals/goal-suggestions.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { GoalCards } from "@/web/features/goals/goal-cards.tsx";
+import { dayName } from "@/web/shared/utils/calendar-days.ts";
 
 const TODAY = "2026-12-23";
 const HABITS = samplePassage({ id: samplePassageId(), name: null, type: "habit" });
@@ -107,6 +109,12 @@ function seedsBox(checkedOff: boolean): Locator {
       "checkbox",
       t("passages.toggle", { text: SEEDS.text, checkedOff: String(checkedOff) }),
     ),
+  );
+}
+
+function walkDay(count: number): Locator {
+  return card(LIFE).getByRole(
+    ...named("button", t("goalHistory.square", { habit: WALK.text, day: dayName(TODAY), count })),
   );
 }
 
@@ -224,13 +232,11 @@ describe("working on a suggestion", () => {
     await expect.element(seedsBox(false)).not.toBeChecked();
   });
 
-  test("adding a time to a habit saves it for today, and offers Undo", async () => {
+  test("adding a time to a habit saves it for today, without a notification", async () => {
     const mark = holdAction(vi.mocked(markHabitDayAction));
     await renderInSite(cards([LIFE], SUGGESTIONS));
 
-    await card(LIFE)
-      .getByRole(...named("button", containing(WALK.text)))
-      .click();
+    await walkDay(0).click();
     await page.getByRole(...named("menuitem", t("goalHistory.addTime"))).click();
 
     await expect(mark.called).resolves.toStrictEqual([
@@ -239,8 +245,9 @@ describe("working on a suggestion", () => {
 
     mark.answer(savedWithHistory(LIFE.id, HABITS.id, 1));
 
-    await expect.element(page.getByText(t("schedule.timeAdded"))).toBeVisible();
-    await expect.element(page.getByRole(...named("button", t("passages.undo")))).toBeVisible();
+    // The cards still have the old count, so it comes back once the save has ended.
+    await expect.element(walkDay(0)).toBeVisible();
+    await expect.element(closeNotification()).not.toBeInTheDocument();
   });
 
   test("leaves each card where it was, though the goal is now the newest one", async () => {

@@ -45,14 +45,14 @@ function HabitRow({
   HabitChanges & {
     readonly record: HabitRecord;
     readonly dates: readonly LocalDate[];
-    readonly onMark: (change: Mark, today: LocalDate) => void;
+    readonly onMark: (change: Mark) => void;
   }): JSX.Element {
   const t = useTranslations();
   const { habit } = record;
   const { id, text, taskNumber } = habit;
   function change(date: LocalDate, done: boolean): void {
     if (taskNumber !== null) {
-      onMark({ goalId: goal.id, number: taskNumber, date, done }, today);
+      onMark({ goalId: goal.id, number: taskNumber, date, done });
     }
   }
   return (
@@ -111,7 +111,7 @@ function GoalHabits({
 }: HabitChanges &
   Pick<ComponentProps<typeof ReorderableTable>, "onMove"> & {
     readonly goal: HabitGoal;
-    readonly onMark: (change: Mark, today: LocalDate) => void;
+    readonly onMark: (change: Mark) => void;
   }): JSX.Element {
   const t = useTranslations();
   const dates = datesUpTo(today, STREAK_TABLE_DAYS);

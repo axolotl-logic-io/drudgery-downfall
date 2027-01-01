@@ -56,7 +56,7 @@ function ItemPage({
     { item: saved, history: savedHistory },
     withDay,
   );
-  const mark = useHabitDays(goalId, item.taskNumber, today, (date, done) => {
+  const mark = useHabitDays(goalId, item.taskNumber, (date, done) => {
     showDay({ date, done, today });
   });
   const { type: kind } = passage;

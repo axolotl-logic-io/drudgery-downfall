@@ -32,6 +32,7 @@ function EssayPage({
     folded,
     toggle,
     busy,
+    announcement,
     submit,
     mode,
     open,
@@ -104,6 +105,9 @@ function EssayPage({
               />
             ))}
           </ReorderableList>
+          <span className="sr-only" aria-live="polite">
+            {announcement}
+          </span>
         </div>
       </div>
       <OutlineDock

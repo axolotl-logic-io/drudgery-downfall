@@ -473,7 +473,6 @@
     "putBack": "Put back",
     "putBackNamed": "Put back {text}",
     "isBack": "{text} is back with your unfinished subgoals.",
-    "dayChanged": "{text} now shows as finished on {day}.",
     "addTime": "Add 1",
     "takeTime": "Remove 1",
     "square": "{habit}, {day}, {count, plural, =0 {not done} one {done # time} other {done # times}}",
@@ -1247,14 +1246,9 @@
       "task": "you check it off",
       "essay": "you write in it that day"
     },
-    "timeAdded": "Added one time.",
-    "timeTaken": "Took back one time.",
     "addTime": "Add one time: {text}",
     "takeTime": "Take back one time: {text}",
     "today": "today",
-    "timesToday": "{count, plural, =0 {Not done today} one {Done once today} other {Done # times today}}",
-    "timeAddedOn": "Added one time on {day}.",
-    "timeTakenOn": "Took back one time on {day}.",
-    "saved": "Schedule saved."
+    "timesToday": "{count, plural, =0 {Not done today} one {Done once today} other {Done # times today}}"
   }
 }

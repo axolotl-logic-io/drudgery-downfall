@@ -24,7 +24,6 @@ import { usePanelLocation } from "@/web/shared/use-panel-location.ts";
 const CHANGE_NOTICES = {
   add: "essay.sectionAdded",
   rename: "essay.sectionRenamed",
-  move: "essay.moved",
 } as const;
 
 function changedParent(change: OutlineChange): NodeId | null | undefined {
@@ -42,6 +41,8 @@ interface OutlineEdit {
   readonly folded: ReadonlySet<string>;
   readonly toggle: (id: NodeId) => void;
   readonly busy: boolean;
+  /** What a screen reader says about the last move, which others can see. */
+  readonly announcement: string;
   readonly submit: (change: OutlineChange) => void;
   readonly mode: OutlineDialogMode | undefined;
   readonly open: (dialog: OutlineDialogMode) => void;
@@ -61,6 +62,7 @@ function useOutlineEdit(
   const { busy: saving, run } = useAction(t("essay.failed"));
   const { folds, toggle, openTo } = useOutlineFolds(foldsKey);
   const [mode, setMode] = useState<OutlineDialogMode>();
+  const [announcement, setAnnouncement] = useState("");
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const [movePreviewState, preview] = useOptimistic<
@@ -104,12 +106,13 @@ function useOutlineEdit(
           }),
       };
     }
-    if (change.kind === "remove" || change.kind === "undo") {
+    if (change.kind === "remove" || change.kind === "undo" || change.kind === "move") {
       return undefined;
     }
     return { message: t(CHANGE_NOTICES[change.kind]) };
   }
   async function save(change: OutlineChange): Promise<void> {
+    setAnnouncement("");
     await run(() => changeOutlineAction({ ...address, change }), {
       show: () => {
         if (change.kind === "move") {
@@ -122,6 +125,9 @@ function useOutlineEdit(
           openTo(outline.nodes, parent);
         }
         setMode(undefined);
+        if (change.kind === "move") {
+          setAnnouncement(t("essay.moved"));
+        }
       },
       notice: (saved: SavedOutline): ActionNotice | undefined => noticeOf(change, saved),
     });
@@ -152,6 +158,7 @@ function useOutlineEdit(
     folded,
     toggle,
     busy,
+    announcement,
     submit,
     mode,
     open,

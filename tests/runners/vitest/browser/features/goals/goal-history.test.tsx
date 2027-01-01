@@ -3,6 +3,7 @@ import { type Locator, page, userEvent } from "vitest/browser";
 import { HISTORY as SAMPLE } from "#storybook/shared/goal-history.ts";
 import { HABIT, HABITS, TASKS, TODAY } from "#storybook/shared/passages.ts";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { closeNotification } from "#tests/runners/vitest/browser/shared/notification-locator-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
@@ -87,9 +88,8 @@ async function takeBack(date: string): Promise<void> {
 }
 
 describe("a day of a repeatable task", () => {
-  test("an empty day takes one time at once, and Undo takes it back", async () => {
+  test("an empty day takes one time at once, without a notification", async () => {
     const mark = holdAction(vi.mocked(markHabitDayAction));
-    const undo = holdAction(vi.mocked(changeTaskAction));
     await renderHistory();
     await square(TODAY, 0).click();
 
@@ -98,18 +98,11 @@ describe("a day of a repeatable task", () => {
     ]);
     await expect.element(square(TODAY, 1)).toHaveFocus();
 
-    const saved = savedWithHistory(goalId, HABITS.id, 3);
-    mark.answer(saved);
+    mark.answer(savedWithHistory(goalId, HABITS.id, 3));
 
-    await expect.element(notice(t("schedule.timeAdded"))).toBeVisible();
-
-    await page.getByRole(...named("button", t("passages.undo"))).click();
-
-    await expect(undo.called).resolves.toStrictEqual([saved.historyRequest]);
-
-    undo.answer({ kind: "saved" });
-
-    await expect.element(notice(t("passages.undoneChange"))).toBeVisible();
+    // The history still has the old count, so it comes back once the save has ended.
+    await expect.element(square(TODAY, 0)).toBeVisible();
+    await expect.element(closeNotification()).not.toBeInTheDocument();
   });
 
   test("a time taken from a done day comes back when the site refuses", async () => {
@@ -172,9 +165,8 @@ describe("the day that someone finished a task", () => {
 
     finish.answer({ kind: "saved" });
 
-    await expect
-      .element(notice(t("goalHistory.dayChanged", { text: DRAFT, day: dayName(LAST_WEEK) })))
-      .toBeVisible();
+    await expect.element(row(DRAFT).getByText(finishedOn("2026-12-17"))).toBeVisible();
+    await expect.element(closeNotification()).not.toBeInTheDocument();
   });
 
   test("goes back, with focus, when the save fails", async () => {

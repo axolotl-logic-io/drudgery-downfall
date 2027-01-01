@@ -111,7 +111,5 @@ describe("the tasks on a goal's page", () => {
 
     mark.answer(savedWithHistory(FOX_GOAL.id, STREAK_PASSAGE.id, 1));
     takeBack.answer(savedWithHistory(FOX_GOAL.id, STREAK_PASSAGE.id, 2));
-
-    await expect.element(page.getByText(t("schedule.timeTaken"))).toBeVisible();
   });
 });

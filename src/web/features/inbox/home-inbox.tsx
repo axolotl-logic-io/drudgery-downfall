@@ -48,10 +48,10 @@ function HomeInbox({ moveGoals }: InboxChoices): JSX.Element {
     );
   }
 
-  function markDay({ id, goal, habit, today }: InboxHabit, date: LocalDate, done: boolean): void {
+  function markDay({ id, goal, habit }: InboxHabit, date: LocalDate, done: boolean): void {
     if (habit.taskNumber !== null) {
       reportAsyncEventFailure(
-        mark({ goalId: goal.id, number: habit.taskNumber, date, done }, today, () => {
+        mark({ goalId: goal.id, number: habit.taskNumber, date, done }, () => {
           showChange({ kind: "mark", id, date, done });
         }),
       );
