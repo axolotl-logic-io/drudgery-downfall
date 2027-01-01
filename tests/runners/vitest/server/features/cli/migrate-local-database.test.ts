@@ -19,31 +19,28 @@ describe("database migrate", () => {
       outcome: "refused",
       stateAfter: "diverged",
     },
-  ])(
-    "after a migration changed its journal timestamp, preparing $name",
-    async ({ owner, outcome, stateAfter }) => {
-      const { name, url } = scratchDatabase("renumbered");
-      const database = { name, url, ...owner };
+  ])("after a migration was renamed, preparing $name", async ({ owner, outcome, stateAfter }) => {
+    const { name, url } = scratchDatabase("renamed");
+    const database = { name, url, ...owner };
+    try {
+      await resetDatabase(database);
+      const pool = openPool(database.url);
       try {
-        await resetDatabase(database);
-        const pool = openPool(database.url);
-        try {
-          const { rowCount } = await pool.query(`
-          UPDATE drizzle.__drizzle_migrations SET created_at = created_at - 1
-          WHERE created_at = (SELECT max(created_at) FROM drizzle.__drizzle_migrations)
+        const { rowCount } = await pool.query(`
+          UPDATE drizzle.__drizzle_migrations SET name = '20200101000000_renamed'
+          WHERE id = (SELECT max(id) FROM drizzle.__drizzle_migrations)
         `);
 
-          expect(rowCount).toBe(1);
-        } finally {
-          await pool.end();
-        }
-
-        await expect(migrationState(database.url)).resolves.toBe("diverged");
-        await expect(prepareDatabase(database)).resolves.toBe(outcome);
-        await expect(migrationState(database.url)).resolves.toBe(stateAfter);
+        expect(rowCount).toBe(1);
       } finally {
-        await dropDatabase(database);
+        await pool.end();
       }
-    },
-  );
+
+      await expect(migrationState(database.url)).resolves.toBe("diverged");
+      await expect(prepareDatabase(database)).resolves.toBe(outcome);
+      await expect(migrationState(database.url)).resolves.toBe(stateAfter);
+    } finally {
+      await dropDatabase(database);
+    }
+  });
 });

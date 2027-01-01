@@ -1,4 +1,4 @@
-import { and, eq, exists, getTableColumns, inArray, or, type SQL, sql } from "drizzle-orm";
+import { and, eq, exists, getColumns, inArray, or, type SQL, sql } from "drizzle-orm";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
 import type { ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
@@ -79,7 +79,7 @@ function citationsColumn(
     return NO_ROWS;
   }
   return readRowsSql(
-    getTableColumns(essayCitations),
+    getColumns(essayCitations),
     (columns) => sql`
       select ${columns}
       from ${essayCitations}
@@ -154,7 +154,7 @@ const OUTLINE_ONLY: ParagraphReads = {
 };
 
 async function lockRows({ tx, user, address }: EssayWrite): Promise<"locked" | "missing"> {
-  const { rows } = await tx.execute(sql`
+  const { rows } = await tx.execute<Record<string, unknown>>(sql`
     with goal as (
       select ${goals.id}, ${goals.userId} from ${goals}
       where ${and(eq(goals.id, address.goalId), goalOpenTo(user))}

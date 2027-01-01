@@ -41,7 +41,7 @@ async function deleteOldRows(tx: Transaction, now: Date): Promise<"finished" | "
 // gets a new event while this waits for the group's row.
 async function deleteEmptyGroups(tx: Transaction, now: Date): Promise<number> {
   const today = databaseInstant(startOfUtcDay(now));
-  const { rows } = await tx.execute(sql`
+  const { rows } = await tx.execute<Record<string, unknown>>(sql`
     delete from ${errorGroups}
     where last_seen_at < ${today} and id = any(array(
       select groups.id from ${errorGroups} as groups

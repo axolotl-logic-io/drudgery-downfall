@@ -1,19 +1,19 @@
-import { index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, integer, jsonb, snakeCase, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { goals } from "./goals.ts";
 import { users } from "./users.ts";
 
-const errorGroups = pgTable(
+const errorGroups = snakeCase.table(
   "error_groups",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    fingerprint: text("fingerprint").notNull().unique(),
-    source: text("source").notNull(),
-    name: text("name").notNull(),
-    operation: text("operation"),
-    message: text("message").notNull(),
-    firstSeenAt: timestamp("first_seen_at", { withTimezone: true }).notNull().defaultNow(),
-    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    id: uuid().primaryKey().defaultRandom(),
+    fingerprint: text().notNull().unique(),
+    source: text().notNull(),
+    name: text().notNull(),
+    operation: text(),
+    message: text().notNull(),
+    firstSeenAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     index("error_groups_first_seen_at_idx").on(table.firstSeenAt),
@@ -22,30 +22,30 @@ const errorGroups = pgTable(
 );
 
 // user_id is empty only when nobody was signed in.
-const errorEvents = pgTable(
+const errorEvents = snakeCase.table(
   "error_events",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    groupId: uuid("group_id")
+    id: uuid().primaryKey().defaultRandom(),
+    groupId: uuid()
       .notNull()
       .references(() => errorGroups.id, { onDelete: "cascade" }),
-    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
-    userId: uuid("user_id")
+    at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    userId: uuid()
       .$type<UserId>()
       .references(() => users.id, { onDelete: "cascade" }),
-    goalId: uuid("goal_id")
+    goalId: uuid()
       .$type<GoalId>()
       .references(() => goals.id, { onDelete: "set null" }),
-    pageLoadId: uuid("page_load_id"),
-    route: text("route"),
-    digest: text("digest"),
-    release: text("release"),
-    browser: text("browser"),
-    device: text("device"),
-    count: integer("count").notNull().default(1),
-    stack: text("stack"),
-    details: jsonb("details"),
-    breadcrumbs: jsonb("breadcrumbs"),
+    pageLoadId: uuid(),
+    route: text(),
+    digest: text(),
+    release: text(),
+    browser: text(),
+    device: text(),
+    count: integer().notNull().default(1),
+    stack: text(),
+    details: jsonb(),
+    breadcrumbs: jsonb(),
   },
   (table) => [
     index("error_events_at_idx").on(table.at),

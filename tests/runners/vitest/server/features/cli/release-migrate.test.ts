@@ -1,6 +1,7 @@
 import { readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import process from "node:process";
+import { readMigrationFiles } from "drizzle-orm/migrator";
 import pg from "pg";
 import { describe, expect, test, vi } from "vitest";
 import {
@@ -16,7 +17,12 @@ import { ensureScratchDirectory, scratchDirectory } from "#tests/shared/scratch-
 import { scratchDatabase } from "#tests/shared/test-database/scratch-database.ts";
 import { ROOT } from "@/cli/base/repository-root.mts";
 import { dropDatabase, resetDatabase } from "@/cli/drudgery-db/shared/local-databases.ts";
-import { applyMigrations, migrationState } from "@/cli/shared/migrations.ts";
+import {
+  applyMigrations,
+  digestOf,
+  migrationState,
+  REPLACED_FILE,
+} from "@/cli/shared/migrations.ts";
 import { openPool } from "@/server/shared/db/client.ts";
 
 const UNKNOWN_HISTORY = /could not verify the applied migration history/u;
@@ -31,21 +37,26 @@ async function releaseStep(id: string): Promise<string> {
   return textAt(step, "run");
 }
 
-async function writeMigrations(folder: string, shouldIncludePending: boolean): Promise<void> {
-  ensureScratchDirectory(join(folder, "meta"));
-  const entries = [{ tag: "0000_notes", when: 1, breakpoints: true }];
-  await writeFile(
-    join(folder, "0000_notes.sql"),
-    "create table release_notes (body text not null)",
+const NOTES = {
+  name: "20260101000000_notes",
+  sql: "create table release_notes (body text not null)",
+};
+const NONEMPTY = {
+  name: "20260102000000_nonempty",
+  sql: "alter table release_notes add constraint release_notes_nonempty check (body <> '')",
+};
+
+async function writeMigrations(
+  folder: string,
+  migrations: readonly { readonly name: string; readonly sql: string }[],
+): Promise<void> {
+  await rm(folder, { recursive: true, force: true });
+  await Promise.all(
+    migrations.map(async ({ name, sql }) => {
+      ensureScratchDirectory(join(folder, name));
+      await writeFile(join(folder, name, "migration.sql"), sql);
+    }),
   );
-  if (shouldIncludePending) {
-    entries.push({ tag: "0001_nonempty", when: 2, breakpoints: true });
-    await writeFile(
-      join(folder, "0001_nonempty.sql"),
-      "alter table release_notes add constraint release_notes_nonempty check (body <> '')",
-    );
-  }
-  await writeFile(join(folder, "meta", "_journal.json"), JSON.stringify({ entries }));
 }
 
 describe("the release's migration step", () => {
@@ -59,7 +70,7 @@ describe("the release's migration step", () => {
     const pool = openPool(database.url);
     try {
       const migrations = join(root, "drizzle");
-      await writeMigrations(migrations, false);
+      await writeMigrations(migrations, [NOTES]);
       await symlink(join(ROOT, "node_modules"), join(root, "node_modules"));
 
       function runMigration(
@@ -79,7 +90,7 @@ describe("the release's migration step", () => {
 
       await resetDatabase(database, migrations);
       await pool.query("insert into release_notes values ('')");
-      await writeMigrations(migrations, true);
+      await writeMigrations(migrations, [NOTES, NONEMPTY]);
 
       const failed = await runMigration(database.url, true);
 
@@ -127,9 +138,9 @@ describe("the release's migration step", () => {
     const limits: unknown[] = [];
     try {
       const migrations = join(root, "drizzle");
-      await writeMigrations(migrations, false);
+      await writeMigrations(migrations, [NOTES]);
       await resetDatabase(database, migrations);
-      await writeMigrations(migrations, true);
+      await writeMigrations(migrations, [NOTES, NONEMPTY]);
 
       const reader = await pool.connect();
       try {
@@ -170,4 +181,50 @@ describe("the release's migration step", () => {
       await Promise.all([dropDatabase(database), rm(root, { recursive: true, force: true })]);
     }
   });
+
+  test.for([
+    { name: "has all of them keeps its rows", missing: 0, before: "pending", after: "current" },
+    { name: "lacks one is left alone", missing: 1, before: "diverged", after: "diverged" },
+  ])(
+    "once one migration replaces the others, a database that $name",
+    async ({ missing, before, after }) => {
+      const root = scratchDirectory("pb-release-squash");
+      const database = scratchDatabase(`release_squash_${missing}`);
+      const pool = openPool(database.url);
+      try {
+        const migrations = join(root, "drizzle");
+        await writeMigrations(migrations, [NOTES, NONEMPTY]);
+        const digest = digestOf(readMigrationFiles({ migrationsFolder: migrations }));
+        await resetDatabase(database, migrations);
+        await pool.query("insert into release_notes values ('kept')");
+        await pool.query(
+          "delete from drizzle.__drizzle_migrations where id > (select max(id) - $1 from drizzle.__drizzle_migrations)",
+          [missing],
+        );
+        // Drizzle added these columns in 1.0, and production's history is older.
+        await pool.query(
+          "alter table drizzle.__drizzle_migrations drop column name, drop column applied_at",
+        );
+
+        const baseline = { name: "20260103000000_baseline", sql: `${NOTES.sql};${NONEMPTY.sql}` };
+        const added = { name: "20260104000000_added", sql: "create table release_added ()" };
+        await writeMigrations(migrations, [baseline, added]);
+        await writeFile(join(migrations, baseline.name, REPLACED_FILE), JSON.stringify({ digest }));
+
+        await expect(migrationState(database.url, migrations)).resolves.toBe(before);
+        const applied = applyMigrations(database.url, migrations);
+        await (missing === 0
+          ? expect(applied).resolves.toBeUndefined()
+          : expect(applied).rejects.toThrow("do not match any local migration"));
+
+        await expect(migrationState(database.url, migrations)).resolves.toBe(after);
+        expect((await pool.query("select body from release_notes")).rows).toStrictEqual([
+          { body: "kept" },
+        ]);
+      } finally {
+        await pool.end();
+        await Promise.all([dropDatabase(database), rm(root, { recursive: true, force: true })]);
+      }
+    },
+  );
 });

@@ -1,7 +1,6 @@
-import { rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { rmSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { ensureScratchDirectory, scratchDirectory } from "#tests/shared/scratch-directory.mts";
+import { scratchDirectory } from "#tests/shared/scratch-directory.mts";
 import { scratchDatabase } from "#tests/shared/test-database/scratch-database.ts";
 import { ROOT } from "@/cli/base/repository-root.mts";
 import {
@@ -39,23 +38,16 @@ function goneFolder(): string {
   return path;
 }
 
-// A full migration holds thousands of locks. Several at once, here and in other
-// worktrees, would use up the server's lock table.
-function noMigrations(): string {
-  const folder = scratchDirectory("no-migrations");
-  ensureScratchDirectory(join(folder, "meta"));
-  writeFileSync(join(folder, "meta", "_journal.json"), JSON.stringify({ entries: [] }));
-  return folder;
-}
-
 let existingFolder: string;
+// Empty. A full migration holds many locks, and several at once, here and in
+// other worktrees, would use up the server's lock table.
 let migrations: string;
 let abandoned: LocalDatabase[];
 let kept: LocalDatabase[];
 
 beforeEach(async () => {
   existingFolder = scratchDirectory("worktree");
-  migrations = noMigrations();
+  migrations = scratchDirectory("no-migrations");
   abandoned = worktreeDatabases(goneFolder());
   const unowned = worktreeDatabaseName(goneFolder());
   const { name, url } = databaseNamed(unowned, "");

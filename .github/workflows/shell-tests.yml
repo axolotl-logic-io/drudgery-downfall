@@ -25,4 +25,4 @@ jobs:
 
       - uses: ./.github/actions/setup-node-tools # zizmor: ignore[self-repository]
 
-      - run: bash tests/runners/shell/run-all.sh
+      - run: npx vitest run --project shell --reporter=default

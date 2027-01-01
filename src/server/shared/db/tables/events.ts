@@ -4,7 +4,7 @@ import {
   date,
   index,
   integer,
-  pgTable,
+  snakeCase,
   text,
   timestamp,
   uniqueIndex,
@@ -20,34 +20,34 @@ import { users } from "./users.ts";
 
 // The database doesn't check event, so an older build can run beside a newer
 // one. Reads skip a kind they don't know.
-const events = pgTable(
+const events = snakeCase.table(
   "events",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    userId: uuid("user_id")
+    id: uuid().primaryKey().defaultRandom(),
+    userId: uuid()
       .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    event: text("event").notNull(),
-    goalId: uuid("goal_id")
+    event: text().notNull(),
+    goalId: uuid()
       .$type<GoalId>()
       .references(() => goals.id, { onDelete: "set null" }),
-    source: text("source").notNull(),
-    earnedGoalId: uuid("earned_goal_id")
+    source: text().notNull(),
+    earnedGoalId: uuid()
       .$type<GoalId>()
       .references(() => goals.id, { onDelete: "set null" }),
-    earnedSource: text("earned_source"),
-    checkOffDay: date("check_off_day", { mode: "string" }),
-    checkOffCadence: text("check_off_cadence", {
+    earnedSource: text(),
+    checkOffDay: date({ mode: "string" }),
+    checkOffCadence: text({
       enum: CADENCES,
     }),
-    gold: integer("gold").notNull().default(0),
+    gold: integer().notNull().default(0),
     /** The skirmish whose monster this check-off hit. */
-    skirmishId: uuid("skirmish_id")
+    skirmishId: uuid()
       .$type<SkirmishId>()
       .references(() => skirmishes.id, { onDelete: "set null" }),
-    gainedAt: timestamp("gained_at", { withTimezone: true }).notNull().defaultNow(),
-    recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull().defaultNow(),
+    gainedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    recordedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     index("events_user_id_event_idx").on(table.userId, table.event),
@@ -63,14 +63,14 @@ const events = pgTable(
 );
 
 // What check-offs restored before potions replaced them. Nothing adds to it.
-const sharedHealing = pgTable(
+const sharedHealing = snakeCase.table(
   "shared_healing",
   {
-    userId: uuid("user_id")
+    userId: uuid()
       .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    eventId: uuid("event_id")
+    eventId: uuid()
       .notNull()
       .references(() => events.id, { onDelete: "cascade" }),
   },

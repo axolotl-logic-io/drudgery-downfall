@@ -2,7 +2,7 @@ import { type SQL, type SQLWrapper, sql, type WithSubquery } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { SelectResultField } from "drizzle-orm/query-builders/select.types";
 import {
-  decodeField,
+  decoderOf,
   type Fields,
   type NamedSelect,
   selectNamed,
@@ -22,10 +22,7 @@ interface StatementPart<F extends Fields> {
 function columnsOf<F extends Fields>(fields: F, column: (name: string) => SQL): PartColumns<F>;
 function columnsOf(fields: Fields, column: (name: string) => SQL): Readonly<Record<string, SQL>> {
   return Object.fromEntries(
-    Object.entries(fields).map(([name, field]) => [
-      name,
-      column(name).mapWith((value: unknown) => decodeField(field, value)),
-    ]),
+    Object.entries(fields).map(([name, field]) => [name, column(name).mapWith(decoderOf(field))]),
   );
 }
 

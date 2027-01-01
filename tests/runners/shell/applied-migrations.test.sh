@@ -9,27 +9,15 @@ script="$scripts/applied-migrations.sh"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-journal() {
-  local entries=""
-  local tag when
-  for tag in "$@"; do
-    when="${tag%%:*}"
-    tag="${tag#*:}"
-    entries="${entries:+$entries,}{\"idx\":0,\"when\":$when,\"tag\":\"$tag\"}"
-  done
-  printf '{"version":"7","entries":[%s]}\n' "$entries"
-}
-
 fresh() {
   rm -rf "$work/repo"
-  mkdir -p "$work/repo/drizzle/meta"
+  mkdir -p "$work/repo/drizzle/0000_a" "$work/repo/drizzle/0001_b"
   cd "$work/repo"
   git init -q
   git config user.email test@example.test
   git config user.name Test
-  echo "CREATE TABLE a (id int);" > drizzle/0000_a.sql
-  echo "CREATE TABLE b (id int);" > drizzle/0001_b.sql
-  journal 1:0000_a 2:0001_b > drizzle/meta/_journal.json
+  echo "CREATE TABLE a (id int);" > drizzle/0000_a/migration.sql
+  echo "CREATE TABLE b (id int);" > drizzle/0001_b/migration.sql
   git add -A
   git commit -qm base
 }
@@ -46,8 +34,8 @@ expect() {
 }
 
 fresh
-echo "CREATE TABLE c (id int);" > drizzle/0002_c.sql
-journal 1:0000_a 2:0001_b 3:0002_c > drizzle/meta/_journal.json
+mkdir drizzle/0002_c
+echo "CREATE TABLE c (id int);" > drizzle/0002_c/migration.sql
 expect 0 "adding a migration passes"
 
 fresh
@@ -55,21 +43,15 @@ echo "-- unrelated" > README.md
 expect 0 "a change without migrations passes"
 
 fresh
-echo "-- a comment" >> drizzle/0001_b.sql
+echo "-- a comment" >> drizzle/0001_b/migration.sql
 expect 1 "editing an applied migration fails"
 
 fresh
-rm drizzle/0001_b.sql
-journal 1:0000_a > drizzle/meta/_journal.json
+rm drizzle/0001_b/migration.sql
 expect 1 "deleting an applied migration fails"
 
 fresh
-git mv drizzle/0001_b.sql drizzle/0002_b.sql
-journal 1:0000_a 2:0002_b > drizzle/meta/_journal.json
+git mv drizzle/0001_b drizzle/0002_b
 expect 1 "renaming an applied migration fails"
-
-fresh
-journal 1:0000_a 5:0001_b > drizzle/meta/_journal.json
-expect 1 "changing an applied journal entry fails"
 
 finish applied-migrations.sh

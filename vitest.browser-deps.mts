@@ -12,6 +12,8 @@ const PREBUNDLED_DEPS: string[] = [
   "culori",
   "docx",
   "drizzle-orm",
+  "drizzle-orm/codecs",
+  "drizzle-orm/node-postgres/codecs",
   "drizzle-orm/pg-core",
   "lucide-react",
   "next-intl",

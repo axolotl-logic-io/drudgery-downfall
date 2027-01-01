@@ -1,4 +1,4 @@
-import { eq, getTableColumns, type SQL } from "drizzle-orm";
+import { eq, getColumns, type SQL } from "drizzle-orm";
 import { type Fields, selectNamed } from "@/server/shared/db/read-rows.ts";
 import { errorEvents, errorGroups } from "@/server/shared/db/tables/tracked-errors.ts";
 import { actionEvents, pageSpeeds, pageViews } from "@/server/shared/db/tables/usage-events.ts";
@@ -8,10 +8,10 @@ import type { ExportOwner, ExportSection } from "@/server/shared/export/export-p
 
 // The file gives a person's account ID once, and in everyone's file each row
 // starts with it.
-const { userId: _actor, ...ACTION_FIELDS } = getTableColumns(actionEvents);
-const { userId: _viewer, ...VIEW_FIELDS } = getTableColumns(pageViews);
-const { userId: _visitor, ...SPEED_FIELDS } = getTableColumns(pageSpeeds);
-const { userId: _reporter, ...EVENT_FIELDS } = getTableColumns(errorEvents);
+const { userId: _actor, ...ACTION_FIELDS } = getColumns(actionEvents);
+const { userId: _viewer, ...VIEW_FIELDS } = getColumns(pageViews);
+const { userId: _visitor, ...SPEED_FIELDS } = getColumns(pageSpeeds);
+const { userId: _reporter, ...EVENT_FIELDS } = getColumns(errorEvents);
 
 const ERROR_FIELDS = {
   ...EVENT_FIELDS,
@@ -27,7 +27,7 @@ const GROUP_TIMES = {
   groupLastSeenAt: errorGroups.lastSeenAt,
 } as const;
 
-const TOTAL_FIELDS = getTableColumns(usageTotals);
+const TOTAL_FIELDS = getColumns(usageTotals);
 
 type OwnedTable = typeof actionEvents | typeof errorEvents | typeof pageSpeeds | typeof pageViews;
 

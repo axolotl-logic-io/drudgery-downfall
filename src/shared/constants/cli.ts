@@ -1,5 +1,5 @@
-// Migration 0156 saves this client, with the address below. Later migrations add
-// the permissions of new features to it.
+// The first migration saves this client, with the address below. Later
+// migrations add the permissions of new features to it.
 const CLI_CLIENT_ID = "drudgery-cli";
 // The CLI adds its own port. Everything else must match exactly.
 const CLI_CALLBACK_PATH = "/callback";

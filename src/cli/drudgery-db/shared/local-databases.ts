@@ -50,7 +50,11 @@ function pinnedVersionProblem({ url }: LocalDatabase, version: string): string |
   if (version === SERVER_VERSION) {
     return undefined;
   }
-  return `The server on ${new URL(url).host} runs PostgreSQL ${version}, but the image that the Compose files pin runs ${SERVER_VERSION}: some other server holds its port. Stop it, or free the port. Don't start a PostgreSQL server of your own in its place: the tests need the pinned image.`;
+  return `The server on ${new URL(url).host} runs PostgreSQL ${version}, but the image that compose.yaml pins runs ${SERVER_VERSION}: some other server holds its port. Stop it, or free the port. Don't start a PostgreSQL server of your own in its place: the tests need the pinned image.`;
+}
+
+function isRefused(error: unknown): boolean {
+  return error instanceof Error && "code" in error && error.code === "ECONNREFUSED";
 }
 
 async function connectToServer(
@@ -65,7 +69,17 @@ async function connectToServer(
     connectionString: url.href,
     connectionTimeoutMillis: OPERATION_TIMEOUT_MS,
   });
-  await client.connect();
+  try {
+    await client.connect();
+  } catch (error) {
+    if (isRefused(error)) {
+      throw new CommandError(
+        `No database server is running on ${url.host}. Start Docker, then run docker compose up -d.`,
+        { cause: error },
+      );
+    }
+    throw error;
+  }
   try {
     const { rows } = await client.query<{ version: string }>(
       "SELECT set_config('statement_timeout', $1, false), current_setting('server_version') AS version",

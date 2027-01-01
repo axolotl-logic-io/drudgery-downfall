@@ -1,0 +1,2 @@
+# A migration's SQL says what it changes.
+drizzle/*/snapshot.json linguist-generated=true

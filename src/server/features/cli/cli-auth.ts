@@ -1,15 +1,14 @@
+import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { oauthDeviceAuthorization, oauthProvider } from "@better-auth/oauth-provider";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { type BetterAuthOptions, betterAuth } from "better-auth/minimal";
-import { drizzle } from "drizzle-orm/node-postgres";
 import {
+  authDb,
   authSecret,
   SITE_AUTH_OPTIONS,
   SITE_AUTH_TABLES,
 } from "@/server/features/accounts/better-auth.ts";
 import { linkOrigin } from "@/server/features/accounts/emailed-link.ts";
 import { hexSha256 } from "@/server/shared/crypto.ts";
-import { getPool } from "@/server/shared/db/client.ts";
 import {
   deviceCodes,
   oauthAccessTokens,
@@ -73,10 +72,9 @@ function makeCliAuth(): CliAuth {
     oauthRefreshToken: oauthRefreshTokens,
     oauthResource: oauthResources,
   };
-  const db = drizzle({ client: getPool(), schema });
   return betterAuth<CliAuthOptions>({
     ...SITE_AUTH_OPTIONS,
-    database: drizzleAdapter(db, { provider: "pg", schema }),
+    database: drizzleAdapter(authDb(), { provider: "pg", schema }),
     secret: authSecret(),
     baseURL: linkOrigin(),
     basePath: CLI_AUTH_PATH,

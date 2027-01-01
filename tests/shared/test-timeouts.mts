@@ -6,6 +6,8 @@ const PLAYWRIGHT_ASSERTION_TIMEOUT_MS = 15_000;
 
 const SERVER_TEST_BUDGET = { name: "server tests", timeout: 40_000 };
 
+const SHELL_TEST_BUDGET = { name: "shell tests", timeout: 30_000 };
+
 const DEV_SERVER_TEST_TIMEOUT_MS = 90_000;
 
 const NEXT_BUILD_TEST_TIMEOUT_MS = 55_000;
@@ -17,4 +19,5 @@ export {
   PLAYWRIGHT_ASSERTION_TIMEOUT_MS,
   PLAYWRIGHT_TIMEOUT_MS,
   SERVER_TEST_BUDGET,
+  SHELL_TEST_BUDGET,
 };

@@ -1,9 +1,9 @@
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { createAuthEndpoint } from "better-auth/api";
 import { type BetterAuthOptions, betterAuth } from "better-auth/minimal";
 import { magicLink } from "better-auth/plugins/magic-link";
-import { eq, type SQL, sql } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/node-postgres";
+import { defineRelations, eq, type SQL, sql } from "drizzle-orm";
+import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import type { UserId } from "@/domain/shared/ids.ts";
@@ -12,12 +12,7 @@ import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.t
 import { signInLinkEmail } from "@/server/features/accounts/sign-in-link-email.ts";
 import { hexHmacSha256, hexSha256 } from "@/server/shared/crypto.ts";
 import { getDb, getPool } from "@/server/shared/db/client.ts";
-import {
-  accounts,
-  sessionRelations,
-  sessions,
-  verifications,
-} from "@/server/shared/db/tables/sessions.ts";
+import { accounts, sessions, verifications } from "@/server/shared/db/tables/sessions.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { sendEmailWithRetries } from "@/server/shared/email/send-email.ts";
 import { readSessionSecret } from "@/server/shared/env.ts";
@@ -143,14 +138,21 @@ const SITE_AUTH_TABLES: {
   readonly session: typeof sessions;
   readonly account: typeof accounts;
   readonly verification: typeof verifications;
-  readonly sessionRelations: typeof sessionRelations;
 } = {
   user: users,
   session: sessions,
   account: accounts,
   verification: verifications,
-  sessionRelations,
 };
+
+// Lets Better Auth read a session and its user in one query.
+const SITE_AUTH_RELATIONS = defineRelations(SITE_AUTH_TABLES, (tables) => ({
+  session: { user: tables.one.user({ from: tables.session.userId, to: tables.user.id }) },
+}));
+
+function authDb(): NodePgDatabase<typeof SITE_AUTH_RELATIONS> {
+  return drizzle({ client: getPool(), relations: SITE_AUTH_RELATIONS });
+}
 
 const SITE_AUTH_OPTIONS: Omit<AuthOptions, "secret" | "baseURL" | "database" | "plugins"> = {
   logger: { log: logBetterAuth },
@@ -192,10 +194,9 @@ function authSecret(): string {
 
 function makeAuth(): Auth {
   const schema = SITE_AUTH_TABLES;
-  const db = drizzle({ client: getPool(), schema });
   return betterAuth<AuthOptions>({
     ...SITE_AUTH_OPTIONS,
-    database: drizzleAdapter(db, { provider: "pg", schema }),
+    database: drizzleAdapter(authDb(), { provider: "pg", schema }),
     secret: authSecret(),
     baseURL: linkOrigin(),
     plugins: [
@@ -225,6 +226,7 @@ function signInLinkIdentifier(token: string): string {
 
 export {
   auth,
+  authDb,
   authSecret,
   LINK_EMAIL,
   SIGN_IN_LINK_PREFIX,

@@ -11,7 +11,7 @@ const LOCK_DEADLINE_MS = 10_000;
 async function waitForWriters(blocker: number, count: number): Promise<void> {
   await vi.waitFor(
     async () => {
-      const { rows } = await getDb().execute(sql`
+      const { rows } = await getDb().execute<Record<string, unknown>>(sql`
         with recursive waiting (pid) as (
           select ${blocker}::integer
           union
