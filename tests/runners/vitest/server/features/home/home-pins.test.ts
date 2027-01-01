@@ -141,6 +141,28 @@ describe("the pins on Home", () => {
     expect((await readHomePins(her.id)).map(({ id }) => id)).not.toContain("inbox");
   });
 
+  test("a pin of the old My goals widget goes, and its row closes", async () => {
+    const { her } = await twoUsers();
+    const saved: readonly HomeRow[] = [
+      ["inbox", 0],
+      ["goals", 0],
+      ["vitals", 1],
+      ["goals", 2],
+      ["fight", 3],
+      ["consistency", 3],
+    ];
+    await getDb()
+      .update(users)
+      .set({ homePins: sql`${JSON.stringify(saved.map(([id, row]) => ({ id, row })))}::jsonb` })
+      .where(eq(users.id, her.id));
+
+    expect(pinRows(await readHomePins(her.id))).toStrictEqual([
+      ["inbox"],
+      ["vitals"],
+      ["fight", "consistency"],
+    ]);
+  });
+
   test("a change that names no section of Home is refused", async () => {
     const { her } = await twoUsers();
 

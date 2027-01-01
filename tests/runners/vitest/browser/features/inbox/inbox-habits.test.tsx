@@ -26,6 +26,7 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { markHabitDayAction } from "@/actions/features/streaks/streak-actions.ts";
+import { GOALS_PATH, NEW_GOAL_PATH } from "@/shared/constants/routes.ts";
 import { dayName } from "@/web/shared/utils/calendar-days.ts";
 
 const CALL = "Call grandma";
@@ -216,5 +217,14 @@ describe("adding a habit from the Inbox", () => {
     await add.click();
 
     await expect.element(field).toHaveValue("");
+  });
+
+  test("without an active goal, the Inbox leads to a new goal and to the goals", async () => {
+    await renderInSite(homeInbox([], { choices: [], defaultId: undefined }));
+    const links = page.getByRole("link");
+
+    await expect.element(links.first()).toHaveAttribute("href", NEW_GOAL_PATH);
+    await expect.element(links.last()).toHaveAttribute("href", GOALS_PATH);
+    await expect.element(button(t("home.addTask"))).not.toBeInTheDocument();
   });
 });

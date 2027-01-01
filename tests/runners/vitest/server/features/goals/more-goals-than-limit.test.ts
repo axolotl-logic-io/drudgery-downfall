@@ -18,6 +18,7 @@ import type { Goal } from "@/domain/features/goals/goal.ts";
 import { readActiveGoalCount } from "@/server/features/goals/active-goal-reads.ts";
 import { getGoal } from "@/server/features/goals/goal-reads.ts";
 import { changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
+import { readHome } from "@/server/features/home/home-reads.ts";
 import { ACTIVE_GOALS_MAX } from "@/shared/constants/goals.ts";
 import { goalRoute } from "@/web/features/goals/goal-route.tsx";
 
@@ -54,17 +55,20 @@ async function overLimit(): Promise<OverLimit> {
 
 describe("someone with more active goals than the limit", () => {
   test("sees every goal on Home and Goals, and opens one", async () => {
-    const { all, goal } = await overLimit();
-    await changeHomePinAction({ kind: "pin", id: "goals", pinned: true });
+    const { user, all, goal } = await overLimit();
+    await changeHomePinAction({ kind: "pin", id: "inbox", pinned: true });
     const home = siteHtml(await HomeRoute());
+    const { goals, taskPassages } = await readHome(user.id);
     const goalsPage = siteHtml(
       await GoalsPage({ params: Promise.resolve({}), searchParams: Promise.resolve({}) }),
     );
 
     for (const { name } of all) {
-      expect(home).toContain(name);
       expect(goalsPage).toContain(name);
     }
+    expect(home).toContain(t("home.addTask"));
+    expect(goals).toHaveLength(OVER_LIMIT);
+    expect(taskPassages.choices).toHaveLength(OVER_LIMIT);
     expect(goalsPage).toContain(
       t("goalsPage.activeCount", { count: OVER_LIMIT, max: ACTIVE_GOALS_MAX }),
     );

@@ -13,6 +13,7 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
 import { HOME_WIDGET, type HomePin, type HomeWidget } from "@/domain/features/home/home-pins.ts";
+import { GOALS_PATH, NEW_GOAL_PATH } from "@/shared/constants/routes.ts";
 import { HomePins } from "@/web/features/home/home-pins.tsx";
 import type { Widget } from "@/web/features/pins/widget-pins.tsx";
 
@@ -37,14 +38,13 @@ function widget(id: HomeWidget): Widget {
 const WIDGETS: Readonly<Record<HomeWidget, Widget>> = {
   vitals: widget("vitals"),
   fight: widget("fight"),
-  goals: widget("goals"),
   consistency: widget("consistency"),
   inbox: widget("inbox"),
 };
 const TABLE_ROWS = HOME_WIDGET.options.length + 1;
 
-async function renderPins(pins: readonly HomePin[]): Promise<void> {
-  await render(inPageFrame(<HomePins savedPins={pins} widgets={WIDGETS} />));
+async function renderPins(pins: readonly HomePin[], hasGoals = true): Promise<void> {
+  await render(inPageFrame(<HomePins savedPins={pins} hasGoals={hasGoals} widgets={WIDGETS} />));
 }
 
 function lineCount(element: Element): number {
@@ -71,6 +71,33 @@ function pinned(): Locator {
 function allWidgets(): Locator {
   return page.getByRole(...named("region", t("home.all")));
 }
+
+describe("Home without an active goal", () => {
+  test("leads to a new goal and to the goals until the Menu, which does so too, is pinned", async () => {
+    const pinMenu = holdAction(vi.mocked(changeHomePinAction));
+    await renderPins([{ id: "vitals", row: 0 }], false);
+    const links = page.getByRole("link");
+
+    await expect.element(links.first()).toHaveAttribute("href", NEW_GOAL_PATH);
+    await expect.element(links.last()).toHaveAttribute("href", GOALS_PATH);
+
+    await allWidgets()
+      .getByRole(...named("button", t("goalOverview.pin", { name: MENU })))
+      .click();
+
+    await expect.element(links).not.toBeInTheDocument();
+
+    await pinMenu.called;
+    pinMenu.answer({ kind: "saved" });
+  });
+
+  test("says nothing about goals to someone who has one", async () => {
+    await renderPins([]);
+
+    await expect.element(allWidgets()).toBeVisible();
+    await expect.element(page.getByRole("link")).not.toBeInTheDocument();
+  });
+});
 
 describe("the pinned widgets on Home", () => {
   test("starts empty and pins Vitals, Fight, and the Menu from All widgets", async () => {
@@ -157,7 +184,7 @@ describe("the pinned widgets on Home", () => {
 
   test("a pin that can't be saved says so and what to do next", async () => {
     vi.mocked(changeHomePinAction).mockRejectedValueOnce(new TypeError("Failed to fetch"));
-    await renderInSite(inPageFrame(<HomePins savedPins={[]} widgets={WIDGETS} />));
+    await renderInSite(inPageFrame(<HomePins savedPins={[]} hasGoals={true} widgets={WIDGETS} />));
 
     await allWidgets()
       .getByRole(...named("button", t("goalOverview.pin", { name: VITALS })))

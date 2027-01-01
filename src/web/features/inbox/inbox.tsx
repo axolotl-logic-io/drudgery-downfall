@@ -13,6 +13,7 @@ import { EmptyText } from "@/web/base/form-message.tsx";
 import { ReorderableList } from "@/web/base/reorderable-list.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { useSettling } from "@/web/base/use-hydrated.ts";
+import { NoActiveGoals } from "@/web/features/goals/no-active-goals.tsx";
 import { HabitTable } from "@/web/features/inbox/habit-table.tsx";
 import { inboxRow, mainControl } from "@/web/features/inbox/inbox-context.ts";
 import { InboxRow } from "@/web/features/inbox/inbox-row.tsx";
@@ -60,7 +61,7 @@ function EmptyInbox({
       )}
       {!hasGoals && (
         <EmptyText>
-          {t("home.noGoals", { page: t("goalsPage.name"), newGoal: t("newGoal.open") })}
+          <NoActiveGoals />
         </EmptyText>
       )}
       {hasGoals && !hasSnoozed && (

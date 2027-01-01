@@ -16,7 +16,6 @@ import { checkOffInGoalOpenTo, passageOpenTo } from "@/server/shared/db/owner-sc
 import { readObject, readRows, readRowsSql, selectNamed } from "@/server/shared/db/read-rows.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
-import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { DAYS_PER_MONTH, DONE_TASK_DAYS } from "@/shared/constants/consistency.ts";
 import { HISTORY_DAYS } from "@/shared/constants/streaks.ts";
@@ -28,17 +27,12 @@ const TIME_ZONE: SQL = sql`${GOAL.timeZone}`;
 const HOME_GOAL_FIELDS = {
   id: GOAL.id,
   name: GOAL.name,
-  motivation: goals.motivation,
   today: sql<LocalDate>`${GOAL.today}::text`,
   timeZone: GOAL.timeZone,
 } as const;
 
 const HOME_GOALS_COLUMN: SQL<readonly HomeGoal[]> = readRows(HOME_GOAL_FIELDS, (select) =>
-  select
-    .from(OPEN_GOALS.table)
-    .innerJoin(goals, eq(goals.id, GOAL.id))
-    .where(eq(GOAL.status, "active"))
-    .orderBy(GOAL.createdAt, GOAL.id),
+  select.from(OPEN_GOALS.table).where(eq(GOAL.status, "active")).orderBy(GOAL.createdAt, GOAL.id),
 );
 
 const HOME_TASK_FIELDS = {

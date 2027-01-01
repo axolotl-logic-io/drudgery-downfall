@@ -28,7 +28,7 @@ const NOT_DONE = ".";
 const DONE = "x";
 
 function sampleHomeGoal(values: Pick<HomeGoal, "id" | "name"> & Partial<HomeGoal>): HomeGoal {
-  return { motivation: null, today: "2026-04-12", timeZone: "UTC", ...values };
+  return { today: "2026-04-12", timeZone: "UTC", ...values };
 }
 
 /** A habit or a task, as its collection says. It's for every day. */

@@ -44,13 +44,11 @@ const HOME: Home = {
     sampleHomeGoal({
       id: THESIS.id,
       name: "Thesis",
-      motivation: "I want to finish what I started, and teach what I learned.",
       today: TODAY,
     }),
     sampleHomeGoal({
       id: LIFE.id,
       name: "Life",
-      motivation: "I feel better in a week with walks and music in it.",
       today: TODAY,
     }),
   ],

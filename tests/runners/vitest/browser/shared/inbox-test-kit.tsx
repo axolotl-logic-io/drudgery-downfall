@@ -59,12 +59,15 @@ const TWO_AWAKE = itemsOf(WITH_FERN);
 const TWO_SNOOZED = itemsOf({ ...WITH_FERN, snoozes: [{ id: SKETCH_ID }, { id: FERN.id }] });
 const ONE_SNOOZED = itemsOf({ ...WITH_FERN, snoozes: [{ id: SKETCH_ID }] });
 
-function homeInbox(items: readonly InboxItem[]): JSX.Element {
+function homeInbox(
+  items: readonly InboxItem[],
+  taskPassages: StreakTaskPassages = TASK_PASSAGES,
+): JSX.Element {
   return (
     <InboxItems items={items}>
       <section>
         <InboxCount />
-        <HomeInbox moveGoals={MOVES} taskPassages={TASK_PASSAGES} />
+        <HomeInbox moveGoals={MOVES} taskPassages={taskPassages} />
       </section>
     </InboxItems>
   );

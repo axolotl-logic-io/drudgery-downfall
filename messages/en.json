@@ -595,11 +595,6 @@
         "type": "Fight",
         "shows": "Your fight, or how the last one ended"
       },
-      "goals": {
-        "name": "My goals",
-        "type": "Goals",
-        "shows": "Your active goals, and why each one matters to you"
-      },
       "consistency": {
         "name": "Consistency Monitor",
         "type": "Streaks",
@@ -616,7 +611,7 @@
     "markFailed": "The change to that day couldn’t be saved. Try again.",
     "markUnavailable": "That can’t be changed. You can change a repeatable task only for today and earlier days, and take a time back only from a day it was done.",
     "noTasks": "To add a repeatable task, select {button} below.",
-    "noGoals": "To add a repeatable task, first start a goal. Go to {page}, then select {newGoal}.",
+    "noGoals": "You have no active goals. To add tasks, <start>start a goal</start>, or go to <goals>Goals</goals> to make a postponed one active.",
     "habitsOf": "Repeatable tasks of {goal}"
   },
   "inbox": {
@@ -1319,9 +1314,5 @@
     },
     "timeTakenOn": "Took back one time on {day}.",
     "saved": "Schedule saved."
-  },
-  "goalsWidget": {
-    "none": "You have no active goals. <start>Start a goal</start>, or go to <goals>Goals</goals> to make a postponed one active.",
-    "activeDays": "{count, plural, =0 {No activity in the last {days} days} one {Active on one of the last {days} days} other {Active on # of the last {days} days}}"
   }
 }

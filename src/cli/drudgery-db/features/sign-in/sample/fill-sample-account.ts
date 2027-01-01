@@ -33,7 +33,6 @@ import { pastMoment, type SampleClock } from "./sample-history.ts";
 const TIMER = { workMinutes: 25, breakMinutes: 5 };
 const HOME_PINS: readonly HomePin[] = [
   { id: "inbox", row: 0 },
-  { id: "goals", row: 0 },
   { id: "vitals", row: 1 },
   { id: "fight", row: 1 },
   { id: "consistency", row: 2 },
