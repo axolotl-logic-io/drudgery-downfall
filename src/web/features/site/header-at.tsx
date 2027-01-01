@@ -39,7 +39,7 @@ async function HeaderAt({
   const breadcrumbs: readonly Breadcrumb[] = resolved.breadcrumbs.map(
     ({ passage, overview, ...item }) => {
       if (overview !== undefined) {
-        return goalOverviewBreadcrumb(t, overview);
+        return goalOverviewBreadcrumb(overview);
       }
       if (passage !== undefined) {
         return {

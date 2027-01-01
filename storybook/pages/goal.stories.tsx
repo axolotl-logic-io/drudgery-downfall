@@ -10,7 +10,10 @@ import {
 import { THESIS_HABITS } from "#storybook/shared/habits.ts";
 import { MEMBER_ID, OWNER_ID } from "#storybook/shared/people.ts";
 import { t } from "#tests/shared/site-text.ts";
+import type { Goal } from "@/domain/features/goals/goal.ts";
 import { GoalPage } from "@/web/features/goals/goal-page.tsx";
+
+const POSTPONED_GOAL: Goal = { ...THESIS_GOAL, status: "postponed" };
 
 const meta = preview.meta({
   component: GoalPage,
@@ -38,6 +41,17 @@ export const Empty = meta.story({
       habits: { ...THESIS_HABITS, habits: [] },
     },
   },
+});
+
+export const WithoutWhy = meta.story({
+  decorators: [overviewPage(THESIS_GOAL)],
+  args: { goal: { ...THESIS_GOAL, motivation: undefined } },
+});
+
+/** The header has the button that makes the goal active again. */
+export const Postponed = meta.story({
+  decorators: [overviewPage(POSTPONED_GOAL)],
+  args: { goal: POSTPONED_GOAL },
 });
 
 export const Joined = meta.story({

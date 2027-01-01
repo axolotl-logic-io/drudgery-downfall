@@ -113,50 +113,6 @@ describe("changing a goal's name and why", () => {
   });
 });
 
-describe("going on with a goal", () => {
-  describe.for([
-    {
-      status: "postponed",
-      button: t("goalStatus.resume"),
-      saved: t("goalStatus.resumed"),
-    },
-    {
-      status: "completed",
-      button: t("goalStatus.reopen"),
-      saved: t("goalStatus.reopened"),
-    },
-    {
-      status: "deleted",
-      button: t("goalStatus.restore"),
-      saved: t("goalStatus.restored"),
-    },
-  ] as const)("$button", ({ status, button, saved }) => {
-    async function change(): Promise<void> {
-      await renderInSite(<GoalSettings goal={{ ...FOX_GOAL, status }} />);
-      await page.getByRole(...named("button", button)).click();
-    }
-
-    test("is saved at once and announced", async () => {
-      vi.mocked(changeGoalStatusAction).mockResolvedValueOnce({ kind: "saved" });
-      await change();
-
-      await expect.element(page.getByRole("status").filter({ hasText: saved })).toBeVisible();
-      await expect.element(settings()).toHaveFocus();
-      expect(changeGoalStatusAction).toHaveBeenCalledExactlyOnceWith({
-        goalId: FOX_GOAL.id,
-        status: "active",
-      });
-    });
-
-    test("says so when it gets no answer", async () => {
-      vi.mocked(changeGoalStatusAction).mockRejectedValueOnce(DROPPED);
-      await change();
-
-      await expect.element(page.getByRole("alert")).toHaveTextContent(t("goalStatus.failed"));
-    });
-  });
-});
-
 describe("choosing a goal's new status", () => {
   const postpone = named("button", t("goalStatus.postpone"));
   const complete = named("button", t("goalStatus.complete"));

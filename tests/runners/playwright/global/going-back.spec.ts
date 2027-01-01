@@ -40,7 +40,7 @@ test.describe("the browser's Back and Forward buttons", () => {
     const goal = await testData.goal("Garden");
     await testData.task(goal, "Order seeds");
     await logIn(page, account);
-    const settings = page.getByRole("banner").getByRole(...named("button", t("goal.settings")));
+    const settings = page.getByRole("main").getByRole(...named("button", t("goal.settings")));
 
     await test.step("going forward through the site", async () => {
       await click(page.getByRole(...named("link", t("goalsPage.name"))));

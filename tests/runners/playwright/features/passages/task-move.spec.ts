@@ -22,8 +22,7 @@ test.describe("moving a task", () => {
     const other = await testData.goal("Paperwork");
     const task = await testData.task(goal, "Renew the passport");
     await logIn(page, account, `/goals/${goal.id}`);
-    const header = page.getByRole("banner");
-    const settings = header.getByRole(...named("button", t("goal.settings")));
+    const settings = page.getByRole("main").getByRole(...named("button", t("goal.settings")));
     const tasks = page.getByRole(...named("list", TASKS));
     await click(tasks.getByRole(...named("link", task.text)));
     const back = page

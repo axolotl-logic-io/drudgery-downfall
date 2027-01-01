@@ -17,9 +17,9 @@ function TrailBand({ items }: { readonly items: readonly Breadcrumb[] }): JSX.El
     return null;
   }
   const parents = items.slice(0, -1).filter(isLink);
-  const hasDetails = current.details !== undefined && current.details !== null;
+  const hasDetails = current.details !== undefined;
   let { action } = current;
-  if (current.details !== undefined) {
+  if (hasDetails) {
     action = (
       <div className="flex min-w-0 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 max-sm:group-data-[has-details=true]/trail:basis-full max-sm:group-data-[has-details=true]/trail:justify-between sm:max-w-1/2">
         {current.details}

@@ -450,14 +450,7 @@
     },
     "why": {
       "title": "Why this goal",
-      "edit": "Edit why",
-      "add": "Add why",
-      "none": "You haven’t written why you’re working toward this goal.",
-      "dialog": "Why this goal matters",
-      "save": "Save",
-      "cancel": "Cancel",
-      "close": "Close",
-      "saved": "Your why is saved."
+      "none": "You haven’t written why you’re working toward this goal."
     }
   },
   "goalContents": {
