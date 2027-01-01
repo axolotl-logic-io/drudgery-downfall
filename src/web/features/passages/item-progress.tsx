@@ -106,7 +106,7 @@ function TaskProgress({
     );
   }
   return (
-    <div className="flex flex-wrap items-center gap-4">
+    <>
       <Button
         variant={checkedOff ? "secondary" : "primary"}
         {...(!checkedOff && { icon: "check" })}
@@ -115,11 +115,13 @@ function TaskProgress({
       >
         {t(checkedOff ? "itemPage.takeBack" : "itemPage.checkOff")}
       </Button>
-      <span className="text-sm empty:hidden" aria-live="polite">
-        {checkedOff && t("passages.done")}
-      </span>
-      {children}
-    </div>
+      <div className="flex flex-col sm:flex-row sm:gap-3">
+        <span className="empty:hidden" aria-live="polite">
+          {checkedOff && t("passages.done")}
+        </span>
+        {children}
+      </div>
+    </>
   );
 }
 

@@ -66,27 +66,27 @@ function ItemPage({
   const isHabit = kind === "habit";
   const { taskNumber } = item;
   const actions = { item, passage, changes };
-  const details = (
-    <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm wrap-anywhere text-muted empty:hidden">
-      {taskNumber !== null && <span>{t("passages.taskNumber", { number: taskNumber })}</span>}
-    </span>
-  );
-  const progress = isHabit ? (
-    <Stack gap={3}>
-      <HabitProgress habit={item} today={today} days={days} />
-      {details}
-    </Stack>
-  ) : (
-    <TaskProgress {...actions}>{details}</TaskProgress>
+  const number = taskNumber !== null && (
+    <span className="text-muted">{t("passages.taskNumber", { number: taskNumber })}</span>
   );
   return (
     <PageWorkspace inset="padded">
-      <Panel variant="feature">{progress}</Panel>
+      <Panel variant="feature">
+        <Stack gap={4}>
+          {isHabit && <HabitProgress habit={item} today={today} days={days} />}
+          <div className="flex flex-wrap items-center gap-4">
+            {/* The basis has room for the text that a check-off adds, so the actions stay in place. */}
+            <div className="flex min-w-0 flex-1 basis-80 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+              {isHabit ? number : <TaskProgress {...actions}>{number}</TaskProgress>}
+            </div>
+            <ItemActions {...actions} goalId={goalId} moveGoals={moveGoals} />
+          </div>
+        </Stack>
+      </Panel>
       <div className="grid grid-cols-1 items-start gap-4 lg:has-[>:nth-child(2)]:grid-cols-2">
         <ItemSchedule {...actions} />
         {isHabit && <ItemConsistency item={item} history={history} today={today} />}
       </div>
-      <ItemActions {...actions} goalId={goalId} moveGoals={moveGoals} />
     </PageWorkspace>
   );
 }
