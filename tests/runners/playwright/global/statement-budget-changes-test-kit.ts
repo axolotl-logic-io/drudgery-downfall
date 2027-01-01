@@ -124,7 +124,10 @@ async function removeTask({ page, account, testData }: Setup): Promise<Perform> 
   const { id: goalId } = await testData.goal("Delta history");
   await logIn(page, account, goalPath(goalId));
   const task = "Water the ferns 1";
-  const actions = page.getByRole(...named("button", t("passages.actions", { text: task })));
+  // The goal also has a repeatable task with this name.
+  const actions = page
+    .getByRole(...named("list", t("passages.kinds.task")))
+    .getByRole(...named("button", t("passages.actions", { text: task })));
   await click(actions);
   return async (): Promise<void> => {
     await click(page.getByRole(...named("menuitem", t("taskWords.removeTask"))));
