@@ -54,14 +54,14 @@ interface TimerOwner {
 }
 
 // The shared timer's header and page both ask for this, and share one statement.
-async function readTimerOwner(account: UserId): Promise<TimerOwner> {
+async function readTimerOwner(owner: UserId): Promise<TimerOwner> {
   "use cache";
-  keepOwnRead(account, "timer");
-  tagUserRead(account);
+  keepOwnRead(owner, "timer");
+  tagUserRead(owner);
   return await withAppErrors(
     "readTimerOwner",
     async () => {
-      const [owner] = await getDb()
+      const [row] = await getDb()
         .select({
           name: users.name,
           timer: {
@@ -71,13 +71,13 @@ async function readTimerOwner(account: UserId): Promise<TimerOwner> {
         })
         .from(users)
         .leftJoin(accountTimers, eq(accountTimers.userId, users.id))
-        .where(eq(users.id, account));
+        .where(eq(users.id, owner));
       return {
-        name: owner?.name ?? undefined,
-        timer: timerOf(account, owner?.timer ?? undefined),
+        name: row?.name ?? undefined,
+        timer: timerOf(owner, row?.timer ?? undefined),
       };
     },
-    account,
+    owner,
   );
 }
 

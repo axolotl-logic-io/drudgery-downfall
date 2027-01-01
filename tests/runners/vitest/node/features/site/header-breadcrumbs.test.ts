@@ -140,7 +140,7 @@ describe("header breadcrumbs", () => {
       timerReads.readTimerOwnerName.mockResolvedValue("Stan");
 
       await expect(timerTrailAt(["timer", "user", STAN])).resolves.toStrictEqual([
-        { label: "Stan’s Timer" },
+        { label: t("timer.titleOf", { name: "Stan" }) },
       ]);
       expect(timerReads.readTimerOwnerName).toHaveBeenCalledWith(STAN);
     });
