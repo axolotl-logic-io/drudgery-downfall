@@ -14,19 +14,19 @@ import { PinnedCard } from "@/web/features/pins/pinned-card.tsx";
 import { PinnedSection } from "@/web/features/pins/pinned-section.tsx";
 import { usePinSaver } from "@/web/features/pins/use-pin-saver.ts";
 
-interface WidgetView {
+interface Widget {
   readonly body: ReactNode;
   readonly detail?: ReactNode;
-}
-
-interface PinnableWidget<Id extends string> extends WidgetView {
-  readonly id: Id;
   readonly name: string;
   readonly icon: ComponentProps<typeof Icon>["name"];
   readonly type: string;
   readonly shows: string;
   /** The body reaches the edges of its card. */
   readonly isFlush?: boolean;
+}
+
+interface PinnableWidget<Id extends string> extends Widget {
+  readonly id: Id;
 }
 
 /** The widgets that someone has pinned to a page, above a table of all of them. */
@@ -114,5 +114,5 @@ function WidgetPins<Id extends string>({
   );
 }
 
-export type { PinnableWidget, WidgetView };
+export type { Widget };
 export { WidgetPins };

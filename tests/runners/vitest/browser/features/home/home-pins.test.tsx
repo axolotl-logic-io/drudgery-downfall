@@ -14,7 +14,7 @@ import { named } from "#tests/shared/stable/named.ts";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
 import { HOME_WIDGET, type HomePin, type HomeWidget } from "@/domain/features/home/home-pins.ts";
 import { HomePins } from "@/web/features/home/home-pins.tsx";
-import type { WidgetView } from "@/web/features/pins/widget-pins.tsx";
+import type { Widget } from "@/web/features/pins/widget-pins.tsx";
 
 const VITALS = t("home.widgets.vitals.name");
 const FIGHT = t("home.widgets.fight.name");
@@ -22,11 +22,18 @@ const RECURRING = t("home.widgets.recurring.name");
 
 const DETAIL = "2 things";
 
-function widget(id: HomeWidget): WidgetView {
-  return { body: <p>{`${id} body`}</p>, detail: DETAIL };
+function widget(id: HomeWidget): Widget {
+  return {
+    name: t(`home.widgets.${id}.name`),
+    type: t(`home.widgets.${id}.type`),
+    shows: t(`home.widgets.${id}.shows`),
+    icon: "pin",
+    body: <p>{`${id} body`}</p>,
+    detail: DETAIL,
+  };
 }
 
-const WIDGETS: Readonly<Record<HomeWidget, WidgetView>> = {
+const WIDGETS: Readonly<Record<HomeWidget, Widget>> = {
   vitals: widget("vitals"),
   fight: widget("fight"),
   goals: widget("goals"),

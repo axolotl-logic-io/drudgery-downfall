@@ -16,6 +16,7 @@ const meta = preview.meta({
     activity: {
       experience: experienceOf({ ...NO_EVENTS, "checking-off": 40 }, 0),
       health: 85,
+      potions: { healing: 2, resurrection: 1 },
       skirmish: undefined,
     },
     fight: undefined,
@@ -29,7 +30,12 @@ export const DuringFight = meta.story({ args: { fight: SKIRMISH_IN_PROGRESS } })
 
 export const WithoutGoals = meta.story({
   args: {
-    activity: { experience: experienceOf(NO_EVENTS, 0), health: MAX_HEALTH, skirmish: undefined },
+    activity: {
+      experience: experienceOf(NO_EVENTS, 0),
+      health: MAX_HEALTH,
+      potions: { healing: 0, resurrection: 0 },
+      skirmish: undefined,
+    },
     home: NEW_HOME,
   },
 });
