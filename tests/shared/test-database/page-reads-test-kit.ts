@@ -40,9 +40,9 @@ async function sectionAt(
 async function overviewOf(
   user: UserId,
   goalId: GoalId,
-): Promise<SectionOf<"overview"> | undefined> {
+): Promise<SectionOf<"contents"> | undefined> {
   const section = await sectionAt(user, goalId, "overview");
-  if (section?.kind !== "overview") {
+  if (section?.kind !== "contents") {
     return undefined;
   }
   return section;
@@ -63,7 +63,7 @@ async function essayAt(
 async function readPassageSummaries(
   user: UserId,
   goalId: GoalId,
-): Promise<SectionOf<"overview">["folio"] | undefined> {
+): Promise<SectionOf<"contents">["folio"] | undefined> {
   return (await overviewOf(user, goalId))?.folio;
 }
 
@@ -111,11 +111,7 @@ async function readTasksNow(
   goalId: GoalId,
   passageId: PassageId,
 ): Promise<readonly Task[]> {
-  const section = await sectionAt(user, goalId, passageId);
-  if (section?.kind !== "list") {
-    return [];
-  }
-  return section.contents;
+  return (await readGoalTasks(user, goalId)).get(passageId) ?? [];
 }
 
 async function readGoalTasks(

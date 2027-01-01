@@ -65,7 +65,25 @@ function signedOutPage(...trail: readonly Breadcrumb[]): Decorator {
   );
 }
 
+/** Shows a story as the header of a whole page of the site. */
+function headerAbove(page: ReactNode): Decorator {
+  return (Story: ComponentType): JSX.Element => (
+    <div className="flex min-h-screen flex-col">
+      <PageShell header={<Story />}>{page}</PageShell>
+    </div>
+  );
+}
+
 /** A page without the site's header. */
 const barePage: Decorator = pageWith(null);
 
-export { barePage, belowHome, essaySitePage, signedInPage, signedOutPage, sitePage, topSitePage };
+export {
+  barePage,
+  belowHome,
+  essaySitePage,
+  headerAbove,
+  signedInPage,
+  signedOutPage,
+  sitePage,
+  topSitePage,
+};

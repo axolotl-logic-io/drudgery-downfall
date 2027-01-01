@@ -119,17 +119,17 @@ const THESIS_PASSAGES: readonly PassageSummary[] = [
   {
     passage: TASKS,
     content: { kind: "list", contents: [TASK, DONE_TASK] },
-    href: goalPath(THESIS.id, TASKS.id),
+    href: goalPath(THESIS.id),
   },
   {
     passage: HABITS,
     content: { kind: "list", contents: [HABIT] },
-    href: goalPath(THESIS.id, HABITS.id),
+    href: goalPath(THESIS.id),
   },
   {
     passage: TALLIES,
     content: { kind: "list", contents: [TALLY_TASK] },
-    href: goalPath(THESIS.id, TALLIES.id),
+    href: goalPath(THESIS.id),
   },
   {
     passage: CHAPTER_TWO,
@@ -161,7 +161,7 @@ const FOLIOS: readonly GoalFolio[] = [
             }),
           ],
         },
-        href: goalPath(LIFE.id, LIFE_TASKS.id),
+        href: goalPath(LIFE.id),
       },
     ],
     defaultPassages: [LIFE_TASKS.id],

@@ -40,7 +40,7 @@ const OVERVIEW: GoalView = { section: "overview", citing: false };
 
 interface GoalAddress {
   readonly goalId: string;
-  /** What the address opens inside the goal: a part, an item, or the members. */
+  /** What the address opens inside the goal: a part, an item, its history, or the members. */
   readonly part?: string;
   readonly query: SearchParameters;
 }
@@ -60,11 +60,11 @@ async function readAddress(
   }
   const { view } = destination;
   let page = await readGoalPage(user, goalId, view);
+  if (page?.section.kind === "collection") {
+    return redirect(goalPath(page.goal.id));
+  }
   if (page?.section.kind === "missing") {
-    const { labelCollection, movedTo } = page.section;
-    if (labelCollection !== null) {
-      return redirect(goalPath(page.goal.id, labelCollection));
-    }
+    const { movedTo } = page.section;
     if (movedTo !== null) {
       return redirect(goalPath(movedTo, view.section));
     }
@@ -95,10 +95,10 @@ async function loadSection(
   { goal, section }: GoalPageRead,
   destination: GoalDestination,
 ): Promise<GoalPageSection | undefined> {
-  if (section.kind === "missing") {
+  if (section.kind === "missing" || section.kind === "collection") {
     return undefined;
   }
-  if (section.kind === "overview") {
+  if (section.kind === "contents") {
     const isSettingUp = destination.settingUpZotero && goal.sharing.kind !== "joined";
     return { ...section, zoteroSetup: isSettingUp ? await readZoteroSetup(user) : undefined };
   }
@@ -122,6 +122,9 @@ function titleOf(t: Translate, page: GoalPageRead | undefined): string {
   const { goal, section } = page;
   if (section.kind === "members") {
     return t("goalMembers.heading");
+  }
+  if (section.kind === "history") {
+    return t("goalHistory.title");
   }
   if (section.kind === "item") {
     return section.item.text;

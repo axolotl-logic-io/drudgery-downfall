@@ -18,7 +18,7 @@ interface GoalDestination {
 const SECTION_PARAMETER = "section";
 
 function partOf(part: unknown): GoalView["section"] | undefined {
-  if (part === "members") {
+  if (part === "members" || part === "history") {
     return part;
   }
   return PASSAGE_ID.safeParse(part).data;

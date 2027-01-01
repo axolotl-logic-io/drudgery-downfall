@@ -6,7 +6,6 @@ import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
 import type { ParagraphEditorView, ParagraphTarget } from "@/domain/features/essays/paragraph.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
 import type { Passage, PassageId } from "@/domain/features/passages/passage.ts";
-import type { HabitGoal } from "@/domain/features/streaks/habit-goal.ts";
 import type { ZoteroOutcome, ZoteroSetup } from "@/domain/features/zotero/zotero-setup.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import type { GoalSection } from "@/server/features/goals/goal-page-reads.ts";
@@ -20,11 +19,10 @@ import { EssayPanel } from "@/web/features/essays/essay-panel.tsx";
 import { ExportPage } from "@/web/features/essays/export-page.tsx";
 import { ParagraphPage } from "@/web/features/essays/paragraph-page.tsx";
 import { GoalContents } from "@/web/features/goals/goal-contents.tsx";
-import { GoalOverview } from "@/web/features/goals/goal-folio.tsx";
+import { GoalHistory } from "@/web/features/goals/goal-history.tsx";
 import { GoalMembers } from "@/web/features/goals/goal-members.tsx";
 import { GoalWhy } from "@/web/features/goals/goal-why.tsx";
 import type { NewPassageZotero } from "@/web/features/goals/new-passage-zotero.ts";
-import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";
 import { ItemPage } from "@/web/features/passages/item-page.tsx";
 import { PassageArrival } from "@/web/features/passages/passage-arrival.tsx";
 import { ZoteroPassagePage } from "@/web/features/zotero/zotero-passage-page.tsx";
@@ -32,19 +30,10 @@ import { ZoteroSetupPanel } from "@/web/features/zotero/zotero-setup.tsx";
 
 type SectionOf<Kind extends GoalSection["kind"]> = Extract<GoalSection, { kind: Kind }>;
 
-type OverviewSection = SectionOf<"overview"> & {
+type ContentsSection = SectionOf<"contents"> & {
   /** The steps to add a Zotero List, while someone takes them. */
   readonly zoteroSetup: ZoteroSetup | undefined;
 };
-
-/** The goal's page without pins or collections. No address leads to it yet: only stories show it. */
-interface ContentsSection {
-  readonly kind: "contents";
-  readonly folio: Omit<OverviewSection["folio"], "pins">;
-  readonly habits: HabitGoal;
-  readonly moveGoals: OverviewSection["moveGoals"];
-  readonly zoteroSetup: ZoteroSetup | undefined;
-}
 
 /** What an essay's address shows: its outline, one of its paragraphs, or the whole text. */
 type EssayShown =
@@ -73,9 +62,8 @@ interface EssaySection {
 type GoalPageSection =
   | ContentsSection
   | EssaySection
-  | OverviewSection
+  | SectionOf<"history">
   | SectionOf<"item">
-  | SectionOf<"list">
   | SectionOf<"members">
   | SectionOf<"zotero">;
 
@@ -145,28 +133,6 @@ function Contents({
   );
 }
 
-function Overview({
-  goal,
-  section: { folio, moveGoals, zoteroSetup },
-  zoteroOutcome,
-}: Omit<GoalPageProps, "section" | "viewer"> & {
-  readonly section: OverviewSection;
-}): JSX.Element {
-  return (
-    <PageWorkspace inset="padded">
-      <GoalWhy goal={goal} />
-      <GoalOverview
-        moveGoals={moveGoals}
-        goalId={goal.id}
-        pins={folio.pins}
-        passages={byKind(folio.passages)}
-        tallies={folio.tallies}
-        newPassageZotero={newPassageZotero(goal, zoteroSetup, zoteroOutcome)}
-      />
-    </PageWorkspace>
-  );
-}
-
 function Essay({
   viewer,
   goal,
@@ -199,10 +165,10 @@ function Essay({
 function Section({ viewer, goal, section, zoteroOutcome }: GoalPageProps): JSX.Element {
   const { id: goalId } = goal;
   switch (section.kind) {
-    case "overview":
-      return <Overview goal={goal} section={section} zoteroOutcome={zoteroOutcome} />;
     case "contents":
       return <Contents goal={goal} section={section} zoteroOutcome={zoteroOutcome} />;
+    case "history":
+      return <GoalHistory key={goalId} history={section.history} />;
     case "members":
       return <GoalMembers viewer={viewer} people={section.people} goal={goal} />;
     case "essay":
@@ -215,18 +181,6 @@ function Section({ viewer, goal, section, zoteroOutcome }: GoalPageProps): JSX.E
           zotero={section.zotero}
           owner={goal.sharing.kind !== "joined"}
           outcome={zoteroOutcome}
-        />
-      );
-    case "list":
-      return (
-        <EditablePassage
-          key={section.passage.id}
-          view="page"
-          goalId={goalId}
-          passage={section.passage}
-          contents={section.contents}
-          moveGoals={section.moveGoals}
-          tallies={section.tallies}
         />
       );
     case "item":

@@ -1,4 +1,4 @@
-import type { Passage } from "@/domain/features/passages/passage.ts";
+import type { Passage, PassageId } from "@/domain/features/passages/passage.ts";
 import type { Task, TaskId } from "@/domain/features/passages/task.ts";
 import type { HabitRecord } from "@/domain/features/streaks/habit-goal.ts";
 import type { Tally, TallyDay } from "@/domain/features/tallies/tally.ts";
@@ -6,6 +6,7 @@ import type { GoalId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 
 interface FinishedTask extends Pick<Task, "id" | "text"> {
+  readonly passageId: PassageId;
   readonly finishedOn: LocalDate;
 }
 

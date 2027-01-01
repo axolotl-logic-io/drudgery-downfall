@@ -22,12 +22,6 @@ import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { zoteroReferences } from "@/server/shared/db/tables/zotero.ts";
 
-const FOLIO_PASSAGE_FIELDS = {
-  ...PASSAGE_FIELDS,
-  pinnedPosition: passages.pinnedPosition,
-  pinnedRow: passages.pinnedRow,
-} as const;
-
 const FOLIO_NODE_FIELDS = {
   ...NODE_FIELDS,
   passageId: outlineNodes.essayId,
@@ -40,7 +34,7 @@ const FOLIO_REFERENCE_FIELDS = {
 
 interface FolioRow {
   readonly today: LocalDate;
-  readonly passages: readonly Row<typeof FOLIO_PASSAGE_FIELDS>[];
+  readonly passages: readonly Row<typeof PASSAGE_FIELDS>[];
   readonly tasks: readonly (Task & Pick<typeof tasks.$inferSelect, "passageId">)[];
   readonly nodes: readonly Row<typeof FOLIO_NODE_FIELDS>[];
   readonly references: readonly Row<typeof FOLIO_REFERENCE_FIELDS>[];
@@ -48,7 +42,7 @@ interface FolioRow {
 }
 
 function passagesColumn(user: UserId): SQL<FolioRow["passages"]> {
-  return readRows(FOLIO_PASSAGE_FIELDS, (select) =>
+  return readRows(PASSAGE_FIELDS, (select) =>
     select
       .from(passages)
       .where(and(eq(passages.goalId, goals.id), passageOpenTo(user)))

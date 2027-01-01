@@ -28,6 +28,26 @@ const CHECK_OFF_DAY_FIELDS = {
   times: sql<number>`count(*)::integer`,
 } as const;
 
+/** The day that the task which the query reads was added, or became a habit. */
+const SINCE: SQL<LocalDate> = sql<LocalDate>`(greatest(${tasks.createdAt}, ${tasks.recurringSince}) at time zone ${users.timeZone})::date::text`;
+
+/** Every day on which someone checked off the task that the query reads, oldest first. */
+function checkOffsColumn(user: UserId): SQL<ItemHistory["checkOffs"]> {
+  return readRows(CHECK_OFF_DAY_FIELDS, (select) =>
+    select
+      .from(events)
+      .where(
+        and(
+          eq(events.goalId, tasks.goalId),
+          eq(events.source, sql`${tasks.taskNumber}::text`),
+          checkOffInGoalOpenTo(user),
+        ),
+      )
+      .groupBy(CHECK_OFF_DAY)
+      .orderBy(CHECK_OFF_DAY),
+  );
+}
+
 /** The task of the goal that the query reads, if the goal has it. */
 function isItem(user: UserId, id: string): SQL | undefined {
   return and(eq(tasks.id, sql`${id}::uuid`), eq(tasks.goalId, goals.id), taskOpenTo(user));
@@ -44,20 +64,8 @@ function itemCollection(user: UserId, id: string): SQL {
 function itemColumn(user: UserId, id: string): SQL<(Task & ItemHistory) | null> {
   const row = readObject({
     ...TASK_FIELDS,
-    since: sql<LocalDate>`(greatest(${tasks.createdAt}, ${tasks.recurringSince}) at time zone ${users.timeZone})::date::text`,
-    checkOffs: readRows(CHECK_OFF_DAY_FIELDS, (select) =>
-      select
-        .from(events)
-        .where(
-          and(
-            eq(events.goalId, tasks.goalId),
-            eq(events.source, sql`${tasks.taskNumber}::text`),
-            checkOffInGoalOpenTo(user),
-          ),
-        )
-        .groupBy(CHECK_OFF_DAY)
-        .orderBy(CHECK_OFF_DAY),
-    ),
+    since: SINCE,
+    checkOffs: checkOffsColumn(user),
     totals: readRows(TALLY_DAY_FIELDS, (select) =>
       select
         .from(tallyDays)
@@ -83,4 +91,4 @@ function currentGoal(user: UserId, id: PassageId | Task["id"]): SQL<GoalId | nul
   return sql<GoalId | null>`coalesce((${part}), (${item}))`;
 }
 
-export { CHECK_OFF_DAY_FIELDS, currentGoal, itemCollection, itemColumn };
+export { CHECK_OFF_DAY_FIELDS, checkOffsColumn, currentGoal, itemCollection, itemColumn, SINCE };

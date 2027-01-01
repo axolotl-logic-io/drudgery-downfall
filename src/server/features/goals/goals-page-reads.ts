@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import type { GoalEntry } from "@/domain/features/goals/goal-entry.ts";
 import type { GoalListEntry } from "@/domain/features/goals/goal-list.ts";
 import type { PendingGoal } from "@/domain/features/goals/membership.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { isResting } from "@/rules/features/goals/resting.ts";
@@ -12,6 +13,9 @@ import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@/shared/constants/time.ts";
 import type { GoalsBrowsing, GoalsProps } from "@/shared/features/goals/goals-view.ts";
 import { localDate } from "@/shared/local-date.ts";
+
+/** What a goal's card shows until someone chooses. */
+const SHOWN_AT_FIRST: ReadonlySet<Passage["type"]> = new Set(["habit", "task"]);
 
 const RELATIVE = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
@@ -47,10 +51,12 @@ async function readGoalsBrowse(user: UserId): Promise<{
     browsing: {
       entries: entries.map((entry) => goalListEntry(t, entry, now, timeZone)),
       pins: pinned.map(({ pin }) => pin),
-      folios: pinned.map(({ pin, folio: { passages, pins, tallies } }) => ({
+      folios: pinned.map(({ pin, folio: { passages, tallies } }) => ({
         id: pin.id,
         passages,
-        defaultPassages: pins.map(({ id }) => id),
+        defaultPassages: passages.flatMap(({ passage }) =>
+          SHOWN_AT_FIRST.has(passage.type) ? [passage.id] : [],
+        ),
         tallies,
       })),
     },

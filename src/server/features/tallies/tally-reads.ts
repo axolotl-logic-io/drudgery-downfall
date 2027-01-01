@@ -35,9 +35,19 @@ function totalsColumns(
   };
 }
 
-/** The goal's tallies, or only the one with the ID in `only`. */
-function tallyColumn(user: UserId, today: SQL, only?: string): SQL<readonly Tally[]> {
-  const { days, sum } = totalsColumns(sql`${today} - ${TALLY_DAYS - 1}::int`, today);
+interface TalliesRead {
+  /** Reads only the tally with this ID. */
+  readonly only?: string;
+  /** The earliest day to list. The sum has every day. */
+  readonly first?: SQL;
+}
+
+function tallyColumn(
+  user: UserId,
+  today: SQL,
+  { only, first = sql`${today} - ${TALLY_DAYS - 1}::int` }: TalliesRead = {},
+): SQL<readonly Tally[]> {
+  const { days, sum } = totalsColumns(first, today);
   const totals = new QueryBuilder()
     .select({ days: days.as("tally_days"), sum: sum.as("sum") })
     .from(tallyDays)

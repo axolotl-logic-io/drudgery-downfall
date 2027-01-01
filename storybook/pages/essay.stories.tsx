@@ -4,11 +4,14 @@ import { essayPage } from "#storybook/shared/goal-page.ts";
 import { THESIS_GOAL } from "#storybook/shared/goals.ts";
 import { CHAPTER_TWO } from "#storybook/shared/passages.ts";
 import { OWNER_ID } from "#storybook/shared/people.ts";
+import { NODE_ID } from "@/domain/features/essays/outline.ts";
 import {
   type EssayShown,
   GoalPage,
   type GoalPageSection,
 } from "@/web/features/goals/goal-page.tsx";
+
+const MISSING_ID = NODE_ID.parse("22222222-2222-4222-8222-222222222799");
 
 function essay(shown: EssayShown): GoalPageSection {
   return { kind: "essay", passage: CHAPTER_TWO, tools: TOOLS, notes: NOTES, shown };
@@ -39,6 +42,13 @@ export const EmptyOutline = meta.story({
 
 export const Paragraph = meta.story({
   args: { section: essay({ kind: "paragraph", target: { id: CURRENT_ID }, view: PARAGRAPH }) },
+});
+
+/** The address of a paragraph that isn't there shows the outline. */
+export const MissingParagraph = meta.story({
+  args: {
+    section: essay({ kind: "missing-paragraph", target: { id: MISSING_ID }, outline: OUTLINE }),
+  },
 });
 
 export const Export = meta.story({

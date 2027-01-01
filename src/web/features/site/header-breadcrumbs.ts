@@ -30,7 +30,6 @@ import {
   movedAddress,
   type SearchParameters,
 } from "@/web/features/goals/goal-destination.ts";
-import { goalLabels } from "@/web/features/passages/goal-labels.ts";
 import { passageName } from "@/web/features/passages/item-words.ts";
 import type {
   MoveDestination,
@@ -182,10 +181,6 @@ function passageSettings(
         destinations: destinations.filter((each) => each.sharing.kind !== "joined"),
       };
     }
-    case "list": {
-      const labels = goalLabels(section.moveGoals, goalId);
-      return labels.length === 0 ? undefined : { goalId, labels };
-    }
     default:
       return section satisfies never;
   }
@@ -237,18 +232,21 @@ async function goalBreadcrumbs(
 ): Promise<readonly HeaderBreadcrumb[]> {
   const t = await getTranslations();
   const { home, goals } = siteBreadcrumbs(t);
-  if (section.kind === "overview" || section.kind === "missing") {
+  if (section.kind === "contents" || section.kind === "collection" || section.kind === "missing") {
     return [home, goals, { label: goal.name, overview: goal }];
   }
   const trail = [home, goals, { label: goal.name, href: goalPath(goal.id) }];
   if (section.kind === "members") {
     return [...trail, { label: t("goalMembers.heading") }];
   }
+  if (section.kind === "history") {
+    return [...trail, { label: t("goalHistory.title") }];
+  }
+  if (section.kind === "item") {
+    return [...trail, { label: section.item.text }];
+  }
   const { passage } = section;
   const label = passageName(t, passage);
-  if (section.kind === "item") {
-    return [...trail, { label, href: goalPath(goal.id, passage.id) }, { label: section.item.text }];
-  }
   const inside =
     section.kind === "essay" ? essayPageHeading(t, section.essay, target, exporting) : undefined;
   if (inside !== undefined) {

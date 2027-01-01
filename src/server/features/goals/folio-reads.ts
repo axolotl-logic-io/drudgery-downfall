@@ -1,5 +1,4 @@
 import { CONTENT_OF, type Passage, type PassageId } from "@/domain/features/passages/passage.ts";
-import type { PassagePin } from "@/domain/features/passages/passage-pin-layout.ts";
 import type { TallyGoal } from "@/domain/features/tallies/tally.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import { outlineNode } from "@/server/features/essays/essay-nodes.ts";
@@ -14,7 +13,6 @@ import type { PassageContent, PassageSummary } from "@/shared/features/passages/
 
 interface Folio {
   readonly passages: PassageSummary[];
-  readonly pins: readonly PassagePin[];
   readonly tallies: TallyGoal | undefined;
 }
 
@@ -58,28 +56,20 @@ function toFolio(goalId: GoalId, row: FolioRow): Folio {
     }
   }
   const summaries = row.passages.map(
-    ({ pinnedPosition: _place, pinnedRow: _row, ...passage }): PassageSummary => ({
+    (passage): PassageSummary => ({
       passage,
-      href: goalPath(goalId, passage.id),
+      // A collection's items show on the goal's own page.
+      href: CONTENT_OF[passage.type] === "list" ? goalPath(goalId) : goalPath(goalId, passage.id),
       content: contentOf(passage),
     }),
   );
-  const pins = row.passages
-    .flatMap(({ id, pinnedPosition, pinnedRow }) => {
-      if (pinnedPosition === null) {
-        return [];
-      }
-      return [{ position: pinnedPosition, pin: { id, row: pinnedRow } }];
-    })
-    .sort((left, right) => left.position - right.position)
-    .map(({ pin }) => pin);
   const tallies: TallyGoal | undefined = row.passages.some(({ type }) => type === "tally")
     ? {
         today: row.today,
         tallies: row.tallies,
       }
     : undefined;
-  return { passages: summaries, pins, tallies };
+  return { passages: summaries, tallies };
 }
 
 export type { Folio };

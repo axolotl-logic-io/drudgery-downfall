@@ -2,7 +2,7 @@ import type { Route } from "next";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import { GOALS_SEGMENT } from "@/shared/constants/routes.ts";
 
-/** The page of a goal, or of one of its parts: a collection, an item, an essay, or Members. */
+/** The page of a goal, or of one of its parts: an item, an essay, a Zotero List, its history, or Members. */
 function goalPath(id: GoalId, part?: string): Route {
   const path = `/${GOALS_SEGMENT}/${id}` as const;
   return part === undefined ? path : `${path}/${part}`;

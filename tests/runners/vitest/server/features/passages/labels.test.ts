@@ -168,12 +168,10 @@ describe("the address that a label had as a list of its own", () => {
     return goalRoute({ goalId, part: section, query: {} });
   }
 
-  test("opens the collection that its items are in", async () => {
-    const { goalId, habits, studio } = await labelledHabits();
+  test("leads to its goal", async () => {
+    const { goalId, studio } = await labelledHabits();
 
-    await expect(redirectOf(() => openPage(goalId, studio.id))).resolves.toBe(
-      goalPath(goalId, habits),
-    );
+    await expect(redirectOf(() => openPage(goalId, studio.id))).resolves.toBe(goalPath(goalId));
   });
 
   test("shows the goal itself once the label is removed", async () => {

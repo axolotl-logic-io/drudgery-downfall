@@ -1,9 +1,8 @@
-import { and, eq, type SQL, sql } from "drizzle-orm";
+import { and, eq, exists, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { Label } from "@/domain/features/passages/label.ts";
-import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { taskOpenTo } from "@/server/shared/db/owner-scope.ts";
+import { labelOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { readObject, readRows } from "@/server/shared/db/read-rows.ts";
 import { goalLabels } from "@/server/shared/db/tables/goal-labels.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
@@ -34,19 +33,22 @@ const GOAL_LABELS: SQL<readonly Label[]> = readRows(LABEL_FIELDS, (select) =>
 );
 
 /**
- * The collection that a label's items are in, in the goal that the query
- * reads. Before goals had fixed collections, each label was a list with an
- * address of its own.
+ * Whether the ID is a label of the goal that the query reads. Before goals had
+ * fixed collections, each label was a list with an address of its own.
  */
-function labelCollection(user: UserId, labelId: string): SQL<PassageId | null> {
-  return sql<PassageId | null>`(${new QueryBuilder()
-    .select({ passageId: tasks.passageId })
-    .from(tasks)
-    .where(
-      and(eq(tasks.labelId, sql`${labelId}::uuid`), eq(tasks.goalId, goals.id), taskOpenTo(user)),
-    )
-    .orderBy(tasks.position, tasks.id)
-    .limit(1)})`;
+function isGoalLabel(user: UserId, id: string): SQL<boolean> {
+  return sql<boolean>`${exists(
+    new QueryBuilder()
+      .select({ id: goalLabels.id })
+      .from(goalLabels)
+      .where(
+        and(
+          eq(goalLabels.id, sql`${id}::uuid`),
+          eq(goalLabels.goalId, goals.id),
+          labelOpenTo(user),
+        ),
+      ),
+  )}`;
 }
 
-export { GOAL_LABELS, LABEL_FIELDS, labelCollection, TASK_LABEL };
+export { GOAL_LABELS, isGoalLabel, LABEL_FIELDS, TASK_LABEL };
