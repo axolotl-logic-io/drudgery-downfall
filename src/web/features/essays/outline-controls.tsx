@@ -13,6 +13,9 @@ import { EssayDock } from "@/web/features/essays/essay-dock.tsx";
 import { paragraphAt } from "@/web/features/essays/outline-view.ts";
 import { paragraphPath } from "@/web/shared/features/essays/essay-path.ts";
 
+/** Lets a label that is wider than its button take a second line. */
+const WRAPPED_LABEL = "max-sm:whitespace-normal";
+
 /** Opens a random paragraph of the essay, or starts its first one. */
 function WriteLink({
   address,
@@ -32,7 +35,7 @@ function WriteLink({
   return (
     <Link
       href={paragraphPath(address, id === undefined ? { place: { kind: "end" } } : { id })}
-      {...buttonAppearance({ size: "sm", docked: true })}
+      {...buttonAppearance({ size: "sm", docked: true, className: WRAPPED_LABEL })}
       // A press can also open a new tab, and then this page stays.
       onClick={roll}
       onAuxClick={roll}
@@ -62,7 +65,12 @@ function OutlineDock({
       <WriteLink address={address} nodes={nodes} />
       <Link
         href={paragraphPath(address, { place: { kind: "end" } })}
-        {...buttonAppearance({ size: "sm", docked: true, variant: "link" })}
+        {...buttonAppearance({
+          size: "sm",
+          docked: true,
+          variant: "link",
+          className: WRAPPED_LABEL,
+        })}
       >
         <Icon name="list-essay" />
         {t("essay.paragraph")}
@@ -71,6 +79,7 @@ function OutlineDock({
         ref={sectionRef}
         size="sm"
         docked={true}
+        className={WRAPPED_LABEL}
         variant="secondary"
         disabled={busy}
         onClick={onAddSection}
