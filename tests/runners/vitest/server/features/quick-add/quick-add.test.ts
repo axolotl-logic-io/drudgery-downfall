@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
@@ -14,7 +15,10 @@ import {
 import type { QuickAddGoals } from "@/domain/features/quick-add/quick-add.ts";
 import { changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { getDb } from "@/server/shared/db/client.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
 import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
+import { localDate } from "@/shared/local-date.ts";
 import { ownerWithGoal } from "./quick-add-test-kit.ts";
 
 async function offeredGoals(): Promise<QuickAddGoals["goals"]> {
@@ -138,6 +142,31 @@ describe("what Quick Add offers and saves", () => {
         checkedOff: "false",
       }),
     });
+  });
+
+  test("each goal has the date in its owner's time zone", async () => {
+    // These are 25 hours apart, so their dates are never the same.
+    const zones = { own: "Pacific/Kiritimati", shared: "Pacific/Pago_Pago" };
+    const [{ owner, goal: shared }, member] = await Promise.all([
+      ownerWithGoal("Shared studio"),
+      testUser(),
+    ]);
+    const own = await testData(member).goal("Pottery");
+    await addMember(owner, shared.id, member);
+    await Promise.all([
+      getDb().update(users).set({ timeZone: zones.own }).where(eq(users.id, member.id)),
+      getDb().update(users).set({ timeZone: zones.shared }).where(eq(users.id, owner.id)),
+    ]);
+    await signIn(member);
+    const dates = new Map((await offeredGoals()).map(({ id, today }) => [id, today]));
+    const now = new Date();
+
+    expect(dates).toStrictEqual(
+      new Map([
+        [own.id, localDate(now, zones.own)],
+        [shared.id, localDate(now, zones.shared)],
+      ]),
+    );
   });
 
   test("a member is offered the shared goal and saves to it", async () => {

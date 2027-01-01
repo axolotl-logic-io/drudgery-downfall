@@ -24,7 +24,6 @@ describe("the read of what only Home shows", () => {
       parts: [],
       records: [],
       snoozes: [],
-      taskPassages: { choices: [], defaultId: undefined },
       moveGoals: [],
     });
 
@@ -35,7 +34,6 @@ describe("the read of what only Home shows", () => {
 
     expect(home.pins).toHaveLength(1);
     expect(home.goals).toHaveLength(NAMES.length);
-    expect(home.taskPassages.choices).toHaveLength(NAMES.length);
     expect(new Set(home.moveGoals.map(({ name }) => name))).toStrictEqual(new Set(NAMES));
   });
 });

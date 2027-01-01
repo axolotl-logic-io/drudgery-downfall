@@ -30,16 +30,7 @@ async function listQuickAddGoalsAction(): Promise<ActionResult<QuickAddGoals>> {
   return await refuseAppError(
     async (): Promise<ActionResult<QuickAddGoals>> => {
       const user = await requireUser();
-      const goals = await readActiveGoals(user.id);
-      return {
-        kind: "saved",
-        goals: goals.map(({ id, name, sharing, passages }) => ({
-          id,
-          name,
-          sharing,
-          passages,
-        })),
-      };
+      return { kind: "saved", goals: await readActiveGoals(user.id) };
     },
     (text) => ({ kind: "problem", text }),
     t("quickAdd.loadFailed"),

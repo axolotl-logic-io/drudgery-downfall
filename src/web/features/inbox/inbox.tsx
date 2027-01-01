@@ -2,10 +2,13 @@
 
 import { useTranslations } from "next-intl";
 import { type ComponentProps, type JSX, useRef, useState } from "react";
+import {
+  listQuickAddGoalsAction,
+  saveQuickAddAction,
+} from "@/actions/features/quick-add/quick-add-actions.ts";
 import type { InboxHabit, InboxItem, InboxTask } from "@/domain/features/inbox/inbox-item.ts";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import type { Task, TaskChange } from "@/domain/features/passages/task.ts";
-import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import { awakeItems, habitsByGoal } from "@/rules/features/inbox/inbox.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { Button } from "@/web/base/button.tsx";
@@ -18,11 +21,11 @@ import { HabitTable } from "@/web/features/inbox/habit-table.tsx";
 import { inboxRow, mainControl } from "@/web/features/inbox/inbox-context.ts";
 import { InboxRow } from "@/web/features/inbox/inbox-row.tsx";
 import { changeStatus } from "@/web/features/passages/change-status.ts";
-import { HomeTaskAdd } from "@/web/features/passages/home-task-add.tsx";
 import type { TaskDialogChoice } from "@/web/features/passages/passage-view.ts";
 import { TaskDialogs } from "@/web/features/passages/task-dialogs.tsx";
 import { useKeptFocus } from "@/web/features/passages/use-kept-focus.ts";
 import { type PassageChangeAction, runIn } from "@/web/features/passages/use-passage-changes.ts";
+import { QuickAdd } from "@/web/features/quick-add/quick-add.tsx";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
 
 const NO_CONTENTS: readonly Task[] = [];
@@ -34,9 +37,8 @@ interface InboxDialog {
 
 /** What someone can choose from in the Inbox's dialogs. */
 interface InboxChoices {
+  /** The active goals. */
   readonly moveGoals: readonly MoveGoal[];
-  /** Where a new habit can go. */
-  readonly taskPassages: StreakTaskPassages;
 }
 
 function EmptyInbox({
@@ -72,7 +74,6 @@ function EmptyInbox({
 function Inbox({
   items,
   moveGoals,
-  taskPassages,
   changes: { run, busy },
   onCheck,
   onMark,
@@ -90,6 +91,7 @@ function Inbox({
   const settling = useSettling();
   const tables = habitsByGoal(awakeItems(items));
   const others = awakeItems(items).filter((item) => item.kind !== "habit");
+  const hasGoals = moveGoals.length > 0;
   // In the order that people see them, so the focus moves to a neighbor.
   const awake = [...tables.flatMap(({ habits }) => habits), ...others];
   const rootRef = useRef<HTMLDivElement>(null);
@@ -139,11 +141,7 @@ function Inbox({
       tabIndex={-1}
     >
       {awake.length === 0 && (
-        <EmptyInbox
-          hasGoals={taskPassages.choices.length > 0}
-          hasSnoozed={items.length > 0}
-          onUnsnoozeAll={unsnoozeAll}
-        />
+        <EmptyInbox hasGoals={hasGoals} hasSnoozed={items.length > 0} onUnsnoozeAll={unsnoozeAll} />
       )}
       {tables.map(({ goal, today, habits }) => (
         <HabitTable
@@ -182,7 +180,15 @@ function Inbox({
           ))}
         </ReorderableList>
       )}
-      <HomeTaskAdd action={{ run, busy }} passages={taskPassages} />
+      {hasGoals && (
+        <QuickAdd
+          loadAction={listQuickAddGoalsAction}
+          saveAction={saveQuickAddAction}
+          label={t("home.addTask")}
+          className="self-start"
+          variant="link"
+        />
+      )}
       {dialog !== undefined && (
         <TaskDialogs
           dialog={dialog.choice}

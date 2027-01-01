@@ -162,13 +162,6 @@ const HOME: Home = {
   snoozes: [],
   usualPlaces: [],
   pins: HOME_WIDGET.options.map((id, row) => ({ id, row })),
-  taskPassages: {
-    choices: [
-      { goalId: THESIS.id, goalName: THESIS.name, id: HABITS.id },
-      { goalId: LIFE.id, goalName: LIFE.name, id: LIFE_HABITS.id },
-    ],
-    defaultId: HABITS.id,
-  },
   moveGoals: [THESIS, LIFE],
 };
 
@@ -176,7 +169,6 @@ const HOME: Home = {
 const NEW_HOME: Home = {
   ...EMPTY_HOME,
   pins: HOME.pins,
-  taskPassages: { choices: [], defaultId: undefined },
   moveGoals: [],
 };
 

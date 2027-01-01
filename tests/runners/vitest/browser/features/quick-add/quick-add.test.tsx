@@ -13,14 +13,15 @@ import { t } from "#tests/shared/site-text.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
-import { NO_DAYS } from "@/shared/constants/schedules.ts";
 import {
+  FRIDAY,
   HABITS_ID,
   OTHER_GOAL,
   openQuickAdd,
   type QuickAddInputs,
   type QuickAddResult,
   quickAddHeader,
+  SATURDAY,
   TASKS_ID,
   UNDOABLE,
 } from "./quick-add-test-kit.tsx";
@@ -81,7 +82,7 @@ describe("the Quick Add dialog", () => {
         goalId: FOX_GOAL.id,
         passageId: TASKS_ID,
         text: "Glaze the blue bowl",
-        schedule: { days: [] },
+        schedule: { days: [SATURDAY] },
       });
       await expect.element(text).toHaveValue("");
       await expect.element(text).toHaveFocus();
@@ -135,13 +136,64 @@ describe("the Quick Add dialog", () => {
         goalId: OTHER_GOAL.id,
         passageId: HABITS_ID,
         text: "Sweep the studio",
-        schedule: { days: NO_DAYS, aim: { times: 1, cadence: "weekly" } },
+        schedule: { days: [FRIDAY], aim: { times: 1, cadence: "weekly" } },
       });
 
       await quickAdd.toCollections("Wedge the clay");
 
       await expect.element(quickAdd.collection("habit")).toBeChecked();
       await expect.element(quickAdd.howOften("daily")).toBeChecked();
+    });
+
+    test("starts with only today chosen, in either collection", async () => {
+      await openQuickAdd();
+      await quickAdd.toCollections("Sweep the studio");
+      await quickAdd.hasDays([FRIDAY]);
+      await quickAdd.collection("habit").click();
+
+      await expect.element(quickAdd.howOften("daily")).toBeVisible();
+      await quickAdd.hasDays([FRIDAY]);
+    });
+
+    test("until someone chooses days, today follows the chosen goal", async () => {
+      await openQuickAdd();
+      await quickAdd.toCollections("Sweep the studio");
+      await quickAdd.collection("habit").click();
+      await quickAdd.howOften("weekly").click();
+      await quickAdd.backButton("collection").click();
+      await quickAdd.goal(FOX_GOAL.name).click();
+      await quickAdd.toCollectionButton().click();
+
+      await quickAdd.hasDays([SATURDAY]);
+      await expect.element(quickAdd.howOften("weekly")).toBeChecked();
+    });
+
+    test("chosen days stay with another collection and goal, until the item is saved", async () => {
+      const saveAction = vi
+        .fn<QuickAddInputs["saveAction"]>()
+        .mockResolvedValueOnce({ kind: "saved" });
+      await openQuickAdd({ saveAction });
+      await quickAdd.toCollections("Sweep the studio");
+      await quickAdd.day(FRIDAY).click();
+      await quickAdd.day(1).click();
+      await quickAdd.collection("habit").click();
+      await quickAdd.hasDays([1]);
+      await quickAdd.backButton("collection").click();
+      await quickAdd.goal(FOX_GOAL.name).click();
+      await quickAdd.toCollectionButton().click();
+      await quickAdd.hasDays([1]);
+      await quickAdd.submitButton().click();
+      await quickAdd.savedTo("habit", FOX_GOAL.name);
+
+      expect(saveAction).toHaveBeenCalledExactlyOnceWith({
+        goalId: FOX_GOAL.id,
+        passageId: HABITS_ID,
+        text: "Sweep the studio",
+        schedule: { days: [1], aim: { times: 1, cadence: "daily" } },
+      });
+
+      await quickAdd.toCollections("Wedge the clay");
+      await quickAdd.hasDays([SATURDAY]);
     });
 
     test("an item can be added checked off, and the next one starts unchecked", async () => {
@@ -167,7 +219,7 @@ describe("the Quick Add dialog", () => {
         passageId: TASKS_ID,
         text: "Sweep the studio",
         checkedOff: true,
-        schedule: { days: NO_DAYS },
+        schedule: { days: [FRIDAY] },
       });
 
       await quickAdd.toCollections("Wedge the clay");

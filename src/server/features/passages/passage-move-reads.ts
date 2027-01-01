@@ -5,11 +5,14 @@ import {
   type ListPassage,
   type ListPassageKind,
 } from "@/domain/features/passages/passage.ts";
+import type { QuickAddGoal } from "@/domain/features/quick-add/quick-add.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { SHARING_COLUMNS, sharingOf } from "@/server/features/goals/goal-sharing.ts";
 import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
+import { SOONEST_MIDNIGHT } from "@/server/shared/db/goal-read-cache.ts";
 import { isActiveFor } from "@/server/shared/db/goal-status-for.ts";
+import { clock, OPEN_GOALS, openGoals } from "@/server/shared/db/open-goals.ts";
 import { goalOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
 import { type Row, readRows, readWhen } from "@/server/shared/db/read-rows.ts";
@@ -73,20 +76,32 @@ function toMoveChoices(user: UserId, rows: readonly MoveRow[]): MoveChoices {
   };
 }
 
-async function readActiveGoals(user: UserId): Promise<readonly MoveChoice[]> {
+/** The goals that Quick Add offers, each with its own date. */
+async function readActiveGoals(user: UserId): Promise<readonly QuickAddGoal[]> {
   "use cache";
   return await withAppErrors(
     "readActiveGoals",
     async () => {
       const active = isActiveFor(user);
       const rows = await getDb()
-        .select({ ...MOVE_FIELDS, active, passages: readWhen(active, PASSAGES) })
+        .with(clock(), openGoals(user))
+        .select({
+          ...MOVE_FIELDS,
+          active,
+          passages: readWhen(active, PASSAGES),
+          today: OPEN_GOALS.columns.today,
+          secondsLeft: SOONEST_MIDNIGHT,
+        })
         .from(goals)
-        .where(goalOpenTo(user))
+        .innerJoin(OPEN_GOALS.table, eq(OPEN_GOALS.columns.id, goals.id))
         .orderBy(...NEWEST_FIRST);
       const { choices, open } = toMoveChoices(user, rows);
-      keepRead(user, open);
-      return choices;
+      keepRead(user, open, { secondsLeft: rows[0]?.secondsLeft ?? undefined });
+      const dates = new Map(rows.map(({ id, today }) => [id, today]));
+      return choices.flatMap(({ id, name, sharing, passages: held }) => {
+        const today = dates.get(id);
+        return today === undefined ? [] : [{ id, name, sharing, passages: held, today }];
+      });
     },
     user,
   );

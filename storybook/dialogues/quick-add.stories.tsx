@@ -3,14 +3,7 @@ import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { ACTIVITY, HOME } from "#storybook/shared/home.ts";
 import { click, opensDialog, write } from "#storybook/shared/open-dialog.ts";
-import {
-  HABITS,
-  LIFE,
-  LIFE_HABITS,
-  LIFE_TASKS,
-  TASKS,
-  THESIS,
-} from "#storybook/shared/passages.ts";
+import { QUICK_ADD_GOALS } from "#storybook/shared/quick-add.ts";
 import { signedInPage } from "#storybook/shared/site-page.tsx";
 import { t } from "#tests/shared/site-text.ts";
 import type { QuickAddGoal } from "@/domain/features/quick-add/quick-add.ts";
@@ -19,23 +12,6 @@ import { QuickAdd } from "@/web/features/quick-add/quick-add.tsx";
 import { HomePlaces } from "@/web/features/site/home-places.tsx";
 import { SiteLinks } from "@/web/features/site/page-header.tsx";
 import { SitePanel } from "@/web/features/site/site-panel.tsx";
-
-const GOALS: readonly QuickAddGoal[] = [
-  {
-    ...THESIS,
-    passages: [
-      { ...HABITS, type: "habit" },
-      { ...TASKS, type: "task" },
-    ],
-  },
-  {
-    ...LIFE,
-    passages: [
-      { ...LIFE_HABITS, type: "habit" },
-      { ...LIFE_TASKS, type: "task" },
-    ],
-  },
-];
 
 const OPEN = [click("button", t("sitePanel.title")), click("button", t("quickAdd.panelItem"))];
 const TO_GOAL = [
@@ -63,7 +39,7 @@ const meta = preview.meta({
   ],
   parameters: { layout: "fullscreen" },
   args: {
-    loadAction: offer(GOALS),
+    loadAction: offer(QUICK_ADD_GOALS),
     saveAction: fn(),
   },
 });

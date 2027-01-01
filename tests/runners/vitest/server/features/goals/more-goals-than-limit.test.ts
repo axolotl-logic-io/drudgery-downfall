@@ -58,7 +58,7 @@ describe("someone with more active goals than the limit", () => {
     const { user, all, goal } = await overLimit();
     await changeHomePinAction({ kind: "pin", id: "inbox", pinned: true });
     const home = siteHtml(await HomeRoute());
-    const { goals, taskPassages } = await readHome(user.id);
+    const { goals, moveGoals } = await readHome(user.id);
     const goalsPage = siteHtml(await GoalsPage());
 
     for (const { name } of all) {
@@ -66,7 +66,7 @@ describe("someone with more active goals than the limit", () => {
     }
     expect(home).toContain(t("home.addTask"));
     expect(goals).toHaveLength(OVER_LIMIT);
-    expect(taskPassages.choices).toHaveLength(OVER_LIMIT);
+    expect(moveGoals).toHaveLength(OVER_LIMIT);
     expect(siteHtml(await goalRoute({ goalId: goal.id, query: {} }))).toContain(MOTIVATION);
   });
 
