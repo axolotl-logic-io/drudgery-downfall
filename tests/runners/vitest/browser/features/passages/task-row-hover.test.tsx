@@ -12,7 +12,6 @@ import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
 import type { HabitRecord } from "@/domain/features/streaks/habit-goal.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
-import { CompactTaskRow } from "@/web/features/passages/compact-task-row.tsx";
 import { TaskRow } from "@/web/features/passages/task-row.tsx";
 import { HabitDay } from "@/web/features/streaks/habit-day.tsx";
 
@@ -37,9 +36,7 @@ function didSave(): Promise<boolean> {
 }
 
 function row(detail?: ReactNode): ReactNode {
-  return (
-    <TaskRow {...SHARED} match="" detail={detail} onSave={didSave} onOpen={vi.fn<() => void>()} />
-  );
+  return <TaskRow {...SHARED} detail={detail} onSave={didSave} onOpen={vi.fn<() => void>()} />;
 }
 
 function title(): Locator {
@@ -73,10 +70,6 @@ describe("hovering a task row", () => {
   test.for([
     { name: "a passage", shown: row() },
     { name: "the Inbox", shown: row(DETAIL) },
-    {
-      name: "a goal card",
-      shown: <CompactTaskRow {...SHARED} showNumber={false} onSave={didSave} />,
-    },
   ])("in $name, only the title or the checkbox under the pointer changes", async ({ shown }) => {
     await reduceMotion();
     await renderInSite(<ul>{shown}</ul>);

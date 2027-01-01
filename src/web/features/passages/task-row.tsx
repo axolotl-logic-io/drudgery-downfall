@@ -122,13 +122,11 @@ function TaskRow({
   onSave,
   busy,
   onOpen,
-  match,
   detail,
   action,
 }: TaskActionsProps & {
   /** The item's own page. */
   readonly href: Route;
-  readonly match: string;
   readonly detail?: ReactNode;
   readonly action?: ReactNode;
 }): JSX.Element {
@@ -147,12 +145,7 @@ function TaskRow({
       <span className={mergeClasses(hasDetail && "row-span-2")}>
         {recurring ? <HabitIcon /> : <TaskToggle task={task} busy={busy} onSave={onSave} />}
       </span>
-      <TaskTitle
-        task={task}
-        href={href}
-        match={match}
-        className={mergeClasses(hasDetail && TITLE_OVER_DETAIL)}
-      />
+      <TaskTitle task={task} href={href} className={mergeClasses(hasDetail && TITLE_OVER_DETAIL)} />
       {recurring && (
         <HabitCounter
           habit={task}

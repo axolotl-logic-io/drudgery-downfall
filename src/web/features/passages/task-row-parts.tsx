@@ -9,7 +9,6 @@ import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { buttonAppearance } from "@/web/base/button-appearance.ts";
 import { Icon } from "@/web/base/icon.tsx";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
-import { SearchHighlight } from "@/web/base/search-highlight.tsx";
 import { TaskCheck } from "@/web/base/task-check.tsx";
 import { isDone } from "@/web/features/passages/passage-filters.ts";
 import type { TaskRuns } from "@/web/features/passages/use-task-runs.ts";
@@ -18,12 +17,10 @@ import { TimeCounter } from "@/web/features/schedules/time-counter.tsx";
 function TaskToggle({
   task: { id, text, checkedOff },
   busy,
-  compact = false,
   onSave,
 }: {
   readonly task: Task;
   readonly busy: boolean;
-  readonly compact?: boolean;
   readonly onSave: TaskRuns["run"];
 }): JSX.Element {
   const t = useTranslations();
@@ -32,7 +29,6 @@ function TaskToggle({
   }
   return (
     <TaskCheck
-      compact={compact}
       checked={checkedOff}
       busy={busy}
       label={t("passages.toggle", { text, checkedOff: String(checkedOff) })}
@@ -73,13 +69,11 @@ function HabitCounter({
 function TaskTitle({
   task,
   href,
-  match = "",
   className,
 }: {
   readonly task: Task;
   /** The item's own page. */
   readonly href: Route;
-  readonly match?: string;
   readonly className?: string;
 }): JSX.Element {
   return (
@@ -91,7 +85,7 @@ function TaskTitle({
       })}
       data-completed={isDone(task)}
     >
-      <SearchHighlight text={task.text} query={match} />
+      {task.text}
     </Link>
   );
 }

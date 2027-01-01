@@ -529,38 +529,12 @@
   },
   "goalsPage": {
     "name": "Goals",
-    "search": "Find a goal or item…",
-    "separator": " · ",
-    "searching": "Searching your goals…",
-    "loading": "Loading your goals…",
-    "noMatches": "Nothing in your goals matches.",
-    "results": "Search results",
-    "goals": "Goals",
-    "passageMatches": "In your goals",
-    "pinned": "Pinned goals",
-    "goalCount": "{count, plural, one {# goal} other {# goals}}",
-    "emptyPins": "To show a goal here, select {button} next to it in {list}.",
-    "all": "All goals",
     "none": "To add a goal, select {button} below.",
-    "taskCount": "{count, plural, one {# open task} other {# open tasks}}",
-    "contents": "{habits, plural, one {# repeatable task} other {# repeatable tasks}} · {tasks, plural, one {# open one-off task} other {# open one-off tasks}} · {activity}",
-    "allHidden": "All your goals are postponed or retired. To see them, select {show} below. To add one, select {button}.",
-    "showHidden": "Show hidden goals",
-    "hideHidden": "Hide postponed and retired",
-    "today": "today",
-    "lastWeek": "last week",
-    "open": "Open",
-    "openNamed": "Open {name}",
-    "addTo": "Add to {name}",
-    "shows": "Shows",
-    "showing": "Shows: {names}",
-    "noneShown": "To show a collection here, select it in {menu} above.",
-    "taskNumber": "#{number, number}",
-    "failed": "The change to your goals couldn’t be saved. Try again.",
-    "activeCount": "{count, number} of {max, number} active",
-    "habitCount": "{count, plural, one {# repeatable task} other {# repeatable tasks}}",
-    "collectionIn": "{collection} in {goal}",
-    "showsNothing": "nothing"
+    "allHidden": "You have no active goals. To see the others, select {show} below. To add one, select {button}.",
+    "showHidden": "Show retired and postponed",
+    "hideHidden": "Hide retired and postponed",
+    "suggested": "Suggested",
+    "nothingLeft": "Nothing left to do for now."
   },
   "health": {
     "health": "Health",
@@ -850,9 +824,6 @@
     },
     "reordered": "Order saved.",
     "failed": "The order couldn’t be saved. Try again."
-  },
-  "search": {
-    "clear": "Clear the search"
   },
   "settings": {
     "heading": "Settings",

@@ -83,7 +83,6 @@ const mergeClasses = extendTailwindMerge({
       shadow: ["control", "frame", "raised"],
       text: [
         "export-word",
-        "finder-name",
         "folio-initial",
         "goal-title",
         "header-title",

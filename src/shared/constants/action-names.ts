@@ -13,10 +13,6 @@ const ACTION_NAMES = [
   "goal.invite",
   "goal.answer-invitation",
   "goal.remove-member",
-  "goal.pin",
-  "goal.unpin",
-  "goal.move-pin",
-  "goal.choose-shown-collections",
   "task.add",
   "task.quick-add",
   "task.edit",
@@ -66,6 +62,11 @@ const ACTION_NAMES = [
   // Rows from before Prioritize was removed hold these two.
   "account.change-prioritize",
   "priority.rate-pair",
+  // Rows from before pinned goals were removed hold these four.
+  "goal.pin",
+  "goal.unpin",
+  "goal.move-pin",
+  "goal.choose-shown-collections",
   // Rows from before pins in a goal were removed hold these three.
   "collection.pin",
   "collection.unpin",

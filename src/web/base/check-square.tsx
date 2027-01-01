@@ -15,19 +15,15 @@ const TASK_HOVER =
 
 function CheckSquare({
   mark,
-  compact = false,
   children,
 }: {
   readonly mark: keyof typeof MARK_STYLE;
-  readonly compact?: boolean;
   readonly children?: ReactNode;
 }): JSX.Element {
-  const size = compact === true ? "size-5 border" : "size-6.5 border-2";
   return (
     <span
       className={mergeClasses(
-        "grid shrink-0 place-items-center rounded-control text-on-primary",
-        size,
+        "grid size-6.5 shrink-0 place-items-center rounded-control border-2 text-on-primary",
         MARK_STYLE[mark],
         TASK_HOVER,
       )}

@@ -20,7 +20,7 @@ function goalTag(goal: GoalId): string {
   return `goal:${goal}`;
 }
 
-type OwnRead = "timer" | "home-pins" | "skirmish-pins" | "goal-pins" | "snoozes" | "user";
+type OwnRead = "timer" | "home-pins" | "skirmish-pins" | "snoozes" | "user";
 
 function ownReadTag(user: UserId, read: OwnRead): string {
   return `${read}:${user}`;

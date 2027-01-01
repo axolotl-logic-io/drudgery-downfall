@@ -81,7 +81,6 @@ function WidgetPins<Id extends string>({
                   name={name}
                   place={`${page}-pinned`}
                   onPin={pin}
-                  as="h3"
                   leading={<Icon name={icon} tone="primary" />}
                   details={<span className="shrink-999 text-sm text-muted">{detail}</span>}
                 >

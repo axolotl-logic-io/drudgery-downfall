@@ -26,7 +26,6 @@
 
   --color-action-ink: var(--action-ink);
   --color-row-highlight: color-mix(in oklab, var(--primary) 12%, var(--surface));
-  --color-search-hit: var(--search-hit);
   --font-action: var(--action-font);
   --radius-action: var(--action-radius);
 
@@ -132,7 +131,6 @@
     --health-ink: var(--danger);
     --experience-track: color-mix(in oklab, var(--experience-ink) 14%, transparent);
     --health-track: color-mix(in oklab, var(--health-ink) 14%, transparent);
-    --search-hit: color-mix(in oklab, var(--header-gold) 40%, transparent);
     --rubric: rgb(226 196 132);
     --ornament-ink: rgb(170 145 98);
 

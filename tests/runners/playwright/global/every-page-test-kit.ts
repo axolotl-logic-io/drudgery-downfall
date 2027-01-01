@@ -134,7 +134,7 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
   ],
   "goals/page.tsx": [
     { name: "Goals", path: fixedPath("/goals") },
-    { name: "Goals search", path: fixedPath("/goals?q=fern") },
+    { name: "Former address of a search", path: fixedPath("/goals?q=fern") },
   ],
   "goals/new/page.tsx": [{ name: "New goal", path: fixedPath("/goals/new") }],
   "goals/[goalId]/page.tsx": [

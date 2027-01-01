@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { afterTasksDone } from "#tests/runners/vitest/server/shared/after-test-kit.ts";
 import {
   listGoals,
   listPendingGoals,
@@ -88,6 +89,10 @@ describe("answering an invitation to a goal", () => {
     ).resolves.toBe(true);
     await expect(listPendingGoals(user.id)).resolves.toStrictEqual([]);
     await expect(getGoal(user.id, first.id)).resolves.toBeUndefined();
+
+    // The action's usage record reads the invited person's account.
+    await afterTasksDone();
+
     await expect(
       doesWriteExpireRead(
         () => getGoal(owner.id, first.id),

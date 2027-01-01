@@ -1,4 +1,4 @@
-import { blend, wcagContrast } from "culori";
+import { wcagContrast } from "culori";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { colorTokens } from "#tests/runners/vitest/browser/shared/theme-stylesheets-test-kit.ts";
 
@@ -86,15 +86,6 @@ describe("theme tokens", () => {
       const ratio = wcagContrast(color(front), color(back));
 
       expect(ratio, `${front} on ${back}`).toBeGreaterThanOrEqual(minimum);
-    }
-  });
-
-  test("keeps words that a search matches readable", () => {
-    for (const surface of TEXT_SURFACES) {
-      const highlight = blend([color(surface), color("search-hit")]);
-      const ratio = wcagContrast(color("foreground"), highlight);
-
-      expect(ratio, `a match on ${surface}`).toBeGreaterThanOrEqual(TEXT_CONTRAST);
     }
   });
 });

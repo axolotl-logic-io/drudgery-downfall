@@ -9,13 +9,7 @@ export function generateMetadata(): Promise<Metadata> {
   return pageMetadata((t) => t("goalsPage.name"));
 }
 
-export default async function Page({ searchParams }: PageProps<"/goals">): Promise<JSX.Element> {
-  const [{ q }, user] = await Promise.all([searchParams, requireUser()]);
-  let query = "";
-  if (typeof q === "string") {
-    query = q.trim();
-  } else if (q !== undefined) {
-    query = q[0]?.trim() ?? "";
-  }
-  return <GoalsPage {...(await readGoalsPage(user.id, query))} query={query} />;
+export default async function Page(): Promise<JSX.Element> {
+  const { id } = await requireUser();
+  return <GoalsPage {...(await readGoalsPage(id))} />;
 }

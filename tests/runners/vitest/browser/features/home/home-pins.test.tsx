@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { type Locator, page } from "vitest/browser";
+import { type Locator, page, userEvent } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { inPageFrame } from "#tests/runners/vitest/browser/shared/page-frame-test-kit.tsx";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
@@ -205,6 +205,23 @@ describe("the pinned widgets on Home", () => {
           }),
         ),
       )
+      .toBeVisible();
+  });
+
+  test("opens the placement picker when the pointer moves a little during the click", async () => {
+    await renderPins([
+      { id: "vitals", row: null },
+      { id: "fight", row: null },
+    ]);
+    const handle = pinned().getByRole(...named("button", t("reorder.reorder", { text: VITALS })));
+
+    await userEvent.dragAndDrop(handle, handle, {
+      sourcePosition: { x: 8, y: 8 },
+      targetPosition: { x: 16, y: 12 },
+    });
+
+    await expect
+      .element(page.getByRole(...named("combobox", t("reorder.relativeTo"))))
       .toBeVisible();
   });
 
