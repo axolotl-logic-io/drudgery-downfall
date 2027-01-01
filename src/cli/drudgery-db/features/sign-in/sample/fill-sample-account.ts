@@ -138,7 +138,6 @@ async function fillSampleGoal(
 async function fightWithHabits(owner: User, habits: readonly TodaysHabit[]): Promise<void> {
   const fight = await startSkirmish(owner.id, {
     monster: MONSTER,
-    nickname: owner.name ?? "Developer",
     timer: undefined,
   });
   requireTestCondition(fight.kind === "saved", "The fight did not start");

@@ -29,6 +29,7 @@ const nextConfig: NextConfig = {
     return Promise.resolve([
       { source: "/library", destination: "/goals", permanent: true },
       { source: "/grimoires/:path*", destination: "/goals/:path*", permanent: true },
+      { source: "/badlands/:path*", destination: "/fight/:path*", permanent: true },
     ]);
   },
   cacheComponents: true,

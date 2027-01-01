@@ -26,6 +26,12 @@ test.describe("the site's addresses", () => {
     const goal = await request.get("/grimoires/a-goal?from=email", { maxRedirects: 0 });
     expect(goal.status()).toBe(HTTP_STATUS.permanentRedirect);
     expect(goal.headers()).toHaveProperty("location", "/goals/a-goal?from=email");
+
+    const [badlands, monsters] = await Promise.all(
+      ["/badlands", "/badlands/live"].map((path) => request.get(path, { maxRedirects: 0 })),
+    );
+    expect(badlands?.headers()).toHaveProperty("location", "/fight");
+    expect(monsters?.headers()).toHaveProperty("location", "/fight/live");
   });
 
   test("an unknown address answers 404, with the site's header and panel", async ({

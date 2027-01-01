@@ -4,25 +4,25 @@ import { type JSX, useId } from "react";
 import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
 import { canHit } from "@/rules/features/fights/monsters.ts";
 import type { FightMode } from "@/shared/constants/fights.ts";
-import type { BadlandsView } from "@/shared/features/fights/badlands-view.ts";
+import type { FightChoicesView } from "@/shared/features/fights/fight-choices-view.ts";
 import { startFightPath } from "@/shared/features/skirmishes/skirmish-path.ts";
 import { buttonAppearance } from "@/web/base/button-appearance.ts";
 import { PageWorkspace } from "@/web/base/page-workspace.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { Heading } from "@/web/base/typography.tsx";
+import { FightObstacleNotice } from "@/web/features/fights/fight-obstacle-notice.tsx";
 import { MonsterArtCredit } from "@/web/features/fights/monster-art-credit.tsx";
 import { LockedCard, MonsterCard } from "@/web/features/fights/monster-card.tsx";
-import { NoHealthNotice } from "@/web/features/fights/no-health-notice.tsx";
 
 interface MonsterListProps {
   readonly mode: FightMode;
-  readonly view: BadlandsView;
+  readonly view: FightChoicesView;
 }
 
 function ChoiceCard({
   row,
   mode,
-  view: { needsHealing, work },
+  view: { obstacle, work },
 }: MonsterListProps & { readonly row: BestiaryRow }): JSX.Element {
   const t = useTranslations();
   const { monster } = row;
@@ -38,7 +38,7 @@ function ChoiceCard({
       }
       action={
         isHurtByWork &&
-        !needsHealing && (
+        obstacle === undefined && (
           <Link
             href={startFightPath(mode, monster.id)}
             {...buttonAppearance({
@@ -61,7 +61,7 @@ function MonsterList({ mode, view }: MonsterListProps): JSX.Element {
   const headingId = useId();
   return (
     <PageWorkspace>
-      {view.needsHealing && <NoHealthNotice />}
+      {view.obstacle !== undefined && <FightObstacleNotice obstacle={view.obstacle} />}
       <Stack aria-labelledby={headingId} as="section" className="@container" gap={3}>
         <div>
           <Heading className="text-primary" id={headingId}>
@@ -69,7 +69,7 @@ function MonsterList({ mode, view }: MonsterListProps): JSX.Element {
           </Heading>
           <p className="text-muted">{t(`fights.modes.${mode}.pitch`)}</p>
         </div>
-        <ul aria-labelledby={headingId} className="grid grid-cols-badlands-monsters gap-4">
+        <ul aria-labelledby={headingId} className="grid grid-cols-fight-monsters gap-4">
           {view.monsters.map((row) => (
             <ChoiceCard key={row.monster.id} mode={mode} row={row} view={view} />
           ))}

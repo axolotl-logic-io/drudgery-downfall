@@ -23,7 +23,8 @@ import {
 import type { Database } from "@/server/shared/db/client.ts";
 import { type Row, readRows } from "@/server/shared/db/read-rows.ts";
 import { potions } from "@/server/shared/db/tables/potions.ts";
-import { skirmishes } from "@/server/shared/db/tables/skirmishes.ts";
+import { skirmishes, skirmishFighters } from "@/server/shared/db/tables/skirmishes.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
 
 /** Everything that happened in one skirmish, with the people it happened to. */
 interface SkirmishRecord {
@@ -36,8 +37,21 @@ interface SkirmishRecord {
   readonly facts: SkirmishFacts<PersonsHit>;
   readonly state: SkirmishState<PersonsHit>;
   readonly fighters: readonly FighterRow[];
+  /** What everyone who fought is called on the site. Some older accounts have no name. */
+  readonly names: readonly PersonsName[];
   readonly potions: readonly UsedPotion[];
 }
+
+const NAME_FIELDS = { userId: users.id, name: users.name } as const;
+
+type PersonsName = Row<typeof NAME_FIELDS>;
+
+const NAMES_COLUMN: SQL<readonly PersonsName[]> = readRows(NAME_FIELDS, (select) =>
+  select
+    .from(skirmishFighters)
+    .innerJoin(users, eq(users.id, skirmishFighters.userId))
+    .where(eq(skirmishFighters.skirmishId, skirmishes.id)),
+);
 
 const POTION_FIELDS = {
   at: sql`${potions.usedAt}`.mapWith(potions.boughtAt),
@@ -109,6 +123,7 @@ async function readSkirmishRecord(
       hits: hitsColumn(),
       wordHits: wordHitsColumn(),
       fighters: fightersColumn(),
+      names: NAMES_COLUMN,
       potions: POTIONS_COLUMN,
     })
     .from(skirmishes)
@@ -131,6 +146,7 @@ async function readSkirmishRecord(
     facts,
     state: skirmishState(facts, now),
     fighters,
+    names: row.names,
     potions: row.potions,
   };
 }

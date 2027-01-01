@@ -30,9 +30,7 @@ const SKIRMISH_PAGE = widgetPage({
   widget: SKIRMISH_WIDGET,
   initial: [
     { id: "monster", row: 0 },
-    { id: "tasks", row: 0 },
-    { id: "fighters", row: 1 },
-    { id: "log", row: 1 },
+    { id: "tasks", row: 1 },
   ],
 });
 

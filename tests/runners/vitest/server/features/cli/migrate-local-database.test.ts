@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
+import { scratchDatabase } from "#tests/shared/test-database/scratch-database.ts";
 import { prepareDatabase } from "@/cli/drudgery-db/features/databases/migrate.ts";
-import { scratchDatabase } from "@/cli/drudgery-db/shared/database-names.mts";
 import { dropDatabase, resetDatabase } from "@/cli/drudgery-db/shared/local-databases.ts";
 import { migrationState } from "@/cli/shared/migrations.ts";
 import { openPool } from "@/server/shared/db/client.ts";
@@ -15,14 +15,15 @@ describe("database migrate", () => {
     },
     {
       name: "refuses to empty a database that no worktree owns",
-      owner: {},
+      owner: undefined,
       outcome: "refused",
       stateAfter: "diverged",
     },
   ])(
     "after a migration changed its journal timestamp, preparing $name",
     async ({ owner, outcome, stateAfter }) => {
-      const database = { ...scratchDatabase("renumbered"), ...owner };
+      const { name, url } = scratchDatabase("renumbered");
+      const database = { name, url, ...owner };
       try {
         await resetDatabase(database);
         const pool = openPool(database.url);

@@ -1,6 +1,6 @@
 {
-  "id": "a892312a-ed78-4d22-9f75-c1dca6a5f26a",
-  "prevId": "8f451d4f-5f16-45af-8767-c1559c528dac",
+  "id": "8f451d4f-5f16-45af-8767-c1559c528dac",
+  "prevId": "187db70e-14b2-42d6-890f-6dee1db31354",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -3097,101 +3097,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.passage_snoozes": {
-      "name": "passage_snoozes",
-      "schema": "",
-      "columns": {
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "passage_id": {
-          "name": "passage_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "snoozed_on": {
-          "name": "snoozed_on",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "passage_snoozes_user_id_passage_id_idx": {
-          "name": "passage_snoozes_user_id_passage_id_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "passage_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "passage_snoozes_passage_id_idx": {
-          "name": "passage_snoozes_passage_id_idx",
-          "columns": [
-            {
-              "expression": "passage_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "passage_snoozes_user_id_users_id_fk": {
-          "name": "passage_snoozes_user_id_users_id_fk",
-          "tableFrom": "passage_snoozes",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "passage_snoozes_passage_id_passages_id_fk": {
-          "name": "passage_snoozes_passage_id_passages_id_fk",
-          "tableFrom": "passage_snoozes",
-          "tableTo": "passages",
-          "columnsFrom": [
-            "passage_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.passages": {
       "name": "passages",
       "schema": "",
@@ -3239,13 +3144,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": 0
-        },
-        "days": {
-          "name": "days",
-          "type": "integer[]",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'"
         },
         "pinned_position": {
           "name": "pinned_position",
@@ -3362,10 +3260,6 @@
           "name": "passages_name_valid",
           "value": "\"passages\".\"name\" = btrim(\"passages\".\"name\") and char_length(\"passages\".\"name\") between 1 and 80 and \"passages\".\"name\" !~ U&'[\\000A\\000D\\2028\\2029]'"
         },
-        "passages_days_valid": {
-          "name": "passages_days_valid",
-          "value": "\"passages\".\"days\" <@ array[1, 2, 3, 4, 5, 6, 7] and cardinality(\"passages\".\"days\") <= 7"
-        },
         "passages_type_valid": {
           "name": "passages_type_valid",
           "value": "\"passages\".\"type\" in ('habit', 'task', 'tally', 'zotero-collection', 'essay')"
@@ -3446,26 +3340,6 @@
         },
         "recurring_since": {
           "name": "recurring_since",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "days": {
-          "name": "days",
-          "type": "integer[]",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{1,2,3,4,5,6,7}'"
-        },
-        "aim_times": {
-          "name": "aim_times",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
-        "scheduled_since": {
-          "name": "scheduled_since",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
@@ -3587,14 +3461,6 @@
         "tasks_text_valid": {
           "name": "tasks_text_valid",
           "value": "\"tasks\".\"text\" = btrim(\"tasks\".\"text\") and char_length(\"tasks\".\"text\") between 1 and 200 and \"tasks\".\"text\" !~ U&'[\\000A\\000D\\2028\\2029]'"
-        },
-        "tasks_days_valid": {
-          "name": "tasks_days_valid",
-          "value": "\"tasks\".\"days\" <@ array[1, 2, 3, 4, 5, 6, 7] and cardinality(\"tasks\".\"days\") <= 7"
-        },
-        "tasks_aim_times_valid": {
-          "name": "tasks_aim_times_valid",
-          "value": "\"tasks\".\"aim_times\" between 1 and 31"
         },
         "tasks_cadence_valid": {
           "name": "tasks_cadence_valid",
@@ -5966,7 +5832,8 @@
           "name": "nickname",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "default": "'Fighter'"
         },
         "joined_at": {
           "name": "joined_at",

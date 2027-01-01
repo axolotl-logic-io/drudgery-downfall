@@ -13,14 +13,14 @@ import {
   SHORTEST_SKIRMISH_WORK_MINUTES,
   SKIRMISH_DURATIONS,
 } from "@/shared/constants/skirmishes.ts";
-import type { BadlandsView } from "@/shared/features/fights/badlands-view.ts";
+import type { FightChoicesView } from "@/shared/features/fights/fight-choices-view.ts";
 import { fightModePath } from "@/shared/features/skirmishes/skirmish-path.ts";
 import { buttonAppearance } from "@/web/base/button-appearance.ts";
 import { NativeSelectField } from "@/web/base/field.tsx";
 import { Notice } from "@/web/base/form-message.tsx";
 import { attackRules } from "@/web/features/fights/attack-rules.ts";
-import { NoHealthNotice } from "@/web/features/fights/no-health-notice.tsx";
-import { NicknameForm } from "@/web/features/skirmishes/nickname-form.tsx";
+import { FightObstacleNotice } from "@/web/features/fights/fight-obstacle-notice.tsx";
+import { EnterFightForm } from "@/web/features/skirmishes/enter-fight-form.tsx";
 import type { SkirmishFact } from "@/web/features/skirmishes/skirmish-facts.tsx";
 import { SkirmishPoster } from "@/web/features/skirmishes/skirmish-poster.tsx";
 import { useTimerDurationFields } from "@/web/features/timer/use-timer-duration-fields.ts";
@@ -62,29 +62,25 @@ function LiveStartForm({ monster }: Pick<StartSkirmishProps, "monster">): JSX.El
     SHORTEST_SKIRMISH_WORK_MINUTES,
   );
   return (
-    <NicknameForm
+    <EnterFightForm
       failed={t("skirmish.startFailed")}
-      send={(nickname) =>
-        startSkirmishAction({ mode: "live", monster: monster.id, nickname, ...durations })
-      }
+      send={() => startSkirmishAction({ mode: "live", monster: monster.id, ...durations })}
       submitLabel={t("skirmish.start")}
     >
       <div className="grid grid-cols-2 gap-3">
         <NativeSelectField {...work} />
         <NativeSelectField {...rest} />
       </div>
-    </NicknameForm>
+    </EnterFightForm>
   );
 }
 
 function CorrespondenceStartForm({ monster }: Pick<StartSkirmishProps, "monster">): JSX.Element {
   const t = useTranslations();
   return (
-    <NicknameForm
+    <EnterFightForm
       failed={t("skirmish.startFailed")}
-      send={(nickname) =>
-        startSkirmishAction({ mode: "correspondence", monster: monster.id, nickname })
-      }
+      send={() => startSkirmishAction({ mode: "correspondence", monster: monster.id })}
       submitLabel={t("skirmish.start")}
     />
   );
@@ -120,9 +116,9 @@ function startFacts(t: Translate, { mode, monster }: StartSkirmishProps): readon
 function StartSkirmish({
   mode,
   monster,
-  view: { needsHealing, work },
+  view: { obstacle, work },
 }: StartSkirmishProps & {
-  readonly view: Pick<BadlandsView, "needsHealing" | "work">;
+  readonly view: Pick<FightChoicesView, "obstacle" | "work">;
 }): JSX.Element {
   const t = useTranslations();
   const Form = mode === "live" ? LiveStartForm : CorrespondenceStartForm;
@@ -140,10 +136,9 @@ function StartSkirmish({
       heading={t("skirmish.startHeading")}
       facts={startFacts(t, { mode, monster })}
     >
-      {needsHealing && <NoHealthNotice />}
-      {canHit(monster, work) ? (
-        <Form monster={monster} />
-      ) : (
+      {obstacle !== undefined && <FightObstacleNotice obstacle={obstacle} />}
+      {obstacle !== "fighting" && canHit(monster, work) && <Form monster={monster} />}
+      {!canHit(monster, work) && (
         <Notice>{t(`fights.requiredWork.${monster.weakness}`, { monster: monster.name })}</Notice>
       )}
     </SkirmishPoster>

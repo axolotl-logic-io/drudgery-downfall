@@ -23,7 +23,7 @@ interface PageRow {
   readonly name: string;
   readonly path: (site: SeededSite) => string;
   readonly isSignedOut?: boolean;
-  /** Opens for the site's resting account, because a fight would lead elsewhere. */
+  /** Opens for the site's resting account, which isn't in a fight. */
   readonly isResting?: boolean;
   readonly exception?: { readonly limit: number; readonly reason: string };
 }
@@ -54,10 +54,27 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
     },
     { name: "Home, signed out", path: fixedPath("/"), isSignedOut: true },
   ],
-  "badlands/page.tsx": [
-    { name: "Badlands", path: fixedPath("/badlands"), isResting: true, exception: REVIEWED },
+  "fight/page.tsx": [
+    {
+      name: "Fight",
+      path: fixedPath("/fight"),
+      exception: {
+        limit: 7,
+        reason: "the page reads the skirmish, its fighters and its pins besides what Home reads",
+      },
+    },
+    {
+      name: "Fight, after the last one ended",
+      path: fixedPath("/fight"),
+      isResting: true,
+      exception: {
+        limit: 6,
+        reason:
+          "the page reads who fought once it finds the last fight, then whether the goals need a review",
+      },
+    },
   ],
-  "badlands/[mode]/page.tsx": [
+  "fight/[mode]/page.tsx": [
     {
       name: "Monsters for a live fight",
       path: fixedPath(fightModePath("live")),
@@ -71,7 +88,7 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
       exception: REVIEWED,
     },
   ],
-  "badlands/[mode]/[monster]/page.tsx": [
+  "fight/[mode]/[monster]/page.tsx": [
     {
       name: "New live fight",
       path: fixedPath(startFightPath("live", "gnome")),

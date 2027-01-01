@@ -2,9 +2,9 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { JSX } from "react";
 import { Icon } from "@/web/base/icon.tsx";
-import { BADLANDS_PLACE, GOALS_PLACE, TIMER_PLACE } from "@/web/features/site/places.ts";
+import { FIGHT_PLACE, GOALS_PLACE, TIMER_PLACE } from "@/web/features/site/places.ts";
 
-const PLACES = [GOALS_PLACE, TIMER_PLACE, BADLANDS_PLACE] as const;
+const PLACES = [GOALS_PLACE, TIMER_PLACE, FIGHT_PLACE] as const;
 
 function HomePlaces(): JSX.Element {
   const t = useTranslations();

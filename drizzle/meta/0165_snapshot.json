@@ -1,6 +1,6 @@
 {
-  "id": "8f451d4f-5f16-45af-8767-c1559c528dac",
-  "prevId": "187db70e-14b2-42d6-890f-6dee1db31354",
+  "id": "187db70e-14b2-42d6-890f-6dee1db31354",
+  "prevId": "7441cd2b-a01a-4700-b121-d45f273d32b7",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -997,85 +997,6 @@
         "feedback_text_valid": {
           "name": "feedback_text_valid",
           "value": "char_length(\"feedback\".\"text\") between 1 and 4000"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.goal_labels": {
-      "name": "goal_labels",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "goal_id": {
-          "name": "goal_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "position": {
-          "name": "position",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "goal_labels_goal_id_name_idx": {
-          "name": "goal_labels_goal_id_name_idx",
-          "columns": [
-            {
-              "expression": "goal_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "lower(btrim(\"name\", U&'\\0009\\000A\\000B\\000C\\000D\\0020\\00A0\\1680\\2000\\2001\\2002\\2003\\2004\\2005\\2006\\2007\\2008\\2009\\200A\\2028\\2029\\202F\\205F\\3000\\FEFF'))",
-              "asc": true,
-              "isExpression": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "goal_labels_goal_id_goals_id_fk": {
-          "name": "goal_labels_goal_id_goals_id_fk",
-          "tableFrom": "goal_labels",
-          "tableTo": "goals",
-          "columnsFrom": [
-            "goal_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "goal_labels_name_valid": {
-          "name": "goal_labels_name_valid",
-          "value": "\"goal_labels\".\"name\" = btrim(\"goal_labels\".\"name\") and char_length(\"goal_labels\".\"name\") between 1 and 80 and \"goal_labels\".\"name\" !~ U&'[\\000A\\000D\\2028\\2029]'"
         }
       },
       "isRLSEnabled": false
@@ -3124,7 +3045,7 @@
           "name": "name",
           "type": "text",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "type": {
           "name": "type",
@@ -3200,28 +3121,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "passages_goal_id_list_kind_idx": {
-          "name": "passages_goal_id_list_kind_idx",
-          "columns": [
-            {
-              "expression": "goal_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "type",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"passages\".\"type\" in ('habit', 'task', 'tally')",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -3252,17 +3151,13 @@
       },
       "policies": {},
       "checkConstraints": {
-        "passages_named_valid": {
-          "name": "passages_named_valid",
-          "value": "(\"passages\".\"name\" is null) = (\"passages\".\"type\" in ('habit', 'task', 'tally'))"
-        },
         "passages_name_valid": {
           "name": "passages_name_valid",
           "value": "\"passages\".\"name\" = btrim(\"passages\".\"name\") and char_length(\"passages\".\"name\") between 1 and 80 and \"passages\".\"name\" !~ U&'[\\000A\\000D\\2028\\2029]'"
         },
         "passages_type_valid": {
           "name": "passages_type_valid",
-          "value": "\"passages\".\"type\" in ('habit', 'task', 'tally', 'zotero-collection', 'essay')"
+          "value": "\"passages\".\"type\" in ('task', 'tally', 'zotero-collection', 'essay')"
         },
         "passages_essay_word_goal_valid": {
           "name": "passages_essay_word_goal_valid",
@@ -3293,12 +3188,6 @@
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
-        },
-        "label_id": {
-          "name": "label_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "position": {
           "name": "position",
@@ -3366,21 +3255,6 @@
         }
       },
       "indexes": {
-        "tasks_label_id_idx": {
-          "name": "tasks_label_id_idx",
-          "columns": [
-            {
-              "expression": "label_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "tasks_passage_id_position_idx": {
           "name": "tasks_passage_id_position_idx",
           "columns": [
@@ -3425,19 +3299,6 @@
         }
       },
       "foreignKeys": {
-        "tasks_label_id_goal_labels_id_fk": {
-          "name": "tasks_label_id_goal_labels_id_fk",
-          "tableFrom": "tasks",
-          "tableTo": "goal_labels",
-          "columnsFrom": [
-            "label_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
         "tasks_goal_id_passage_id_passages_goal_id_id_fk": {
           "name": "tasks_goal_id_passage_id_passages_goal_id_id_fk",
           "tableFrom": "tasks",
@@ -5478,7 +5339,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "cascade"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -5641,7 +5502,7 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "cascade"
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -5832,7 +5693,8 @@
           "name": "nickname",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "default": "'Fighter'"
         },
         "joined_at": {
           "name": "joined_at",

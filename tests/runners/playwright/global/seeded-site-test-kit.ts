@@ -1,4 +1,5 @@
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
+import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import {
   type TestData,
@@ -6,7 +7,9 @@ import {
   testEssay,
   writeAndReadPassage,
 } from "#tests/shared/test-database/data-test-kit.ts";
+import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
+import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { seedSkirmish } from "#tests/shared/test-database/stored-skirmish-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { bookBib, zoteroGoal } from "#tests/shared/zotero/zotero-test-kit.ts";
@@ -29,7 +32,6 @@ import type { PassageAddress } from "@/server/shared/db/goal-write-lock.ts";
 import { USER_NAME_MAX } from "@/shared/constants/accounts.ts";
 import { GOAL_NAME_MAX } from "@/shared/constants/goals.ts";
 import { PASSAGE_WORD_MAX, TASK_LINE_MAX } from "@/shared/constants/passages.ts";
-import { NICKNAME_MAX } from "@/shared/constants/skirmishes.ts";
 
 interface SiteSize {
   readonly goals: number;
@@ -239,12 +241,15 @@ async function seedSkirmishes(
   account: User,
   { members, named }: SiteSize,
 ): Promise<Pick<SeededSite, "skirmish" | "otherSkirmish">> {
-  const nickname = named("Dipper", NICKNAME_MAX);
   const goal = named("Lakeside", GOAL_NAME_MAX);
-  const guests = await Array.fromAsync({ length: members }, () => testUser());
+  const guests = await Array.fromAsync({ length: members }, async () => {
+    const guest = await testUser();
+    await saveUserName(guest.id, named("Mabel", USER_NAME_MAX));
+    return guest;
+  });
   return {
-    skirmish: await seedSkirmish(account, { guests, nickname, goal }),
-    otherSkirmish: await seedSkirmish(await testUser(), { nickname }),
+    skirmish: await seedSkirmish(account, { guests, goal }),
+    otherSkirmish: await seedSkirmish(await testUser()),
   };
 }
 
@@ -253,6 +258,7 @@ async function seedResting(size: SiteSize): Promise<User> {
   await saveUserName(resting.id, size.named("Stan", USER_NAME_MAX));
   const { id } = await testData(resting).goal(size.named("Hollow", GOAL_NAME_MAX));
   await fillGoal(resting, id, size);
+  await seedFight(resting, GNOME.id, daysFromNow(-2), { fledAt: daysFromNow(-1) });
   return resting;
 }
 

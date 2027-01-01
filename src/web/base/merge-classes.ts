@@ -120,7 +120,7 @@ const mergeClasses = extendTailwindMerge({
       "grid-cols": [
         {
           "grid-cols": [
-            "badlands-monsters",
+            "fight-monsters",
             "consistency",
             "consistency-compact",
             "control-row",

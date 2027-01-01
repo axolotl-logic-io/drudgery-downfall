@@ -14,12 +14,7 @@ import { PanelLabel, PanelRule } from "@/web/base/panel-section.tsx";
 import { HeaderGold } from "@/web/features/site/header-gold.tsx";
 import { HeaderPanelControl } from "@/web/features/site/header-panel-control.tsx";
 import { PageChangeBand } from "@/web/features/site/page-change-band.tsx";
-import {
-  BADLANDS_PLACE,
-  GOALS_PLACE,
-  STORE_PLACE,
-  TIMER_PLACE,
-} from "@/web/features/site/places.ts";
+import { FIGHT_PLACE, GOALS_PLACE, STORE_PLACE, TIMER_PLACE } from "@/web/features/site/places.ts";
 import { PanelLink } from "@/web/features/site/site-panel.tsx";
 import { TimerPanel } from "@/web/features/timer/timer-panel.tsx";
 
@@ -31,7 +26,7 @@ interface PanelPage {
     | "goalsPage.name"
     | "priorities.heading"
     | "timer.heading"
-    | "fights.badlands"
+    | "fights.heading"
     | "store.heading"
     | "settings.heading"
     | "login.signUpLink"
@@ -43,7 +38,7 @@ const PLACES: readonly PanelPage[] = [
   { href: HOME_PATH, label: "home.heading", opens: "signed-in" },
   { ...GOALS_PLACE, opens: "signed-in" },
   { ...TIMER_PLACE, opens: "anyone" },
-  { ...BADLANDS_PLACE, opens: "signed-in" },
+  { ...FIGHT_PLACE, opens: "signed-in" },
   { ...STORE_PLACE, opens: "signed-in" },
   {
     href: PRIORITIES_PATH,

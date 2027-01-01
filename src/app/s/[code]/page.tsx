@@ -2,18 +2,14 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
-import type { Activity } from "@/domain/features/health/health.ts";
 import { SKIRMISH_CODE, type SkirmishCode } from "@/domain/features/skirmishes/skirmish.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { pageMetadata } from "@/i18n/page-metadata.ts";
-import { inboxItems } from "@/rules/features/inbox/inbox.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { signInPath } from "@/server/features/accounts/local-path.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
-import { readHome } from "@/server/features/home/home-reads.ts";
-import { readSkirmishPins } from "@/server/features/pins/widget-pin-reads.ts";
 import {
-  type OwnSkirmish,
+  isInFight,
   readSkirmish,
   readSkirmishFor,
 } from "@/server/features/skirmishes/skirmish-reads.ts";
@@ -21,15 +17,13 @@ import { TIMER_MODE_PARAM } from "@/shared/constants/timer.ts";
 import { skirmishPath } from "@/shared/features/skirmishes/skirmish-path.ts";
 import { isTimerFocus } from "@/shared/features/timer/timer-path.ts";
 import { ProblemPanel } from "@/web/base/problem-panel.tsx";
-import { HomeInbox } from "@/web/features/inbox/home-inbox.tsx";
-import { InboxCount, InboxItems } from "@/web/features/inbox/inbox-items.tsx";
 import { JoinSkirmish } from "@/web/features/skirmishes/join-skirmish.tsx";
-import { LiveSkirmish } from "@/web/features/skirmishes/live-skirmish.tsx";
+import { OwnFight } from "@/web/features/skirmishes/own-fight.tsx";
 import { SkirmishEnd } from "@/web/features/skirmishes/skirmish-end.tsx";
 import { SkirmishStream } from "@/web/features/skirmishes/skirmish-stream.tsx";
 
 export function generateMetadata(): Promise<Metadata> {
-  return pageMetadata((t) => t("skirmish.heading"));
+  return pageMetadata((t) => t("fights.heading"));
 }
 
 async function MissingSkirmish(): Promise<JSX.Element> {
@@ -64,32 +58,6 @@ async function VisitorSkirmish({
   );
 }
 
-async function FighterSkirmish({
-  user,
-  skirmish: { view, viewer },
-  activity,
-}: {
-  readonly user: UserId;
-  readonly skirmish: OwnSkirmish;
-  readonly activity: Activity;
-}): Promise<JSX.Element> {
-  const [home, pins] = await Promise.all([readHome(user), readSkirmishPins(user)]);
-  return (
-    <InboxItems items={inboxItems(home)}>
-      <LiveSkirmish
-        activity={{ health: activity.health, potions: activity.potions }}
-        initial={view}
-        savedPins={pins}
-        tasks={{
-          body: <HomeInbox moveGoals={home.moveGoals} />,
-          detail: <InboxCount />,
-        }}
-        viewer={viewer}
-      />
-    </InboxItems>
-  );
-}
-
 async function UserSkirmish({
   user,
   code,
@@ -104,18 +72,17 @@ async function UserSkirmish({
   if (skirmish === undefined) {
     return <MissingSkirmish />;
   }
+  if (isInFight(skirmish)) {
+    return <OwnFight activity={activity} skirmish={skirmish} user={user} />;
+  }
   const { view, viewer } = skirmish;
-  const isUnderWay = view.outcome === undefined;
-  if (isUnderWay && viewer.standing === "stranger") {
+  if (view.outcome === undefined && viewer.standing === "stranger") {
     return (
       <JoinSkirmish
         entry={{ kind: "signed-in", needsHealing: activity.health === 0 }}
         initial={view}
       />
     );
-  }
-  if (isUnderWay && viewer.standing === "fighting") {
-    return <FighterSkirmish activity={activity} skirmish={skirmish} user={user} />;
   }
   return <SkirmishEnd own={{ viewer, health: activity.health }} view={view} />;
 }

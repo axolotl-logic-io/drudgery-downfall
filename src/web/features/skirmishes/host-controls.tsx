@@ -71,15 +71,15 @@ function RemoveFighters({ others }: { readonly others: readonly NamedFighter[] }
   }
   return (
     <ul>
-      {others.map(({ id, nickname }) => (
+      {others.map(({ id, name }) => (
         <li className="flex items-center gap-3 border-b border-line-row py-2" key={id}>
-          <p className="min-w-0 flex-1 font-semibold wrap-anywhere">{nickname}</p>
+          <p className="min-w-0 flex-1 font-semibold wrap-anywhere">{name}</p>
           <Button
-            aria-label={t("skirmish.removeNamed", { fighter: nickname })}
+            aria-label={t("skirmish.removeNamed", { fighter: name })}
             busy={busy}
             onClick={(): void => {
               start(() => changeSkirmishAction({ kind: "remove", fighter: id }), {
-                notice: t("skirmish.removed", { fighter: nickname }),
+                notice: t("skirmish.removed", { fighter: name }),
               });
             }}
             tone="danger"

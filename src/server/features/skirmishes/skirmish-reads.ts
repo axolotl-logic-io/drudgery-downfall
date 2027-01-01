@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { getTranslations } from "next-intl/server";
 import type { SkirmishCode, SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { battleLog } from "@/rules/features/skirmishes/battle-log.ts";
@@ -21,9 +22,15 @@ import type {
 
 type People = ReadonlyMap<UserId, NamedFighter>;
 
-/** Everyone under the name they joined with last. */
-function peopleOf({ fighters }: SkirmishRecord): People {
-  return new Map(fighters.map(({ id, userId, nickname }) => [userId, { id, nickname }]));
+/**
+ * Everyone under their name on the site. Anyone with the code can see it, so it
+ * must never fall back to an email address.
+ */
+function peopleOf({ fighters, names }: SkirmishRecord, unnamed: string): People {
+  const nameOf = new Map(names.map(({ userId, name }) => [userId, name]));
+  return new Map(
+    fighters.map(({ id, userId }) => [userId, { id, name: nameOf.get(userId) ?? unnamed }]),
+  );
 }
 
 function staysOf({ fighters }: SkirmishRecord, user: UserId): SkirmishRecord["fighters"] {
@@ -66,8 +73,8 @@ async function readCombatants(
   return combatants.toSorted((a, b) => a.fighter.health - b.fighter.health);
 }
 
-function named({ id, nickname }: NamedFighter): NamedFighter {
-  return { id, nickname };
+function named({ id, name }: NamedFighter): NamedFighter {
+  return { id, name };
 }
 
 function logOf(
@@ -111,7 +118,8 @@ function logOf(
 async function viewOf(record: SkirmishRecord): Promise<SkirmishView> {
   const { code, hostId, isOpen, now, facts, state } = record;
   const { monster, timer, startedAt } = facts;
-  const people = peopleOf(record);
+  const t = await getTranslations();
+  const people = peopleOf(record, t("skirmish.unnamed"));
   const combatants = await readCombatants(record, people);
   return {
     code,
@@ -145,7 +153,7 @@ function viewerOf(record: SkirmishRecord, user: UserId): SkirmishViewer {
   return {
     skirmish: id,
     standing: standingOf(record, user),
-    fighter: peopleOf(record).get(user)?.id,
+    fighter: staysOf(record, user).at(-1)?.id,
     isHost: hostId === user,
     damage: damageOf(facts.hits.filter(({ userId }) => userId === user)),
   };
@@ -162,6 +170,10 @@ function readSkirmish(code: SkirmishCode): Promise<SkirmishView | undefined> {
 interface OwnSkirmish {
   readonly view: SkirmishView;
   readonly viewer: SkirmishViewer;
+}
+
+function isInFight({ view, viewer }: OwnSkirmish): boolean {
+  return view.outcome === undefined && viewer.standing === "fighting";
 }
 
 /** Reads a skirmish with what it is to the user. */
@@ -195,7 +207,8 @@ function readSkirmishInProgress(
       if (record === undefined || record.state.result !== undefined) {
         return undefined;
       }
-      const { code, hostId, facts, state } = record;
+      const { code, hostId, facts, state, fighters } = record;
+      const people = new Set(fighters.map(({ userId }) => userId));
       return {
         id,
         code,
@@ -203,7 +216,7 @@ function readSkirmishInProgress(
         mode: facts.timer === undefined ? "correspondence" : "live",
         hitPointsLeft: state.hitPointsLeft,
         isHost: hostId === user,
-        fighterCount: [...peopleOf(record).keys()].filter((each) => isFighter(record, each)).length,
+        fighterCount: [...people].filter((each) => isFighter(record, each)).length,
       };
     },
     user,
@@ -211,4 +224,4 @@ function readSkirmishInProgress(
 }
 
 export type { OwnSkirmish };
-export { hasSkirmish, readSkirmish, readSkirmishFor, readSkirmishInProgress };
+export { hasSkirmish, isInFight, readSkirmish, readSkirmishFor, readSkirmishInProgress };

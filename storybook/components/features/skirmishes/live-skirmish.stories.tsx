@@ -5,6 +5,7 @@ import {
   CORRESPONDENCE_VIEW,
   GUEST,
   HOST,
+  LONG_NAME_VIEW,
   ON_BREAK_VIEW,
   SKIRMISH_VIEW,
 } from "#storybook/shared/skirmishes.ts";
@@ -32,5 +33,7 @@ export const OnBreak = meta.story({ args: { initial: ON_BREAK_VIEW } });
 export const Correspondence = meta.story({ args: { initial: CORRESPONDENCE_VIEW } });
 
 export const AsGuest = meta.story({ args: { viewer: GUEST } });
+
+export const LongName = meta.story({ args: { initial: LONG_NAME_VIEW, viewer: GUEST } });
 
 export const NothingPinned = meta.story({ args: { savedPins: [] } });

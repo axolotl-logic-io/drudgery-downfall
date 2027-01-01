@@ -3,12 +3,12 @@ const OTHER_ROUTE = "other";
 
 const ROUTE_PATTERNS = [
   "/",
-  "/badlands",
-  "/badlands/[mode]",
-  "/badlands/[mode]/[monster]",
   "/cli/approve",
   "/cli/device",
   "/credits",
+  "/fight",
+  "/fight/[mode]",
+  "/fight/[mode]/[monster]",
   "/goals",
   "/goals/[goalId]",
   "/goals/[goalId]/[part]",

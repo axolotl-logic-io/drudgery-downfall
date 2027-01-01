@@ -1,5 +1,5 @@
 {
-  "id": "a77da036-c4c0-467a-83eb-422c7b269666",
+  "id": "bd24c39d-a6dd-410d-af0c-873671558daa",
   "prevId": "3b3f20b7-a72e-4d33-a89c-3ed302a65a7b",
   "version": "7",
   "dialect": "postgresql",
@@ -673,6 +673,19 @@
           "primaryKey": false,
           "notNull": false
         },
+        "gold": {
+          "name": "gold",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "skirmish_id": {
+          "name": "skirmish_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "gained_at": {
           "name": "gained_at",
           "type": "timestamp with time zone",
@@ -686,19 +699,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
-        },
-        "gold": {
-          "name": "gold",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "skirmish_id": {
-          "name": "skirmish_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -1337,86 +1337,6 @@
       },
       "policies": {},
       "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.grimoire_status_changes": {
-      "name": "grimoire_status_changes",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "grimoire_id": {
-          "name": "grimoire_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "changed_at": {
-          "name": "changed_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "clock_timestamp()"
-        }
-      },
-      "indexes": {
-        "grimoire_status_changes_grimoire_id_changed_at_idx": {
-          "name": "grimoire_status_changes_grimoire_id_changed_at_idx",
-          "columns": [
-            {
-              "expression": "grimoire_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "changed_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "grimoire_status_changes_grimoire_id_grimoires_id_fk": {
-          "name": "grimoire_status_changes_grimoire_id_grimoires_id_fk",
-          "tableFrom": "grimoire_status_changes",
-          "tableTo": "grimoires",
-          "columnsFrom": [
-            "grimoire_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "grimoire_status_changes_status_valid": {
-          "name": "grimoire_status_changes_status_valid",
-          "value": "\"grimoire_status_changes\".\"status\" in ('active', 'deleted')"
-        }
-      },
       "isRLSEnabled": false
     },
     "public.grimoires": {
@@ -3209,6 +3129,161 @@
       },
       "isRLSEnabled": false
     },
+    "public.potions": {
+      "name": "potions",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "price": {
+          "name": "price",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bought_at": {
+          "name": "bought_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "used_at": {
+          "name": "used_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "used_on": {
+          "name": "used_on",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "restored": {
+          "name": "restored",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "skirmish_id": {
+          "name": "skirmish_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "potions_owner_id_idx": {
+          "name": "potions_owner_id_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "potions_used_on_idx": {
+          "name": "potions_used_on_idx",
+          "columns": [
+            {
+              "expression": "used_on",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "potions_skirmish_id_idx": {
+          "name": "potions_skirmish_id_idx",
+          "columns": [
+            {
+              "expression": "skirmish_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "potions_owner_id_users_id_fk": {
+          "name": "potions_owner_id_users_id_fk",
+          "tableFrom": "potions",
+          "tableTo": "users",
+          "columnsFrom": [
+            "owner_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "potions_used_on_users_id_fk": {
+          "name": "potions_used_on_users_id_fk",
+          "tableFrom": "potions",
+          "tableTo": "users",
+          "columnsFrom": [
+            "used_on"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "potions_skirmish_id_skirmishes_id_fk": {
+          "name": "potions_skirmish_id_skirmishes_id_fk",
+          "tableFrom": "potions",
+          "tableTo": "skirmishes",
+          "columnsFrom": [
+            "skirmish_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.priority_matches": {
       "name": "priority_matches",
       "schema": "",
@@ -3646,6 +3721,355 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.skirmish_fighters": {
+      "name": "skirmish_fighters",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "skirmish_id": {
+          "name": "skirmish_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nickname": {
+          "name": "nickname",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Fighter'"
+        },
+        "joined_at": {
+          "name": "joined_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "left_at": {
+          "name": "left_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_removed": {
+          "name": "is_removed",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "result": {
+          "name": "result",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "skirmish_fighters_user_id_joined_at_idx": {
+          "name": "skirmish_fighters_user_id_joined_at_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "joined_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "skirmish_fighters_one_open_stay_idx": {
+          "name": "skirmish_fighters_one_open_stay_idx",
+          "columns": [
+            {
+              "expression": "skirmish_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"skirmish_fighters\".\"left_at\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "skirmish_fighters_skirmish_id_skirmishes_id_fk": {
+          "name": "skirmish_fighters_skirmish_id_skirmishes_id_fk",
+          "tableFrom": "skirmish_fighters",
+          "tableTo": "skirmishes",
+          "columnsFrom": [
+            "skirmish_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "skirmish_fighters_user_id_users_id_fk": {
+          "name": "skirmish_fighters_user_id_users_id_fk",
+          "tableFrom": "skirmish_fighters",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "skirmish_fighters_nickname_valid": {
+          "name": "skirmish_fighters_nickname_valid",
+          "value": "\"skirmish_fighters\".\"nickname\" = btrim(\"skirmish_fighters\".\"nickname\") and char_length(\"skirmish_fighters\".\"nickname\") between 1 and 24 and \"skirmish_fighters\".\"nickname\" !~ U&'[\\000A\\000D\\2028\\2029]'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.skirmish_words": {
+      "name": "skirmish_words",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "skirmish_id": {
+          "name": "skirmish_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "at": {
+          "name": "at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "words": {
+          "name": "words",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "skirmish_words_skirmish_id_idx": {
+          "name": "skirmish_words_skirmish_id_idx",
+          "columns": [
+            {
+              "expression": "skirmish_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "skirmish_words_user_id_idx": {
+          "name": "skirmish_words_user_id_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "skirmish_words_skirmish_id_skirmishes_id_fk": {
+          "name": "skirmish_words_skirmish_id_skirmishes_id_fk",
+          "tableFrom": "skirmish_words",
+          "tableTo": "skirmishes",
+          "columnsFrom": [
+            "skirmish_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "skirmish_words_user_id_users_id_fk": {
+          "name": "skirmish_words_user_id_users_id_fk",
+          "tableFrom": "skirmish_words",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "skirmish_words_valid": {
+          "name": "skirmish_words_valid",
+          "value": "\"skirmish_words\".\"words\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.skirmishes": {
+      "name": "skirmishes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "host_id": {
+          "name": "host_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "monster": {
+          "name": "monster",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "work_minutes": {
+          "name": "work_minutes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "break_minutes": {
+          "name": "break_minutes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_open": {
+          "name": "is_open",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ended_at": {
+          "name": "ended_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "outcome": {
+          "name": "outcome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "skirmishes_host_id_users_id_fk": {
+          "name": "skirmishes_host_id_users_id_fk",
+          "tableFrom": "skirmishes",
+          "tableTo": "users",
+          "columnsFrom": [
+            "host_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "skirmishes_code_unique": {
+          "name": "skirmishes_code_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "code"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "skirmishes_timer_valid": {
+          "name": "skirmishes_timer_valid",
+          "value": "(\"skirmishes\".\"work_minutes\" is null) = (\"skirmishes\".\"break_minutes\" is null)"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.tally_days": {
@@ -4900,6 +5324,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "skirmish_pins": {
+          "name": "skirmish_pins",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
         "email_verified": {
           "name": "email_verified",
           "type": "boolean",
@@ -4947,12 +5377,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
-        },
-        "skirmish_pins": {
-          "name": "skirmish_pins",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {},
@@ -5296,12 +5720,6 @@
           "notNull": true,
           "default": false
         },
-        "checked_at": {
-          "name": "checked_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
         "buried": {
           "name": "buried",
           "type": "boolean",
@@ -5388,509 +5806,6 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.potions": {
-      "name": "potions",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "owner_id": {
-          "name": "owner_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "kind": {
-          "name": "kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "price": {
-          "name": "price",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "bought_at": {
-          "name": "bought_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "used_at": {
-          "name": "used_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "used_on": {
-          "name": "used_on",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "restored": {
-          "name": "restored",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "skirmish_id": {
-          "name": "skirmish_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "potions_owner_id_idx": {
-          "name": "potions_owner_id_idx",
-          "columns": [
-            {
-              "expression": "owner_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "potions_used_on_idx": {
-          "name": "potions_used_on_idx",
-          "columns": [
-            {
-              "expression": "used_on",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "potions_skirmish_id_idx": {
-          "name": "potions_skirmish_id_idx",
-          "columns": [
-            {
-              "expression": "skirmish_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "potions_owner_id_users_id_fk": {
-          "name": "potions_owner_id_users_id_fk",
-          "tableFrom": "potions",
-          "tableTo": "users",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "potions_used_on_users_id_fk": {
-          "name": "potions_used_on_users_id_fk",
-          "tableFrom": "potions",
-          "tableTo": "users",
-          "columnsFrom": [
-            "used_on"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "potions_skirmish_id_skirmishes_id_fk": {
-          "name": "potions_skirmish_id_skirmishes_id_fk",
-          "tableFrom": "potions",
-          "tableTo": "skirmishes",
-          "columnsFrom": [
-            "skirmish_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.skirmish_fighters": {
-      "name": "skirmish_fighters",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "skirmish_id": {
-          "name": "skirmish_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "nickname": {
-          "name": "nickname",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "joined_at": {
-          "name": "joined_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "left_at": {
-          "name": "left_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "is_removed": {
-          "name": "is_removed",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "result": {
-          "name": "result",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "skirmish_fighters_user_id_joined_at_idx": {
-          "name": "skirmish_fighters_user_id_joined_at_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "joined_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "skirmish_fighters_one_open_stay_idx": {
-          "name": "skirmish_fighters_one_open_stay_idx",
-          "columns": [
-            {
-              "expression": "skirmish_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"skirmish_fighters\".\"left_at\" is null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "skirmish_fighters_skirmish_id_skirmishes_id_fk": {
-          "name": "skirmish_fighters_skirmish_id_skirmishes_id_fk",
-          "tableFrom": "skirmish_fighters",
-          "tableTo": "skirmishes",
-          "columnsFrom": [
-            "skirmish_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "skirmish_fighters_user_id_users_id_fk": {
-          "name": "skirmish_fighters_user_id_users_id_fk",
-          "tableFrom": "skirmish_fighters",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "skirmish_fighters_nickname_valid": {
-          "name": "skirmish_fighters_nickname_valid",
-          "value": "\"skirmish_fighters\".\"nickname\" = btrim(\"skirmish_fighters\".\"nickname\") and char_length(\"skirmish_fighters\".\"nickname\") between 1 and 24 and \"skirmish_fighters\".\"nickname\" !~ U&'[\\000A\\000D\\2028\\2029]'"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.skirmishes": {
-      "name": "skirmishes",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "code": {
-          "name": "code",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "host_id": {
-          "name": "host_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "monster": {
-          "name": "monster",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "work_minutes": {
-          "name": "work_minutes",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "break_minutes": {
-          "name": "break_minutes",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "is_open": {
-          "name": "is_open",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "started_at": {
-          "name": "started_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "ended_at": {
-          "name": "ended_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "outcome": {
-          "name": "outcome",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "skirmishes_host_id_users_id_fk": {
-          "name": "skirmishes_host_id_users_id_fk",
-          "tableFrom": "skirmishes",
-          "tableTo": "users",
-          "columnsFrom": [
-            "host_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "skirmishes_code_unique": {
-          "name": "skirmishes_code_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "code"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {
-        "skirmishes_timer_valid": {
-          "name": "skirmishes_timer_valid",
-          "value": "(\"skirmishes\".\"work_minutes\" is null) = (\"skirmishes\".\"break_minutes\" is null)"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.skirmish_words": {
-      "name": "skirmish_words",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "skirmish_id": {
-          "name": "skirmish_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "at": {
-          "name": "at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "words": {
-          "name": "words",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "skirmish_words_skirmish_id_idx": {
-          "name": "skirmish_words_skirmish_id_idx",
-          "columns": [
-            {
-              "expression": "skirmish_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "skirmish_words_user_id_idx": {
-          "name": "skirmish_words_user_id_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "skirmish_words_skirmish_id_skirmishes_id_fk": {
-          "name": "skirmish_words_skirmish_id_skirmishes_id_fk",
-          "tableFrom": "skirmish_words",
-          "tableTo": "skirmishes",
-          "columnsFrom": [
-            "skirmish_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "skirmish_words_user_id_users_id_fk": {
-          "name": "skirmish_words_user_id_users_id_fk",
-          "tableFrom": "skirmish_words",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "skirmish_words_valid": {
-          "name": "skirmish_words_valid",
-          "value": "\"skirmish_words\".\"words\" > 0"
-        }
-      },
       "isRLSEnabled": false
     }
   },

@@ -17,7 +17,7 @@ export const SignedIn = meta.story({
     panel: <SitePanel links={<SiteLinks signedIn={true} />} />,
     trail: (
       <TrailBand
-        items={[{ label: t("home.heading"), href: HOME_PATH }, { label: t("fights.badlands") }]}
+        items={[{ label: t("home.heading"), href: HOME_PATH }, { label: t("fights.heading") }]}
       />
     ),
   },

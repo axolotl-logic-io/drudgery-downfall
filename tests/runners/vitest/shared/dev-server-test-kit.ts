@@ -43,7 +43,7 @@ async function withDevelopmentServer<T>(
     ]);
     const env: NodeJS.ProcessEnv = {
       ...process.env,
-      ...suiteEnvironment("server"),
+      ...suiteEnvironment("server", ROOT),
       NODE_ENV: "development",
       NEXT_TELEMETRY_DISABLED: "1",
     };
