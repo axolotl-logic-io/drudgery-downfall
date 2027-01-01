@@ -8,18 +8,15 @@ import {
   dayMark,
   latestDate,
   recentCheckOffs,
-  streakLength,
   withMark,
 } from "@/rules/features/streaks/streaks.ts";
 import { EVERY_DAY } from "@/shared/constants/schedules.ts";
-import { addDays } from "@/shared/local-date.ts";
 
 // A Friday.
 const TODAY = "2026-11-20";
 const WEEKDAYS = [1, 2, 3, 4, 5];
 const DAILY: HabitAim = { days: [...EVERY_DAY], aimTimes: 1, cadence: "daily" };
 const WEEKLY: HabitAim = { ...DAILY, cadence: "weekly" };
-const MONTHLY: HabitAim = { ...DAILY, cadence: "monthly" };
 
 function once(...dates: readonly CheckOffDay["date"][]): readonly CheckOffDay[] {
   return dates.map((date) => ({ date, times: 1 }));
@@ -31,82 +28,17 @@ function record(values: Partial<HabitRecord> & { readonly aim?: HabitAim }): Hab
     habit: sampleTask({ id: sampleTaskId(), text: "Stretch", recurring: true, ...aim }),
     since: "2026-01-01",
     days: [],
-    earlier: { before: "2026-11-14", length: 0 },
     ...rest,
   };
 }
 
-describe(streakLength, () => {
-  test.for<{
-    readonly name: string;
-    readonly aim: HabitAim;
-    readonly checkOffs: readonly CheckOffDay[];
-    readonly streak: number;
-  }>([
-    { name: "nothing when it was never done", aim: DAILY, checkOffs: [], streak: 0 },
-    {
-      name: "the days up to yesterday until today is done",
-      aim: DAILY,
-      checkOffs: once("2026-11-18", "2026-11-19"),
-      streak: 2,
-    },
-    {
-      name: "today once it is done",
-      aim: DAILY,
-      checkOffs: once("2026-11-18", "2026-11-19", TODAY),
-      streak: 3,
-    },
-    {
-      name: "only the days after a missed one",
-      aim: DAILY,
-      checkOffs: once("2026-11-17", "2026-11-18", TODAY),
-      streak: 1,
-    },
-    {
-      name: "only the days that reached the aim",
-      aim: { ...DAILY, aimTimes: 2 },
-      checkOffs: [
-        { date: "2026-11-17", times: 2 },
-        { date: "2026-11-18", times: 1 },
-        { date: "2026-11-19", times: 3 },
-      ],
-      streak: 1,
-    },
-    {
-      name: "the days on each side of a weekend that isn't scheduled",
-      aim: { ...DAILY, days: WEEKDAYS },
-      checkOffs: once("2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19"),
-      streak: 5,
-    },
-    {
-      name: "weeks, with any day of each week",
-      aim: WEEKLY,
-      checkOffs: once("2026-10-25", "2026-11-02", "2026-11-15"),
-      streak: 2,
-    },
-    {
-      name: "this week once its aim is met",
-      aim: { ...WEEKLY, aimTimes: 2 },
-      checkOffs: once("2026-11-10", "2026-11-12", "2026-11-16", "2026-11-19"),
-      streak: 2,
-    },
-    {
-      name: "months up to the last one that missed its aim",
-      aim: MONTHLY,
-      checkOffs: once("2026-07-30", "2026-09-02", "2026-10-31", "2026-11-01"),
-      streak: 3,
-    },
-  ])("counts $name", ({ aim, checkOffs, streak }) => {
-    expect(streakLength(aim, checkOffs, TODAY)).toBe(streak);
-  });
+describe(recentCheckOffs, () => {
+  test("keeps whole periods, from the one that the earliest day is in", () => {
+    const checkOffs = once("2026-10-31", "2026-11-01", "2026-11-08", "2026-11-09", "2026-11-14");
 
-  test("a streak from before the listed days goes on, until one of them is missed", () => {
-    const dates = Array.from({ length: 40 }, (_, place) => addDays(TODAY, place - 39));
-    const { days, earlier } = recentCheckOffs(DAILY, once(...dates), TODAY, 7);
-
-    expect(days).toHaveLength(7);
-    expect(streakLength(DAILY, days, TODAY, earlier)).toBe(40);
-    expect(streakLength(DAILY, days.slice(2), TODAY, earlier)).toBe(5);
+    expect(recentCheckOffs("daily", checkOffs, TODAY, 7)).toStrictEqual(checkOffs.slice(4));
+    expect(recentCheckOffs("weekly", checkOffs, TODAY, 7)).toStrictEqual(checkOffs.slice(3));
+    expect(recentCheckOffs("monthly", checkOffs, TODAY, 7)).toStrictEqual(checkOffs.slice(1));
   });
 });
 

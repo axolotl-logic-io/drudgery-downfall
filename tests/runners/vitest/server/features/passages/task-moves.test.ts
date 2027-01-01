@@ -112,7 +112,7 @@ describe("moving a task to another goal", () => {
     ]);
   });
 
-  test("keeps a recurring check-off's streak and experience, and counts only in the original fight", async () => {
+  test("keeps a recurring check-off's day and experience, and counts only in the original fight", async () => {
     const { owner, origin, destination, tasks, incoming, task } = await twoGoals("weekly");
     const fightStart = new Date(Date.now() - MS_PER_MINUTE);
     const member = await testUser();

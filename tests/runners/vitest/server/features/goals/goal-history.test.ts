@@ -56,7 +56,6 @@ describe("a goal's history", () => {
           habit: { id: habit.id },
           since: today,
           days: [{ date: today }],
-          earlier: { before: today, length: 0 },
         },
       ],
       writing: [{ passage: { id: essay.essayId }, days: [{ date: today, total: "4" }] }],

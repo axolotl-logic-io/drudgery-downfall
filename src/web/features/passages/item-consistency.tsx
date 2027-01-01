@@ -4,7 +4,6 @@ import type { ItemHistory } from "@/domain/features/passages/item.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { itemConsistency } from "@/rules/features/streaks/consistency.ts";
-import { streakLength } from "@/rules/features/streaks/streaks.ts";
 import { Card, CardBody, CardHeader } from "@/web/base/card.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { Heading } from "@/web/base/typography.tsx";
@@ -14,7 +13,7 @@ import { ShareCircle } from "@/web/features/streaks/share-circle.tsx";
 import { shareCircles } from "@/web/features/streaks/weekday-circles.ts";
 import { weekdayName } from "@/web/shared/utils/calendar-days.ts";
 
-/** How often and on which days someone does this habit, with its streak. */
+/** How often and on which days someone does this habit. */
 function ItemConsistency({
   item,
   history,
@@ -27,7 +26,6 @@ function ItemConsistency({
   const t = useTranslations();
   const headingId = useId();
   const consistency = itemConsistency(item, history, today);
-  const streak = streakLength(item, history.checkOffs, today);
   return (
     <Card aria-labelledby={headingId}>
       <CardHeader className="ps-3">
@@ -53,12 +51,6 @@ function ItemConsistency({
             </div>
             <AverageTrend average={consistency.average} />
           </div>
-          <p className="text-sm">
-            {t("itemPage.streak", {
-              count: streak,
-              unit: t(`schedule.streakUnit.${item.cadence}`, { count: streak }),
-            })}
-          </p>
         </Stack>
       </CardBody>
     </Card>

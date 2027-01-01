@@ -35,7 +35,7 @@ export const MoveSubgoal = meta.story({
   play: opensDialog(t("taskWords.move.title"), click("button", t("itemPage.move"))),
 });
 
-/** The subgoal's number, its streak and its record go along. */
+/** The subgoal's number and its record go along. */
 export const MoveRepeatableSubgoal = meta.story({
   decorators: [itemPage(HABIT)],
   args: { section: itemSection(HABITS, HABIT) },

@@ -1,13 +1,8 @@
 import type { CheckOffDay } from "@/domain/features/passages/item.ts";
-import type { EarlierStreak, HabitRecord } from "@/domain/features/streaks/habit-goal.ts";
+import type { HabitRecord } from "@/domain/features/streaks/habit-goal.ts";
 import type { Cadence, DayMark, MarkChange } from "@/domain/features/streaks/streaks.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
-import {
-  type HabitAim,
-  isPossibleDay,
-  timesFrom,
-  withTime,
-} from "@/rules/features/schedules/schedule.ts";
+import { timesFrom, withTime } from "@/rules/features/schedules/schedule.ts";
 import { DAYS_PER_WEEK } from "@/shared/constants/time.ts";
 import { addDays, dateMoment, localDate } from "@/shared/local-date.ts";
 import { utcDate } from "@/shared/utc-date.ts";
@@ -43,55 +38,15 @@ function latestDate(moments: readonly (Date | null | undefined)[], timeZone: str
   return localDate(new Date(latest), timeZone);
 }
 
-/**
- * How many days, weeks or months in a row a habit reached its aim. The current
- * one counts once the aim is met, and doesn't end the streak before then. A day
- * that isn't one of the habit's days doesn't end it either.
- */
-function streakLength(
-  { days, aimTimes, cadence }: HabitAim,
-  checkOffs: readonly CheckOffDay[],
-  today: LocalDate,
-  earlier?: EarlierStreak,
-): number {
-  const start = earlier?.before ?? checkOffs[0]?.date ?? today;
-  let count = 0;
-  let period = periodOf(today, cadence);
-  let next = addPeriods(period, cadence, 1);
-  while (next > start) {
-    const last = addDays(next, -1);
-    if (timesFrom(checkOffs, period, last) >= aimTimes) {
-      count += 1;
-    } else if (last < today) {
-      const isSkipped = cadence === "daily" && days.length > 0 && !isPossibleDay(days, period);
-      if (!isSkipped) {
-        return count;
-      }
-    }
-    next = period;
-    period = addPeriods(period, cadence, -1);
-  }
-  return count + (earlier?.length ?? 0);
-}
-
-/** The first day of the period that the earliest of the last days is in. */
-function windowStart(today: LocalDate, cadence: Cadence, dayCount: number): LocalDate {
-  return periodOf(addDays(today, 1 - dayCount), cadence);
-}
-
-/** Splits all of a habit's check-offs into the ones to list and an earlier streak. */
+/** The check-offs since the start of the period that the earliest of the last days is in. */
 function recentCheckOffs(
-  aim: HabitAim,
+  cadence: Cadence,
   checkOffs: readonly CheckOffDay[],
   today: LocalDate,
   dayCount: number,
-): Pick<HabitRecord, "days" | "earlier"> {
-  const before = windowStart(today, aim.cadence, dayCount);
-  const old = checkOffs.filter(({ date }) => date < before);
-  return {
-    days: checkOffs.filter(({ date }) => date >= before),
-    earlier: { before, length: streakLength(aim, old, before) },
-  };
+): readonly CheckOffDay[] {
+  const start = periodOf(addDays(today, 1 - dayCount), cadence);
+  return checkOffs.filter(({ date }) => date >= start);
 }
 
 function dayMark({ since, days }: HabitRecord, date: LocalDate, today: LocalDate): DayMark {
@@ -121,13 +76,4 @@ function withMark(
   return { ...record, days, habit };
 }
 
-export {
-  addPeriods,
-  dayMark,
-  latestDate,
-  periodOf,
-  recentCheckOffs,
-  streakLength,
-  windowStart,
-  withMark,
-};
+export { addPeriods, dayMark, latestDate, periodOf, recentCheckOffs, withMark };

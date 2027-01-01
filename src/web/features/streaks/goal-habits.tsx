@@ -2,7 +2,6 @@ import { useTranslations } from "next-intl";
 import type { JSX, ReactNode } from "react";
 import type { HabitGoal, HabitRecord } from "@/domain/features/streaks/habit-goal.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
-import { streakLength } from "@/rules/features/streaks/streaks.ts";
 import { STREAK_TABLE_DAYS } from "@/shared/constants/streaks.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { datesUpTo } from "@/shared/local-date.ts";
@@ -14,13 +13,11 @@ import { daysText } from "@/web/features/schedules/schedule-text.ts";
 import { DAY_COLUMN, DayHeading } from "@/web/features/streaks/day-heading.tsx";
 import { HabitDay } from "@/web/features/streaks/habit-day.tsx";
 import type { Mark } from "@/web/features/streaks/mark.ts";
-import { formatCount } from "@/web/shared/utils/count.ts";
 
 const ROW = "grid grid-cols-streak items-center @max-streak-table:grid-cols-streak-compact";
 const NAME_CELL = "text-start @max-streak-table:col-span-4 @max-streak-table:row-start-1";
 const AIM_CELL =
-  "ps-3 text-start @max-streak-table:col-span-2 @max-streak-table:col-start-5 @max-streak-table:row-start-1 @max-streak-table:ps-1";
-const STREAK_CELL = "text-end @max-streak-table:col-start-7 @max-streak-table:row-start-1";
+  "ps-3 text-start @max-streak-table:col-span-3 @max-streak-table:col-start-5 @max-streak-table:row-start-1 @max-streak-table:ps-1";
 const DAY_CELL = mergeClasses(DAY_COLUMN, "@max-streak-table:row-start-2");
 
 function HabitRow({
@@ -35,9 +32,8 @@ function HabitRow({
   readonly onMark: (change: Mark, today: LocalDate) => void;
 }): JSX.Element {
   const t = useTranslations();
-  const { habit, days, earlier } = record;
-  const { id, text, taskNumber, cadence } = habit;
-  const streak = streakLength(habit, days, today, earlier);
+  const { habit } = record;
+  const { id, text, taskNumber } = habit;
   function change(date: LocalDate, done: boolean): void {
     if (taskNumber !== null) {
       onMark({ goalId: goal.id, number: taskNumber, date, done }, today);
@@ -69,12 +65,6 @@ function HabitRow({
       ))}
       <td className={AIM_CELL}>
         <AimCount habit={habit} layout="stack" />
-      </td>
-      <td className={mergeClasses(STREAK_CELL, "tabular-nums")}>
-        <strong>{formatCount(streak)}</strong>
-        <span className="block text-xs text-muted">
-          {t(`schedule.streakUnit.${cadence}`, { count: streak })}
-        </span>
       </td>
     </tr>
   );
@@ -110,9 +100,6 @@ function GoalHabits({
           ))}
           <th className={mergeClasses(AIM_CELL, "py-1 text-xs text-muted")} scope="col">
             {t("schedule.aimHeading")}
-          </th>
-          <th className={mergeClasses(STREAK_CELL, "py-1 text-xs text-muted")} scope="col">
-            {t("home.streakColumn")}
           </th>
         </tr>
       </thead>
