@@ -3,13 +3,12 @@ import { LABEL_ID, type Label } from "@/domain/features/passages/label.ts";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import { PASSAGE_ID, type Passage } from "@/domain/features/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
-import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
+import type { Tally } from "@/domain/features/tallies/tally.ts";
 import { GOAL_ID } from "@/domain/shared/ids.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 
-const TODAY = "2026-04-12";
-
-const THESIS_ID = GOAL_ID.parse("00000000-0000-4000-8000-000000000801");
-const LIFE_ID = GOAL_ID.parse("00000000-0000-4000-8000-000000000802");
+/** A Saturday. */
+const TODAY: LocalDate = "2026-12-19";
 
 const SECTION_TWO: Label = {
   id: LABEL_ID.parse("00000000-0000-4000-8000-000000000841"),
@@ -34,92 +33,120 @@ const TALLIES: Passage = samplePassage({
   type: "tally",
 });
 
+const CHAPTER_TWO: Passage = samplePassage({
+  id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000817"),
+  name: "Chapter Two",
+  type: "essay",
+});
+
+const SOURCES: Passage = samplePassage({
+  id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000818"),
+  name: "Botanical Sources",
+  type: "zotero-collection",
+});
+
 const LIFE_HABITS: Passage = samplePassage({
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000813"),
   name: null,
   type: "habit",
 });
 
-const OPEN_TASK: Task = sampleTask({
+const LIFE_TASKS: Passage = samplePassage({
+  id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000815"),
+  name: null,
+});
+
+const THESIS: MoveGoal = {
+  id: GOAL_ID.parse("00000000-0000-4000-8000-000000000801"),
+  name: "Thesis",
+  active: true,
+  sharing: { kind: "private" },
+  nextTaskNumber: 5,
+  passages: [HABITS, TASKS, TALLIES],
+  labels: [SECTION_TWO],
+};
+
+const LIFE: MoveGoal = {
+  id: GOAL_ID.parse("00000000-0000-4000-8000-000000000802"),
+  name: "Life",
+  active: true,
+  sharing: { kind: "private" },
+  nextTaskNumber: 1,
+  passages: [
+    LIFE_HABITS,
+    LIFE_TASKS,
+    samplePassage({
+      id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000816"),
+      name: null,
+      type: "tally",
+    }),
+  ],
+  labels: [],
+};
+
+const TASK: Task = sampleTask({
   id: TASK_ID.parse("00000000-0000-4000-8000-000000000821"),
   text: "Tighten the opening argument in section two",
   taskNumber: 1,
+  label: SECTION_TWO,
+  days: [],
 });
 
-const RECURRING_TASK: Task = sampleTask({
+const DONE_TASK: Task = sampleTask({
+  id: TASK_ID.parse("00000000-0000-4000-8000-000000000824"),
+  text: "Send the draft to my adviser",
+  taskNumber: 4,
+  checkedOff: true,
+  days: [],
+});
+
+const HABIT: Task = sampleTask({
   id: TASK_ID.parse("00000000-0000-4000-8000-000000000822"),
   text: "Write 300 words before noon",
   taskNumber: 2,
   recurring: true,
+  days: [1, 3, 5, 6],
+  aimTimes: 3,
+  cadence: "weekly",
+  timesInPeriod: 2,
 });
 
-const DONE_TASK: Task = sampleTask({
+const TALLY_TASK: Task = sampleTask({
   id: TASK_ID.parse("00000000-0000-4000-8000-000000000823"),
-  text: "Send weekly progress note to adviser",
+  text: "Words drafted",
   taskNumber: 3,
-  checkedOff: true,
 });
 
-const LABELLED_TASK: Task = sampleTask({
-  id: TASK_ID.parse("00000000-0000-4000-8000-000000000824"),
-  text: "Check the quotation on page 48",
-  taskNumber: 4,
-  label: SECTION_TWO,
-});
-
-const TASK_PASSAGE_TASKS: readonly Task[] = [OPEN_TASK, LABELLED_TASK, DONE_TASK];
-
-const MOVE_GOALS: readonly MoveGoal[] = [
-  {
-    id: THESIS_ID,
-    name: "Thesis",
-    active: true,
-    sharing: { kind: "private" },
-    nextTaskNumber: 5,
-    passages: [HABITS, TASKS, TALLIES],
-    labels: [SECTION_TWO],
-  },
-  {
-    id: LIFE_ID,
-    name: "Life",
-    active: true,
-    sharing: { kind: "private" },
-    nextTaskNumber: 1,
-    passages: [LIFE_HABITS],
-    labels: [],
-  },
-];
-
-const STREAK_PASSAGES: StreakTaskPassages = {
-  choices: [
-    {
-      goalId: THESIS_ID,
-      goalName: "Thesis",
-      id: HABITS.id,
-    },
-    {
-      goalId: LIFE_ID,
-      goalName: "Life",
-      id: LIFE_HABITS.id,
-    },
+const TALLY: Tally = {
+  id: TALLY_TASK.id,
+  passageId: TALLIES.id,
+  text: TALLY_TASK.text,
+  sum: "3450",
+  days: [
+    { date: "2026-12-13", total: "420" },
+    { date: "2026-12-14", total: "680" },
+    { date: "2026-12-15", total: "0" },
+    { date: "2026-12-16", total: "910" },
+    { date: "2026-12-17", total: "540" },
+    { date: "2026-12-18", total: "300" },
+    { date: TODAY, total: "600" },
   ],
-  defaultId: HABITS.id,
 };
 
 export {
+  CHAPTER_TWO,
   DONE_TASK,
+  HABIT,
   HABITS,
-  LABELLED_TASK,
+  LIFE,
   LIFE_HABITS,
-  LIFE_ID,
-  MOVE_GOALS,
-  OPEN_TASK,
-  RECURRING_TASK,
-  SECTION_TWO,
-  STREAK_PASSAGES,
+  LIFE_TASKS,
+  SOURCES,
   TALLIES,
-  TASK_PASSAGE_TASKS,
+  TALLY,
+  TALLY_TASK,
+  TASK,
   TASKS,
-  THESIS_ID,
+  THESIS,
   TODAY,
 };

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type JSX, useOptimistic } from "react";
+import { type JSX, type ReactNode, useOptimistic } from "react";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import type { Translate } from "@/i18n/translate.ts";
@@ -86,7 +86,13 @@ function HabitProgress({
   );
 }
 
-function TaskProgress({ item, passage, changes: { runOn, busy } }: ItemActionProps): JSX.Element {
+/** The button that checks a task off, beside what the page says about the task. */
+function TaskProgress({
+  item,
+  passage,
+  changes: { runOn, busy },
+  children,
+}: ItemActionProps & { readonly children: ReactNode }): JSX.Element {
   const t = useTranslations();
   const [checkedOff, showCheckedOff] = useOptimistic(item.checkedOff);
   function toggle(): void {
@@ -100,10 +106,7 @@ function TaskProgress({ item, passage, changes: { runOn, busy } }: ItemActionPro
     );
   }
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4">
-      <p className="font-heading text-2xl" aria-live="polite">
-        {t(checkedOff ? "passages.done" : "itemPage.notDone")}
-      </p>
+    <div className="flex flex-wrap items-center gap-4">
       <Button
         variant={checkedOff ? "secondary" : "primary"}
         {...(!checkedOff && { icon: "check" })}
@@ -112,6 +115,10 @@ function TaskProgress({ item, passage, changes: { runOn, busy } }: ItemActionPro
       >
         {t(checkedOff ? "itemPage.takeBack" : "itemPage.checkOff")}
       </Button>
+      <span className="text-sm empty:hidden" aria-live="polite">
+        {checkedOff && t("passages.done")}
+      </span>
+      {children}
     </div>
   );
 }

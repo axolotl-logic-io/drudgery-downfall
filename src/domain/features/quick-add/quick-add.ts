@@ -1,6 +1,5 @@
 import { z } from "zod";
 import type { GoalSharing } from "@/domain/features/goals/membership.ts";
-import { LABEL_NAME, type Label } from "@/domain/features/passages/label.ts";
 import { type ListPassage, PASSAGE_ID, TASK_TEXT } from "@/domain/features/passages/passage.ts";
 import { SCHEDULE } from "@/domain/features/schedules/schedule.ts";
 import type { SavedAction } from "@/domain/shared/action-result.ts";
@@ -11,7 +10,6 @@ interface QuickAddGoal {
   readonly name: string;
   readonly sharing: GoalSharing;
   readonly passages: readonly ListPassage[];
-  readonly labels: readonly Label[];
 }
 
 interface QuickAddGoals extends SavedAction {
@@ -23,7 +21,6 @@ const QUICK_ADD_REQUEST = z.object({
   passageId: PASSAGE_ID,
   text: TASK_TEXT,
   schedule: SCHEDULE.optional(),
-  label: LABEL_NAME.optional(),
   checkedOff: z.boolean().optional(),
 });
 

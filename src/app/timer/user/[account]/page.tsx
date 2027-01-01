@@ -5,9 +5,8 @@ import { pageMetadata } from "@/i18n/page-metadata.ts";
 import { readSharedTimer } from "@/server/features/timer/current-timer-reads.ts";
 import { TIMER_MODE_PARAM } from "@/shared/constants/timer.ts";
 import { isTimerFocus } from "@/shared/features/timer/timer-path.ts";
+import { InvalidTimerPage } from "@/web/features/timer/invalid-timer-page.tsx";
 import { SharedTimer } from "@/web/features/timer/shared-timer.tsx";
-import { InvalidTimer } from "@/web/features/timer/timer-display.tsx";
-import { TimerLinkPage } from "@/web/features/timer/timer-link-page.tsx";
 
 export async function generateMetadata({
   params,
@@ -16,25 +15,22 @@ export async function generateMetadata({
   return pageMetadata((t) => (isAccount ? t("timer.sharedTitle") : t("timer.invalidHeading")));
 }
 
-export default async function StreamTimerPage({
+export default async function Page({
   params,
   searchParams,
 }: PageProps<"/timer/user/[account]">): Promise<JSX.Element> {
-  const account = USER_ID.safeParse((await params).account).data;
+  const [address, query] = await Promise.all([params, searchParams]);
+  const account = USER_ID.safeParse(address.account).data;
+  const focus = isTimerFocus(query[TIMER_MODE_PARAM]);
   if (account === undefined) {
-    return (
-      <TimerLinkPage query={await searchParams}>
-        <InvalidTimer />
-      </TimerLinkPage>
-    );
+    return <InvalidTimerPage focus={focus} />;
   }
-  const [shared, query] = await Promise.all([readSharedTimer(account), searchParams]);
   return (
     <SharedTimer
       key={account}
       account={account}
-      initial={shared}
-      focus={isTimerFocus(query[TIMER_MODE_PARAM])}
+      initial={await readSharedTimer(account)}
+      focus={focus}
     />
   );
 }

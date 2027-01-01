@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import { type JSX, useRef, useState } from "react";
-import type { Label } from "@/domain/features/passages/label.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { Button } from "@/web/base/button.tsx";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
@@ -21,12 +20,10 @@ function GoalCardTasks({
   passage,
   contents,
   tallies,
-  labels,
   label,
   heading = false,
   className,
 }: Omit<PassageData, "moveGoals"> & {
-  readonly labels: readonly Label[];
   readonly label: string;
   readonly heading?: boolean;
   readonly className?: string;
@@ -101,7 +98,6 @@ function GoalCardTasks({
         <TaskDialog
           passage={passage}
           contents={contents}
-          labels={labels}
           onSave={runOn}
           finalFocus={(): false => {
             addRef.current?.focus();

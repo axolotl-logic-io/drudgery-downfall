@@ -50,13 +50,7 @@ const CONTENTS: readonly Task[] = [WATER, PASSPORT, DENTIST, STRETCH, MAPS, BAGS
 
 async function renderCard(): Promise<void> {
   await renderInSite(
-    <GoalCardTasks
-      label={CARD_NAME}
-      labels={[]}
-      goalId={GOAL_ID}
-      passage={TASKS}
-      contents={CONTENTS}
-    />,
+    <GoalCardTasks label={CARD_NAME} goalId={GOAL_ID} passage={TASKS} contents={CONTENTS} />,
   );
 }
 

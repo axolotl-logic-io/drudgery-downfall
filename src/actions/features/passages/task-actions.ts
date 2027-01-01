@@ -51,19 +51,22 @@ async function changeTask(
   if (change.kind === "check" && !change.checkedOff) {
     record.named("task.undo-check-off");
   }
+  const isTurned = change.kind === "edit" && change.destination !== undefined;
   const written = await writePassageContents(user.id, goalId, passageId, change);
   if (change.kind === "place" && written.kind === "unchanged") {
     return { kind: "saved" };
   }
   if (written.kind === "duplicate") {
-    const already = change.kind === "move" ? "passages.alreadyThere" : "goalOverview.adder.already";
+    const already =
+      change.kind === "move" || isTurned ? "passages.alreadyThere" : "goalOverview.adder.already";
     const { text, checkedOff } = written;
     return refuse(TASK_REASONS.duplicate, t(already, { text, checkedOff: String(checkedOff) }));
   }
   if (written.kind !== "saved") {
     return refuse(TASK_REASONS[written.kind], t(`passages.changeProblems.${written.kind}`));
   }
-  if (change.kind === "move" || change.kind === "place" || change.kind === "undo") {
+  // Undo doesn't cover a change of collection.
+  if (isTurned || change.kind === "move" || change.kind === "place" || change.kind === "undo") {
     return { kind: "saved" };
   }
   return savedPassageChange({ goalId, passageId }, written.version);

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { JSX } from "react";
-import { goalMetadata, goalPage } from "@/web/features/goals/goal-page.tsx";
+import { goalMetadata, goalRoute } from "@/web/features/goals/goal-route.tsx";
 
 type Props = PageProps<"/goals/[goalId]">;
 
@@ -13,5 +13,5 @@ export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
 export default async function Page({ params, searchParams }: Props): Promise<JSX.Element> {
   const [address, query] = await Promise.all([params, searchParams]);
-  return await goalPage({ ...address, query });
+  return await goalRoute({ ...address, query });
 }

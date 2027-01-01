@@ -1,17 +1,12 @@
+import { CHAPTER_TWO, SOURCES, TODAY } from "#storybook/shared/passages.ts";
 import type { Citation, CitationCollection } from "@/domain/features/essays/citation.ts";
-import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
 import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
+import type { EssayOutline } from "@/domain/features/essays/essay-outline.ts";
 import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
 import { NODE_ID, type OutlineNode } from "@/domain/features/essays/outline.ts";
-import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
-import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import type { ParagraphEditorView, ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import { ZOTERO_REFERENCE_ID } from "@/domain/features/zotero/zotero.ts";
-import { GOAL_ID } from "@/domain/shared/ids.ts";
-
-const ADDRESS: EssayAddress = {
-  goalId: GOAL_ID.parse("22222222-2222-4222-8222-222222222701"),
-  essayId: PASSAGE_ID.parse("22222222-2222-4222-8222-222222222702"),
-};
 
 const SECTION_ID = NODE_ID.parse("22222222-2222-4222-8222-222222222710");
 const SUBSECTION_ID = NODE_ID.parse("22222222-2222-4222-8222-222222222711");
@@ -48,8 +43,8 @@ const REFERENCE: CitationCollection["references"][number] = {
 
 const CITATION_COLLECTIONS: readonly CitationCollection[] = [
   {
-    id: PASSAGE_ID.parse("22222222-2222-4222-8222-222222222703"),
-    name: "Botanical Sources",
+    id: SOURCES.id,
+    name: SOURCES.name ?? "",
     references: [REFERENCE],
   },
 ];
@@ -128,10 +123,34 @@ const NEXT_PARAGRAPH: ParagraphView = {
   citations: [],
 };
 
-const DRAFT_VIEW: EssayToolsView = {
+const PARAGRAPHS: readonly ParagraphView[] = [INTRO_PARAGRAPH, CURRENT_PARAGRAPH, NEXT_PARAGRAPH];
+
+const OUTLINE: EssayOutline = {
+  nodes: NODES,
+  lastEdited: CURRENT_ID,
+  wordGoal: 1000,
+  previews: {
+    [INTRO_ID]: INTRO_NODE.content,
+    [CURRENT_ID]: CURRENT_NODE.content.replace(CITATION_MARKER, `(${CITATION.text})`),
+    [NEXT_ID]: NEXT_NODE.content,
+  },
+};
+
+const PARAGRAPH: ParagraphEditorView = {
+  paragraphs: PARAGRAPHS,
+  index: 1,
+  current: CURRENT_PARAGRAPH,
+  section: SECTION_NODE.name,
+  sectionId: SECTION_ID,
+  sections: SECTIONS,
+  canJoin: true,
+  collections: CITATION_COLLECTIONS,
+};
+
+const TOOLS: EssayToolsView = {
   count: 640,
-  wordGoal: null,
-  paragraphCount: 6,
+  wordGoal: 1000,
+  paragraphCount: PARAGRAPHS.length,
   days: [
     { date: "2026-12-13", total: 310 },
     { date: "2026-12-14", total: 0 },
@@ -139,43 +158,64 @@ const DRAFT_VIEW: EssayToolsView = {
     { date: "2026-12-16", total: -180 },
     { date: "2026-12-17", total: 95 },
     { date: "2026-12-18", total: 150 },
-    { date: "2026-12-19", total: 80 },
+    { date: TODAY, total: 80 },
   ],
-  today: "2026-12-19",
+  today: TODAY,
 };
 
-const PANEL_ESSAY: {
-  readonly address: EssayAddress;
-  readonly view: EssayToolsView;
-  readonly notes: readonly EssayNote[];
-} = {
-  address: ADDRESS,
-  view: { ...DRAFT_VIEW, wordGoal: 1000 },
-  notes: [
+const NOTES: readonly EssayNote[] = [
+  {
+    id: "note-1",
+    text: "Check the herbarium accession numbers before revising the second section.",
+    createdAt: new Date("2026-12-18T16:30:00.000Z"),
+  },
+];
+
+const INTRODUCTION_ID = NODE_ID.parse("22222222-2222-4222-8222-222222222411");
+const GUIDES_ID = NODE_ID.parse("22222222-2222-4222-8222-222222222412");
+const MARGINALIA_ID = NODE_ID.parse("22222222-2222-4222-8222-222222222413");
+const SPECIMENS_ID = NODE_ID.parse("22222222-2222-4222-8222-222222222414");
+
+const EXPORT: EssayExport = {
+  title: CHAPTER_TWO.name ?? "",
+  body: [
+    { id: INTRODUCTION_ID, kind: "section", depth: 1, text: "Introduction" },
     {
-      id: "note-1",
-      text: "Check the herbarium accession numbers before revising the second section.",
-      createdAt: new Date("2026-12-18T16:30:00.000Z"),
+      id: GUIDES_ID,
+      kind: "paragraph",
+      text: "Nineteenth-century botanical field guides invited provincial collectors into a shared correspondence network (Shteir 112).",
+    },
+    {
+      id: MARGINALIA_ID,
+      kind: "section",
+      depth: 1,
+      text: "Marginalia and Dates",
+    },
+    {
+      id: SPECIMENS_ID,
+      kind: "paragraph",
+      text: "Pressed specimens kept dates of bloom alongside habitat notes, forming an archive of seasonal change across decades (Allen 48).",
+    },
+  ],
+  omitted: [],
+  worksCited: [
+    {
+      key: "allen",
+      entry: [
+        { text: "Allen, David Elliston. ", italic: false },
+        { text: "The Naturalist in Britain: A Social History", italic: true },
+        { text: ". Princeton UP, 1994.", italic: false },
+      ],
+    },
+    {
+      key: "shteir",
+      entry: [
+        { text: "Shteir, Ann B. ", italic: false },
+        { text: "Cultivating Women, Cultivating Science", italic: true },
+        { text: ". Johns Hopkins UP, 1996.", italic: false },
+      ],
     },
   ],
 };
 
-export {
-  ADDRESS,
-  CITATION,
-  CITATION_COLLECTIONS,
-  CURRENT_ID,
-  CURRENT_PARAGRAPH,
-  DRAFT_VIEW,
-  INTRO_NODE,
-  INTRO_PARAGRAPH,
-  NEXT_NODE,
-  NEXT_PARAGRAPH,
-  NODES,
-  PANEL_ESSAY,
-  REFERENCE,
-  SECTION_ID,
-  SECTION_NODE,
-  SECTIONS,
-  SUBSECTION_NODE,
-};
+export { CURRENT_ID, EXPORT, NODES, NOTES, OUTLINE, PARAGRAPH, TOOLS };

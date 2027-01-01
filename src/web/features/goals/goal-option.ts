@@ -24,13 +24,8 @@ function sharedName(t: Translate, { name, sharing }: Pick<GoalChoice, "name" | "
 function goalOption(
   t: Translate,
   { id, name, sharing }: GoalChoice,
-  isDisabled = false,
-): { value: string; label: string; disabled: boolean } {
-  return {
-    value: id,
-    label: sharedName(t, { name, sharing }),
-    disabled: isDisabled,
-  };
+): { value: string; label: string } {
+  return { value: id, label: sharedName(t, { name, sharing }) };
 }
 
 export type { GoalChoice };

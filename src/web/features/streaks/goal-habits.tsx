@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 import type { HabitGoal, HabitRecord } from "@/domain/features/streaks/habit-goal.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { timesFrom } from "@/rules/features/schedules/schedule.ts";
@@ -106,9 +106,12 @@ function HabitRow({
 /** The last seven days of a goal's habits, by the calendar of the goal's owner. */
 function GoalHabits({
   goal: { goal, today, habits },
+  heading,
   onMark,
 }: {
   readonly goal: HabitGoal;
+  /** What stands above the names. The goal's own page already has its name. */
+  readonly heading?: ReactNode;
   readonly onMark: (change: Mark, today: LocalDate) => void;
 }): JSX.Element {
   const t = useTranslations();
@@ -118,7 +121,7 @@ function GoalHabits({
       <thead className="flex flex-col">
         <tr className={mergeClasses(ROW, "items-end")}>
           <th className={mergeClasses(NAME_CELL, "py-1 font-normal")} scope="col">
-            <GoalTitle goal={goal} />
+            {heading ?? <GoalTitle goal={goal} />}
           </th>
           {dates.map((date) => (
             <DayHeading date={date} isToday={date === today} key={date} />

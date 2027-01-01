@@ -145,7 +145,6 @@ test("tells quick add from other forms", async () => {
                 type: "task",
               },
             ],
-            labels: [],
           },
         ],
       })}

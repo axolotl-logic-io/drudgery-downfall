@@ -1,33 +1,15 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
 import { pageMetadata } from "@/i18n/page-metadata.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { readCliApproval } from "@/server/features/cli/cli-approval-reads.ts";
-import { CliAccess } from "@/web/features/accounts/cli-access.tsx";
-import { CliApprovalForm } from "@/web/features/accounts/cli-approval-form.tsx";
-import { SignInPanel } from "@/web/features/accounts/sign-in-panel.tsx";
+import { CliApprovePage } from "@/web/features/accounts/cli-approve-page.tsx";
 
 export function generateMetadata(): Promise<Metadata> {
   return pageMetadata((t) => t("cli.approveTitle"));
 }
 
-export default async function CliApprovePage(): Promise<JSX.Element> {
-  const t = await getTranslations();
+export default async function Page(): Promise<JSX.Element> {
   const user = await requireUser();
-  const approval = await readCliApproval(user.id);
-  if (approval === undefined) {
-    return (
-      <SignInPanel intro={t("cli.nothingWaiting")}>
-        <p>{t("cli.nothingWaitingNext")}</p>
-      </SignInPanel>
-    );
-  }
-  const { signedQuery, permissions } = approval;
-  return (
-    <SignInPanel intro={t("cli.approveIntro")}>
-      <CliAccess email={user.email} permissions={permissions} />
-      <CliApprovalForm signedQuery={signedQuery} />
-    </SignInPanel>
-  );
+  return <CliApprovePage email={user.email} approval={await readCliApproval(user.id)} />;
 }

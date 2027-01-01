@@ -12,7 +12,7 @@ import { render } from "#tests/runners/vitest/browser/shared/render-with-text-te
 import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { goalPage } from "@/web/features/goals/goal-page.tsx";
+import { goalRoute } from "@/web/features/goals/goal-route.tsx";
 
 const PARAGRAPH = {
   id: sampleNodeId(),
@@ -24,7 +24,7 @@ const PARAGRAPH = {
 
 async function paragraphPage(): Promise<JSX.Element> {
   return inPageFrame(
-    await goalPage({
+    await goalRoute({
       goalId: FOX_GOAL.id,
       part: PASSAGE.id,
       query: { paragraph: PARAGRAPH.id },

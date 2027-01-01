@@ -158,13 +158,8 @@ describe("when another item is in the Inbox", () => {
     readonly isListed: boolean;
   }>([
     { name: "its day is today", values: { days: [WEDNESDAY] }, isListed: true },
-    { name: "its day passed without it", values: { days: [TUESDAY] }, isListed: true },
+    { name: "its day passed without it", values: { days: [TUESDAY] }, isListed: false },
     { name: "its day is still to come", values: { days: [THURSDAY] }, isListed: false },
-    {
-      name: "its day was chosen after that day passed",
-      values: { days: [TUESDAY], scheduledSince: new Date("2026-12-23T08:00:00Z") },
-      isListed: false,
-    },
     { name: "it has no day", values: { days: [] }, isListed: false },
     { name: "it is done", values: { checkedOff: true, checkedOffOn: TODAY }, isListed: false },
   ])("a task, when $name: $isListed", ({ values, isListed }) => {

@@ -85,4 +85,5 @@ async function readHome(user: UserId, at?: Date): Promise<Home> {
   );
 }
 
+export type { Home };
 export { readHome };

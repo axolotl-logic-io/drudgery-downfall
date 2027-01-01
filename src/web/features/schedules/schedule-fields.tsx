@@ -19,6 +19,11 @@ interface ScheduleFieldsProps {
   readonly kind: PassageKind;
   readonly schedule: Schedule;
   readonly onChange: (schedule: Schedule) => void;
+  /**
+   * Gets each number of times while someone types it or holds a button down.
+   * `onChange` then gets only the number that they stop at.
+   */
+  readonly onDraft?: (schedule: Schedule) => void;
   readonly disabled?: boolean;
 }
 
@@ -63,13 +68,18 @@ function AimFields({
   aim,
   disabled,
   onChange,
+  onDraft,
 }: {
   readonly aim: Aim;
   readonly disabled: boolean;
   readonly onChange: (aim: Aim) => void;
+  readonly onDraft: ((aim: Aim) => void) | undefined;
 }): JSX.Element {
   const t = useTranslations();
   const legendId = useId();
+  function withTimes(times: number | null): Aim {
+    return { ...aim, times: Math.round(times ?? AIM_TIMES.min) };
+  }
   return (
     <fieldset className="m-0 min-w-0 border-0 p-0">
       <legend id={legendId} className="mb-2 p-0 text-sm font-medium">
@@ -82,7 +92,12 @@ function AimFields({
           max={AIM_TIMES.max}
           disabled={disabled}
           onValueChange={(times): void => {
-            onChange({ ...aim, times: Math.round(times ?? AIM_TIMES.min) });
+            (onDraft ?? onChange)(withTimes(times));
+          }}
+          onValueCommitted={(times): void => {
+            if (onDraft !== undefined) {
+              onChange(withTimes(times));
+            }
           }}
         >
           <NumberField.Group className="flex rounded-control border border-line bg-field">
@@ -121,6 +136,7 @@ function ScheduleFields({
   kind,
   schedule,
   onChange,
+  onDraft,
   disabled = false,
 }: ScheduleFieldsProps): JSX.Element {
   const t = useTranslations();
@@ -155,6 +171,12 @@ function ScheduleFields({
           onChange={(changed): void => {
             onChange({ ...schedule, aim: changed });
           }}
+          onDraft={
+            onDraft &&
+            ((changed): void => {
+              onDraft({ ...schedule, aim: changed });
+            })
+          }
         />
       )}
       <FieldHint aria-live="polite">{inboxText(t, kind, schedule)}</FieldHint>

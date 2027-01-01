@@ -5,13 +5,21 @@ import type { Schedule } from "@/domain/features/schedules/schedule.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { FIRST_AIM, FIRST_DAYS } from "@/shared/constants/schedules.ts";
 import { DAYS_PER_WEEK } from "@/shared/constants/time.ts";
-import { addDays, dateMoment, laterDate } from "@/shared/local-date.ts";
+import { addDays, dateMoment } from "@/shared/local-date.ts";
 
 type HabitAim = Pick<Task, "days" | "aimTimes" | "cadence">;
 
 /** The schedule of a new item, unless someone chooses another. */
 function firstSchedule(kind: PassageKind): Schedule {
   return { days: FIRST_DAYS[kind], ...(kind === "habit" && { aim: FIRST_AIM }) };
+}
+
+/** The schedule of an item that changes kind. A repeatable task needs a day and an aim. */
+function scheduleAs(kind: PassageKind, { days, aim = FIRST_AIM }: Schedule): Schedule {
+  if (kind !== "habit") {
+    return { days };
+  }
+  return { days: days.length === 0 ? FIRST_DAYS.habit : days, aim };
 }
 
 function scheduleOf({
@@ -83,12 +91,6 @@ function isHabitDue(
   );
 }
 
-/** A task is in the Inbox from the first of its days until it is done. */
-function isTaskDue(days: readonly number[], since: LocalDate, today: LocalDate): boolean {
-  const lastWeek = addDays(today, 1 - DAYS_PER_WEEK);
-  return possibleDays(days, laterDate(since, lastWeek), addDays(today, 1)) > 0;
-}
-
 /** A habit after someone does it once more on a date, or takes one time back. */
 function withTime<Habit extends Pick<Task, "aimTimes" | "timesToday" | "timesInPeriod">>(
   habit: Habit,
@@ -110,8 +112,8 @@ export {
   isHabitDue,
   isPossibleDay,
   isSameSchedule,
-  isTaskDue,
   possibleDays,
+  scheduleAs,
   scheduleOf,
   timesFrom,
   weekdayNumber,

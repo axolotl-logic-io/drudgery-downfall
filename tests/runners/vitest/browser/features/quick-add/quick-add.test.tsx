@@ -11,8 +11,8 @@ import {
 import { t } from "#tests/shared/site-text.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
-import { PASSAGE_WORD_MAX, TASK_LINE_MAX } from "@/shared/constants/passages.ts";
-import { EVERY_DAY } from "@/shared/constants/schedules.ts";
+import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
+import { EVERY_DAY, NO_DAYS } from "@/shared/constants/schedules.ts";
 import {
   HABITS_ID,
   OTHER_GOAL,
@@ -145,39 +145,6 @@ describe("the Quick Add dialog", () => {
       await expect.element(quickAdd.howOften("daily")).toBeChecked();
     });
 
-    test("a label goes along, and one that is too long keeps the item from being sent", async () => {
-      const saveAction = vi
-        .fn<QuickAddInputs["saveAction"]>()
-        .mockResolvedValueOnce({ kind: "saved" });
-      await openQuickAdd({ saveAction });
-      await quickAdd.toCollections("Mix the slip");
-      await quickAdd.label().fill("s".repeat(PASSAGE_WORD_MAX + 1));
-      await quickAdd.submitButton().click();
-
-      await expect
-        .element(quickAdd.label())
-        .toHaveAccessibleDescription(
-          containing(t("labels.nameProblem", { problem: "tooLong", max: PASSAGE_WORD_MAX })),
-        );
-      expect(saveAction).not.toHaveBeenCalled();
-
-      await quickAdd.label().fill(" Studio ");
-      await quickAdd.submitButton().click();
-      await quickAdd.savedTo("task", OTHER_GOAL.name);
-
-      expect(saveAction).toHaveBeenCalledExactlyOnceWith({
-        goalId: OTHER_GOAL.id,
-        passageId: TASKS_ID,
-        text: "Mix the slip",
-        label: "Studio",
-        schedule: { days: EVERY_DAY },
-      });
-
-      await quickAdd.toCollections("Wedge the clay");
-
-      await expect.element(quickAdd.label()).toHaveValue("");
-    });
-
     test("an item can be added checked off, except a tally, and the next one starts unchecked", async () => {
       const saveAction = vi
         .fn<QuickAddInputs["saveAction"]>()
@@ -206,7 +173,7 @@ describe("the Quick Add dialog", () => {
         passageId: TASKS_ID,
         text: "Sweep the studio",
         checkedOff: true,
-        schedule: { days: EVERY_DAY },
+        schedule: { days: NO_DAYS },
       });
 
       await quickAdd.toCollections("Wedge the clay");

@@ -1,49 +1,23 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
 import { pageMetadata } from "@/i18n/page-metadata.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { readAnalyticsSettings } from "@/server/features/analytics/analytics-settings-reads.ts";
-import { Stack } from "@/web/base/stack.tsx";
-import { NameForm } from "@/web/features/accounts/name-form.tsx";
-import { SettingsSection } from "@/web/features/accounts/settings-section.tsx";
-import { SignOutButtons } from "@/web/features/accounts/sign-out-buttons.tsx";
+import { SettingsPage } from "@/web/features/accounts/settings-page.tsx";
 import { currentTimeZone, timeZoneChoices } from "@/web/features/accounts/time-zone.ts";
-import { TimeZoneForm } from "@/web/features/accounts/time-zone-form.tsx";
-import { AnalyticsSettings } from "@/web/features/analytics/settings-analytics.tsx";
-import { SoundChoices } from "@/web/features/sounds/sound-choices.tsx";
-
-const NAME_ID = "name";
-const SOUNDS_ID = "sounds";
-const TIME_ZONE_ID = "time-zone";
-const ANALYTICS_ID = "analytics";
-const SECURITY_ID = "security";
 
 export function generateMetadata(): Promise<Metadata> {
   return pageMetadata((t) => t("settings.heading"));
 }
 
-export default async function SettingsPage(): Promise<JSX.Element> {
-  const t = await getTranslations();
+export default async function Page(): Promise<JSX.Element> {
   const user = await requireUser();
-  const analytics = await readAnalyticsSettings(user.id);
   return (
-    <Stack gap={4}>
-      <SettingsSection id={NAME_ID} heading={t("account.nameHeading")}>
-        <NameForm name={user.name} />
-      </SettingsSection>
-      <SettingsSection id={SOUNDS_ID} heading={t("sounds.heading")}>
-        <SoundChoices />
-      </SettingsSection>
-      <SettingsSection id={TIME_ZONE_ID} heading={t("account.timeZoneHeading")}>
-        <TimeZoneForm saved={currentTimeZone(user.timeZone)} choices={timeZoneChoices()} />
-      </SettingsSection>
-      <SettingsSection id={ANALYTICS_ID} heading={t("analytics.heading")}>
-        <AnalyticsSettings isOn={analytics.isAnalyticsOn} isAdmin={analytics.isAdmin} />
-      </SettingsSection>
-      <SettingsSection id={SECURITY_ID} heading={t("settings.security")}>
-        <SignOutButtons />
-      </SettingsSection>
-    </Stack>
+    <SettingsPage
+      name={user.name}
+      timeZone={currentTimeZone(user.timeZone)}
+      timeZones={timeZoneChoices()}
+      analytics={await readAnalyticsSettings(user.id)}
+    />
   );
 }

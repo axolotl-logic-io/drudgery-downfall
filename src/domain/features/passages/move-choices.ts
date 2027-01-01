@@ -13,9 +13,4 @@ interface MoveGoal {
   readonly labels: readonly Label[];
 }
 
-interface MovePassage {
-  readonly goal: MoveGoal;
-  readonly passage: Passage;
-}
-
-export type { MoveGoal, MovePassage };
+export type { MoveGoal };

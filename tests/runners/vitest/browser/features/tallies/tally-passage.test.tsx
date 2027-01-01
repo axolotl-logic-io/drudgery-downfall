@@ -43,7 +43,6 @@ async function renderOnGoals(): Promise<void> {
   await renderInSite(
     <GoalCardTasks
       label="Tallies in Writing"
-      labels={[]}
       goalId={GOAL_ID}
       passage={PASSAGE}
       contents={CONTENTS}

@@ -112,7 +112,7 @@ async function moveTask(
   tx: Transaction,
   user: UserId,
   { goalId, passageId }: PassageAddress,
-  change: ChangeOf<"move">,
+  change: ChangeOf<"move"> & Partial<Pick<ChangeOf<"edit">, "text" | "label">>,
 ): Promise<RefusedChange | DuplicateTask | SavedChange> {
   const { id, before } = change;
   const move = {
@@ -126,9 +126,12 @@ async function moveTask(
   if (locked !== "locked") {
     return locked;
   }
-  const labelId = await arrivingLabel(tx, move, { task, collection: change.destination });
+  const labelId =
+    change.label === undefined
+      ? await arrivingLabel(tx, move, { task, collection: change.destination })
+      : await labelNamed(tx, move.destination, change.label);
   const hasText = hasTextIn({ passageId: change.destination, labelId }, [
-    sql`(select text from tasks where ${task})`,
+    change.text ?? sql`(select text from tasks where ${task})`,
   ]);
   const [row] = await readStatement(
     tx,

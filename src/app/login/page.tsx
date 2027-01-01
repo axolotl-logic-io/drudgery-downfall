@@ -1,25 +1,14 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
-import { requestSignInLinkAction } from "@/actions/features/accounts/request-sign-in-link-action.ts";
+import { ZOTERO_OUTCOME } from "@/domain/features/zotero/zotero-setup.ts";
 import { pageMetadata } from "@/i18n/page-metadata.ts";
-import { Notice } from "@/web/base/form-message.tsx";
-import { LinkRequestForm } from "@/web/features/accounts/link-request-form.tsx";
-import { SignInPanel } from "@/web/features/accounts/sign-in-panel.tsx";
+import { SignInPage } from "@/web/features/accounts/sign-in-page.tsx";
 
 export function generateMetadata(): Promise<Metadata> {
   return pageMetadata((t) => t("login.title"));
 }
 
-export default async function SignInPage({
-  searchParams,
-}: PageProps<"/login">): Promise<JSX.Element> {
-  const t = await getTranslations();
+export default async function Page({ searchParams }: PageProps<"/login">): Promise<JSX.Element> {
   const { zotero } = await searchParams;
-  return (
-    <SignInPanel intro={t("login.intro")}>
-      {zotero === "signed-out" && <Notice>{t("zotero.setup.signedOut")}</Notice>}
-      <LinkRequestForm action={requestSignInLinkAction} />
-    </SignInPanel>
-  );
+  return <SignInPage zoteroOutcome={ZOTERO_OUTCOME.safeParse(zotero).data} />;
 }

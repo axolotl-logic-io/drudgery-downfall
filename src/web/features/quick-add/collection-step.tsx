@@ -8,18 +8,14 @@ import type { Schedule } from "@/domain/features/schedules/schedule.ts";
 import { Button } from "@/web/base/button.tsx";
 import { ChoiceField } from "@/web/base/choice-input.tsx";
 import { DialogChoice, DialogStepFoot } from "@/web/base/dialog-steps.tsx";
-import { LabelField } from "@/web/features/passages/label-field.tsx";
 import { ScheduleFields } from "@/web/features/schedules/schedule-fields.tsx";
 
 function CollectionStep({
-  goal: { name: goalName, passages, labels },
+  goal: { name: goalName, passages },
   chosen,
   onChoose,
   schedule,
   onSchedule,
-  label,
-  labelProblem,
-  onLabel,
   checkedOff,
   onCheckedOff,
   busy,
@@ -29,9 +25,6 @@ function CollectionStep({
   readonly onChoose: (kind: ListPassageKind) => void;
   readonly schedule: Schedule;
   readonly onSchedule: (schedule: Schedule) => void;
-  readonly label: string;
-  readonly labelProblem: string | undefined;
-  readonly onLabel: (label: string) => void;
   readonly checkedOff: boolean;
   readonly onCheckedOff: (event: ChangeEvent<HTMLInputElement>) => void;
   readonly busy: boolean;
@@ -58,13 +51,6 @@ function CollectionStep({
         ))}
       </fieldset>
       <ScheduleFields kind={chosen} schedule={schedule} onChange={onSchedule} disabled={busy} />
-      <LabelField
-        labels={labels}
-        value={label}
-        onChange={onLabel}
-        error={labelProblem}
-        readOnly={busy}
-      />
       {chosen !== "tally" && (
         <ChoiceField
           type="checkbox"

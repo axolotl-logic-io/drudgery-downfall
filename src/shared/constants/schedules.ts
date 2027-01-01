@@ -9,7 +9,7 @@ const NO_DAYS: readonly number[] = [];
 /** The days of a new item, unless someone chooses others. */
 const FIRST_DAYS: Readonly<Record<(typeof PASSAGE_KINDS)[number], readonly number[]>> = {
   habit: EVERY_DAY,
-  task: EVERY_DAY,
+  task: NO_DAYS,
   tally: NO_DAYS,
   essay: NO_DAYS,
   "zotero-collection": NO_DAYS,

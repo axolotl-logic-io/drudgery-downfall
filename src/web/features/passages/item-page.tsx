@@ -14,7 +14,6 @@ import { PageWorkspace } from "@/web/base/page-workspace.tsx";
 import { Panel } from "@/web/base/panel.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { ItemActions } from "@/web/features/passages/item-actions.tsx";
-import { ItemCalendar } from "@/web/features/passages/item-calendar.tsx";
 import { ItemConsistency } from "@/web/features/passages/item-consistency.tsx";
 import { HabitProgress, TaskProgress } from "@/web/features/passages/item-progress.tsx";
 import { ItemSchedule } from "@/web/features/passages/item-schedule.tsx";
@@ -73,38 +72,36 @@ function ItemPage({
   const isHabit = kind === "habit";
   const { label, taskNumber } = item;
   const actions = { item, passage, changes };
-  let progress = <TaskProgress {...actions} />;
+  const details = (
+    <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm wrap-anywhere text-muted empty:hidden">
+      {taskNumber !== null && <span>{t("passages.taskNumber", { kind, number: taskNumber })}</span>}
+      {label !== null && <span>{t("itemPage.label", { name: label.name })}</span>}
+    </span>
+  );
+  let progress = <TaskProgress {...actions}>{details}</TaskProgress>;
   if (card !== undefined) {
-    progress = <TallyCard {...card} />;
+    progress = (
+      <Stack gap={3}>
+        <TallyCard {...card} />
+        {details}
+      </Stack>
+    );
   } else if (isHabit) {
-    progress = <HabitProgress habit={item} today={today} days={days} />;
+    progress = (
+      <Stack gap={3}>
+        <HabitProgress habit={item} today={today} days={days} />
+        {details}
+      </Stack>
+    );
   }
   return (
     <PageWorkspace inset="padded">
-      <Panel variant="feature">
-        <Stack gap={3}>
-          {progress}
-          <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm wrap-anywhere text-muted empty:hidden">
-            {taskNumber !== null && (
-              <span>{t("passages.taskNumber", { kind, number: taskNumber })}</span>
-            )}
-            {label !== null && <span>{t("itemPage.label", { name: label.name })}</span>}
-          </span>
-        </Stack>
-      </Panel>
-      <div className="grid items-start gap-4 lg:grid-cols-2">
-        <Stack gap={4}>
-          <ItemSchedule {...actions} />
-          {(isHabit || kind === "tally") && (
-            <ItemConsistency kind={kind} item={item} history={history} today={today} />
-          )}
-        </Stack>
-        <ItemCalendar
-          history={history}
-          isTally={kind === "tally"}
-          today={today}
-          {...(isHabit && { days })}
-        />
+      <Panel variant="feature">{progress}</Panel>
+      <div className="grid grid-cols-1 items-start gap-4 lg:has-[>:nth-child(2)]:grid-cols-2">
+        <ItemSchedule {...actions} />
+        {(isHabit || kind === "tally") && (
+          <ItemConsistency kind={kind} item={item} history={history} today={today} />
+        )}
       </div>
       <ItemActions {...actions} goalId={goalId} moveGoals={moveGoals} />
     </PageWorkspace>

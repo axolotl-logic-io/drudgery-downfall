@@ -48,8 +48,8 @@
     "itemsOf": "Items of {goal}",
     "average": "Average",
     "kinds": {
-      "habit": "Habit",
-      "task": "Task",
+      "habit": "Repeatable",
+      "task": "One-off",
       "tally": "Tally",
       "essay": "Essay",
       "zotero-collection": "Zotero List"
@@ -358,17 +358,17 @@
     "fleeUndone": "Flee undone.",
     "weaknesses": {
       "any-check-off": "Any check-off",
-      "recurring-check-off": "Habit check-offs",
+      "recurring-check-off": "Repeatable task check-offs",
       "essay-words": "Essay words"
     },
     "requiredWork": {
       "any-check-off": "Add a task to a goal to fight the {monster}.",
-      "recurring-check-off": "Add a habit to a goal to fight the {monster}.",
+      "recurring-check-off": "Add a repeatable task to a goal to fight the {monster}.",
       "essay-words": "Add an essay to a goal to fight the {monster}."
     },
     "attackRules": {
       "bite": "Deals {damage, number, integer} damage at midnight",
-      "missedRecurring": "Deals {damage, number, integer} damage per missed habit",
+      "missedRecurring": "Deals {damage, number, integer} damage per missed repeatable task",
       "wordShortfall": "Deals 1 damage per {words, number} words below the daily target of {goal, number} (round up)",
       "live": "Deals {damage, number, integer} damage to everyone after each break"
     },
@@ -459,8 +459,8 @@
     "kept": "Everything in them is still here, including your check-offs and streaks.",
     "choiceLabel": "What to do with {name}",
     "counts": {
-      "tasks": "{count, plural, one {# task} other {# tasks}}",
-      "habits": "{count, plural, one {# habit} other {# habits}}",
+      "tasks": "{count, plural, one {# one-off task} other {# one-off tasks}}",
+      "habits": "{count, plural, one {# repeatable task} other {# repeatable tasks}}",
       "tallies": "{count, plural, one {# tally} other {# tallies}}",
       "essays": "{count, plural, one {# essay} other {# essays}}",
       "lists": "{count, plural, one {# Zotero list} other {# Zotero lists}}",
@@ -533,6 +533,36 @@
       "saved": "Your why is saved."
     }
   },
+  "goalContents": {
+    "writing": "Essays and Zotero Lists",
+    "empty": "Nothing is waiting here. To add something, select a button above."
+  },
+  "goalHistory": {
+    "title": "History",
+    "open": "History",
+    "intro": "To correct a repeatable task or a tally, select the day. To correct a finished task, use the buttons next to it.",
+    "thisWeek": "This week",
+    "week": "{first} to {last}",
+    "weekOf": "What you did, {week}",
+    "item": "Item",
+    "finished": "Finished tasks",
+    "finishedOn": "Finished {day}",
+    "changeDay": "Change day",
+    "changeDayOf": "Change day for {text}",
+    "dayOf": "Day you finished {text}",
+    "putBack": "Put back",
+    "putBackNamed": "Put back {text}",
+    "addTime": "Add one time",
+    "takeTime": "Take back one time",
+    "square": "{habit}, {day}, {count, plural, =0 {not done} one {done once} other {done # times}}",
+    "amount": "{item}, {day}: {total}",
+    "changeAmount": "Change {item} on {day}, now {total}",
+    "totalOn": "Total for {tally} on {day}",
+    "save": "Save",
+    "cancel": "Cancel",
+    "earlier": "Show earlier weeks",
+    "empty": "Your finished tasks, repeatable tasks and counts show here, week by week."
+  },
   "goalSharing": {
     "marks": {
       "shared": "Shared",
@@ -581,7 +611,7 @@
     "all": "All goals",
     "none": "To add a goal, select {button} below.",
     "taskCount": "{count, plural, one {# open task} other {# open tasks}}",
-    "contents": "{habits, plural, one {# habit} other {# habits}} · {tasks, plural, one {# open task} other {# open tasks}} · {activity}",
+    "contents": "{habits, plural, one {# repeatable task} other {# repeatable tasks}} · {tasks, plural, one {# open one-off task} other {# open one-off tasks}} · {activity}",
     "resting": "Resting",
     "showDeleted": "Show deleted goals",
     "hideDeleted": "Hide deleted goals",
@@ -596,7 +626,7 @@
     "taskNumber": "#{number, number}",
     "failed": "The change to your goals couldn’t be saved. Try again.",
     "activeCount": "{count, number} of {max, number} active",
-    "habitCount": "{count, plural, one {# habit} other {# habits}}",
+    "habitCount": "{count, plural, one {# repeatable task} other {# repeatable tasks}}",
     "collectionIn": "{collection} in {goal}",
     "showsNothing": "nothing"
   },
@@ -611,7 +641,7 @@
     "streakColumn": "Streak",
     "today": "Today",
     "square": "Add one time to {habit} on {day}, {count, plural, =0 {not done} one {done once} other {done # times}}",
-    "addTask": "Add habit",
+    "addTask": "Add repeatable task",
     "add": "Add",
     "cancel": "Cancel",
     "close": "Close",
@@ -637,9 +667,9 @@
         "shows": "Your active goals, and why each one matters to you"
       },
       "recurring": {
-        "name": "Habits",
+        "name": "Repeatable tasks",
         "type": "Streaks",
-        "shows": "The last seven days of each habit, and how close you are to its aim"
+        "shows": "The last seven days of each repeatable task, and how close you are to its aim"
       },
       "consistency": {
         "name": "Consistency Monitor",
@@ -655,10 +685,10 @@
     "noFight": "No fight",
     "pinFailed": "The change to Home couldn’t be saved. Try again.",
     "markFailed": "The change to that day couldn’t be saved. Try again.",
-    "markUnavailable": "That can’t be changed. You can change only the last seven days of a habit, and take a time back only from a day it was done.",
-    "noTasks": "To add a habit, select {button} below.",
-    "noGoals": "To add a habit, first start a goal. Go to {page}, then select {newGoal}.",
-    "habitsOf": "Habits of {goal}",
+    "markUnavailable": "That can’t be changed. You can change only the last seven days of a repeatable task, and take a time back only from a day it was done.",
+    "noTasks": "To add a repeatable task, select {button} below.",
+    "noGoals": "To add a repeatable task, first start a goal. Go to {page}, then select {newGoal}.",
+    "habitsOf": "Repeatable tasks of {goal}",
     "habitsKey": "A number shows how many times that day. A dot is a day you didn’t choose. Select a square to add another time."
   },
   "inbox": {
@@ -746,7 +776,7 @@
   "newGoal": {
     "open": "New goal",
     "title": "New goal",
-    "description": "A goal is something that you’re working toward. It holds the tasks, habits, tallies, essays and reading lists that get you there.",
+    "description": "A goal is something that you’re working toward. It holds the tasks, tallies, essays and reading lists that get you there.",
     "cancel": "Cancel",
     "nameLabel": "Goal",
     "start": "Start goal",
@@ -755,7 +785,7 @@
     "invalid": "Check the goal’s name and try again.",
     "failed": "The goal couldn’t be started. Try again.",
     "habits": {
-      "title": "Starts with two habits",
+      "title": "Starts with two repeatable tasks",
       "makeProgress": "Make Progress",
       "makeEasier": "Make Easier",
       "progressHint": "Do anything that brings the goal closer.",
@@ -791,21 +821,20 @@
     "undo": "Undo",
     "toggle": "{checkedOff, select, true {Uncheck {text}} other {Check off {text}}}",
     "undoneChange": "Change undone.",
-    "thisGoal": "{name} (this goal)",
-    "sameTaskNumber": "It keeps the number #{number, number} in {name}.",
     "cancel": "Cancel",
     "close": "Close",
     "done": "Checked off",
     "saveEdit": "Save",
     "actions": "Actions for {text}",
-    "taskNumber": "{kind, select, habit {Habit} other {Task}} #{number, number}",
+    "taskNumber": "{kind, select, tally {Tally} other {Task}} #{number, number}",
     "fields": {
       "goal": "Goal",
-      "collection": "Collection"
+      "collection": "Collection",
+      "kind": "Kind of task"
     },
     "kinds": {
-      "habit": "Habits",
-      "task": "Tasks",
+      "habit": "Repeatable",
+      "task": "One-off",
       "tally": "Tallies",
       "essay": "Essay",
       "zotero-collection": "Zotero List"
@@ -816,14 +845,14 @@
       "recurring": "In {name} it gets the number #{number, number}. Its checkmarks and streak come with it.",
       "checkedOff": "In {name} it becomes task #{number, number}. Its checkmark comes with it."
     },
-    "leavesTasks": {
-      "plain": "A tally has no task number, so it loses its number.",
-      "recurring": "A tally has no checkmarks, so it loses its number, checkmarks and streak.",
-      "checkedOff": "A tally has no checkmark, so it loses its number and checkmark."
-    },
     "turnsInto": {
-      "habit": "It becomes a habit, which you can check off again and again.",
-      "task": "It becomes a task, which you check off once. Its streak ends."
+      "habit": "It becomes repeatable, so you can do it again and again.",
+      "task": "It becomes one-off, so you check it off once. Its streak ends, and you can’t undo this.{finished, select, true { You’ve met its aim, so it counts as finished.} other {}}"
+    },
+    "endStreak": "End streak and save",
+    "turned": {
+      "habit": "This is a repeatable task now.",
+      "task": "This is a one-off task now."
     }
   },
   "pinTable": {
@@ -992,9 +1021,9 @@
         "correspondence": "The {monster} dies, its last fighter dies, or you flee as the host."
       },
       "damage": {
-        "title": "Tasks and habits do the damage",
-        "any-check-off": "Each task or habit you do deals {damage, number} damage.",
-        "recurring-check-off": "Each time you do a habit deals {damage, number} damage.",
+        "title": "Tasks do the damage",
+        "any-check-off": "Each task you do deals {damage, number} damage.",
+        "recurring-check-off": "Each time you do a repeatable task deals {damage, number} damage.",
         "essay-words": "Every {words, number} new words in an essay deal {damage, number} damage."
       },
       "attack": {
@@ -1007,8 +1036,8 @@
       },
       "privacy": {
         "title": "Others see your name and health",
-        "live": "Your tasks and habits stay private. Your name can appear on a live stream.",
-        "correspondence": "They also see the damage you take at midnight. Your tasks and habits stay private. Your name can appear on a live stream."
+        "live": "Your tasks stay private. Your name can appear on a live stream.",
+        "correspondence": "They also see the damage you take at midnight. Your tasks stay private. Your name can appear on a live stream."
       },
       "midnight": {
         "title": "The {monster} attacks at midnight",
@@ -1016,7 +1045,7 @@
       }
     },
     "phaseRound": "{phase, select, break {Break} other {Work}}, round {round, number}",
-    "phaseGoal": "{phase, select, break {The {monster} attacks everyone for {attack, number} when the break ends.} other {Do tasks and habits to kill the {monster} before the break ends.}}",
+    "phaseGoal": "{phase, select, break {The {monster} attacks everyone for {attack, number} when the break ends.} other {Do tasks to kill the {monster} before the break ends.}}",
     "hostedBy": "Hosted by {host}",
     "youHost": "You are the host",
     "invite": "Invite",
@@ -1037,8 +1066,8 @@
       },
       "tasks": {
         "name": "Your Inbox",
-        "type": "Tasks and habits",
-        "shows": "Your tasks and habits for today, which only you can see"
+        "type": "Tasks",
+        "shows": "Your tasks for today, which only you can see"
       },
       "fighters": {
         "name": "Fighters",
@@ -1090,7 +1119,7 @@
     "newFighters": "New fighters",
     "newFightersHint": "Let people join with the link or code.",
     "streamView": "Stream view",
-    "streamViewHint": "Shows no tasks, habits, gold, or potions.",
+    "streamViewHint": "Shows no tasks, gold, or potions.",
     "openStream": "Open",
     "openStreamNamed": "Open stream view",
     "removeSomeone": "Remove someone",
@@ -1177,7 +1206,7 @@
     "fewer": "Fewer {potions}",
     "more": "More {potions}",
     "count": "Number of {potions}",
-    "goldChance": "Each time you do a task or habit, it has a 1 in {oneIn, number} chance to drop {least, number} to {most, number} gold.",
+    "goldChance": "Each time you do a task, it has a 1 in {oneIn, number} chance to drop {least, number} to {most, number} gold.",
     "purchase": "Your purchase",
     "line": "{potion} × {count, number}",
     "total": "Total",
@@ -1240,7 +1269,7 @@
     "move": {
       "title": "Move tally",
       "menu": "Move tally…",
-      "description": "Choose a goal, and the collection in it. The tally goes to the end.",
+      "description": "Choose a goal. The tally goes to the end of Tallies there.",
       "original": "This tally"
     }
   },
@@ -1254,7 +1283,7 @@
   },
   "taskWords": {
     "task": "Task",
-    "taskCount": "{count, plural, one {# task} other {# tasks}}",
+    "taskCount": "{count, plural, one {# one-off task} other {# one-off tasks}}",
     "taskAdded": "Task added.",
     "taskEdited": "Task edited.",
     "taskRemoved": "Task removed.",
@@ -1279,7 +1308,7 @@
     "move": {
       "title": "Move task",
       "menu": "Move task…",
-      "description": "Choose a goal, and the collection in it. The task goes to the end.",
+      "description": "Choose a goal. The task goes to the end of One-off there.",
       "original": "This task"
     }
   },
@@ -1445,34 +1474,34 @@
     }
   },
   "habitWords": {
-    "task": "Habit",
-    "taskCount": "{count, plural, one {# habit} other {# habits}}",
-    "taskAdded": "Habit added.",
-    "taskEdited": "Habit edited.",
-    "taskRemoved": "Habit removed.",
-    "taskSplit": "Habit split into {count, plural, one {# habit} other {# habits}}.",
-    "addTask": "Add habit",
-    "editTask": "Edit habit",
-    "removeTask": "Remove habit",
-    "empty": "To add a habit, write it in {field} above, then select {button}.",
-    "passageSize": "{count, plural, one {# habit} other {# habits}}",
+    "task": "Task",
+    "taskCount": "{count, plural, one {# repeatable task} other {# repeatable tasks}}",
+    "taskAdded": "Task added.",
+    "taskEdited": "Task edited.",
+    "taskRemoved": "Task removed.",
+    "taskSplit": "Task split into {count, plural, one {# task} other {# tasks}}.",
+    "addTask": "Add repeatable task",
+    "editTask": "Edit task",
+    "removeTask": "Remove task",
+    "empty": "To add a repeatable task, write it in {field} above, then select {button}.",
+    "passageSize": "{count, plural, one {# task} other {# tasks}}",
     "split": {
-      "title": "Split habit",
-      "description": "Write each part as its own habit. The parts replace this habit in the same place.",
-      "original": "This habit",
-      "parts": "New habits",
-      "part": "Habit {number, number}",
-      "removePart": "Remove habit {number, number}",
-      "addPart": "Add another habit",
-      "pasteHint": "Paste several lines to make a habit from each.",
-      "notAdded": "{count, plural, one {1 pasted line wasn’t added.} other {# pasted lines weren’t added.}} You can split a habit into at most {max, number} habits.",
-      "submit": "Split into {count, plural, one {# habit} other {# habits}}"
+      "title": "Split task",
+      "description": "Write each part as its own task. The parts replace this task in the same place.",
+      "original": "This task",
+      "parts": "New tasks",
+      "part": "Task {number, number}",
+      "removePart": "Remove task {number, number}",
+      "addPart": "Add another task",
+      "pasteHint": "Paste several lines to make a task from each.",
+      "notAdded": "{count, plural, one {1 pasted line wasn’t added.} other {# pasted lines weren’t added.}} You can split a task into at most {max, number} tasks.",
+      "submit": "Split into {count, plural, one {# task} other {# tasks}}"
     },
     "move": {
-      "title": "Move habit",
-      "menu": "Move habit…",
-      "description": "Choose a goal, and the collection in it. The habit goes to the end.",
-      "original": "This habit"
+      "title": "Move task",
+      "menu": "Move task…",
+      "description": "Choose a goal. The task goes to the end of Repeatable there.",
+      "original": "This task"
     }
   },
   "labels": {
@@ -1510,24 +1539,8 @@
     "didIt": "I did it",
     "checkOff": "Check off",
     "takeBack": "Take it back",
-    "notDone": "Not done yet",
     "streak": "{count, plural, =0 {No streak at the moment} other {# {unit} in a row at your aim}}",
     "label": "Label: {name}",
-    "turnInto": {
-      "habit": "Turn into a habit",
-      "task": "Turn into a task"
-    },
-    "turned": {
-      "habit": "This is a habit now.",
-      "task": "This is a task now."
-    },
-    "previousMonth": "Previous month",
-    "nextMonth": "Next month",
-    "times": "{count, plural, one {# time} other {# times}}",
-    "timesMark": "×{count, number}",
-    "monthTotal": "{total} in total",
-    "dayTimes": "{day}: {count, plural, =0 {not done} one {done once} other {done # times}}",
-    "dayTotal": "{day}: {total}",
     "aimMet": {
       "daily": "You’ve reached your aim for today. You can still add another time.",
       "weekly": "You’ve reached your aim for this week. You can still add another time.",
@@ -1537,15 +1550,9 @@
     "doneToday": "You’ve done it today. It comes back to your Inbox on its next day.",
     "stillDue": "{weekday} is one of its days, and you haven’t reached your aim yet.",
     "everyTime": "Every time earns experience, deals damage and can drop gold, even past your aim.",
-    "consistency": "Consistency",
-    "selectDay": "Select one of the last seven days to add a time or take one away.",
-    "addTime": "Add a time",
-    "takeTime": "Take one away"
+    "consistency": "Consistency"
   },
   "schedule": {
-    "edit": "Edit schedule",
-    "save": "Save schedule",
-    "close": "Close schedule",
     "heading": "Schedule",
     "possibleDays": "Possible days",
     "workDays": "Days to work on it",
@@ -1564,7 +1571,6 @@
     "anyDay": "Any day",
     "noDays": "No days chosen",
     "range": "{first} to {last}",
-    "aim": "{times, plural, one {Once} other {# times}} {period}",
     "extra": "+{count, number}",
     "count": {
       "daily": "{times, number} of {aim, number} today",
@@ -1578,8 +1584,6 @@
     },
     "never": "It never shows in your Inbox. You can still open it from its goal.",
     "everyDay": "any day",
-    "stays": "Comes into your Inbox on {days}, and stays until you check it off.",
-    "staysNow": "Stays in your Inbox until you check it off.",
     "shows": "Shows in your Inbox on {days}, until {until}.",
     "untilAim": {
       "daily": "you’ve done it {times, plural, one {once} other {# times}} that day",
