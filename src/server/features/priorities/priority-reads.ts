@@ -15,7 +15,7 @@ import {
   openGoals,
 } from "@/server/shared/db/open-goals.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
-import { decodeField, readObject, readRows, selectNamed } from "@/server/shared/db/read-rows.ts";
+import { readObject, readRows, selectNamed } from "@/server/shared/db/read-rows.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { priorityMatches } from "@/server/shared/db/tables/priority-matches.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
@@ -43,13 +43,13 @@ function ratedItems(user: UserId): SQL {
 }
 
 function decodePair([first, second]: PriorityPair): PriorityPair {
-  return [decodeField(TASK, first), decodeField(TASK, second)];
+  return [TASK.decoder.mapFromDriverValue(first), TASK.decoder.mapFromDriverValue(second)];
 }
 
 // Offers each pair once, until both ratings are settled. Prefers the task whose
 // rating is least certain, against the task rated closest to it.
 function pairColumn(user: UserId): SQL<PriorityPair | null> {
-  return sql`(
+  return sql<PriorityPair | null>`(
     with item as ${ratedItems(user)}
     select json_build_array(a.task, b.task)
     from item a

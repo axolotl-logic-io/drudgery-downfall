@@ -48,7 +48,7 @@ function recordedKind(name: string): RecordedEventKind | undefined {
 }
 
 const COUNT_FIELDS = {
-  event: sql`${events.event}`.mapWith(recordedKind),
+  event: sql<string>`${events.event}`.mapWith(recordedKind),
   count: sql<number>`count(*)::int`,
 } as const;
 

@@ -24,7 +24,6 @@ const STORED_FIELDS = {
 
 type GoalFields = typeof STORED_FIELDS & { readonly status: SQL<GoalStatus> };
 
-// Drizzle gives null for all of a left join's fields when the first one is.
 function goalFields(viewer: UserId): GoalFields {
   return { ...STORED_FIELDS, status: goalStatusFor(viewer) };
 }

@@ -18,13 +18,14 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@better-auth/drizzle-adapter": "1.7.32",
     "@better-auth/oauth-provider": "1.7.32",
     "@sentry/browser": "11.29.0",
     "@vercel/functions": "^3.11.3",
     "analytics": "0.8.19",
     "better-auth": "1.7.32",
     "docx": "9.16.2",
-    "drizzle-orm": "^0.45.4",
+    "drizzle-orm": "1.0.0-rc.6",
     "ink": "8.0.0",
     "lucide-react": "1.70.0",
     "next": "16.5.3",
@@ -59,7 +60,7 @@
     "@vitest/browser-playwright": "5.1.0",
     "culori": "^4.0.2",
     "dependency-cruiser": "18.9.1",
-    "drizzle-kit": "^0.31.11",
+    "drizzle-kit": "1.0.0-rc.6",
     "memfs": "^4.80.0",
     "oxc-transform-react": "^0.152.0",
     "react-doctor": "0.9.23",
@@ -73,9 +74,6 @@
     "yaml": "2.9.1"
   },
   "overrides": {
-    "@esbuild-kit/core-utils": {
-      "esbuild": "^0.25.12"
-    },
     "semver@>=7.0.0 <7.8.6": "7.8.6",
     "vercel": {
       "@vercel/cli-support": {

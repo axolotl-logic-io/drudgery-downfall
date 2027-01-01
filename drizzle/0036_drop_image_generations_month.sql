@@ -1,1 +1,0 @@
-ALTER TABLE "image_generations" DROP COLUMN "month";

@@ -8,7 +8,7 @@ import { events } from "@/server/shared/db/tables/events.ts";
 import { potions } from "@/server/shared/db/tables/potions.ts";
 
 const BOUGHT_FIELDS = {
-  kind: sql`${potions.kind}`.mapWith((kind: string) => POTION_KIND.safeParse(kind).data),
+  kind: sql<string>`${potions.kind}`.mapWith((kind: string) => POTION_KIND.safeParse(kind).data),
   spent: sql<number>`sum(${potions.price})::int`,
   held: sql<number>`(count(*) filter (where ${potions.usedAt} is null))::int`,
 } as const;

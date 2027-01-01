@@ -1,27 +1,25 @@
 import { sql } from "drizzle-orm";
-import { check, index, pgTable, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { check, index, snakeCase, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { goals } from "./goals.ts";
 import { users } from "./users.ts";
 
 // Each row is a time that one person put a goal aside. The goal is postponed
 // for that person while a row has no end.
-const goalPostponements = pgTable(
+const goalPostponements = snakeCase.table(
   "goal_postponements",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    goalId: uuid("goal_id")
+    id: uuid().primaryKey().defaultRandom(),
+    goalId: uuid()
       .$type<GoalId>()
       .notNull()
       .references(() => goals.id, { onDelete: "cascade" }),
-    userId: uuid("user_id")
+    userId: uuid()
       .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    startedAt: timestamp("started_at", { withTimezone: true })
-      .notNull()
-      .default(sql`clock_timestamp()`),
-    endedAt: timestamp("ended_at", { withTimezone: true }),
+    startedAt: timestamp({ withTimezone: true }).notNull().default(sql`clock_timestamp()`),
+    endedAt: timestamp({ withTimezone: true }),
   },
   (table) => [
     uniqueIndex("goal_postponements_open_idx")

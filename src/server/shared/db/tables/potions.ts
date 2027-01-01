@@ -1,4 +1,4 @@
-import { index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, integer, snakeCase, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { skirmishes } from "./skirmishes.ts";
@@ -6,22 +6,22 @@ import { users } from "./users.ts";
 
 // One row for each potion bought. It outlives its owner's account, so whoever
 // it restored keeps their health. The database doesn't check kind.
-const potions = pgTable(
+const potions = snakeCase.table(
   "potions",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    ownerId: uuid("owner_id")
+    id: uuid().primaryKey().defaultRandom(),
+    ownerId: uuid()
       .$type<UserId>()
       .references(() => users.id, { onDelete: "set null" }),
-    kind: text("kind").notNull(),
-    price: integer("price").notNull(),
-    boughtAt: timestamp("bought_at", { withTimezone: true }).notNull(),
-    usedAt: timestamp("used_at", { withTimezone: true }),
-    usedOn: uuid("used_on")
+    kind: text().notNull(),
+    price: integer().notNull(),
+    boughtAt: timestamp({ withTimezone: true }).notNull(),
+    usedAt: timestamp({ withTimezone: true }),
+    usedOn: uuid()
       .$type<UserId>()
       .references(() => users.id, { onDelete: "set null" }),
-    restored: integer("restored").notNull().default(0),
-    skirmishId: uuid("skirmish_id")
+    restored: integer().notNull().default(0),
+    skirmishId: uuid()
       .$type<SkirmishId>()
       .references(() => skirmishes.id, { onDelete: "set null" }),
   },

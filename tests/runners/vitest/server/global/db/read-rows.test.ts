@@ -6,7 +6,6 @@ import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import { TASK_FIELDS } from "@/server/features/passages/task-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import {
-  orNull,
   readObject,
   readRows,
   readRowsSql,
@@ -45,19 +44,18 @@ describe("rows inside a row", () => {
   test.for([
     [tallyDays.total, "123456789012.345678", "123456789012.345678"],
     [essayWordChanges.id, "9007199254740991", Number.MAX_SAFE_INTEGER],
-  ] as const)("take a long number only as text: %#", async ([column, text, value]) => {
-    const field = sql`${text}::${sql.raw(column.getSQLType())}::text`.mapWith(column);
+  ] as const)("keep all the digits of a long number: %#", async ([column, text, value]) => {
+    const field = sql`${text}::${sql.raw(column.getSQLType())}`.mapWith(column);
     const [read] = await readStatement(
       getDb(),
-      { nested: readObject({ field }) },
+      {
+        nested: readObject({ field }),
+        rows: readRowsSql({ field }, (columns) => sql`select ${columns}`),
+      },
       (columns) => sql`select ${columns}`,
     );
 
-    expect(read).toStrictEqual({ nested: { field: value } });
-    expect(() => readObject({ column })).toThrow("Read column as text");
-    expect(() => readRows({ column }, (select) => select.from(column.table))).toThrow(
-      "Read column as text",
-    );
+    expect(read).toStrictEqual({ nested: { field: value }, rows: [{ field: value }] });
   });
 
   test("decode as an ordinary select decodes them", async () => {
@@ -104,8 +102,8 @@ describe("rows inside a row", () => {
       ...PASSAGE_FIELDS,
       found: readWhen(sql`${passages.type} = 'task'`, passage),
       left: readWhen(sql`${passages.type} = 'essay'`, passage),
-      noDate: orNull(sql`null::timestamptz`.mapWith(goals.createdAt)),
-      date: orNull(goals.createdAt),
+      noDate: sql`null::timestamptz`.mapWith(goals.createdAt).nullable(),
+      date: sql`${goals.createdAt}`.mapWith(goals.createdAt).nullable(),
     } as const;
 
     const [row, ...others] = await readStatement(

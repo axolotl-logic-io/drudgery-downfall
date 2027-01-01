@@ -11,7 +11,7 @@ const DATABASE_TIMES = z.tuple([z.object({ now: z.coerce.date(), statement: z.co
 const HALF_A_DAY: number = MS_PER_DAY / 2;
 
 test("the database, a new row and Date tell the tests' time, before midnight", async () => {
-  const { rows } = await getDb().execute(
+  const { rows } = await getDb().execute<Record<string, unknown>>(
     sql`select now() as "now", statement_timestamp() as "statement"`,
   );
   const { createdAt } = await testData(await testUser()).goal();

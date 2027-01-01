@@ -1,1 +1,0 @@
-DROP TABLE "timer_presence" CASCADE;

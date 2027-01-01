@@ -1,4 +1,4 @@
-import { getTableColumns, type SQL, sql } from "drizzle-orm";
+import { getColumns, type SQL, sql } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 import {
   type Inverse,
@@ -13,7 +13,7 @@ import { CHECKED_OFF_NOW, HAS_NO_CHECK_OFFS } from "@/server/shared/db/goal-toda
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { weekdayList } from "@/server/shared/db/weekdays.ts";
 
-const COLUMNS: readonly (readonly [string, PgColumn])[] = Object.entries(getTableColumns(tasks));
+const COLUMNS: readonly (readonly [string, PgColumn])[] = Object.entries(getColumns(tasks));
 
 function eachColumn(part: (name: string, column: PgColumn) => SQL): SQL {
   return sql.join(
@@ -26,7 +26,8 @@ function savedRows(rows: readonly SavedRow[]): SQL {
   return sql`
     jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) as saved (${eachColumn(
       // react-doctor-disable-next-line react-doctor/raw-sql-injection-risk -- the types come from our own table
-      (name, column) => sql`${sql.identifier(name)} ${sql.raw(column.getSQLType())}`,
+      (name, column) =>
+        sql`${sql.identifier(name)} ${sql.raw(column.getSQLType() + "[]".repeat(column.dimensions))}`,
     )})
   `;
 }

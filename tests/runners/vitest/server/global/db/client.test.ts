@@ -29,8 +29,10 @@ describe("database client", () => {
 
   test("a transaction's statements have a limit, and other statements don't", async () => {
     const shown = sql`select current_setting('statement_timeout') as "limit"`;
-    const { rows: inside } = await inTransaction((tx) => tx.execute(shown));
-    const { rows: outside } = await getDb().execute(shown);
+    const { rows: inside } = await inTransaction((tx) =>
+      tx.execute<Record<string, unknown>>(shown),
+    );
+    const { rows: outside } = await getDb().execute<Record<string, unknown>>(shown);
 
     expect(inside).toStrictEqual([{ limit: "20s" }]);
     expect(outside).toStrictEqual([{ limit: "0" }]);

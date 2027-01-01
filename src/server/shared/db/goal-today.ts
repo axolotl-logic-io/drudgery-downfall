@@ -1,4 +1,4 @@
-import { getTableColumns, type SQL, sql } from "drizzle-orm";
+import { getColumns, type SQL, sql } from "drizzle-orm";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
@@ -73,12 +73,12 @@ const HAS_NO_CHECK_OFFS: SQL<boolean> = sql<boolean>`(${checkOffsOnDays(() => sq
 
 const CHECKED_OFF_NOW: SQL<boolean> = checkedOffOnDate(GOAL_TODAY);
 
-type TaskColumns = Omit<ReturnType<typeof getTableColumns<typeof tasks>>, "checkedOff"> & {
+type TaskColumns = Omit<ReturnType<typeof getColumns<typeof tasks>>, "checkedOff"> & {
   readonly checkedOff: SQL<boolean>;
 };
 
 const TASK_COLUMNS: TaskColumns = {
-  ...getTableColumns(tasks),
+  ...getColumns(tasks),
   checkedOff: CHECKED_OFF_NOW.mapWith(Boolean),
 };
 

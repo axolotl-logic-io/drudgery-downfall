@@ -2,7 +2,7 @@ import {
   doublePrecision,
   index,
   integer,
-  pgTable,
+  snakeCase,
   text,
   timestamp,
   unique,
@@ -18,38 +18,38 @@ import { users } from "./users.ts";
 
 // The database doesn't check names, such as an action or a monster, so an old
 // build can run beside a new one.
-const actionEvents = pgTable(
+const actionEvents = snakeCase.table(
   "action_events",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
-    lastAt: timestamp("last_at", { withTimezone: true }).notNull().defaultNow(),
-    userId: uuid("user_id")
+    id: uuid().primaryKey().defaultRandom(),
+    at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    lastAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    userId: uuid()
       .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    goalId: uuid("goal_id")
+    goalId: uuid()
       .$type<GoalId>()
       .references(() => goals.id, { onDelete: "set null" }),
-    passageId: uuid("passage_id")
+    passageId: uuid()
       .$type<PassageId>()
       .references(() => passages.id, { onDelete: "set null" }),
-    source: text("source").notNull(),
-    action: text("action").notNull(),
-    outcome: text("outcome").notNull(),
-    reason: text("reason"),
-    count: integer("count").notNull().default(1),
-    durationMs: integer("duration_ms"),
-    release: text("release"),
-    combineKey: text("combine_key").unique(),
-    fightId: uuid("fight_id")
+    source: text().notNull(),
+    action: text().notNull(),
+    outcome: text().notNull(),
+    reason: text(),
+    count: integer().notNull().default(1),
+    durationMs: integer(),
+    release: text(),
+    combineKey: text().unique(),
+    fightId: uuid()
       .$type<SkirmishId>()
       .references(() => skirmishes.id, { onDelete: "set null" }),
-    monster: text("monster"),
-    monsterHealth: doublePrecision("monster_health"),
-    playerHealth: doublePrecision("player_health"),
-    fightState: text("fight_state"),
-    fightEndedAt: timestamp("fight_ended_at", { withTimezone: true }),
+    monster: text(),
+    monsterHealth: doublePrecision(),
+    playerHealth: doublePrecision(),
+    fightState: text(),
+    fightEndedAt: timestamp({ withTimezone: true }),
   },
   (table) => [
     index("action_events_at_idx").on(table.at),
@@ -60,30 +60,30 @@ const actionEvents = pgTable(
   ],
 );
 
-const pageViews = pgTable(
+const pageViews = snakeCase.table(
   "page_views",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
-    pageLoadId: uuid("page_load_id").notNull(),
-    userId: uuid("user_id")
+    id: uuid().primaryKey().defaultRandom(),
+    at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    pageLoadId: uuid().notNull(),
+    userId: uuid()
       .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    goalId: uuid("goal_id")
+    goalId: uuid()
       .$type<GoalId>()
       .references(() => goals.id, { onDelete: "set null" }),
-    route: text("route").notNull(),
-    device: text("device").notNull(),
-    release: text("release"),
-    fightId: uuid("fight_id")
+    route: text().notNull(),
+    device: text().notNull(),
+    release: text(),
+    fightId: uuid()
       .$type<SkirmishId>()
       .references(() => skirmishes.id, { onDelete: "set null" }),
-    monster: text("monster"),
-    monsterHealth: doublePrecision("monster_health"),
-    playerHealth: doublePrecision("player_health"),
-    fightState: text("fight_state"),
-    fightEndedAt: timestamp("fight_ended_at", { withTimezone: true }),
+    monster: text(),
+    monsterHealth: doublePrecision(),
+    playerHealth: doublePrecision(),
+    fightState: text(),
+    fightEndedAt: timestamp({ withTimezone: true }),
   },
   (table) => [
     index("page_views_at_idx").on(table.at),
@@ -93,21 +93,21 @@ const pageViews = pgTable(
   ],
 );
 
-const pageSpeeds = pgTable(
+const pageSpeeds = snakeCase.table(
   "page_speeds",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
-    pageLoadId: uuid("page_load_id").notNull(),
-    userId: uuid("user_id")
+    id: uuid().primaryKey().defaultRandom(),
+    at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    pageLoadId: uuid().notNull(),
+    userId: uuid()
       .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    route: text("route").notNull(),
-    device: text("device").notNull(),
-    release: text("release"),
-    metric: text("metric").notNull(),
-    value: doublePrecision("value").notNull(),
+    route: text().notNull(),
+    device: text().notNull(),
+    release: text(),
+    metric: text().notNull(),
+    value: doublePrecision().notNull(),
   },
   (table) => [
     // A browser reports some measurements more than once. The last one counts.

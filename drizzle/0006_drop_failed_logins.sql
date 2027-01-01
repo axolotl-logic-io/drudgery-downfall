@@ -1,1 +1,0 @@
-DROP TABLE "failed_logins" CASCADE;

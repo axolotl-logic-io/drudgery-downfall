@@ -8,7 +8,7 @@ import { openGoal, savedInstant } from "@/server/features/experience/check-off-p
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { TASK_COLUMNS } from "@/server/shared/db/goal-today.ts";
 import type { PassageAddress } from "@/server/shared/db/goal-write-lock.ts";
-import { orNull, readObject, readStatement } from "@/server/shared/db/read-rows.ts";
+import { readObject, readStatement } from "@/server/shared/db/read-rows.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { CADENCES } from "@/shared/constants/streaks.ts";
 
@@ -67,7 +67,7 @@ interface SavedChange {
 }
 
 const SAVED_VERSION = {
-  version: orNull(sql`passage.version`.mapWith(passages.version)),
+  version: sql`passage.version`.mapWith(passages.version).nullable(),
 } as const;
 
 const SAVED_ROW: SQL = sql`${readObject({
