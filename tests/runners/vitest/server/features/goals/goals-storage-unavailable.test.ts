@@ -32,12 +32,7 @@ describe("goals while the database is unreachable", () => {
 
   test("the Goals page and a goal's page fail with the storage case", async () => {
     await Promise.all([
-      expect(
-        GoalsPage({
-          params: Promise.resolve({}),
-          searchParams: Promise.resolve({}),
-        }),
-      ).rejects.toMatchObject(UNREACHABLE),
+      expect(GoalsPage()).rejects.toMatchObject(UNREACHABLE),
       expect(
         GoalPage({
           params: Promise.resolve({ goalId: crypto.randomUUID() }),

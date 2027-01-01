@@ -11,6 +11,8 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { addInvitee } from "#tests/shared/stored-members-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
+import { startCurrentTimer } from "@/server/features/timer/current-timer-writes.ts";
+import { DEFAULT_DURATIONS } from "@/shared/constants/timer.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { PAGES, type PageRow } from "./every-page-test-kit.ts";
 import { LONGEST_NAMES, type SeededSite, seedSite } from "./seeded-site-test-kit.ts";
@@ -79,10 +81,10 @@ test.describe("on a phone 320 px wide", () => {
       expect(await phoneFaultsOf(page)).toStrictEqual([]);
     });
 
-    await test.step("the Timer panel, with a running timer", async () => {
+    await test.step("the Timer panel, with a live fight's timer", async () => {
       await open(page, goalPath(goal));
       await timerPanel.open(page);
-      await expect(page.getByRole(...named("button", t("timer.startAgain")))).toBeVisible();
+      await expect(page.getByText(t("timer.followsFight"))).toBeVisible();
       expect(await phoneFaultsOf(page)).toStrictEqual([]);
     });
 
@@ -92,6 +94,16 @@ test.describe("on a phone 320 px wide", () => {
       await essayPanel.show(page, "essay");
       expect(await phoneFaultsOf(page)).toStrictEqual([]);
     });
+  });
+
+  test("the Timer panel fits, with a running timer", async ({ account, page }) => {
+    await startCurrentTimer(account.id, DEFAULT_DURATIONS);
+    await addSession(page, account);
+    await open(page, "/");
+    await timerPanel.open(page);
+
+    await expect(page.getByRole(...named("button", t("timer.startAgain")))).toBeVisible();
+    expect(await phoneFaultsOf(page)).toStrictEqual([]);
   });
 
   test("the Timer's OBS URL dialog fits", async ({ account, page }) => {

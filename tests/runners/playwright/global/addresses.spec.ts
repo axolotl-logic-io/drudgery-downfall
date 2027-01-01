@@ -38,6 +38,10 @@ test.describe("the site's addresses", () => {
     const review = await request.get("/review", { maxRedirects: 0 });
     expect(review.status()).toBe(HTTP_STATUS.permanentRedirect);
     expect(review.headers()).toHaveProperty("location", "/");
+
+    const signUp = await request.get("/signup?next=%2Fsettings", { maxRedirects: 0 });
+    expect(signUp.status()).toBe(HTTP_STATUS.permanentRedirect);
+    expect(signUp.headers()).toHaveProperty("location", "/login?next=%2Fsettings");
   });
 
   test("the old address of a collection leads to its goal", async ({ account, page, testData }) => {

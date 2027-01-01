@@ -1,13 +1,10 @@
 "use client";
 
-import type { Route } from "next";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { type JSX, type ReactNode, useId } from "react";
 import { Button } from "@/web/base/button.tsx";
 import { Card, CardHeader } from "@/web/base/card.tsx";
 import { Icon } from "@/web/base/icon.tsx";
-import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { ReorderHandle } from "@/web/base/reorder-handle.tsx";
 import { TilePlacement } from "@/web/base/tile-placement.tsx";
 import { Heading } from "@/web/base/typography.tsx";
@@ -52,41 +49,27 @@ function FolioPin<Id extends string>({
   );
 }
 
-const TITLE = "inline-flex min-h-target items-center";
-
 function PinnedCard<Id extends string>({
   id,
   name,
   place,
   onPin,
-  href,
-  as,
   leading,
   details,
   children,
 }: Omit<FolioPinProps<Id>, "pinned"> & {
-  readonly href?: Route | undefined;
-  readonly as: "h3" | "h4";
   readonly leading: ReactNode;
   readonly details?: ReactNode;
   readonly children: ReactNode;
 }): JSX.Element {
   const headingId = useId();
-  const title =
-    href === undefined ? (
-      <span className={TITLE}>{name}</span>
-    ) : (
-      <Link href={href} className={mergeClasses(TITLE, "hover:underline")}>
-        {name}
-      </Link>
-    );
   return (
     <Card aria-labelledby={headingId} className="flex h-full min-w-0 flex-col">
       <CardHeader>
         <ReorderHandle id={id} text={name} />
         {leading}
-        <Heading id={headingId} as={as} size="part" className="ms-1 min-w-0 flex-auto">
-          {title}
+        <Heading id={headingId} as="h3" size="part" className="ms-1 min-w-0 flex-auto">
+          <span className="inline-flex min-h-target items-center">{name}</span>
         </Heading>
         {details}
         <FolioPin id={id} name={name} pinned={true} place={place} onPin={onPin} />

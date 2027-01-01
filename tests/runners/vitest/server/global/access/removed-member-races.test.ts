@@ -15,10 +15,8 @@ import {
   changeEssay,
   moveEssay,
 } from "@/server/features/essays/essay-settings-writes.ts";
-import { pinGoal } from "@/server/features/goals/goal-pin-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
-import { goalPins } from "@/server/shared/db/tables/goal-pins.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 
 interface SharedParts extends SharedTask {
@@ -31,7 +29,6 @@ async function rowsIn({ goal }: SharedTask): Promise<unknown> {
     db.select().from(tasks).where(eq(tasks.goalId, goal.id)),
     db.select().from(passages).where(eq(passages.goalId, goal.id)),
     db.select().from(events).where(eq(events.goalId, goal.id)),
-    db.select().from(goalPins).where(eq(goalPins.goalId, goal.id)),
   ]);
   return tables.map((rows) => rows.map((row) => JSON.stringify(row)).toSorted());
 }
@@ -120,11 +117,6 @@ describe("a write that waits for the goal", () => {
           destinationGoal: id,
         });
       },
-      answer: { kind: "missing" },
-    },
-    {
-      write: "a goal's pin",
-      start: ({ member, goal }: SharedTask) => pinGoal(member.id, goal.id, true),
       answer: { kind: "missing" },
     },
   ])("saves nothing once its member is removed: $write", async ({ start, answer }) => {

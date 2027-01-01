@@ -34,7 +34,6 @@ describe("essay folds", () => {
           nodes: [SECTION],
           previews: {},
           lastEdited: undefined,
-          wordGoal: null,
         }}
       />,
     );

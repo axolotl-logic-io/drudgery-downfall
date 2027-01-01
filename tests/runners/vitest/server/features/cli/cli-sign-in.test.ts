@@ -18,6 +18,7 @@ import {
   takeSavedActions,
 } from "#tests/runners/vitest/server/shared/saved-actions-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
+import { t } from "#tests/shared/site-text.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { answerCliAction, approveDeviceAction } from "@/actions/features/accounts/cli-actions.ts";
 import { signInWithBrowser, signInWithCode } from "@/cli/drudgery/features/accounts/sign-in.ts";
@@ -121,6 +122,7 @@ describe(signInWithBrowser, () => {
 
   test("refuses an answer to a request that was changed", async () => {
     const ada = await testUser();
+    const next = t.markup("cli.nothingWaitingNext", { command: (chunks) => chunks });
     await signIn(ada);
 
     await expect(
@@ -131,7 +133,10 @@ describe(signInWithBrowser, () => {
           [CLI_ANSWER_FIELD]: CLI_ANSWERS.approve,
         }),
       ),
-    ).resolves.toMatchObject({ kind: "problem" });
+    ).resolves.toMatchObject({
+      kind: "problem",
+      text: `${t("cli.nothingWaiting")} ${next}`,
+    });
     await expect(takeSavedActions(ada)).resolves.toStrictEqual([
       savedAction("cli.approve", "refused", "expired-link"),
     ]);

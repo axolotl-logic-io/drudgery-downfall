@@ -7,7 +7,6 @@ import { GOAL_NAME } from "@/domain/features/goals/goal-name.ts";
 import type { HomePin } from "@/domain/features/home/home-pins.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import { saveUserName } from "@/server/features/accounts/user-writes.ts";
-import { pinGoal } from "@/server/features/goals/goal-pin-writes.ts";
 import { changeGoalStatus, startGoal } from "@/server/features/goals/goal-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { startSkirmish } from "@/server/features/skirmishes/skirmish-writes.ts";
@@ -102,9 +101,6 @@ async function fillSampleGoal(
   );
   if (sample.isShared === true) {
     await shareGoal(filled, sample.started);
-  }
-  if (sample.isPinned === true) {
-    await pinGoal(owner.id, goalId, true);
   }
   await getDb()
     .update(goals)

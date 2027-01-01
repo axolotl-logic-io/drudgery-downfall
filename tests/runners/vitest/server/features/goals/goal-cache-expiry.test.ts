@@ -4,7 +4,6 @@ import { readExperience } from "#tests/runners/vitest/server/shared/experience-t
 import {
   listGoals,
   listPendingGoals,
-  readGoalEntries,
 } from "#tests/runners/vitest/server/shared/goal-list-test-kit.ts";
 import { readHabitGoals } from "#tests/runners/vitest/server/shared/home-reads-test-kit.ts";
 import {
@@ -29,6 +28,7 @@ import { saveTimeZone, saveUserName } from "@/server/features/accounts/user-writ
 import { readActiveGoalCount } from "@/server/features/goals/active-goal-reads.ts";
 import { getGoal } from "@/server/features/goals/goal-reads.ts";
 import { changeGoalDetails, changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
+import { readGoalsPage } from "@/server/features/goals/goals-page-reads.ts";
 import { removeFromGoal } from "@/server/features/goals/membership-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
@@ -56,7 +56,7 @@ describe("a shared goal's kept reads", () => {
 
     await expect(
       doesWriteExpireRead(
-        () => Promise.all([readTasksNow(owner.id, goal.id, passageId), readGoalEntries(owner.id)]),
+        () => Promise.all([readTasksNow(owner.id, goal.id, passageId), readGoalsPage(owner.id)]),
         () =>
           writePassageContents(member.id, goal.id, passageId, {
             kind: "add",
@@ -189,7 +189,7 @@ describe("a shared goal's kept reads", () => {
 
     await expect(
       doesWriteExpireRead(
-        () => Promise.all([readGoalEntries(member.id), readHabitGoals(member.id)]),
+        () => readGoalsPage(member.id),
         () => saveTimeZone(owner.id, "Asia/Tokyo"),
       ),
     ).resolves.toBe(true);
@@ -233,16 +233,12 @@ describe("a shared goal's kept reads", () => {
     expect(result.rows).toStrictEqual([{ left }]);
   });
 
-  test("the reads of Goals and the streaks, which count today, are kept no later than the next midnight", async () => {
+  test("the read of Home and Goals that counts today is kept no later than the next midnight", async () => {
     const { member } = await sharedGoal("Fox den");
 
-    const reads = [
-      (): Promise<unknown> => readGoalEntries(member.id),
-      (): Promise<unknown> => readHabitGoals(member.id),
-    ];
-    const lifetimes = await lifetimesOf(() => Promise.all(reads.map((read) => read())));
+    const lifetimes = await lifetimesOf(() => readHabitGoals(member.id));
 
-    expect(lifetimes).toHaveLength(reads.length);
+    expect(lifetimes).toHaveLength(1);
     expect(lifetimes.every(doesEndWithinDay)).toBe(true);
   });
 });

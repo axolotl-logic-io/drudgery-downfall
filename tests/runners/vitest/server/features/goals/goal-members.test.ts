@@ -3,7 +3,6 @@ import { formOf } from "#tests/runners/vitest/server/shared/form-test-kit.ts";
 import {
   listGoals,
   listPendingGoals,
-  readGoalEntries,
 } from "#tests/runners/vitest/server/shared/goal-list-test-kit.ts";
 import { expectRedirect } from "#tests/runners/vitest/server/shared/navigation-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
@@ -30,6 +29,7 @@ import {
 import type { Goal } from "@/domain/features/goals/goal.ts";
 import { saveUserName } from "@/server/features/accounts/user-writes.ts";
 import { getGoal } from "@/server/features/goals/goal-reads.ts";
+import { readGoalsPage } from "@/server/features/goals/goals-page-reads.ts";
 import { removeFromGoal } from "@/server/features/goals/membership-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { GOALS_PATH } from "@/shared/constants/routes.ts";
@@ -55,10 +55,10 @@ describe("how a goal is shared, wherever goals are listed", () => {
       }),
     ).resolves.toMatchObject({ kind: "saved" });
 
-    const [ownerGoals, memberGoals, [newest]] = await Promise.all([
+    const [ownerGoals, memberGoals, memberIndex] = await Promise.all([
       listGoals(owner.id),
       listGoals(member.id),
-      readGoalEntries(member.id),
+      readGoalsPage(member.id),
     ]);
 
     expect(sharingOf(ownerGoals, first.id)).toStrictEqual({
@@ -74,7 +74,7 @@ describe("how a goal is shared, wherever goals are listed", () => {
     expect(sharingOf(memberGoals, own.id)).toStrictEqual({
       kind: "private",
     });
-    expect(newest?.goal).toMatchObject({
+    expect(memberIndex.goals[0]).toMatchObject({
       id: first.id,
       sharing: { kind: "joined", owner: "Rowan Owner" },
     });

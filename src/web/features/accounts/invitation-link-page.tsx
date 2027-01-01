@@ -26,7 +26,7 @@ function InvitationLinkPage({
       {isForOtherAccount && (
         <Notice>{t("invitationLink.otherAccount", { email: inviteeEmail })}</Notice>
       )}
-      <ContinueForm destination={undefined} signup={signup} token={token} />
+      <ContinueForm destination={undefined} isInvitation={true} signup={signup} token={token} />
     </SignInPanel>
   );
 }

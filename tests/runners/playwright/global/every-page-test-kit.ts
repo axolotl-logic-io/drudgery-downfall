@@ -134,7 +134,7 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
   ],
   "goals/page.tsx": [
     { name: "Goals", path: fixedPath("/goals") },
-    { name: "Goals search", path: fixedPath("/goals?q=fern") },
+    { name: "Former address of a search", path: fixedPath("/goals?q=fern") },
   ],
   "goals/new/page.tsx": [{ name: "New goal", path: fixedPath("/goals/new") }],
   "goals/[goalId]/page.tsx": [
@@ -215,16 +215,13 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
       path: fixedPath(`/login/link?token=${UNKNOWN_TOKEN}`),
       isSignedOut: true,
     },
-  ],
-  "settings/page.tsx": [{ name: "Settings", path: fixedPath("/settings") }],
-  "signup/page.tsx": [
-    { name: "Sign up", path: fixedPath("/signup") },
     {
-      name: "Sign up, signed out",
-      path: fixedPath("/signup"),
+      name: "Unknown invitation link",
+      path: fixedPath(`/login/link?token=${UNKNOWN_TOKEN}&kind=invitation`),
       isSignedOut: true,
     },
   ],
+  "settings/page.tsx": [{ name: "Settings", path: fixedPath("/settings") }],
   "timer/page.tsx": [
     { name: "Timer", path: fixedPath("/timer") },
     { name: "Timer, signed out", path: fixedPath("/timer"), isSignedOut: true },
@@ -243,6 +240,10 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
       name: "Shared timer, signed out",
       path: ({ account }: SeededSite) => sharedTimerPath(account.id),
       isSignedOut: true,
+    },
+    {
+      name: "Someone else's shared timer",
+      path: ({ resting }: SeededSite) => sharedTimerPath(resting.id),
     },
   ],
 };

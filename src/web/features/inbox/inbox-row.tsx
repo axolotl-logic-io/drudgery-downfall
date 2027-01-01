@@ -46,7 +46,6 @@ function InboxTaskRow({
       task={task}
       passage={passage}
       href={goalPath(goal.id, task.id)}
-      match=""
       busy={busy}
       onSave={onSave}
       onOpen={onOpen}

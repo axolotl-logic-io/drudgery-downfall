@@ -1,4 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
+import messages from "#messages/en.json" with { type: "json" };
 import { smokeChecks } from "@/cli/drudgery-ops/features/release/smoke-checks.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 
@@ -18,6 +19,39 @@ describe("smoke checks", () => {
 
     expect(failures).toContain(`GET ${path}: expected a WebP image`);
   });
+
+  test("requires the sign-in page to show its introduction", async () => {
+    const problem = `GET /login: the page does not contain "${messages.login.intro}"`;
+    async function failuresFor(html: string): Promise<string[]> {
+      return await smokeChecks("https://example.test", () => Promise.resolve(new Response(html)));
+    }
+
+    await expect(failuresFor(`<p>${messages.login.intro}</p>`)).resolves.not.toContain(problem);
+    await expect(failuresFor(`<script>"${messages.login.intro}"</script>`)).resolves.toContain(
+      problem,
+    );
+  });
+
+  test.for([
+    { status: 200, location: undefined, problem: "answered 200, expected 308" },
+    { status: 307, location: "/login", problem: "answered 307, expected 308" },
+    { status: 308, location: undefined, problem: "redirected with no Location header" },
+    { status: 308, location: "/", problem: "redirected to /, expected /login" },
+    { status: 308, location: "/login", problem: undefined },
+  ])(
+    "the old sign-up address must lead to the sign-in page for good: $status to $location",
+    async ({ status, location, problem }) => {
+      const failures = await smokeChecks("https://example.test", () =>
+        Promise.resolve(
+          new Response(null, { status, headers: location === undefined ? {} : { location } }),
+        ),
+      );
+
+      expect(failures.filter((failure) => failure.startsWith("GET /signup"))).toStrictEqual(
+        problem === undefined ? [] : [`GET /signup: ${problem}`],
+      );
+    },
+  );
 
   test("rejects a site that can't read its database", async () => {
     const failures = await smokeChecks("https://example.test", (url: string): Promise<Response> => {

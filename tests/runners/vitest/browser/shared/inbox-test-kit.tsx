@@ -15,7 +15,6 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import type { InboxItem } from "@/domain/features/inbox/inbox-item.ts";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
-import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import { inboxItems } from "@/rules/features/inbox/inbox.ts";
 import { HomeInbox } from "@/web/features/inbox/home-inbox.tsx";
 import { InboxItems, UnsnoozeButton } from "@/web/features/inbox/inbox-items.tsx";
@@ -52,10 +51,6 @@ const MOVES: readonly MoveGoal[] = [
     passages: [STREAK_PASSAGE, TASKS_PASSAGE],
   },
 ];
-const TASK_PASSAGES: StreakTaskPassages = {
-  choices: [{ goalId: STREAK_GOAL.id, goalName: STREAK_GOAL.name, id: STREAK_PASSAGE.id }],
-  defaultId: STREAK_PASSAGE.id,
-};
 const AWAKE = itemsOf(SKETCH_HOME);
 const TWO_AWAKE = itemsOf(WITH_FERN);
 const TWO_SNOOZED = itemsOf({ ...WITH_FERN, snoozes: [{ id: SKETCH_ID }, { id: FERN.id }] });
@@ -63,13 +58,13 @@ const ONE_SNOOZED = itemsOf({ ...WITH_FERN, snoozes: [{ id: SKETCH_ID }] });
 
 function homeInbox(
   items: readonly InboxItem[],
-  taskPassages: StreakTaskPassages = TASK_PASSAGES,
+  moveGoals: readonly MoveGoal[] = MOVES,
 ): JSX.Element {
   return (
     <InboxItems items={items}>
       <section>
         <UnsnoozeButton />
-        <HomeInbox moveGoals={MOVES} taskPassages={taskPassages} />
+        <HomeInbox moveGoals={moveGoals} />
       </section>
     </InboxItems>
   );

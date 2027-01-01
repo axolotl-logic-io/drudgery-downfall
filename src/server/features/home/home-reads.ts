@@ -4,7 +4,6 @@ import type { HomeItems, ItemId } from "@/domain/features/home/home-items.ts";
 import type { HomePin } from "@/domain/features/home/home-pins.ts";
 import type { UsualPlace } from "@/domain/features/inbox/inbox-item.ts";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
-import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import {
   HOME_GOALS_COLUMN,
@@ -16,11 +15,6 @@ import { snoozesColumn } from "@/server/features/inbox/snooze-reads.ts";
 import { usualPlacesColumn } from "@/server/features/inbox/usual-order-reads.ts";
 import { movesColumn, toMoveChoices } from "@/server/features/passages/passage-move-reads.ts";
 import { HOME_PAGE, widgetPins } from "@/server/features/pins/widget-pins.ts";
-import {
-  lastAddedColumn,
-  TASK_PASSAGES_COLUMN,
-  toStreakTaskPassages,
-} from "@/server/features/streaks/streak-add-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { SOONEST_MIDNIGHT } from "@/server/shared/db/goal-read-cache.ts";
@@ -33,7 +27,6 @@ interface Home extends HomeItems {
   readonly pins: readonly HomePin[];
   readonly snoozes: readonly { readonly id: ItemId }[];
   readonly usualPlaces: readonly UsualPlace[];
-  readonly taskPassages: StreakTaskPassages;
   readonly moveGoals: readonly MoveGoal[];
 }
 
@@ -57,8 +50,6 @@ async function readHome(user: UserId, at?: Date): Promise<Home> {
           records: itemRecordsColumn(user),
           snoozes: snoozesColumn(user),
           usualPlaces: usualPlacesColumn(user),
-          taskPassages: TASK_PASSAGES_COLUMN,
-          lastAdded: lastAddedColumn(user),
           moves: movesColumn(user),
         })
         .from(CLOCK.table);
@@ -77,7 +68,6 @@ async function readHome(user: UserId, at?: Date): Promise<Home> {
         records: row.records,
         snoozes: row.snoozes,
         usualPlaces: row.usualPlaces,
-        taskPassages: toStreakTaskPassages(row.taskPassages, row.lastAdded),
         moveGoals: toMoveChoices(user, row.moves).choices,
       };
     },

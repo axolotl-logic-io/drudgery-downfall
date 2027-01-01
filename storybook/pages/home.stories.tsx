@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import preview from "#.storybook/preview.tsx";
-import { HOME, NEW_HOME } from "#storybook/shared/home.ts";
+import { ACTIVITY, HOME, NEW_HOME } from "#storybook/shared/home.ts";
 import { signedInPage } from "#storybook/shared/site-page.tsx";
 import { SKIRMISH_IN_PROGRESS } from "#storybook/shared/skirmishes.ts";
 import { MAX_HEALTH } from "@/data/features/health/health.ts";
@@ -21,12 +21,7 @@ const meta = preview.meta({
   decorators: [signedInPage(<HomePlaces />)],
   parameters: { layout: "fullscreen" },
   args: {
-    activity: {
-      experience: experienceOf({ ...NO_EVENTS, "checking-off": 40 }, 0),
-      health: 85,
-      potions: { healing: 2, resurrection: 1 },
-      skirmish: undefined,
-    },
+    activity: { ...ACTIVITY, skirmish: undefined },
     fight: undefined,
     home: HOME,
   },

@@ -1,3 +1,4 @@
+import { expect } from "vitest";
 import { type Locator, page } from "vitest/browser";
 import { sitePanel } from "#tests/runners/vitest/browser/shared/parts/site-panel/browser.ts";
 import { click, shown } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
@@ -6,6 +7,8 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import type { ListPassageKind } from "@/domain/features/passages/passage.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import { EVERY_DAY } from "@/shared/constants/schedules.ts";
+import { longWeekdayName } from "@/web/shared/utils/calendar-days.ts";
 
 function trigger(): Locator {
   return sitePanel.dialog().getByRole(...named("button", t("quickAdd.panelItem")));
@@ -29,6 +32,17 @@ function collection(kind: ListPassageKind): Locator {
 
 function goal(name: string): Locator {
   return dialog().getByRole(...named("radio", name));
+}
+
+function day(weekday: number): Locator {
+  return dialog().getByRole(...named("checkbox", longWeekdayName(weekday)));
+}
+
+/** Checks that these days are chosen, and no others. */
+async function hasDays(days: readonly number[]): Promise<void> {
+  for (const each of EVERY_DAY) {
+    await expect.element(day(each)).toHaveProperty("checked", days.includes(each));
+  }
 }
 
 function toGoalButton(): Locator {
@@ -78,8 +92,10 @@ const quickAdd = {
   backButton,
   closeButton,
   collection,
+  day,
   dialog,
   goal,
+  hasDays,
   howOften,
   open,
   savedTo,

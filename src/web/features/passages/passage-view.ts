@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
-import type { Task, TaskId } from "@/domain/features/passages/task.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 
 interface PassageData {
@@ -11,20 +11,11 @@ interface PassageData {
   readonly moveGoals: readonly MoveGoal[];
 }
 
-type PassageView =
-  /** A part of the goal's page, which has everything that isn't done. */
-  | {
-      readonly view: "section";
-      /** The button that adds an item. It gets focus when the last item leaves. */
-      readonly addRef: RefObject<HTMLButtonElement | null>;
-    }
-  | {
-      readonly view: "matches";
-      readonly query: string;
-      readonly matches: readonly TaskId[];
-    };
-
-type PassageProps = PassageData & PassageView;
+/** A part of the goal's page, which has everything that isn't done. */
+interface PassageProps extends PassageData {
+  /** The button that adds an item. It gets focus when the last item leaves. */
+  readonly addRef: RefObject<HTMLButtonElement | null>;
+}
 
 interface TaskDialogChoice {
   readonly kind: "edit" | "split" | "move";

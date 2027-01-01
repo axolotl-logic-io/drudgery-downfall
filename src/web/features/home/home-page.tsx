@@ -43,7 +43,6 @@ function HomePage({
       <InboxItems items={inboxItems(home)}>
         <HomePins
           savedPins={home.pins}
-          hasGoals={home.goals.length > 0}
           widgets={{
             vitals: vitalsWidget(t, activity),
             fight: {

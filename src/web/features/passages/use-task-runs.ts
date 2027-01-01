@@ -19,23 +19,20 @@ function useTaskRuns({
   passage,
   contents,
   runOn,
-  isCard,
   fallback,
 }: {
   readonly passage: Passage;
   readonly contents: readonly Task[];
   readonly runOn: PassageChanges["runOn"];
-  readonly isCard: boolean;
-  readonly fallback: RefObject<HTMLElement | null> | undefined;
+  readonly fallback: RefObject<HTMLElement | null>;
 }): TaskRuns {
   const t = useTranslations();
   const [tasks, showCheck] = useOptimistic(contents, withCheck<Task>);
-  const keepFocus = useKeptFocus(() => fallback?.current ?? null);
+  const keepFocus = useKeptFocus(() => fallback.current);
   function didRun(change: TaskChange): Promise<boolean> {
     keepFocus(change);
     const status = changeStatus(t, change, passage.type);
-    const showsNow = isCard || passage.type === "habit";
-    if (!showsNow || change.kind !== "check") {
+    if (change.kind !== "check") {
       return runOn(passage.id, change, { status });
     }
     return runOn(passage.id, change, {

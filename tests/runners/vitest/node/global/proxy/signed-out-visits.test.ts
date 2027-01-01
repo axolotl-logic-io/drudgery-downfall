@@ -39,7 +39,6 @@ describe("signed-out visits", () => {
   test.for([
     `${SIGN_IN_PATH}?next=%2Fgoals`,
     "/login/link?token=secret",
-    "/signup",
     "/credits",
     "/api/timer",
     "/timer",

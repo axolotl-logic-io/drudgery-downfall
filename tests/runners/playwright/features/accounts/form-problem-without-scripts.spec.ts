@@ -21,6 +21,6 @@ test("without JavaScript, a form's own page shows a problem that belongs to no f
   await click(page.getByRole(...named("button", t("cli.approve"))));
 
   await expect(page.getByRole("alert")).toHaveText(
-    `${t("cli.nothingWaiting")} ${t("cli.nothingWaitingNext")}`,
+    `${t("cli.nothingWaiting")} ${t.markup("cli.nothingWaitingNext", { command: (chunks) => chunks })}`,
   );
 });

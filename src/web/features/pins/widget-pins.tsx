@@ -36,15 +36,12 @@ function WidgetPins<Id extends string>({
   widgets,
   changePin,
   failed,
-  notice,
 }: {
   readonly page: string;
   readonly savedPins: readonly SavedPin<Id>[];
   readonly widgets: readonly PinnableWidget<Id>[];
   readonly changePin: (change: PinChange<Id>) => Promise<ActionResult>;
   readonly failed: string;
-  /** What to say above the widgets, which can depend on the ones that are pinned. */
-  readonly notice?: (pinned: ReadonlySet<Id>) => ReactNode;
 }): JSX.Element {
   const t = useTranslations();
   const tablePlace = `${page}-table`;
@@ -59,7 +56,6 @@ function WidgetPins<Id extends string>({
   const pinned = new Set(pins.map(({ id }) => id));
   return (
     <>
-      {notice?.(pinned)}
       <PinnedSection
         title={t("home.pinned")}
         empty={t("home.noPins", {
@@ -81,7 +77,6 @@ function WidgetPins<Id extends string>({
                   name={name}
                   place={`${page}-pinned`}
                   onPin={pin}
-                  as="h3"
                   leading={<Icon name={icon} tone="primary" />}
                   details={<span className="shrink-999 text-sm text-muted">{detail}</span>}
                 >

@@ -61,7 +61,6 @@ function shown(nodes = NODES): JSX.Element {
           [SECOND.id]: "Maps of the river.",
         },
         lastEdited: SECOND.id,
-        wordGoal: null,
       }}
     />
   );

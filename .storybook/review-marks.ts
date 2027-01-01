@@ -2,6 +2,7 @@ import { createElement, type ReactNode, useSyncExternalStore } from "react";
 import { Button } from "storybook/internal/components";
 import { addons, type HashEntry, types, useStorybookState } from "storybook/manager-api";
 import { REVIEW_LIST_URL, type ReviewList } from "./review-list-url.ts";
+import { markOf } from "./story-mark.ts";
 
 // Marks the stories that `npx needs-review` lists in the sidebar, and adds a
 // button that marks the open story as reviewed.
@@ -45,20 +46,6 @@ async function load(query = "", method = "GET"): Promise<void> {
   }
 }
 
-/** The mark of a story, or of a component that has stories to review. */
-function markOf(
-  current: ReviewList,
-  { id, type }: HashEntry,
-): keyof typeof MARK_COLORS | undefined {
-  const entries = Object.entries(current).filter(([storyId]) =>
-    type === "component" ? storyId.startsWith(`${id}--`) : storyId === id,
-  );
-  if (entries.length === 0) {
-    return undefined;
-  }
-  return entries.every(([, { reviewed }]) => reviewed) ? "✓" : "?";
-}
-
 function SidebarLabel({ item }: { readonly item: HashEntry }): ReactNode {
   const mark = markOf(useReviewList(), item);
   if (mark === undefined) {
@@ -76,6 +63,7 @@ function ReviewButton(): ReactNode {
     return null;
   }
   const { note, reviewed } = entry;
+  const query = new URLSearchParams({ story: storyId, note, reviewed: String(!reviewed) });
   return createElement(
     Button,
     {
@@ -83,7 +71,7 @@ function ReviewButton(): ReactNode {
       size: "small",
       ariaLabel: false,
       tooltip: note,
-      onClick: () => load(`?story=${storyId}&reviewed=${!reviewed}`, "POST"),
+      onClick: () => load(`?${query}`, "POST"),
     },
     reviewed ? "✓ Reviewed" : "Mark as reviewed",
   );

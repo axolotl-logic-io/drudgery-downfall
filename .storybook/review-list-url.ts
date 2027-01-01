@@ -9,4 +9,4 @@ type ReviewList = Record<string, ReviewEntry>;
 
 const REVIEW_LIST_URL = "/review-list";
 
-export { REVIEW_LIST_URL, type ReviewList };
+export { REVIEW_LIST_URL, type ReviewEntry, type ReviewList };

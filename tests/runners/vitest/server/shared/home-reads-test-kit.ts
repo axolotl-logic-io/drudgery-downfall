@@ -3,7 +3,6 @@ import type { ItemRecord } from "@/domain/features/home/home-items.ts";
 import type { HomePin } from "@/domain/features/home/home-pins.ts";
 import type { InboxItem } from "@/domain/features/inbox/inbox-item.ts";
 import type { HabitGoal } from "@/domain/features/streaks/habit-goal.ts";
-import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { inboxItems } from "@/rules/features/inbox/inbox.ts";
 import { readHome } from "@/server/features/home/home-reads.ts";
@@ -32,15 +31,4 @@ function inboxName(item: InboxItem): string {
   return item.kind === "task" ? item.task.text : (item.passage.name ?? "");
 }
 
-async function readStreakTaskPassages(user: UserId): Promise<StreakTaskPassages> {
-  return (await readHome(user)).taskPassages;
-}
-
-export {
-  inboxName,
-  readHabitGoals,
-  readHomePins,
-  readInbox,
-  readItemRecords,
-  readStreakTaskPassages,
-};
+export { inboxName, readHabitGoals, readHomePins, readInbox, readItemRecords };

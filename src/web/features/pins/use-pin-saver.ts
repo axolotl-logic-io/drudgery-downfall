@@ -6,17 +6,13 @@ import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { useAction } from "@/web/shared/use-action.ts";
 
-interface PinSaver<Id extends string, Pin, Change> {
+interface PinSaver<Id extends string, Pin> {
   readonly pins: readonly Pin[];
-  readonly save: (
-    change: Change | PinChange<Id>,
-    write: () => Promise<ActionResult>,
-  ) => Promise<boolean>;
   readonly pin: (id: Id, isPinned: boolean) => void;
   readonly move: (id: string, target: string | undefined, edge?: PinEdge) => Promise<boolean>;
 }
 
-function usePinSaver<Id extends string, Pin extends { readonly id: Id }, Change = never>({
+function usePinSaver<Id extends string, Pin extends { readonly id: Id }>({
   saved,
   reduce,
   write,
@@ -24,11 +20,11 @@ function usePinSaver<Id extends string, Pin extends { readonly id: Id }, Change 
   failed,
 }: {
   readonly saved: readonly Pin[];
-  readonly reduce: (pins: readonly Pin[], change: Change | PinChange<Id>) => readonly Pin[];
+  readonly reduce: (pins: readonly Pin[], change: PinChange<Id>) => readonly Pin[];
   readonly write: (change: PinChange<Id>) => Promise<ActionResult>;
   readonly place: string;
   readonly failed: string;
-}): PinSaver<Id, Pin, Change> {
+}): PinSaver<Id, Pin> {
   const [pins, changePins] = useOptimistic(saved, reduce);
   const { run } = useAction(failed);
   const unpinnedRef = useRef<Id | undefined>(undefined);
@@ -45,20 +41,20 @@ function usePinSaver<Id extends string, Pin extends { readonly id: Id }, Change 
     }
   });
   const save = useCallback(
-    (change: Change | PinChange<Id>, send: () => Promise<ActionResult>): Promise<boolean> =>
-      run(send, {
+    (change: PinChange<Id>): Promise<boolean> =>
+      run(() => write(change), {
         show: () => {
           changePins(change);
         },
       }),
-    [changePins, run],
+    [changePins, run, write],
   );
   function pin(id: Id, isPinned: boolean): void {
     if (!isPinned) {
       unpinnedRef.current = id;
     }
     const change = { kind: "pin", id, pinned: isPinned } as const;
-    reportAsyncEventFailure(save(change, () => write(change)));
+    reportAsyncEventFailure(save(change));
   }
   const move = useCallback(
     (id: string, target: string | undefined, edge?: PinEdge): Promise<boolean> => {
@@ -73,11 +69,11 @@ function usePinSaver<Id extends string, Pin extends { readonly id: Id }, Change 
         target: destination,
         edge,
       } as const;
-      return save(change, () => write(change));
+      return save(change);
     },
-    [pins, save, write],
+    [pins, save],
   );
-  return { pins, save, pin, move };
+  return { pins, pin, move };
 }
 
 export { usePinSaver };

@@ -1,6 +1,5 @@
 import preview from "#.storybook/preview.tsx";
 import { signedInPage } from "#storybook/shared/site-page.tsx";
-import { CODE } from "#storybook/shared/skirmishes.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { MAX_HEALTH } from "@/data/features/health/health.ts";
 import { Store } from "@/web/features/potions/store.tsx";
@@ -20,16 +19,10 @@ const meta = preview.meta({
     gold: GOLD,
     health: 60,
     potions: { healing: 2, resurrection: 1 },
-    skirmishCode: undefined,
   },
 });
 
 export const Default = meta.story({ decorators: [storePage(GOLD)] });
-
-export const DuringFight = meta.story({
-  decorators: [storePage(GOLD)],
-  args: { skirmishCode: CODE },
-});
 
 export const TooLittleGold = meta.story({
   decorators: [storePage(LITTLE_GOLD)],

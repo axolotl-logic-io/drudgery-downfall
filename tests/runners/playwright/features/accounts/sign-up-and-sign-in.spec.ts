@@ -34,6 +34,9 @@ test.describe("signing up and signing in", () => {
 
       await expect(phone).toHaveURL(HOME_PATH);
       await expectSignedInFor30Days(device);
+      const pinned = phone.getByRole(...named("region", t("home.pinned"))).getByRole("region");
+      await expect(pinned).toHaveCount(1);
+      await expect(pinned).toHaveAccessibleName(t("home.widgets.inbox.name"));
       await open(phone, "/settings");
       await expect(phone.getByRole("main")).toContainText("Mabel");
     });

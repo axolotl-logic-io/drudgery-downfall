@@ -19,7 +19,11 @@ import { EmailError, type EmailProblem } from "@/server/shared/email/email-failu
 import { sendEmail } from "@/server/shared/email/send-email.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
 import { INVITATION_LINK_LIFETIME_DAYS, INVITATIONS_PER_HOUR } from "@/shared/constants/goals.ts";
-import { SIGN_IN_LINK_PATH } from "@/shared/constants/routes.ts";
+import {
+  INVITATION_LINK_KIND,
+  LINK_KIND_PARAMETER,
+  SIGN_IN_LINK_PATH,
+} from "@/shared/constants/routes.ts";
 import { MS_PER_DAY } from "@/shared/constants/time.ts";
 
 interface InviteResult {
@@ -190,6 +194,7 @@ async function inviteToGoal(
     saved.ownerEmail === null ? undefined : displayName(saved.ownerName, saved.ownerEmail);
   const url = new URL(SIGN_IN_LINK_PATH, origin);
   url.searchParams.set("token", token);
+  url.searchParams.set(LINK_KIND_PARAMETER, INVITATION_LINK_KIND);
   try {
     await sendEmail(
       goalInvitationEmail(t, {

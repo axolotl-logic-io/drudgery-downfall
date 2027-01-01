@@ -10,7 +10,6 @@ import { getDb } from "@/server/shared/db/client.ts";
 import { sessions } from "@/server/shared/db/tables/sessions.ts";
 
 const VALIDATION_END = /<VALIDATION_MESSAGE>.*"type":"validation_end"/u;
-const HIGHLIGHTED_FOX = /<mark(?: [^>]*)?>fox<\/mark>/u;
 const URL_DATA_ERROR = "Next.js encountered URL data";
 const NEVER = new Date("9999-01-01T00:00:00Z");
 const RUNTIME_DATA_ERROR = "Next.js encountered runtime data";
@@ -33,7 +32,7 @@ describe("next dev's instant validation", () => {
       { path: "/", content: t("home.widgets.vitals.name") },
       { path: `/goals/${goal.id}`, content: goal.name },
       { path: "/goals", content: goal.name },
-      { path: "/goals?q=fox", content: HIGHLIGHTED_FOX },
+      { path: "/goals?q=fox", content: goal.name },
       { path: "/fight", content: t("fights.heading") },
     ];
     const session = await newSessionCookie(account.id);

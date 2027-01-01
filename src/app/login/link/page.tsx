@@ -7,7 +7,9 @@ import { localPath, signInPath } from "@/server/features/accounts/local-path.ts"
 import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
 import { readInvitationLink } from "@/server/features/goals/membership-reads.ts";
 import { systemNow } from "@/shared/clock.ts";
-import { ExpiredLinkPage } from "@/web/features/accounts/expired-link-page.tsx";
+import { INVITATION_LINK_KIND, LINK_KIND_PARAMETER } from "@/shared/constants/routes.ts";
+import { ExpiredInvitationLinkPage } from "@/web/features/accounts/expired-invitation-link-page.tsx";
+import { ExpiredSignInLinkPage } from "@/web/features/accounts/expired-sign-in-link-page.tsx";
 import { InvitationLinkPage } from "@/web/features/accounts/invitation-link-page.tsx";
 import { SignInLinkPage } from "@/web/features/accounts/sign-in-link-page.tsx";
 import { timeZoneChoices } from "@/web/features/accounts/time-zone.ts";
@@ -37,7 +39,7 @@ export function generateMetadata(): Promise<Metadata> {
 export default async function Page({
   searchParams,
 }: PageProps<"/login/link">): Promise<JSX.Element> {
-  const { token: tokenParameter, next } = await searchParams;
+  const { token: tokenParameter, next, [LINK_KIND_PARAMETER]: linkKind } = await searchParams;
   const token = singleToken(tokenParameter);
   const destination = localPath(singleToken(next));
   await connection();
@@ -59,7 +61,12 @@ export default async function Page({
   }
   if (link === undefined) {
     const viewer = await currentUser();
-    return <ExpiredLinkPage signIn={viewer === undefined ? signInPath(destination) : undefined} />;
+    const signIn = viewer === undefined ? signInPath(destination) : undefined;
+    return linkKind === INVITATION_LINK_KIND ? (
+      <ExpiredInvitationLinkPage signIn={signIn} />
+    ) : (
+      <ExpiredSignInLinkPage signIn={signIn} />
+    );
   }
   return <SignInLinkPage token={token} destination={destination} signup={signupOf(link)} />;
 }

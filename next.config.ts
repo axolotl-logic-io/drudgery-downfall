@@ -31,6 +31,7 @@ const nextConfig: NextConfig = {
       { source: "/grimoires/:path*", destination: "/goals/:path*", permanent: true },
       { source: "/badlands/:path*", destination: "/fight/:path*", permanent: true },
       { source: "/review", destination: "/", permanent: true },
+      { source: "/signup", destination: "/login", permanent: true },
     ]);
   },
   cacheComponents: true,

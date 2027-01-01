@@ -27,7 +27,7 @@ describe("read cache keys", () => {
   test("every cached read takes its reader, or the people it reads, first", () => {
     const cached = sharedCachedFunctions();
 
-    expect(cached.map(({ name }) => name)).toContain("readGoalIndex");
+    expect(cached.map(({ name }) => name)).toContain("readGoalsPage");
     expect(cached.filter(({ parameters }) => !READER_FIRST.test(parameters))).toStrictEqual([]);
   });
 });

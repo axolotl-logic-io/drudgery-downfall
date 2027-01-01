@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { JSX, ReactNode } from "react";
 import { changeSkirmishAction } from "@/actions/features/skirmishes/skirmish-actions.ts";
+import type { SkirmishGains } from "@/domain/features/health/health.ts";
 import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { FIGHT_PATH } from "@/shared/constants/routes.ts";
@@ -11,6 +12,7 @@ import type { SkirmishView, SkirmishViewer } from "@/shared/features/skirmishes/
 import { Button } from "@/web/base/button.tsx";
 import { buttonAppearance } from "@/web/base/button-appearance.ts";
 import { Card } from "@/web/base/card.tsx";
+import { Icon } from "@/web/base/icon.tsx";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { PageWorkspace } from "@/web/base/page-workspace.tsx";
 import { Heading } from "@/web/base/typography.tsx";
@@ -19,6 +21,7 @@ import { MONSTER_INK } from "@/web/features/fights/monster-art-classes.ts";
 import { MonsterArtCredit } from "@/web/features/fights/monster-art-credit.tsx";
 import { type Ending, outcomeEnding } from "@/web/features/skirmishes/outcome-ending.ts";
 import { useAction } from "@/web/shared/use-action.ts";
+import { formatCount } from "@/web/shared/utils/count.ts";
 
 interface SkirmishEndProps {
   readonly view: SkirmishView;
@@ -39,6 +42,42 @@ function endingOf(t: Translate, { view, viewer }: SkirmishEndProps): Ending {
   return outcomeEnding(t, view.outcome, view, viewer);
 }
 
+function LootItem({
+  label,
+  icon,
+  amount,
+}: {
+  readonly label: string;
+  readonly icon: "coins" | "sparkle";
+  readonly amount: number;
+}): JSX.Element {
+  return (
+    <div>
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="flex items-center gap-1.5 font-heading text-2xl font-semibold tabular-nums">
+        <Icon name={icon} tone="experience" />
+        {formatCount(amount)}
+      </dd>
+    </div>
+  );
+}
+
+/** What a won fight gave the reader. */
+function Loot({ prize }: { readonly prize: NonNullable<SkirmishGains["prize"]> }): JSX.Element {
+  const t = useTranslations();
+  return (
+    <div className="flex flex-col gap-2 rounded-box border border-line-soft bg-muted-surface p-4">
+      <Heading as="h3" size="subsection">
+        {t("skirmish.ended.loot")}
+      </Heading>
+      <dl className="grid grid-cols-2 gap-4">
+        <LootItem amount={prize.gold} icon="coins" label={t("skirmish.ended.gold")} />
+        <LootItem amount={prize.experience} icon="sparkle" label={t("skirmish.ended.experience")} />
+      </dl>
+    </div>
+  );
+}
+
 function EndFacts({ view, viewer }: SkirmishEndProps): JSX.Element {
   const t = useTranslations();
   const { monster, outcome, hitPointsLeft } = view;
@@ -48,16 +87,9 @@ function EndFacts({ view, viewer }: SkirmishEndProps): JSX.Element {
   }
   if (viewer?.gains !== undefined) {
     const { damage, gains } = viewer;
-    const { prize, total } = gains;
-    const noPrize = t("skirmish.ended.noPrize");
     facts.push(
-      [
-        t("skirmish.ended.experiencePrize"),
-        prize ? t("skirmish.ended.experience", { ...prize }) : noPrize,
-      ],
-      [t("skirmish.ended.goldPrize"), prize ? t("skirmish.ended.gold", { ...prize }) : noPrize],
       [t("skirmish.ended.youDealt"), t("skirmish.ended.damage", { damage })],
-      [t("skirmish.ended.totalGained"), t("skirmish.ended.total", { ...total })],
+      [t("skirmish.ended.totalGained"), t("skirmish.ended.total", { ...gains.total })],
     );
   }
   return (
@@ -112,6 +144,7 @@ function SkirmishEndCard({
   const t = useTranslations();
   const { view, viewer } = props;
   const { monster } = view;
+  const prize = viewer?.gains?.prize;
   const { heading, text } = endingOf(t, props);
   return (
     <Card
@@ -127,7 +160,8 @@ function SkirmishEndCard({
         <Heading className="text-primary" id="skirmish-end" size="page">
           {heading}
         </Heading>
-        {text !== undefined && <p>{text}</p>}
+        <p>{text}</p>
+        {view.outcome === "slaying" && prize !== undefined && <Loot prize={prize} />}
         <EndFacts {...props} />
         <div className="flex flex-wrap gap-2 empty:hidden">
           {children}

@@ -131,7 +131,7 @@ async function listGoalPeople(user: UserId, goalId: GoalId): Promise<GoalPeople 
 async function readEssayOutline(user: UserId, address: EssayAddress): Promise<EssayOutline> {
   const section = await essayAt(user, address);
   if (section === undefined) {
-    return { nodes: [], previews: {}, lastEdited: undefined, wordGoal: null };
+    return { nodes: [], previews: {}, lastEdited: undefined };
   }
   return essayOutline(section.essay);
 }

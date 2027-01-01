@@ -4,12 +4,15 @@ import { type ListPassage, PASSAGE_ID, TASK_TEXT } from "@/domain/features/passa
 import { SCHEDULE } from "@/domain/features/schedules/schedule.ts";
 import type { SavedAction } from "@/domain/shared/action-result.ts";
 import { GOAL_ID, type GoalId } from "@/domain/shared/ids.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
 
 interface QuickAddGoal {
   readonly id: GoalId;
   readonly name: string;
   readonly sharing: GoalSharing;
   readonly passages: readonly ListPassage[];
+  /** The date in the time zone of the goal's owner. */
+  readonly today: LocalDate;
 }
 
 interface QuickAddGoals extends SavedAction {

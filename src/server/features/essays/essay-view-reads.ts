@@ -46,7 +46,6 @@ function essayOutline(content: EssayContent): EssayOutline {
   return {
     nodes: visible.map(({ version, ...node }) => node),
     lastEdited: content.edited.find((id) => shown.has(id)),
-    wordGoal: content.wordGoal,
     previews,
   };
 }

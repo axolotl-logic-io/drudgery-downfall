@@ -15,14 +15,17 @@ import { usePassageChanges } from "@/web/features/passages/use-passage-changes.t
 import { useTaskRuns } from "@/web/features/passages/use-task-runs.ts";
 
 /** The items of a collection, which people can change in place. */
-function EditablePassage(props: PassageProps): JSX.Element {
-  const { goalId, passage, contents, moveGoals, view } = props;
+function EditablePassage({
+  goalId,
+  passage,
+  contents,
+  moveGoals,
+  addRef,
+}: PassageProps): JSX.Element {
   const { type } = passage;
   const t = useTranslations();
   const name = passageName(t, passage);
-  const query = props.view === "matches" ? props.query : "";
   const headingId = useId();
-  const fallback = props.view === "section" ? props.addRef : undefined;
   const [dialog, setDialog] = useState<TaskDialogChoice | undefined>();
   const changes = usePassageChanges(goalId);
   const { runOn, busy } = changes;
@@ -30,8 +33,7 @@ function EditablePassage(props: PassageProps): JSX.Element {
     passage,
     contents,
     runOn,
-    isCard: view === "section",
-    fallback,
+    fallback: addRef,
   });
   function row(task: Task): JSX.Element {
     return (
@@ -42,15 +44,13 @@ function EditablePassage(props: PassageProps): JSX.Element {
         href={goalPath(goalId, task.id)}
         onSave={run}
         busy={busy}
-        match={query}
         onOpen={setDialog}
       />
     );
   }
-  let body: JSX.Element;
-  if (props.view === "section") {
-    const shown = shownTasks(tasks);
-    body = (
+  const shown = shownTasks(tasks);
+  return (
+    <>
       <FolioSection aria-labelledby={headingId} hidden={shown.length === 0}>
         <SectionHead
           id={headingId}
@@ -59,27 +59,16 @@ function EditablePassage(props: PassageProps): JSX.Element {
         />
         <TaskGroup tasks={shown} row={row} label={name} onMove={place} />
       </FolioSection>
-    );
-  } else {
-    const matchingIds = new Set(props.matches);
-    body = (
-      <TaskGroup tasks={tasks.filter(({ id }) => matchingIds.has(id))} row={row} label={name} />
-    );
-  }
-  return (
-    <>
-      {body}
       {dialog !== undefined && (
         <TaskDialogs
           dialog={dialog}
           passage={passage}
-          goalHref={view === "section" ? undefined : goalPath(goalId)}
           contents={contents}
           goalId={goalId}
           moveGoals={moveGoals}
           changes={changes}
           onSave={run}
-          fallback={fallback}
+          fallback={addRef}
           onClosed={(): void => {
             setDialog(undefined);
           }}

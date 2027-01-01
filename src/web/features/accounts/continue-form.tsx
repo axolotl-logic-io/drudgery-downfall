@@ -6,7 +6,11 @@ import { continueSignInAction } from "@/actions/features/accounts/continue-sign-
 import type { FormState } from "@/domain/shared/form-state.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { USER_NAME_MAX } from "@/shared/constants/accounts.ts";
-import { SIGN_IN_DESTINATION_PARAMETER } from "@/shared/constants/routes.ts";
+import {
+  INVITATION_LINK_KIND,
+  LINK_KIND_PARAMETER,
+  SIGN_IN_DESTINATION_PARAMETER,
+} from "@/shared/constants/routes.ts";
 import { Button } from "@/web/base/button.tsx";
 import { TextField } from "@/web/base/field.tsx";
 import { Stack } from "@/web/base/stack.tsx";
@@ -24,10 +28,12 @@ function continueFailed(t: Translate): FormState {
 function ContinueForm({
   token,
   destination,
+  isInvitation = false,
   signup,
 }: {
   readonly token: string;
   readonly destination: string | undefined;
+  readonly isInvitation?: boolean;
   readonly signup?: { readonly timeZones: readonly string[] } | undefined;
 }): JSX.Element {
   const t = useTranslations();
@@ -55,6 +61,9 @@ function ContinueForm({
       <input name="token" type="hidden" value={token} />
       {destination !== undefined && (
         <input name={SIGN_IN_DESTINATION_PARAMETER} type="hidden" value={destination} />
+      )}
+      {isInvitation && (
+        <input name={LINK_KIND_PARAMETER} type="hidden" value={INVITATION_LINK_KIND} />
       )}
       {signup !== undefined && (
         <TextField

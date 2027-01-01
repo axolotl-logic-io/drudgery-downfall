@@ -5,7 +5,7 @@ import { withTimer } from "#storybook/shared/with-timer.tsx";
 import { t } from "#tests/shared/site-text.ts";
 import { OwnTimer } from "@/web/features/timer/own-timer.tsx";
 
-const TIMER = { label: t("timer.heading") };
+const TIMER = { label: t("timer.ownTitle") };
 
 const meta = preview.meta({
   component: OwnTimer,

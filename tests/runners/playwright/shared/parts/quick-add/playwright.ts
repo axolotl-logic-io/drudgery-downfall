@@ -50,10 +50,11 @@ async function add(panel: Locator, value: string, kind: ListPassageKind): Promis
 
 const quickAdd: {
   readonly add: typeof add;
+  readonly dialog: typeof dialog;
   readonly open: typeof open;
   readonly prepare: typeof prepare;
   readonly submitButton: typeof submitButton;
   readonly text: typeof text;
-} = { add, open, prepare, submitButton, text };
+} = { add, dialog, open, prepare, submitButton, text };
 
 export { quickAdd };

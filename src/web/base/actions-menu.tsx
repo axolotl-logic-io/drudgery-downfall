@@ -4,7 +4,6 @@ import { Menu } from "@base-ui/react/menu";
 import type { Route } from "next";
 import Link from "next/link";
 import {
-  type ComponentProps,
   type JSX,
   type ReactElement,
   type ReactNode,
@@ -15,7 +14,6 @@ import {
 } from "react";
 import { Button } from "@/web/base/button.tsx";
 import { buttonAppearance } from "@/web/base/button-appearance.ts";
-import { CheckSquare } from "@/web/base/check-square.tsx";
 import { Icon } from "@/web/base/icon.tsx";
 import { POPUP_SURFACE } from "@/web/base/popup-classes.ts";
 import { SectionLabel } from "@/web/base/section-label.tsx";
@@ -163,27 +161,6 @@ function MenuAction({
   );
 }
 
-function MenuCheck({
-  checked = false,
-  children,
-  ...props
-}: Omit<ComponentProps<typeof Menu.CheckboxItem>, "render" | "className" | "checked"> & {
-  readonly checked?: boolean;
-}): JSX.Element {
-  const mark: ComponentProps<typeof CheckSquare>["mark"] =
-    checked === true ? "checked" : "unchecked";
-  return (
-    <Menu.CheckboxItem {...props} checked={checked} className={menuRow()}>
-      <CheckSquare mark={mark} compact={true}>
-        <Menu.CheckboxItemIndicator>
-          <Icon name="check" />
-        </Menu.CheckboxItemIndicator>
-      </CheckSquare>
-      {children}
-    </Menu.CheckboxItem>
-  );
-}
-
 function MenuLink({
   children,
   icon,
@@ -207,4 +184,4 @@ function MenuSeparator(): JSX.Element {
   return <Menu.Separator className="my-1 border-t border-line-row" />;
 }
 
-export { ActionsMenu, MenuAction, MenuCheck, MenuLink, MenuSeparator };
+export { ActionsMenu, MenuAction, MenuLink, MenuSeparator };

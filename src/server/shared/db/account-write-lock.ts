@@ -31,6 +31,16 @@ function isInFight(user: UserId): SQL<boolean> {
   )`;
 }
 
+/** Tells whether someone may be in a live fight. One that ended without a saved end counts too. */
+function mayBeInLiveFight(user: UserId): SQL<boolean> {
+  return sql<boolean>`exists(
+    select from skirmish_fighters as stays
+      join skirmishes on skirmishes.id = stays.skirmish_id
+    where stays.user_id = ${user} and stays.left_at is null and skirmishes.ended_at is null
+      and skirmishes.work_minutes is not null
+  )`;
+}
+
 async function lockAccountForWrite(
   tx: Transaction,
   id: UserId,
@@ -55,4 +65,4 @@ async function lockAccounts(tx: Transaction, accounts: readonly UserId[]): Promi
 }
 
 export type { AccountLock };
-export { isInFight, lockAccountForWrite, lockAccounts, unsavedFighters };
+export { isInFight, lockAccountForWrite, lockAccounts, mayBeInLiveFight, unsavedFighters };
