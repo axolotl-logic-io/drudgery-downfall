@@ -60,7 +60,7 @@ function BandStatus({
   );
 }
 
-/** How the fight goes and the way out of it. A live fight keeps its timer in view. */
+/** How the fight goes and the way out of it. */
 function SkirmishBand({
   view,
   viewer: { skirmish: id, isHost },
@@ -80,14 +80,13 @@ function SkirmishBand({
       aria-labelledby="skirmish-phase"
       className={mergeClasses(
         "mt-page-start flex flex-wrap items-center gap-x-7 gap-y-2.5 py-2.5 lg:py-3",
-        mode === "live" && "sticky top-(--page-header-height) z-10",
         isBreak ? "skirmish-band-monster-surface" : "skirmish-band-sidebar-surface",
       )}
     >
       <BandStatus headingRef={headingRef} view={view} />
       <p className="text-muted max-lg:hidden">
         {isHost && t("skirmish.youHost")}
-        {!isHost && host !== undefined && t("skirmish.hostedBy", { host: host.nickname })}
+        {!isHost && host !== undefined && t("skirmish.hostedBy", { host: host.name })}
       </p>
       <div className="flex gap-2 max-sm:w-full max-sm:*:flex-1">
         <InviteDialog code={code} />

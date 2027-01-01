@@ -233,7 +233,7 @@ describe("tally actions", () => {
   });
 });
 
-const START = { mode: "correspondence", monster: GNOME.id, nickname: "Dipper" } as const;
+const START = { mode: "correspondence", monster: GNOME.id } as const;
 
 describe(changeSkirmishAction, () => {
   test("records a start, a flight, its undo, and each refusal", async () => {

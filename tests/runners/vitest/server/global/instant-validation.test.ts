@@ -34,7 +34,7 @@ describe("next dev's instant validation", () => {
       { path: `/grimoires/${grimoire.id}`, content: grimoire.name },
       { path: "/grimoires", content: grimoire.name },
       { path: "/grimoires?q=fox", content: HIGHLIGHTED_FOX },
-      { path: "/badlands", content: t("fights.badlands") },
+      { path: "/fight", content: t("fights.heading") },
     ];
     const session = await newSessionCookie(account.id);
     await getDb().update(sessions).set({ expiresAt: NEVER }).where(eq(sessions.userId, account.id));

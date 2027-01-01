@@ -1,0 +1,1 @@
+ALTER TABLE "skirmish_fighters" ALTER COLUMN "nickname" SET DEFAULT 'Fighter';

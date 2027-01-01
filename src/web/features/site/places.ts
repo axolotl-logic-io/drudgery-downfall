@@ -1,4 +1,4 @@
-import { BADLANDS_PATH, GRIMOIRES_PATH, STORE_PATH } from "@/shared/constants/routes.ts";
+import { FIGHT_PATH, GRIMOIRES_PATH, STORE_PATH } from "@/shared/constants/routes.ts";
 import { TIMER_PATH } from "@/shared/constants/timer.ts";
 
 // Home's header and the site panel show the same icons for these pages.
@@ -12,10 +12,10 @@ const TIMER_PLACE = {
   icon: "hourglass",
   label: "timer.heading",
 } as const;
-const BADLANDS_PLACE = {
-  href: BADLANDS_PATH,
+const FIGHT_PLACE = {
+  href: FIGHT_PATH,
   icon: "swords",
-  label: "fights.badlands",
+  label: "fights.heading",
 } as const;
 const STORE_PLACE = {
   href: STORE_PATH,
@@ -23,4 +23,4 @@ const STORE_PLACE = {
   label: "store.heading",
 } as const;
 
-export { BADLANDS_PLACE, GRIMOIRES_PLACE, STORE_PLACE, TIMER_PLACE };
+export { FIGHT_PLACE, GRIMOIRES_PLACE, STORE_PLACE, TIMER_PLACE };

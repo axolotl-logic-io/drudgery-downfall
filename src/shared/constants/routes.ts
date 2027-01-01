@@ -5,7 +5,7 @@ const SIGN_IN_PATH = "/login";
 const HOME_PATH = "/";
 const GRIMOIRES_PATH = "/grimoires";
 const GRIMOIRES_SEGMENT = "grimoires";
-const BADLANDS_PATH = "/badlands";
+const FIGHT_PATH = "/fight";
 // Short, because people read it aloud and type it from a stream.
 const SKIRMISHES_PATH = "/s";
 const STORE_PATH = "/store";
@@ -19,8 +19,8 @@ const SIGN_IN_LINK_PATH = "/login/link";
 const SIGN_IN_DESTINATION_PARAMETER = "next";
 
 export {
-  BADLANDS_PATH,
   CREDITS_PATH,
+  FIGHT_PATH,
   GRIMOIRES_PATH,
   GRIMOIRES_SEGMENT,
   HOME_PATH,

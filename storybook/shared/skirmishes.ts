@@ -1,6 +1,7 @@
 import { ON_BREAK, WORKING } from "#storybook/shared/timer.ts";
 import { sampleMonster } from "#tests/shared/fight-view-test-kit.ts";
 import { FIGHTER_ID, SKIRMISH_CODE, SKIRMISH_ID } from "@/domain/features/skirmishes/skirmish.ts";
+import { USER_NAME_MAX } from "@/shared/constants/accounts.ts";
 import type {
   SkirmishFighter,
   SkirmishInProgress,
@@ -15,19 +16,19 @@ const CODE = SKIRMISH_CODE.parse("7KQ4MX");
 
 const MARLOW: SkirmishFighter = {
   id: FIGHTER_ID.parse("33333333-3333-4333-8333-333333333331"),
-  nickname: "Marlow",
+  name: "Marlow",
   health: 85,
   isHost: true,
 };
 const JUNIPER: SkirmishFighter = {
   id: FIGHTER_ID.parse("33333333-3333-4333-8333-333333333332"),
-  nickname: "Juniper",
+  name: "Juniper",
   health: 15,
   isHost: false,
 };
 const REMY: SkirmishFighter = {
   id: FIGHTER_ID.parse("33333333-3333-4333-8333-333333333333"),
-  nickname: "Remy",
+  name: "Remy",
   health: 0,
   isHost: false,
 };
@@ -82,6 +83,21 @@ const CORRESPONDENCE_VIEW: SkirmishView = {
   ],
 };
 
+const LONG_NAMED: SkirmishFighter = {
+  ...MARLOW,
+  name: "Marlow of the Lakeside Ferns and Waterfalls".padEnd(USER_NAME_MAX, "s"),
+};
+
+const LONG_NAME_VIEW: SkirmishView = {
+  ...SKIRMISH_VIEW,
+  host: LONG_NAMED,
+  fighters: [LONG_NAMED, JUNIPER],
+  log: [
+    { kind: "joined", fighter: LONG_NAMED, at: minutesIn(1) },
+    { kind: "damage", fighters: [LONG_NAMED, JUNIPER], damage: 12, at: minutesIn(6) },
+  ],
+};
+
 const WON_VIEW: SkirmishView = {
   ...SKIRMISH_VIEW,
   isOpen: false,
@@ -116,6 +132,7 @@ export {
   CORRESPONDENCE_VIEW,
   GUEST,
   HOST,
+  LONG_NAME_VIEW,
   MINOTAUR,
   ON_BREAK_VIEW,
   SKIRMISH,

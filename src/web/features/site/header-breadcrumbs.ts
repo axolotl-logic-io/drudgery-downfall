@@ -15,7 +15,7 @@ import {
   readGrimoirePage,
 } from "@/server/features/grimoires/grimoire-page-reads.ts";
 import {
-  BADLANDS_PATH,
+  FIGHT_PATH,
   GRIMOIRES_PATH,
   GRIMOIRES_SEGMENT,
   HOME_PATH,
@@ -50,8 +50,7 @@ const SHARED_TRAIL_SECTIONS: ReadonlySet<string> = new Set(["timer", "s"]);
 interface SiteBreadcrumbs {
   readonly home: Breadcrumb & { readonly href: Route };
   readonly grimoires: Breadcrumb & { readonly href: Route };
-  readonly badlands: Breadcrumb & { readonly href: Route };
-  readonly skirmish: Breadcrumb;
+  readonly fight: Breadcrumb & { readonly href: Route };
   readonly timer: Breadcrumb;
   readonly credits: Breadcrumb;
 }
@@ -60,20 +59,19 @@ function siteBreadcrumbs(t: Translate): SiteBreadcrumbs {
   return {
     home: { label: t("home.heading"), href: HOME_PATH },
     grimoires: { label: t("grimoiresPage.name"), href: GRIMOIRES_PATH },
-    badlands: { label: t("fights.badlands"), href: BADLANDS_PATH },
-    skirmish: { label: t("skirmish.heading") },
+    fight: { label: t("fights.heading"), href: FIGHT_PATH },
     timer: { label: t("timer.heading") },
     credits: { label: t("credits.heading") },
   };
 }
 
 function publicBreadcrumbs(t: Translate, path: readonly string[]): readonly HeaderBreadcrumb[] {
-  const { skirmish, timer, credits } = siteBreadcrumbs(t);
+  const { fight, timer, credits } = siteBreadcrumbs(t);
   if (path.length === 1 && path[0] === "credits") {
     return [credits];
   }
   if (path[0] === "s") {
-    return [skirmish];
+    return [{ label: fight.label }];
   }
   return path[0] === "timer" ? [timer] : [];
 }
@@ -83,16 +81,15 @@ function sectionBreadcrumbs(
   section: string,
   isPrioritizeOn: boolean,
 ): readonly HeaderBreadcrumb[] {
-  const { home, grimoires, badlands, skirmish, timer, credits } = siteBreadcrumbs(t);
+  const { home, grimoires, fight, timer, credits } = siteBreadcrumbs(t);
   switch (section) {
     case GRIMOIRES_SEGMENT:
       return [home, { label: grimoires.label }];
     case "timer":
       return [home, timer];
-    case "badlands":
-      return [home, { label: badlands.label }];
+    case "fight":
     case "s":
-      return [home, badlands, skirmish];
+      return [home, { label: fight.label }];
     case "store":
       return [home, { label: t("store.heading") }];
     case "priorities":
@@ -118,15 +115,15 @@ async function headerBreadcrumbs(
   const t = await getTranslations();
   const [, , monster] = path;
   const mode = FIGHT_MODE.safeParse(id).data;
-  if (section === "badlands" && mode !== undefined && path.length <= 3) {
-    const { home, badlands } = siteBreadcrumbs(t);
+  if (section === "fight" && mode !== undefined && path.length <= 3) {
+    const { home, fight } = siteBreadcrumbs(t);
     const label = t(`fights.modes.${mode}.name`);
     if (monster === undefined) {
-      return { breadcrumbs: [home, badlands, { label }] };
+      return { breadcrumbs: [home, fight, { label }] };
     }
     if (MONSTER_ID.safeParse(monster).success) {
       const start = { label: t("skirmish.startHeading") };
-      return { breadcrumbs: [home, badlands, { label, href: fightModePath(mode) }, start] };
+      return { breadcrumbs: [home, fight, { label, href: fightModePath(mode) }, start] };
     }
   }
   // Elsewhere, an unknown page has no trail.

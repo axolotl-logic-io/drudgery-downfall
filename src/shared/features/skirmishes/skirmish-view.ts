@@ -11,7 +11,7 @@ import type { FightMode } from "@/shared/constants/fights.ts";
 
 interface NamedFighter {
   readonly id: FighterId;
-  readonly nickname: string;
+  readonly name: string;
 }
 
 interface SkirmishFighter extends NamedFighter {

@@ -6,9 +6,8 @@ import { type JSX, type ReactNode, useId } from "react";
 import type { Monster } from "@/domain/features/fights/monsters.ts";
 import type { SkirmishEnding } from "@/domain/features/health/health.ts";
 import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
-import { BADLANDS_PATH, STORE_PATH } from "@/shared/constants/routes.ts";
+import { FIGHT_PATH, STORE_PATH } from "@/shared/constants/routes.ts";
 import { IDLE_ROUNDS } from "@/shared/constants/skirmishes.ts";
-import { skirmishPath } from "@/shared/features/skirmishes/skirmish-path.ts";
 import type { SkirmishInProgress } from "@/shared/features/skirmishes/skirmish-view.ts";
 import { buttonAppearance } from "@/web/base/button-appearance.ts";
 import { HeldRoom } from "@/web/base/held-room.tsx";
@@ -152,7 +151,7 @@ function FightLink({ fight }: Pick<FightCardProps["view"], "fight">): JSX.Elemen
   return (
     <div className="mt-auto pt-2.5">
       <Link
-        href={fight === undefined ? BADLANDS_PATH : skirmishPath(fight.code)}
+        href={FIGHT_PATH}
         {...buttonAppearance({
           className: "text-sm",
           variant: "secondary",

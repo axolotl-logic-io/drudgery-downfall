@@ -170,7 +170,6 @@ async function startFight(setup: Setup): Promise<Perform> {
   const { page, account, testData } = setup;
   await testData.task(await testData.grimoire(), "Stretch");
   await logIn(page, account, startFightPath("correspondence", GNOME.id));
-  await fill(page.getByRole(...named("textbox", t("skirmish.nicknameLabel"))), "Dipper");
   return async (): Promise<void> => {
     await click(page.getByRole(...named("button", t("skirmish.start"))));
     await expect(

@@ -4,9 +4,9 @@ import type { NamedFighter } from "@/shared/features/skirmishes/skirmish-view.ts
 
 const NAME_LIST = new Intl.ListFormat("en");
 
-/** Calls the reader "You", and everyone else by nickname. */
-function fighterName(t: Translate, { id, nickname }: NamedFighter, own?: FighterId): string {
-  return id === own ? t("skirmish.you") : nickname;
+/** Calls the reader "You", and everyone else by name. */
+function fighterName(t: Translate, { id, name }: NamedFighter, own?: FighterId): string {
+  return id === own ? t("skirmish.you") : name;
 }
 
 function fighterNames(t: Translate, fighters: readonly NamedFighter[], own?: FighterId): string {

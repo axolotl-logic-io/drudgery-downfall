@@ -21,7 +21,7 @@ describe("signed-out visits", () => {
     expect(visit("/").headers.get("location")).toBe(`${ORIGIN}/login`);
   });
 
-  test.for(["/grimoires", GRIMOIRE_PATH, "/settings", "/badlands", "/timers"])(
+  test.for(["/grimoires", GRIMOIRE_PATH, "/settings", "/fight", "/timers"])(
     "to %s need sign-in, which leads back there",
     (path) => {
       expect(visit(path).headers.get("location")).toBe(signInAddress(path));
@@ -56,7 +56,7 @@ describe("signed-out visits", () => {
 
   test("give a page its own address, not one the visitor sent", () => {
     const response = visit("/login?next=%2Fsettings", {
-      headers: { [PAGE_ADDRESS_HEADER]: "/badlands" },
+      headers: { [PAGE_ADDRESS_HEADER]: "/fight" },
     });
 
     expect(response.headers.get(`x-middleware-request-${PAGE_ADDRESS_HEADER}`)).toBe(

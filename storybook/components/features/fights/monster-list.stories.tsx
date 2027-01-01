@@ -3,7 +3,7 @@ import { MINOTAUR } from "#storybook/shared/skirmishes.ts";
 import { GLUTTON, GNOME, TROGLODYTE } from "#tests/shared/fight-view-test-kit.ts";
 import { MONSTERS } from "@/data/features/fights/monsters.ts";
 import type { Monster } from "@/domain/features/fights/monsters.ts";
-import type { BadlandsView } from "@/shared/features/fights/badlands-view.ts";
+import type { FightChoicesView } from "@/shared/features/fights/fight-choices-view.ts";
 import { MonsterList } from "@/web/features/fights/monster-list.tsx";
 
 const SLAYINGS: ReadonlyMap<Monster, number> = new Map([
@@ -13,11 +13,11 @@ const SLAYINGS: ReadonlyMap<Monster, number> = new Map([
   [MINOTAUR, 0],
 ]);
 
-const VIEW: BadlandsView = {
+const VIEW: FightChoicesView = {
   monsters: [...SLAYINGS].map(([monster, slayings]) => ({ monster, locked: false, slayings })),
   lockedCircles: MONSTERS.filter((monster) => !SLAYINGS.has(monster)).map(({ circle }) => circle),
   work: { recurring: 3, oneOff: 5, words: 420 },
-  needsHealing: false,
+  obstacle: undefined,
 };
 
 const meta = preview.meta({
@@ -33,4 +33,6 @@ export const WithoutRecurringTasks = meta.story({
   args: { view: { ...VIEW, work: { recurring: 0, oneOff: 5, words: 0 } } },
 });
 
-export const WithoutHealth = meta.story({ args: { view: { ...VIEW, needsHealing: true } } });
+export const WithoutHealth = meta.story({ args: { view: { ...VIEW, obstacle: "no-health" } } });
+
+export const DuringFight = meta.story({ args: { view: { ...VIEW, obstacle: "fighting" } } });
