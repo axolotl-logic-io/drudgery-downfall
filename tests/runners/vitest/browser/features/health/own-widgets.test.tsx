@@ -39,6 +39,7 @@ function fightPage(): JSX.Element {
       home={HOME}
       pins={SKIRMISH_WIDGET.options.map((id, row) => ({ id, row }))}
       skirmish={{ view: SKIRMISH_VIEW, viewer: HOST }}
+      timeZone="UTC"
     />,
   );
 }

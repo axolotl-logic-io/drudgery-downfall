@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import type { JSX } from "react";
 import { changeSkirmishPinAction } from "@/actions/features/skirmishes/skirmish-pin-actions.ts";
+import type { TimeZone } from "@/domain/features/accounts/time-zone.ts";
 import type { Activity } from "@/domain/features/health/health.ts";
 import {
   SKIRMISH_WIDGET,
@@ -29,12 +30,14 @@ function LiveSkirmish({
   activity: { experience, health, potions },
   savedPins,
   tasks,
+  timeZone,
 }: {
   readonly initial: SkirmishView;
   readonly viewer: SkirmishViewer;
   readonly activity: Pick<Activity, "experience" | "health" | "potions">;
   readonly savedPins: readonly SkirmishPin[];
   readonly tasks: Widget;
+  readonly timeZone: TimeZone;
 }): JSX.Element {
   const t = useTranslations();
   const { fighter: own, isHost } = viewer;
@@ -63,7 +66,11 @@ function LiveSkirmish({
       body: <Fighters own={own} potions={potions} view={view} />,
       detail: t("skirmish.people", { count: view.fighters.length }),
     },
-    log: { ...wordsOf("log"), icon: "scroll", body: <BattleLog own={own} view={view} /> },
+    log: {
+      ...wordsOf("log"),
+      icon: "scroll",
+      body: <BattleLog own={own} timeZone={timeZone} view={view} />,
+    },
     vitals: vitalsWidget(t, { experience, health: ownHealth, potions }),
     invite: { ...wordsOf("invite"), icon: "link", body: <Invite code={view.code} /> },
     host: { ...wordsOf("host"), icon: "crown", body: <HostControls view={view} viewer={viewer} /> },

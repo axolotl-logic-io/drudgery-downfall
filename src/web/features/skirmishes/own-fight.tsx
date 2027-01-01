@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import type { JSX } from "react";
+import type { TimeZone } from "@/domain/features/accounts/time-zone.ts";
 import type { Activity } from "@/domain/features/health/health.ts";
 import type { SkirmishPin } from "@/domain/features/skirmishes/skirmish-pins.ts";
 import { inboxItems } from "@/rules/features/inbox/inbox.ts";
@@ -15,11 +16,13 @@ function OwnFight({
   activity: { experience, health, potions },
   home,
   pins,
+  timeZone,
 }: {
   readonly skirmish: { readonly view: SkirmishView; readonly viewer: SkirmishViewer };
   readonly activity: Pick<Activity, "experience" | "health" | "potions">;
   readonly home: Home;
   readonly pins: readonly SkirmishPin[];
+  readonly timeZone: TimeZone;
 }): JSX.Element {
   const t = useTranslations();
   return (
@@ -29,6 +32,7 @@ function OwnFight({
         initial={view}
         savedPins={pins}
         tasks={inboxWidget(t, home.moveGoals)}
+        timeZone={timeZone}
         viewer={viewer}
       />
     </InboxItems>

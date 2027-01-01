@@ -10,6 +10,8 @@
   --text-skirmish-countdown--line-height: 1;
   --text-skirmish-countdown-phone: 2.875rem;
   --text-skirmish-countdown-phone--line-height: 1;
+  --grid-template-columns-battle-log: 4.5em minmax(0, 1fr);
+  --grid-template-columns-battle-log-dated: 6.5em minmax(0, 1fr);
   --spacing-battle-log: 20rem;
   --spacing-page-bleed: calc(-1 * (var(--page-column-margin) + var(--page-column-wide-gutter)));
   --spacing-page-start: calc(-1 * var(--page-frame-top));
@@ -24,6 +26,8 @@
   --text-stream-link--line-height: 1.25;
   --text-stream-heading: calc(34 * var(--stream-unit));
   --text-stream-heading--line-height: 1.4;
+  --text-stream-log: calc(26 * var(--stream-unit));
+  --text-stream-log--line-height: 1.5;
   --text-stream-body: calc(30 * var(--stream-unit));
   --text-stream-body--line-height: 1.5;
 }

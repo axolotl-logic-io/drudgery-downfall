@@ -100,6 +100,7 @@ const mergeClasses = extendTailwindMerge({
         "stream-body",
         "stream-heading",
         "stream-link",
+        "stream-log",
         "stream-timer",
         "stream-title",
         "timer-hours",
@@ -119,6 +120,8 @@ const mergeClasses = extendTailwindMerge({
       "grid-cols": [
         {
           "grid-cols": [
+            "battle-log",
+            "battle-log-dated",
             "fight-monsters",
             "consistency",
             "consistency-compact",
