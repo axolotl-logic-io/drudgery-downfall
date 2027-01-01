@@ -113,7 +113,7 @@ function HabitTable({
             <GoalTitle goal={goal} />
           </th>
           {dates.map((date) => (
-            <DayHeading className="" date={date} isToday={date === today} key={date} />
+            <DayHeading date={date} isToday={date === today} key={date} />
           ))}
           <td className="@max-menu-table:hidden" />
         </tr>

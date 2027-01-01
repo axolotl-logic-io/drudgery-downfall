@@ -9,6 +9,7 @@ const mergeClasses = extendTailwindMerge({
         "fight-progress",
         "fight-stats",
         "folio",
+        "goal-habits",
         "menu-table",
         "streak-table",
       ],

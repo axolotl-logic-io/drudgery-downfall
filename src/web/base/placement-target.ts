@@ -30,7 +30,7 @@ interface Drop {
   };
 }
 
-function tileAt(list: HTMLUListElement, dragged: string, x: number, y: number): Drop | undefined {
+function tileAt(list: HTMLElement, dragged: string, x: number, y: number): Drop | undefined {
   let closest: { readonly target: string; readonly box: DOMRect } | undefined;
   let nearestDistance = Number.POSITIVE_INFINITY;
   for (const item of list.children) {
@@ -82,7 +82,7 @@ function tileAt(list: HTMLUListElement, dragged: string, x: number, y: number): 
   return { target, tile: "right" };
 }
 
-function rowAt(list: HTMLUListElement, dragged: string, { x, y }: Point): Drop | undefined {
+function rowAt(list: HTMLElement, dragged: string, { x, y }: Point): Drop | undefined {
   const bounds = list.getBoundingClientRect();
   if (x < bounds.left || x > bounds.right) {
     return undefined;

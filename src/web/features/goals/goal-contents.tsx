@@ -20,8 +20,11 @@ import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";
 import { itemWords, passageName } from "@/web/features/passages/item-words.ts";
 import { shownTasks } from "@/web/features/passages/passage-filters.ts";
 import { passageSize } from "@/web/features/passages/passage-summary.ts";
+import type { PassageProps, TaskDialogChoice } from "@/web/features/passages/passage-view.ts";
 import { TaskDialog } from "@/web/features/passages/task-dialog.tsx";
+import { TaskDialogs } from "@/web/features/passages/task-dialogs.tsx";
 import { usePassageChanges } from "@/web/features/passages/use-passage-changes.ts";
+import { useTaskRuns } from "@/web/features/passages/use-task-runs.ts";
 import { GoalHabits } from "@/web/features/streaks/goal-habits.tsx";
 import type { Mark } from "@/web/features/streaks/mark.ts";
 import { useHabitMarks } from "@/web/features/streaks/use-habit-days.ts";
@@ -43,30 +46,64 @@ function withHabitMark(goal: HabitGoal, change: Mark): HabitGoal {
   };
 }
 
-function Habits({ goal: saved }: { readonly goal: HabitGoal }): JSX.Element {
+/** The goal's habits, which people can count, change and reorder in place. */
+function Habits({
+  goal: saved,
+  goalId,
+  passage,
+  contents,
+  moveGoals,
+  addRef,
+}: PassageProps & { readonly goal: HabitGoal }): JSX.Element {
   const t = useTranslations();
   const headingId = useId();
+  const [dialog, setDialog] = useState<TaskDialogChoice | undefined>();
   const [goal, showMark] = useOptimistic(saved, withHabitMark);
   const mark = useHabitMarks();
+  const changes = usePassageChanges(goalId);
+  const { runOn, busy } = changes;
+  const { run, place } = useTaskRuns({ passage, contents, runOn, fallback: addRef });
+  const count = goal.habits.length;
   return (
-    <FolioSection aria-labelledby={headingId} className="@container">
-      <SectionHead
-        id={headingId}
-        title={t("passages.kinds.habit")}
-        detail={t("habitWords.passageSize", { count: goal.habits.length })}
-      />
-      <GoalHabits
-        goal={goal}
-        heading={<span className="text-xs text-muted">{t("habitWords.task")}</span>}
-        onMark={(change, today): void => {
-          reportAsyncEventFailure(
-            mark(change, today, () => {
-              showMark(change);
-            }),
-          );
-        }}
-      />
-    </FolioSection>
+    <>
+      <FolioSection aria-labelledby={headingId} className="@container" hidden={count === 0}>
+        <SectionHead
+          id={headingId}
+          title={t("passages.kinds.habit")}
+          detail={t("habitWords.passageSize", { count })}
+        />
+        <GoalHabits
+          goal={goal}
+          passage={passage}
+          busy={busy}
+          onSave={run}
+          onOpen={setDialog}
+          onMove={place}
+          onMark={(change, today): void => {
+            reportAsyncEventFailure(
+              mark(change, today, () => {
+                showMark(change);
+              }),
+            );
+          }}
+        />
+      </FolioSection>
+      {dialog !== undefined && (
+        <TaskDialogs
+          dialog={dialog}
+          passage={passage}
+          contents={contents}
+          goalId={goalId}
+          moveGoals={moveGoals}
+          changes={changes}
+          onSave={run}
+          fallback={addRef}
+          onClosed={(): void => {
+            setDialog(undefined);
+          }}
+        />
+      )}
+    </>
   );
 }
 
@@ -192,7 +229,16 @@ function GoalContents({
         </TextLink>
       </div>
       {isEmpty && <EmptyText>{t("goalContents.empty")}</EmptyText>}
-      {habitList !== undefined && hasOpenItems(habitList) && <Habits goal={habits} />}
+      {habitList !== undefined && (
+        <Habits
+          addRef={addRef}
+          goal={habits}
+          goalId={goalId}
+          passage={habitList.passage}
+          contents={habitList.content.contents}
+          moveGoals={moveGoals}
+        />
+      )}
       {taskList !== undefined && (
         <EditablePassage
           addRef={addRef}
