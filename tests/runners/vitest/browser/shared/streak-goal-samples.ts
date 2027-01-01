@@ -1,4 +1,5 @@
 import { sampleGoalId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { habitGoals } from "#tests/shared/habit-goals-test-kit.ts";
 import {
   EMPTY_HOME,
   type HomeSample,
@@ -9,7 +10,6 @@ import {
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
-import { habitGoals } from "@/rules/features/home/home-items.ts";
 
 const STRETCH = "Stretch for ten minutes";
 const SKETCH = "Sketch the fox from three angles, ears first, then the tail";

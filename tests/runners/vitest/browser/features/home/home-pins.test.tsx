@@ -13,12 +13,14 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
 import { HOME_WIDGET, type HomePin, type HomeWidget } from "@/domain/features/home/home-pins.ts";
+import { GOALS_PATH, NEW_GOAL_PATH } from "@/shared/constants/routes.ts";
 import { HomePins } from "@/web/features/home/home-pins.tsx";
 import type { Widget } from "@/web/features/pins/widget-pins.tsx";
 
 const VITALS = t("home.widgets.vitals.name");
 const FIGHT = t("home.widgets.fight.name");
-const RECURRING = t("home.widgets.recurring.name");
+const MENU = t("home.widgets.inbox.name");
+const CONSISTENCY = t("home.widgets.consistency.name");
 
 const DETAIL = "2 things";
 
@@ -36,15 +38,13 @@ function widget(id: HomeWidget): Widget {
 const WIDGETS: Readonly<Record<HomeWidget, Widget>> = {
   vitals: widget("vitals"),
   fight: widget("fight"),
-  goals: widget("goals"),
-  recurring: widget("recurring"),
   consistency: widget("consistency"),
   inbox: widget("inbox"),
 };
 const TABLE_ROWS = HOME_WIDGET.options.length + 1;
 
-async function renderPins(pins: readonly HomePin[]): Promise<void> {
-  await render(inPageFrame(<HomePins savedPins={pins} widgets={WIDGETS} />));
+async function renderPins(pins: readonly HomePin[], hasGoals = true): Promise<void> {
+  await render(inPageFrame(<HomePins savedPins={pins} hasGoals={hasGoals} widgets={WIDGETS} />));
 }
 
 function lineCount(element: Element): number {
@@ -72,11 +72,38 @@ function allWidgets(): Locator {
   return page.getByRole(...named("region", t("home.all")));
 }
 
+describe("Home without an active goal", () => {
+  test("leads to a new goal and to the goals until the Menu, which does so too, is pinned", async () => {
+    const pinMenu = holdAction(vi.mocked(changeHomePinAction));
+    await renderPins([{ id: "vitals", row: 0 }], false);
+    const links = page.getByRole("link");
+
+    await expect.element(links.first()).toHaveAttribute("href", NEW_GOAL_PATH);
+    await expect.element(links.last()).toHaveAttribute("href", GOALS_PATH);
+
+    await allWidgets()
+      .getByRole(...named("button", t("goalOverview.pin", { name: MENU })))
+      .click();
+
+    await expect.element(links).not.toBeInTheDocument();
+
+    await pinMenu.called;
+    pinMenu.answer({ kind: "saved" });
+  });
+
+  test("says nothing about goals to someone who has one", async () => {
+    await renderPins([]);
+
+    await expect.element(allWidgets()).toBeVisible();
+    await expect.element(page.getByRole("link")).not.toBeInTheDocument();
+  });
+});
+
 describe("the pinned widgets on Home", () => {
-  test("starts empty and pins Vitals, Fight, and Recurring tasks from All widgets", async () => {
+  test("starts empty and pins Vitals, Fight, and the Menu from All widgets", async () => {
     const pinVitals = holdAction(vi.mocked(changeHomePinAction));
     const pinFight = holdAction(vi.mocked(changeHomePinAction));
-    const pinRecurring = holdAction(vi.mocked(changeHomePinAction));
+    const pinMenu = holdAction(vi.mocked(changeHomePinAction));
     await renderPins([]);
 
     await expect
@@ -122,23 +149,23 @@ describe("the pinned widgets on Home", () => {
       .toBeVisible();
 
     await allWidgets()
-      .getByRole(...named("button", t("goalOverview.pin", { name: RECURRING })))
+      .getByRole(...named("button", t("goalOverview.pin", { name: MENU })))
       .click();
 
-    await expect(pinRecurring.called).resolves.toStrictEqual([
-      { kind: "pin", id: "recurring", pinned: true },
+    await expect(pinMenu.called).resolves.toStrictEqual([
+      { kind: "pin", id: "inbox", pinned: true },
     ]);
     await expect
       .element(
         pinned()
-          .getByRole(...named("region", RECURRING))
-          .getByText("recurring body"),
+          .getByRole(...named("region", MENU))
+          .getByText("inbox body"),
       )
       .toBeVisible();
 
     pinVitals.answer({ kind: "saved" });
     pinFight.answer({ kind: "saved" });
-    pinRecurring.answer({ kind: "saved" });
+    pinMenu.answer({ kind: "saved" });
   });
 
   test("a widget's title in All widgets opens the widget in a dialog", async () => {
@@ -157,7 +184,7 @@ describe("the pinned widgets on Home", () => {
 
   test("a pin that can't be saved says so and what to do next", async () => {
     vi.mocked(changeHomePinAction).mockRejectedValueOnce(new TypeError("Failed to fetch"));
-    await renderInSite(inPageFrame(<HomePins savedPins={[]} widgets={WIDGETS} />));
+    await renderInSite(inPageFrame(<HomePins savedPins={[]} hasGoals={true} widgets={WIDGETS} />));
 
     await allWidgets()
       .getByRole(...named("button", t("goalOverview.pin", { name: VITALS })))
@@ -178,13 +205,13 @@ describe("the pinned widgets on Home", () => {
 
   test("wraps a card's name and detail between words on a phone", async () => {
     await setViewport(PHONE_VIEWPORT);
-    await renderPins([{ id: "recurring", row: null }]);
-    const card = pinned().getByRole(...named("region", RECURRING));
-    const name = await card.getByRole(...named("heading", RECURRING)).findElement();
+    await renderPins([{ id: "consistency", row: null }]);
+    const card = pinned().getByRole(...named("region", CONSISTENCY));
+    const name = await card.getByRole(...named("heading", CONSISTENCY)).findElement();
     const detail = await card.getByText(DETAIL).findElement();
     await settled();
 
-    expect(lineCount(name)).toBeLessThanOrEqual(wordCount(RECURRING));
+    expect(lineCount(name)).toBeLessThanOrEqual(wordCount(CONSISTENCY));
     expect(lineCount(detail)).toBeLessThanOrEqual(wordCount(DETAIL));
   });
 });

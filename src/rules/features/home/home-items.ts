@@ -1,12 +1,7 @@
-import type {
-  HomeGoal,
-  HomeItems,
-  HomeTask,
-  ItemRecord,
-} from "@/domain/features/home/home-items.ts";
+import type { HomeGoal, HomeTask, ItemRecord } from "@/domain/features/home/home-items.ts";
 import type { CheckOffDay } from "@/domain/features/passages/item.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import type { HabitGoal } from "@/domain/features/streaks/habit-goal.ts";
+import type { HabitRecord } from "@/domain/features/streaks/habit-goal.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { timesFrom } from "@/rules/features/schedules/schedule.ts";
 import { latestDate, periodOf, recentCheckOffs } from "@/rules/features/streaks/streaks.ts";
@@ -38,42 +33,19 @@ function shownTask(
   };
 }
 
+/** A habit with its last seven days. */
 function habitOf(
   task: HomeTask,
   { today, timeZone }: HomeGoal,
   record: ItemRecord | undefined,
-): {
-  readonly habit: Task;
-  readonly since: LocalDate;
-  readonly checkOffs: readonly CheckOffDay[];
-} {
+): HabitRecord {
   const checkOffs = checkOffDays(record, today);
+  const habit = shownTask(task, checkOffs, today);
   return {
-    habit: shownTask(task, checkOffs, today),
+    habit,
     since: latestDate([task.createdAt, task.recurringSince], timeZone),
-    checkOffs,
+    ...recentCheckOffs(habit, checkOffs, today, STREAK_TABLE_DAYS),
   };
 }
 
-/** The habits of each active goal that has some, for the Habits widget. */
-function habitGoals({ goals, tasks, records }: HomeItems): readonly HabitGoal[] {
-  const recordOf = new Map(records.map((record) => [record.id, record]));
-  return goals
-    .map((goal) => ({
-      goal: { id: goal.id, name: goal.name },
-      today: goal.today,
-      habits: tasks
-        .filter(({ goalId, recurring }) => goalId === goal.id && recurring)
-        .map((task) => {
-          const { habit, since, checkOffs } = habitOf(task, goal, recordOf.get(task.id));
-          return {
-            habit,
-            since,
-            ...recentCheckOffs(habit, checkOffs, goal.today, STREAK_TABLE_DAYS),
-          };
-        }),
-    }))
-    .filter(({ habits }) => habits.length > 0);
-}
-
-export { habitGoals, habitOf, shownTask };
+export { habitOf, shownTask };

@@ -16,8 +16,6 @@ interface ChangeShown {
   readonly show?: (() => void) | undefined;
   /** Says that the change was saved, beside an Undo button if it can be undone. */
   readonly status?: string | undefined;
-  /** Does nothing. The Inbox still names it. */
-  readonly formProblem?: ((problem: string) => void) | undefined;
   readonly onSaved?: ((saved: SavedPassageChange) => void) | undefined;
 }
 

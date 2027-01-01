@@ -49,7 +49,7 @@ function GoalCardTasks({
             {t(`${itemWords(passage.type)}.passageSize`, { count: shown.length })}
           </Heading>
         )}
-        <ul className="min-w-0" aria-label={name}>
+        <ul className="@container min-w-0" aria-label={name}>
           {shown.map((task) => (
             <CompactTaskRow
               key={task.id}

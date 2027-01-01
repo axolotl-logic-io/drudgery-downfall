@@ -30,6 +30,8 @@ const FIGURES_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000836");
 const WALK_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000837");
 const PIANO_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000838");
 const PASSPORT_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000839");
+const WATER_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000840");
+const POEM_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000841");
 
 /** Half a year with the same days each week, from Sunday, and then the latest week. */
 function weeks(usual: string, latest: string): string {
@@ -42,13 +44,11 @@ const HOME: Home = {
     sampleHomeGoal({
       id: THESIS.id,
       name: "Thesis",
-      motivation: "I want to finish what I started, and teach what I learned.",
       today: TODAY,
     }),
     sampleHomeGoal({
       id: LIFE.id,
       name: "Life",
-      motivation: "I feel better in a week with walks and music in it.",
       today: TODAY,
     }),
   ],
@@ -120,6 +120,22 @@ const HOME: Home = {
       taskNumber: 3,
       passage: LIFE_TASKS,
     }),
+    sampleHomeTask({
+      goalId: LIFE.id,
+      id: WATER_ID,
+      text: "Drink a glass of water",
+      taskNumber: 4,
+      passage: LIFE_HABITS,
+      aimTimes: 2,
+    }),
+    sampleHomeTask({
+      goalId: LIFE.id,
+      id: POEM_ID,
+      text: "Read a poem",
+      taskNumber: 5,
+      passage: LIFE_HABITS,
+      days: [],
+    }),
   ],
   parts: [
     sampleHomePart({
@@ -136,6 +152,8 @@ const HOME: Home = {
     sampleRecord(BACKUP_ID, `x${".".repeat(29)}x${".".repeat(27)}x${".".repeat(9)}`),
     sampleRecord(WALK_ID, weeks(".x.x.xx", ".x.2.x.")),
     sampleRecord(PIANO_ID, "xx."),
+    sampleRecord(WATER_ID, weeks("2232.22", "22.3223")),
+    sampleRecord(POEM_ID, weeks("...x...", ".x.....")),
     sampleRecord(CHAPTER_TWO.id, weeks(".x..x..", ".x..x.."), "4210"),
   ],
   snoozes: [],

@@ -29,7 +29,7 @@ function useKeptFocus(fallback: () => HTMLElement | null): (change: TaskChange) 
   });
   return useCallback(({ kind }: TaskChange): void => {
     leavingRef.current = undefined;
-    const row = document.activeElement?.closest("li") ?? undefined;
+    const row = document.activeElement?.closest("li, tr") ?? undefined;
     if (row === undefined || (kind !== "check" && kind !== "remove")) {
       return;
     }

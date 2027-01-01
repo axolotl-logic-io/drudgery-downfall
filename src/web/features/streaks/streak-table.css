@@ -1,7 +1,10 @@
 @theme inline {
   --container-streak-table: 42rem;
+  --container-menu-table: 52rem;
   --grid-template-columns-streak: minmax(0, 1fr) repeat(7, 2.875rem) 7.5rem 3.5rem;
   --grid-template-columns-week: minmax(0, 1fr) repeat(7, 3.25rem);
   --grid-template-columns-streak-compact: repeat(7, minmax(0, 1fr));
+  --grid-template-columns-menu-table: minmax(0, 1fr) repeat(6, 2.875rem) 9rem 7.5rem 3.5rem 6rem;
+  --grid-template-columns-menu-table-compact: repeat(6, minmax(0, 1fr));
   --color-period-current: color-mix(in oklab, var(--header-gold) 16%, transparent);
 }

@@ -7,6 +7,4 @@ interface TaskDraft {
   readonly schedule: Schedule;
 }
 
-type Refuse = (message: string) => void;
-
-export type { Refuse, TaskDraft };
+export type { TaskDraft };

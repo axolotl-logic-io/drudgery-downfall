@@ -28,6 +28,8 @@ const WATER = sampleTask({
   text: "Water the plants",
   recurring: true,
   checkedOff: true,
+  timesToday: 2,
+  timesInPeriod: 2,
 });
 const PASSPORT = sampleTask({ id: sampleTaskId(), text: "Renew the passport" });
 const DENTIST = sampleTask({ id: sampleTaskId(), text: "Book the dentist" });
@@ -66,6 +68,17 @@ function timeAdderOf({ text }: Task): Locator {
   return card().getByRole(...named("button", t("schedule.addTime", { text })));
 }
 
+function timeTakerOf({ text }: Task): Locator {
+  return card().getByRole(...named("button", t("schedule.takeTime", { text })));
+}
+
+function countOf({ text }: Task, count: number): Locator {
+  return card()
+    .getByRole("listitem")
+    .filter({ hasText: text })
+    .getByText(t("schedule.timesToday", { count }));
+}
+
 describe("the tasks on a card of the Goals page", () => {
   test("lists every habit and every open task, past the first few, and no checked-off task", async () => {
     await renderCard();
@@ -94,6 +107,27 @@ describe("the tasks on a card of the Goals page", () => {
       },
     ]);
     await expect.element(timeAdderOf(STRETCH)).toHaveFocus();
+
+    check.answer(savedWithHistory(GOAL_ID, TASKS.id, 1));
+  });
+
+  test("takes back one time of a habit that was done twice today", async () => {
+    const check = holdAction(vi.mocked(changeTaskAction));
+    await renderCard();
+
+    await expect.element(countOf(WATER, 2)).toBeInTheDocument();
+
+    await timeTakerOf(WATER).click();
+
+    await expect(check.called).resolves.toStrictEqual([
+      {
+        goalId: GOAL_ID,
+        passageId: TASKS.id,
+        change: { kind: "check", id: WATER.id, checkedOff: false },
+      },
+    ]);
+    await expect.element(countOf(WATER, 1)).toBeInTheDocument();
+    await expect.element(timeTakerOf(WATER)).toHaveFocus();
 
     check.answer(savedWithHistory(GOAL_ID, TASKS.id, 1));
   });

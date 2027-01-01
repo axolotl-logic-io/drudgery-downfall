@@ -22,7 +22,7 @@ function GoalHistory({ history: saved }: { readonly history: GoalHistoryData }):
   const t = useTranslations();
   const [history, showChange] = useOptimistic(saved, withHistoryChange);
   const { goalId, today, habits, finished } = history;
-  const { mark } = useHabitMarks();
+  const mark = useHabitMarks();
   const { start: saveFinishDay } = useAction(t("goalHistory.finishDayFailed"));
   const { runOn } = usePassageChanges(goalId);
   const changes: HistoryChanges = {

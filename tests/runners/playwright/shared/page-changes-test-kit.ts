@@ -41,7 +41,7 @@ function button(page: Page | Locator, name: string): Locator {
 
 function yesterdaySquare(page: Page, count: number): Locator {
   const day = dayName(localDate(daysFromNow(-1), noonZone()));
-  return button(page, t("home.square", { habit: TASK, day, count }));
+  return button(page, t("goalHistory.square", { habit: TASK, day, count }));
 }
 
 function addTime(page: Page): Promise<PageChange> {

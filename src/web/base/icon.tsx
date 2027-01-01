@@ -14,6 +14,7 @@ import {
   Settings,
   Shovel,
   Split,
+  Undo2,
   UserPlus,
 } from "lucide-react";
 import type { JSX } from "react";
@@ -117,6 +118,7 @@ const LUCIDE_ICONS = {
   repeat: Repeat,
   settings: Settings,
   split: Split,
+  undo: Undo2,
 } as const;
 
 type LucideIconName = keyof typeof LUCIDE_ICONS;

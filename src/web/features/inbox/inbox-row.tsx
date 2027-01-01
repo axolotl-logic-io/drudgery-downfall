@@ -5,11 +5,13 @@ import { useTranslations } from "next-intl";
 import type { JSX, ReactNode } from "react";
 import type { InboxItem, InboxPart, InboxTask } from "@/domain/features/inbox/inbox-item.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
-import { Button } from "@/web/base/button.tsx";
 import { buttonAppearance } from "@/web/base/button-appearance.ts";
 import { Icon } from "@/web/base/icon.tsx";
 import { ReorderableItem } from "@/web/base/reorderable-item.tsx";
 import { TextLink } from "@/web/base/typography.tsx";
+import { GoalLink } from "@/web/features/inbox/goal-link.tsx";
+import { itemText } from "@/web/features/inbox/item-text.ts";
+import { SnoozeButton } from "@/web/features/inbox/snooze-button.tsx";
 import { passageName } from "@/web/features/passages/item-words.ts";
 import type { TaskDialogChoice } from "@/web/features/passages/passage-view.ts";
 import { TaskRow } from "@/web/features/passages/task-row.tsx";
@@ -26,18 +28,6 @@ function KindIcon({ kind }: Pick<InboxPart, "kind">): JSX.Element {
     <span className="grid size-target place-items-center">
       <Icon name={`list-${kind}`} tone="primary" size="choice" />
     </span>
-  );
-}
-
-function GoalLink({ goal }: Pick<InboxItem, "goal">): JSX.Element {
-  return (
-    <TextLink
-      href={goalPath(goal.id)}
-      quiet={true}
-      className="pointer-events-auto inline-flex min-h-6 min-w-0 items-center wrap-anywhere"
-    >
-      {goal.name}
-    </TextLink>
   );
 }
 
@@ -106,24 +96,17 @@ function InboxRow({
   onSnooze,
   ...handlers
 }: TaskHandlers & {
-  readonly item: InboxItem;
+  readonly item: InboxTask | InboxPart;
   readonly onSnooze: (item: InboxItem) => void;
 }): JSX.Element {
   const t = useTranslations();
-  const text = "task" in item ? item.task.text : passageName(t, item.passage);
   const snooze = (
-    <Button
-      variant="icon"
-      size="sm"
-      data-snooze={true}
-      label={t("inbox.snoozeTask", { text })}
-      title={t("inbox.snooze")}
-      onClick={(): void => {
+    <SnoozeButton
+      text={itemText(t, item)}
+      onSnooze={(): void => {
         onSnooze(item);
       }}
-    >
-      <Icon name="snooze" size="heading" />
-    </Button>
+    />
   );
   return "task" in item ? (
     <InboxTaskRow {...handlers} item={item} snooze={snooze} />
