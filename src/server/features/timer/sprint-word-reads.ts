@@ -2,14 +2,14 @@ import { and, eq, gte, ne, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { FollowedTimer, Sprint, SprintWords } from "@/domain/features/timer/sprints.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
+import { goalOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
 import { readRows } from "@/server/shared/db/read-rows.ts";
 import { isAnyOf, type StatementPart, statementPart } from "@/server/shared/db/statement-part.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
-import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
+import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
@@ -32,12 +32,9 @@ interface SprintChanges {
   readonly changes: readonly SaveDelta[];
 }
 
-const GRIMOIRE_FIELDS = { id: grimoires.id, timeZone: users.timeZone } as const;
+const GOAL_FIELDS = { id: goals.id, timeZone: users.timeZone } as const;
 
-const GRIMOIRES: StatementPart<typeof GRIMOIRE_FIELDS> = statementPart(
-  "sprint_grimoire",
-  GRIMOIRE_FIELDS,
-);
+const GOALS: StatementPart<typeof GOAL_FIELDS> = statementPart("sprint_goal", GOAL_FIELDS);
 
 const ESSAY_FIELDS = { id: passages.id } as const;
 
@@ -52,30 +49,30 @@ const CHANGE_FIELDS = {
 
 async function readSprintChanges(
   user: UserId,
-  grimoireId: GrimoireId | undefined,
+  goalId: GoalId | undefined,
   since: number,
 ): Promise<SprintChanges> {
   "use cache";
-  const isChosen = grimoireId && eq(grimoires.id, grimoireId);
+  const isChosen = goalId && eq(goals.id, goalId);
   const query = new QueryBuilder();
-  const grimoireIds = query.select({ id: GRIMOIRES.columns.id }).from(GRIMOIRES.table);
+  const goalIds = query.select({ id: GOALS.columns.id }).from(GOALS.table);
   const essayIds = query.select({ id: ESSAYS.columns.id }).from(ESSAYS.table);
   const [read] = await getDb()
     .with(
-      GRIMOIRES.as((select) =>
+      GOALS.as((select) =>
         select
-          .from(grimoires)
-          .innerJoin(users, eq(users.id, grimoires.userId))
-          .where(and(grimoireOpenTo(user), isChosen)),
+          .from(goals)
+          .innerJoin(users, eq(users.id, goals.userId))
+          .where(and(goalOpenTo(user), isChosen)),
       ),
       ESSAYS.as((select) =>
         select
           .from(passages)
-          .where(and(isAnyOf(passages.grimoireId, grimoireIds), eq(passages.type, "essay"))),
+          .where(and(isAnyOf(passages.goalId, goalIds), eq(passages.type, "essay"))),
       ),
     )
     .select({
-      grimoires: readRows(GRIMOIRES.columns, (select) => select.from(GRIMOIRES.table)),
+      goals: readRows(GOALS.columns, (select) => select.from(GOALS.table)),
       hasEssays: sql<boolean>`exists ${essayIds}`,
       changes: readRows(CHANGE_FIELDS, (select) =>
         select
@@ -99,10 +96,10 @@ async function readSprintChanges(
   }
   keepRead(
     user,
-    read.grimoires.map(({ id }) => id),
+    read.goals.map(({ id }) => id),
   );
   return {
-    timeZones: read.grimoires.map(({ timeZone }) => timeZone),
+    timeZones: read.goals.map(({ timeZone }) => timeZone),
     hasEssays: read.hasEssays,
     changes: read.changes.map(({ at, words }) => ({ at: at.getTime(), words })),
   };
@@ -179,7 +176,7 @@ function earliestDayStart(nowMs: number): number {
 
 function readSprintWords(
   user: Pick<User, "id" | "timeZone">,
-  grimoireId: GrimoireId | undefined,
+  goalId: GoalId | undefined,
   timers: readonly FollowedTimer[],
   now: Date,
 ): Promise<SprintWords | undefined> {
@@ -189,11 +186,11 @@ function readSprintWords(
       const nowMs = now.getTime();
       const { timeZones, hasEssays, changes } = await readSprintChanges(
         user.id,
-        grimoireId,
+        goalId,
         firstSaveMs(timers, earliestDayStart(nowMs), nowMs),
       );
       let timeZone: string | undefined = user.timeZone;
-      if (grimoireId !== undefined) {
+      if (goalId !== undefined) {
         [timeZone] = timeZones;
       }
       if (timeZone === undefined || !hasEssays) {

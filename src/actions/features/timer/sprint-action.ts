@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import type { SprintWords } from "@/domain/features/timer/sprints.ts";
-import { GRIMOIRE_ID, USER_ID } from "@/domain/shared/ids.ts";
+import { GOAL_ID, USER_ID } from "@/domain/shared/ids.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts";
 import { readSprintWords } from "@/server/features/timer/sprint-word-reads.ts";
@@ -10,7 +10,7 @@ import { systemNow } from "@/shared/clock.ts";
 
 const REQUEST = z.object({
   account: USER_ID,
-  grimoireId: GRIMOIRE_ID.optional(),
+  goalId: GOAL_ID.optional(),
 });
 
 async function readSprintWordsAction(
@@ -22,7 +22,7 @@ async function readSprintWordsAction(
     return undefined;
   }
   const { history } = await readCurrentTimer(user.id);
-  return readSprintWords(user, input.grimoireId, history, systemNow());
+  return readSprintWords(user, input.goalId, history, systemNow());
 }
 
 export { readSprintWordsAction };

@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import type { ComponentProps, JSX, ReactNode } from "react";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
 import {
   HOME_PATH,
   PRIORITIES_PATH,
@@ -14,12 +14,7 @@ import { PanelLabel, PanelRule } from "@/web/base/panel-section.tsx";
 import { HeaderGold } from "@/web/features/site/header-gold.tsx";
 import { HeaderPanelControl } from "@/web/features/site/header-panel-control.tsx";
 import { PageChangeBand } from "@/web/features/site/page-change-band.tsx";
-import {
-  FIGHT_PLACE,
-  GRIMOIRES_PLACE,
-  STORE_PLACE,
-  TIMER_PLACE,
-} from "@/web/features/site/places.ts";
+import { FIGHT_PLACE, GOALS_PLACE, STORE_PLACE, TIMER_PLACE } from "@/web/features/site/places.ts";
 import { PanelLink } from "@/web/features/site/site-panel.tsx";
 import { TimerPanel } from "@/web/features/timer/timer-panel.tsx";
 
@@ -28,7 +23,7 @@ interface PanelPage {
   readonly icon?: ComponentProps<typeof PanelLink>["icon"];
   readonly label:
     | "home.heading"
-    | "grimoiresPage.name"
+    | "goalsPage.name"
     | "priorities.heading"
     | "timer.heading"
     | "fights.heading"
@@ -41,7 +36,7 @@ interface PanelPage {
 
 const PLACES: readonly PanelPage[] = [
   { href: HOME_PATH, label: "home.heading", opens: "signed-in" },
-  { ...GRIMOIRES_PLACE, opens: "signed-in" },
+  { ...GOALS_PLACE, opens: "signed-in" },
   { ...TIMER_PLACE, opens: "anyone" },
   { ...FIGHT_PLACE, opens: "signed-in" },
   { ...STORE_PLACE, opens: "signed-in" },
@@ -115,14 +110,14 @@ function PageHeader({
   trail,
   gold,
   showTimerPanel = true,
-  grimoireId,
+  goalId,
   timerFocus = false,
 }: {
   readonly panel: ReactNode;
   readonly trail?: ReactNode;
   readonly gold?: number | undefined;
   readonly showTimerPanel?: boolean;
-  readonly grimoireId?: GrimoireId | undefined;
+  readonly goalId?: GoalId | undefined;
   readonly timerFocus?: boolean;
 }): JSX.Element {
   return (
@@ -130,7 +125,7 @@ function PageHeader({
       <PageChangeBand>
         {panel}
         {gold === undefined ? trail : <HeaderGold gold={gold}>{trail}</HeaderGold>}
-        {showTimerPanel === true && <TimerPanel grimoireId={grimoireId} />}
+        {showTimerPanel === true && <TimerPanel goalId={goalId} />}
         <HeaderPanelControl className="pointer-events-none absolute inset-y-0 inset-e-0 empty:hidden has-[:is(button[data-side=right])]:w-panel-tab-width" />
       </PageChangeBand>
     </header>

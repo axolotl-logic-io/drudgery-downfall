@@ -1,42 +1,51 @@
+import { LABEL_ID } from "@/domain/features/passages/label.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
-import type { QuickAddGrimoire } from "@/domain/features/quick-add/quick-add.ts";
-import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
+import type { QuickAddGoal } from "@/domain/features/quick-add/quick-add.ts";
+import { GOAL_ID } from "@/domain/shared/ids.ts";
 
-const GRIMOIRES: readonly QuickAddGrimoire[] = [
+const GOALS: readonly QuickAddGoal[] = [
   {
-    id: GRIMOIRE_ID.parse("55555555-5555-4555-8555-555555555501"),
+    id: GOAL_ID.parse("55555555-5555-4555-8555-555555555501"),
     name: "Life",
     sharing: { kind: "private" },
     passages: [
       {
         id: PASSAGE_ID.parse("55555555-5555-4555-8555-555555555511"),
-        name: "Tasks",
+        name: null,
         type: "task",
       },
       {
         id: PASSAGE_ID.parse("55555555-5555-4555-8555-555555555512"),
-        name: "Ideas",
-        type: "task",
+        name: null,
+        type: "habit",
+      },
+    ],
+    labels: [
+      {
+        id: LABEL_ID.parse("55555555-5555-4555-8555-555555555531"),
+        name: "Errands",
+        position: 0,
       },
     ],
   },
   {
-    id: GRIMOIRE_ID.parse("55555555-5555-4555-8555-555555555502"),
+    id: GOAL_ID.parse("55555555-5555-4555-8555-555555555502"),
     name: "Botanical Field Guide",
     sharing: { kind: "joined", owner: "Rowan Hale" },
     passages: [
       {
         id: PASSAGE_ID.parse("55555555-5555-4555-8555-555555555521"),
-        name: "Field Tasks",
+        name: null,
         type: "task",
       },
       {
         id: PASSAGE_ID.parse("55555555-5555-4555-8555-555555555522"),
-        name: "Word Counts",
+        name: null,
         type: "tally",
       },
     ],
+    labels: [],
   },
 ];
 
-export { GRIMOIRES };
+export { GOALS };

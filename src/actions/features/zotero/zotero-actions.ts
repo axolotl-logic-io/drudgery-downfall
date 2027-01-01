@@ -2,27 +2,33 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { nameTaken } from "@/actions/features/passages/passage-name-problem.ts";
 import { requestedAction } from "@/actions/shared/requested-action.ts";
 import { type UserAction, userAction } from "@/actions/shared/user-action.ts";
 import type { ActionName } from "@/domain/features/analytics/usage-event.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { REFERENCE_CHANGE, type ReferenceChange } from "@/domain/features/zotero/zotero.ts";
-import { GRIMOIRE_ID, type UserId } from "@/domain/shared/ids.ts";
-import { removeZoteroPassage } from "@/server/features/zotero/zotero-passage-writes.ts";
+import { GOAL_ID, type UserId } from "@/domain/shared/ids.ts";
+import {
+  moveZoteroPassage,
+  removeZoteroPassage,
+} from "@/server/features/zotero/zotero-passage-writes.ts";
 import {
   editZoteroReference,
   moveZoteroReference,
 } from "@/server/features/zotero/zotero-reference-writes.ts";
 import { syncZoteroPassage } from "@/server/features/zotero/zotero-sync.ts";
 import { MOST_ZOTERO_OBJECTS } from "@/shared/constants/zotero.ts";
-import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import { goalPath } from "@/shared/features/goals/goal-path.ts";
 
 const PASSAGE_REQUEST = z.object({
-  grimoireId: GRIMOIRE_ID,
+  goalId: GOAL_ID,
   passageId: PASSAGE_ID,
 });
 
 type PassageRequest = z.infer<typeof PASSAGE_REQUEST>;
+
+const MOVE_REQUEST = PASSAGE_REQUEST.extend({ destination: GOAL_ID });
 
 const REFERENCE_REQUEST = PASSAGE_REQUEST.extend({ change: REFERENCE_CHANGE });
 
@@ -41,8 +47,8 @@ const syncZoteroPassageAction: UserAction<PassageRequest> = userAction(
     failed: "zotero.problems.site-fault",
     invalid: "zotero.settings.unavailable",
   },
-  async ({ t, user, refuse }, { grimoireId, passageId }) => {
-    const { kind } = await syncZoteroPassage(user.id, grimoireId, passageId);
+  async ({ t, user, refuse }, { goalId, passageId }) => {
+    const { kind } = await syncZoteroPassage(user.id, goalId, passageId);
     switch (kind) {
       case "saved":
         return { kind: "saved" };
@@ -101,13 +107,41 @@ const removeZoteroPassageAction: UserAction<PassageRequest> = userAction(
     failed: "passages.removeFailed",
     invalid: "zotero.settings.unavailable",
   },
-  async ({ t, user, record, refuse }, { grimoireId, passageId }) => {
-    if ((await removeZoteroPassage(user.id, grimoireId, passageId)).kind === "missing") {
+  async ({ t, user, record, refuse }, { goalId, passageId }) => {
+    if ((await removeZoteroPassage(user.id, goalId, passageId)).kind === "missing") {
       return refuse("missing", t("zotero.settings.unavailable"));
     }
     record.saved();
-    return redirect(grimoirePath(grimoireId));
+    return redirect(goalPath(goalId));
   },
 );
 
-export { changeZoteroReferenceAction, removeZoteroPassageAction, syncZoteroPassageAction };
+const moveZoteroPassageAction: UserAction<z.infer<typeof MOVE_REQUEST>> = userAction(
+  {
+    name: "zotero.move-list",
+    schema: MOVE_REQUEST,
+    failed: "partMove.failed",
+    invalid: "zotero.settings.unavailable",
+  },
+  async ({ t, user, record, refuse }, move) => {
+    const moved = await moveZoteroPassage(user.id, move);
+    switch (moved.kind) {
+      case "name-taken":
+        return refuse(moved.kind, nameTaken(t, moved));
+      case "missing":
+        return refuse(moved.kind, t("partMove.unavailable"));
+      case "unchanged":
+        return refuse(moved.kind, t("passages.changeProblems.unchanged"));
+      default:
+        record.saved();
+        return redirect(goalPath(move.destination, move.passageId));
+    }
+  },
+);
+
+export {
+  changeZoteroReferenceAction,
+  moveZoteroPassageAction,
+  removeZoteroPassageAction,
+  syncZoteroPassageAction,
+};

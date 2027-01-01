@@ -1,13 +1,8 @@
 import type { TaskId } from "@/domain/features/passages/task.ts";
-import type {
-  Tally,
-  TallyChange,
-  TallyDay,
-  TallyGrimoire,
-} from "@/domain/features/tallies/tally.ts";
+import type { Tally, TallyChange, TallyDay, TallyGoal } from "@/domain/features/tallies/tally.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
+import { fromMillionths, millionths } from "@/shared/features/tallies/millionths.ts";
 import { datesUpTo } from "@/shared/local-date.ts";
-import { fromMillionths, millionths } from "@/web/features/tallies/amount.ts";
 
 function changedTally(tally: Tally, today: LocalDate, change: TallyChange): Tally {
   const date = change.kind === "increment" ? today : change.date;
@@ -29,7 +24,7 @@ function changedTally(tally: Tally, today: LocalDate, change: TallyChange): Tall
   };
 }
 
-function withTallyChange(entry: TallyGrimoire, id: TaskId, change: TallyChange): TallyGrimoire {
+function withTallyChange(entry: TallyGoal, id: TaskId, change: TallyChange): TallyGoal {
   return {
     ...entry,
     tallies: entry.tallies.map((tally) => {

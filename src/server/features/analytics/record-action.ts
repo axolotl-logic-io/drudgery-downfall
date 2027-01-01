@@ -6,14 +6,14 @@ import type {
 } from "@/domain/features/analytics/usage-event.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { saveAction } from "@/server/features/analytics/action-event-writes.ts";
 import { saveLater } from "@/server/shared/analytics/save-later.ts";
 import { appErrorCaseOf } from "@/shared/app-error.ts";
 import { systemNow } from "@/shared/clock.ts";
 
 interface ActionPlace {
-  readonly grimoireId?: GrimoireId | undefined;
+  readonly goalId?: GoalId | undefined;
   readonly passageId?: PassageId | undefined;
   /** Finds the passage, for an action that knows only the task. */
   readonly taskId?: TaskId | undefined;
@@ -24,7 +24,7 @@ interface ActionRecord {
   readonly by: (user: UserId) => void;
   /** Names the account once the lookup ends, which the action can't wait for. */
   readonly byLookup: (lookup: Promise<UserId | undefined>) => void;
-  /** Says which grimoire and passage the action was for. */
+  /** Says which goal and passage the action was for. */
   readonly at: (place: ActionPlace) => void;
   /** Changes the name, when the request decides which action this is. */
   readonly named: (action: ActionName) => void;

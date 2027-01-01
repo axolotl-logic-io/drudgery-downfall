@@ -8,13 +8,13 @@ import { isZoteroKeyLive, steerZotero } from "#tests/shared/zotero/fake-zotero-t
 import {
   connectZotero,
   returnFromZotero,
-  zoteroGrimoire,
+  zoteroGoal,
   zoteroUsername,
 } from "#tests/shared/zotero/zotero-test-kit.ts";
-import GrimoirePage from "@/app/grimoires/[grimoireId]/page.tsx";
 import { disconnectZotero } from "@/server/features/zotero/zotero-connection.ts";
 import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
+import { goalPage } from "@/web/features/goals/goal-page.tsx";
 import { TWO_BOOKS } from "./zotero-sync-test-kit.ts";
 
 vi.mock(import("next/navigation"), async (importOriginal) => {
@@ -25,17 +25,12 @@ vi.mock(import("next/navigation"), async (importOriginal) => {
 describe("a Zotero key's access", () => {
   test("the passage that the owner reconnected from says how it went", async () => {
     const owner = await testUser();
-    const { grimoireId, passageId } = await zoteroGrimoire(owner, {
+    const { goalId, passageId } = await zoteroGoal(owner, {
       items: TWO_BOOKS,
     });
     await signIn(owner);
     async function pageAfter(zotero: string): Promise<string> {
-      return siteHtml(
-        await GrimoirePage({
-          params: Promise.resolve({ grimoireId }),
-          searchParams: Promise.resolve({ section: passageId, zotero }),
-        }),
-      );
+      return siteHtml(await goalPage({ goalId, part: passageId, query: { zotero } }));
     }
 
     await expect(pageAfter("no-library")).resolves.toContain(t("zotero.setup.noLibrary"));

@@ -11,8 +11,8 @@ describe("the redirect check", () => {
   });
 
   test("fails when the action redirects elsewhere or throws another error", async () => {
-    await expect(expectRedirect(() => redirect("/grimoires"), SIGN_IN_PATH)).rejects.toThrow(
-      "not to /grimoires",
+    await expect(expectRedirect(() => redirect("/goals"), SIGN_IN_PATH)).rejects.toThrow(
+      "not to /goals",
     );
     await expect(expectRedirect(() => notFound(), SIGN_IN_PATH)).rejects.toThrow(
       "Expected a redirect",

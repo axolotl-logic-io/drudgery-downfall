@@ -36,10 +36,9 @@ describe(cleanStack, () => {
   });
 
   test("turns a page's address into its route pattern", () => {
-    const stack =
-      "    at run (https://site.test/grimoires/11111111-1111-4111-8111-111111111111:1:2)";
+    const stack = "    at run (https://site.test/goals/11111111-1111-4111-8111-111111111111:1:2)";
 
-    expect(cleanStack(stack, "")).toBe("at run (/grimoires/[grimoireId]:1:2)");
+    expect(cleanStack(stack, "")).toBe("at run (/goals/[goalId]:1:2)");
   });
 
   test("drops the whole message when it isn't where the stack says", () => {

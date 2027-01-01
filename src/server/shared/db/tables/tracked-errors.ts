@@ -1,6 +1,6 @@
 import { index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
-import { grimoires } from "./grimoires.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
+import { goals } from "./goals.ts";
 import { users } from "./users.ts";
 
 const errorGroups = pgTable(
@@ -33,9 +33,9 @@ const errorEvents = pgTable(
     userId: uuid("user_id")
       .$type<UserId>()
       .references(() => users.id, { onDelete: "cascade" }),
-    grimoireId: uuid("grimoire_id")
-      .$type<GrimoireId>()
-      .references(() => grimoires.id, { onDelete: "set null" }),
+    goalId: uuid("goal_id")
+      .$type<GoalId>()
+      .references(() => goals.id, { onDelete: "set null" }),
     pageLoadId: uuid("page_load_id"),
     route: text("route"),
     digest: text("digest"),
@@ -51,7 +51,7 @@ const errorEvents = pgTable(
     index("error_events_at_idx").on(table.at),
     index("error_events_user_id_at_idx").on(table.userId, table.at),
     index("error_events_group_id_at_idx").on(table.groupId, table.at),
-    index("error_events_grimoire_id_idx").on(table.grimoireId),
+    index("error_events_goal_id_idx").on(table.goalId),
   ],
 );
 

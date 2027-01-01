@@ -1,6 +1,6 @@
 import type { ComponentProps, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
-import { GRIMOIRES_PLACE, TIMER_PLACE } from "@/web/features/site/places.ts";
+import { GOALS_PLACE, TIMER_PLACE } from "@/web/features/site/places.ts";
 import { PanelLink, SitePanel } from "@/web/features/site/site-panel.tsx";
 
 interface LinkItem {
@@ -10,7 +10,7 @@ interface LinkItem {
 }
 
 const LINKS: readonly LinkItem[] = [
-  { href: "/grimoires", icon: GRIMOIRES_PLACE.icon, label: "Grimoires" },
+  { href: "/goals", icon: GOALS_PLACE.icon, label: "Goals" },
   { href: "/timer", icon: TIMER_PLACE.icon, label: "Timer" },
   { href: "/credits", label: "Credits" },
 ];

@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { inTurn, lockGrimoire } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
+import { inTurn, lockGoal } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import type { TaskChange, TaskId } from "@/domain/features/passages/task.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { tasksOf } from "./relocation-test-kit.ts";
 import { savedChange, threeTasks } from "./task-changes-test-kit.ts";
-import { twoGrimoires } from "./two-grimoires-test-kit.ts";
+import { twoGoals } from "./two-goals-test-kit.ts";
 
 describe("placing a task", () => {
   test("puts it just before the other task", async () => {
@@ -42,13 +42,13 @@ describe("a change to the places in a passage", () => {
       together: ["One", "Two", "Three"],
     },
   ])("gives each task a place of its own beside adds: $name", async ({ change, together }) => {
-    const { owner, origin, tasks, task } = await twoGrimoires();
+    const { owner, origin, tasks, task } = await twoGoals();
     function write(body: TaskChange): Promise<unknown> {
       return writePassageContents(owner.id, origin.id, tasks.id, body);
     }
 
     await inTurn(
-      (tx) => lockGrimoire(tx, origin.id),
+      (tx) => lockGoal(tx, origin.id),
       () => write({ kind: "add", text: "Mix" }),
       () => write({ kind: "add", text: "Proof" }),
       () => write(change(task.id)),

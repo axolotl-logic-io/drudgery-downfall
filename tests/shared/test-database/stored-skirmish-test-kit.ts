@@ -16,10 +16,10 @@ async function seedSkirmish(
   host: User,
   {
     guests = [],
-    grimoire,
+    goal,
   }: {
     readonly guests?: readonly User[];
-    readonly grimoire?: string;
+    readonly goal?: string;
   } = {},
 ): Promise<SkirmishCode> {
   await getDb()
@@ -32,7 +32,7 @@ async function seedSkirmish(
       })),
     );
   const data = testData(host);
-  await data.task(await data.grimoire(grimoire), "Stretch", "daily");
+  await data.task(await data.goal(goal), "Stretch", "daily");
   const started = await startSkirmish(host.id, {
     monster: MINOTAUR.id,
     timer: DURATIONS,

@@ -69,12 +69,12 @@ async function actionsOf(user: UserId): Promise<(typeof actionEvents.$inferSelec
 describe(POST, () => {
   test("saves a page view with the device, the time and the fight", async () => {
     const { her, herData } = await twoUsers();
-    const { id: grimoireId } = await herData.grimoire();
+    const { id: goalId } = await herData.goal();
     const fightId = await seedFight(her, GNOME.id, aMinuteAgo());
-    const route = "/grimoires/[grimoireId]";
+    const route = "/goals/[goalId]";
     const response = await sendEntries(
       { msAgo: 4000, item: { kind: "view", route: "/" } },
-      { msAgo: 1000, item: { kind: "view", route, grimoireId } },
+      { msAgo: 1000, item: { kind: "view", route, goalId } },
     );
 
     expect(response.status).toBe(200);
@@ -85,13 +85,13 @@ describe(POST, () => {
     expect(others).toStrictEqual([]);
     expect(first).toMatchObject({
       route: "/",
-      grimoireId: null,
+      goalId: null,
       pageLoadId: PAGE_LOAD_ID,
       device: "phone",
     });
     expect(second).toMatchObject({
       route,
-      grimoireId,
+      goalId,
       fightId,
       monster: GNOME.id,
       monsterHealth: GNOME.hitPoints,
@@ -100,29 +100,29 @@ describe(POST, () => {
     expect(Number(second?.at) - Number(first?.at)).toBe(3000);
   });
 
-  test("leaves out a grimoire that belongs to another account", async () => {
+  test("leaves out a goal that belongs to another account", async () => {
     const { her, otherData } = await twoUsers();
-    const { id: grimoireId } = await otherData.grimoire();
+    const { id: goalId } = await otherData.goal();
     await sendEntries(
-      { msAgo: 0, item: { kind: "view", route: "/", grimoireId } },
+      { msAgo: 0, item: { kind: "view", route: "/", goalId } },
       {
         msAgo: 0,
-        item: { kind: "action", action: "form.abandon", grimoireId },
+        item: { kind: "action", action: "form.abandon", goalId },
       },
     );
 
-    await expect(viewsOf(her.id)).resolves.toMatchObject([{ route: "/", grimoireId: null }]);
+    await expect(viewsOf(her.id)).resolves.toMatchObject([{ route: "/", goalId: null }]);
     await expect(actionsOf(her.id)).resolves.toMatchObject([
-      { action: "form.abandon", grimoireId: null },
+      { action: "form.abandon", goalId: null },
     ]);
   });
 
   test("saves an abandoned form as a browser action", async () => {
     const { her, herData } = await twoUsers();
-    const { id: grimoireId } = await herData.grimoire();
+    const { id: goalId } = await herData.goal();
     await sendEntries({
       msAgo: 0,
-      item: { kind: "action", action: "quick-add.abandon", grimoireId },
+      item: { kind: "action", action: "quick-add.abandon", goalId },
     });
 
     await expect(actionsOf(her.id)).resolves.toMatchObject([
@@ -130,7 +130,7 @@ describe(POST, () => {
         action: "quick-add.abandon",
         outcome: "abandoned",
         source: "browser",
-        grimoireId,
+        goalId,
         count: 1,
         durationMs: null,
       },
@@ -266,7 +266,7 @@ describe(POST, () => {
   });
 
   test.each([
-    ["a path", { kind: "view", route: "/grimoires/1234" }],
+    ["a path", { kind: "view", route: "/goals/1234" }],
     ["a page title", { kind: "view", route: "/", title: "Home" }],
     ["an unknown kind", { kind: "click" }],
     ["a server action", { kind: "action", action: "task.add" }],

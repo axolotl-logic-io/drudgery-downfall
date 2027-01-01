@@ -1,6 +1,6 @@
 import { asc, eq } from "drizzle-orm";
 import type { User } from "@/domain/features/accounts/user.ts";
-import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { Goal } from "@/domain/features/goals/goal.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { getDb } from "@/server/shared/db/client.ts";
@@ -28,7 +28,7 @@ function taskIdentity(task: Task): {
 /** Stores past check-offs. Each hits the monster that the user fought then. */
 async function checkOffAt(
   user: User,
-  grimoire: Grimoire,
+  goal: Goal,
   task: { readonly id: Task["id"]; readonly number: number },
   ...moments: readonly CheckOff[]
 ): Promise<void> {
@@ -52,7 +52,7 @@ async function checkOffAt(
       userId: user.id,
       event: "checking-off",
       checkOffCadence: moment.cadence,
-      grimoireId: grimoire.id,
+      goalId: goal.id,
       source: String(task.number),
       gainedAt: moment.at,
       recordedAt: moment.at,

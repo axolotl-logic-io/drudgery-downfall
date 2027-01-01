@@ -4,16 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type JSX, type MouseEvent, useRef, useState } from "react";
-import type { ListPassage } from "@/domain/features/passages/passage.ts";
+import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
 import type {
-  QuickAddGrimoire,
-  QuickAddGrimoires,
+  QuickAddGoal,
+  QuickAddGoals,
   QuickAddRequest,
-  SavedQuickAdd,
 } from "@/domain/features/quick-add/quick-add.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
+import { NEW_GOAL_PATH } from "@/shared/constants/routes.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
 import { StepDialog } from "@/web/base/dialog-steps.tsx";
@@ -24,15 +23,12 @@ import { QUICK_ADD_STEPS, type QuickAddStep } from "@/web/features/quick-add/qui
 import { answer } from "@/web/shared/answer.ts";
 import { type ActionOutcome, useAction } from "@/web/shared/use-action.ts";
 
-const GRIMOIRE_PATH = /^\/grimoires\/(?<grimoireId>[^/]+)$/u;
+const GOAL_PATH = /^\/goals\/(?<goalId>[^/]+)(?:\/[^/]+)?$/u;
 
-function chosenGrimoire(
-  grimoires: readonly QuickAddGrimoire[],
-  pathname: string,
-): GrimoireId | undefined {
-  const { grimoireId } = GRIMOIRE_PATH.exec(pathname)?.groups ?? {};
-  const current = grimoires.find(({ id }) => id === grimoireId);
-  return (current ?? grimoires[0])?.id;
+function chosenGoal(goals: readonly QuickAddGoal[], pathname: string): GoalId | undefined {
+  const { goalId } = GOAL_PATH.exec(pathname)?.groups ?? {};
+  const current = goals.find(({ id }) => id === goalId);
+  return (current ?? goals[0])?.id;
 }
 
 function textField(popup: HTMLElement): HTMLElement | true {
@@ -44,8 +40,8 @@ type QuickAddState =
   | { readonly kind: "loading" }
   | {
       readonly kind: "ready";
-      readonly grimoires: readonly QuickAddGrimoire[];
-      readonly grimoireId: GrimoireId | undefined;
+      readonly goals: readonly QuickAddGoal[];
+      readonly goalId: GoalId | undefined;
     }
   | { readonly kind: "failed"; readonly message: string };
 
@@ -53,14 +49,14 @@ function QuickAdd({
   loadAction,
   saveAction,
 }: {
-  readonly loadAction: () => Promise<ActionResult<QuickAddGrimoires>>;
-  readonly saveAction: (request: QuickAddRequest) => Promise<ActionResult<SavedQuickAdd>>;
+  readonly loadAction: () => Promise<ActionResult<QuickAddGoals>>;
+  readonly saveAction: (request: QuickAddRequest) => Promise<ActionResult<SavedPassageChange>>;
 }): JSX.Element {
   const t = useTranslations();
   const pathname = usePathname();
   const [state, setState] = useState<QuickAddState>({ kind: "closed" });
   const [open, setOpen] = useState(false);
-  const [step, setStep] = useState<QuickAddStep>("task");
+  const [step, setStep] = useState<QuickAddStep>("text");
   const { run, busy, clearNotice } = useAction(t("quickAdd.failed"));
   const returnFocusRef = useRef<HTMLElement | null>(null);
 
@@ -80,7 +76,7 @@ function QuickAdd({
         );
       }
       setState(result);
-      setStep("task");
+      setStep("text");
       setOpen(true);
     }
     async function load(): Promise<void> {
@@ -91,11 +87,11 @@ function QuickAdd({
         show({ kind: "failed", message: loaded.text });
         return;
       }
-      const { grimoires } = loaded;
+      const { goals } = loaded;
       show({
         kind: "ready",
-        grimoires,
-        grimoireId: chosenGrimoire(grimoires, pathname),
+        goals,
+        goalId: chosenGoal(goals, pathname),
       });
     }
     setState({ kind: "loading" });
@@ -103,7 +99,7 @@ function QuickAdd({
   }
   function didSave(
     request: QuickAddRequest,
-    outcome: ActionOutcome<SavedQuickAdd>,
+    outcome: ActionOutcome<SavedPassageChange>,
   ): Promise<boolean> {
     return run(() => saveAction(request), outcome);
   }
@@ -112,21 +108,6 @@ function QuickAdd({
   }
   function closeDialog(): void {
     setOpen(false);
-  }
-  function keepPassage(grimoireId: GrimoireId, passage: ListPassage): void {
-    setState((current) => {
-      if (current.kind !== "ready") {
-        return current;
-      }
-      return {
-        ...current,
-        grimoires: current.grimoires.map((grimoire) =>
-          grimoire.id === grimoireId
-            ? { ...grimoire, passages: [...grimoire.passages, passage] }
-            : grimoire,
-        ),
-      };
-    });
   }
   const frame = {
     title: t("quickAdd.heading"),
@@ -138,20 +119,20 @@ function QuickAdd({
     finalFocus: restoreFocus,
   };
   let dialog: JSX.Element;
-  if (state.kind === "ready" && state.grimoires.length > 0) {
+  if (state.kind === "ready" && state.goals.length > 0) {
     let back: { label: string; run: () => void } | undefined;
-    if (step === "grimoire") {
+    if (step === "goal") {
       back = {
-        label: t("quickAdd.back.grimoire"),
+        label: t("quickAdd.back.goal"),
         run: (): void => {
-          setStep("task");
+          setStep("text");
         },
       };
-    } else if (step === "passage") {
+    } else if (step === "collection") {
       back = {
-        label: t("quickAdd.back.passage"),
+        label: t("quickAdd.back.collection"),
         run: (): void => {
-          setStep("grimoire");
+          setStep("goal");
         },
       };
     }
@@ -160,16 +141,15 @@ function QuickAdd({
         {...frame}
         noticeBelow={true}
         label={t("quickAdd.steps")}
-        steps={[t("taskWords.task"), t("passages.fields.grimoire"), t("passages.fields.passage")]}
+        steps={[t("quickAdd.text"), t("passages.fields.goal"), t("passages.fields.collection")]}
         current={QUICK_ADD_STEPS.indexOf(step)}
         back={back}
       >
         <QuickAddForm
-          grimoires={state.grimoires}
-          initialGrimoireId={state.grimoireId}
+          goals={state.goals}
+          initialGoalId={state.goalId}
           step={step}
           onStep={setStep}
-          onPassageMade={keepPassage}
           onSave={didSave}
           clearNotice={clearNotice}
           busy={busy}
@@ -182,12 +162,12 @@ function QuickAdd({
         {state.kind === "failed" && <Alert>{state.message}</Alert>}
         {state.kind === "ready" && (
           <Notice>
-            {t("quickAdd.noGrimoires", {
-              page: t("grimoiresPage.name"),
-              button: t("newGrimoire.open"),
+            {t("quickAdd.noGoals", {
+              page: t("goalsPage.name"),
+              button: t("newGoal.open"),
             })}{" "}
-            <Link href={GRIMOIRES_PATH} onClick={closeDialog}>
-              {t("quickAdd.noGrimoiresLink", { page: t("grimoiresPage.name") })}
+            <Link href={NEW_GOAL_PATH} onClick={closeDialog}>
+              {t("quickAdd.noGoalsLink", { page: t("goalsPage.name") })}
             </Link>
           </Notice>
         )}

@@ -1,41 +1,32 @@
-import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { DAYS_PER_WEEK, MONTHS_PER_YEAR, WEEKS_PER_YEAR } from "@/shared/constants/time.ts";
 
-const DAYS_PER_AVERAGE = 30;
-const MONTHS_PER_QUARTER = 3;
+const DAYS_PER_YEAR = 365;
+const DAYS_PER_MONTH = 30;
+const DAYS_PER_QUARTER = 91;
 
-const YEAR_PERIODS: Readonly<Record<Cadence, number>> = {
-  daily: WEEKS_PER_YEAR * DAYS_PER_WEEK,
-  weekly: WEEKS_PER_YEAR,
-  monthly: MONTHS_PER_YEAR,
-};
+/** The days that the weekday circles cover: 52 of each weekday. */
+const YEAR_DAYS: number = WEEKS_PER_YEAR * DAYS_PER_WEEK;
+
+/** The days after it was done that a task stays in the Consistency Monitor. */
+const DONE_TASK_DAYS = 7;
 
 interface AverageSpan {
-  /** The periods in the average's unit: a week, a month or a quarter. */
+  /** The days in the average's unit. */
   readonly perUnit: number;
-  /** The latest periods that the average covers. */
+  /** The latest days that the average covers. */
   readonly over: number;
-  /** The periods that each point on the line covers. */
+  /** The days that each point on the line covers. */
   readonly smooth: number;
 }
 
-const AVERAGES: Readonly<Record<Cadence, AverageSpan>> = {
-  daily: {
-    perUnit: DAYS_PER_WEEK,
-    over: DAYS_PER_AVERAGE,
-    smooth: DAYS_PER_WEEK,
+const AVERAGES = {
+  day: { perUnit: 1, over: DAYS_PER_MONTH, smooth: DAYS_PER_WEEK },
+  week: { perUnit: DAYS_PER_WEEK, over: DAYS_PER_MONTH, smooth: DAYS_PER_WEEK },
+  month: {
+    perUnit: DAYS_PER_YEAR / MONTHS_PER_YEAR,
+    over: DAYS_PER_QUARTER,
+    smooth: DAYS_PER_MONTH,
   },
-  weekly: { perUnit: WEEKS_PER_YEAR / MONTHS_PER_YEAR, over: 13, smooth: 4 },
-  monthly: {
-    perUnit: MONTHS_PER_QUARTER,
-    over: MONTHS_PER_YEAR,
-    smooth: MONTHS_PER_QUARTER,
-  },
-};
+} as const satisfies Record<string, AverageSpan>;
 
-/** The periods that the longest line needs, and the unfinished one. */
-const RECENT_PERIODS: number = Math.max(
-  ...Object.values(AVERAGES).map(({ over, smooth }) => over + smooth),
-);
-
-export { AVERAGES, RECENT_PERIODS, YEAR_PERIODS };
+export { AVERAGES, DAYS_PER_MONTH, DONE_TASK_DAYS, YEAR_DAYS };

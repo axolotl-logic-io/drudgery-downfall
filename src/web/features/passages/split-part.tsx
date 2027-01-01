@@ -8,8 +8,8 @@ import { FIELD_CONTROL } from "@/web/base/field-control-classes.ts";
 import { Alert } from "@/web/base/form-message.tsx";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { useFieldIds } from "@/web/base/use-field-ids.ts";
+import type { itemWords } from "@/web/features/passages/item-words.ts";
 import type { Part, SplitParts } from "@/web/features/passages/use-split-parts.ts";
-import type { itemWords } from "@/web/shared/features/passages/item-words.ts";
 import { formatCount } from "@/web/shared/utils/count.ts";
 
 function SplitPart({

@@ -3,24 +3,24 @@
 // that it reads instead.
 
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { isNextServer } from "@/server/shared/env.ts";
 
 const READ_STALE_SECONDS = 300;
 const READ_REVALIDATE_SECONDS = 3600;
 // Next's limit for one cache entry.
 const MAX_TAGS = 128;
-const WIDE_READ_TAG = "wide-grimoire-reads";
+const WIDE_READ_TAG = "wide-goal-reads";
 
 function accountTag(user: UserId): string {
   return `account:${user}`;
 }
 
-function grimoireTag(grimoire: GrimoireId): string {
-  return `grimoire:${grimoire}`;
+function goalTag(goal: GoalId): string {
+  return `goal:${goal}`;
 }
 
-type OwnRead = "timer" | "home-pins" | "skirmish-pins" | "grimoire-pins" | "snoozes" | "user";
+type OwnRead = "timer" | "home-pins" | "skirmish-pins" | "goal-pins" | "snoozes" | "user";
 
 function ownReadTag(user: UserId, read: OwnRead): string {
   return `${read}:${user}`;
@@ -40,12 +40,12 @@ interface KeptRead {
 
 function keepTagged(
   own: readonly string[],
-  grimoires: readonly GrimoireId[],
+  goals: readonly GoalId[],
   secondsLeft: number | undefined,
 ): void {
-  const tags = new Set([...own, ...grimoires.map(grimoireTag)]);
+  const tags = new Set([...own, ...goals.map(goalTag)]);
   if (tags.size > MAX_TAGS) {
-    // Every change to an account or a grimoire expires the wide reads too.
+    // Every change to an account or a goal expires the wide reads too.
     cacheTag(...own.slice(0, MAX_TAGS - 1), WIDE_READ_TAG);
   } else {
     cacheTag(...tags);
@@ -63,22 +63,22 @@ function keepTagged(
 
 function keepRead(
   user: UserId,
-  grimoires: readonly GrimoireId[],
+  goals: readonly GoalId[],
   { secondsLeft, ownReads = [] }: KeptRead = {},
 ): void {
   if (isNextServer()) {
     const own = [accountTag(user), ...ownReads.map((read) => ownReadTag(user, read))];
-    keepTagged(own, grimoires, secondsLeft);
+    keepTagged(own, goals, secondsLeft);
   }
 }
 
 function keepSharedRead(
   people: readonly UserId[],
-  grimoires: readonly GrimoireId[],
+  goals: readonly GoalId[],
   secondsLeft: number,
 ): void {
   if (isNextServer()) {
-    keepTagged(people.map(accountTag), grimoires, secondsLeft);
+    keepTagged(people.map(accountTag), goals, secondsLeft);
   }
 }
 
@@ -98,18 +98,18 @@ function tagUserRead(user: UserId): void {
 
 interface Changed {
   readonly accounts?: readonly UserId[];
-  readonly grimoires?: readonly GrimoireId[];
+  readonly goals?: readonly GoalId[];
   /** Accounts whose own details changed, such as their name. */
   readonly users?: readonly UserId[];
 }
 
 // Next allows updateTag only in Server Actions, and route handlers call this
 // too.
-function expireReads({ accounts = [], grimoires = [], users = [] }: Changed): void {
+function expireReads({ accounts = [], goals = [], users = [] }: Changed): void {
   if (!isNextServer()) {
     return;
   }
-  const tags = new Set([...accounts.map(accountTag), ...grimoires.map(grimoireTag)]);
+  const tags = new Set([...accounts.map(accountTag), ...goals.map(goalTag)]);
   if (tags.size > 0) {
     tags.add(WIDE_READ_TAG);
   }

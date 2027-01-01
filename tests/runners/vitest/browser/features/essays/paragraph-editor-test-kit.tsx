@@ -1,12 +1,12 @@
 import type { ComponentProps, JSX } from "react";
-import { sampleGrimoireId, samplePassageId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { sampleGoalId, samplePassageId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import type { ParagraphEditorView, ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import { ParagraphEditor } from "@/web/features/essays/paragraph-editor.tsx";
 
 type EditorProps = ComponentProps<typeof ParagraphEditor>;
 
 const ESSAY_ADDRESS = {
-  grimoireId: sampleGrimoireId(),
+  goalId: sampleGoalId(),
   essayId: samplePassageId(),
 };
 const ESSAY_TITLE = "Rivers Remembered";

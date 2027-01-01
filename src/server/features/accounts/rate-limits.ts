@@ -12,7 +12,7 @@ import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { rateLimits } from "@/server/shared/db/tables/rate-limits.ts";
 import { verifications } from "@/server/shared/db/tables/sessions.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
-import { INVITATIONS_PER_HOUR } from "@/shared/constants/grimoires.ts";
+import { INVITATIONS_PER_HOUR } from "@/shared/constants/goals.ts";
 import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
 
 interface RateLimit {
@@ -29,7 +29,7 @@ const ADDRESS_AND_CLIENT_LIMIT: RateLimit = { requests: 3, windowMinutes: 15 };
 const ADDRESS_LIMIT: RateLimit = { requests: 10, windowMinutes: 15 };
 const CLIENT_LIMIT: RateLimit = { requests: 20, windowMinutes: 60 };
 const INVITATION_LIMIT: NamedLimit = {
-  name: "grimoire-invitation",
+  name: "goal-invitation",
   requests: INVITATIONS_PER_HOUR,
   windowMinutes: 60,
 };

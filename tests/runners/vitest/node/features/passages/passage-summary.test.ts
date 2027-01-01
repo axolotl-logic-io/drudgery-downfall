@@ -3,12 +3,12 @@ import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
-import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
-import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import { GOAL_ID } from "@/domain/shared/ids.ts";
+import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import type { PassageSummary } from "@/shared/features/passages/passage-summary.ts";
 import { passageSize } from "@/web/features/passages/passage-summary.ts";
 
-const GRIMOIRE = GRIMOIRE_ID.parse("3f6c2a1e-8b4d-4c5e-9f0a-1b2c3d4e5f60");
+const GOAL = GOAL_ID.parse("3f6c2a1e-8b4d-4c5e-9f0a-1b2c3d4e5f60");
 const TASKS = PASSAGE_ID.parse("1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d");
 const IDEAS = PASSAGE_ID.parse("2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e");
 const QUOTES = PASSAGE_ID.parse("3c4d5e6f-7a8b-4c9d-8e1f-2a3b4c5d6e7f");
@@ -30,12 +30,12 @@ const OTHER_QUOTE = sampleTask({
 const QUOTES_FOLIO: PassageSummary = {
   passage: samplePassage({ id: QUOTES, name: "Quotes" }),
   content: { kind: "list", contents: [OPEN_QUOTE, OTHER_QUOTE] },
-  href: grimoirePath(GRIMOIRE, QUOTES),
+  href: goalPath(GOAL, QUOTES),
 };
 const TASKS_FOLIO: PassageSummary = {
   passage: samplePassage({ id: TASKS, name: "Tasks" }),
   content: { kind: "list", contents: [DONE_TASK] },
-  href: grimoirePath(GRIMOIRE, TASKS),
+  href: goalPath(GOAL, TASKS),
 };
 const ESSAY_FOLIO: PassageSummary = {
   passage: samplePassage({
@@ -43,7 +43,7 @@ const ESSAY_FOLIO: PassageSummary = {
     name: "Last Bottle of Beer on the Wall",
     type: "essay",
   }),
-  href: grimoirePath(GRIMOIRE, IDEAS),
+  href: goalPath(GOAL, IDEAS),
   content: {
     kind: "essay",
     essay: { words: 44, paragraphs: 1, sections: ["Third places"] },

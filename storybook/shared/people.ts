@@ -1,11 +1,11 @@
-import type { GrimoirePeople } from "@/domain/features/grimoires/membership.ts";
+import type { GoalPeople } from "@/domain/features/goals/membership.ts";
 import { USER_ID } from "@/domain/shared/ids.ts";
 
 const OWNER_ID = USER_ID.parse("00000000-0000-4000-8000-000000000561");
 const MEMBER_ID = USER_ID.parse("00000000-0000-4000-8000-000000000562");
 const INVITED_ID = USER_ID.parse("00000000-0000-4000-8000-000000000563");
 
-const SHARED_PEOPLE: GrimoirePeople = {
+const SHARED_PEOPLE: GoalPeople = {
   owner: { id: OWNER_ID, displayName: "Ada Lovelace" },
   members: [
     {

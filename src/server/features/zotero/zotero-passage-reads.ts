@@ -24,6 +24,8 @@ const REFERENCE_FIELDS = {
 const ZOTERO_FIELDS = {
   collectionName: zoteroPassages.collectionName,
   checkable: zoteroPassages.checkable,
+  /** The days of the week that someone means to read on. */
+  workDays: passages.days,
   syncedAt: zoteroPassages.syncedAt,
   unavailable: zoteroPassages.unavailable,
   lastSyncProblem: zoteroPassages.lastSyncProblem,
@@ -47,7 +49,7 @@ function zoteroColumn(user: UserId): SQL<ZoteroRow | null> {
     .where(
       and(
         eq(zoteroPassages.passageId, passages.id),
-        eq(zoteroPassages.grimoireId, passages.grimoireId),
+        eq(zoteroPassages.goalId, passages.goalId),
         zoteroPassageOpenTo(user),
       ),
     );

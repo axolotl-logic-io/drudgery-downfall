@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { listGrimoires } from "#tests/runners/vitest/server/shared/grimoire-list-test-kit.ts";
+import { listGoals } from "#tests/runners/vitest/server/shared/goal-list-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import {
   findUserByEmail,
@@ -28,7 +28,7 @@ describe("sign in link", () => {
     requireTestCondition(account !== undefined, "The invited account was saved");
 
     expect(account.accountState).toBe("invited");
-    await expect(listGrimoires(account.id)).resolves.toStrictEqual([]);
+    await expect(listGoals(account.id)).resolves.toStrictEqual([]);
     await expect(readSignInLink(tokenOf(link), new Date())).resolves.toStrictEqual({
       needsName: true,
     });

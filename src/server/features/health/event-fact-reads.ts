@@ -2,7 +2,7 @@ import { and, eq, getTableColumns, gte, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import { CHECK_OFF_HEALING } from "@/data/features/health/health.ts";
 import type { Healing, RecordedEvent } from "@/domain/features/health/health.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
 import { writingEssay } from "@/server/features/essays/word-gains.ts";
 import { type AccountFacts, recordedKind } from "@/server/features/health/account-fact-reads.ts";
 import { ME } from "@/server/features/health/account-parts.ts";
@@ -13,7 +13,7 @@ import { events, sharedHealing } from "@/server/shared/db/tables/events.ts";
 interface EventFacts {
   readonly events: readonly RecordedEvent[];
   readonly healing: readonly Healing[];
-  readonly grimoireIds: readonly GrimoireId[];
+  readonly goalIds: readonly GoalId[];
 }
 
 const EVENT_FIELDS = {
@@ -21,8 +21,8 @@ const EVENT_FIELDS = {
   event: sql`${events.event}`.mapWith(recordedKind),
   source: events.source,
   cadence: events.checkOffCadence,
-  grimoireId: events.grimoireId,
-  earnedGrimoireId: events.earnedGrimoireId,
+  goalId: events.goalId,
+  earnedGoalId: events.earnedGoalId,
   earnedSource: events.earnedSource,
   gainedAt: events.gainedAt,
   recordedAt: events.recordedAt,
@@ -56,25 +56,25 @@ function eventsColumn(user: UserRef): SQL<readonly EventRow[]> {
 function eventFactsOf(rows: readonly EventRow[], { timeZone, open }: AccountFacts): EventFacts {
   const own: RecordedEvent[] = [];
   const healing: Healing[] = [];
-  const grimoireIds: GrimoireId[] = [];
+  const goalIds: GoalId[] = [];
   for (const row of rows) {
-    const { id, event, grimoireId, cadence, gainedAt, recordedAt } = row;
+    const { id, event, goalId, cadence, gainedAt, recordedAt } = row;
     if (event === undefined) {
       continue;
     }
-    if (grimoireId !== null) {
-      grimoireIds.push(grimoireId);
+    if (goalId !== null) {
+      goalIds.push(goalId);
     }
     if (row.received) {
       healing.push({ at: recordedAt, amount: CHECK_OFF_HEALING });
       continue;
     }
-    let { grimoireId: scope, source } = row;
+    let { goalId: scope, source } = row;
     if (row.earnedSource !== null) {
-      scope = row.earnedGrimoireId;
+      scope = row.earnedGoalId;
       source = row.earnedSource;
     }
-    const grimoireTimeZone: string | undefined = scope === null ? undefined : open.get(scope);
+    const goalTimeZone: string | undefined = scope === null ? undefined : open.get(scope);
     own.push({
       id,
       event,
@@ -83,11 +83,11 @@ function eventFactsOf(rows: readonly EventRow[], { timeZone, open }: AccountFact
       cadence: cadence ?? undefined,
       gainedAt,
       recordedAt,
-      timeZone: grimoireTimeZone ?? timeZone,
-      open: grimoireTimeZone !== undefined,
+      timeZone: goalTimeZone ?? timeZone,
+      open: goalTimeZone !== undefined,
     });
   }
-  return { events: own, healing, grimoireIds };
+  return { events: own, healing, goalIds };
 }
 
 export { eventFactsOf, eventsColumn };

@@ -9,7 +9,7 @@ import {
   sentItems,
   serverAnswers,
 } from "#tests/runners/vitest/browser/features/analytics/usage-test-kit.ts";
-import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
+import { FOX_GOAL } from "#tests/runners/vitest/browser/shared/goal-samples.ts";
 import { quickAdd } from "#tests/runners/vitest/browser/shared/parts/quick-add/browser.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
@@ -48,14 +48,14 @@ describe("leaving a form", () => {
     expect(sentBodies(requests).join("")).not.toContain(SECRET);
   });
 
-  test("names the grimoire that the form was in, for a page that Next hides", async () => {
+  test("names the goal that the form was in, for a page that Next hides", async () => {
     const address = location.href;
     onTestFinished(() => {
       history.replaceState(history.state, "", address);
     });
     const requests = serverAnswers(true);
     hidePage();
-    history.replaceState(history.state, "", `/grimoires/${FOX_GRIMOIRE.id}`);
+    history.replaceState(history.state, "", `/goals/${FOX_GOAL.id}`);
     const screen = await renderInSite(<ClosingForm staysMounted={true} />);
     await note.fill(SECRET);
     await close.click();
@@ -68,7 +68,7 @@ describe("leaving a form", () => {
         {
           kind: "action",
           action: "form.abandon",
-          grimoireId: FOX_GRIMOIRE.id,
+          goalId: FOX_GOAL.id,
         },
       ]);
   });
@@ -133,18 +133,19 @@ test("tells quick add from other forms", async () => {
     <QuickAdd
       loadAction={vi.fn().mockResolvedValue({
         kind: "saved",
-        grimoires: [
+        goals: [
           {
-            id: FOX_GRIMOIRE.id,
-            name: FOX_GRIMOIRE.name,
-            sharing: FOX_GRIMOIRE.sharing,
+            id: FOX_GOAL.id,
+            name: FOX_GOAL.name,
+            sharing: FOX_GOAL.sharing,
             passages: [
               {
                 id: PASSAGE_ID.parse("6b778253-0b8a-4c2f-9072-3768bccb3e56"),
-                name: "Plans",
+                name: null,
                 type: "task",
               },
             ],
+            labels: [],
           },
         ],
       })}
@@ -158,7 +159,7 @@ test("tells quick add from other forms", async () => {
     </>,
   );
   await quickAdd.open();
-  await quickAdd.toPassages(SECRET);
+  await quickAdd.toCollections(SECRET);
   await quickAdd.closeButton().click();
 
   await expect

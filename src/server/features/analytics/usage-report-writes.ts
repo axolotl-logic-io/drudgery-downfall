@@ -10,8 +10,8 @@ import { saveLater } from "@/server/shared/analytics/save-later.ts";
 import { usageWrite } from "@/server/shared/analytics/tracking-write.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
-import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
-import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
+import { goalOpenTo } from "@/server/shared/db/owner-scope.ts";
+import { goals } from "@/server/shared/db/tables/goals.ts";
 import { skirmishes } from "@/server/shared/db/tables/skirmishes.ts";
 import { actionEvents, pageSpeeds, pageViews } from "@/server/shared/db/tables/usage-events.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
@@ -69,11 +69,11 @@ function whereAllowed(user: UserId): SQL {
     for key share of ${users}`;
 }
 
-// The browser can name any grimoire. One that this account can't open leaves
-// the column empty. The lock keeps the grimoire until the row is saved.
-function sentGrimoire(user: UserId): SQL {
-  return sql`(select ${grimoires.id} from ${grimoires}
-    where ${grimoires.id} = sent.grimoire_id and ${grimoireOpenTo(user)}
+// The browser can name any goal. One that this account can't open leaves
+// the column empty. The lock keeps the goal until the row is saved.
+function sentGoal(user: UserId): SQL {
+  return sql`(select ${goals.id} from ${goals}
+    where ${goals.id} = sent.goal_id and ${goalOpenTo(user)}
     for key share)`;
 }
 
@@ -99,19 +99,17 @@ async function insertViews(
   fight: FightSnapshot,
 ): Promise<void> {
   const sent = listed(
-    views.map(
-      ({ at, grimoireId, route }) => sql`(${at}, ${grimoireId ?? null}::uuid, ${route}::text)`,
-    ),
+    views.map(({ at, goalId, route }) => sql`(${at}, ${goalId ?? null}::uuid, ${route}::text)`),
   );
   await tx.execute(sql`
     insert into ${pageViews} (
-      at, page_load_id, user_id, grimoire_id, route, device, release,
+      at, page_load_id, user_id, goal_id, route, device, release,
       ${FIGHT_COLUMNS}
     )
-    select sent.at, ${pageLoadId}::uuid, ${users.id}, ${sentGrimoire(user)},
+    select sent.at, ${pageLoadId}::uuid, ${users.id}, ${sentGoal(user)},
       sent.route, ${device}, ${readReleaseIfSet() ?? null},
       ${fightValues(fight)}
-    from ${users} cross join ${sent} as sent (at, grimoire_id, route)
+    from ${users} cross join ${sent} as sent (at, goal_id, route)
     ${whereAllowed(user)}
   `);
 }
@@ -123,19 +121,17 @@ async function insertAbandoned(
   fight: FightSnapshot,
 ): Promise<void> {
   const sent = listed(
-    actions.map(
-      ({ at, grimoireId, action }) => sql`(${at}, ${grimoireId ?? null}::uuid, ${action}::text)`,
-    ),
+    actions.map(({ at, goalId, action }) => sql`(${at}, ${goalId ?? null}::uuid, ${action}::text)`),
   );
   await tx.execute(sql`
     insert into ${actionEvents} (
-      at, last_at, user_id, grimoire_id, source, action, outcome, release,
+      at, last_at, user_id, goal_id, source, action, outcome, release,
       ${FIGHT_COLUMNS}
     )
-    select sent.at, sent.at, ${users.id}, ${sentGrimoire(user)}, 'browser',
+    select sent.at, sent.at, ${users.id}, ${sentGoal(user)}, 'browser',
       sent.action, 'abandoned', ${readReleaseIfSet() ?? null},
       ${fightValues(fight)}
-    from ${users} cross join ${sent} as sent (at, grimoire_id, action)
+    from ${users} cross join ${sent} as sent (at, goal_id, action)
     ${whereAllowed(user)}
   `);
 }

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
-import { GRIMOIRE_ID, USER_ID } from "@/domain/shared/ids.ts";
+import { GOAL_ID, USER_ID } from "@/domain/shared/ids.ts";
 import { authSecret } from "@/server/features/accounts/better-auth.ts";
 import { addressHmac } from "@/server/features/accounts/rate-limit-keys.ts";
 import { signRemovedNote } from "@/server/features/essays/removed-note.ts";
@@ -61,7 +61,7 @@ describe("values derived from the session secret", () => {
     const { signature } = signRemovedNote(
       USER_ID.parse("018f0000-0000-7000-8000-000000000001"),
       {
-        grimoireId: GRIMOIRE_ID.parse("018f0000-0000-7000-8000-000000000002"),
+        goalId: GOAL_ID.parse("018f0000-0000-7000-8000-000000000002"),
         essayId: PASSAGE_ID.parse("018f0000-0000-7000-8000-000000000003"),
       },
       {

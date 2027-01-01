@@ -13,12 +13,12 @@ import {
   type TallyChange,
 } from "@/domain/features/tallies/tally.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
-import { GRIMOIRE_ID, type GrimoireId } from "@/domain/shared/ids.ts";
+import { GOAL_ID, type GoalId } from "@/domain/shared/ids.ts";
 import { type TallyRefusal, writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
 import { AMOUNT_DECIMAL_PLACES, AMOUNT_WHOLE_DIGITS } from "@/shared/constants/tallies.ts";
 
 const INCREMENT_REQUEST = z.object({
-  grimoireId: GRIMOIRE_ID,
+  goalId: GOAL_ID,
   id: TASK_ID,
   amount: TALLY_AMOUNT,
 });
@@ -26,7 +26,7 @@ const INCREMENT_REQUEST = z.object({
 const UNDO_REQUEST = INCREMENT_REQUEST.extend({ date: z.iso.date() });
 
 const SET_REQUEST = z.object({
-  grimoireId: GRIMOIRE_ID,
+  goalId: GOAL_ID,
   id: TASK_ID,
   date: z.iso.date(),
   total: TALLY_AMOUNT,
@@ -39,11 +39,11 @@ const MESSAGES = {
 
 async function saveTallyDay(
   { t, user, record, refuse }: UserActionContext,
-  grimoireId: GrimoireId,
+  goalId: GoalId,
   change: TallyChange & { readonly id: TaskId },
 ): Promise<ActionResult<SavedTallyDay>> {
   record.at({ taskId: change.id });
-  const result = await writeTallyDay(user.id, grimoireId, change);
+  const result = await writeTallyDay(user.id, goalId, change);
   if (result.kind === "saved") {
     return result;
   }
@@ -60,8 +60,8 @@ const incrementTallyAction: UserAction<
   ActionResult<SavedTallyDay>
 > = userAction(
   { name: "tally.add", schema: INCREMENT_REQUEST, isCombined: true, ...MESSAGES },
-  (context, { grimoireId, ...change }) =>
-    saveTallyDay(context, grimoireId, { ...change, kind: "increment" }),
+  (context, { goalId, ...change }) =>
+    saveTallyDay(context, goalId, { ...change, kind: "increment" }),
 );
 
 const undoIncrementAction: UserAction<
@@ -69,8 +69,8 @@ const undoIncrementAction: UserAction<
   ActionResult<SavedTallyDay>
 > = userAction(
   { name: "tally.undo-add", schema: UNDO_REQUEST, ...MESSAGES },
-  (context, { grimoireId, ...change }) =>
-    saveTallyDay(context, grimoireId, { ...change, kind: "undo-increment" }),
+  (context, { goalId, ...change }) =>
+    saveTallyDay(context, goalId, { ...change, kind: "undo-increment" }),
 );
 
 const setTallyDayAction: UserAction<
@@ -78,8 +78,7 @@ const setTallyDayAction: UserAction<
   ActionResult<SavedTallyDay>
 > = userAction(
   { name: "tally.set-day", schema: SET_REQUEST, ...MESSAGES },
-  (context, { grimoireId, ...change }) =>
-    saveTallyDay(context, grimoireId, { ...change, kind: "set" }),
+  (context, { goalId, ...change }) => saveTallyDay(context, goalId, { ...change, kind: "set" }),
 );
 
 export { incrementTallyAction, setTallyDayAction, undoIncrementAction };

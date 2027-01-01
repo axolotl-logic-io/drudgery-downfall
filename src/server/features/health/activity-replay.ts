@@ -2,7 +2,7 @@ import { inArray, type SQL, sql, type WithSubquery } from "drizzle-orm";
 import { alias, QueryBuilder } from "drizzle-orm/pg-core";
 import type { ActivityReplay } from "@/domain/features/health/health.ts";
 import type { FighterId, StayResult } from "@/domain/features/skirmishes/skirmish.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { replayActivity } from "@/rules/features/health/health.ts";
 import {
   ACTIVE_ESSAYS_COLUMN,
@@ -39,7 +39,7 @@ interface ReplayRead extends ActivityReplay {
   readonly now: Date;
   /** Finished stays in correspondence fights whose result isn't stored yet. */
   readonly unsavedResults: readonly { readonly id: FighterId; readonly result: StayResult }[];
-  readonly grimoireIds: readonly GrimoireId[];
+  readonly goalIds: readonly GoalId[];
   readonly secondsLeft: number;
 }
 
@@ -69,7 +69,7 @@ function replayOf(user: UserId, row: Facts): ReplayRead {
   const account = accountFactsOf(row.account, row.counts, row.open, row.activeEssays);
   const { now, open } = account;
   const skirmishes = joinedSkirmishes(row.skirmishes, user, now);
-  const { grimoireIds, healing, ...recorded } = eventFactsOf(row.events, account);
+  const { goalIds, healing, ...recorded } = eventFactsOf(row.events, account);
   const midnights = [account.timeZone, ...open.values()].map((zone) =>
     startOfDate(addDays(localDate(now, zone), 1), zone).getTime(),
   );
@@ -96,7 +96,7 @@ function replayOf(user: UserId, row: Facts): ReplayRead {
         return saved === null && result !== undefined ? [{ id, result }] : [];
       }),
     ),
-    grimoireIds: [...new Set([...open.keys(), ...grimoireIds])],
+    goalIds: [...new Set([...open.keys(), ...goalIds])],
     secondsLeft: Math.max(1, Math.floor(millisecondsLeft / MS_PER_SECOND)),
   };
 }

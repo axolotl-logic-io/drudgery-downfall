@@ -4,7 +4,7 @@ import { Heading, TextLink } from "@/web/base/typography.tsx";
 
 const meta = preview.meta({
   component: TextLink,
-  args: { href: "/grimoires", children: "Open Grimoires" },
+  args: { href: "/goals", children: "Open Goals" },
 });
 
 export const NextLink = meta.story({});
@@ -24,7 +24,7 @@ export const HeadingSection = meta.story({
 export const HeadingPage = meta.story({
   render: () => (
     <Heading as="h1" size="page">
-      Grimoires
+      Goals
     </Heading>
   ),
 });

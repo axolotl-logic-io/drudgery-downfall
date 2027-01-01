@@ -88,7 +88,7 @@ async function writeOutline<T extends { readonly kind: string }>(
   if (result.kind === "saved") {
     expireReads({
       accounts: [user, ...affected],
-      grimoires: isChanged ? [address.grimoireId] : [],
+      goals: isChanged ? [address.goalId] : [],
     });
   }
   return result;

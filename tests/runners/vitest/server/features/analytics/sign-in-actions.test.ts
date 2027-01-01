@@ -3,7 +3,7 @@ import { afterTasksDone } from "#tests/runners/vitest/server/shared/after-test-k
 import { testClientAddress } from "#tests/runners/vitest/server/shared/client-address-test-kit.ts";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import { formOf } from "#tests/runners/vitest/server/shared/form-test-kit.ts";
-import { emailedInvitationToken } from "#tests/runners/vitest/server/shared/grimoire-members-test-kit.ts";
+import { emailedInvitationToken } from "#tests/runners/vitest/server/shared/goal-members-test-kit.ts";
 import {
   expectRedirect,
   redirectOf,
@@ -21,12 +21,12 @@ import {
   emailedLoginToken,
 } from "#tests/runners/vitest/server/shared/sign-in-link-test-kit.ts";
 import { failStatements } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
-import { accountOf, ownerWithTwoGrimoires } from "#tests/shared/stored-members-test-kit.ts";
+import { accountOf, ownerWithTwoGoals } from "#tests/shared/stored-members-test-kit.ts";
 import { endRateLimitWindowsFor } from "#tests/shared/test-database/rate-limit-test-kit.ts";
 import { testAddress, testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { requestSignInLinkAction } from "@/actions/features/accounts/request-sign-in-link-action.ts";
-import { HOME_PATH, SIGN_IN_LINK_PATH } from "@/shared/constants/routes.ts";
+import { HOME_PATH, NEW_GOAL_PATH, SIGN_IN_LINK_PATH } from "@/shared/constants/routes.ts";
 
 const IDLE = { kind: "idle" } as const;
 const LONG = 500;
@@ -162,21 +162,21 @@ describe("continuing from an emailed link", () => {
       signedOutCount("account.finish-signup", "refused"),
     ).resolves.toBeGreaterThanOrEqual(before + REFUSED_NAMES.length);
 
-    await expectRedirect(() => continueSignInAction(continueForm(token, MARKED)), HOME_PATH);
+    await expectRedirect(() => continueSignInAction(continueForm(token, MARKED)), NEW_GOAL_PATH);
 
     await expect(takeSavedActions(await accountOf(email))).resolves.toStrictEqual([
       savedAction("account.finish-signup", "saved"),
     ]);
   });
 
-  test("saves the grimoire that an invitation opened, for the invited person", async () => {
-    const { owner, first } = await ownerWithTwoGrimoires();
+  test("saves the goal that an invitation opened, for the invited person", async () => {
+    const { owner, first } = await ownerWithTwoGoals();
     const user = await testUser();
     const token = await emailedInvitationToken(owner, first.id, user.email);
     await redirectOf(() => continueSignInAction(continueForm(token)));
 
     await expect(takeSavedActions(user)).resolves.toStrictEqual([
-      savedAction("account.sign-in", "saved", null, { grimoireId: first.id }),
+      savedAction("account.sign-in", "saved", null, { goalId: first.id }),
     ]);
     await expect(takeSavedActions(owner)).resolves.toStrictEqual([]);
   });

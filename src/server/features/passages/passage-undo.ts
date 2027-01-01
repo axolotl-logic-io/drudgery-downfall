@@ -18,11 +18,7 @@ import { saveEndedFights } from "@/server/features/skirmishes/ended-stays.ts";
 import { settleSkirmish } from "@/server/features/skirmishes/skirmish-hits.ts";
 import { unsavedFighters } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
-import {
-  lockedGrimoires,
-  type PassageAddress,
-  peopleOf,
-} from "@/server/shared/db/grimoire-write-lock.ts";
+import { lockedGoals, type PassageAddress, peopleOf } from "@/server/shared/db/goal-write-lock.ts";
 import { passageChanges } from "@/server/shared/db/tables/passage-changes.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
@@ -40,21 +36,21 @@ interface LockedChange {
 async function lockChange(
   tx: Transaction,
   user: UserId,
-  { grimoireId, passageId }: PassageAddress,
+  { goalId, passageId }: PassageAddress,
   version: number,
 ): Promise<LockedChange | undefined> {
   const isChange = and(
     eq(passageChanges.passageId, passageId),
     eq(passageChanges.version, version),
   );
-  const grimoire = lockedGrimoires(tx, user, [grimoireId]);
+  const goal = lockedGoals(tx, user, [goalId]);
   const [row] = await tx
-    .with(grimoire)
+    .with(goal)
     .select({
       id: passageChanges.id,
       inverse: passageChanges.inverse,
       fighters: unsavedFighters(sql`
-        ${peopleOf([grimoireId])}
+        ${peopleOf([goalId])}
         union all
         select (person #>> '{}')::uuid from (
           select jsonb_path_query(${passageChanges.inverse}, '$.*.userId')
@@ -63,8 +59,8 @@ async function lockChange(
         ) as check_off (person)
       `),
     })
-    .from(grimoire)
-    .innerJoin(passages, eq(passages.grimoireId, grimoire.id))
+    .from(goal)
+    .innerJoin(passages, eq(passages.goalId, goal.id))
     .innerJoin(passageChanges, eq(passageChanges.passageId, passages.id))
     .where(isChange)
     .for("no key update", { of: [passages, passageChanges] });

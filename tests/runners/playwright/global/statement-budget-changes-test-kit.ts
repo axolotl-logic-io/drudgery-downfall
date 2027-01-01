@@ -21,18 +21,19 @@ import {
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { savedPassage, type TestData } from "#tests/shared/test-database/data-test-kit.ts";
+import { type TestData, testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
+import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
-import { bookBib, zoteroGrimoire } from "#tests/shared/zotero/zotero-test-kit.ts";
+import { bookBib, zoteroGoal } from "#tests/shared/zotero/zotero-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
-import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
+import type { PassageAddress } from "@/server/shared/db/goal-write-lock.ts";
 import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
-import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { startFightPath } from "@/shared/features/skirmishes/skirmish-path.ts";
 import { essayPath, paragraphPath } from "@/web/shared/features/essays/essay-path.ts";
-import { fillEssay, fillTasks, LARGE } from "./seeded-site-test-kit.ts";
+import { fillEssay, LARGE } from "./seeded-site-test-kit.ts";
 
 const CHANGE_LIMIT = 3;
 // Saving what someone did, after the answer.
@@ -90,24 +91,18 @@ function squareChange(name: "check-off-task" | "uncheck-task"): ChangeRow {
   };
 }
 
+/** The goal's tasks come with it, from `largeTestData`. */
 async function largeTaskPassage({ account, testData }: Setup): Promise<PassageAddress> {
-  const { id: grimoireId } = await testData.grimoire("Delta history");
-  const { id: passageId } = await savedPassage(account.id, grimoireId, {
-    type: "task",
-    name: "Rivers",
-  });
-  const address = { grimoireId, passageId };
-  await fillTasks(account, address, LARGE);
-  return address;
+  const { id: goalId } = await testData.goal("Delta history");
+  const {
+    tasks: { id: passageId },
+  } = await startingPassages(account.id, goalId);
+  return { goalId, passageId };
 }
 
 async function largeEssay({ account, testData }: Setup): Promise<EssayAddress> {
-  const { id: grimoireId } = await testData.grimoire("Delta history");
-  const { id: essayId } = await savedPassage(account.id, grimoireId, {
-    type: "essay",
-    name: "Rivers",
-  });
-  const address = { grimoireId, essayId };
+  const { id: goalId } = await testData.goal("Delta history");
+  const address = await testEssay(account.id, goalId, "Rivers");
   await fillEssay(account, address, LARGE);
   return address;
 }
@@ -119,7 +114,7 @@ async function saveParagraph(setup: Setup): Promise<Perform> {
   await fillEditable(field, "The river rose.");
   return async (): Promise<void> => {
     await click(page.getByRole(...named("button", t("essay.save"))));
-    const count = LARGE.tasksInEachPassage + 1;
+    const count = LARGE.items + 1;
     await expect(page.getByText(t("essay.paragraphPlace", { place: count, count }))).toBeVisible();
   };
 }
@@ -140,18 +135,20 @@ async function addEssayNote(setup: Setup): Promise<Perform> {
 
 async function pinPassage(setup: Setup): Promise<Perform> {
   const { page, account } = setup;
-  const { grimoireId } = await largeTaskPassage(setup);
-  await logIn(page, account, grimoirePath(grimoireId));
+  const { goalId } = await largeTaskPassage(setup);
+  const name = "Rivers";
+  await testEssay(account.id, goalId, name);
+  await logIn(page, account, goalPath(goalId));
   return async (): Promise<void> => {
-    await click(page.getByRole(...named("button", t("grimoireOverview.pin", { name: "Rivers" }))));
-    await expect(page.getByRole(...named("heading", "Rivers"))).toBeVisible();
+    await click(page.getByRole(...named("button", t("goalOverview.pin", { name }))));
+    await expect(page.getByRole(...named("heading", name))).toBeVisible();
   };
 }
 
 async function removeTask(setup: Setup): Promise<Perform> {
   const { page, account } = setup;
-  const { grimoireId, passageId } = await largeTaskPassage(setup);
-  await logIn(page, account, grimoirePath(grimoireId, passageId));
+  const { goalId, passageId } = await largeTaskPassage(setup);
+  await logIn(page, account, goalPath(goalId, passageId));
   const task = "Water the ferns 1";
   const actions = page.getByRole(...named("button", t("passages.actions", { text: task })));
   await click(actions);
@@ -168,7 +165,7 @@ async function uncheckDuringFight(setup: Setup): Promise<Perform> {
 
 async function startFight(setup: Setup): Promise<Perform> {
   const { page, account, testData } = setup;
-  await testData.task(await testData.grimoire(), "Stretch");
+  await testData.task(await testData.goal(), "Stretch");
   await logIn(page, account, startFightPath("correspondence", GNOME.id));
   return async (): Promise<void> => {
     await click(page.getByRole(...named("button", t("skirmish.start"))));
@@ -188,11 +185,11 @@ async function setName({ page, account }: Setup): Promise<Perform> {
 }
 
 async function syncZotero({ page, account }: Setup): Promise<Perform> {
-  const { grimoireId, passageId } = await zoteroGrimoire(account, {
+  const { goalId, passageId } = await zoteroGoal(account, {
     items: [{ bib: bookBib("Roe", "Ferns") }],
     checkable: true,
   });
-  await logIn(page, account, grimoirePath(grimoireId, passageId));
+  await logIn(page, account, goalPath(goalId, passageId));
   return (): Promise<void> => syncZoteroPassage(page);
 }
 
@@ -230,7 +227,13 @@ const CHANGE_ROWS: readonly ChangeRow[] = [
   { name: "remove a task", prepare: removeTask },
   pageChange("increment-tally"),
   pageChange("quick-add-task"),
-  pageChange("start-grimoire"),
+  {
+    ...pageChange("start-goal"),
+    exception: {
+      limit: 4,
+      reason: "it fills the goal only once the limit on active goals lets it start",
+    },
+  },
   pageChange("start-timer"),
   {
     name: "save a paragraph",

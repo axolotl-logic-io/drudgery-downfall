@@ -3,7 +3,7 @@ import { BackLink } from "@/web/base/back-link.tsx";
 
 const meta = preview.meta({
   component: BackLink,
-  args: { href: "/grimoires", children: "Grimoires" },
+  args: { href: "/goals", children: "Goals" },
 });
 
 export const Default = meta.story({});

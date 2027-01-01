@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { expect, test } from "vitest";
-import { readGrimoireTallies } from "#tests/shared/test-database/page-reads-test-kit.ts";
+import { readGoalTallies } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
@@ -9,11 +9,11 @@ import { addDays } from "@/shared/local-date.ts";
 import { increment, tallyOf, writing } from "./tally-test-kit.ts";
 
 test("undoing an increment takes the amount off the day it was counted on, after changes since and after midnight", async () => {
-  const { owner, grimoire, words } = await writing();
-  const today = (await readGrimoireTallies(owner.id, grimoire.id))?.today ?? "";
+  const { owner, goal, words } = await writing();
+  const today = (await readGoalTallies(owner.id, goal.id))?.today ?? "";
   const yesterday = addDays(today, -1);
   function undo(date: string): ReturnType<typeof writeTallyDay> {
-    return writeTallyDay(owner.id, grimoire.id, {
+    return writeTallyDay(owner.id, goal.id, {
       kind: "undo-increment",
       id: words.id,
       date,
@@ -21,7 +21,7 @@ test("undoing an increment takes the amount off the day it was counted on, after
     });
   }
 
-  await expect(increment(owner.id, grimoire.id, words.id, "2.5")).resolves.toStrictEqual({
+  await expect(increment(owner.id, goal.id, words.id, "2.5")).resolves.toStrictEqual({
     kind: "saved",
     date: today,
   });
@@ -30,19 +30,19 @@ test("undoing an increment takes the amount off the day it was counted on, after
     .update(tallyDays)
     .set({ localDate: yesterday })
     .where(eq(tallyDays.taskId, words.id));
-  await writeTallyDay(owner.id, grimoire.id, {
+  await writeTallyDay(owner.id, goal.id, {
     kind: "set",
     id: words.id,
     date: yesterday,
     total: "10",
   });
-  await increment(owner.id, grimoire.id, words.id, "4");
+  await increment(owner.id, goal.id, words.id, "4");
 
   await expect(undo(yesterday)).resolves.toStrictEqual({
     kind: "saved",
     date: yesterday,
   });
-  expect((await tallyOf(owner, grimoire))?.days).toStrictEqual([
+  expect((await tallyOf(owner, goal))?.days).toStrictEqual([
     { date: yesterday, total: "7.500000" },
     { date: today, total: "4.000000" },
   ]);

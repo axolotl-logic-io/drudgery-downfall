@@ -10,8 +10,8 @@ async function readActivityNow(user: UserId): Promise<Activity> {
   return await withAppErrors(
     "readActivityNow",
     async () => {
-      const { activity, grimoireIds, secondsLeft } = await replayFrom(getDb(), user, {});
-      keepRead(user, grimoireIds, { secondsLeft });
+      const { activity, goalIds, secondsLeft } = await replayFrom(getDb(), user, {});
+      keepRead(user, goalIds, { secondsLeft });
       return activity;
     },
     user,
@@ -28,7 +28,7 @@ async function readActivitiesNow(
     const reads = [...replays.values()];
     keepSharedRead(
       people,
-      reads.flatMap(({ grimoireIds }) => grimoireIds),
+      reads.flatMap(({ goalIds }) => goalIds),
       Math.min(...reads.map(({ secondsLeft }) => secondsLeft)),
     );
     return new Map([...replays].map(([user, { activity }]) => [user, activity]));

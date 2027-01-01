@@ -1,7 +1,7 @@
 import { type Locator, page } from "vitest/browser";
 import { sitePanel } from "#tests/runners/vitest/browser/shared/parts/site-panel/browser.ts";
 import { click, shown } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import { quickAddPassageName } from "#tests/shared/parts/quick-add/names.ts";
+import { quickAddCollectionName } from "#tests/shared/parts/quick-add/names.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import type { ListPassageKind } from "@/domain/features/passages/passage.ts";
@@ -16,39 +16,34 @@ function dialog(): Locator {
 }
 
 function text(): Locator {
-  return dialog().getByRole(...named("textbox", t("taskWords.task")));
+  return dialog().getByRole(...named("textbox", t("quickAdd.text")));
 }
 
-function repeat(choice: Cadence | "oneOff"): Locator {
-  const name = choice === "oneOff" ? t("cadence.oneOff") : t(`cadence.${choice}.label`);
+function howOften(cadence: Cadence): Locator {
+  return dialog().getByRole(...named("radio", t(`schedule.per.${cadence}`)));
+}
+
+function collection(kind: ListPassageKind): Locator {
+  return dialog().getByRole(...named("radio", quickAddCollectionName(kind)));
+}
+
+function label(): Locator {
+  return dialog().getByRole(...named("combobox", t("labels.field")));
+}
+
+function goal(name: string): Locator {
   return dialog().getByRole(...named("radio", name));
 }
 
-function passage(name: string, type: ListPassageKind = "task"): Locator {
-  return dialog().getByRole(...named("radio", quickAddPassageName(name, type)));
+function toGoalButton(): Locator {
+  return dialog().getByRole(...named("button", t("quickAdd.toGoal")));
 }
 
-function newPassage(): Locator {
-  return dialog().getByRole(...named("radio", t("quickAdd.newPassage")));
+function toCollectionButton(): Locator {
+  return dialog().getByRole(...named("button", t("quickAdd.toCollection")));
 }
 
-function newPassageName(): Locator {
-  return dialog().getByRole(...named("textbox", t("passages.fields.name")));
-}
-
-function grimoire(name: string): Locator {
-  return dialog().getByRole(...named("radio", name));
-}
-
-function toGrimoireButton(): Locator {
-  return dialog().getByRole(...named("button", t("quickAdd.toGrimoire")));
-}
-
-function toPassageButton(): Locator {
-  return dialog().getByRole(...named("button", t("quickAdd.toPassage")));
-}
-
-function backButton(step: "grimoire" | "passage"): Locator {
+function backButton(step: "goal" | "collection"): Locator {
   return dialog().getByRole(...named("button", t(`quickAdd.back.${step}`)));
 }
 
@@ -66,19 +61,19 @@ async function open(): Promise<void> {
   await shown(dialog());
 }
 
-async function toPassages(value: string): Promise<void> {
+async function toCollections(value: string): Promise<void> {
   await text().fill(value);
-  await click(toGrimoireButton());
-  await click(toPassageButton());
+  await click(toGoalButton());
+  await click(toCollectionButton());
   await shown(submitButton());
 }
 
-async function savedTo(passageName: string, grimoireName: string): Promise<void> {
+async function savedTo(kind: ListPassageKind, goalName: string): Promise<void> {
   await shown(
     dialog()
       .getByRole("status")
       .filter({
-        hasText: t("quickAdd.savedToPassage", { passage: passageName, grimoire: grimoireName }),
+        hasText: t("quickAdd.saved", { collection: t(`passages.kinds.${kind}`), goal: goalName }),
       }),
   );
 }
@@ -86,19 +81,18 @@ async function savedTo(passageName: string, grimoireName: string): Promise<void>
 const quickAdd = {
   backButton,
   closeButton,
+  collection,
   dialog,
-  grimoire,
-  newPassage,
-  newPassageName,
+  goal,
+  howOften,
+  label,
   open,
-  passage,
-  repeat,
   savedTo,
   submitButton,
   text,
-  toGrimoireButton,
-  toPassageButton,
-  toPassages,
+  toGoalButton,
+  toCollectionButton,
+  toCollections,
   trigger,
 };
 

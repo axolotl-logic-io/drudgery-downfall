@@ -29,7 +29,7 @@ function newDay(): Date {
 }
 
 const BREADCRUMBS: ErrorReport["breadcrumbs"] = [
-  { kind: "page", at: "2026-11-03T12:00:00Z", route: "/grimoires" },
+  { kind: "page", at: "2026-11-03T12:00:00Z", route: "/goals" },
 ];
 
 function report(name: string, more: Partial<ErrorReport> = {}): ErrorReport {
@@ -60,7 +60,7 @@ describe(saveError, () => {
     await saveError(report(name, { account }));
     await saveError(report(name));
     await saveError(report(name, { route: "/settings" }));
-    await saveError(report(name, { operation: "savePassage" }));
+    await saveError(report(name, { operation: "changeEssay" }));
     const rows = await savedErrors(name);
 
     expect(rows).toHaveLength(4);
@@ -177,18 +177,18 @@ describe(insertErrors, () => {
     );
   });
 
-  test("keeps only a grimoire that the account can open", async () => {
+  test("keeps only a goal that the account can open", async () => {
     const name = newErrorName();
     const { her, herData, other } = await twoUsers();
-    const { id: grimoireId } = await herData.grimoire();
+    const { id: goalId } = await herData.goal();
     await insert(
-      ...[her.id, other.id, undefined].map((account) => counted(name, { account, grimoireId })),
+      ...[her.id, other.id, undefined].map((account) => counted(name, { account, goalId })),
     );
     const saved = new Map(
-      (await savedErrors(name)).map(({ event }) => [event.userId, event.grimoireId]),
+      (await savedErrors(name)).map(({ event }) => [event.userId, event.goalId]),
     );
 
-    expect(saved.get(her.id)).toBe(grimoireId);
+    expect(saved.get(her.id)).toBe(goalId);
     expect(saved.get(other.id)).toBeNull();
     expect(saved.get(null)).toBeNull();
   });

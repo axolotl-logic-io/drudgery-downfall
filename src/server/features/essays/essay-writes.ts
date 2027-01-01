@@ -14,7 +14,7 @@ import { activeOutline, insertion, type StoredNode } from "@/server/features/ess
 import { type EssayWrite, essayScope } from "@/server/features/essays/essay-scope.ts";
 import { wordWrites } from "@/server/features/essays/essay-word-writes.ts";
 import { saveEndedFights } from "@/server/features/skirmishes/ended-stays.ts";
-import { lockPassage } from "@/server/shared/db/grimoire-write-lock.ts";
+import { lockPassage } from "@/server/shared/db/goal-write-lock.ts";
 import { integersById } from "@/server/shared/db/integers-by-id.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { saveChange, type WriteResult } from "@/server/shared/db/save-change.ts";
@@ -157,10 +157,10 @@ async function changeOutline(
 }
 
 function removeEssay(user: UserId, address: EssayAddress): Promise<WriteResult> {
-  const { grimoireId, essayId } = address;
-  const changed = { grimoires: [grimoireId] };
+  const { goalId, essayId } = address;
+  const changed = { goals: [goalId] };
   return saveChange({ name: "removeEssay", user, changed }, async (tx): Promise<WriteResult> => {
-    const locked = await lockPassage(tx, user, { grimoireId, passageId: essayId });
+    const locked = await lockPassage(tx, user, { goalId, passageId: essayId });
     if (locked === undefined) {
       return { kind: "missing" };
     }

@@ -1,7 +1,7 @@
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { ImportProblem, SyncProblem } from "@/domain/features/zotero/zotero.ts";
 import type { Clock } from "@/domain/shared/clock.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { inWorksCitedOrder } from "@/server/features/zotero/api/works-cited.ts";
 import { ZoteroError } from "@/server/features/zotero/api/zotero-error.ts";
 import { readCollectionWithItems } from "@/server/features/zotero/api/zotero-library.ts";
@@ -73,11 +73,11 @@ async function readCollection(
 
 async function syncZoteroPassage(
   owner: UserId,
-  grimoireId: GrimoireId,
+  goalId: GoalId,
   passageId: PassageId,
   now: Clock = systemNow,
 ): Promise<WriteResult<"missing" | "already-syncing" | SyncProblem>> {
-  const held = await beginZoteroSync(owner, { grimoireId, passageId });
+  const held = await beginZoteroSync(owner, { goalId, passageId });
   if (typeof held === "string") {
     if (held === "missing") {
       expireReads({ accounts: [owner] });
@@ -107,11 +107,15 @@ async function syncZoteroPassage(
 
 async function importZoteroCollection(
   owner: UserId,
-  grimoireId: GrimoireId,
-  source: { readonly collectionKey: string; readonly checkable: boolean },
+  goalId: GoalId,
+  source: {
+    readonly collectionKey: string;
+    readonly checkable: boolean;
+    readonly days?: readonly number[] | undefined;
+  },
   now: Clock = systemNow,
 ): Promise<AddedPassage | { readonly kind: "problem"; readonly problem: ImportProblem }> {
-  const connection = await readImportConnection(owner, grimoireId);
+  const connection = await readImportConnection(owner, goalId);
   if (connection === "missing") {
     return { kind: "missing" };
   }
@@ -129,7 +133,7 @@ async function importZoteroCollection(
     return { kind: "problem", problem: found };
   }
   const { items = [] } = found;
-  return insertZoteroPassage(owner, grimoireId, {
+  return insertZoteroPassage(owner, goalId, {
     ...source,
     ...found,
     items,

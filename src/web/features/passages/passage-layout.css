@@ -6,6 +6,6 @@
   --grid-template-columns-split-part: var(--target-size) minmax(0, 1fr) var(--target-size);
 }
 
-@utility grimoire-card-passage-heading {
+@utility goal-card-passage-heading {
   font-variant: small-caps;
 }

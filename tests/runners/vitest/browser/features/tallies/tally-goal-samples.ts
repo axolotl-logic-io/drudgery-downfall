@@ -1,0 +1,35 @@
+import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import { TASK_ID } from "@/domain/features/passages/task.ts";
+import type { TallyGoal } from "@/domain/features/tallies/tally.ts";
+
+const WORDS = "Words written";
+const BOOKS = "Books read";
+const TALLY_PASSAGE_ID = PASSAGE_ID.parse("2f7d0c1e-5a3b-4c6d-8e9f-0a1b2c3d4e5f");
+const WORDS_ID = TASK_ID.parse("9c1d2e3f-4a5b-4c6d-9e7f-8a9b0c1d2e3f");
+const BOOKS_ID = TASK_ID.parse("3e4f5a6b-7c8d-4e9f-8a0b-1c2d3e4f5a6b");
+
+const TALLY_GOAL: TallyGoal = {
+  today: "2026-11-24",
+  tallies: [
+    {
+      id: WORDS_ID,
+      passageId: TALLY_PASSAGE_ID,
+      text: WORDS,
+      days: [
+        { date: "2026-11-21", total: "-12.000000" },
+        { date: "2026-11-23", total: "1500.500000" },
+        { date: "2026-11-24", total: "250.000000" },
+      ],
+      sum: "4738.500000",
+    },
+    {
+      id: BOOKS_ID,
+      passageId: TALLY_PASSAGE_ID,
+      text: BOOKS,
+      days: [],
+      sum: "0",
+    },
+  ],
+};
+
+export { BOOKS, TALLY_GOAL, TALLY_PASSAGE_ID, WORDS, WORDS_ID };

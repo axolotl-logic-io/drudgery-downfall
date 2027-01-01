@@ -8,6 +8,7 @@ interface TaskText {
   readonly invalid: string | undefined;
   readonly problem: string | undefined;
   readonly setProblem: Refuse;
+  readonly clearProblem: () => void;
   readonly inputRef: RefObject<HTMLInputElement | null>;
   readonly write: (event: ChangeEvent<HTMLInputElement>) => void;
   readonly check: () => string | undefined;
@@ -47,6 +48,7 @@ function useTaskText(validate: ValidateText, initial = ""): TaskText {
     invalid,
     problem,
     setProblem,
+    clearProblem: clearProblems,
     inputRef,
     write,
     check,

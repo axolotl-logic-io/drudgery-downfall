@@ -6,7 +6,7 @@ import {
   FERN,
   SKETCH,
   SKETCH_ID,
-} from "#tests/runners/vitest/browser/shared/streak-grimoire-samples.ts";
+} from "#tests/runners/vitest/browser/shared/streak-goal-samples.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { ratePairAction } from "@/actions/features/priorities/priority-actions.ts";

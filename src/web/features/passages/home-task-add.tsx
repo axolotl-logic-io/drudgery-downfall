@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { type JSX, useState } from "react";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import { Button } from "@/web/base/button.tsx";
-import { SelectControl } from "@/web/base/field.tsx";
+import { SelectField } from "@/web/base/field.tsx";
 import type { Refuse, TaskDraft } from "@/web/features/passages/task-draft.ts";
 import { type ValidateText, validateTaskText } from "@/web/features/passages/task-editor.ts";
 import { TaskFormDialog } from "@/web/features/passages/task-form-dialog.tsx";
@@ -26,10 +26,10 @@ function HomeTaskAdd({
   if (passage === undefined) {
     return null;
   }
-  const { id: passageId, grimoireId, grimoireName, name } = passage;
+  const { id: passageId, goalId, goalName } = passage;
   return (
     <TaskFormDialog
-      label={t("taskWords.task")}
+      label={t("habitWords.task")}
       validate={validate}
       blocked={busy}
       cancelLabel={t("home.cancel")}
@@ -45,32 +45,24 @@ function HomeTaskAdd({
         </Button>
       }
       after={
-        <SelectControl
-          label={t("passages.fields.passage")}
+        <SelectField
+          label={t("passages.fields.goal")}
           disabled={busy}
           onValueChange={setPicked}
           value={passageId}
           options={choices.map((choice) => ({
             value: choice.id,
-            label: t("home.passageName", {
-              grimoire: choice.grimoireName,
-              passage: choice.name,
-            }),
+            label: choice.goalName,
           }))}
         />
       }
-      defaultCadence="daily"
-      offerCadence={true}
-      onSave={(draft: TaskDraft, refuse: Refuse): Promise<boolean> =>
+      kind="habit"
+      onSave={({ text, schedule }: TaskDraft, refuse: Refuse): Promise<boolean> =>
         run(
-          { grimoireId, passageId, change: { kind: "add", ...draft } },
+          { goalId, passageId, change: { kind: "add", text, schedule } },
           {
             formProblem: refuse,
-            status: t("home.taskAdded", {
-              text: draft.text,
-              grimoire: grimoireName,
-              passage: name,
-            }),
+            status: t("home.taskAdded", { text, goal: goalName }),
           },
         )
       }

@@ -1,19 +1,19 @@
 import { describe, expect, test } from "vitest";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import {
-  readGrimoireZoteroReferences,
+  readGoalZoteroReferences,
   readZoteroPassage,
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { steerZotero } from "#tests/shared/zotero/fake-zotero-test-kit.ts";
-import { bookBib, zoteroGrimoire, zoteroPassageOf } from "#tests/shared/zotero/zotero-test-kit.ts";
+import { bookBib, zoteroGoal, zoteroPassageOf } from "#tests/shared/zotero/zotero-test-kit.ts";
 import type { ZoteroReferenceSummary } from "@/domain/features/zotero/zotero-passage.ts";
 import {
   authorsOf,
   editReference,
   move,
   referenceBy,
-  sharedZoteroGrimoire,
+  sharedZoteroGoal,
   sync,
 } from "./zotero-sync-test-kit.ts";
 
@@ -36,46 +36,44 @@ function sections(zotero: { readonly references: readonly ZoteroReferenceSummary
 
 describe("burying Zotero references", () => {
   test("the owner and members share what is buried; no one else can bury", async () => {
-    const { grimoire, member, outsiders } = await sharedZoteroGrimoire({
+    const { goal, member, outsiders } = await sharedZoteroGoal({
       items: FOUR_BOOKS,
     });
-    const { owner } = grimoire;
-    const bronte = await referenceBy(grimoire, "Brontë");
-    const carroll = await referenceBy(grimoire, "Carroll");
-    function overview(): ReturnType<typeof readGrimoireZoteroReferences> {
-      return readGrimoireZoteroReferences(member.id, grimoire.grimoireId);
+    const { owner } = goal;
+    const bronte = await referenceBy(goal, "Brontë");
+    const carroll = await referenceBy(goal, "Carroll");
+    function overview(): ReturnType<typeof readGoalZoteroReferences> {
+      return readGoalZoteroReferences(member.id, goal.goalId);
     }
 
     await expect(
       doesWriteExpireRead(overview, async () => {
-        await expect(
-          editReference(owner, grimoire, bronte, { buried: true }),
-        ).resolves.toStrictEqual({ kind: "saved" });
+        await expect(editReference(owner, goal, bronte, { buried: true })).resolves.toStrictEqual({
+          kind: "saved",
+        });
       }),
     ).resolves.toBe(true);
-    expect(sections(await zoteroPassageOf(member, grimoire))).toStrictEqual({
+    expect(sections(await zoteroPassageOf(member, goal))).toStrictEqual({
       open: ["Austen", "Carroll", "Dickens"],
       buried: ["Brontë"],
     });
-    const references = (await overview()).get(grimoire.passageId) ?? [];
-    expect(sections({ references })).toStrictEqual(
-      sections(await zoteroPassageOf(member, grimoire)),
-    );
-    await expect(editReference(member, grimoire, bronte, { buried: true })).resolves.toStrictEqual({
+    const references = (await overview()).get(goal.passageId) ?? [];
+    expect(sections({ references })).toStrictEqual(sections(await zoteroPassageOf(member, goal)));
+    await expect(editReference(member, goal, bronte, { buried: true })).resolves.toStrictEqual({
       kind: "unchanged",
     });
 
     await expect(
       doesWriteExpireRead(
-        () => zoteroPassageOf(owner, grimoire),
+        () => zoteroPassageOf(owner, goal),
         async () => {
           await expect(
-            editReference(member, grimoire, bronte, { buried: false }),
+            editReference(member, goal, bronte, { buried: false }),
           ).resolves.toStrictEqual({ kind: "saved" });
         },
       ),
     ).resolves.toBe(true);
-    expect(sections(await zoteroPassageOf(owner, grimoire))).toStrictEqual({
+    expect(sections(await zoteroPassageOf(owner, goal))).toStrictEqual({
       open: ["Austen", "Brontë", "Carroll", "Dickens"],
       buried: [],
     });
@@ -83,9 +81,9 @@ describe("burying Zotero references", () => {
     await expect(
       Promise.all(
         outsiders.map(async (outsider) => ({
-          passage: await readZoteroPassage(outsider.id, grimoire.grimoireId, grimoire.passageId),
-          references: await readGrimoireZoteroReferences(outsider.id, grimoire.grimoireId),
-          bury: await editReference(outsider, grimoire, carroll, {
+          passage: await readZoteroPassage(outsider.id, goal.goalId, goal.passageId),
+          references: await readGoalZoteroReferences(outsider.id, goal.goalId),
+          bury: await editReference(outsider, goal, carroll, {
             buried: true,
           }),
         })),
@@ -97,16 +95,16 @@ describe("burying Zotero references", () => {
         bury: { kind: "missing" },
       })),
     );
-    expect(sections(await zoteroPassageOf(owner, grimoire)).buried).toStrictEqual([]);
+    expect(sections(await zoteroPassageOf(owner, goal)).buried).toStrictEqual([]);
   });
 
   test("a reference of another passage is not found", async () => {
     const owner = await testUser();
-    const grimoire = await zoteroGrimoire(owner, { items: FOUR_BOOKS });
-    const other = await zoteroGrimoire(owner, { items: FOUR_BOOKS });
+    const goal = await zoteroGoal(owner, { items: FOUR_BOOKS });
+    const other = await zoteroGoal(owner, { items: FOUR_BOOKS });
 
     await expect(
-      editReference(owner, grimoire, await referenceBy(other, "Austen"), {
+      editReference(owner, goal, await referenceBy(other, "Austen"), {
         buried: true,
       }),
     ).resolves.toStrictEqual({ kind: "missing" });
@@ -115,18 +113,18 @@ describe("burying Zotero references", () => {
 
   test("an unburied reference comes back to its place among the others, as they were reordered", async () => {
     const owner = await testUser();
-    const grimoire = await zoteroGrimoire(owner, { items: FOUR_BOOKS });
-    const austen = await referenceBy(grimoire, "Austen");
-    const bronte = await referenceBy(grimoire, "Brontë");
-    await editReference(owner, grimoire, bronte, { buried: true });
+    const goal = await zoteroGoal(owner, { items: FOUR_BOOKS });
+    const austen = await referenceBy(goal, "Austen");
+    const bronte = await referenceBy(goal, "Brontë");
+    await editReference(owner, goal, bronte, { buried: true });
 
-    await expect(move(owner, grimoire, austen)).resolves.toStrictEqual({ kind: "saved" });
+    await expect(move(owner, goal, austen)).resolves.toStrictEqual({ kind: "saved" });
 
-    await expect(editReference(owner, grimoire, bronte, { buried: false })).resolves.toStrictEqual({
+    await expect(editReference(owner, goal, bronte, { buried: false })).resolves.toStrictEqual({
       kind: "saved",
     });
 
-    expect(sections(await zoteroPassageOf(owner, grimoire)).open).toStrictEqual([
+    expect(sections(await zoteroPassageOf(owner, goal)).open).toStrictEqual([
       "Brontë",
       "Carroll",
       "Dickens",
@@ -138,17 +136,17 @@ describe("burying Zotero references", () => {
 describe("buried references when a Zotero List passage syncs", () => {
   test("a sync keeps a reference buried", async () => {
     const owner = await testUser();
-    const grimoire = await zoteroGrimoire(owner, { items: FOUR_BOOKS });
-    await editReference(owner, grimoire, await referenceBy(grimoire, "Dickens"), { buried: true });
-    await steerZotero(grimoire.username, {
+    const goal = await zoteroGoal(owner, { items: FOUR_BOOKS });
+    await editReference(owner, goal, await referenceBy(goal, "Dickens"), { buried: true });
+    await steerZotero(goal.username, {
       kind: "edit-item",
-      itemKey: grimoire.itemKeys[0] ?? "",
+      itemKey: goal.itemKeys[0] ?? "",
       edit: { bib: bookBib("Dickens, Charles", "Bleak House") },
     });
 
-    await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "saved" });
+    await expect(sync(goal)).resolves.toStrictEqual({ kind: "saved" });
 
-    expect(sections(await zoteroPassageOf(owner, grimoire))).toStrictEqual({
+    expect(sections(await zoteroPassageOf(owner, goal))).toStrictEqual({
       open: ["Austen", "Brontë", "Carroll"],
       buried: ["Dickens"],
     });

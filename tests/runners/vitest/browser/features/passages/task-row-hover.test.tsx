@@ -4,21 +4,26 @@ import { type Locator, page } from "vitest/browser";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { reduceMotion } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import {
-  sampleGrimoireId,
+  sampleGoalId,
   samplePassageId,
   sampleTaskId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
-import { t } from "#tests/shared/site-text.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
+import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { CompactTaskRow } from "@/web/features/passages/compact-task-row.tsx";
 import { TaskRow } from "@/web/features/passages/task-row.tsx";
-import { StreakSquare } from "@/web/features/streaks/streak-square.tsx";
+import { HabitSquare } from "@/web/features/streaks/habit-square.tsx";
 
 const PASSAGE = samplePassage({ id: samplePassageId(), name: "Tasks" });
 const TASK = sampleTask({ id: sampleTaskId(), text: "Renew the passport" });
 const DETAIL = "Travel";
-const SHARED = { task: TASK, passage: PASSAGE, busy: false } as const;
+const SHARED = {
+  task: TASK,
+  passage: PASSAGE,
+  href: goalPath(sampleGoalId(), TASK.id),
+  busy: false,
+} as const;
 
 function didSave(): Promise<boolean> {
   return Promise.resolve(true);
@@ -38,15 +43,7 @@ function row(detail?: ReactNode): ReactNode {
 }
 
 function title(): Locator {
-  return page.getByRole(
-    ...named(
-      "button",
-      t("taskEdit.edit", {
-        label: t("taskWords.editTask"),
-        text: TASK.text,
-      }),
-    ),
-  );
+  return page.getByRole(...named("link", TASK.text));
 }
 
 function checkbox(): Locator {
@@ -77,16 +74,8 @@ describe("hovering a task row", () => {
     { name: "a passage", shown: row() },
     { name: "the Inbox", shown: row(DETAIL) },
     {
-      name: "a grimoire card",
-      shown: (
-        <CompactTaskRow
-          {...SHARED}
-          showNumber={false}
-          card={undefined}
-          onSave={didSave}
-          onEdit={vi.fn<() => void>()}
-        />
-      ),
+      name: "a goal card",
+      shown: <CompactTaskRow {...SHARED} showNumber={false} card={undefined} onSave={didSave} />,
     },
   ])("in $name, only the title or the checkbox under the pointer changes", async ({ shown }) => {
     await reduceMotion();
@@ -106,22 +95,21 @@ describe("hovering a task row", () => {
     expect(boxBorder(checkbox())).not.toBe(border);
   });
 
-  test("a square of a streak changes its border", async () => {
+  test("a square of a habit changes its border", async () => {
     await reduceMotion();
     await renderInSite(
       <table>
         <tbody>
           <tr>
-            <StreakSquare
-              grimoireId={sampleGrimoireId()}
-              number={1}
-              text={TASK.text}
-              cadence="daily"
-              date="2026-04-12"
-              mark="missed"
-              current={false}
-              onMark={vi.fn<() => void>()}
-            />
+            <td>
+              <HabitSquare
+                text={TASK.text}
+                date="2026-04-12"
+                mark="missed"
+                times={0}
+                onAdd={vi.fn<() => void>()}
+              />
+            </td>
           </tr>
         </tbody>
       </table>,

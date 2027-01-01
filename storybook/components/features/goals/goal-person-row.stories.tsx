@@ -1,0 +1,59 @@
+import type { ComponentType, JSX } from "react";
+import { fn, screen } from "storybook/test";
+import preview from "#.storybook/preview.tsx";
+import { MEMBER_ID, OWNER_ID } from "#storybook/shared/people.ts";
+import type { PlayContext } from "#storybook/shared/play-open.ts";
+import { t } from "#tests/shared/site-text.ts";
+import type { GoalPerson } from "@/domain/features/goals/membership.ts";
+import { USER_ID } from "@/domain/shared/ids.ts";
+import { PersonRow } from "@/web/features/goals/goal-person-row.tsx";
+
+const OWNER: GoalPerson = { id: OWNER_ID, displayName: "Ada Lovelace" };
+const MEMBER: GoalPerson = { id: MEMBER_ID, displayName: "Grace Hopper" };
+const INVITED: GoalPerson = {
+  id: USER_ID.parse("00000000-0000-4000-8000-000000000564"),
+  displayName: "mary@example.com",
+};
+
+function listFrame(Story: ComponentType): JSX.Element {
+  return (
+    <ul>
+      <Story />
+    </ul>
+  );
+}
+
+const meta = preview.meta({
+  component: PersonRow,
+  args: {
+    person: MEMBER,
+    role: "member",
+    viewer: OWNER_ID,
+    busy: false,
+    onRemove: fn(),
+  },
+  decorators: [listFrame],
+});
+
+export const Member = meta.story({});
+
+export const Owner = meta.story({ args: { person: OWNER, role: "owner" } });
+
+export const Invited = meta.story({
+  args: { person: INVITED, role: "invited" },
+});
+
+export const Viewer = meta.story({ args: { viewer: MEMBER_ID } });
+
+export const Busy = meta.story({ args: { busy: true } });
+
+export const ConfirmRemoval = meta.story({
+  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
+    await userEvent.click(
+      canvas.getByRole("button", {
+        name: t("goalMembers.removeLabel", { name: MEMBER.displayName }),
+      }),
+    );
+    await screen.findByRole("alertdialog");
+  },
+});

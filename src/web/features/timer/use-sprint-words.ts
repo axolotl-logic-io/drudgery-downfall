@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { readSprintWordsAction } from "@/actions/features/timer/sprint-action.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import type { FollowedTimer, SprintWords } from "@/domain/features/timer/sprints.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { systemNowMs } from "@/shared/clock.ts";
 import { sprintStartMs } from "@/shared/features/timer/schedule.ts";
 import { isSameSchedule } from "@/shared/features/timer/sprints.ts";
@@ -12,7 +12,7 @@ import { whenPageShown } from "@/web/shared/page-shown.ts";
 
 interface SprintRead {
   readonly account: UserId;
-  readonly grimoireId: GrimoireId | undefined;
+  readonly goalId: GoalId | undefined;
   readonly history: readonly FollowedTimer[];
   readonly saved: string;
   readonly day: number;
@@ -23,7 +23,7 @@ interface SprintRead {
 function useSprintWords(
   account: UserId | undefined,
   history: readonly FollowedTimer[] | undefined,
-  grimoireId?: GrimoireId,
+  goalId?: GoalId,
 ): SprintWords | undefined {
   const saved = useSavedWords();
   const [read, setRead] = useState<SprintRead | undefined>(undefined);
@@ -34,7 +34,7 @@ function useSprintWords(
   const doesReadMatch =
     read !== undefined &&
     read.account === account &&
-    read.grimoireId === grimoireId &&
+    read.goalId === goalId &&
     read.history === history;
   if (doesReadMatch) {
     ({ words, dayEndsMs, day: readDay } = read);
@@ -78,12 +78,12 @@ function useSprintWords(
       try {
         const answer = await readSprintWordsAction({
           account: user,
-          grimoireId,
+          goalId,
         });
         if (isCurrent) {
           setRead({
             account: user,
-            grimoireId,
+            goalId,
             history: timers,
             saved,
             day,
@@ -105,7 +105,7 @@ function useSprintWords(
       isCurrent = false;
       stopListening();
     };
-  }, [account, grimoireId, history, saved, day, doesReadMatch, read, readDay]);
+  }, [account, goalId, history, saved, day, doesReadMatch, read, readDay]);
   if (words !== undefined && readDay !== day) {
     return {
       ...words,

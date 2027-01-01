@@ -1,9 +1,11 @@
 import { type SQL, sql } from "drizzle-orm";
+import type { LabelId } from "@/domain/features/passages/label.ts";
 import { LIST_PASSAGE_KIND } from "@/domain/features/passages/passage.ts";
-import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import type { Aim, Schedule } from "@/domain/features/schedules/schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { checkOffDamage } from "@/rules/features/fights/monsters.ts";
-import { newCheckOff, openGrimoire } from "@/server/features/experience/check-off-parts.ts";
+import { newCheckOff, openGoal } from "@/server/features/experience/check-off-parts.ts";
+import { labelNamed } from "@/server/features/passages/label-writes.ts";
 import {
   SAVED_ROW,
   type SavedChange,
@@ -18,76 +20,85 @@ import {
 } from "@/server/features/passages/task-changes.ts";
 import { settleSkirmish, skirmishToHit } from "@/server/features/skirmishes/skirmish-hits.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
-import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
-import { lockPassage, type PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
+import { dateInTimeZone } from "@/server/shared/db/goal-today.ts";
+import { lockPassage, type PassageAddress } from "@/server/shared/db/goal-write-lock.ts";
 import { readStatement } from "@/server/shared/db/read-rows.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
+import { weekdayList } from "@/server/shared/db/weekdays.ts";
+import { FIRST_AIM, FIRST_DAYS } from "@/shared/constants/schedules.ts";
 
 interface QuickAdd {
   readonly kind: "quick-add";
   readonly text: string;
-  readonly cadence?: Cadence | undefined;
+  readonly schedule?: Schedule | undefined;
+  readonly label?: string | null | undefined;
   readonly checkedOff?: boolean | undefined;
 }
 
 interface NewTask {
   readonly text: string;
   readonly hasText: SQL;
-  readonly cadence: Cadence | undefined;
-  readonly isTask: boolean;
+  readonly labelId: LabelId | null;
+  readonly days: readonly number[];
+  /** Only a habit has one. */
+  readonly aim: Aim | undefined;
+  readonly isNumbered: boolean;
   readonly isQuickAdd: boolean;
 }
 
 function insertedTask(
   user: UserId,
   { passageId }: PassageAddress,
-  { text, hasText, cadence, isTask, isQuickAdd }: NewTask,
+  { text, hasText, labelId, days, aim, isNumbered, isQuickAdd }: NewTask,
   { isCheckedOff }: { readonly isCheckedOff: boolean },
 ): SQL {
-  const isRecurring = cadence !== undefined;
+  const isRecurring = aim !== undefined;
   const position = isQuickAdd
     ? sql`coalesce(min(position), 1) - 1`
     : sql`greatest(max(position), -1) + 1`;
   return sql`
     room as (
-      select open_grimoire.id, (
+      select open_goal.id, (
         select ${dateInTimeZone(sql`now()`, sql`time_zone`)}
-        from users where users.id = open_grimoire.user_id
+        from users where users.id = open_goal.user_id
       ) as today
-      from open_grimoire
+      from open_goal
       where not exists (select from tasks where ${hasText})
     ),
     number as (
-      update grimoires
+      update goals
       set next_task_number = next_task_number + 1
-      where id = (select id from room) and ${isTask}::boolean
+      where id = (select id from room) and ${isNumbered}::boolean
       returning next_task_number - 1 as value
     ),
     new_task as (
       insert into tasks (
-        grimoire_id, passage_id, text, task_number, position,
-        recurring, cadence, recurring_since, checked_off, checked_off_on
+        goal_id, passage_id, label_id, text, task_number, position,
+        days, recurring, aim_times, cadence, recurring_since, checked_off, checked_off_on
       )
       select
         id,
         ${passageId},
+        ${labelId}::uuid,
         ${text},
         (select value from number),
         (
           select ${position} from tasks
-          where passage_id = ${passageId} and grimoire_id = room.id
+          where passage_id = ${passageId} and goal_id = room.id
         ),
+        ${weekdayList(days)},
         ${isRecurring},
-        ${cadence ?? "daily"},
+        ${(aim ?? FIRST_AIM).times},
+        ${(aim ?? FIRST_AIM).cadence},
         case when ${isRecurring}::boolean then now() end,
         ${isCheckedOff},
         case when ${isCheckedOff}::boolean then today end
       from room
-      returning id, grimoire_id, ${SAVED_ROW} as saved
+      returning id, goal_id, ${SAVED_ROW} as saved
     ),
     adding as (
-      insert into events (user_id, event, grimoire_id, source)
-      select ${user}::uuid, 'adding', grimoire_id, id::text from new_task
+      insert into events (user_id, event, goal_id, source)
+      select ${user}::uuid, 'adding', goal_id, id::text from new_task
     )
   `;
 }
@@ -98,28 +109,28 @@ async function insertCheckedOff(
   target: PassageAddress,
   task: NewTask,
 ): Promise<SavedChange | "missing"> {
-  const { grimoireId, passageId } = target;
+  const { goalId, passageId } = target;
   const skirmish = await skirmishToHit(tx, user, {
-    damageTo: (monster) => checkOffDamage(monster, task.cadence),
+    damageTo: (monster) => checkOffDamage(monster, task.aim?.cadence),
   });
   const [row] = await readStatement(
     tx,
     { version: sql`version`.mapWith(passages.version) },
     (columns) => sql`
-    with open_grimoire as (
-      ${openGrimoire(user, grimoireId)}
+    with open_goal as (
+      ${openGoal(user, goalId)}
         and not exists (select from tasks where ${task.hasText})
     ),
     ${insertedTask(user, target, task, { isCheckedOff: true })},
     ${newCheckOff(user, {
       source: sql`(select value::text from number)`,
-      cadence: task.cadence,
+      cadence: task.aim?.cadence,
       skirmish,
     })},
     passage as (
       update passages
       set version = version + 2
-      where id = ${passageId} and grimoire_id = (select grimoire_id from new_task)
+      where id = ${passageId} and goal_id = (select goal_id from new_task)
       returning id, version
     ),
     added as (
@@ -158,22 +169,31 @@ async function addTask(
   change: ChangeOf<"add"> | QuickAdd,
 ): Promise<RefusedChange | DuplicateTask | SavedChange> {
   const isQuickAdd = change.kind === "quick-add";
-  const { text, cadence } = change;
+  const { text } = change;
   const passage = await lockPassage(tx, user, target);
   const type = LIST_PASSAGE_KIND.safeParse(passage?.type).data;
-  const isRecurring = cadence !== undefined;
   if (passage === undefined || type === undefined) {
     return "missing";
   }
-  if (isRecurring && type !== "task") {
+  const isHabit = type === "habit";
+  if (change.schedule?.aim !== undefined && !isHabit) {
     return "invalid";
   }
-  if ((isRecurring || isQuickAdd) && passage.status !== "active") {
+  if ((isHabit || isQuickAdd) && passage.status !== "active") {
     return "inactive";
   }
-  const hasText = hasTextIn(target.passageId, [text]);
-  const task = { text, hasText, cadence, isTask: type === "task", isQuickAdd };
-  const isCheckedOff = task.isTask && isQuickAdd && change.checkedOff === true;
+  const labelId = await labelNamed(tx, target.goalId, change.label ?? null);
+  const hasText = hasTextIn({ ...target, labelId }, [text]);
+  const task = {
+    text,
+    hasText,
+    labelId,
+    days: change.schedule?.days ?? FIRST_DAYS[type],
+    aim: isHabit ? (change.schedule?.aim ?? FIRST_AIM) : undefined,
+    isNumbered: type !== "tally",
+    isQuickAdd,
+  };
+  const isCheckedOff = task.isNumbered && isQuickAdd && change.checkedOff === true;
   const saved = isCheckedOff
     ? await insertCheckedOff(tx, user, target, task)
     : await saveTaskChange(tx, user, target, {

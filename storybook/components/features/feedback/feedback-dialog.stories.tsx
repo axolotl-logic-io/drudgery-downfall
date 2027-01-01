@@ -9,7 +9,7 @@ import { FeedbackDialog } from "@/web/features/feedback/feedback-dialog.tsx";
 import { SiteLinks } from "@/web/features/site/page-header.tsx";
 import { SitePanel } from "@/web/features/site/site-panel.tsx";
 
-const TEXT = "Let me sort my grimoires by the date I last opened them.";
+const TEXT = "Let me sort my goals by the date I last opened them.";
 
 const openDialog = playOpen("dialog", t("feedback.panelItem"));
 

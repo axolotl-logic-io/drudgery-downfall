@@ -30,7 +30,7 @@ test.describe("the Fight page", () => {
       page,
       testData,
     }) => {
-      await testData.task(await testData.grimoire(), "Water the plants");
+      await testData.task(await testData.goal(), "Water the plants");
       await logIn(page, account, "/fight");
       await expectFightTrail(page);
       await click(page.getByRole(...named("link", t("fights.chooseMonsterFor", { mode }))));

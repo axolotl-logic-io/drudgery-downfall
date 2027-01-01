@@ -14,7 +14,7 @@ import {
   readWhen,
 } from "@/server/shared/db/read-rows.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
-import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
+import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
@@ -24,11 +24,11 @@ const CREATED_AT = new Date("2026-03-04T05:06:07.089Z");
 
 describe("rows inside a row", () => {
   test.for([
-    [grimoires.id, SAMPLE_ID, SAMPLE_ID],
+    [goals.id, SAMPLE_ID, SAMPLE_ID],
     [passages.name, "Attic", "Attic"],
     [essayWordChanges.wordsBefore, "0", 0],
     [essayWordChanges.endsChange, "true", true],
-    [grimoires.createdAt, CREATED_AT.toISOString(), CREATED_AT],
+    [goals.createdAt, CREATED_AT.toISOString(), CREATED_AT],
     [tallyDays.localDate, "2026-03-04", "2026-03-04"],
     [users.homePins, '["vitals"]', ["vitals"]],
   ] as const)("decode a column as a select does: %#", async ([column, text, value]) => {
@@ -62,29 +62,29 @@ describe("rows inside a row", () => {
 
   test("decode as an ordinary select decodes them", async () => {
     const data = testData(await testUser());
-    const grimoire = await data.grimoire("Cellar", CREATED_AT);
-    const first = await data.task(grimoire, "Sweep", "weekly");
-    const second = await data.task(grimoire, "Lock up");
-    const inGrimoire = eq(tasks.grimoireId, grimoire.id);
+    const goal = await data.goal("Cellar", CREATED_AT);
+    const first = await data.task(goal, "Sweep", "weekly");
+    const second = await data.task(goal, "Lock up");
+    const inGoal = eq(tasks.goalId, goal.id);
     const plain = await getDb()
       .select(TASK_FIELDS)
       .from(tasks)
-      .where(inGrimoire)
+      .where(inGoal)
       .orderBy(tasks.position);
 
     const [read] = await getDb()
       .select({
         built: readRows(TASK_FIELDS, (select) =>
-          select.from(tasks).where(inGrimoire).orderBy(tasks.position),
+          select.from(tasks).where(inGoal).orderBy(tasks.position),
         ),
         written: readRowsSql(
           TASK_FIELDS,
           (columns) =>
-            sql`select ${columns} from ${tasks} where ${inGrimoire} order by ${tasks.position}`,
+            sql`select ${columns} from ${tasks} where ${inGoal} order by ${tasks.position}`,
         ),
       })
-      .from(grimoires)
-      .where(eq(grimoires.id, grimoire.id));
+      .from(goals)
+      .where(eq(goals.id, goal.id));
 
     expect(plain).toStrictEqual([first, second]);
     expect(read).toStrictEqual({ built: plain, written: plain });
@@ -92,27 +92,27 @@ describe("rows inside a row", () => {
 
   test("decode at every depth, and are null where nothing was read", async () => {
     const data = testData(await testUser());
-    const grimoire = await data.grimoire("Attic", CREATED_AT);
-    const task = await data.task(grimoire, "Dust");
+    const goal = await data.goal("Attic", CREATED_AT);
+    const task = await data.task(goal, "Dust");
     const inPassage = eq(tasks.passageId, passages.id);
     const passage = readObject({
       type: passages.type,
       tasks: readRows(TASK_FIELDS, (select) => select.from(tasks).where(inPassage)),
-      madeAt: grimoires.createdAt,
+      madeAt: goals.createdAt,
     });
     const fields = {
       ...PASSAGE_FIELDS,
       found: readWhen(sql`${passages.type} = 'task'`, passage),
       left: readWhen(sql`${passages.type} = 'essay'`, passage),
-      noDate: orNull(sql`null::timestamptz`.mapWith(grimoires.createdAt)),
-      date: orNull(grimoires.createdAt),
+      noDate: orNull(sql`null::timestamptz`.mapWith(goals.createdAt)),
+      date: orNull(goals.createdAt),
     } as const;
 
     const [row, ...others] = await readStatement(
       getDb(),
       fields,
       (columns) => sql`select ${columns} from ${passages}
-        join ${grimoires} on ${grimoires.id} = ${passages.grimoireId}
+        join ${goals} on ${goals.id} = ${passages.goalId}
         where exists (select from ${tasks} where ${inPassage} and ${tasks.id} = ${task.id})`,
     );
 
@@ -127,11 +127,11 @@ describe("rows inside a row", () => {
   });
 
   test("are an empty list when the query finds none", async () => {
-    const grimoire = await testData(await testUser()).grimoire();
+    const goal = await testData(await testUser()).goal();
     const none = readRows(TASK_FIELDS, (select) => select.from(tasks).where(sql`false`));
 
     await expect(
-      getDb().select({ none }).from(grimoires).where(eq(grimoires.id, grimoire.id)),
+      getDb().select({ none }).from(goals).where(eq(goals.id, goal.id)),
     ).resolves.toStrictEqual([{ none: [] }]);
   });
 });

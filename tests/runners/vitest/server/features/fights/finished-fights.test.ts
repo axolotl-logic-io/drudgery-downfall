@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { savedParagraph, testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
+import { savedParagraph } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import {
   type MissedMorning,
   missedMorning,
@@ -8,15 +8,15 @@ import {
 import { fromHome, fromPassage } from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
 import { GNOME, TROGLODYTE } from "#tests/shared/fight-view-test-kit.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
-import { testData } from "#tests/shared/test-database/data-test-kit.ts";
+import { onceA, testData, testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { seedFight, startedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 import { removeEssay } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
-import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
+import { changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
+import { removeFromGoal } from "@/server/features/goals/membership-writes.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { skirmishFighters } from "@/server/shared/db/tables/skirmishes.ts";
@@ -39,13 +39,13 @@ function markYesterday(setup: MissedMorning, isDone: boolean): ReturnType<typeof
 }
 
 async function moveStretch(setup: MissedMorning): Promise<unknown> {
-  const destination = await testData(setup.owner).grimoire("Evening");
+  const destination = await testData(setup.owner).goal("Evening");
   const { tasks } = await startingPassages(setup.owner.id, destination.id);
   return await changeTasks(setup, {
     kind: "move",
     id: setup.stretch.id,
     destination: tasks.id,
-    destinationGrimoire: destination.id,
+    destinationGoal: destination.id,
   });
 }
 
@@ -79,48 +79,47 @@ const PAST_CHANGES: readonly PastChange[] = [
     },
   },
   {
-    change: "a new cadence",
+    change: "a new schedule",
     write: (setup: FinishedFights) =>
       changeTasks(setup, {
         kind: "edit",
         id: setup.stretch.id,
         text: setup.stretch.text,
-        cadence: "monthly",
+        schedule: onceA("monthly"),
       }),
   },
   {
     change: "a task's removal",
     write: (setup: FinishedFights) => changeTasks(setup, { kind: "remove", id: setup.stretch.id }),
   },
-  { change: "a task's move to another grimoire", write: moveStretch },
+  { change: "a task's move to another goal", write: moveStretch },
   {
-    change: "the grimoire's deletion and restoration",
-    write: async ({ owner, grimoire }: FinishedFights) => {
-      await changeGrimoireStatus(owner.id, grimoire.id, "deleted");
-      await changeGrimoireStatus(owner.id, grimoire.id, "active");
+    change: "the goal's deletion and restoration",
+    write: async ({ owner, goal }: FinishedFights) => {
+      await changeGoalStatus(owner.id, goal.id, "deleted");
+      await changeGoalStatus(owner.id, goal.id, "active");
     },
   },
   {
-    change: "the grimoire's deletion",
-    write: ({ owner, grimoire }: FinishedFights) =>
-      changeGrimoireStatus(owner.id, grimoire.id, "deleted"),
+    change: "the goal's deletion",
+    write: ({ owner, goal }: FinishedFights) => changeGoalStatus(owner.id, goal.id, "deleted"),
   },
   {
     change: "the member leaving",
-    write: ({ member, grimoire }: FinishedFights) =>
-      removeFromGrimoire(member.id, {
-        grimoireId: grimoire.id,
+    write: ({ member, goal }: FinishedFights) =>
+      removeFromGoal(member.id, {
+        goalId: goal.id,
         person: member.id,
       }),
   },
   {
     change: "the member leaving and joining again",
-    write: async ({ owner, member, grimoire }: FinishedFights) => {
-      await removeFromGrimoire(member.id, {
-        grimoireId: grimoire.id,
+    write: async ({ owner, member, goal }: FinishedFights) => {
+      await removeFromGoal(member.id, {
+        goalId: goal.id,
         person: member.id,
       });
-      await addMember(owner, grimoire.id, member);
+      await addMember(owner, goal.id, member);
     },
   },
   {
@@ -143,9 +142,9 @@ describe("a finished fight", () => {
   });
 
   test("stays as it was after the removal of the essay that won it", async () => {
-    const { owner, grimoire } = await missedMorning();
+    const { owner, goal } = await missedMorning();
     await seedFight(owner, TROGLODYTE.id, daysFromNow(-1));
-    const address = await testEssay(owner.id, grimoire.id, "River records");
+    const address = await testEssay(owner.id, goal.id, "River records");
     const words = 1000;
     savedParagraph(
       await saveParagraph(

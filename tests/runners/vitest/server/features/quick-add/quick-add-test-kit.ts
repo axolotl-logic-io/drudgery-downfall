@@ -3,19 +3,19 @@ import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { Goal } from "@/domain/features/goals/goal.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 
-async function ownerWithGrimoire(name: string): Promise<{
+async function ownerWithGoal(name: string): Promise<{
   readonly owner: User;
-  readonly grimoire: Grimoire;
+  readonly goal: Goal;
   readonly passageId: PassageId;
 }> {
   const owner = await testUser();
-  const grimoire = await testData(owner).grimoire(name);
-  const { tasks } = await startingPassages(owner.id, grimoire.id);
+  const goal = await testData(owner).goal(name);
+  const { tasks } = await startingPassages(owner.id, goal.id);
   await signIn(owner);
-  return { owner, grimoire, passageId: tasks.id };
+  return { owner, goal, passageId: tasks.id };
 }
 
-export { ownerWithGrimoire };
+export { ownerWithGoal };

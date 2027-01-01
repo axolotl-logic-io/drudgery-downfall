@@ -10,7 +10,7 @@ const MARKS: { readonly [Name in Mark]: Name } = {
   unchecked: "unchecked",
   pending: "pending",
   unadded: "unadded",
-  untracked: "untracked",
+  unscheduled: "unscheduled",
 };
 
 const meta = preview.meta({

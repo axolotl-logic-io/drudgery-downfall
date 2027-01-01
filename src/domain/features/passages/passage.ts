@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ESSAY_WORD_GOAL } from "@/domain/features/essays/essay-goal.ts";
+import { DAYS_FIELD } from "@/domain/features/schedules/schedule.ts";
 import type { SavedAction } from "@/domain/shared/action-result.ts";
 import { oneLine } from "@/domain/shared/one-line-text.ts";
 import type { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
@@ -21,6 +22,7 @@ const LIST_PASSAGE_KIND = z.enum(LIST_PASSAGE_KINDS);
 type ListPassageKind = z.infer<typeof LIST_PASSAGE_KIND>;
 
 const CONTENT_OF: Readonly<Record<PassageKind, "list" | "essay" | "zotero">> = {
+  habit: "list",
   task: "list",
   tally: "list",
   essay: "essay",
@@ -35,7 +37,7 @@ type ListPassage = Passage & { readonly type: ListPassageKind };
 
 interface PassageNameConflict {
   readonly kind: "name-taken";
-  readonly grimoireName: string;
+  readonly goalName: string;
   readonly passageName: string;
 }
 
@@ -44,28 +46,21 @@ interface SavedPassage extends SavedAction {
   readonly passageId?: PassageId;
 }
 
-const NAMED_PASSAGE_SETTINGS = z.object({
+const ESSAY_SETTINGS = z.object({
   name: PASSAGE_WORD,
-  type: z.enum([...LIST_PASSAGE_KIND.options, "essay"]),
   wordGoal: ESSAY_WORD_GOAL.optional(),
+  days: DAYS_FIELD.optional(),
 });
-type NamedPassageSettings = z.infer<typeof NAMED_PASSAGE_SETTINGS>;
+type EssaySettings = z.infer<typeof ESSAY_SETTINGS>;
 
 export type {
+  EssaySettings,
   ListPassage,
   ListPassageKind,
-  NamedPassageSettings,
   Passage,
   PassageId,
   PassageKind,
   PassageNameConflict,
   SavedPassage,
 };
-export {
-  CONTENT_OF,
-  LIST_PASSAGE_KIND,
-  NAMED_PASSAGE_SETTINGS,
-  PASSAGE_ID,
-  PASSAGE_WORD,
-  TASK_TEXT,
-};
+export { CONTENT_OF, ESSAY_SETTINGS, LIST_PASSAGE_KIND, PASSAGE_ID, PASSAGE_WORD, TASK_TEXT };

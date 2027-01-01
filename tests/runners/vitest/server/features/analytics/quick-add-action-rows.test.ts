@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { sentRequest } from "#tests/shared/sent-request.ts";
 import { saveQuickAddAction } from "@/actions/features/quick-add/quick-add-actions.ts";
-import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
+import { changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
 import {
   actionRows,
   type Expected,
@@ -38,30 +38,30 @@ describe(saveQuickAddAction, () => {
     ],
   ])("records the %s", async ([, expected, fields]) => {
     const here = await page();
-    const { owner, grimoireId, passageId } = here;
+    const { owner, goalId, passageId } = here;
     await signIn(owner);
 
     await expect(
       rowOf(owner.id, () =>
-        saveQuickAddAction(sentRequest({ grimoireId, passageId, ...fields(here) })),
+        saveQuickAddAction(sentRequest({ goalId, passageId, ...fields(here) })),
       ),
-    ).resolves.toMatchObject({ ...expected, grimoireId, passageId });
+    ).resolves.toMatchObject({ ...expected, goalId, passageId });
   });
 
-  test("records a passage that is gone, an inactive grimoire, and a failure", async () => {
-    const { owner, grimoireId, passageId } = await page();
+  test("records a passage that is gone, an inactive goal, and a failure", async () => {
+    const { owner, goalId, passageId } = await page();
     await signIn(owner);
-    const task = { grimoireId, passageId, text: `${MARK} new` };
+    const task = { goalId, passageId, text: `${MARK} new` };
     await saveQuickAddAction(sentRequest({ ...task, passageId: crypto.randomUUID() }));
     await failNextWrite();
     await saveQuickAddAction(task);
-    await changeGrimoireStatus(owner.id, grimoireId, "deleted");
+    await changeGoalStatus(owner.id, goalId, "deleted");
     await saveQuickAddAction(task);
 
     await expect(actionRows(owner.id)).resolves.toMatchObject([
       {
         ...refused("task.quick-add", "missing"),
-        grimoireId,
+        goalId,
         passageId: null,
       },
       { ...failed("task.quick-add"), passageId },
@@ -70,13 +70,13 @@ describe(saveQuickAddAction, () => {
   });
 
   test("saves no row for someone who is signed out", async () => {
-    const { owner, grimoireId, passageId } = await page();
+    const { owner, goalId, passageId } = await page();
     const before = await signedOutCount("task.quick-add");
 
-    await expect(saveQuickAddAction({ grimoireId, passageId, text: MARK })).rejects.toThrow(
+    await expect(saveQuickAddAction({ goalId, passageId, text: MARK })).rejects.toThrow(
       "NEXT_REDIRECT",
     );
-    await saveQuickAddAction({ grimoireId, passageId, text: "" });
+    await saveQuickAddAction({ goalId, passageId, text: "" });
 
     await expect(actionRows(owner.id)).resolves.toStrictEqual([]);
     await expect(signedOutCount("task.quick-add")).resolves.toBeGreaterThan(before);

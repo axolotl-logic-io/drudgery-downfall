@@ -1,304 +1,167 @@
 import { describe, expect, test } from "vitest";
-import { sampleTrackedTask } from "#tests/runners/vitest/shared/tracked-task-test-kit.ts";
-import type { Cadence, TaskHistory, TrackedTask } from "@/domain/features/streaks/streaks.ts";
+import { sampleTaskId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { sampleTask } from "#tests/shared/passage-test-kit.ts";
+import type { CheckOffDay } from "@/domain/features/passages/item.ts";
+import type { HabitRecord } from "@/domain/features/streaks/habit-goal.ts";
+import type { HabitAim } from "@/rules/features/schedules/schedule.ts";
 import {
-  markRows,
-  sharedPeriods,
-  streakLengths,
+  dayMark,
+  latestDate,
+  recentCheckOffs,
+  streakLength,
   withMark,
 } from "@/rules/features/streaks/streaks.ts";
-import { MS_PER_DAY } from "@/shared/constants/time.ts";
+import { EVERY_DAY } from "@/shared/constants/schedules.ts";
+import { addDays } from "@/shared/local-date.ts";
 
+// A Friday.
 const TODAY = "2026-11-20";
-const STRETCH = 1;
-const SKETCH = 2;
-const WEEK = 7;
-const LONG_STREAK = 44;
+const WEEKDAYS = [1, 2, 3, 4, 5];
+const DAILY: HabitAim = { days: [...EVERY_DAY], aimTimes: 1, cadence: "daily" };
+const WEEKLY: HabitAim = { ...DAILY, cadence: "weekly" };
+const MONTHLY: HabitAim = { ...DAILY, cadence: "monthly" };
 
-function history(
-  checkOffs: Readonly<Record<number, readonly string[]>>,
-  earlierStreak = 0,
-): TaskHistory {
+function once(...dates: readonly CheckOffDay["date"][]): readonly CheckOffDay[] {
+  return dates.map((date) => ({ date, times: 1 }));
+}
+
+function record(values: Partial<HabitRecord> & { readonly aim?: HabitAim }): HabitRecord {
+  const { aim = DAILY, ...rest } = values;
   return {
-    today: TODAY,
-    timeZone: "UTC",
-    checkOffs: Object.entries(checkOffs).map(([number, dates]) => ({
-      number: Number(number),
-      dates,
-      earlierStreak,
-    })),
+    habit: sampleTask({ id: sampleTaskId(), text: "Stretch", recurring: true, ...aim }),
+    since: "2026-01-01",
+    days: [],
+    earlier: { before: "2026-11-14", length: 0 },
+    ...rest,
   };
 }
 
-function tracked(
-  number: number,
-  isDone: boolean,
-  createdAt = new Date("2026-01-01T00:00:00Z"),
-  cadence: Cadence = "daily",
-): TrackedTask {
-  return sampleTrackedTask({
-    number,
-    text: `Task ${number}`,
-    cadence,
-    done: isDone,
-    createdAt,
-  });
-}
-
-const ADDED = new Date("2026-01-01T00:00:00Z");
-
-function madeRecurring(date: string, cadence?: Cadence): TrackedTask {
-  const recurringSince = new Date(`${date}T09:00:00Z`);
-  return { ...tracked(STRETCH, false, ADDED, cadence), recurringSince };
-}
-
-function daysBefore(count: number): string[] {
-  return Array.from({ length: count }, (_, index) => {
-    const moment = Date.parse(`${TODAY}T00:00:00Z`) - (count - index) * MS_PER_DAY;
-    return new Date(moment).toISOString().slice(0, 10);
-  });
-}
-
-describe(streakLengths, () => {
-  test("counts the days up to yesterday until today's check-off, then today too", () => {
-    const checkOffs = history({
-      [STRETCH]: ["2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19"],
-    });
-
-    expect(streakLengths(checkOffs, [tracked(STRETCH, false)]).get(STRETCH)).toBe(4);
-    expect(streakLengths(checkOffs, [tracked(STRETCH, true)]).get(STRETCH)).toBe(5);
-  });
-
-  test("a day missed yesterday ends the streak", () => {
-    const checkOffs = history({ [STRETCH]: daysBefore(2).slice(0, 1) });
-
-    expect(streakLengths(checkOffs, [tracked(STRETCH, false)]).get(STRETCH)).toBe(0);
-  });
-
-  test("each task keeps its own streak", () => {
-    const lengths = streakLengths(history({ [STRETCH]: daysBefore(2), [SKETCH]: daysBefore(1) }), [
-      tracked(STRETCH, true),
-      tracked(SKETCH, false),
-    ]);
-
-    expect(lengths.get(STRETCH)).toBe(3);
-    expect(lengths.get(SKETCH)).toBe(1);
-  });
-
-  test("a streak that reaches past the table adds the periods before it", () => {
-    const shown = daysBefore(WEEK - 1);
-    const tasks = [tracked(STRETCH, true)];
-    const before = history({ [STRETCH]: shown }, LONG_STREAK);
-
-    expect(streakLengths(before, tasks).get(STRETCH)).toBe(LONG_STREAK + WEEK);
-
-    const [date = ""] = shown;
-    const missed = withMark(before, tasks, {
-      number: STRETCH,
-      date,
-      done: false,
-    });
-
-    expect(streakLengths(missed.history, tasks).get(STRETCH)).toBe(WEEK - 1);
-
-    const joined = withMark(missed.history, tasks, {
-      number: STRETCH,
-      date,
-      done: true,
-    });
-
-    expect(streakLengths(joined.history, tasks).get(STRETCH)).toBe(LONG_STREAK + WEEK);
+describe(streakLength, () => {
+  test.for<{
+    readonly name: string;
+    readonly aim: HabitAim;
+    readonly checkOffs: readonly CheckOffDay[];
+    readonly streak: number;
+  }>([
+    { name: "nothing when it was never done", aim: DAILY, checkOffs: [], streak: 0 },
+    {
+      name: "the days up to yesterday until today is done",
+      aim: DAILY,
+      checkOffs: once("2026-11-18", "2026-11-19"),
+      streak: 2,
+    },
+    {
+      name: "today once it is done",
+      aim: DAILY,
+      checkOffs: once("2026-11-18", "2026-11-19", TODAY),
+      streak: 3,
+    },
+    {
+      name: "only the days after a missed one",
+      aim: DAILY,
+      checkOffs: once("2026-11-17", "2026-11-18", TODAY),
+      streak: 1,
+    },
+    {
+      name: "only the days that reached the aim",
+      aim: { ...DAILY, aimTimes: 2 },
+      checkOffs: [
+        { date: "2026-11-17", times: 2 },
+        { date: "2026-11-18", times: 1 },
+        { date: "2026-11-19", times: 3 },
+      ],
+      streak: 1,
+    },
+    {
+      name: "the days on each side of a weekend that isn't scheduled",
+      aim: { ...DAILY, days: WEEKDAYS },
+      checkOffs: once("2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19"),
+      streak: 5,
+    },
+    {
+      name: "weeks, with any day of each week",
+      aim: WEEKLY,
+      checkOffs: once("2026-10-25", "2026-11-02", "2026-11-15"),
+      streak: 2,
+    },
+    {
+      name: "this week once its aim is met",
+      aim: { ...WEEKLY, aimTimes: 2 },
+      checkOffs: once("2026-11-10", "2026-11-12", "2026-11-16", "2026-11-19"),
+      streak: 2,
+    },
+    {
+      name: "months up to the last one that missed its aim",
+      aim: MONTHLY,
+      checkOffs: once("2026-07-30", "2026-09-02", "2026-10-31", "2026-11-01"),
+      streak: 3,
+    },
+  ])("counts $name", ({ aim, checkOffs, streak }) => {
+    expect(streakLength(aim, checkOffs, TODAY)).toBe(streak);
   });
 
-  test("a weekly task counts weeks, with any day of each week", () => {
-    const checkOffs = history({
-      [STRETCH]: ["2026-10-25", "2026-11-02", "2026-11-15"],
-    });
+  test("a streak from before the listed days goes on, until one of them is missed", () => {
+    const dates = Array.from({ length: 40 }, (_, place) => addDays(TODAY, place - 39));
+    const { days, earlier } = recentCheckOffs(DAILY, once(...dates), TODAY, 7);
 
-    expect(streakLengths(checkOffs, [tracked(STRETCH, false, ADDED, "weekly")]).get(STRETCH)).toBe(
-      2,
-    );
-    expect(streakLengths(checkOffs, [tracked(STRETCH, true, ADDED, "weekly")]).get(STRETCH)).toBe(
-      3,
-    );
-  });
-
-  test("a monthly task counts months, and a month without a check-off ends it", () => {
-    const checkOffs = history({
-      [STRETCH]: ["2026-07-30", "2026-09-02", "2026-10-31"],
-    });
-
-    expect(streakLengths(checkOffs, [tracked(STRETCH, true, ADDED, "monthly")]).get(STRETCH)).toBe(
-      3,
-    );
+    expect(days).toHaveLength(7);
+    expect(streakLength(DAILY, days, TODAY, earlier)).toBe(40);
+    expect(streakLength(DAILY, days.slice(2), TODAY, earlier)).toBe(5);
   });
 });
 
-describe("the table of streaks on Home", () => {
-  test("several grimoires share the dates up to the newest of their todays", () => {
-    expect(sharedPeriods([], "daily", WEEK)).toStrictEqual([]);
-    expect(sharedPeriods(["2026-11-19", TODAY], "daily", WEEK)).toStrictEqual([
-      ...daysBefore(WEEK - 1),
-      TODAY,
-    ]);
-  });
-
-  test("weeks and months are shared up to the newest of the todays", () => {
-    expect(sharedPeriods(["2026-11-22", "2026-11-23"], "weekly", 2)).toStrictEqual([
-      "2026-11-16",
-      "2026-11-23",
-    ]);
-    expect(sharedPeriods([TODAY], "monthly", 2)).toStrictEqual(["2026-10-01", "2026-11-01"]);
-  });
-
-  test("marks each date done, missed, pending today, or not done before the task was added", () => {
-    const [d1, d2, d3] = ["2026-11-17", "2026-11-18", "2026-11-19"];
-    const rows = markRows(
-      history({ [STRETCH]: [d1, d3], [SKETCH]: [d1, d3] }),
-      [
-        tracked(STRETCH, false, new Date(`${d1}T09:00:00Z`)),
-        tracked(SKETCH, true, new Date(`${d3}T09:00:00Z`)),
-      ],
-      [d1, d2, d3, TODAY],
-    );
-
-    expect(rows).toStrictEqual([
-      {
-        number: STRETCH,
-        text: "Task 1",
-        marks: ["done", "missed", "done", "pending"],
-      },
-      {
-        number: SKETCH,
-        text: "Task 2",
-        marks: ["done", "unadded", "done", "done"],
-      },
-    ]);
-  });
-
+describe("the last seven days of a habit", () => {
   test.for([
-    ["weekly", ["2026-10-26", "2026-11-02", "2026-11-09", "2026-11-16"]],
-    ["monthly", ["2026-08-01", "2026-09-01", "2026-10-01", "2026-11-01"]],
-  ] as const)(
-    "a one-off task made %s has missed no period before the one it first repeated in",
-    ([cadence, dates]) => {
-      const [, , repeating] = dates;
-      const rows = markRows(history({}), [madeRecurring(repeating, cadence)], dates);
+    { name: "done", date: "2026-11-18", mark: "done" },
+    { name: "missed", date: "2026-11-17", mark: "missed" },
+    { name: "not one of its days", date: "2026-11-15", mark: "unscheduled" },
+    { name: "from before it was added", date: "2026-11-13", mark: "unadded" },
+    { name: "done before it was added", date: "2026-11-12", mark: "done" },
+    { name: "today, so there is still time", date: TODAY, mark: "pending" },
+  ] as const)("show a day that is $name", ({ date, mark }) => {
+    const shown = record({
+      aim: { ...DAILY, days: WEEKDAYS },
+      since: "2026-11-14",
+      days: once("2026-11-12", "2026-11-18"),
+    });
 
-      expect(rows[0]?.marks).toStrictEqual(["unadded", "unadded", "missed", "pending"]);
-    },
-  );
-
-  test("a period checked off before the task repeated stays done", () => {
-    const [d1, d2, d3] = ["2026-11-17", "2026-11-18", "2026-11-19"];
-    const rows = markRows(history({ [STRETCH]: [d1] }), [madeRecurring(d3)], [d1, d2, d3]);
-
-    expect(rows[0]?.marks).toStrictEqual(["done", "unadded", "missed"]);
+    expect(dayMark(shown, date, TODAY)).toBe(mark);
   });
 
-  test("a task with no saved start of repeating counts from when it was added", () => {
-    const [d1, d2] = ["2026-11-18", "2026-11-19"];
-    const rows = markRows(
-      history({}),
-      [
-        {
-          ...tracked(STRETCH, false, new Date(`${d2}T09:00:00Z`)),
-          recurringSince: null,
-        },
-      ],
-      [d1, d2, TODAY],
+  test("a habit starts on its owner's date", () => {
+    const evening = new Date(`${TODAY}T03:00:00Z`);
+
+    expect(latestDate([evening], "America/Los_Angeles")).toBe("2026-11-19");
+    expect(latestDate([evening, null, new Date("2026-11-01T00:00:00Z")], "UTC")).toBe(TODAY);
+  });
+});
+
+describe(withMark, () => {
+  test("adds one more time to a day each time, and takes back one at a time", () => {
+    const first = withMark(record({}), { date: TODAY, done: true }, TODAY);
+    const second = withMark(first, { date: TODAY, done: true }, TODAY);
+
+    expect(second.days).toStrictEqual([{ date: TODAY, times: 2 }]);
+    expect(second.habit).toMatchObject({ timesToday: 2, timesInPeriod: 2, checkedOff: true });
+    expect(withMark(second, { date: TODAY, done: false }, TODAY)).toStrictEqual(first);
+    expect(withMark(first, { date: TODAY, done: false }, TODAY).days).toStrictEqual([]);
+  });
+
+  test("an earlier day of this week counts for the week, but not for today", () => {
+    const marked = withMark(
+      record({ aim: { ...WEEKLY, aimTimes: 2 } }),
+      { date: "2026-11-16", done: true },
+      TODAY,
     );
 
-    expect(rows[0]?.marks).toStrictEqual(["unadded", "missed", "pending"]);
+    expect(marked.habit).toMatchObject({ timesToday: 0, timesInPeriod: 1, checkedOff: false });
   });
 
-  test("a task added late in the evening is added on its owner's date", () => {
-    const rows = markRows(
-      { ...history({}), timeZone: "America/Los_Angeles" },
-      [tracked(STRETCH, false, new Date(`${TODAY}T03:00:00Z`))],
-      ["2026-11-18", "2026-11-19", TODAY],
-    );
+  test("a day of an earlier week changes only that day, in order", () => {
+    const before = record({ aim: WEEKLY, days: once("2026-11-14") });
+    const marked = withMark(before, { date: "2026-11-13", done: true }, TODAY);
 
-    expect(rows[0]?.marks).toStrictEqual(["unadded", "missed", "pending"]);
-  });
-
-  test("a date after a grimoire's today is untracked", () => {
-    const rows = markRows(history({}), [tracked(STRETCH, false)], [TODAY, "2026-11-21"]);
-
-    expect(rows[0]?.marks).toStrictEqual(["pending", "untracked"]);
-  });
-
-  test("a mark today changes the task's own check", () => {
-    const tasks = [tracked(STRETCH, false)];
-    const before = history({});
-    const after = withMark(before, tasks, {
-      number: STRETCH,
-      date: TODAY,
-      done: true,
-    });
-
-    expect(after.history).toBe(before);
-    expect(after.tasks).toStrictEqual([tracked(STRETCH, true)]);
-  });
-
-  test("a mark on an earlier date adds or takes back that day", () => {
-    const [d1, d2] = ["2026-11-18", "2026-11-19"];
-    const tasks = [tracked(STRETCH, false)];
-    const marked = withMark(history({ [STRETCH]: [d2] }), tasks, {
-      number: STRETCH,
-      date: d1,
-      done: true,
-    });
-
-    expect(marked.tasks).toBe(tasks);
-    expect(marked.history.checkOffs).toStrictEqual([
-      { number: STRETCH, dates: [d1, d2], earlierStreak: 0 },
-    ]);
-    expect(
-      withMark(marked.history, tasks, {
-        number: STRETCH,
-        date: d2,
-        done: false,
-      }).history.checkOffs,
-    ).toStrictEqual([{ number: STRETCH, dates: [d1], earlierStreak: 0 }]);
-  });
-
-  test("a mark in the current week changes a weekly task's own check", () => {
-    const tasks = [tracked(STRETCH, false, ADDED, "weekly")];
-    const before = history({});
-    const after = withMark(before, tasks, {
-      number: STRETCH,
-      date: "2026-11-16",
-      done: true,
-    });
-
-    expect(after.history).toBe(before);
-    expect(after.tasks[0]?.done).toBe(true);
-  });
-
-  test("a mark in an earlier month adds that month, or takes back every check-off in it", () => {
-    const tasks = [tracked(STRETCH, false, ADDED, "monthly")];
-    const before = history({ [STRETCH]: ["2026-10-03", "2026-10-20"] });
-
-    expect(
-      withMark(before, tasks, {
-        number: STRETCH,
-        date: "2026-10-01",
-        done: false,
-      }).history.checkOffs,
-    ).toStrictEqual([{ number: STRETCH, dates: [], earlierStreak: 0 }]);
-    expect(
-      withMark(before, tasks, {
-        number: STRETCH,
-        date: "2026-09-01",
-        done: true,
-      }).history.checkOffs,
-    ).toStrictEqual([
-      {
-        number: STRETCH,
-        dates: ["2026-09-01", "2026-10-03", "2026-10-20"],
-        earlierStreak: 0,
-      },
-    ]);
+    expect(marked.habit).toBe(before.habit);
+    expect(marked.days).toStrictEqual(once("2026-11-13", "2026-11-14"));
   });
 });

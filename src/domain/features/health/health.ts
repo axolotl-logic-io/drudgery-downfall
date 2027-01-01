@@ -41,7 +41,12 @@ interface Healing {
 interface WatchedTask {
   readonly key: string;
   readonly cadence: Cadence | undefined;
+  /** The weekdays that it is for. */
+  readonly days: readonly number[];
+  /** How many times someone aims to do it in each period. */
+  readonly aimTimes: number;
   readonly recurringSince: Date | undefined;
+  readonly scheduledSince: Date | undefined;
   readonly createdAt: Date;
   readonly timeZone: string;
   readonly watchedFrom: Date;

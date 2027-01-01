@@ -24,7 +24,7 @@
     "signOutEverywhere": "Sign out everywhere",
     "signOutEverywhereTitle": "Sign out everywhere?",
     "signOutEverywhereHint": "This signs you out in every browser and on every device, this one included.",
-    "signOutEverywhereDescription": "This signs you out in every browser and on every device, this one included. Sign-in links and grimoire invitation links already sent stop working. Your invitations stay on the Grimoires page, and you can sign in again with a new link.",
+    "signOutEverywhereDescription": "This signs you out in every browser and on every device, this one included. Sign-in links and goal invitation links already sent stop working. Your invitations stay on the Goals page, and you can sign in again with a new link.",
     "cancel": "Cancel"
   },
   "analytics": {
@@ -44,64 +44,44 @@
     "exportBusy": "Another export is still running. Try again in a minute.",
     "exportLimited": "You can export five times an hour. Try again later."
   },
-  "cadence": {
-    "menu": "Repeat: {choice}",
-    "weekOf": "week of {monday}",
-    "daily": {
-      "label": "Daily",
-      "heading": "Daily tasks",
-      "starts": "Resets at midnight",
-      "repeat": "Repeat daily",
-      "repeats": "Repeats daily",
-      "streakUnit": "{count, plural, one {day} other {days}}"
-    },
-    "weekly": {
-      "label": "Weekly",
-      "heading": "Weekly tasks",
-      "starts": "Resets Monday at midnight",
-      "repeat": "Repeat weekly",
-      "repeats": "Repeats weekly",
-      "streakUnit": "{count, plural, one {week} other {weeks}}"
-    },
-    "monthly": {
-      "label": "Monthly",
-      "heading": "Monthly tasks",
-      "starts": "Resets the 1st of each month",
-      "repeat": "Repeat monthly",
-      "repeats": "Repeats monthly",
-      "streakUnit": "{count, plural, one {month} other {months}}"
-    },
-    "oneOff": "One-off"
-  },
   "consistency": {
-    "daily": {
-      "shares": "Share of each weekday, last year",
-      "average": "Average, <period>last month</period>",
-      "rate": "<often>{average}×</often> <unit>a week</unit>",
-      "tooNew": "Shown after {count} days",
-      "circle": "{task}: done on {done} of {of, plural, one {# {weekday}} other {# {weekday}s}}"
+    "itemsOf": "Items of {goal}",
+    "average": "Average",
+    "kinds": {
+      "habit": "Habit",
+      "task": "Task",
+      "tally": "Tally",
+      "essay": "Essay",
+      "zotero-collection": "Zotero List"
     },
-    "weekly": {
-      "shares": "Share of weeks, by day, last year",
-      "average": "Average, <period>last quarter</period>",
-      "rate": "<often>{average}×</often> <unit>a month</unit>",
-      "tooNew": "Shown after {count} weeks",
-      "circle": "{task}: done on a {weekday} in {done} of {of, plural, one {# week} other {# weeks}}"
+    "kindAndDays": "{kind} · {days}",
+    "circle": "{item}: done on {done} of {of, plural, one {# {weekday}} other {# {weekday}s}}",
+    "unscheduled": "{item}: {weekday} isn’t one of its days",
+    "taskDone": "{item}: done on a {weekday}",
+    "taskPlanned": "{item}: planned for {weekday}",
+    "rate": {
+      "day": "<often>{average}×</often> <unit>a day</unit>",
+      "week": "<often>{average}×</often> <unit>a week</unit>",
+      "month": "<often>{average}×</often> <unit>a month</unit>"
     },
-    "monthly": {
-      "shares": "Share of months, by day, last year",
-      "average": "Average, <period>last year</period>",
-      "rate": "<often>{average}×</often> <unit>a quarter</unit>",
-      "tooNew": "Shown after {count} months",
-      "circle": "{task}: done on a {weekday} in {done} of {of, plural, one {# month} other {# months}}"
+    "aim": "Aim: {times, plural, one {once} other {#}} {period}",
+    "total": {
+      "tally": "{total} counted",
+      "essay": "{count, plural, one {# word} other {# words}}",
+      "zotero-collection": "{count, plural, one {# reference} other {# references}}"
     },
+    "tooNew": "Shown after {count} days",
+    "doneOn": "Done on <day>{date}</day>",
+    "notDone": "Not done yet",
     "up": "Up {amount}",
     "down": "Down {amount}",
     "noChange": "No change",
     "never": "Never",
     "everyTime": "Every time",
+    "unscheduledKey": "Not one of its days",
     "lineKey": "Rolling average. Up or Down compares the line’s end with its start",
-    "noTasks": "This widget shows how often you do each task that repeats. To add one, use the {widget} widget."
+    "note": "Circles show the last year. Averages and amounts cover the last 30 days, or the last three months for an aim by the month. Finished tasks stay for {days} days.",
+    "noItems": "This widget shows how often you work on each item in your active goals."
   },
   "cli": {
     "approveTitle": "Allow the command line",
@@ -158,13 +138,13 @@
     "sectionCount": "{count, number} ¶",
     "outline": "Outline",
     "essayTotal": "Essay total",
-    "goals": "Essay goals",
-    "wordGoal": "Word goal",
-    "paragraphGoal": "Paragraph goal",
-    "wordGoalHint": "Leave blank to remove the goal.",
+    "goals": "Essay targets",
+    "wordGoal": "Word target",
+    "paragraphGoal": "Paragraph target",
+    "wordGoalHint": "Leave blank to remove the target.",
     "invalidWordGoal": "Enter a whole number from 1 to {max, number}.",
-    "paragraphGoalPreview": "Paragraph goal · {count, plural, one {# paragraph} other {# paragraphs}} at {words, number} words each, rounded up.",
-    "goalReached": "Goal reached",
+    "paragraphGoalPreview": "Paragraph target · {count, plural, one {# paragraph} other {# paragraphs}} at {words, number} words each, rounded up.",
+    "goalReached": "Target reached",
     "goalRemaining": "{amount} to go",
     "wordGoalProgress": "{count, number} of {goal, plural, one {# word} other {# words}}",
     "paragraphGoalProgress": "{count, number} of {goal, plural, one {# paragraph} other {# paragraphs}}",
@@ -228,10 +208,10 @@
     "openInZotero": "Open in Zotero",
     "noLongerInZotero": "no longer in Zotero",
     "replaceCitation": "Find a replacement",
-    "noCitationCollections": "To cite a work, first add a {kind} passage. On the grimoire’s page, select {button}, then select {kind}.",
+    "noCitationCollections": "To cite a work, first add a {kind}. On the goal’s page, select {button}, then select {kind}.",
     "noMatchingReferences": "No references match.",
-    "noReferences": "To cite a work, add it to the collection in Zotero, then select {button} on its {kind} passage.",
-    "citationNeedsSync": "Sync the Zotero List passage for default citation text.",
+    "noReferences": "To cite a work, add it to the collection in Zotero, then select {button} on its {kind}.",
+    "citationNeedsSync": "Sync the Zotero List for default citation text.",
     "referenceUnavailable": "A reference changed while you were writing. Remove its citation, then save again.",
     "buriedMatches": "{count, plural, one {1 buried reference matches} other {# buried references match}}",
     "buriedReferences": "{count, plural, one {# buried reference} other {# buried references}}",
@@ -306,7 +286,8 @@
       "changeFailed": "The change to your essay’s notes couldn’t be saved. Try again.",
       "removeFailed": "The note couldn’t be removed. Try again.",
       "restoreFailed": "The note couldn’t be restored."
-    }
+    },
+    "settings": "Essay settings"
   },
   "essayPanel": {
     "label": "Essay panel",
@@ -378,18 +359,18 @@
     "fleeUndone": "Flee undone.",
     "weaknesses": {
       "any-check-off": "Any check-off",
-      "recurring-check-off": "Recurring task check-offs",
+      "recurring-check-off": "Habit check-offs",
       "essay-words": "Essay words"
     },
     "requiredWork": {
-      "any-check-off": "Add a task to a grimoire to fight the {monster}.",
-      "recurring-check-off": "Add a recurring task to a grimoire to fight the {monster}.",
-      "essay-words": "Add an essay to a grimoire to fight the {monster}."
+      "any-check-off": "Add a task to a goal to fight the {monster}.",
+      "recurring-check-off": "Add a habit to a goal to fight the {monster}.",
+      "essay-words": "Add an essay to a goal to fight the {monster}."
     },
     "attackRules": {
       "bite": "Deals {damage, number, integer} damage at midnight",
-      "missedRecurring": "Deals {damage, number, integer} damage per missed recurring task",
-      "wordShortfall": "Deals 1 damage per {words, number} words below the daily goal of {goal, number} (round up)",
+      "missedRecurring": "Deals {damage, number, integer} damage per missed habit",
+      "wordShortfall": "Deals 1 damage per {words, number} words below the daily target of {goal, number} (round up)",
       "live": "Deals {damage, number, integer} damage to everyone after each break"
     },
     "artCredit": "Monster art by Cathelineau, Lorc and Delapouite, from <source>game-icons.net</source>, <license>CC BY 3.0</license>",
@@ -409,75 +390,96 @@
       }
     }
   },
-  "firstGrimoire": {
-    "name": "Primary",
-    "passage": "Tasks"
-  },
   "forms": {
     "characterLimit": "Up to {max, number} characters.",
     "characterCount": "{current, number}/{max, number} characters"
   },
-  "grimoire": {
-    "settings": "Grimoire settings",
-    "closeSettings": "Close grimoire settings",
-    "nameLabel": "Grimoire name",
-    "saveName": "Save name",
-    "cancelName": "Cancel",
-    "unavailable": "This grimoire is no longer available.",
-    "nameSaved": "Grimoire name saved.",
-    "nameFailed": "The grimoire’s name couldn’t be saved. Try again."
+  "goal": {
+    "settings": "Goal settings",
+    "closeSettings": "Close goal settings",
+    "nameLabel": "Goal name",
+    "save": "Save",
+    "cancel": "Cancel",
+    "unavailable": "This goal is no longer available.",
+    "saved": "Goal saved.",
+    "saveFailed": "The goal couldn’t be saved. Try again."
   },
-  "grimoireMembers": {
+  "goalMembers": {
     "heading": "Members",
     "people": "People",
     "peopleCount": "{count, plural, one {# person} other {# people}}",
-    "peopleLabel": "People in this grimoire",
+    "peopleLabel": "People in this goal",
     "owner": "Owner",
     "member": "Member",
     "invalidEmail": "Enter an email address.",
     "invitationResult": {
-      "invited": "Invited {email} to this grimoire.",
+      "invited": "Invited {email} to this goal.",
       "unsent": "Saved the invitation for {email}, but the email couldn’t be sent. Invite them again to resend it."
     },
     "invited": "Invited, not accepted yet",
     "you": "{name} (you)",
-    "intro": "Everyone here shares this grimoire’s passages. Members can do everything the owner can, except create, sync or remove Zotero Lists, or change their settings. No one can remove the owner.",
+    "intro": "Everyone here shares everything in this goal. Members can do everything the owner can, except create, sync or remove Zotero Lists, or change their settings. No one can remove the owner.",
     "inviteLabel": "Invite someone",
     "emailLabel": "Invite by email",
     "emailHint": "They’ll get an email with a link to join. People without an account get one when you invite them.",
     "invite": "Invite",
-    "alone": "To share this grimoire, write an email address in {field} above, then select {button}.",
+    "alone": "To share this goal, write an email address in {field} above, then select {button}.",
     "inviting": "Inviting…",
-    "inGrimoire": "{email} is already in this grimoire.",
+    "inGoal": "{email} is already in this goal.",
     "limited": "You can send up to {max, number} invitations an hour, and you’ve reached that. Try again in an hour.",
     "inviteFailed": "The invitation couldn’t be saved. Try again.",
     "removed": {
-      "member": "Removed {name} from this grimoire.",
+      "member": "Removed {name} from this goal.",
       "invitation": "Withdrew {name}’s invitation."
     },
     "remove": "Remove",
-    "removeLabel": "Remove {name} from this grimoire",
-    "removeTitle": "Remove {name} from this grimoire?",
-    "removeConfirm": "{name} loses access to this grimoire’s passages. What they wrote stays. Anyone in the grimoire can invite them again.",
+    "removeLabel": "Remove {name} from this goal",
+    "removeTitle": "Remove {name} from this goal?",
+    "removeConfirm": "{name} loses access to this goal. What they wrote stays. Anyone in the goal can invite them again.",
     "withdraw": "Withdraw",
     "withdrawLabel": "Withdraw {name}’s invitation",
-    "leave": "Leave grimoire",
-    "leaveTitle": "Leave this grimoire?",
+    "leave": "Leave goal",
+    "leaveTitle": "Leave this goal?",
     "leaveConfirm": "You’ll lose access to it.",
-    "removeFailed": "The change to the grimoire’s members couldn’t be saved. Try again.",
+    "removeFailed": "The change to the goal’s members couldn’t be saved. Try again.",
     "cancel": "Cancel",
-    "failed": "The change to the grimoire’s members couldn’t be made. Reload the page and try again.",
-    "left": "You left the grimoire “{name}”."
+    "failed": "The change to the goal’s members couldn’t be made. Reload the page and try again.",
+    "left": "You left the goal “{name}”."
   },
-  "grimoireName": {
-    "nameProblem": "{problem, select, multiLine {Keep the grimoire name on one line.} tooLong {Use a shorter name, of at most {max, number} characters.} other {A grimoire needs a name.}}",
-    "motivationLabel": "Why do you want to start this grimoire?",
-    "motivationHint": "Optional. Say what makes this grimoire matter to you."
+  "goalName": {
+    "nameProblem": "{problem, select, multiLine {Keep the goal name on one line.} tooLong {Use a shorter name, of at most {max, number} characters.} other {A goal needs a name.}}"
   },
-  "grimoireOverview": {
+  "goalWhy": {
+    "label": "Why this goal matters to you",
+    "missing": "Write why this goal matters to you.",
+    "tooLong": "Use a shorter Why, of at most {max, number} characters."
+  },
+  "review": {
+    "title": "Choose your goals",
+    "intro": "Your grimoires are now goals. Choose up to {max, number} to work on, and write why each one matters to you.",
+    "kept": "Everything in them is still here, including your check-offs and streaks.",
+    "choiceLabel": "What to do with {name}",
+    "counts": {
+      "tasks": "{count, plural, one {# task} other {# tasks}}",
+      "habits": "{count, plural, one {# habit} other {# habits}}",
+      "tallies": "{count, plural, one {# tally} other {# tallies}}",
+      "essays": "{count, plural, one {# essay} other {# essays}}",
+      "lists": "{count, plural, one {# Zotero list} other {# Zotero lists}}",
+      "none": "Nothing in it yet"
+    },
+    "whyMissing": "Write a why to keep this goal active.",
+    "activeCount": "{count, number} of {max, number} active.",
+    "tooMany": "Postpone, complete or delete {count, plural, one {# more goal} other {# more goals}}.",
+    "needWhy": "{count, plural, one {# goal still needs a why} other {# goals still need a why}}.",
+    "save": "Save and continue",
+    "outdated": "Your goals have changed. Reload the page and choose again.",
+    "invalid": "The choices couldn’t be read. Reload the page and try again.",
+    "failed": "Your choices couldn’t be saved. Try again."
+  },
+  "goalOverview": {
     "pinned": {
-      "title": "Pinned passages",
-      "none": "To show a passage here in full, select {button} next to it in {list}.",
+      "title": "Pinned",
+      "none": "To show something here in full, select {button} next to it in {list}.",
       "buried": "{count, number} buried",
       "sections": "Sections"
     },
@@ -485,45 +487,54 @@
     "pin": "Pin {name}",
     "unpin": "Unpin {name}",
     "allPassages": {
-      "title": "All passages",
-      "newPassage": "New passage",
-      "none": "To add a passage, select {button} below.",
+      "title": "All collections",
+      "newPassage": "New essay or Zotero List",
       "made": "Created {passage}."
     },
     "adder": {
       "add": "Add",
       "adding": "Adding…",
-      "already": "{checkedOff, select, true {“{text}” is already checked off.} other {“{text}” is already in this passage.}}"
+      "already": "{checkedOff, select, true {“{text}” is already checked off.} other {“{text}” is already here.}}"
     },
     "newPassage": {
-      "title": "New passage",
+      "title": "New essay or Zotero List",
       "close": "Close",
-      "create": "Create passage",
-      "creating": "Creating the passage…",
-      "failed": "The passage couldn’t be created. Try again.",
+      "create": "Create",
+      "creating": "Creating…",
+      "failed": "It couldn’t be created. Try again.",
       "hints": {
         "essay": "Outline sections and write paragraphs.",
-        "task": "Check off tasks once or set them to repeat.",
-        "tally": "Counts of something done each day.",
         "zotero-collection": "Works Cited entries from one of your Zotero collections."
       },
       "tiles": {
         "essay": "An outline and prose",
-        "task": "To check off",
-        "tally": "Daily counts",
         "zotero-collection": "Works Cited from your library"
       },
-      "titleOf": "New passage · {kind}",
+      "titleOf": "New {kind}",
       "steps": "Steps",
       "details": "Details",
-      "kindLegend": "Kind of passage",
+      "kindLegend": "What to add",
       "next": "Next",
       "back": "Back",
       "cancel": "Cancel",
       "loadingZotero": "Opening Zotero setup…"
+    },
+    "sizes": {
+      "openAndDone": "{open, number} open, {done, number} done"
+    },
+    "why": {
+      "title": "Why this goal",
+      "edit": "Edit why",
+      "add": "Add why",
+      "none": "You haven’t written why you’re working toward this goal.",
+      "dialog": "Why this goal matters",
+      "save": "Save",
+      "cancel": "Cancel",
+      "close": "Close",
+      "saved": "Your why is saved."
     }
   },
-  "grimoireSharing": {
+  "goalSharing": {
     "marks": {
       "shared": "Shared",
       "joined": "Shared by {owner}"
@@ -533,35 +544,48 @@
       "joined": "{name} (shared by {owner})"
     }
   },
-  "grimoireStatus": {
-    "deletedTag": "Deleted",
+  "goalStatus": {
+    "active": "Active",
+    "postpone": "Postpone",
+    "complete": "Complete",
     "delete": "Delete",
+    "resume": "Resume",
+    "reopen": "Reopen",
     "restore": "Restore",
-    "deleted": "The grimoire is deleted.",
-    "restored": "The grimoire is restored.",
-    "failed": "The grimoire couldn’t be updated. Try again."
+    "postponed": "The goal is postponed.",
+    "completed": "The goal is completed.",
+    "deleted": "The goal is deleted.",
+    "resumed": "The goal is active again.",
+    "reopened": "The goal is active again.",
+    "restored": "The goal is restored.",
+    "limited": "You can have at most {max, number} active goals. Postpone, complete or delete one first.",
+    "tags": {
+      "postponed": "Postponed",
+      "completed": "Completed",
+      "deleted": "Deleted"
+    },
+    "failed": "The goal couldn’t be updated. Try again."
   },
-  "grimoiresPage": {
-    "name": "Grimoires",
-    "search": "Find a grimoire or task…",
+  "goalsPage": {
+    "name": "Goals",
+    "search": "Find a goal or item…",
     "separator": " · ",
-    "searching": "Searching your grimoires…",
-    "loading": "Loading your grimoires…",
-    "noMatches": "No grimoires, passages or tasks match.",
+    "searching": "Searching your goals…",
+    "loading": "Loading your goals…",
+    "noMatches": "Nothing in your goals matches.",
     "results": "Search results",
-    "grimoires": "Grimoires",
-    "passageMatches": "Passages and tasks",
-    "pinned": "Pinned grimoires",
-    "grimoireCount": "{count, plural, one {# grimoire} other {# grimoires}}",
-    "emptyPins": "To show a grimoire here, select {button} next to it in {list}.",
-    "all": "All grimoires",
-    "none": "To add a grimoire, select {button} below.",
-    "passageCount": "{count, plural, one {# passage} other {# passages}}",
+    "goals": "Goals",
+    "passageMatches": "In your goals",
+    "pinned": "Pinned goals",
+    "goalCount": "{count, plural, one {# goal} other {# goals}}",
+    "emptyPins": "To show a goal here, select {button} next to it in {list}.",
+    "all": "All goals",
+    "none": "To add a goal, select {button} below.",
     "taskCount": "{count, plural, one {# open task} other {# open tasks}}",
-    "contents": "{passages, plural, one {# passage} other {# passages}} · {tasks, plural, one {# open task} other {# open tasks}} · {activity}",
+    "contents": "{habits, plural, one {# habit} other {# habits}} · {tasks, plural, one {# open task} other {# open tasks}} · {activity}",
     "resting": "Resting",
-    "showDeleted": "Show deleted grimoires",
-    "hideDeleted": "Hide deleted grimoires",
+    "showDeleted": "Show deleted goals",
+    "hideDeleted": "Hide deleted goals",
     "today": "today",
     "lastWeek": "last week",
     "open": "Open",
@@ -569,13 +593,13 @@
     "addTo": "Add to {name}",
     "shows": "Shows",
     "showing": "Shows: {names}",
-    "passageIn": "{passage} in {grimoire}",
-    "noPassages": "No passages",
-    "noPassagesHere": "To add a passage, select {open}, then select {button}.",
-    "noneShown": "To show a passage here, select it in {menu} above.",
+    "noneShown": "To show a collection here, select it in {menu} above.",
     "taskNumber": "#{number, number}",
-    "failed": "The change to your grimoires couldn’t be saved. Try again.",
-    "tasksAndTallies": "{tasks, plural, one {# task} other {# tasks}} · {tallies, plural, one {# tally} other {# tallies}}"
+    "failed": "The change to your goals couldn’t be saved. Try again.",
+    "activeCount": "{count, number} of {max, number} active",
+    "habitCount": "{count, plural, one {# habit} other {# habits}}",
+    "collectionIn": "{collection} in {goal}",
+    "showsNothing": "nothing"
   },
   "health": {
     "health": "Health",
@@ -587,21 +611,12 @@
     "heading": "Home",
     "streakColumn": "Streak",
     "today": "Today",
-    "square": "{task}, {period}",
-    "unaddedSquare": "{task}, {period}, not repeating yet",
-    "period": {
-      "done": "{period}: checked off",
-      "missed": "{period}: not checked off",
-      "pending": "{period}: not checked off yet",
-      "unadded": "{period}: not repeating yet",
-      "untracked": "{period}: not started yet"
-    },
-    "addTask": "Add recurring task",
+    "square": "Add one time to {habit} on {day}, {count, plural, =0 {not done} one {done once} other {done # times}}",
+    "addTask": "Add habit",
     "add": "Add",
     "cancel": "Cancel",
     "close": "Close",
-    "passageName": "{grimoire} › {passage}",
-    "taskAdded": "Added “{text}” to {grimoire} › {passage}.",
+    "taskAdded": "Added “{text}” to {goal}.",
     "pinned": "Pinned widgets",
     "noPins": "To show a widget here, select {button} next to it in {list}.",
     "canPin": "You can pin the {widget} widget on Home.",
@@ -617,28 +632,35 @@
         "type": "Fight",
         "shows": "Your fight, or how the last one ended"
       },
+      "goals": {
+        "name": "My goals",
+        "type": "Goals",
+        "shows": "Your active goals, and why each one matters to you"
+      },
       "recurring": {
-        "name": "Recurring tasks",
+        "name": "Habits",
         "type": "Streaks",
-        "shows": "The last seven days, weeks or months of each recurring task"
+        "shows": "The last seven days of each habit, and how close you are to its aim"
       },
       "consistency": {
         "name": "Consistency Monitor",
         "type": "Streaks",
-        "shows": "How often you do each recurring task, and on which days"
+        "shows": "How often you work on each item, and on which days"
       },
       "inbox": {
         "name": "Inbox",
-        "type": "Tasks",
-        "shows": "Your tasks that aren’t checked off yet"
+        "type": "Items",
+        "shows": "What’s scheduled for today and isn’t done yet"
       }
     },
     "noFight": "No fight",
     "pinFailed": "The change to Home couldn’t be saved. Try again.",
-    "markFailed": "The checkmark couldn’t be saved. Try again.",
-    "markUnavailable": "That can’t be changed. Only the last seven days, weeks or months can be marked.",
-    "noTasks": "To add a task that repeats daily, weekly or monthly, select {button} below.",
-    "noTaskPassages": "To add a task that repeats daily, weekly or monthly, first add a {tasks} passage. Go to {page}, open a grimoire or select {newGrimoire}, then select {newPassage}."
+    "markFailed": "The change to that day couldn’t be saved. Try again.",
+    "markUnavailable": "That can’t be changed. You can change only the last seven days of a habit, and take a time back only from a day it was done.",
+    "noTasks": "To add a habit, select {button} below.",
+    "noGoals": "To add a habit, first start a goal. Go to {page}, then select {newGoal}.",
+    "habitsOf": "Habits of {goal}",
+    "habitsKey": "A number shows how many times that day. A dot is a day you didn’t choose. Select a square to add another time."
   },
   "inbox": {
     "empty": "Your Inbox is empty.",
@@ -647,24 +669,35 @@
     "snoozed": "Snoozed “{text}” until tomorrow.",
     "unsnoozed": "“{text}” is back in your Inbox.",
     "unsnoozeAll": "Unsnooze all",
-    "unsnoozeTasks": "Unsnooze {count, plural, one {# task} other {# tasks}}",
     "failed": "The change to your Inbox couldn’t be saved. Try again.",
-    "unavailable": "That task can’t be snoozed. It may have been removed, or its grimoire may have been deleted."
+    "unavailable": "That can’t be snoozed. It may have been removed, or its goal may not be active.",
+    "unsnoozeItems": "Unsnooze {count, plural, one {# item} other {# items}}",
+    "forToday": "{count, number} for today",
+    "count": "Count",
+    "countIn": "Count: {text}",
+    "work": {
+      "essay": "Write",
+      "zotero-collection": "Read"
+    },
+    "open": {
+      "essay": "Write in {name}",
+      "zotero-collection": "Read from {name}"
+    }
   },
   "invitationEmail": {
-    "subject": "You’re invited to join the grimoire “{grimoireName}” on Drudgery's Downfall",
+    "subject": "You’re invited to join the goal “{goalName}” on Drudgery's Downfall",
     "greeting": "Greetings, adventurer!",
-    "linkText": "Join the grimoire",
-    "expiry": "The link works once, for {days, number} days, on any device. It signs you in and joins only this grimoire.",
-    "pending": "Until you join, the grimoire waits at the top of your Grimoires page whenever you sign in to Drudgery's Downfall.",
+    "linkText": "Join the goal",
+    "expiry": "The link works once, for {days, number} days, on any device. It signs you in and joins only this goal.",
+    "pending": "Until you join, the goal waits at the top of your Goals page whenever you sign in to Drudgery's Downfall.",
     "notExpected": "If you weren’t expecting this, someone you know may have sent you an invitation. If you suspect abuse, please contact us immediately.",
     "notExpectedMember": "If you weren’t expecting this, someone you know may have sent you an invitation. If you suspect abuse, please contact us immediately.",
     "signOff": "Safe travels,",
-    "intro": "{invitedBy} invited you to join the grimoire “{grimoireName}” on Drudgery's Downfall. Everyone in the grimoire shares its passages. Open the link to join:",
-    "introFromOther": "{invitedBy} invited you to join {owner}’s grimoire “{grimoireName}” on Drudgery's Downfall. Everyone in the grimoire shares its passages. Open the link to join:"
+    "intro": "{invitedBy} invited you to join the goal “{goalName}” on Drudgery's Downfall. Everyone in the goal shares what’s in it. Open the link to join:",
+    "introFromOther": "{invitedBy} invited you to join {owner}’s goal “{goalName}” on Drudgery's Downfall. Everyone in the goal shares what’s in it. Open the link to join:"
   },
   "invitationLink": {
-    "intro": "{invitedBy} invited you to join the grimoire “{grimoireName}”. Continue to join it in this browser.",
+    "intro": "{invitedBy} invited you to join the goal “{goalName}”. Continue to join it in this browser.",
     "otherAccount": "This invitation is for {email}. Continuing signs this browser in to that account."
   },
   "invitations": {
@@ -675,8 +708,8 @@
     "acceptLabel": "Accept the invitation to {name}",
     "decline": "Decline",
     "declineLabel": "Decline the invitation to {name}",
-    "accepted": "You joined {name}. It’s now one of your grimoires.",
-    "open": "Open the grimoire",
+    "accepted": "You joined {name}. It’s now one of your goals.",
+    "open": "Open the goal",
     "declined": "Declined the invitation to {name}.",
     "unanswered": "The invitation couldn’t be answered. Try again.",
     "failed": "This invitation is no longer available. It may have been withdrawn or answered elsewhere."
@@ -688,9 +721,9 @@
     "continueFailed": "You couldn’t be signed in. Try again.",
     "signupIntro": "Enter your name to finish creating your account.",
     "expired": "This link has expired or no longer works.",
-    "expiredNext": "A sign-in link works once, for {minutes, number} minutes, and a grimoire invitation link works once, for {days, number} days. If your invitation is still pending, it’s waiting at the top of the Grimoires page.",
+    "expiredNext": "A sign-in link works once, for {minutes, number} minutes, and a goal invitation link works once, for {days, number} days. If your invitation is still pending, it’s waiting at the top of the <goals>Goals page</goals>.",
     "signIn": "Sign in",
-    "openGrimoires": "Open Grimoires"
+    "openHome": "Open Home"
   },
   "login": {
     "title": "Sign in or sign up",
@@ -711,80 +744,88 @@
     "expiry": "Hurry before they close again in {minutes, number} minutes.",
     "signOff": "Safe paths,"
   },
-  "newGrimoire": {
-    "open": "New grimoire",
-    "title": "New grimoire",
-    "description": "Grimoires are a place to organize your tasks, tallies, and reading lists.",
-    "close": "Close",
+  "newGoal": {
+    "open": "New goal",
+    "title": "New goal",
+    "description": "A goal is something that you’re working toward. It holds the tasks, habits, tallies, essays and reading lists that get you there.",
     "cancel": "Cancel",
-    "nameLabel": "Name",
-    "start": "Start grimoire",
-    "invalid": "Check the grimoire’s name and try again.",
-    "motivationTooLong": "Use a shorter Why, of at most {max, number} characters.",
-    "failed": "The grimoire couldn’t be started. Try again."
+    "nameLabel": "Goal",
+    "start": "Start goal",
+    "activeCount": "{count, number} of {max, number} goals are active.",
+    "openGoals": "Go to your goals.",
+    "invalid": "Check the goal’s name and try again.",
+    "failed": "The goal couldn’t be started. Try again.",
+    "habits": {
+      "title": "Starts with two habits",
+      "makeProgress": "Make Progress",
+      "makeEasier": "Make Easier",
+      "progressHint": "Do anything that brings the goal closer.",
+      "easierHint": "Do anything that makes the next step easier.",
+      "schedule": "Any day, once a day",
+      "change": "You can rename or remove them later."
+    }
   },
   "passagePage": {
     "add": "Add",
-    "added": "Added “{text}” to {passage}."
+    "added": "Added “{text}”."
   },
   "passages": {
-    "settings": "Passage settings",
-    "closeSettings": "Close passage settings",
-    "save": "Save passage",
-    "saved": "Passage saved.",
-    "moved": "Passage moved.",
-    "removed": "Passage removed.",
-    "nameProblem": "{problem, select, multiLine {Keep the passage name on one line.} tooLong {Use a shorter name, of at most {max, number} characters.} other {A passage needs a name.}}",
-    "unavailable": "This passage is no longer available.",
+    "closeSettings": "Close settings",
+    "save": "Save",
+    "saved": "Settings saved.",
+    "removed": "Removed.",
+    "nameProblem": "{problem, select, multiLine {Keep the name on one line.} tooLong {Use a shorter name, of at most {max, number} characters.} other {Write a name.}}",
+    "unavailable": "This is no longer available.",
     "invalidText": "Use 1 to {max, number} characters on one line.",
     "changeProblems": {
-      "inactive": "The grimoire is deleted. Restore it, then try again.",
+      "inactive": "The goal isn’t active. Make it active again, then try again.",
       "invalid": "The change couldn’t be read. Reload the page and try again.",
-      "missing": "This task or tally is no longer available.",
+      "missing": "This item is no longer available.",
       "equal-parts": "Two of the parts have the same text. Change one of them.",
       "unchanged": "Nothing changed."
     },
-    "alreadyThere": "{checkedOff, select, true {“{text}” is already checked off in that passage.} other {“{text}” is already in that passage.}}",
-    "saveFailed": "The passage couldn’t be saved. Try again.",
-    "removeFailed": "The passage couldn’t be removed. Try again.",
-    "pinFailed": "The change to the pinned passages couldn’t be saved. Try again.",
-    "changeFailed": "The change to the task or tally couldn’t be saved. Try again.",
+    "alreadyThere": "{checkedOff, select, true {“{text}” is already there, checked off.} other {“{text}” is already there.}}",
+    "saveFailed": "The settings couldn’t be saved. Try again.",
+    "removeFailed": "It couldn’t be removed. Try again.",
+    "pinFailed": "The change to what’s pinned couldn’t be saved. Try again.",
+    "changeFailed": "The change couldn’t be saved. Try again.",
     "undo": "Undo",
     "toggle": "{checkedOff, select, true {Uncheck {text}} other {Check off {text}}}",
     "undoneChange": "Change undone.",
-    "thisGrimoire": "{name} (this grimoire)",
-    "noMovePassages": "No passages available.",
-    "sameTaskNumber": "It stays task #{number, number} in {name}.",
+    "thisGoal": "{name} (this goal)",
+    "sameTaskNumber": "It keeps the number #{number, number} in {name}.",
     "cancel": "Cancel",
     "close": "Close",
     "done": "Checked off",
     "saveEdit": "Save",
     "actions": "Actions for {text}",
-    "taskNumber": "Task #{number, number}",
+    "taskNumber": "{kind, select, habit {Habit} other {Task}} #{number, number}",
     "fields": {
-      "name": "Passage name",
-      "kind": "Kind",
-      "grimoire": "Grimoire",
-      "passage": "Passage"
+      "goal": "Goal",
+      "collection": "Collection"
     },
     "kinds": {
-      "essay": "Essay",
+      "habit": "Habits",
       "task": "Tasks",
       "tally": "Tallies",
+      "essay": "Essay",
       "zotero-collection": "Zotero List"
     },
-    "nameTaken": "{grimoire} already has a passage named {passage}.",
+    "nameTaken": "{goal} already has an essay or Zotero List named {passage}.",
     "newTaskNumber": {
       "plain": "In {name} it becomes task #{number, number}.",
-      "recurring": "In {name} it becomes task #{number, number}. Its repeat, checkmarks and streak come with it.",
+      "recurring": "In {name} it gets the number #{number, number}. Its checkmarks and streak come with it.",
       "checkedOff": "In {name} it becomes task #{number, number}. Its checkmark comes with it."
     },
     "leavesTasks": {
-      "plain": "It will lose its task number when moved to {name}.",
-      "recurring": "Its task number, repeat, checkmarks and streak won’t carry over to {name}.",
-      "checkedOff": "Its task number and checkmark won’t carry over to {name}."
+      "plain": "A tally has no task number, so it loses its number.",
+      "recurring": "A tally has no checkmarks, so it loses its number, checkmarks and streak.",
+      "checkedOff": "A tally has no checkmark, so it loses its number and checkmark."
     },
-    "emptyPassageLeaves": "{name} will leave {from} for {to}."
+    "turnsInto": {
+      "habit": "It becomes a habit, which you can check off again and again.",
+      "task": "It becomes a task, which you check off once. Its streak ends."
+    }
   },
   "pinTable": {
     "pinned": "Pinned",
@@ -850,7 +891,7 @@
     "pageNotFound": "That page can’t be found. The link may be wrong, or the page may have been removed.",
     "cases": {
       "database-unreachable": "The database can’t be reached right now. Try again in a few minutes.",
-      "not-found": "That grimoire can’t be found. The link may be wrong, or the grimoire isn’t open to you.",
+      "not-found": "That goal can’t be found. The link may be wrong, or the goal isn’t open to you.",
       "unknown": "Something went wrong. Try again."
     }
   },
@@ -859,31 +900,33 @@
     "heading": "Quick Add",
     "close": "Close Quick Add",
     "steps": "Steps",
-    "howOften": "How often",
-    "onlyTaskPassages": "Only task passages can hold a task that repeats or is checked off.",
-    "toGrimoire": "Choose grimoire",
-    "toPassage": "Choose passage",
+    "toGoal": "Choose goal",
     "back": {
-      "grimoire": "Edit task",
-      "passage": "Rechoose grimoire"
+      "goal": "Edit text",
+      "collection": "Rechoose goal"
     },
-    "grimoireLegend": "Choose a grimoire for “{text}”",
-    "passageLegend": "Choose a passage in {grimoire}",
-    "newPassage": "New task passage",
-    "firstPassage": "To add the task to {grimoire}, name a new task passage.",
-    "choosePassage": "Choose a grimoire and a passage.",
-    "passageUnavailable": "This passage is no longer available.",
-    "savedToPassage": "Added to {passage} in {grimoire}.",
-    "savedCheckedOff": "Added to {passage} in {grimoire}, checked off.",
+    "goalLegend": "Choose a goal for “{text}”",
+    "savedCheckedOff": "Added to {collection} in {goal}, checked off.",
     "checkedOffLabel": "Add it checked off",
-    "checkedOffHint": "The task counts as checked off today.",
+    "checkedOffHint": "It counts as checked off today.",
     "save": "Add",
     "saving": "Adding…",
-    "problem": "{problem, select, multiLine {Keep the task on one line.} tooLong {Quick Add takes at most {max, number} characters. Shorten it.} other {Write something to add. Empty text can’t be saved.}}",
-    "failed": "The task couldn’t be added. Try again.",
+    "problem": "{problem, select, multiLine {Keep it on one line.} tooLong {Quick Add takes at most {max, number} characters. Shorten it.} other {Write something to add. Empty text can’t be saved.}}",
+    "failed": "It couldn’t be added. Try again.",
     "loadFailed": "Quick Add couldn’t be opened. Try again.",
-    "noGrimoires": "To use Quick Add, first add a grimoire. Go to {page} and select {button}.",
-    "noGrimoiresLink": "Go to {page}"
+    "noGoals": "To use Quick Add, first add a goal. Go to {page} and select {button}.",
+    "noGoalsLink": "Go to {page}",
+    "text": "What to add",
+    "toCollection": "Choose collection",
+    "collectionLegend": "Choose a collection in {goal}",
+    "collectionUnavailable": "This collection is no longer available.",
+    "chooseCollection": "Choose a goal and a collection.",
+    "saved": "Added to {collection} in {goal}.",
+    "tiles": {
+      "habit": "To do again and again",
+      "task": "To check off once",
+      "tally": "Daily counts"
+    }
   },
   "reorder": {
     "reorder": "Reorder “{text}”",
@@ -975,9 +1018,9 @@
         "correspondence": "The {monster} dies, its last fighter dies, or you flee as the host."
       },
       "damage": {
-        "title": "Your work does the damage",
-        "any-check-off": "Each task you finish deals {damage, number} damage.",
-        "recurring-check-off": "Each recurring task you finish deals {damage, number} damage.",
+        "title": "Tasks and habits do the damage",
+        "any-check-off": "Each task or habit you do deals {damage, number} damage.",
+        "recurring-check-off": "Each time you do a habit deals {damage, number} damage.",
         "essay-words": "Every {words, number} new words in an essay deal {damage, number} damage."
       },
       "attack": {
@@ -990,8 +1033,8 @@
       },
       "privacy": {
         "title": "Others see your name and health",
-        "live": "Your tasks stay private. Your name can appear on a live stream.",
-        "correspondence": "They also see the damage you take at midnight. Your tasks stay private. Your name can appear on a live stream."
+        "live": "Your tasks and habits stay private. Your name can appear on a live stream.",
+        "correspondence": "They also see the damage you take at midnight. Your tasks and habits stay private. Your name can appear on a live stream."
       },
       "midnight": {
         "title": "The {monster} attacks at midnight",
@@ -999,7 +1042,7 @@
       }
     },
     "phaseRound": "{phase, select, break {Break} other {Work}}, round {round, number}",
-    "phaseGoal": "{phase, select, break {The {monster} attacks everyone for {attack, number} when the break ends.} other {Finish tasks to kill the {monster} before the break ends.}}",
+    "phaseGoal": "{phase, select, break {The {monster} attacks everyone for {attack, number} when the break ends.} other {Do tasks and habits to kill the {monster} before the break ends.}}",
     "hostedBy": "Hosted by {host}",
     "youHost": "You are the host",
     "invite": "Invite",
@@ -1019,9 +1062,9 @@
         "shows": "The monster, its hit points, and the prize"
       },
       "tasks": {
-        "name": "Your tasks",
-        "type": "Tasks",
-        "shows": "Your open tasks, which only you can see"
+        "name": "Your Inbox",
+        "type": "Tasks and habits",
+        "shows": "Your tasks and habits for today, which only you can see"
       },
       "fighters": {
         "name": "Fighters",
@@ -1073,7 +1116,7 @@
     "newFighters": "New fighters",
     "newFightersHint": "Let people join with the link or code.",
     "streamView": "Stream view",
-    "streamViewHint": "Shows no tasks, gold, or potions.",
+    "streamViewHint": "Shows no tasks, habits, gold, or potions.",
     "openStream": "Open",
     "openStreamNamed": "Open stream view",
     "removeSomeone": "Remove someone",
@@ -1160,7 +1203,7 @@
     "fewer": "Fewer {potions}",
     "more": "More {potions}",
     "count": "Number of {potions}",
-    "goldChance": "Each task you finish has a 1 in {oneIn, number} chance to drop {least, number} to {most, number} gold.",
+    "goldChance": "Each time you do a task or habit, it has a 1 in {oneIn, number} chance to drop {least, number} to {most, number} gold.",
     "purchase": "Your purchase",
     "line": "{potion} × {count, number}",
     "total": "Total",
@@ -1206,10 +1249,8 @@
     "addTask": "Add tally",
     "editTask": "Edit tally",
     "removeTask": "Remove tally",
-    "addTo": "Add tally to {passage}",
     "empty": "To count something each day, write its name in {field} above, then select {button}.",
     "passageSize": "{count, plural, one {# tally} other {# tallies}}",
-    "passageLeaves": "{name} and its {count, plural, one {# tally} other {# tallies}} will leave {from} for {to}.",
     "split": {
       "title": "Split tally",
       "description": "Write each part as its own tally. The parts replace this tally in the same place.",
@@ -1225,18 +1266,17 @@
     "move": {
       "title": "Move tally",
       "menu": "Move tally…",
-      "description": "Choose a passage in this grimoire or another. The tally goes to the end of it.",
+      "description": "Choose a goal, and the collection in it. The tally goes to the end.",
       "original": "This tally"
     }
   },
   "taskEdit": {
-    "edit": "{label} “{text}”",
     "saving": "Saving…",
-    "goToPassage": "Go to Passage",
     "leave": "Leave without saving?",
     "leaveDetail": "Your changes to “{text}” will be lost.",
     "discard": "Discard changes",
-    "keepEditing": "Keep editing"
+    "keepEditing": "Keep editing",
+    "goToGoal": "Open in its goal"
   },
   "taskWords": {
     "task": "Task",
@@ -1248,10 +1288,8 @@
     "addTask": "Add task",
     "editTask": "Edit task",
     "removeTask": "Remove task",
-    "addTo": "Add task to {passage}",
     "empty": "To add a task, write it in {field} above, then select {button}.",
     "passageSize": "{count, number} open",
-    "passageLeaves": "{name} and its {count, plural, one {# task} other {# tasks}} will leave {from} for {to}.",
     "split": {
       "title": "Split task",
       "description": "Write each part as its own task. The parts replace this task in the same place.",
@@ -1267,7 +1305,7 @@
     "move": {
       "title": "Move task",
       "menu": "Move task…",
-      "description": "Choose a passage in this grimoire or another. The task goes to the end of it.",
+      "description": "Choose a goal, and the collection in it. The task goes to the end.",
       "original": "This task"
     }
   },
@@ -1333,7 +1371,7 @@
       "connectHint": "Zotero asks you to approve access to your personal library, then sends you back to this dialog.",
       "disconnectConfirm": {
         "title": "Disconnect Zotero?",
-        "description": "Drudgery's Downfall stops reaching your Zotero library. Your Zotero List passages stay, and show their last sync until you connect again.",
+        "description": "Drudgery's Downfall stops reaching your Zotero library. Your Zotero Lists stay, and show their last sync until you connect again.",
         "confirm": "Disconnect",
         "cancel": "Cancel"
       },
@@ -1347,11 +1385,11 @@
       "keyKept": "Zotero is disconnected, but its key may still work, because Zotero didn’t confirm that it was revoked.",
       "earlierKeyKept": "Your earlier Zotero key may still work, because Zotero didn’t confirm that it was revoked.",
       "checkKeys": "Check your keys on Zotero’s site",
-      "requestEnded": "Your request to connect Zotero expired or was already used. Open your grimoire, then connect Zotero again.",
-      "connectFault": "Zotero couldn’t be connected, because something went wrong in Drudgery's Downfall. Open your grimoire, then connect Zotero again.",
-      "signedOut": "You were signed out before Zotero was connected, so sign in, then connect Zotero again from your grimoire.",
+      "requestEnded": "Your request to connect Zotero expired or was already used. Open your goal, then connect Zotero again.",
+      "connectFault": "Zotero couldn’t be connected, because something went wrong in Drudgery's Downfall. Open your goal, then connect Zotero again.",
+      "signedOut": "You were signed out before Zotero was connected, so sign in, then connect Zotero again from your goal.",
       "collection": "Collection",
-      "collectionHint": "The passage shows the works directly in this collection. Works only in its subcollections stay out.",
+      "collectionHint": "The Zotero List shows the works directly in this collection. Works only in its subcollections stay out.",
       "noCollections": "To create a Zotero List, first add a collection to your library in Zotero.",
       "collectionsProblems": {
         "too-many": "Your Zotero library has more than {max, number} collections, which is too many to show here.",
@@ -1361,20 +1399,20 @@
       "importProblems": {
         "access-ended": "Zotero no longer gives Drudgery's Downfall access to your library. Connect Zotero again, then choose a collection.",
         "collection-missing": "This collection is no longer in your Zotero library. Choose another collection.",
-        "zotero-unavailable": "Zotero didn’t answer just now, so the passage wasn’t created. Try again in a few minutes.",
-        "zotero-busy": "Zotero is limiting requests just now, so the passage wasn’t created. Try again in a few minutes.",
+        "zotero-unavailable": "Zotero didn’t answer just now, so the Zotero List wasn’t created. Try again in a few minutes.",
+        "zotero-busy": "Zotero is limiting requests just now, so the Zotero List wasn’t created. Try again in a few minutes.",
         "collection-too-large": "This collection is too large to sync, because it has more than {max, number} items. Choose a smaller collection."
       },
       "checkable": "Checkable",
       "checkableHint": "Each reference gets a checkmark. Checkmarks stay in Drudgery's Downfall: they don’t change your Zotero library.",
-      "shared": "Everyone in this grimoire can see this passage’s references and checkmarks, and mark them. Only you can sync the passage or change its settings.",
+      "shared": "Everyone in this goal can see this list’s references and checkmarks, and mark them. Only you can sync the list or change its settings.",
       "create": "Create and sync",
       "creating": "Creating and syncing…"
     },
     "problems": {
       "access-ended": "Zotero no longer gives Drudgery's Downfall access to this library. Connect Zotero again, then sync.",
-      "collection-missing": "This collection is no longer in your Zotero library. You can keep the passage as it is, or remove it.",
-      "other-account": "Zotero is connected to a different account than this passage’s. Connect the account the collection is in, then sync.",
+      "collection-missing": "This collection is no longer in your Zotero library. You can keep the list as it is, or remove it.",
+      "other-account": "Zotero is connected to a different account than this list’s. Connect the account the collection is in, then sync.",
       "zotero-unavailable": "Zotero didn’t answer just now. Your references are kept. Try syncing again in a few minutes.",
       "zotero-busy": "Zotero is limiting requests just now. Your references are kept. Wait a few minutes, then sync again.",
       "collection-too-large": "This collection is too large to sync, because it has more than {max, number} items. Your references are kept. Take some items out of the collection in Zotero, then sync again.",
@@ -1390,20 +1428,20 @@
       "syncing": "Syncing…",
       "lastSynced": "Last synced",
       "syncFailed": "The sync couldn’t be started. Your references are kept. Try again.",
-      "alreadySyncing": "This passage is syncing already. Wait for that sync to finish.",
+      "alreadySyncing": "This list is syncing already. Wait for that sync to finish.",
       "failed": "The last sync failed.",
-      "askOwner": "Ask the passage’s owner to sync it.",
-      "marksClosed": "This passage no longer has checkmarks.",
+      "askOwner": "Ask the list’s owner to sync it.",
+      "marksClosed": "This list no longer has checkmarks.",
       "search": "Search references",
       "noMatch": "No references match “{text}”.",
       "empty": "To add references, add works to this collection in Zotero, then select {button} above.",
-      "emptyShared": "To add references, add works to this collection in Zotero, then ask the passage’s owner to sync it.",
-      "pinnedEmpty": "To add references, add works to this collection in Zotero, then open this passage and select {button}.",
+      "emptyShared": "To add references, add works to this collection in Zotero, then ask the list’s owner to sync it.",
+      "pinnedEmpty": "To add references, add works to this collection in Zotero, then open this list and select {button}.",
       "openInZotero": "Open in Zotero",
       "openInZoteroFor": "Open in Zotero: {entry}",
       "check": "Checkmark for {entry}",
       "changeFailed": "The change to the reference couldn’t be saved. Try again.",
-      "referenceGone": "This passage’s references changed, so your change couldn’t be saved. The passage now shows its current references.",
+      "referenceGone": "This list’s references changed, so your change couldn’t be saved. The list now shows its current references.",
       "actions": "Actions for {entry}",
       "bury": "Bury",
       "unbury": "Unbury",
@@ -1418,17 +1456,183 @@
     },
     "settings": {
       "name": "Name",
-      "nameHint": "The passage takes its collection’s name until you give it another one.",
+      "nameHint": "The list takes its collection’s name until you give it another one.",
       "collection": "Collection: {name}",
-      "remove": "Remove passage",
+      "remove": "Remove Zotero List",
       "removeConfirm": {
-        "title": "Remove this passage?",
-        "description": "The passage, its references and their checkmarks leave this grimoire. Your Zotero library stays as it is. This can’t be undone.",
+        "title": "Remove this Zotero List?",
+        "description": "The list, its references and their checkmarks leave this goal. Your Zotero library stays as it is. This can’t be undone.",
         "confirm": "Remove",
         "cancel": "Cancel"
       },
-      "removed": "Passage removed.",
-      "unavailable": "This passage is no longer available."
+      "removed": "Zotero List removed.",
+      "unavailable": "This Zotero List is no longer available.",
+      "title": "Zotero List settings"
     }
+  },
+  "habitWords": {
+    "task": "Habit",
+    "taskCount": "{count, plural, one {# habit} other {# habits}}",
+    "taskAdded": "Habit added.",
+    "taskEdited": "Habit edited.",
+    "taskRemoved": "Habit removed.",
+    "taskSplit": "Habit split into {count, plural, one {# habit} other {# habits}}.",
+    "addTask": "Add habit",
+    "editTask": "Edit habit",
+    "removeTask": "Remove habit",
+    "empty": "To add a habit, write it in {field} above, then select {button}.",
+    "passageSize": "{count, plural, one {# habit} other {# habits}}",
+    "split": {
+      "title": "Split habit",
+      "description": "Write each part as its own habit. The parts replace this habit in the same place.",
+      "original": "This habit",
+      "parts": "New habits",
+      "part": "Habit {number, number}",
+      "removePart": "Remove habit {number, number}",
+      "addPart": "Add another habit",
+      "pasteHint": "Paste several lines to make a habit from each.",
+      "notAdded": "{count, plural, one {1 pasted line wasn’t added.} other {# pasted lines weren’t added.}} You can split a habit into at most {max, number} habits.",
+      "submit": "Split into {count, plural, one {# habit} other {# habits}}"
+    },
+    "move": {
+      "title": "Move habit",
+      "menu": "Move habit…",
+      "description": "Choose a goal, and the collection in it. The habit goes to the end.",
+      "original": "This habit"
+    }
+  },
+  "labels": {
+    "field": "Label",
+    "hint": "Optional. Items with the same label are grouped together.",
+    "title": "Labels",
+    "close": "Close labels",
+    "description": "A label groups items in this goal. When you remove a label, its items stay.",
+    "name": "Label name",
+    "save": "Save",
+    "saveNamed": "Save {name}",
+    "remove": "Remove",
+    "removeNamed": "Remove {name}",
+    "renamed": "Label renamed.",
+    "removed": "Label removed. Its items stay.",
+    "unavailable": "This label is no longer available.",
+    "nameProblem": "{problem, select, multiLine {Keep the label on one line.} tooLong {Use a shorter label, of at most {max, number} characters.} other {A label needs a name.}}",
+    "nameTaken": "This goal already has a label named {name}.",
+    "failed": "The change to the label couldn’t be saved. Try again.",
+    "addIn": "Add to {name}"
+  },
+  "partMove": {
+    "open": "Move to another goal",
+    "title": "Move to another goal",
+    "description": "Everything in {name} goes along.",
+    "noGoals": "To move this, first start or reactivate another goal.",
+    "move": "Move",
+    "moved": "Moved from {goal}.",
+    "failed": "It couldn’t be moved. Try again.",
+    "unavailable": "This, or the goal you chose, is no longer available.",
+    "close": "Close",
+    "cancel": "Cancel"
+  },
+  "itemPage": {
+    "didIt": "I did it",
+    "checkOff": "Check off",
+    "takeBack": "Take it back",
+    "notDone": "Not done yet",
+    "streak": "{count, plural, =0 {No streak at the moment} other {# {unit} in a row at your aim}}",
+    "label": "Label: {name}",
+    "turnInto": {
+      "habit": "Turn into a habit",
+      "task": "Turn into a task"
+    },
+    "turned": {
+      "habit": "This is a habit now.",
+      "task": "This is a task now."
+    },
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "times": "{count, plural, one {# time} other {# times}}",
+    "timesMark": "×{count, number}",
+    "monthTotal": "{total} in total",
+    "dayTimes": "{day}: {count, plural, =0 {not done} one {done once} other {done # times}}",
+    "dayTotal": "{day}: {total}",
+    "aimMet": {
+      "daily": "You’ve reached your aim for today. You can still add another time.",
+      "weekly": "You’ve reached your aim for this week. You can still add another time.",
+      "monthly": "You’ve reached your aim for this month. You can still add another time."
+    },
+    "otherDay": "{weekday} isn’t one of its days, but you can still do it.",
+    "doneToday": "You’ve done it today. It comes back to your Inbox on its next day.",
+    "stillDue": "{weekday} is one of its days, and you haven’t reached your aim yet.",
+    "everyTime": "Every time earns experience, deals damage and can drop gold, even past your aim.",
+    "consistency": "Consistency",
+    "selectDay": "Select one of the last seven days to add a time or take one away.",
+    "addTime": "Add a time",
+    "takeTime": "Take one away"
+  },
+  "schedule": {
+    "edit": "Edit schedule",
+    "save": "Save schedule",
+    "close": "Close schedule",
+    "heading": "Schedule",
+    "possibleDays": "Possible days",
+    "workDays": "Days to work on it",
+    "aimField": "How often you’re aiming for",
+    "aimHeading": "Aim",
+    "times": "Number of times",
+    "timesUnit": "{times, plural, one {time} other {times}}",
+    "fewer": "Fewer times",
+    "more": "More times",
+    "period": "Period",
+    "per": {
+      "daily": "a day",
+      "weekly": "a week",
+      "monthly": "a month"
+    },
+    "anyDay": "Any day",
+    "noDays": "No days chosen",
+    "range": "{first} to {last}",
+    "aim": "{times, plural, one {Once} other {# times}} {period}",
+    "extra": "+{count, number}",
+    "count": {
+      "daily": "{times, number} of {aim, number} today",
+      "weekly": "{times, number} of {aim, number} this week",
+      "monthly": "{times, number} of {aim, number} this month"
+    },
+    "countPast": {
+      "daily": "{times, number} today",
+      "weekly": "{times, number} this week",
+      "monthly": "{times, number} this month"
+    },
+    "never": "It never shows in your Inbox. You can still open it from its goal.",
+    "everyDay": "any day",
+    "stays": "Comes into your Inbox on {days}, and stays until you check it off.",
+    "staysNow": "Stays in your Inbox until you check it off.",
+    "shows": "Shows in your Inbox on {days}, until {until}.",
+    "untilAim": {
+      "daily": "you’ve done it {times, plural, one {once} other {# times}} that day",
+      "weekly": "you’ve done it {times, plural, one {once} other {# times}} that week",
+      "monthly": "you’ve done it {times, plural, one {once} other {# times}} that month"
+    },
+    "until": {
+      "habit": "you’ve done it",
+      "task": "you check it off",
+      "tally": "you count something that day",
+      "essay": "you write in it that day",
+      "zotero-collection": "you mark a reference that day"
+    },
+    "timeAdded": "Added one time.",
+    "timeTaken": "Took back one time.",
+    "addTime": "Add one time: {text}",
+    "timeAddedOn": "Added one time on {day}.",
+    "streakUnit": {
+      "daily": "{count, plural, one {day} other {days}}",
+      "weekly": "{count, plural, one {week} other {weeks}}",
+      "monthly": "{count, plural, one {month} other {months}}"
+    },
+    "timeTakenOn": "Took back one time on {day}.",
+    "saved": "Schedule saved."
+  },
+  "goalsWidget": {
+    "none": "You have no active goals. <start>Start a goal</start>, or go to <goals>Goals</goals> to make a postponed one active.",
+    "activeDays": "{count, plural, =0 {No activity in the last {days} days} one {Active on one of the last {days} days} other {Active on # of the last {days} days}}"
   }
 }

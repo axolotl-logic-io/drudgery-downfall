@@ -55,6 +55,7 @@
 
 @theme inline {
   --breakpoint-trail-compact: 32rem;
+  --breakpoint-small-phone: 22.5rem;
   --z-header: 20;
   --text-folio-initial: calc(var(--initial-size) * 0.8);
   --spacing-trail-start: calc(var(--panel-tab-width) + var(--header-gutter));

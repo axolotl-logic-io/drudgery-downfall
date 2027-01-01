@@ -7,7 +7,7 @@ import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { startedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
+import { changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { changeSkirmish } from "@/server/features/skirmishes/skirmish-writes.ts";
 import { getDb, type Transaction } from "@/server/shared/db/client.ts";
@@ -41,13 +41,13 @@ describe("saving a finished fight", () => {
   test("keeps it as it was when two writes save it at once", async () => {
     const setup = await finishedFights();
     const { owner, stretch } = setup;
-    const other = await testData(owner).grimoire("Evening");
+    const other = await testData(owner).goal("Evening");
     const before = await bothOutcomes(setup);
 
     const settled = await inTurn(
       (tx) => lockFight(tx, setup.fight),
       () => changeTasks(setup, { kind: "remove", id: stretch.id }),
-      () => changeGrimoireStatus(owner.id, other.id, "deleted"),
+      () => changeGoalStatus(owner.id, other.id, "deleted"),
     );
 
     expect(settled).toMatchObject([

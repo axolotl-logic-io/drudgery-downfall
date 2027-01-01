@@ -124,14 +124,14 @@ describe(browserErrorFacts, () => {
     const facts = browserErrorFacts({
       name: `Error "${SECRET}"`,
       message,
-      stack: `Error: ${message}\n    at save (https://site.test/grimoires?q=${SECRET}:1:2)\n${SECRET}`,
+      stack: `Error: ${message}\n    at save (https://site.test/goals?q=${SECRET}:1:2)\n${SECRET}`,
     });
 
     expect(JSON.stringify(facts)).not.toContain(SECRET);
     expect(facts).toStrictEqual({
       name: "Error [text]",
       message: "Can't save [text] for [email]",
-      stack: "at save (/grimoires:1:2)",
+      stack: "at save (/goals:1:2)",
     });
   });
 });

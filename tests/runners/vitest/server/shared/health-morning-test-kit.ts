@@ -19,7 +19,7 @@ interface MissedMorning extends Morning {
 
 async function twoDailyTasks(): Promise<MissedMorning> {
   const found = await morning();
-  const floss = await testData(found.owner).task(found.grimoire, "Floss", "daily");
+  const floss = await testData(found.owner).task(found.goal, "Floss", "daily");
   return { ...found, floss };
 }
 
@@ -36,7 +36,7 @@ async function missedMorning(): Promise<MissedMorning> {
   await getDb()
     .update(tasks)
     .set({ createdAt: daysFromNow(-TASK_AGE_DAYS) })
-    .where(eq(tasks.grimoireId, found.grimoire.id));
+    .where(eq(tasks.goalId, found.goal.id));
   await healthFromTwoDaysAgo(found.owner);
   return found;
 }
@@ -46,7 +46,7 @@ const ADDED = new Date("2026-02-18T00:00:00Z");
 
 async function fixedMorning(): Promise<MissedMorning> {
   const found = await twoDailyTasks();
-  await addedAt(found.grimoire, ADDED);
+  await addedAt(found.goal, ADDED);
   await healthFrom(found.owner, HEALTH_SINCE);
   return found;
 }

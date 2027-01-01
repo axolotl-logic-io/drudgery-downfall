@@ -2,13 +2,13 @@
 
 import { useTranslations } from "next-intl";
 import { type JSX, useRef, useState } from "react";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
 import { SidePanel } from "@/web/base/side-panel.tsx";
 import { usePanelLayout } from "@/web/features/site/use-panel-layout.ts";
 import { PanelTimer } from "@/web/features/timer/panel-timer.tsx";
 import { useIsWideScreen } from "@/web/shared/use-wide-screen.ts";
 
-function TimerPanel({ grimoireId }: { readonly grimoireId?: GrimoireId | undefined }): JSX.Element {
+function TimerPanel({ goalId }: { readonly goalId?: GoalId | undefined }): JSX.Element {
   const t = useTranslations();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const wide = useIsWideScreen();
@@ -35,7 +35,7 @@ function TimerPanel({ grimoireId }: { readonly grimoireId?: GrimoireId | undefin
       wide={wide}
       onOpenChange={changeOpen}
     >
-      <PanelTimer grimoireId={grimoireId} />
+      <PanelTimer goalId={goalId} />
     </SidePanel>
   );
 }

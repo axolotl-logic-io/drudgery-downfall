@@ -29,13 +29,13 @@ test.describe("a new Zotero List passage", () => {
         collections: [reading],
       },
     });
-    const grimoire = await testData.grimoire("Thesis");
+    const goal = await testData.goal("Thesis");
     await logIn(page, account);
 
     const setup = page.getByRole(
       ...named(
         "dialog",
-        t("grimoireOverview.newPassage.titleOf", {
+        t("goalOverview.newPassage.titleOf", {
           kind: t("passages.kinds.zotero-collection"),
         }),
       ),
@@ -44,11 +44,11 @@ test.describe("a new Zotero List passage", () => {
     const connect = setup.getByRole(...named("button", t("zotero.setup.connect")));
 
     await test.step("choosing a Zotero List asks to connect Zotero", async () => {
-      await open(page, `/grimoires/${grimoire.id}`);
-      await click(page.getByRole(...named("button", t("grimoireOverview.allPassages.newPassage"))));
-      const kinds = page.getByRole(...named("dialog", t("grimoireOverview.newPassage.title")));
+      await open(page, `/goals/${goal.id}`);
+      await click(page.getByRole(...named("button", t("goalOverview.allPassages.newPassage"))));
+      const kinds = page.getByRole(...named("dialog", t("goalOverview.newPassage.title")));
       await check(kinds.getByRole(...named("radio", newPassageKindName("zotero-collection"))));
-      await click(kinds.getByRole(...named("button", t("grimoireOverview.newPassage.next"))));
+      await click(kinds.getByRole(...named("button", t("goalOverview.newPassage.next"))));
       await expect(connect).toBeVisible();
     });
 

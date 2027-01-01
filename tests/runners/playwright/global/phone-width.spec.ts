@@ -12,7 +12,7 @@ import { named } from "#tests/shared/stable/named.ts";
 import { addInvitee } from "#tests/shared/stored-members-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { setPrioritize } from "@/server/features/priorities/prioritize-flag-writes.ts";
-import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { PAGES, type PageRow } from "./every-page-test-kit.ts";
 import { LONGEST_NAMES, type SeededSite, seedSite } from "./seeded-site-test-kit.ts";
 
@@ -43,7 +43,7 @@ test.describe("on a phone 320 px wide", () => {
   test("every page fits a signed-in user's longest names", async ({ account, page }) => {
     const site = await seedSite(account, LONGEST_NAMES);
     await setPrioritize(account.id, true);
-    await addInvitee(account, site.grimoire, await testUser());
+    await addInvitee(account, site.goal, await testUser());
     await addSession(page, account);
 
     const rows = ROWS.filter((row) => row.isSignedOut !== true && row.isResting !== true);
@@ -70,33 +70,26 @@ test.describe("on a phone 320 px wide", () => {
     });
   });
 
-  test("what a grimoire's pages open fits", async ({ account, page }) => {
-    const { grimoire, essay } = await seedSite(account, LONGEST_NAMES);
+  test("what a goal's pages open fits", async ({ account, page }) => {
+    const { goal, essay } = await seedSite(account, LONGEST_NAMES);
     await addSession(page, account);
 
-    await test.step("the New grimoire dialog", async () => {
-      await open(page, "/grimoires");
-      await click(page.getByRole(...named("button", t("newGrimoire.open"))));
-      await expect(page.getByRole(...named("dialog", t("newGrimoire.title")))).toBeVisible();
-      expect(await phoneFaultsOf(page)).toStrictEqual([]);
-    });
-
-    await test.step("the grimoire's settings", async () => {
-      await open(page, grimoirePath(grimoire));
-      await click(page.getByRole(...named("button", t("grimoire.settings"))));
-      await expect(page.getByRole(...named("textbox", t("grimoire.nameLabel")))).toBeVisible();
+    await test.step("the goal's settings", async () => {
+      await open(page, goalPath(goal));
+      await click(page.getByRole(...named("button", t("goal.settings"))));
+      await expect(page.getByRole(...named("textbox", t("goal.nameLabel")))).toBeVisible();
       expect(await phoneFaultsOf(page)).toStrictEqual([]);
     });
 
     await test.step("the Timer panel, with a running timer", async () => {
-      await open(page, grimoirePath(grimoire));
+      await open(page, goalPath(goal));
       await timerPanel.open(page);
       await expect(page.getByRole(...named("button", t("timer.startAgain")))).toBeVisible();
       expect(await phoneFaultsOf(page)).toStrictEqual([]);
     });
 
     await test.step("an essay's panel, with its tabs", async () => {
-      await open(page, grimoirePath(grimoire, essay));
+      await open(page, goalPath(goal, essay));
       await essayPanel.open(page);
       await essayPanel.show(page, "essay");
       expect(await phoneFaultsOf(page)).toStrictEqual([]);

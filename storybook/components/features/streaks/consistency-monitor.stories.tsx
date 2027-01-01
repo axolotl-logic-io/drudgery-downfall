@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { CONSISTENCY } from "#storybook/shared/consistency.ts";
+import { CONSISTENCY } from "#storybook/shared/home.ts";
 import { ConsistencyMonitor } from "@/web/features/streaks/consistency-monitor.tsx";
 
 const meta = preview.meta({
@@ -8,14 +8,14 @@ const meta = preview.meta({
     layout: "padded",
   },
   args: {
-    tasks: CONSISTENCY,
+    goals: CONSISTENCY,
   },
 });
 
-export const AllCadences = meta.story({});
+export const EveryKind = meta.story({});
 
 export const Phone = meta.story({
   globals: { viewport: { value: "phone", isRotated: false } },
 });
 
-export const Empty = meta.story({ args: { tasks: [] } });
+export const Empty = meta.story({ args: { goals: [] } });

@@ -1,7 +1,6 @@
 import type { ComponentProps, JSX, ReactNode } from "react";
 import { Alert } from "@/web/base/form-message.tsx";
 import { Icon } from "@/web/base/icon.tsx";
-import { mergeClasses } from "@/web/base/merge-classes.ts";
 
 function AddBox(props: Omit<ComponentProps<"form">, "className">): JSX.Element {
   return (
@@ -14,20 +13,13 @@ function AddBox(props: Omit<ComponentProps<"form">, "className">): JSX.Element {
 
 function AddBoxRow({
   icon,
-  cadence = false,
   children,
 }: {
   readonly icon: ComponentProps<typeof Icon>["name"];
-  readonly cadence?: boolean;
   readonly children: ReactNode;
 }): JSX.Element {
   return (
-    <div
-      className={mergeClasses(
-        "grid grid-cols-control-row items-center gap-2.5",
-        cadence === true && "@container max-sm:[&>input]:col-span-2 sm:grid-cols-add-box-cadence",
-      )}
-    >
+    <div className="grid grid-cols-control-row items-center gap-2.5">
       <Icon className="mx-1" name={icon} tone="primary" />
       {children}
     </div>

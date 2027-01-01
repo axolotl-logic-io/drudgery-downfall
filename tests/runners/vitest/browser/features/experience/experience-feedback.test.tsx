@@ -97,7 +97,7 @@ describe("experience feedback", () => {
 
     expect(status.element()).toBeEmptyDOMElement();
 
-    await screen.rerender(await frame(AFTER, "Grimoire overview"));
+    await screen.rerender(await frame(AFTER, "Goal overview"));
     const message = status.getByText(sentences([t("experience.worth", { experience: 3 })]));
 
     await expect.element(message).toBeInViewport({ ratio: 1 });

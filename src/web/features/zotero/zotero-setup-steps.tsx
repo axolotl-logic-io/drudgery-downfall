@@ -20,7 +20,7 @@ function SetupStep({
   title,
   children,
 }: {
-  readonly numeral: "i" | "ii" | "iii";
+  readonly numeral: "i" | "ii" | "iii" | "iv";
   readonly state: StepState;
   readonly title: ReactNode;
   readonly children?: ReactNode;

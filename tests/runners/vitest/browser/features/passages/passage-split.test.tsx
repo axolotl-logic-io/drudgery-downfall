@@ -9,7 +9,7 @@ import {
   setViewport,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import {
-  sampleGrimoireId,
+  sampleGoalId,
   samplePassageId,
   sampleTaskId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
@@ -22,7 +22,7 @@ import type { Task } from "@/domain/features/passages/task.ts";
 import { SPLIT_PARTS } from "@/shared/constants/passages.ts";
 import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";
 
-const GRIMOIRE_ID = sampleGrimoireId();
+const GOAL_ID = sampleGoalId();
 const PASSAGE = samplePassage({
   id: samplePassageId(),
   name: "Errands",
@@ -35,10 +35,10 @@ function passage(contents: readonly Task[]): React.JSX.Element {
   return (
     <EditablePassage
       view="page"
-      grimoireId={GRIMOIRE_ID}
+      goalId={GOAL_ID}
       passage={PASSAGE}
       contents={contents}
-      moveGrimoires={[]}
+      moveGoals={[]}
     />
   );
 }
@@ -79,7 +79,7 @@ function lines(count: number): string {
 
 describe("the Split dialog", () => {
   test("shows the task on Split, takes a part for each new task and saves them", async () => {
-    vi.mocked(changeTaskAction).mockResolvedValue(savedWithHistory(GRIMOIRE_ID, PASSAGE.id, 1));
+    vi.mocked(changeTaskAction).mockResolvedValue(savedWithHistory(GOAL_ID, PASSAGE.id, 1));
     await renderInSite(passage([SHOP_TASK]));
 
     const dialog = await openSplit();
@@ -99,7 +99,7 @@ describe("the Split dialog", () => {
     await dialog.getByRole(...named("button", t("taskWords.split.submit", { count: 3 }))).click();
 
     expect(changeTaskAction).toHaveBeenCalledWith({
-      grimoireId: GRIMOIRE_ID,
+      goalId: GOAL_ID,
       passageId: PASSAGE.id,
       change: {
         kind: "split",
@@ -125,7 +125,7 @@ describe("the Split dialog", () => {
 
     expect(changeTaskAction).toHaveBeenCalledTimes(1);
 
-    split.answer(savedWithHistory(GRIMOIRE_ID, PASSAGE.id, 1));
+    split.answer(savedWithHistory(GOAL_ID, PASSAGE.id, 1));
 
     await expect.element(dialog).not.toBeInTheDocument();
     expect(changeTaskAction).toHaveBeenCalledTimes(1);

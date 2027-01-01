@@ -2,13 +2,13 @@ import { describe, expect, test } from "vitest";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { steerZotero } from "#tests/shared/zotero/fake-zotero-test-kit.ts";
-import { bookBib, zoteroGrimoire, zoteroPassageOf } from "#tests/shared/zotero/zotero-test-kit.ts";
+import { bookBib, zoteroGoal, zoteroPassageOf } from "#tests/shared/zotero/zotero-test-kit.ts";
 import {
   authorsIn,
   authorsOf,
   move,
   referenceBy,
-  sharedZoteroGrimoire,
+  sharedZoteroGoal,
   sync,
 } from "./zotero-sync-test-kit.ts";
 
@@ -20,28 +20,28 @@ const BOOKS = [
 
 describe("reordering Zotero references", () => {
   test("the owner and members share one order; no one else can move", async () => {
-    const { grimoire, member, outsiders } = await sharedZoteroGrimoire({
+    const { goal, member, outsiders } = await sharedZoteroGoal({
       items: BOOKS,
     });
-    const { owner } = grimoire;
+    const { owner } = goal;
 
-    await expect(authorsIn(grimoire)).resolves.toStrictEqual(["Austen", "Brontë", "Carroll"]);
+    await expect(authorsIn(goal)).resolves.toStrictEqual(["Austen", "Brontë", "Carroll"]);
 
-    const austen = await referenceBy(grimoire, "Austen");
-    const bronte = await referenceBy(grimoire, "Brontë");
-    const carroll = await referenceBy(grimoire, "Carroll");
+    const austen = await referenceBy(goal, "Austen");
+    const bronte = await referenceBy(goal, "Brontë");
+    const carroll = await referenceBy(goal, "Carroll");
 
     await expect(
       doesWriteExpireRead(
-        () => zoteroPassageOf(member, grimoire),
+        () => zoteroPassageOf(member, goal),
         async () => {
-          await expect(move(owner, grimoire, carroll, austen)).resolves.toStrictEqual({
+          await expect(move(owner, goal, carroll, austen)).resolves.toStrictEqual({
             kind: "saved",
           });
         },
       ),
     ).resolves.toBe(true);
-    expect(authorsOf((await zoteroPassageOf(member, grimoire)).references)).toStrictEqual([
+    expect(authorsOf((await zoteroPassageOf(member, goal)).references)).toStrictEqual([
       "Carroll",
       "Austen",
       "Brontë",
@@ -49,18 +49,18 @@ describe("reordering Zotero references", () => {
 
     await expect(
       doesWriteExpireRead(
-        () => zoteroPassageOf(owner, grimoire),
+        () => zoteroPassageOf(owner, goal),
         async () => {
-          await expect(move(member, grimoire, carroll)).resolves.toStrictEqual({ kind: "saved" });
+          await expect(move(member, goal, carroll)).resolves.toStrictEqual({ kind: "saved" });
         },
       ),
     ).resolves.toBe(true);
-    await expect(authorsIn(grimoire)).resolves.toStrictEqual(["Austen", "Brontë", "Carroll"]);
+    await expect(authorsIn(goal)).resolves.toStrictEqual(["Austen", "Brontë", "Carroll"]);
     await expect(
       doesWriteExpireRead(
-        () => zoteroPassageOf(member, grimoire),
+        () => zoteroPassageOf(member, goal),
         async () => {
-          await expect(move(member, grimoire, bronte, carroll)).resolves.toStrictEqual({
+          await expect(move(member, goal, bronte, carroll)).resolves.toStrictEqual({
             kind: "unchanged",
           });
         },
@@ -68,45 +68,40 @@ describe("reordering Zotero references", () => {
     ).resolves.toBe(true);
 
     await expect(
-      Promise.all(outsiders.map((outsider) => move(outsider, grimoire, carroll, austen))),
+      Promise.all(outsiders.map((outsider) => move(outsider, goal, carroll, austen))),
     ).resolves.toStrictEqual(outsiders.map(() => ({ kind: "missing" })));
-    await expect(authorsIn(grimoire)).resolves.toStrictEqual(["Austen", "Brontë", "Carroll"]);
+    await expect(authorsIn(goal)).resolves.toStrictEqual(["Austen", "Brontë", "Carroll"]);
   });
 
   test("a reference of another passage, or a move before one, is not found", async () => {
     const owner = await testUser();
-    const grimoire = await zoteroGrimoire(owner, { items: BOOKS });
-    const other = await zoteroGrimoire(owner, { items: BOOKS });
+    const goal = await zoteroGoal(owner, { items: BOOKS });
+    const other = await zoteroGoal(owner, { items: BOOKS });
     const [austen, carroll, theirAusten, theirCarroll] = await Promise.all([
-      referenceBy(grimoire, "Austen"),
-      referenceBy(grimoire, "Carroll"),
+      referenceBy(goal, "Austen"),
+      referenceBy(goal, "Carroll"),
       referenceBy(other, "Austen"),
       referenceBy(other, "Carroll"),
     ]);
 
-    await expect(move(owner, grimoire, theirCarroll, austen)).resolves.toStrictEqual({
+    await expect(move(owner, goal, theirCarroll, austen)).resolves.toStrictEqual({
       kind: "missing",
     });
-    await expect(move(owner, grimoire, carroll, theirAusten)).resolves.toStrictEqual({
+    await expect(move(owner, goal, carroll, theirAusten)).resolves.toStrictEqual({
       kind: "missing",
     });
-    await expect(authorsIn(grimoire)).resolves.toStrictEqual(["Austen", "Brontë", "Carroll"]);
+    await expect(authorsIn(goal)).resolves.toStrictEqual(["Austen", "Brontë", "Carroll"]);
   });
 });
 
 describe("the order of a Zotero List passage after a sync", () => {
   test("a reordered passage keeps its order, adding new works at the end in Works Cited order", async () => {
     const owner = await testUser();
-    const grimoire = await zoteroGrimoire(owner, { items: BOOKS });
-    const { username, collectionKey, itemKeys } = grimoire;
+    const goal = await zoteroGoal(owner, { items: BOOKS });
+    const { username, collectionKey, itemKeys } = goal;
 
     await expect(
-      move(
-        owner,
-        grimoire,
-        await referenceBy(grimoire, "Carroll"),
-        await referenceBy(grimoire, "Austen"),
-      ),
+      move(owner, goal, await referenceBy(goal, "Carroll"), await referenceBy(goal, "Austen")),
     ).resolves.toStrictEqual({ kind: "saved" });
 
     await steerZotero(username, {
@@ -126,13 +121,8 @@ describe("the order of a Zotero List passage after a sync", () => {
       ),
     );
 
-    await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "saved" });
+    await expect(sync(goal)).resolves.toStrictEqual({ kind: "saved" });
 
-    await expect(authorsIn(grimoire)).resolves.toStrictEqual([
-      "Carroll",
-      "Austen",
-      "Defoe",
-      "Dickens",
-    ]);
+    await expect(authorsIn(goal)).resolves.toStrictEqual(["Carroll", "Austen", "Defoe", "Dickens"]);
   });
 });

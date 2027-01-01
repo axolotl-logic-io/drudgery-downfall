@@ -2,32 +2,28 @@
 
 import { useTranslations } from "next-intl";
 import { type ChangeEvent, type JSX, type SubmitEvent, useEffect, useState } from "react";
-import { type ListPassage, PASSAGE_WORD, TASK_TEXT } from "@/domain/features/passages/passage.ts";
-import type {
-  QuickAddGrimoire,
-  QuickAddRequest,
-  SavedQuickAdd,
-} from "@/domain/features/quick-add/quick-add.ts";
+import {
+  type ListPassage,
+  type ListPassageKind,
+  TASK_TEXT,
+} from "@/domain/features/passages/passage.ts";
+import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
+import type { QuickAddGoal, QuickAddRequest } from "@/domain/features/quick-add/quick-add.ts";
 import type { ShownProblem } from "@/domain/shared/action-result.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
 import type { Translate } from "@/i18n/translate.ts";
-import { PASSAGE_WORD_MAX, TASK_LINE_MAX } from "@/shared/constants/passages.ts";
+import { firstSchedule } from "@/rules/features/schedules/schedule.ts";
+import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { DialogStepForm } from "@/web/base/dialog-steps.tsx";
 import { Alert } from "@/web/base/form-message.tsx";
-import type { ValidateText } from "@/web/features/passages/task-editor.ts";
+import { type ValidateText, validateLabel } from "@/web/features/passages/task-editor.ts";
 import { usePassageChangeAction } from "@/web/features/passages/use-passage-changes.ts";
 import { useTaskText } from "@/web/features/passages/use-task-text.ts";
-import { GrimoireStep } from "@/web/features/quick-add/grimoire-step.tsx";
-import { PassageStep } from "@/web/features/quick-add/passage-step.tsx";
-import {
-  NEW_PASSAGE,
-  ONE_OFF,
-  type PassageChoice,
-  type QuickAddStep,
-  type RepeatChoice,
-} from "@/web/features/quick-add/quick-add-steps.ts";
-import { TaskStep } from "@/web/features/quick-add/task-step.tsx";
+import { CollectionStep } from "@/web/features/quick-add/collection-step.tsx";
+import { GoalStep } from "@/web/features/quick-add/goal-step.tsx";
+import type { QuickAddStep } from "@/web/features/quick-add/quick-add-steps.ts";
+import { TextStep } from "@/web/features/quick-add/text-step.tsx";
 import type { ActionNotice, ActionOutcome } from "@/web/shared/use-action.ts";
 
 function validateQuickAdd(t: Translate, text: string): ReturnType<ValidateText> {
@@ -44,147 +40,91 @@ function validateQuickAdd(t: Translate, text: string): ReturnType<ValidateText> 
   return { text: checked.data };
 }
 
-function validatePassageName(t: Translate, name: string): ReturnType<ValidateText> {
-  const checked = PASSAGE_WORD.safeParse(name);
-  if (!checked.success) {
-    const [issue] = checked.error.issues;
-    return {
-      problem: t("passages.nameProblem", {
-        problem: issue?.message ?? "missing",
-        max: PASSAGE_WORD_MAX,
-      }),
-    };
-  }
-  return { text: checked.data };
-}
-
-interface Destination {
-  readonly passageName: string;
-  readonly at: { readonly passageId: ListPassage["id"] } | { readonly newPassage: string };
-}
-
 function QuickAddForm({
-  grimoires,
-  initialGrimoireId,
+  goals,
+  initialGoalId,
   step,
   onStep,
-  onPassageMade,
   onSave,
   clearNotice,
   busy,
 }: {
-  readonly grimoires: readonly QuickAddGrimoire[];
-  readonly initialGrimoireId: GrimoireId | undefined;
+  readonly goals: readonly QuickAddGoal[];
+  readonly initialGoalId: GoalId | undefined;
   readonly step: QuickAddStep;
   readonly onStep: (step: QuickAddStep) => void;
-  readonly onPassageMade: (grimoire: GrimoireId, passage: ListPassage) => void;
   readonly onSave: (
     request: QuickAddRequest,
-    outcome: ActionOutcome<SavedQuickAdd>,
+    outcome: ActionOutcome<SavedPassageChange>,
   ) => Promise<boolean>;
   readonly clearNotice: () => void;
   readonly busy: boolean;
 }): JSX.Element {
   const t = useTranslations();
-  const [chosenGrimoire, setChosenGrimoire] = useState(initialGrimoireId);
-  const [chosenPassage, setChosenPassage] = useState<PassageChoice | undefined>();
-  const [repeat, setRepeat] = useState<RepeatChoice>(ONE_OFF);
+  const [chosenGoal, setChosenGoal] = useState(initialGoalId);
+  const [chosenKind, setChosenKind] = useState<ListPassageKind>("task");
+  const [schedule, setSchedule] = useState(() => firstSchedule(chosenKind));
+  const [label, setLabel] = useState("");
+  const [labelProblem, setLabelProblem] = useState<string | undefined>();
   const [checkedOff, setCheckedOff] = useState<boolean>(false);
   const [problem, setProblem] = useState<string | undefined>();
   const { text, invalid, inputRef, write, check, reset } = useTaskText((entered) =>
     validateQuickAdd(t, entered),
   );
-  const {
-    text: newName,
-    invalid: nameProblem,
-    inputRef: nameRef,
-    write: writeNewName,
-    check: checkNewName,
-    reset: resetNewName,
-  } = useTaskText((entered) => validatePassageName(t, entered));
   const { noticeOf } = usePassageChangeAction();
   useEffect(() => clearNotice, [clearNotice]);
-  const grimoire = grimoires.find(({ id }) => id === chosenGrimoire);
-  const passages = (grimoire?.passages ?? []).filter(
-    ({ type }) => type === "task" || (repeat === ONE_OFF && !checkedOff),
-  );
-  const passageChoice: PassageChoice =
-    chosenPassage === NEW_PASSAGE
-      ? NEW_PASSAGE
-      : ((passages.find(({ id }) => id === chosenPassage) ?? passages[0])?.id ?? NEW_PASSAGE);
+  const goal = goals.find(({ id }) => id === chosenGoal);
 
-  function chooseGrimoire(id: GrimoireId): void {
-    setChosenGrimoire(id);
-    setChosenPassage(undefined);
+  function chooseGoal(id: GoalId): void {
+    setChosenGoal(id);
     setProblem(undefined);
   }
-  function choosePassage(choice: PassageChoice): void {
-    setChosenPassage(choice);
+  function chooseKind(kind: ListPassageKind): void {
+    setChosenKind(kind);
+    setSchedule(firstSchedule(kind));
     setProblem(undefined);
   }
-  function writeName(event: ChangeEvent<HTMLInputElement>): void {
-    writeNewName(event);
+  function writeLabel(written: string): void {
+    setLabel(written);
+    setLabelProblem(undefined);
     setProblem(undefined);
   }
   function changeCheckedOff(event: ChangeEvent<HTMLInputElement>): void {
     setCheckedOff(event.target.checked);
   }
-  function destination(): Destination | undefined {
-    if (passageChoice === NEW_PASSAGE) {
-      const newPassage = checkNewName();
-      if (newPassage === undefined) {
-        return undefined;
-      }
-      return { passageName: newPassage, at: { newPassage } };
-    }
-    const passage = passages.find(({ id }) => id === passageChoice);
-    if (passage === undefined) {
-      setProblem(t("quickAdd.choosePassage"));
-      return undefined;
-    }
-    return {
-      passageName: passage.name,
-      at: { passageId: passage.id },
-    };
-  }
   async function add(
-    { id, name: grimoireName }: QuickAddGrimoire,
-    { passageName, at }: Destination,
-    checkedText: string,
+    { id, name: goalName }: QuickAddGoal,
+    { id: passageId, type }: ListPassage,
+    added: Pick<QuickAddRequest, "text" | "label">,
   ): Promise<void> {
     setProblem(undefined);
-    const place = { grimoire: grimoireName, passage: passageName };
+    const place = { goal: goalName, collection: t(`passages.kinds.${type}`) };
+    const isCheckedOff = checkedOff && type !== "tally";
     const wasSaved = await onSave(
       {
-        grimoireId: id,
-        ...at,
-        text: checkedText,
-        ...(repeat !== ONE_OFF && { cadence: repeat }),
-        ...(checkedOff && { checkedOff: true }),
+        goalId: id,
+        passageId,
+        ...added,
+        schedule,
+        ...(isCheckedOff && { checkedOff: true }),
       },
       {
-        onSaved: ({ newPassage }: SavedQuickAdd): void => {
-          if (newPassage !== undefined) {
-            onPassageMade(id, newPassage);
-            setChosenPassage(newPassage.id);
-            resetNewName();
-          }
-        },
         onProblem: (refusal: ShownProblem): void => {
           setProblem(refusal.text);
         },
-        notice: (saved: SavedQuickAdd): ActionNotice =>
+        notice: (saved: SavedPassageChange): ActionNotice =>
           noticeOf(
-            checkedOff ? t("quickAdd.savedCheckedOff", place) : t("quickAdd.savedToPassage", place),
+            isCheckedOff ? t("quickAdd.savedCheckedOff", place) : t("quickAdd.saved", place),
             saved,
           ),
       },
     );
     if (wasSaved) {
       reset();
-      setRepeat(ONE_OFF);
+      setSchedule(firstSchedule(type));
+      setLabel("");
       setCheckedOff(false);
-      onStep("task");
+      onStep("text");
     }
   }
   function submit(event: SubmitEvent<HTMLFormElement>): void {
@@ -194,62 +134,60 @@ function QuickAddForm({
     }
     const checkedText = check();
     if (checkedText === undefined) {
-      onStep("task");
-    } else if (step === "task") {
-      onStep("grimoire");
-    } else if (step === "grimoire") {
-      onStep("passage");
-    } else if (grimoire !== undefined) {
-      const chosen = destination();
-      if (chosen !== undefined) {
-        reportAsyncEventFailure(add(grimoire, chosen, checkedText));
-      }
+      onStep("text");
+      return;
     }
+    if (step === "text") {
+      onStep("goal");
+      return;
+    }
+    if (step === "goal") {
+      onStep("collection");
+      return;
+    }
+    const passage = goal?.passages.find(({ type }) => type === chosenKind);
+    if (goal === undefined || passage === undefined) {
+      setProblem(t("quickAdd.chooseCollection"));
+      return;
+    }
+    const checkedLabel = validateLabel(t, label);
+    if ("problem" in checkedLabel) {
+      setLabelProblem(checkedLabel.problem);
+      return;
+    }
+    reportAsyncEventFailure(
+      add(goal, passage, { text: checkedText, label: checkedLabel.label ?? undefined }),
+    );
   }
   return (
     <DialogStepForm
       data-form="quick-add"
-      data-more-steps={step === "passage" ? undefined : ""}
+      data-more-steps={step === "collection" ? undefined : ""}
       noValidate={true}
       onSubmit={submit}
     >
-      {step === "task" && (
-        <TaskStep
-          text={text}
-          problem={invalid}
-          inputRef={inputRef}
-          onWrite={write}
-          repeat={repeat}
-          onRepeat={setRepeat}
+      {step === "text" && (
+        <TextStep text={text} problem={invalid} inputRef={inputRef} onWrite={write} />
+      )}
+      {step === "goal" && (
+        <GoalStep goals={goals} chosen={chosenGoal} text={text.trim()} onChoose={chooseGoal} />
+      )}
+      {step === "collection" && goal !== undefined && (
+        <CollectionStep
+          goal={goal}
+          chosen={chosenKind}
+          onChoose={chooseKind}
+          schedule={schedule}
+          onSchedule={setSchedule}
+          label={label}
+          labelProblem={labelProblem}
+          onLabel={writeLabel}
           checkedOff={checkedOff}
           onCheckedOff={changeCheckedOff}
-        />
-      )}
-      {step === "grimoire" && (
-        <GrimoireStep
-          grimoires={grimoires}
-          chosen={chosenGrimoire}
-          text={text.trim()}
-          onChoose={chooseGrimoire}
-        />
-      )}
-      {step === "passage" && grimoire !== undefined && (
-        <PassageStep
-          grimoireName={grimoire.name}
-          passages={passages}
-          hint={
-            passages.length < grimoire.passages.length ? t("quickAdd.onlyTaskPassages") : undefined
-          }
-          chosen={passageChoice}
-          onChoose={choosePassage}
-          newName={newName}
-          nameProblem={nameProblem}
-          nameRef={nameRef}
-          onNewName={writeName}
           busy={busy}
         />
       )}
-      {step === "passage" && problem !== undefined && <Alert>{problem}</Alert>}
+      {step === "collection" && problem !== undefined && <Alert>{problem}</Alert>}
     </DialogStepForm>
   );
 }

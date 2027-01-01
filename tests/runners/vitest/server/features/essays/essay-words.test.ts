@@ -1,11 +1,12 @@
 import { asc, eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { savedParagraph, testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
+import { savedParagraph } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { TROGLODYTE } from "#tests/shared/fight-view-test-kit.ts";
-import { sharedGrimoire } from "#tests/shared/stored-members-test-kit.ts";
+import { sharedGoal } from "#tests/shared/stored-members-test-kit.ts";
+import { testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { readEssayTools } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
@@ -84,10 +85,10 @@ function prose(count: number): string {
 
 describe("essay words", () => {
   test("saves change the essay's word count, its total for each day and each writer's experience", async () => {
-    const { owner, member, grimoire } = await sharedGrimoire("Delta history");
+    const { owner, member, goal } = await sharedGoal("Delta history");
     const outsider = await testUser();
     const now = new Date();
-    const address = await testEssay(owner.id, grimoire.id, "Rivers Remembered");
+    const address = await testEssay(owner.id, goal.id, "Rivers Remembered");
     const today = localDate(now, "UTC");
     const midnight = startOfDate(today, "UTC");
     const yesterday = new Date(midnight.getTime() - 1);
@@ -242,8 +243,8 @@ describe("essay words", () => {
   });
 
   test("each save earns the hundreds that its own words pass above the day's high", async () => {
-    const { owner, member, grimoire } = await sharedGrimoire("High water");
-    const address = await testEssay(owner.id, grimoire.id, "Flood marks");
+    const { owner, member, goal } = await sharedGoal("High water");
+    const address = await testEssay(owner.id, goal.id, "Flood marks");
     const now = new Date();
     const yesterday = new Date(now.getTime() - MS_PER_DAY);
     await seedFight(owner, TROGLODYTE.id, new Date(yesterday.getTime() - 1));

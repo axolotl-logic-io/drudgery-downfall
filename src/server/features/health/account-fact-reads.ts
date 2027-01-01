@@ -6,40 +6,40 @@ import {
   type EventCounts,
   type RecordedEventKind,
 } from "@/domain/features/experience/experience.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
 import type { ME } from "@/server/features/health/account-parts.ts";
-import { inActiveGrimoire, OPEN_GRIMOIRES } from "@/server/shared/db/open-grimoires.ts";
+import { inActiveGoal, OPEN_GOALS } from "@/server/shared/db/open-goals.ts";
 import { eventOwnedBy, type UserRef } from "@/server/shared/db/owner-scope.ts";
 import { type Row, readRows } from "@/server/shared/db/read-rows.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { NO_EVENTS } from "@/shared/constants/experience.ts";
 
-type OpenGrimoires = ReadonlyMap<GrimoireId, string>;
+type OpenGoals = ReadonlyMap<GoalId, string>;
 
 type Account = Row<typeof ME.columns>;
 
 interface AccountFacts extends Account {
-  readonly open: OpenGrimoires;
+  readonly open: OpenGoals;
   readonly counts: EventCounts;
   readonly activeEssays: number;
 }
 
 const OPEN_FIELDS = {
-  id: OPEN_GRIMOIRES.columns.id,
-  timeZone: OPEN_GRIMOIRES.columns.timeZone,
+  id: OPEN_GOALS.columns.id,
+  timeZone: OPEN_GOALS.columns.timeZone,
 } as const;
 
-type OpenGrimoire = Row<typeof OPEN_FIELDS>;
+type OpenGoal = Row<typeof OPEN_FIELDS>;
 
-const OPEN_COLUMN: SQL<readonly OpenGrimoire[]> = readRows(OPEN_FIELDS, (select) =>
-  select.from(OPEN_GRIMOIRES.table).orderBy(OPEN_FIELDS.id),
+const OPEN_COLUMN: SQL<readonly OpenGoal[]> = readRows(OPEN_FIELDS, (select) =>
+  select.from(OPEN_GOALS.table).orderBy(OPEN_FIELDS.id),
 );
 
 const ACTIVE_ESSAYS_COLUMN: SQL<number> = sql`${new QueryBuilder()
   .select({ essays: sql`count(*)` })
   .from(passages)
-  .where(and(inActiveGrimoire(passages.grimoireId), eq(passages.type, "essay")))}`.mapWith(Number);
+  .where(and(inActiveGoal(passages.goalId), eq(passages.type, "essay")))}`.mapWith(Number);
 
 const RECORDED_KIND = EVENT_KIND.exclude(["slaying"]);
 
@@ -73,7 +73,7 @@ function eventCounts(counted: readonly EventCount[]): EventCounts {
 function accountFactsOf(
   account: Account,
   counted: readonly EventCount[],
-  open: readonly OpenGrimoire[],
+  open: readonly OpenGoal[],
   activeEssays: number,
 ): AccountFacts {
   return {

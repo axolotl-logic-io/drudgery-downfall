@@ -6,12 +6,12 @@ import {
   writeInTurn,
 } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import {
-  lockGrimoire,
+  lockGoal,
   writeOnceRemoved,
   writeWhileHeld,
 } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
+import { removeFromGoal } from "@/server/features/goals/membership-writes.ts";
 import { essayCitations } from "@/server/shared/db/tables/essays.ts";
 import { zoteroPassages, zoteroReferences } from "@/server/shared/db/tables/zotero.ts";
 import { citationMarker } from "@/shared/features/essays/citation-marker.ts";
@@ -79,7 +79,7 @@ describe("a citation that changes while a save waits", () => {
     await expect(
       writeWhileHeld(
         async (tx, startWrites) => {
-          await lockGrimoire(tx, address.grimoireId);
+          await lockGoal(tx, address.goalId);
           await startWrites();
           await tx
             .update(essayCitations)
@@ -104,7 +104,7 @@ describe("a picked reference that changes while a save waits", () => {
     await expect(
       writeWhileHeld(
         async (tx, startWrites) => {
-          await lockGrimoire(tx, address.grimoireId);
+          await lockGoal(tx, address.goalId);
           await startWrites();
           await tx
             .update(zoteroReferences)
@@ -135,13 +135,13 @@ describe("a picked reference that changes while a save waits", () => {
           await tx
             .select()
             .from(zoteroPassages)
-            .where(eq(zoteroPassages.grimoireId, address.grimoireId))
+            .where(eq(zoteroPassages.goalId, address.goalId))
             .for("no key update");
           await startWrites();
           await tx
             .update(zoteroReferences)
             .set({ position: sql`${zoteroReferences.position} + 1` })
-            .where(eq(zoteroReferences.grimoireId, address.grimoireId));
+            .where(eq(zoteroReferences.goalId, address.goalId));
         },
         () =>
           saveParagraph(owner.id, address, {
@@ -167,7 +167,7 @@ describe("a stale save by a member who leaves while it waits", () => {
     await saveParagraph(owner.id, address, { id, version, text: "Private." });
 
     await expect(
-      writeOnceRemoved(member.id, address.grimoireId, () =>
+      writeOnceRemoved(member.id, address.goalId, () =>
         saveParagraph(member.id, address, { id, version, text: "Stale." }),
       ),
     ).resolves.toStrictEqual([{ status: "fulfilled", value: { kind: "missing" } }]);
@@ -183,8 +183,8 @@ describe("a stale save by a member who leaves while it waits", () => {
           await lockEssay(tx, address);
           await startWrites();
           await expect(
-            removeFromGrimoire(owner.id, {
-              grimoireId: address.grimoireId,
+            removeFromGoal(owner.id, {
+              goalId: address.goalId,
               person: member.id,
             }),
           ).resolves.toStrictEqual({ kind: "saved", removed: "member" });

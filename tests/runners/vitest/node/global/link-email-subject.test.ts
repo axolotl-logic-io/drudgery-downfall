@@ -8,16 +8,16 @@ describe("link email", () => {
   test("sends a single-line subject", () => {
     const message = linkEmail({
       to: "reader@example.com",
-      subject: ` Join\r\nthe${NEXT_LINE}grimoire${LINE_SEPARATOR}today `,
+      subject: ` Join\r\nthe${NEXT_LINE}goal${LINE_SEPARATOR}today `,
       before: ["Hello."],
       url: "https://drudgery.fun/join",
-      linkText: "Open the grimoire",
+      linkText: "Open the goal",
       after: [],
       signOff: "Yours,",
       signature: "Vellum's Quill",
       idempotencyKey: "invite-1",
     });
 
-    expect(message.subject).toBe("Join the grimoire today");
+    expect(message.subject).toBe("Join the goal today");
   });
 });

@@ -16,9 +16,9 @@ function passageNameProblem(t: Translate, error: ZodError): InvalidInput {
 
 function nameTaken(
   t: Translate,
-  { grimoireName, passageName }: Omit<PassageNameConflict, "kind">,
+  { goalName, passageName }: Omit<PassageNameConflict, "kind">,
 ): string {
-  return t("passages.nameTaken", { grimoire: grimoireName, passage: passageName.trim() });
+  return t("passages.nameTaken", { goal: goalName, passage: passageName.trim() });
 }
 
 export { nameTaken, passageNameProblem };

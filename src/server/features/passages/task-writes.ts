@@ -1,6 +1,6 @@
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { TaskChange } from "@/domain/features/passages/task.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { checkOff } from "@/server/features/passages/check-off-writes.ts";
 import type { SavedChange } from "@/server/features/passages/passage-inverse.ts";
 import { undoPassageChange } from "@/server/features/passages/passage-undo.ts";
@@ -15,7 +15,7 @@ import {
 } from "@/server/features/passages/task-changes.ts";
 import { moveTask, placeTask } from "@/server/features/passages/task-moves.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
-import { lockTask, type PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
+import { lockTask, type PassageAddress } from "@/server/shared/db/goal-write-lock.ts";
 import { saveChange } from "@/server/shared/db/save-change.ts";
 
 type Written = RefusedChange | DuplicateTask | SavedChange;
@@ -85,19 +85,19 @@ function resultOf(written: Written): PassageWriteResult {
 
 function writePassageContents(
   user: UserId,
-  grimoireId: GrimoireId,
+  goalId: GoalId,
   passageId: PassageId,
   change: TaskChange | QuickAdd,
 ): Promise<PassageWriteResult> {
   const accounts = [user];
-  const grimoires = [grimoireId];
-  if (change.kind === "move" && change.destinationGrimoire !== undefined) {
-    grimoires.push(change.destinationGrimoire);
+  const goals = [goalId];
+  if (change.kind === "move" && change.destinationGoal !== undefined) {
+    goals.push(change.destinationGoal);
   }
   return saveChange(
-    { name: "writePassageContents", user, changed: { accounts, grimoires } },
+    { name: "writePassageContents", user, changed: { accounts, goals } },
     async (tx) => {
-      const written = await changeWithin(tx, user, { grimoireId, passageId }, change);
+      const written = await changeWithin(tx, user, { goalId, passageId }, change);
       if (typeof written === "object" && "version" in written) {
         accounts.push(...(written.affected ?? []));
       }

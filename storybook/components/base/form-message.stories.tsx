@@ -7,7 +7,7 @@ const onUndo = fn();
 
 const meta = preview.meta({
   component: Alert,
-  args: { children: "The grimoire could not be saved. Try again." },
+  args: { children: "The goal could not be saved. Try again." },
 });
 
 export const Boxed = meta.story({});
@@ -19,7 +19,7 @@ export const Inline = meta.story({
 export const LongMessage = meta.story({
   args: {
     children:
-      "The grimoire could not be saved because the connection timed out while syncing your latest edits. Wait a moment and try again.",
+      "The goal could not be saved because the connection timed out while syncing your latest edits. Wait a moment and try again.",
   },
 });
 
@@ -58,13 +58,13 @@ export const FormStatusLongMessage = meta.story({
 });
 
 export const NoticeDefault = meta.story({
-  render: () => <Notice>This grimoire has no passages yet.</Notice>,
+  render: () => <Notice>This goal has no passages yet.</Notice>,
 });
 
 export const NoticeLongMessage = meta.story({
   render: () => (
     <Notice>
-      This grimoire has no passages yet. Add a note, task, or idea to begin shaping your draft.
+      This goal has no passages yet. Add a note, task, or idea to begin shaping your draft.
     </Notice>
   ),
 });
@@ -74,5 +74,5 @@ export const Empty = meta.story({
 });
 
 export const Loading = meta.story({
-  render: () => <FormStatus icon="more">Loading your grimoires…</FormStatus>,
+  render: () => <FormStatus icon="more">Loading your goals…</FormStatus>,
 });

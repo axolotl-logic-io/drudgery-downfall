@@ -11,9 +11,9 @@ import {
   writingSource,
 } from "@/server/features/essays/word-gains.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
-import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
+import { dateInTimeZone } from "@/server/shared/db/goal-today.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
-import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
+import { goals } from "@/server/shared/db/tables/goals.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
 interface WordChange {
@@ -39,35 +39,32 @@ function dayProgress(essay: SQL, day: SQL): SQL {
   `;
 }
 
-function writingEvents(
-  { address: { essayId, grimoireId }, user, at }: EssayWrite,
-  delta: number,
-): SQL {
+function writingEvents({ address: { essayId, goalId }, user, at }: EssayWrite, delta: number): SQL {
   const instant = databaseInstant(at);
   const day = dateInTimeZone(instant, sql`${users.timeZone}`);
   const progress = dayProgress(sql`${essayId}::uuid`, day);
   return sql`(
     insert into events (
-      user_id, event, grimoire_id, source, gained_at, recorded_at
+      user_id, event, goal_id, source, gained_at, recorded_at
     )
     select
-      ${user}::uuid, 'writing', ${grimoires.id},
+      ${user}::uuid, 'writing', ${goals.id},
       ${writingSource(sql`${essayId}::text`, sql`${day}::text`, sql`hundred`)},
       ${instant}, ${instant}
-    from ${grimoires}
-    inner join ${users} on ${eq(users.id, grimoires.userId)}
+    from ${goals}
+    inner join ${users} on ${eq(users.id, goals.userId)}
     cross join lateral (${progress}) as progress
     cross join lateral generate_series(
       progress.high / ${WORDS_PER_EXPERIENCE}::int + 1,
       (progress.total + ${delta}::int) / ${WORDS_PER_EXPERIENCE}::int
     ) as hundred
-    where ${eq(grimoires.id, grimoireId)}
+    where ${eq(goals.id, goalId)}
   )`;
 }
 
 /** Records the words that this save adds to the day's highest count as a hit. */
 function wordHit(
-  { address: { essayId, grimoireId }, user, at }: EssayWrite,
+  { address: { essayId, goalId }, user, at }: EssayWrite,
   newWords: number,
   skirmish: SkirmishId,
 ): SQL {
@@ -78,10 +75,10 @@ function wordHit(
     select
       ${skirmish}::uuid, ${user}::uuid, ${instant},
       progress.total + ${newWords}::int - progress.high
-    from ${grimoires}
-    inner join ${users} on ${eq(users.id, grimoires.userId)}
+    from ${goals}
+    inner join ${users} on ${eq(users.id, goals.userId)}
     cross join lateral (${dayProgress(sql`${essayId}::uuid`, day)}) as progress
-    where ${eq(grimoires.id, grimoireId)}
+    where ${eq(goals.id, goalId)}
       and progress.total + ${newWords}::int > progress.high
   )`;
 }

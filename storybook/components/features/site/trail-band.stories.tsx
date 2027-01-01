@@ -1,11 +1,11 @@
 import type { JSX } from "react";
 import preview from "#.storybook/preview.tsx";
 import { ADDRESS } from "#storybook/shared/essays.ts";
-import { THESIS_ENTRY } from "#storybook/shared/grimoire-entries.ts";
+import { THESIS_ENTRY } from "#storybook/shared/goal-entries.ts";
 import { headerFrame } from "#storybook/shared/header-frame.tsx";
 import { THESIS_TRAIL } from "#storybook/shared/trails.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { grimoireOverviewBreadcrumb } from "@/web/features/grimoires/grimoire-overview-breadcrumb.tsx";
+import { goalOverviewBreadcrumb } from "@/web/features/goals/goal-overview-breadcrumb.tsx";
 import { PassageSettings } from "@/web/features/passages/passage-settings.tsx";
 import type { Breadcrumb } from "@/web/features/site/breadcrumb.ts";
 import { TrailBand } from "@/web/features/site/trail-band.tsx";
@@ -14,14 +14,21 @@ const ESSAY_TITLE = "Chapter two draft";
 const LONG_TITLE = "Chapter two: the argument for a longer, more careful account of the sources";
 const ESSAY_SETTINGS: JSX.Element = (
   <div className="ms-auto shrink-0">
-    <PassageSettings essay={ADDRESS} title={ESSAY_TITLE} wordGoal={null} />
+    <PassageSettings
+      essay={ADDRESS}
+      title={ESSAY_TITLE}
+      wordGoal={null}
+      workDays={[]}
+      goalName={THESIS_ENTRY.goal.name}
+      destinations={[]}
+    />
   </div>
 );
 const SINGLE: readonly Breadcrumb[] = [{ label: t("timer.heading") }];
 const NESTED: readonly Breadcrumb[] = [...THESIS_TRAIL, { label: ESSAY_TITLE }];
 const WITH_DETAILS: readonly Breadcrumb[] = [
   ...THESIS_TRAIL.slice(0, -1),
-  grimoireOverviewBreadcrumb(t, THESIS_ENTRY.grimoire),
+  goalOverviewBreadcrumb(t, THESIS_ENTRY.goal),
 ];
 const WITH_ACTION: readonly Breadcrumb[] = [
   ...THESIS_TRAIL,

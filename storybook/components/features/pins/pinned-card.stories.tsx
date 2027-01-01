@@ -14,7 +14,7 @@ const meta = preview.meta({
     name: "Tasks",
     place: "story",
     onPin: fn(),
-    href: "/grimoires",
+    href: "/goals",
     as: "h3",
     leading: <Icon name="list-task" tone="primary" />,
     details: <span className="text-sm text-muted">4 tasks</span>,

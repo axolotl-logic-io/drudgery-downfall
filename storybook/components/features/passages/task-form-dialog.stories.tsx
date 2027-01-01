@@ -12,6 +12,7 @@ const TRIGGER: JSX.Element = <Button>Add a task</Button>;
 const meta = preview.meta({
   component: TaskFormDialog,
   args: {
+    kind: "task",
     label: "Task",
     validate: (text: string) => validateTaskText(t, text),
     onSave: save,
@@ -27,8 +28,11 @@ const meta = preview.meta({
 
 export const InDialog = meta.story({});
 
-export const WithCadence = meta.story({
-  args: { offerCadence: true, defaultCadence: "weekly" },
+export const Habit = meta.story({
+  args: {
+    kind: "habit",
+    defaultSchedule: { days: [1, 3, 5], aim: { times: 2, cadence: "weekly" } },
+  },
 });
 
 export const Editing = meta.story({

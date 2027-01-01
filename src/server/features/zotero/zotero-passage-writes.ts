@@ -1,22 +1,30 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { PassageId, PassageNameConflict } from "@/domain/features/passages/passage.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
+import {
+  lastPlace,
+  type MovedPart,
+  movePart,
+  type PartMove,
+} from "@/server/features/passages/part-moves.ts";
 import { type NameConflict, nameConflict } from "@/server/features/passages/passage-names.ts";
 import type { ZoteroItem } from "@/server/features/zotero/api/zotero-library.ts";
 import type { FoundCollection } from "@/server/features/zotero/zotero-sync-writes.ts";
 import { referenceParts } from "@/server/features/zotero/zotero-synced-rows.ts";
 import { passageNameOf } from "@/server/features/zotero/zotero-values.ts";
-import { lockOwnedGrimoire } from "@/server/features/zotero/zotero-write-locks.ts";
+import { lockOwnedGoal } from "@/server/features/zotero/zotero-write-locks.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { passageOwnedBy } from "@/server/shared/db/owner-scope.ts";
 import { saveChange, type WriteResult } from "@/server/shared/db/save-change.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
+import { FIRST_DAYS } from "@/shared/constants/schedules.ts";
 
 interface ImportedCollection extends FoundCollection {
   readonly items: readonly ZoteroItem[];
   readonly zoteroUserId: string;
   readonly collectionKey: string;
   readonly checkable: boolean;
+  readonly days?: readonly number[] | undefined;
 }
 
 type AddedPassage =
@@ -27,10 +35,10 @@ type AddedPassage =
 async function addPassage(
   tx: Transaction,
   owner: UserId,
-  grimoireId: GrimoireId,
-  { items, syncedAt, ...source }: ImportedCollection,
+  goalId: GoalId,
+  { items, syncedAt, days = FIRST_DAYS["zotero-collection"], ...source }: ImportedCollection,
 ): Promise<AddedPassage> {
-  const locked = await lockOwnedGrimoire(tx, owner, grimoireId, "no key update");
+  const locked = await lockOwnedGoal(tx, owner, goalId, "no key update");
   if (locked === undefined) {
     return { kind: "missing" };
   }
@@ -38,25 +46,20 @@ async function addPassage(
   const { rows } = await tx.execute<
     { id: PassageId; conflict: null } | { id: null; conflict: NameConflict }
   >(sql`
-    with conflict as ${nameConflict(tx, grimoireId, name)},
+    with conflict as ${nameConflict(tx, goalId, name)},
     passage as (
-      insert into passages (grimoire_id, name, type, position, pinned_position)
-      select ${grimoireId}::uuid, ${name}, 'zotero-collection',
-        coalesce(last.position + 1, 0),
-        case when last.position is null then 0 end
-      from (
-        select max(position) as position from passages
-        where grimoire_id = ${grimoireId}::uuid
-      ) last
+      insert into passages (goal_id, name, type, position, days)
+      select ${goalId}::uuid, ${name}, 'zotero-collection', ${lastPlace(goalId)},
+        ${`{${days.join()}}`}::integer[]
       where not exists (select from conflict)
-      returning id, grimoire_id, false as reordered
+      returning id, goal_id, false as reordered
     ),
     zotero as (
       insert into zotero_passages (
-        passage_id, grimoire_id, zotero_user_id, collection_key, collection_name,
+        passage_id, goal_id, zotero_user_id, collection_key, collection_name,
         checkable, synced_at, items_version
       )
-      select id, grimoire_id, ${source.zoteroUserId}, ${source.collectionKey},
+      select id, goal_id, ${source.zoteroUserId}, ${source.collectionKey},
         ${source.collectionName}, ${source.checkable},
         ${syncedAt.toISOString()}::timestamptz, ${source.itemsVersion}
       from passage
@@ -77,25 +80,32 @@ async function addPassage(
 
 function insertZoteroPassage(
   owner: UserId,
-  grimoireId: GrimoireId,
+  goalId: GoalId,
   imported: ImportedCollection,
 ): Promise<AddedPassage> {
-  const changed = { grimoires: [grimoireId] };
+  const changed = { goals: [goalId] };
   return saveChange({ name: "insertZoteroPassage", user: owner, changed }, (tx) =>
-    addPassage(tx, owner, grimoireId, imported),
+    addPassage(tx, owner, goalId, imported),
+  );
+}
+
+function moveZoteroPassage(owner: UserId, move: PartMove): Promise<MovedPart> {
+  const changed = { accounts: [owner], goals: [move.goalId, move.destination] };
+  return saveChange({ name: "moveZoteroPassage", user: owner, changed }, (tx) =>
+    movePart(tx, owner, "zotero-collection", move),
   );
 }
 
 function removeZoteroPassage(
   owner: UserId,
-  grimoireId: GrimoireId,
+  goalId: GoalId,
   passageId: PassageId,
 ): Promise<WriteResult> {
-  const changed = { grimoires: [grimoireId] };
+  const changed = { goals: [goalId] };
   return saveChange(
     { name: "removeZoteroPassage", user: owner, changed },
     async (tx): Promise<WriteResult> => {
-      const locked = await lockOwnedGrimoire(tx, owner, grimoireId, "update");
+      const locked = await lockOwnedGoal(tx, owner, goalId, "update");
       if (locked === undefined) {
         return { kind: "missing" };
       }
@@ -104,7 +114,7 @@ function removeZoteroPassage(
         .where(
           and(
             eq(passages.id, passageId),
-            eq(passages.grimoireId, grimoireId),
+            eq(passages.goalId, goalId),
             eq(passages.type, "zotero-collection"),
             passageOwnedBy(owner),
           ),
@@ -116,4 +126,4 @@ function removeZoteroPassage(
 }
 
 export type { AddedPassage };
-export { insertZoteroPassage, removeZoteroPassage };
+export { insertZoteroPassage, moveZoteroPassage, removeZoteroPassage };

@@ -3,28 +3,28 @@ import { testData, writeAndReadPassage } from "#tests/shared/test-database/data-
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { Goal } from "@/domain/features/goals/goal.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 
-async function taskChanges(): Promise<{
+async function taskChanges(kind: "habits" | "tasks" = "tasks"): Promise<{
   readonly owner: User;
-  readonly grimoire: Grimoire;
+  readonly goal: Goal;
   readonly passageId: PassageId;
   readonly change: (
     body: Parameters<typeof writeAndReadPassage>[3],
   ) => ReturnType<typeof writeAndReadPassage>;
 }> {
   const owner = await testUser();
-  const grimoire = await testData(owner).grimoire();
-  const { tasks } = await startingPassages(owner.id, grimoire.id);
-  const { id: passageId } = tasks;
+  const goal = await testData(owner).goal();
+  const { [kind]: collection } = await startingPassages(owner.id, goal.id);
+  const { id: passageId } = collection;
   function change(
     body: Parameters<typeof writeAndReadPassage>[3],
   ): ReturnType<typeof writeAndReadPassage> {
-    return writeAndReadPassage(owner.id, grimoire.id, passageId, body);
+    return writeAndReadPassage(owner.id, goal.id, passageId, body);
   }
-  return { owner, grimoire, passageId, change };
+  return { owner, goal, passageId, change };
 }
 
 type Changes = Awaited<ReturnType<typeof taskChanges>>;
@@ -41,12 +41,12 @@ async function savedChange(
   return passage;
 }
 
-async function threeTasks(): Promise<
-  Changes & { readonly mix: Task; readonly proof: Task; readonly bake: Task }
-> {
-  const changes = await taskChanges();
+async function threeTasks(
+  kind?: "habits" | "tasks",
+): Promise<Changes & { readonly mix: Task; readonly proof: Task; readonly bake: Task }> {
+  const changes = await taskChanges(kind);
   await savedChange(changes, { kind: "add", text: "Mix" });
-  await savedChange(changes, { kind: "add", text: "Proof", cadence: "daily" });
+  await savedChange(changes, { kind: "add", text: "Proof" });
   const added = await savedChange(changes, { kind: "add", text: "Bake" });
   const [mix, proof, bake] = added.tasks;
   requireTestCondition(

@@ -49,7 +49,7 @@ function EssayPassageSection({
       )}
       {essay.sections.length > 0 && (
         <ol
-          aria-label={t("grimoireOverview.pinned.sections")}
+          aria-label={t("goalOverview.pinned.sections")}
           className="list-decimal space-y-1 py-2 ps-6 text-sm wrap-anywhere text-muted marker:text-muted"
         >
           {keyedSections(essay.sections).map(({ key, section }) => (

@@ -10,9 +10,9 @@ import { writePassageContents } from "@/server/features/passages/task-writes.ts"
 describe("refused changes to tasks", () => {
   test("a refused change refreshes the page", async () => {
     const owner = await testUser();
-    const grimoire = await testData(owner).grimoire();
-    const task = await testData(owner).task(grimoire, "Buy flour");
-    const { tasks } = await startingPassages(owner.id, grimoire.id);
+    const goal = await testData(owner).goal();
+    const task = await testData(owner).task(goal, "Buy flour");
+    const { tasks } = await startingPassages(owner.id, goal.id);
     const passageId = tasks.id;
 
     function doesRefusalExpireRead(
@@ -20,10 +20,10 @@ describe("refused changes to tasks", () => {
       refusal: Exclude<Awaited<ReturnType<typeof writePassageContents>>, { kind: "saved" }>,
     ): Promise<boolean> {
       return doesWriteExpireRead(
-        () => readTasksNow(owner.id, grimoire.id, passageId),
+        () => readTasksNow(owner.id, goal.id, passageId),
         async () => {
           await expect(
-            writePassageContents(owner.id, grimoire.id, passageId, change),
+            writePassageContents(owner.id, goal.id, passageId, change),
           ).resolves.toStrictEqual(refusal);
         },
       );
@@ -43,7 +43,7 @@ describe("refused changes to tasks", () => {
     ).resolves.toBe(true);
     await expect(
       doesRefusalExpireRead(
-        { kind: "add", text: "BUY flour", cadence: "daily" },
+        { kind: "add", text: "BUY flour" },
         { kind: "duplicate", text: "Buy flour", checkedOff: false },
       ),
     ).resolves.toBe(true);

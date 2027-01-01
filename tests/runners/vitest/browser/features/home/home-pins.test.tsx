@@ -29,6 +29,7 @@ function widget(id: HomeWidget): WidgetView {
 const WIDGETS: Readonly<Record<HomeWidget, WidgetView>> = {
   vitals: widget("vitals"),
   fight: widget("fight"),
+  goals: widget("goals"),
   recurring: widget("recurring"),
   consistency: widget("consistency"),
   inbox: widget("inbox"),
@@ -75,7 +76,7 @@ describe("the pinned widgets on Home", () => {
       .element(
         pinned().getByText(
           t("home.noPins", {
-            button: t("grimoireOverview.pinAction"),
+            button: t("goalOverview.pinAction"),
             list: t("home.all"),
           }),
         ),
@@ -84,7 +85,7 @@ describe("the pinned widgets on Home", () => {
     await expect.element(allWidgets().getByRole("row")).toHaveLength(TABLE_ROWS);
 
     await allWidgets()
-      .getByRole(...named("button", t("grimoireOverview.pin", { name: VITALS })))
+      .getByRole(...named("button", t("goalOverview.pin", { name: VITALS })))
       .click();
 
     await expect(pinVitals.called).resolves.toStrictEqual([
@@ -99,7 +100,7 @@ describe("the pinned widgets on Home", () => {
       .toBeVisible();
 
     await allWidgets()
-      .getByRole(...named("button", t("grimoireOverview.pin", { name: FIGHT })))
+      .getByRole(...named("button", t("goalOverview.pin", { name: FIGHT })))
       .click();
 
     await expect(pinFight.called).resolves.toStrictEqual([
@@ -114,7 +115,7 @@ describe("the pinned widgets on Home", () => {
       .toBeVisible();
 
     await allWidgets()
-      .getByRole(...named("button", t("grimoireOverview.pin", { name: RECURRING })))
+      .getByRole(...named("button", t("goalOverview.pin", { name: RECURRING })))
       .click();
 
     await expect(pinRecurring.called).resolves.toStrictEqual([
@@ -152,7 +153,7 @@ describe("the pinned widgets on Home", () => {
     await renderInSite(inPageFrame(<HomePins savedPins={[]} widgets={WIDGETS} />));
 
     await allWidgets()
-      .getByRole(...named("button", t("grimoireOverview.pin", { name: VITALS })))
+      .getByRole(...named("button", t("goalOverview.pin", { name: VITALS })))
       .click();
 
     await expect.element(page.getByRole("alert")).toHaveTextContent(t("home.pinFailed"));
@@ -160,7 +161,7 @@ describe("the pinned widgets on Home", () => {
       .element(
         pinned().getByText(
           t("home.noPins", {
-            button: t("grimoireOverview.pinAction"),
+            button: t("goalOverview.pinAction"),
             list: t("home.all"),
           }),
         ),

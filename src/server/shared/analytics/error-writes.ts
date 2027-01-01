@@ -1,11 +1,11 @@
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import type { Breadcrumb } from "@/domain/features/analytics/error-report.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import type { ErrorFacts } from "@/server/shared/analytics/error-facts.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
-import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
-import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
+import { goalOpenTo } from "@/server/shared/db/owner-scope.ts";
+import { goals } from "@/server/shared/db/tables/goals.ts";
 import { errorEvents, errorGroups } from "@/server/shared/db/tables/tracked-errors.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { readReleaseIfSet } from "@/server/shared/env.ts";
@@ -21,7 +21,7 @@ interface ErrorReport {
   readonly digest?: string | undefined;
   readonly browser?: string | undefined;
   readonly device?: string | undefined;
-  readonly grimoireId?: GrimoireId | undefined;
+  readonly goalId?: GoalId | undefined;
   readonly pageLoadId?: string | undefined;
   readonly breadcrumbs?: readonly Breadcrumb[] | undefined;
 }
@@ -91,14 +91,14 @@ async function saveGroup(
   return rows[0]?.id;
 }
 
-// The lock keeps the grimoire until the row is saved, because the row can't
+// The lock keeps the goal until the row is saved, because the row can't
 // point to one that just went.
-function openGrimoire(account: UserId | undefined, id: GrimoireId | undefined): SQL {
+function openGoal(account: UserId | undefined, id: GoalId | undefined): SQL {
   if (account === undefined || id === undefined) {
     return sql`null::uuid`;
   }
-  return sql`(select ${grimoires.id} from ${grimoires}
-    where ${and(eq(grimoires.id, id), grimoireOpenTo(account))}
+  return sql`(select ${goals.id} from ${goals}
+    where ${and(eq(goals.id, id), goalOpenTo(account))}
     for key share)`;
 }
 
@@ -132,11 +132,11 @@ async function insertEvent(
         and (select count(*) from today) >= ${ROWS_PER_DAY}
     )
     insert into ${errorEvents} (
-      group_id, at, user_id, grimoire_id, page_load_id, route, digest, release,
+      group_id, at, user_id, goal_id, page_load_id, route, digest, release,
       browser, device, count, stack, details, breadcrumbs
     )
     select ${group}, ${databaseInstant(report.at)}, account.id,
-      ${openGrimoire(account, report.grimoireId)},
+      ${openGoal(account, report.goalId)},
       ${pageLoadOf(report)}::uuid, ${report.route ?? null},
       ${DIGEST.exec(report.digest ?? "")?.[0] ?? null},
       ${readReleaseIfSet() ?? null}, ${report.browser ?? null},

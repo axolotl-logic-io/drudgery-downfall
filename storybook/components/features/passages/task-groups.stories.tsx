@@ -17,6 +17,7 @@ const meta = preview.meta({
     row,
     layout: "rows",
     onMove: fn(),
+    onAdd: fn(),
   },
 });
 

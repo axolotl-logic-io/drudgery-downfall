@@ -54,7 +54,7 @@ function BattleLog({
       // biome-ignore lint/a11y/noNoninteractiveTabindex: a keyboard has to reach the log to scroll it
       tabIndex={0}
     >
-      <BattleLogLines className="gap-3 text-grimoire-title" own={own} view={view} />
+      <BattleLogLines className="gap-3 text-goal-title" own={own} view={view} />
     </div>
   );
 }

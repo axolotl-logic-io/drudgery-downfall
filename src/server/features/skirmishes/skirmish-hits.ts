@@ -79,4 +79,5 @@ async function settleSkirmish(
   return record.fighters.map(({ userId }) => userId);
 }
 
+export type { Work };
 export { settleSkirmish, skirmishToHit };

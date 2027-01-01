@@ -8,7 +8,7 @@ import type {
   TimerSchedule,
 } from "@/domain/features/timer/schedule.ts";
 import type { SprintWords } from "@/domain/features/timer/sprints.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
 import { MS_PER_HOUR } from "@/shared/constants/time.ts";
 import { isSameSchedule } from "@/shared/features/timer/sprints.ts";
 import { Notice } from "@/web/base/form-message.tsx";
@@ -155,14 +155,14 @@ function PhaseAnnouncement({ phase }: { readonly phase: TimerPhase }): JSX.Eleme
 
 function TimerDisplay({
   schedule,
-  grimoireId,
+  goalId,
   shared = false,
   announcedElsewhere = false,
 }: {
   readonly schedule: TimerSchedule;
   readonly shared?: boolean;
   readonly announcedElsewhere?: boolean;
-  readonly grimoireId?: GrimoireId | undefined;
+  readonly goalId?: GoalId | undefined;
 }): JSX.Element {
   const t = useTranslations();
   const current = useAccountTimer();
@@ -177,7 +177,7 @@ function TimerDisplay({
   const phase = timer?.phase;
   const soundTime = shared || current?.schedule === undefined ? now : undefined;
   useTimerSounds(schedule, soundTime, phase, shared ? "solo" : "usual");
-  const words = useSprintWords(accountTimer?.account, accountTimer?.history, grimoireId);
+  const words = useSprintWords(accountTimer?.account, accountTimer?.history, goalId);
   const { workMinutes, breakMinutes } = schedule;
 
   useEffect(() => {

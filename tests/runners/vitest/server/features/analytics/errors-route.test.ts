@@ -21,7 +21,7 @@ function oneError(
     name,
     message: `Can't save "${SECRET}"`,
     stack: `Error: Can't save "${SECRET}"\n    at save (https://site.test/?q=${SECRET}:1:2)`,
-    route: "/grimoires",
+    route: "/goals",
     pageLoadId: crypto.randomUUID(),
     breadcrumbs: [{ kind: "page", at: "2026-11-03T12:00:00Z", route: "/", title: SECRET }],
     ...more,
@@ -54,11 +54,11 @@ async function send(
 describe(POST, () => {
   test("saves an error with the session's account, not the body's", async () => {
     const { her, herData, other } = await twoUsers();
-    const { id: grimoireId } = await herData.grimoire();
+    const { id: goalId } = await herData.goal();
     const name = newErrorName();
     const pageLoadId = crypto.randomUUID();
     const error = oneError(name, {
-      grimoireId,
+      goalId,
       pageLoadId,
       userId: other.id,
     });
@@ -72,9 +72,9 @@ describe(POST, () => {
         group: { source: "browser", message: "Can't save [text]" },
         event: {
           userId: her.id,
-          grimoireId,
+          goalId,
           pageLoadId,
-          route: "/grimoires",
+          route: "/goals",
           browser: "Chrome 145",
           device: "phone",
           stack: "at save (/:1:2)",

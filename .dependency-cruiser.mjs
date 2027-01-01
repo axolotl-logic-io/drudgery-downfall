@@ -35,13 +35,15 @@ const UI_FRAMEWORK = "(^|node_modules/)(@types/)?(react|react-dom|next)(/|$)";
 const SERVER_PACKAGE =
   "(^|node_modules/)(server-only|@vercel/functions|next/(cache|headers|server)([.]js|$))";
 
+/** Every module can import from rules/, so no list of sources names it. */
 function onlyFrom(folder, sources) {
-  const sourceFolders = sources.map((source) => `${source}/`).join(", ");
+  const allowed = [...sources, "rules"];
+  const sourceFolders = allowed.map((source) => `${source}/`).join(", ");
   return {
     name: `${folder.replaceAll("/", "-")}-sources`,
     comment: `Modules in ${folder}/ can import only from ${sourceFolders}.`,
     from: { path: `^src/${folder}/` },
-    to: { path: "^src/", pathNot: `^src/(${sources.join("|")})/` },
+    to: { path: "^src/", pathNot: `^src/(${allowed.join("|")})/` },
   };
 }
 
@@ -116,7 +118,7 @@ export default {
     onlyFrom("cli/drudgery-dashboard/base", ["cli/base", "cli/drudgery-dashboard/base"]),
     onlyFrom("cli/drudgery-db", ["cli/drudgery-db", "server", ...FOR_PROGRAMS]),
     onlyFrom("cli/drudgery-ops", ["cli/drudgery-ops", "server", ...FOR_PROGRAMS]),
-    onlyFrom("cli/drudgery-simulation", ["cli/drudgery-simulation", "rules", ...FOR_PROGRAMS]),
+    onlyFrom("cli/drudgery-simulation", ["cli/drudgery-simulation", ...FOR_PROGRAMS]),
     {
       name: "cli-without-components",
       comment:
@@ -139,16 +141,16 @@ export default {
       from: { path: "^src/domain/" },
       to: { path: "^src/server/", dependencyTypesNot: ["type-only"] },
     },
-    onlyFrom("rules", ["data", "domain", "rules", "shared"]),
+    onlyFrom("rules", ["data", "domain", "shared"]),
     onlyFrom("shared", ["domain", "shared"]),
     onlyFrom("web/base", ["web/base"]),
     onlyFrom("shared/constants", ["domain", "shared/constants"]),
     {
       name: "plain-web-code-sources",
       comment:
-        "Modules in web/shared/constants/, features/, and utils/ can import only from each other, domain/, and shared/.",
+        "Modules in web/shared/constants/, features/, and utils/ can import only from each other, domain/, rules/, and shared/.",
       from: { path: `^src/${PLAIN_WEB}/` },
-      to: { path: "^src/", pathNot: `^src/(domain|shared|${PLAIN_WEB})/` },
+      to: { path: "^src/", pathNot: `^src/(domain|rules|shared|${PLAIN_WEB})/` },
     },
     {
       name: "lower-layers-without-frameworks",
@@ -252,7 +254,7 @@ export default {
     {
       name: "rendering-without-writes",
       comment:
-        "Rendering cannot import server writes. Rendering can import browser-access.ts, current-user.ts, local-path.ts, and the modules named *-reads.ts. Submit writes through an action. Name a route handler that writes in this rule.",
+        "Rendering cannot import server writes. Rendering can import browser-access.ts, current-user.ts, local-path.ts, reviewed-user.ts, and the modules named *-reads.ts. Submit writes through an action. Name a route handler that writes in this rule.",
       from: {
         path: "^src/(app|web)/",
         pathNot:
@@ -263,6 +265,7 @@ export default {
         pathNot: [
           "-reads[.]ts$",
           "^src/server/features/accounts/(browser-access|current-user|local-path)[.]ts$",
+          "^src/server/features/goals/reviewed-user[.]ts$",
         ],
       },
     },

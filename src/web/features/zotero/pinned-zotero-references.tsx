@@ -8,6 +8,7 @@ import type { ZoteroReferenceSummary } from "@/domain/features/zotero/zotero-pas
 import { Button } from "@/web/base/button.tsx";
 import { EmptyText } from "@/web/base/form-message.tsx";
 import { Icon } from "@/web/base/icon.tsx";
+import { passageName } from "@/web/features/passages/item-words.ts";
 import type { PinChanger } from "@/web/features/passages/passage-summary.ts";
 import { PinnedPassageCard } from "@/web/features/passages/pinned-passage-card.tsx";
 import { REFERENCE_LIST, REFERENCE_ROW } from "@/web/features/zotero/reference-classes.ts";
@@ -55,7 +56,7 @@ function PinnedZoteroReferences({
           <EmptyText>{t("zotero.list.pinnedEmpty", { button: t("zotero.list.sync") })}</EmptyText>
         </div>
       )}
-      {open.length > 0 && rows(passage.name, open)}
+      {open.length > 0 && rows(passageName(t, passage), open)}
       {buried.length > 0 && (
         <>
           <div className="-mx-1.5 flex flex-wrap items-center gap-x-1 border-t border-line-soft text-sm first:border-t-0">
@@ -68,7 +69,7 @@ function PinnedZoteroReferences({
               onClick={toggle}
             >
               <Icon className="group-aria-expanded:rotate-90" name="chevron-right" />
-              {t("grimoireOverview.pinned.buried", { count: buried.length })}
+              {t("goalOverview.pinned.buried", { count: buried.length })}
             </Button>
           </div>
           <div id={buriedId} className="border-t border-line-row py-1" hidden={expanded === false}>

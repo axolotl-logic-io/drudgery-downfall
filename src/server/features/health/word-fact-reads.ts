@@ -3,14 +3,14 @@ import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { EssayWords } from "@/domain/features/health/health.ts";
 import { changeDay, dayHigh, dayTotal } from "@/server/features/essays/word-gains.ts";
 import { ME } from "@/server/features/health/account-parts.ts";
-import { inOpenGrimoire, OPEN_GRIMOIRES } from "@/server/shared/db/open-grimoires.ts";
+import { inOpenGoal, OPEN_GOALS } from "@/server/shared/db/open-goals.ts";
 import type { UserRef } from "@/server/shared/db/owner-scope.ts";
 import { readRows } from "@/server/shared/db/read-rows.ts";
 import { isAnyOf, type StatementPart, statementPart } from "@/server/shared/db/statement-part.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 
-const GRIMOIRE: typeof OPEN_GRIMOIRES.columns = OPEN_GRIMOIRES.columns;
+const GOAL: typeof OPEN_GOALS.columns = OPEN_GOALS.columns;
 
 const CHANGE_FIELDS = {
   id: essayWordChanges.id,
@@ -19,9 +19,9 @@ const CHANGE_FIELDS = {
   at: essayWordChanges.at,
   kind: essayWordChanges.kind,
   endsChange: essayWordChanges.endsChange,
-  active: sql<boolean>`${GRIMOIRE.status} = 'active'`,
-  day: changeDay(GRIMOIRE.timeZone),
-  total: dayTotal(GRIMOIRE.timeZone),
+  active: sql<boolean>`${GOAL.status} = 'active'`,
+  day: changeDay(GOAL.timeZone),
+  total: dayTotal(GOAL.timeZone),
 } as const;
 
 const CHANGES: StatementPart<typeof CHANGE_FIELDS> = statementPart("changes", CHANGE_FIELDS);
@@ -46,7 +46,7 @@ const WORD_GAIN_PARTS: readonly WithSubquery[] = [
     select
       .from(essayWordChanges)
       .innerJoin(passages, eq(passages.id, essayWordChanges.essayId))
-      .innerJoin(OPEN_GRIMOIRES.table, eq(passages.grimoireId, GRIMOIRE.id))
+      .innerJoin(OPEN_GOALS.table, eq(passages.goalId, GOAL.id))
       .where(
         and(
           lte(essayWordChanges.at, ME.only.now),
@@ -55,7 +55,7 @@ const WORD_GAIN_PARTS: readonly WithSubquery[] = [
             new QueryBuilder()
               .select({ id: passages.id })
               .from(passages)
-              .where(and(inOpenGrimoire(passages.grimoireId), eq(passages.type, "essay"))),
+              .where(and(inOpenGoal(passages.goalId), eq(passages.type, "essay"))),
           ),
         ),
       ),

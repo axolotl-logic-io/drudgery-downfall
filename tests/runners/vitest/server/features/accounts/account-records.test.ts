@@ -7,7 +7,7 @@ import { addInvitee, addMember } from "#tests/shared/stored-members-test-kit.ts"
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { Goal } from "@/domain/features/goals/goal.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { auth, SIGN_IN_LINK_PREFIX } from "@/server/features/accounts/better-auth.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
@@ -18,7 +18,7 @@ import {
   saveTimeZone,
   saveUserName,
 } from "@/server/features/accounts/user-writes.ts";
-import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
+import { getGoal } from "@/server/features/goals/goal-reads.ts";
 import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { verifications } from "@/server/shared/db/tables/sessions.ts";
@@ -30,17 +30,17 @@ async function startSession(user: User): Promise<() => Promise<string>> {
     (await (await auth()).api.getSession({ headers }))?.user.id ?? "none";
 }
 
-async function grimoiresShowing(
+async function goalsShowing(
   user: User,
   other: User,
 ): Promise<{
-  readonly own: Grimoire;
-  readonly joined: Grimoire;
-  readonly pending: Grimoire;
+  readonly own: Goal;
+  readonly joined: Goal;
+  readonly pending: Goal;
 }> {
-  const own = await testData(user).grimoire();
-  const joined = await testData(other).grimoire();
-  const pending = await testData(other).grimoire();
+  const own = await testData(user).goal();
+  const joined = await testData(other).goal();
+  const pending = await testData(other).goal();
   await addMember(user, own.id, other);
   await addMember(other, joined.id, user);
   await addInvitee(other, pending.id, user);
@@ -57,23 +57,23 @@ describe.for([
     save: (user: UserId): Promise<unknown> => saveTimeZone(user, "America/Chicago"),
   },
 ])("saving a $field", ({ save }) => {
-  test("takes as many statements however many grimoires show it", async () => {
+  test("takes as many statements however many goals show it", async () => {
     const [user, other] = [await testUser(), await testUser()];
     const alone = await statementsOf(() => save(user.id));
-    await grimoiresShowing(user, other);
+    await goalsShowing(user, other);
 
     await expect(statementsOf(() => save(user.id))).resolves.toStrictEqual(alone);
   });
 
-  test("expires the reads of the account and of each grimoire that shows it, and no other", async () => {
+  test("expires the reads of the account and of each goal that shows it, and no other", async () => {
     const [user, other] = [await testUser(), await testUser()];
-    const { own, joined, pending } = await grimoiresShowing(user, other);
-    const unrelated = await testData(other).grimoire();
+    const { own, joined, pending } = await goalsShowing(user, other);
+    const unrelated = await testData(other).goal();
     function doesExpire(read: () => Promise<unknown>): Promise<boolean> {
       return doesWriteExpireRead(read, () => save(user.id));
     }
-    function doesExpireFor({ id }: Grimoire): Promise<boolean> {
-      return doesExpire(() => getGrimoire(other.id, id));
+    function doesExpireFor({ id }: Goal): Promise<boolean> {
+      return doesExpire(() => getGoal(other.id, id));
     }
 
     await expect(doesExpire(() => readCurrentTimer(user.id))).resolves.toBe(true);

@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import type { Activity } from "@/domain/features/health/health.ts";
-import { requireUser } from "@/server/features/accounts/current-user.ts";
+import { requireReviewedUser } from "@/server/features/goals/reviewed-user.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import type {
   FightChoicesView,
@@ -19,7 +19,7 @@ function fightObstacle({
 
 /** Reads what the user can choose from when they start a fight. */
 async function readFightChoices(): Promise<FightChoicesView> {
-  const user = await requireUser();
+  const user = await requireReviewedUser();
   // Everyone in a fight changes it, so its reads aren't kept between requests.
   await connection();
   const activity = await readActivityNow(user.id);

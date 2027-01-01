@@ -1,8 +1,10 @@
-import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import type { Schedule } from "@/domain/features/schedules/schedule.ts";
 
 interface TaskDraft {
   readonly text: string;
-  readonly cadence: Cadence | undefined;
+  readonly schedule: Schedule;
+  /** The label's name, or null for an item without a label. */
+  readonly label: string | null;
 }
 
 type Refuse = (message: string) => void;

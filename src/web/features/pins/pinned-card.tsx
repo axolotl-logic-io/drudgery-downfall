@@ -31,10 +31,10 @@ function FolioPin<Id extends string>({
   function toggle(): void {
     onPin(id, !pinned);
   }
-  let label = t("grimoireOverview.pin", { name });
+  let label = t("goalOverview.pin", { name });
   let icon: "pin" | "pinned" = "pin";
   if (pinned) {
-    label = t("grimoireOverview.unpin", { name });
+    label = t("goalOverview.unpin", { name });
     icon = "pinned";
   }
   return (

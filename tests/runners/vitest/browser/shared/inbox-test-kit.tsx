@@ -3,54 +3,61 @@ import { type Locator, page } from "vitest/browser";
 import {
   FERN,
   SKETCH,
-  STREAK_GRIMOIRE,
+  SKETCH_ID,
+  STREAK_GOAL,
+  STREAK_HOME,
   STREAK_PASSAGE,
-} from "#tests/runners/vitest/browser/shared/streak-grimoire-samples.ts";
+  TASKS_PASSAGE,
+} from "#tests/runners/vitest/browser/shared/streak-goal-samples.ts";
+import { type HomeSample, sampleHomeTask } from "#tests/shared/home-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import type { InboxTask } from "@/domain/features/inbox/inbox-task.ts";
-import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
-import { inboxTasks } from "@/rules/features/inbox/inbox.ts";
+import type { InboxItem } from "@/domain/features/inbox/inbox-item.ts";
+import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
+import { inboxItems } from "@/rules/features/inbox/inbox.ts";
 import { HomeInbox } from "@/web/features/inbox/home-inbox.tsx";
-import { InboxTasks, UnsnoozeTasks } from "@/web/features/inbox/inbox-tasks.tsx";
+import { InboxCount, InboxItems } from "@/web/features/inbox/inbox-items.tsx";
 
-const ADDRESS = { grimoireId: STREAK_GRIMOIRE.grimoire.id, number: 2 } as const;
-const HOME: Parameters<typeof inboxTasks>[0] = {
-  streaks: [STREAK_GRIMOIRE],
-  oneOffs: [],
-  snoozes: [],
-  usualPlaces: [],
+const WITH_FERN: HomeSample = {
+  ...STREAK_HOME,
+  tasks: [
+    ...STREAK_HOME.tasks,
+    sampleHomeTask({
+      goalId: FERN.goal.id,
+      id: FERN.id,
+      text: FERN.text,
+      taskNumber: FERN.taskNumber,
+      passage: FERN.passage,
+    }),
+  ],
 };
-const MOVES: readonly MoveGrimoire[] = [
+function itemsOf(home: HomeSample): readonly InboxItem[] {
+  return inboxItems(home);
+}
+
+const MOVES: readonly MoveGoal[] = [
   {
-    ...STREAK_GRIMOIRE.grimoire,
+    ...STREAK_GOAL,
     active: true,
     sharing: { kind: "private" },
     nextTaskNumber: 4,
-    passages: [STREAK_PASSAGE],
+    passages: [STREAK_PASSAGE, TASKS_PASSAGE],
+    labels: [],
   },
 ];
-const AWAKE = inboxTasks(HOME);
-const TWO_AWAKE = inboxTasks({ ...HOME, oneOffs: [FERN] });
-const TWO_SNOOZED = inboxTasks({
-  ...HOME,
-  oneOffs: [FERN],
-  snoozes: [ADDRESS, { grimoireId: FERN.grimoire.id, number: FERN.taskNumber }],
-});
-const ONE_SNOOZED = inboxTasks({
-  ...HOME,
-  oneOffs: [FERN],
-  snoozes: [ADDRESS],
-});
+const AWAKE = itemsOf(STREAK_HOME);
+const TWO_AWAKE = itemsOf(WITH_FERN);
+const TWO_SNOOZED = itemsOf({ ...WITH_FERN, snoozes: [{ id: SKETCH_ID }, { id: FERN.id }] });
+const ONE_SNOOZED = itemsOf({ ...WITH_FERN, snoozes: [{ id: SKETCH_ID }] });
 
-function homeInbox(tasks: readonly InboxTask[]): JSX.Element {
+function homeInbox(items: readonly InboxItem[]): JSX.Element {
   return (
-    <InboxTasks tasks={tasks}>
+    <InboxItems items={items}>
       <section>
-        <UnsnoozeTasks />
-        <HomeInbox moveGrimoires={MOVES} />
+        <InboxCount />
+        <HomeInbox moveGoals={MOVES} />
       </section>
-    </InboxTasks>
+    </InboxItems>
   );
 }
 
@@ -62,8 +69,9 @@ function checkbox(text: string): Locator {
   return page.getByRole(...named("checkbox", t("passages.toggle", { text, checkedOff: "false" })));
 }
 
+/** The habit's button that adds a time. */
 function sketch(): Locator {
-  return checkbox(SKETCH);
+  return button(t("schedule.addTime", { text: SKETCH }));
 }
 
-export { ADDRESS, AWAKE, button, checkbox, homeInbox, ONE_SNOOZED, sketch, TWO_AWAKE, TWO_SNOOZED };
+export { AWAKE, button, checkbox, homeInbox, itemsOf, ONE_SNOOZED, sketch, TWO_AWAKE, TWO_SNOOZED };

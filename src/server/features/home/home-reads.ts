@@ -1,17 +1,17 @@
 import { eq, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
+import type { HomeItems, ItemId } from "@/domain/features/home/home-items.ts";
 import type { HomePin } from "@/domain/features/home/home-pins.ts";
-import type {
-  InboxTaskAddress,
-  OneOffTask,
-  UsualPlace,
-} from "@/domain/features/inbox/inbox-task.ts";
-import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
-import type { TaskYear } from "@/domain/features/streaks/consistency.ts";
-import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
+import type { UsualPlace } from "@/domain/features/inbox/inbox-item.ts";
+import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
-import { ONE_OFFS_COLUMN } from "@/server/features/inbox/one-off-reads.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
+import {
+  HOME_GOALS_COLUMN,
+  HOME_TASKS_COLUMN,
+  homePartsColumn,
+  itemRecordsColumn,
+} from "@/server/features/home/home-item-reads.ts";
 import { snoozesColumn } from "@/server/features/inbox/snooze-reads.ts";
 import { usualPlacesColumn } from "@/server/features/inbox/usual-order-reads.ts";
 import { movesColumn, toMoveChoices } from "@/server/features/passages/passage-move-reads.ts";
@@ -21,29 +21,20 @@ import {
   TASK_PASSAGES_COLUMN,
   toStreakTaskPassages,
 } from "@/server/features/streaks/streak-add-reads.ts";
-import {
-  checkOffsColumn,
-  RECURRING_COLUMN,
-  toStreakGrimoires,
-  toTaskYears,
-} from "@/server/features/streaks/streak-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
-import { SOONEST_MIDNIGHT } from "@/server/shared/db/grimoire-read-cache.ts";
-import { CLOCK, clock, OPEN_IDS, openGrimoires } from "@/server/shared/db/open-grimoires.ts";
+import { SOONEST_MIDNIGHT } from "@/server/shared/db/goal-read-cache.ts";
+import { CLOCK, clock, OPEN_IDS, openGoals } from "@/server/shared/db/open-goals.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
-interface Home {
+interface Home extends HomeItems {
   readonly pins: readonly HomePin[];
-  readonly streaks: readonly StreakGrimoire[];
-  readonly taskYears: readonly TaskYear[];
-  readonly oneOffs: readonly OneOffTask[];
-  readonly snoozes: readonly InboxTaskAddress[];
+  readonly snoozes: readonly { readonly id: ItemId }[];
   readonly usualPlaces: readonly UsualPlace[];
   readonly taskPassages: StreakTaskPassages;
-  readonly moveGrimoires: readonly MoveGrimoire[];
+  readonly moveGoals: readonly MoveGoal[];
 }
 
 async function readHome(user: UserId, at?: Date): Promise<Home> {
@@ -52,17 +43,18 @@ async function readHome(user: UserId, at?: Date): Promise<Home> {
     "readHome",
     async () => {
       const [row] = await getDb()
-        .with(clock(databaseInstant(at)), openGrimoires(user))
+        .with(clock(databaseInstant(at)), openGoals(user))
         .select({
           secondsLeft: SOONEST_MIDNIGHT,
-          grimoireIds: sql<readonly GrimoireId[]>`array(${OPEN_IDS})`,
+          goalIds: sql<readonly GoalId[]>`array(${OPEN_IDS})`,
           pins: sql`${new QueryBuilder()
             .select({ pins: users.homePins })
             .from(users)
             .where(eq(users.id, user))}`,
-          recurring: RECURRING_COLUMN,
-          checkOffs: checkOffsColumn(user),
-          oneOffs: ONE_OFFS_COLUMN,
+          goals: HOME_GOALS_COLUMN,
+          tasks: HOME_TASKS_COLUMN,
+          parts: homePartsColumn(user),
+          records: itemRecordsColumn(user),
           snoozes: snoozesColumn(user),
           usualPlaces: usualPlacesColumn(user),
           taskPassages: TASK_PASSAGES_COLUMN,
@@ -73,19 +65,20 @@ async function readHome(user: UserId, at?: Date): Promise<Home> {
       if (row === undefined) {
         throw new Error("Home's read came back empty");
       }
-      keepRead(user, row.grimoireIds, {
+      keepRead(user, row.goalIds, {
         secondsLeft: row.secondsLeft ?? undefined,
         ownReads: [HOME_PAGE.read, "snoozes"],
       });
       return {
         pins: widgetPins(HOME_PAGE, row.pins),
-        streaks: toStreakGrimoires(row),
-        taskYears: toTaskYears(row.checkOffs),
-        oneOffs: row.oneOffs,
+        goals: row.goals,
+        tasks: row.tasks,
+        parts: row.parts,
+        records: row.records,
         snoozes: row.snoozes,
         usualPlaces: row.usualPlaces,
         taskPassages: toStreakTaskPassages(row.taskPassages, row.lastAdded),
-        moveGrimoires: toMoveChoices(user, row.moves).choices,
+        moveGoals: toMoveChoices(user, row.moves).choices,
       };
     },
     user,

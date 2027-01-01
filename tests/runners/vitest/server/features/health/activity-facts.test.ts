@@ -1,6 +1,5 @@
 import { eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import {
   readActivity,
   readExperience,
@@ -15,7 +14,7 @@ import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test
 import { checkOffAt } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
 import { GLUTTON } from "#tests/shared/fight-view-test-kit.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
-import { testData } from "#tests/shared/test-database/data-test-kit.ts";
+import { testData, testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { MAX_HEALTH } from "@/data/features/health/health.ts";
@@ -24,7 +23,7 @@ import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
-import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
+import { goalMembers } from "@/server/shared/db/tables/goal-members.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
 const TASKS = 2;
@@ -40,15 +39,15 @@ describe("the facts of a user's activity", () => {
   ] as const)(
     "a task's days end at midnight in its owner's time zone, %s",
     async ([timeZone, missedDays]) => {
-      const { owner, grimoire } = await fixedMorning();
+      const { owner, goal } = await fixedMorning();
       const member = await testUser();
       await saveTimeZone(owner.id, timeZone);
-      await addMember(owner, grimoire.id, member);
+      await addMember(owner, goal.id, member);
       await seedFight(owner, GLUTTON.id, HEALTH_SINCE);
       await getDb()
-        .update(grimoireMembers)
+        .update(goalMembers)
         .set({ joinedAt: HEALTH_SINCE })
-        .where(eq(grimoireMembers.userId, member.id));
+        .where(eq(goalMembers.userId, member.id));
       await seedFight(member, GLUTTON.id, HEALTH_SINCE);
       const health = MAX_HEALTH - missedDays * TASKS * GLUTTON.missedRecurring;
 
@@ -58,15 +57,15 @@ describe("the facts of a user's activity", () => {
   );
 
   test("another member's check-off saves the day but gives the user no experience", async () => {
-    const { owner, grimoire, stretch } = await fixedMorning();
+    const { owner, goal, stretch } = await fixedMorning();
     const member = await testUser();
-    await addMember(owner, grimoire.id, member);
+    await addMember(owner, goal.id, member);
     await seedFight(owner, GLUTTON.id, HEALTH_SINCE);
     const { experience: before } = await readExperience(owner.id);
     const theirsBefore = await readExperience(member.id);
     await checkOffAt(
       member,
-      grimoire,
+      goal,
       { id: stretch.id, number: stretch.taskNumber ?? 0 },
       { at: new Date("2026-03-09T08:00:00Z"), timeZone: "UTC" },
     );
@@ -93,13 +92,13 @@ describe("the facts of a user's activity", () => {
   });
 
   test("takes one statement, however much there is to read", async () => {
-    const { owner, grimoire, floss } = await fixedMorning();
+    const { owner, goal, floss } = await fixedMorning();
     const newcomer = await testUser();
 
     await expect(statementsOf(() => readActivityNow(newcomer.id))).resolves.toHaveLength(1);
 
     await seedFight(owner, GLUTTON.id, HEALTH_SINCE);
-    const { essayId } = await testEssay(owner.id, grimoire.id, "Rivers");
+    const { essayId } = await testEssay(owner.id, goal.id, "Rivers");
     await getDb().insert(essayWordChanges).values({
       essayId,
       userId: owner.id,
@@ -110,10 +109,10 @@ describe("the facts of a user's activity", () => {
       endsChange: true,
     });
     await getDb().insert(events).values({ userId: owner.id, event: "writing", source: essayId });
-    await testData(owner).grimoire("Evening");
+    await testData(owner).goal("Evening");
     await checkOffAt(
       owner,
-      grimoire,
+      goal,
       { id: floss.id, number: floss.taskNumber ?? 0 },
       { at: HEALTH_SINCE, timeZone: "UTC", cadence: "daily" },
       { at: NOW, timeZone: "UTC", cadence: "daily" },

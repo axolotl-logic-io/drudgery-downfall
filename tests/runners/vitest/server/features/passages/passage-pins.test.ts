@@ -3,218 +3,153 @@ import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-ca
 import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
-import { savedPassage, testData } from "#tests/shared/test-database/data-test-kit.ts";
+import { testData, testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changePassagePinAction } from "@/actions/features/passages/passage-pin-actions.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
-import type { Passage } from "@/domain/features/passages/passage.ts";
+import type { Goal } from "@/domain/features/goals/goal.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
 import { pinPassage, placePinnedPassage } from "@/server/features/passages/passage-pin-writes.ts";
 import { pinRows } from "@/shared/features/passages/passage-pin-layout.ts";
 import { readPins } from "./passage-pins-test-kit.ts";
 
-async function grimoireOfFour(owner: User): Promise<{
-  readonly grimoire: Grimoire;
-  readonly tasks: Passage;
-  readonly ideas: Passage;
-  readonly quotes: Passage;
-  readonly counts: Passage;
-}> {
-  const grimoire = await testData(owner).grimoire("Essay on third places");
-  const quotes = await savedPassage(owner.id, grimoire.id, {
-    name: "Quotes",
-    type: "task",
-  });
-  const counts = await savedPassage(owner.id, grimoire.id, {
-    name: "Counts",
-    type: "tally",
-  });
-  const starting = await startingPassages(owner.id, grimoire.id);
-  return { grimoire, ...starting, quotes, counts };
+interface FourParts {
+  readonly goal: Goal;
+  readonly habits: PassageId;
+  readonly tasks: PassageId;
+  readonly tallies: PassageId;
+  readonly essay: PassageId;
 }
 
-async function pinnedNames(
-  user: User,
-  grimoire: Grimoire,
-  passages: readonly Passage[],
-): Promise<string[]> {
-  const pins = await readPins(user, grimoire.id);
-  return pins.map(({ id }) => passages.find((passage) => passage.id === id)?.name ?? "unknown");
+async function goalOfFour(owner: User): Promise<FourParts> {
+  const goal = await testData(owner).goal("Essay on third places");
+  const { habits, tasks, tallies } = await startingPassages(owner.id, goal.id);
+  const { essayId: essay } = await testEssay(owner.id, goal.id, "Quotes");
+  return { goal, habits: habits.id, tasks: tasks.id, tallies: tallies.id, essay };
 }
 
-describe("a grimoire's pinned passages", () => {
-  test("only Tasks starts pinned, and other passages pin after it and can be unpinned", async () => {
+async function pinnedIds(user: User, { id }: Goal): Promise<PassageId[]> {
+  const pins = await readPins(user, id);
+  return pins.map((pin) => pin.id);
+}
+
+describe("a goal's pins", () => {
+  test("start with Habits and Tasks, and take others after them", async () => {
     const owner = await testUser();
-    const { grimoire, tasks, ideas, quotes, counts } = await grimoireOfFour(owner);
-    const all = [tasks, ideas, quotes, counts];
+    const { goal, habits, tasks, tallies, essay } = await goalOfFour(owner);
 
-    await expect(pinnedNames(owner, grimoire, all)).resolves.toStrictEqual([tasks.name]);
+    await expect(pinnedIds(owner, goal)).resolves.toStrictEqual([habits, tasks]);
 
-    await expect(pinPassage(owner.id, grimoire.id, counts.id, true)).resolves.toStrictEqual({
+    await expect(pinPassage(owner.id, goal.id, essay, true)).resolves.toStrictEqual({
       kind: "saved",
     });
-    await expect(pinPassage(owner.id, grimoire.id, quotes.id, true)).resolves.toStrictEqual({
-      kind: "saved",
-    });
-    await expect(pinnedNames(owner, grimoire, all)).resolves.toStrictEqual([
-      tasks.name,
-      counts.name,
-      quotes.name,
-    ]);
+    await expect(pinnedIds(owner, goal)).resolves.toStrictEqual([habits, tasks, essay]);
 
-    await expect(pinPassage(owner.id, grimoire.id, counts.id, true)).resolves.toStrictEqual({
+    await expect(pinPassage(owner.id, goal.id, essay, true)).resolves.toStrictEqual({
       kind: "unchanged",
     });
-    await expect(pinPassage(owner.id, grimoire.id, tasks.id, false)).resolves.toStrictEqual({
+    await expect(pinPassage(owner.id, goal.id, tasks, false)).resolves.toStrictEqual({
       kind: "saved",
     });
-    await expect(pinPassage(owner.id, grimoire.id, ideas.id, false)).resolves.toStrictEqual({
+    await expect(pinPassage(owner.id, goal.id, tallies, false)).resolves.toStrictEqual({
       kind: "unchanged",
     });
-    await expect(pinnedNames(owner, grimoire, all)).resolves.toStrictEqual([
-      counts.name,
-      quotes.name,
-    ]);
+    await expect(pinnedIds(owner, goal)).resolves.toStrictEqual([habits, essay]);
 
-    await expect(pinPassage(owner.id, grimoire.id, tasks.id, true)).resolves.toStrictEqual({
+    await expect(pinPassage(owner.id, goal.id, tasks, true)).resolves.toStrictEqual({
       kind: "saved",
     });
-    await expect(pinnedNames(owner, grimoire, all)).resolves.toStrictEqual([
-      counts.name,
-      quotes.name,
-      tasks.name,
-    ]);
+    await expect(pinnedIds(owner, goal)).resolves.toStrictEqual([habits, essay, tasks]);
   });
 
-  test("moves a pinned passage before another, or last", async () => {
+  test("move before another, or last", async () => {
     const owner = await testUser();
-    const { grimoire, tasks, ideas, quotes, counts } = await grimoireOfFour(owner);
-    const all = [tasks, ideas, quotes, counts];
-    await pinPassage(owner.id, grimoire.id, ideas.id, true);
-    await pinPassage(owner.id, grimoire.id, quotes.id, true);
-    await pinPassage(owner.id, grimoire.id, counts.id, true);
+    const { goal, habits, tasks, tallies, essay } = await goalOfFour(owner);
+    await pinPassage(owner.id, goal.id, essay, true);
+    await pinPassage(owner.id, goal.id, tallies, true);
 
     await expect(
-      placePinnedPassage(owner.id, grimoire.id, {
-        passageId: counts.id,
-        target: ideas.id,
-      }),
+      placePinnedPassage(owner.id, goal.id, { passageId: tallies, target: tasks }),
     ).resolves.toStrictEqual({ kind: "saved" });
-    await expect(pinnedNames(owner, grimoire, all)).resolves.toStrictEqual([
-      tasks.name,
-      counts.name,
-      ideas.name,
-      quotes.name,
-    ]);
+    await expect(pinnedIds(owner, goal)).resolves.toStrictEqual([habits, tallies, tasks, essay]);
 
     await expect(
-      placePinnedPassage(owner.id, grimoire.id, {
-        passageId: tasks.id,
-        target: undefined,
-      }),
+      placePinnedPassage(owner.id, goal.id, { passageId: habits, target: undefined }),
     ).resolves.toStrictEqual({ kind: "saved" });
-    await expect(pinnedNames(owner, grimoire, all)).resolves.toStrictEqual([
-      counts.name,
-      ideas.name,
-      quotes.name,
-      tasks.name,
-    ]);
+    await expect(pinnedIds(owner, goal)).resolves.toStrictEqual([tallies, tasks, essay, habits]);
   });
 
-  test("shares row changes even when the pinned order stays the same", async () => {
+  test("share row changes even when their order stays the same", async () => {
     const owner = await testUser();
     const member = await testUser();
-    const { grimoire, tasks, ideas, quotes } = await grimoireOfFour(owner);
-    await addMember(owner, grimoire.id, member);
-    await pinPassage(owner.id, grimoire.id, ideas.id, true);
-    await pinPassage(owner.id, grimoire.id, quotes.id, true);
+    const { goal, habits, tasks, essay } = await goalOfFour(owner);
+    await addMember(owner, goal.id, member);
+    await pinPassage(owner.id, goal.id, essay, true);
 
     await expect(
       doesWriteExpireRead(
-        () => readPins(owner, grimoire.id),
+        () => readPins(owner, goal.id),
         () =>
-          placePinnedPassage(member.id, grimoire.id, {
-            passageId: quotes.id,
-            target: ideas.id,
+          placePinnedPassage(member.id, goal.id, {
+            passageId: essay,
+            target: tasks,
             edge: "right",
           }),
       ),
     ).resolves.toBe(true);
-    expect(pinRows(await readPins(owner, grimoire.id))).toStrictEqual([
-      [tasks.id],
-      [ideas.id, quotes.id],
-    ]);
+    expect(pinRows(await readPins(owner, goal.id))).toStrictEqual([[habits], [tasks, essay]]);
 
-    await pinPassage(member.id, grimoire.id, ideas.id, false);
+    await pinPassage(member.id, goal.id, tasks, false);
 
-    expect(pinRows(await readPins(owner, grimoire.id))).toStrictEqual([[tasks.id], [quotes.id]]);
+    expect(pinRows(await readPins(owner, goal.id))).toStrictEqual([[habits], [essay]]);
   });
 
-  test("won't move a passage that isn't pinned, or before one that isn't", async () => {
+  test("don't move if they aren't pinned, or before one that isn't", async () => {
     const owner = await testUser();
-    const { grimoire, tasks, ideas, quotes, counts } = await grimoireOfFour(owner);
-    const all = [tasks, ideas, quotes, counts];
-    await pinPassage(owner.id, grimoire.id, quotes.id, true);
+    const { goal, habits, tasks, tallies, essay } = await goalOfFour(owner);
 
     await expect(
-      placePinnedPassage(owner.id, grimoire.id, {
-        passageId: ideas.id,
-        target: tasks.id,
-      }),
+      placePinnedPassage(owner.id, goal.id, { passageId: essay, target: tasks }),
     ).resolves.toStrictEqual({ kind: "missing" });
     await expect(
-      placePinnedPassage(owner.id, grimoire.id, {
-        passageId: quotes.id,
-        target: counts.id,
-      }),
+      placePinnedPassage(owner.id, goal.id, { passageId: tasks, target: tallies }),
     ).resolves.toStrictEqual({ kind: "missing" });
-    await expect(pinnedNames(owner, grimoire, all)).resolves.toStrictEqual([
-      tasks.name,
-      quotes.name,
-    ]);
+    await expect(pinnedIds(owner, goal)).resolves.toStrictEqual([habits, tasks]);
   });
 
-  test("a member's pins are the grimoire's, and expire what its owner reads", async () => {
+  test("belong to the goal, so a member's change expires what its owner reads", async () => {
     const owner = await testUser();
     const member = await testUser();
-    const { grimoire, tasks, ideas, quotes, counts } = await grimoireOfFour(owner);
-    await addMember(owner, grimoire.id, member);
+    const { goal, habits, tasks, essay } = await goalOfFour(owner);
+    await addMember(owner, goal.id, member);
 
     await expect(
       doesWriteExpireRead(
-        () => readPins(owner, grimoire.id),
-        () => pinPassage(member.id, grimoire.id, ideas.id, true),
+        () => readPins(owner, goal.id),
+        () => pinPassage(member.id, goal.id, essay, true),
       ),
     ).resolves.toBe(true);
-    await expect(
-      pinnedNames(owner, grimoire, [tasks, ideas, quotes, counts]),
-    ).resolves.toStrictEqual([tasks.name, ideas.name]);
+    await expect(pinnedIds(owner, goal)).resolves.toStrictEqual([habits, tasks, essay]);
     await expect(
       doesWriteExpireRead(
-        () => readPins(member, grimoire.id),
-        () =>
-          placePinnedPassage(owner.id, grimoire.id, {
-            passageId: ideas.id,
-            target: tasks.id,
-          }),
+        () => readPins(member, goal.id),
+        () => placePinnedPassage(owner.id, goal.id, { passageId: essay, target: habits }),
       ),
     ).resolves.toBe(true);
-    await expect(
-      pinnedNames(member, grimoire, [tasks, ideas, quotes, counts]),
-    ).resolves.toStrictEqual([ideas.name, tasks.name]);
+    await expect(pinnedIds(member, goal)).resolves.toStrictEqual([essay, habits, tasks]);
   });
 
-  test("another user can neither read nor change a grimoire's pins", async () => {
+  test("another user can neither read nor change a goal's pins", async () => {
     const { her, other, otherData } = await twoUsers();
-    const foreign = await otherData.grimoire();
-    const { tasks, ideas } = await startingPassages(other.id, foreign.id);
+    const foreign = await otherData.goal();
+    const { habits, tasks, tallies } = await startingPassages(other.id, foreign.id);
 
     await expect(readPins(her, foreign.id)).resolves.toStrictEqual([]);
     await expect(
       changePassagePinAction({
-        grimoireId: foreign.id,
-        change: { kind: "pin", id: ideas.id, pinned: true },
+        goalId: foreign.id,
+        change: { kind: "pin", id: tallies.id, pinned: true },
       }),
     ).resolves.toStrictEqual({
       kind: "problem",
@@ -222,13 +157,16 @@ describe("a grimoire's pinned passages", () => {
     });
     await expect(
       changePassagePinAction({
-        grimoireId: foreign.id,
+        goalId: foreign.id,
         change: { kind: "move", id: tasks.id },
       }),
     ).resolves.toStrictEqual({
       kind: "problem",
       text: t("passages.unavailable"),
     });
-    await expect(readPins(other, foreign.id)).resolves.toStrictEqual([{ id: tasks.id, row: null }]);
+    await expect(readPins(other, foreign.id)).resolves.toStrictEqual([
+      { id: habits.id, row: null },
+      { id: tasks.id, row: null },
+    ]);
   });
 });

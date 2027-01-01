@@ -1,20 +1,17 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type JSX, type RefObject, type SubmitEvent, useImperativeHandle, useState } from "react";
+import { type JSX, type RefObject, type SubmitEvent, useImperativeHandle } from "react";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { AddBox, AddBoxError, AddBoxField, AddBoxRow } from "@/web/base/add-box.tsx";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
 import { useFieldIds } from "@/web/base/use-field-ids.ts";
-import { CadenceMenu } from "@/web/features/passages/cadence-menu.tsx";
+import { itemWords } from "@/web/features/passages/item-words.ts";
 import { type ValidateText, validateNewText } from "@/web/features/passages/task-editor.ts";
 import type { PassageChanges } from "@/web/features/passages/use-passage-changes.ts";
 import { useTaskText } from "@/web/features/passages/use-task-text.ts";
-import { itemWords } from "@/web/shared/features/passages/item-words.ts";
-import { useIsWideScreen } from "@/web/shared/use-wide-screen.ts";
 
 function PassageAdd({
   passage,
@@ -30,9 +27,6 @@ function PassageAdd({
   readonly busy: boolean;
 }): JSX.Element {
   const t = useTranslations();
-  const isTask = passage.type === "task";
-  const [cadence, setCadence] = useState<Cadence | undefined>();
-  const wide = useIsWideScreen();
   function validate(value: string): ReturnType<ValidateText> {
     return validateNewText(t, contents, value);
   }
@@ -52,16 +46,9 @@ function PassageAdd({
     inputRef.current?.focus();
     const wasSaved = await onSave(
       passage.id,
+      { kind: "add", text: checked },
       {
-        kind: "add",
-        text: checked,
-        ...(isTask && cadence !== undefined && { cadence }),
-      },
-      {
-        status: t("passagePage.added", {
-          text: checked,
-          passage: passage.name,
-        }),
+        status: t("passagePage.added", { text: checked }),
         formProblem: setProblem,
       },
     );
@@ -80,7 +67,7 @@ function PassageAdd({
   const field = t(`${itemWords(passage.type)}.addTask`);
   return (
     <AddBox aria-label={field} onSubmit={submitEntry}>
-      <AddBoxRow icon="plus" cadence={isTask}>
+      <AddBoxRow icon="plus">
         <AddBoxField
           {...wiring}
           ref={inputRef}
@@ -89,16 +76,6 @@ function PassageAdd({
           value={text}
           onChange={write}
         />
-        {isTask && (
-          <CadenceMenu
-            className="justify-start max-sm:col-span-2"
-            align={wide ? "end" : "start"}
-            cadence={cadence}
-            onChange={setCadence}
-            inputRef={inputRef}
-            disabled={busy}
-          />
-        )}
         <Button type="submit" busy={busy}>
           {t("passagePage.add")}
         </Button>

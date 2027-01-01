@@ -1,6 +1,6 @@
 import { z } from "zod";
-import type { OneOffTask } from "@/domain/features/inbox/inbox-task.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
+import type { OneOffTask } from "@/domain/features/priorities/one-off-task.ts";
 import { PRIORITY_RESULTS } from "@/shared/constants/priorities.ts";
 
 const RATED_PAIR = z.object({

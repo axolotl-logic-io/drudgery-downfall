@@ -4,7 +4,7 @@ import type { Tally, TallyDay } from "@/domain/features/tallies/tally.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { passageOpenTo, tallyDayOpenTo, taskOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { readObject, readRows } from "@/server/shared/db/read-rows.ts";
-import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
+import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
@@ -35,10 +35,11 @@ function totalsColumns(
   };
 }
 
-function tallyColumn(user: UserId, today: SQL): SQL<readonly Tally[]> {
+/** The goal's tallies, or only the one with the ID in `only`. */
+function tallyColumn(user: UserId, today: SQL, only?: string): SQL<readonly Tally[]> {
   const { days, sum } = totalsColumns(sql`${today} - ${TALLY_DAYS - 1}::int`, today);
   const totals = new QueryBuilder()
-    .select({ days: days.as("days"), sum: sum.as("sum") })
+    .select({ days: days.as("tally_days"), sum: sum.as("sum") })
     .from(tallyDays)
     .where(and(eq(tallyDays.taskId, tasks.id), tallyDayOpenTo(user)))
     .as("totals");
@@ -54,11 +55,12 @@ function tallyColumn(user: UserId, today: SQL): SQL<readonly Tally[]> {
       .leftJoinLateral(totals, sql`true`)
       .where(
         and(
-          eq(passages.grimoireId, grimoires.id),
+          eq(passages.goalId, goals.id),
           eq(passages.type, "tally"),
           passageOpenTo(user),
-          eq(tasks.grimoireId, grimoires.id),
+          eq(tasks.goalId, goals.id),
           taskOpenTo(user),
+          only === undefined ? undefined : eq(tasks.id, sql`${only}::uuid`),
         ),
       )
       .orderBy(passages.position, tasks.position, tasks.id),

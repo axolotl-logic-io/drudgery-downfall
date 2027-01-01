@@ -4,7 +4,7 @@ import { type Locator, page, userEvent } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import {
-  sampleGrimoireId,
+  sampleGoalId,
   samplePassageId,
   sampleTaskId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
@@ -16,7 +16,7 @@ import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";
 
-const GRIMOIRE_ID = sampleGrimoireId();
+const GOAL_ID = sampleGoalId();
 const TASKS = samplePassage({
   id: samplePassageId(),
   name: "Tasks",
@@ -25,7 +25,7 @@ const PASSPORT = "Renew the passport";
 const DENTIST = "Book the dentist";
 const INK = "Order printer ink";
 const STAMPS = "Buy stamps";
-const SAVED = savedWithHistory(GRIMOIRE_ID, TASKS.id, 1);
+const SAVED = savedWithHistory(GOAL_ID, TASKS.id, 1);
 
 const EVERY_TASK = [
   sampleTask({ id: sampleTaskId(), text: PASSPORT }),
@@ -44,10 +44,10 @@ function shownPassage(contents: readonly Task[]): JSX.Element {
   return (
     <EditablePassage
       view="page"
-      grimoireId={GRIMOIRE_ID}
+      goalId={GOAL_ID}
       passage={TASKS}
       contents={contents}
-      moveGrimoires={[]}
+      moveGoals={[]}
     />
   );
 }

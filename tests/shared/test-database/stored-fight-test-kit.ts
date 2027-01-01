@@ -9,7 +9,7 @@ import { startSkirmish } from "@/server/features/skirmishes/skirmish-writes.ts";
 import { randomCode } from "@/server/shared/crypto.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
-import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
+import { goals } from "@/server/shared/db/tables/goals.ts";
 import { skirmishes, skirmishFighters } from "@/server/shared/db/tables/skirmishes.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { SKIRMISH_CODE_CHARACTERS, SKIRMISH_CODE_LENGTH } from "@/shared/constants/skirmishes.ts";
@@ -72,15 +72,15 @@ async function seedFight(
       joinedAt: startedAt,
     });
     if (slainAt !== undefined) {
-      const [grimoire] = await tx
-        .insert(grimoires)
-        .values({ userId: user.id, name: "Garden" })
-        .returning({ id: grimoires.id });
+      const [goal] = await tx
+        .insert(goals)
+        .values({ userId: user.id, name: "Garden", motivation: "Fresh food" })
+        .returning({ id: goals.id });
       await tx.insert(events).values(
         Array.from({ length: sheet.hitPoints }, (): typeof events.$inferInsert => ({
           userId: user.id,
           event: "checking-off",
-          grimoireId: grimoire?.id,
+          goalId: goal?.id,
           source: crypto.randomUUID(),
           gainedAt: slainAt,
           recordedAt: slainAt,

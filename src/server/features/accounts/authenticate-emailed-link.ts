@@ -1,14 +1,14 @@
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { signInAs, signInWithLink } from "@/server/features/accounts/sessions.ts";
 import { type SignUpDetails, signUpWithLink } from "@/server/features/accounts/sign-in-writes.ts";
-import { acceptInvitationLink } from "@/server/features/grimoires/invitation-answer-writes.ts";
+import { acceptInvitationLink } from "@/server/features/goals/invitation-answer-writes.ts";
 
 type LinkAuthentication =
   | { readonly kind: "invalid" | "needs-name" }
   | {
       readonly kind: "authenticated";
       readonly userId: UserId;
-      readonly grimoireId?: GrimoireId;
+      readonly goalId?: GoalId;
     };
 
 async function authenticateEmailedLink(
@@ -25,7 +25,7 @@ async function authenticateEmailedLink(
     return {
       kind: "authenticated",
       userId: invitation.userId,
-      grimoireId: invitation.grimoireId,
+      goalId: invitation.goalId,
     };
   }
   if (invitation.kind === "missing") {

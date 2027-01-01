@@ -2,11 +2,9 @@ import { and, eq, exists, inArray, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
-import {
-  grimoireInvitations,
-  grimoireMembers,
-} from "@/server/shared/db/tables/grimoire-members.ts";
-import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
+import { goalLabels } from "@/server/shared/db/tables/goal-labels.ts";
+import { goalInvitations, goalMembers } from "@/server/shared/db/tables/goal-members.ts";
+import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passageChanges } from "@/server/shared/db/tables/passage-changes.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
@@ -20,69 +18,58 @@ import {
 /** One user, or the column that holds each user of a statement about several. */
 type UserRef = UserId | SQL<UserId>;
 
-function grimoireOwnedBy(owner: UserRef): SQL {
-  return eq(grimoires.userId, owner);
+function goalOwnedBy(owner: UserRef): SQL {
+  return eq(goals.userId, owner);
 }
 
-function grimoireOpenTo(user: UserRef): SQL {
-  return sql`(${grimoireOwnedBy(user)} or ${exists(
+function goalOpenTo(user: UserRef): SQL {
+  return sql`(${goalOwnedBy(user)} or ${exists(
     new QueryBuilder()
-      .select({ grimoireId: grimoireMembers.grimoireId })
-      .from(grimoireMembers)
-      .where(and(eq(grimoireMembers.grimoireId, grimoires.id), eq(grimoireMembers.userId, user))),
+      .select({ goalId: goalMembers.goalId })
+      .from(goalMembers)
+      .where(and(eq(goalMembers.goalId, goals.id), eq(goalMembers.userId, user))),
   )})`;
 }
 
-function openGrimoireIds(user: UserId): SQL {
-  return sql`${new QueryBuilder()
-    .select({ id: grimoires.id })
-    .from(grimoires)
-    .where(grimoireOpenTo(user))}`;
+function openGoalIds(user: UserId): SQL {
+  return sql`${new QueryBuilder().select({ id: goals.id }).from(goals).where(goalOpenTo(user))}`;
 }
 
-function ownedGrimoireIds(owner: UserId): SQL {
-  return sql`${new QueryBuilder()
-    .select({ id: grimoires.id })
-    .from(grimoires)
-    .where(grimoireOwnedBy(owner))}`;
+function ownedGoalIds(owner: UserId): SQL {
+  return sql`${new QueryBuilder().select({ id: goals.id }).from(goals).where(goalOwnedBy(owner))}`;
 }
 
-function grimoirePendingFor(invitee: UserId): SQL {
+function goalPendingFor(invitee: UserId): SQL {
   return exists(
     new QueryBuilder()
-      .select({ id: grimoireInvitations.id })
-      .from(grimoireInvitations)
-      .where(
-        and(
-          eq(grimoireInvitations.grimoireId, grimoires.id),
-          eq(grimoireInvitations.inviteeId, invitee),
-        ),
-      ),
+      .select({ id: goalInvitations.id })
+      .from(goalInvitations)
+      .where(and(eq(goalInvitations.goalId, goals.id), eq(goalInvitations.inviteeId, invitee))),
   );
 }
 
 function passageOpenTo(user: UserId): SQL {
-  return inArray(passages.grimoireId, openGrimoireIds(user));
+  return inArray(passages.goalId, openGoalIds(user));
 }
 
 function passageOwnedBy(owner: UserId): SQL {
-  return inArray(passages.grimoireId, ownedGrimoireIds(owner));
+  return inArray(passages.goalId, ownedGoalIds(owner));
 }
 
 function zoteroPassageOpenTo(user: UserId): SQL {
-  return inArray(zoteroPassages.grimoireId, openGrimoireIds(user));
+  return inArray(zoteroPassages.goalId, openGoalIds(user));
 }
 
 function zoteroPassageOwnedBy(owner: UserId): SQL {
-  return inArray(zoteroPassages.grimoireId, ownedGrimoireIds(owner));
+  return inArray(zoteroPassages.goalId, ownedGoalIds(owner));
 }
 
 function zoteroReferenceOpenTo(user: UserId): SQL {
-  return inArray(zoteroReferences.grimoireId, openGrimoireIds(user));
+  return inArray(zoteroReferences.goalId, openGoalIds(user));
 }
 
 function zoteroReferenceOwnedBy(owner: UserId): SQL {
-  return inArray(zoteroReferences.grimoireId, ownedGrimoireIds(owner));
+  return inArray(zoteroReferences.goalId, ownedGoalIds(owner));
 }
 
 function zoteroConnectionOwnedBy(owner: UserId): SQL {
@@ -94,11 +81,11 @@ function zoteroAuthorizationOwnedBy(owner: UserId): SQL {
 }
 
 function taskOpenTo(user: UserId): SQL {
-  return inArray(tasks.grimoireId, openGrimoireIds(user));
+  return inArray(tasks.goalId, openGoalIds(user));
 }
 
 function tallyDayOpenTo(user: UserId): SQL {
-  return inArray(tallyDays.grimoireId, openGrimoireIds(user));
+  return inArray(tallyDays.goalId, openGoalIds(user));
 }
 
 function openPassageIds(user: UserId): SQL {
@@ -112,40 +99,45 @@ function passageChangeOpenTo(user: UserId): SQL {
   return inArray(passageChanges.passageId, openPassageIds(user));
 }
 
-function grimoireMemberOpenTo(user: UserId): SQL {
-  return inArray(grimoireMembers.grimoireId, openGrimoireIds(user));
+function labelOpenTo(user: UserId): SQL {
+  return inArray(goalLabels.goalId, openGoalIds(user));
 }
 
-function grimoireInvitationOpenTo(user: UserId): SQL {
-  return inArray(grimoireInvitations.grimoireId, openGrimoireIds(user));
+function goalMemberOpenTo(user: UserId): SQL {
+  return inArray(goalMembers.goalId, openGoalIds(user));
 }
 
-function grimoireInvitationTo(invitee: UserId): SQL {
-  return eq(grimoireInvitations.inviteeId, invitee);
+function goalInvitationOpenTo(user: UserId): SQL {
+  return inArray(goalInvitations.goalId, openGoalIds(user));
+}
+
+function goalInvitationTo(invitee: UserId): SQL {
+  return eq(goalInvitations.inviteeId, invitee);
 }
 
 function eventOwnedBy(owner: UserRef): SQL {
   return eq(events.userId, owner);
 }
 
-function checkOffInGrimoireOpenTo(user: UserId): SQL {
+function checkOffInGoalOpenTo(user: UserId): SQL {
   return sql`(${eq(events.event, "checking-off")} and ${inArray(
-    events.grimoireId,
-    openGrimoireIds(user),
+    events.goalId,
+    openGoalIds(user),
   )})`;
 }
 
 export type { UserRef };
 export {
-  checkOffInGrimoireOpenTo,
+  checkOffInGoalOpenTo,
   eventOwnedBy,
-  grimoireInvitationOpenTo,
-  grimoireInvitationTo,
-  grimoireMemberOpenTo,
-  grimoireOpenTo,
-  grimoireOwnedBy,
-  grimoirePendingFor,
-  ownedGrimoireIds,
+  goalInvitationOpenTo,
+  goalInvitationTo,
+  goalMemberOpenTo,
+  goalOpenTo,
+  goalOwnedBy,
+  goalPendingFor,
+  labelOpenTo,
+  ownedGoalIds,
   passageChangeOpenTo,
   passageOpenTo,
   passageOwnedBy,

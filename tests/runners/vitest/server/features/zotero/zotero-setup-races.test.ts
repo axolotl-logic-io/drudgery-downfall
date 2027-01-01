@@ -2,14 +2,14 @@ import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import {
   lockAccount,
-  lockGrimoire,
+  lockGoal,
   writeWhileHeld,
 } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { steerZotero } from "#tests/shared/zotero/fake-zotero-test-kit.ts";
-import { importPassage, zoteroGrimoire } from "#tests/shared/zotero/zotero-test-kit.ts";
+import { importPassage, zoteroGoal } from "#tests/shared/zotero/zotero-test-kit.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import {
   saveZoteroAuthorization,
   saveZoteroConnection,
@@ -20,7 +20,7 @@ import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { saveZoteroPassageSettings } from "@/server/features/zotero/zotero-settings-writes.ts";
 import { importZoteroCollection } from "@/server/features/zotero/zotero-sync.ts";
 import { getDb, inTransaction, type Transaction } from "@/server/shared/db/client.ts";
-import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
+import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import {
   zoteroAuthorizations,
@@ -39,33 +39,33 @@ async function holdConnection(tx: Transaction, owner: UserId): Promise<void> {
     .for("update");
 }
 
-function placesIn(grimoireId: GrimoireId): Promise<{ position: number; pinned: number | null }[]> {
+function placesIn(goalId: GoalId): Promise<{ position: number; pinned: number | null }[]> {
   return getDb()
     .select({ position: passages.position, pinned: passages.pinnedPosition })
     .from(passages)
-    .where(eq(passages.grimoireId, grimoireId))
+    .where(eq(passages.goalId, goalId))
     .orderBy(passages.position);
 }
 
 describe("new Zotero List passages at the same time", () => {
   test("two passages take two places, and one name goes to the first", async () => {
-    const { owner, username, grimoireId } = await zoteroGrimoire(await testUser(), {
+    const { owner, username, goalId } = await zoteroGoal(await testUser(), {
       items: TWO_BOOKS,
     });
     const [first, second] = await Promise.all(
       ["Floods", "Droughts"].map((name) => steerZotero(username, { kind: "add-collection", name })),
     );
     function importFrom(collectionKey = ""): Promise<unknown> {
-      return importZoteroCollection(owner.id, grimoireId, {
+      return importZoteroCollection(owner.id, goalId, {
         collectionKey,
         checkable: false,
       });
     }
-    await getDb().delete(passages).where(eq(passages.grimoireId, grimoireId));
+    await getDb().delete(passages).where(eq(passages.goalId, goalId));
 
     const [floods, droughts, again] = await writeWhileHeld(
       async (tx, startWrites) => {
-        await lockGrimoire(tx, grimoireId);
+        await lockGoal(tx, goalId);
         await startWrites();
       },
       () => importFrom(first),
@@ -80,8 +80,8 @@ describe("new Zotero List passages at the same time", () => {
     expect(again).toMatchObject({
       value: { kind: "name-taken", passageName: "Floods" },
     });
-    await expect(placesIn(grimoireId)).resolves.toStrictEqual([
-      { position: 0, pinned: 0 },
+    await expect(placesIn(goalId)).resolves.toStrictEqual([
+      { position: 0, pinned: null },
       { position: 1, pinned: null },
     ]);
   });
@@ -89,7 +89,7 @@ describe("new Zotero List passages at the same time", () => {
 
 describe("settings of Zotero Lists at the same time", () => {
   test("one name goes to the first passage, and one passage keeps the last settings", async () => {
-    const { owner, username, grimoireId } = await zoteroGrimoire(await testUser(), {
+    const { owner, username, goalId } = await zoteroGoal(await testUser(), {
       items: TWO_BOOKS,
     });
     const [floods, droughts] = await Promise.all(
@@ -98,7 +98,7 @@ describe("settings of Zotero Lists at the same time", () => {
           kind: "add-collection",
           name,
         });
-        return importPassage(owner.id, grimoireId, {
+        return importPassage(owner.id, goalId, {
           collectionKey,
           checkable: false,
         });
@@ -107,14 +107,14 @@ describe("settings of Zotero Lists at the same time", () => {
     function save(passageId: typeof floods, name: string, isCheckable: boolean): Promise<unknown> {
       return saveZoteroPassageSettings(
         owner.id,
-        { grimoireId, passageId: PASSAGE_ID.parse(passageId) },
+        { goalId, passageId: PASSAGE_ID.parse(passageId) },
         { name, checkable: isCheckable },
       );
     }
 
     const [first, second, third] = await writeWhileHeld(
       async (tx, startWrites) => {
-        await lockGrimoire(tx, grimoireId);
+        await lockGoal(tx, goalId);
         await startWrites();
       },
       () => save(floods, "Rivers", true),
@@ -138,26 +138,22 @@ describe("settings of Zotero Lists at the same time", () => {
 
 describe("changes to Zotero Lists while a paragraph save is open", () => {
   test("new settings and an import don't wait for it", async () => {
-    const { owner, grimoireId, passageId, collectionKey } = await zoteroGrimoire(await testUser(), {
+    const { owner, goalId, passageId, collectionKey } = await zoteroGoal(await testUser(), {
       items: TWO_BOOKS,
     });
 
     await inTransaction(async (tx) => {
-      await tx
-        .select({ id: grimoires.id })
-        .from(grimoires)
-        .where(eq(grimoires.id, grimoireId))
-        .for("key share");
+      await tx.select({ id: goals.id }).from(goals).where(eq(goals.id, goalId)).for("key share");
 
       await expect(
         saveZoteroPassageSettings(
           owner.id,
-          { grimoireId, passageId },
+          { goalId, passageId },
           { name: "Rivers", checkable: true },
         ),
       ).resolves.toStrictEqual({ kind: "saved" });
       await expect(
-        importZoteroCollection(owner.id, grimoireId, {
+        importZoteroCollection(owner.id, goalId, {
           collectionKey,
           checkable: false,
         }),

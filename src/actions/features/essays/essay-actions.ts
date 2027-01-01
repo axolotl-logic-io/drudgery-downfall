@@ -16,7 +16,7 @@ import { PARAGRAPH_WRITE, type ParagraphAnswer } from "@/domain/features/essays/
 import { NOTE_TEXT } from "@/domain/features/notes/plain-note.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
-import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
+import { GOAL_ID } from "@/domain/shared/ids.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import {
   addEssayNote,
@@ -28,7 +28,7 @@ import { changeOutline, removeEssay } from "@/server/features/essays/essay-write
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { NOTE_MAX } from "@/shared/constants/notes.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
-import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import { goalPath } from "@/shared/features/goals/goal-path.ts";
 
 const OUTLINE_PROBLEMS = {
   missing: "essay.nodeUnavailable",
@@ -49,7 +49,7 @@ const PARAGRAPH_REASONS = {
   "reference-unavailable": "unavailable",
 } as const;
 
-const ADDRESS = z.object({ grimoireId: GRIMOIRE_ID, essayId: PASSAGE_ID });
+const ADDRESS = z.object({ goalId: GOAL_ID, essayId: PASSAGE_ID });
 const OUTLINE_REQUEST = ADDRESS.extend({ change: OUTLINE_CHANGE });
 const PARAGRAPH_REQUEST = ADDRESS.extend({ change: PARAGRAPH_WRITE });
 const TYPED_NOTE = ADDRESS.extend({
@@ -112,7 +112,7 @@ const removeEssayAction: UserAction<z.infer<typeof ADDRESS>> = userAction(
       return refuse("missing", t("essay.essayUnavailable"));
     }
     record.saved();
-    return redirect(grimoirePath(address.grimoireId));
+    return redirect(goalPath(address.goalId));
   },
 );
 

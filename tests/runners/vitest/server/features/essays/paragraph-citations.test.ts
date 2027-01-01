@@ -111,7 +111,7 @@ describe("a saved paragraph's citations", () => {
     );
   });
 
-  test("a save that picks a reference the grimoire doesn't have changes nothing", async () => {
+  test("a save that picks a reference the goal doesn't have changes nothing", async () => {
     const { owner, address } = await essayWithReferences();
     const { id, version } = savedParagraph(
       await saveParagraph(owner.id, address, {

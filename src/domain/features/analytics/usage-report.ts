@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ROUTE_PATTERN } from "@/domain/features/analytics/route-pattern.ts";
-import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
+import { GOAL_ID } from "@/domain/shared/ids.ts";
 import { BROWSER_ACTION_NAMES } from "@/shared/constants/action-names.ts";
 import { SPEED_METRICS } from "@/shared/constants/analytics.ts";
 
@@ -13,7 +13,7 @@ const USAGE_ITEM = z.discriminatedUnion("kind", [
   z.strictObject({
     kind: z.literal("view"),
     route: ROUTE_PATTERN,
-    grimoireId: GRIMOIRE_ID.optional(),
+    goalId: GOAL_ID.optional(),
   }),
   z.strictObject({
     kind: z.literal("speed"),
@@ -24,7 +24,7 @@ const USAGE_ITEM = z.discriminatedUnion("kind", [
   z.strictObject({
     kind: z.literal("action"),
     action: z.enum(BROWSER_ACTION_NAMES),
-    grimoireId: GRIMOIRE_ID.optional(),
+    goalId: GOAL_ID.optional(),
   }),
 ]);
 type UsageItem = Readonly<z.infer<typeof USAGE_ITEM>>;

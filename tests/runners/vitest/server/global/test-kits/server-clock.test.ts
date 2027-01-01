@@ -14,7 +14,7 @@ test("the database, a new row and Date tell the tests' time, before midnight", a
   const { rows } = await getDb().execute(
     sql`select now() as "now", statement_timestamp() as "statement"`,
   );
-  const { createdAt } = await testData(await testUser()).grimoire();
+  const { createdAt } = await testData(await testUser()).goal();
   const date = Date.now();
   const [{ now, statement }] = DATABASE_TIMES.parse(rows);
 

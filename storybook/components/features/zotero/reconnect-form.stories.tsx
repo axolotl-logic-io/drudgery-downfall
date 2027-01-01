@@ -1,7 +1,7 @@
 import { mocked } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
-import { GRIMOIRE, POPULATED_ZOTERO } from "#storybook/shared/zotero.ts";
+import { GOAL, POPULATED_ZOTERO } from "#storybook/shared/zotero.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { connectZoteroAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import { ReconnectForm } from "@/web/features/zotero/reconnect-form.tsx";
@@ -9,7 +9,7 @@ import { ReconnectForm } from "@/web/features/zotero/reconnect-form.tsx";
 const meta = preview.meta({
   component: ReconnectForm,
   args: {
-    grimoireId: GRIMOIRE,
+    goalId: GOAL,
     section: POPULATED_ZOTERO.passage.id,
     label: t("zotero.setup.connect"),
   },

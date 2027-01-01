@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import {
   inTurn,
   lockAccount,
-  lockGrimoire,
+  lockGoal,
   writeWhileHeld,
 } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { fromHome, fromPassage } from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
@@ -12,6 +12,7 @@ import {
   type SharedTask,
   sharedTask,
 } from "#tests/runners/vitest/server/shared/shared-task-test-kit.ts";
+import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import { readTasksNow } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
@@ -20,60 +21,76 @@ import { localDate } from "@/shared/local-date.ts";
 
 describe("a check-off by one member", () => {
   test.for([
-    { from: "its passage", checkOff: fromPassage },
+    { from: "its goal", checkOff: fromPassage },
     { from: "Home", checkOff: fromHome },
   ])("from $from goes when another unchecks it", async ({ checkOff }) => {
     const shared = await sharedTask();
 
     await checkOff(shared.owner, shared, true);
 
-    await expect(checkOffsIn(shared.grimoire)).resolves.toHaveLength(1);
+    await expect(checkOffsIn(shared.goal)).resolves.toHaveLength(1);
 
     await checkOff(shared.member, shared, false);
 
-    await expect(checkOffsIn(shared.grimoire)).resolves.toStrictEqual([]);
+    await expect(checkOffsIn(shared.goal)).resolves.toStrictEqual([]);
   });
 
   test("of an earlier period in Home goes when another unchecks it", async () => {
     const shared = await sharedTask();
-    const { owner, member, grimoire } = shared;
+    const { owner, member, goal } = shared;
     const yesterday = { date: localDate(daysFromNow(-1), "UTC") };
 
     await fromHome(owner, shared, true, yesterday);
 
-    await expect(checkOffsIn(grimoire)).resolves.toStrictEqual([{ by: owner.id }]);
+    await expect(checkOffsIn(goal)).resolves.toStrictEqual([{ by: owner.id }]);
 
     await fromHome(member, shared, false, yesterday);
 
-    await expect(checkOffsIn(grimoire)).resolves.toStrictEqual([]);
+    await expect(checkOffsIn(goal)).resolves.toStrictEqual([]);
   });
 });
 
-describe("two check-offs of one task", () => {
-  test.for([
-    { done: true, by: "checked", version: 2, left: 1 },
-    { done: false, by: "unchecked", version: 3, left: 0 },
-  ])("leave it $by once", async ({ done, version, left }) => {
+describe("check-offs at the same time", () => {
+  test("check a one-off task off once", async () => {
     const shared = await sharedTask();
-    const { owner, member, grimoire, passageId, stretch } = shared;
-    await fromPassage(owner, shared, !done);
+    const { owner, member, goal } = shared;
+    const task = await testData(owner).task(goal, "Buy a mat");
 
     await expect(
       inTurn(
-        (tx) => lockGrimoire(tx, grimoire.id),
-        () => fromPassage(owner, shared, done),
-        () => fromPassage(member, shared, done),
-        () => fromHome(member, shared, done),
+        (tx) => lockGoal(tx, goal.id),
+        () => fromPassage(owner, shared, true, task),
+        () => fromPassage(member, shared, true, task),
       ),
-    ).resolves.toStrictEqual([
-      { status: "fulfilled", value: { kind: "saved", version } },
-      { status: "fulfilled", value: { kind: "unchanged" } },
+    ).resolves.toMatchObject([
       { status: "fulfilled", value: { kind: "saved" } },
+      { status: "fulfilled", value: { kind: "unchanged" } },
     ]);
+    await expect(checkOffsIn(goal)).resolves.toHaveLength(1);
+  });
 
-    await expect(checkOffsIn(grimoire)).resolves.toHaveLength(left);
-    await expect(readTasksNow(owner.id, grimoire.id, passageId)).resolves.toMatchObject([
-      { id: stretch.id, checkedOff: done },
+  test("each count for a habit, and taking one back takes one", async () => {
+    const shared = await sharedTask();
+    const { owner, member, goal, passageId, stretch } = shared;
+
+    await inTurn(
+      (tx) => lockGoal(tx, goal.id),
+      () => fromPassage(owner, shared, true),
+      () => fromPassage(member, shared, true),
+      () => fromHome(member, shared, true),
+    );
+
+    await expect(checkOffsIn(goal)).resolves.toHaveLength(3);
+
+    await inTurn(
+      (tx) => lockGoal(tx, goal.id),
+      () => fromPassage(owner, shared, false),
+      () => fromHome(member, shared, false),
+    );
+
+    await expect(checkOffsIn(goal)).resolves.toHaveLength(1);
+    await expect(readTasksNow(owner.id, goal.id, passageId)).resolves.toMatchObject([
+      { id: stretch.id, checkedOff: true, timesToday: 1 },
     ]);
   });
 });
@@ -85,19 +102,19 @@ describe("a check-off that waits", () => {
       lock: (tx: Transaction, { member }: SharedTask) => lockAccount(tx, member.id),
     },
     {
-      row: "the grimoire",
-      lock: (tx: Transaction, { grimoire }: SharedTask) => lockGrimoire(tx, grimoire.id),
+      row: "the goal",
+      lock: (tx: Transaction, { goal }: SharedTask) => lockGoal(tx, goal.id),
     },
   ])("for $row holds nothing that comes after it", async ({ lock }) => {
     const shared = await sharedTask();
-    const { member, grimoire, stretch } = shared;
+    const { member, goal, stretch } = shared;
 
     await expect(
       writeWhileHeld(
         async (tx, startWrites) => {
           await lock(tx, shared);
           await startWrites();
-          await lockGrimoire(tx, grimoire.id, { noWait: true });
+          await lockGoal(tx, goal.id, { noWait: true });
           await tx
             .select()
             .from(tasks)

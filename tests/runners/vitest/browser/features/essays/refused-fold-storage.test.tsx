@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import {
-  sampleGrimoireId,
+  sampleGoalId,
   sampleNodeId,
   samplePassageId,
   sampleUserId,
@@ -26,7 +26,7 @@ describe("essay folds", () => {
     await render(
       <EssayPage
         address={{
-          grimoireId: sampleGrimoireId(),
+          goalId: sampleGoalId(),
           essayId: samplePassageId(),
         }}
         viewer={sampleUserId()}

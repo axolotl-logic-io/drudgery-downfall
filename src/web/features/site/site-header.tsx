@@ -1,10 +1,10 @@
 import type { JSX, ReactNode } from "react";
 import { sendFeedbackAction } from "@/actions/features/feedback/feedback-action.ts";
 import {
-  listQuickAddGrimoiresAction,
+  listQuickAddGoalsAction,
   saveQuickAddAction,
 } from "@/actions/features/quick-add/quick-add-actions.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { ReportExperienceTotal } from "@/web/features/experience/experience-feedback.tsx";
@@ -16,12 +16,12 @@ import { SitePanel } from "@/web/features/site/site-panel.tsx";
 async function SiteHeader({
   trail,
   showTimerPanel = true,
-  grimoireId,
+  goalId,
   timerFocus = false,
 }: {
   readonly trail?: ReactNode;
   readonly showTimerPanel?: boolean;
-  readonly grimoireId?: GrimoireId | undefined;
+  readonly goalId?: GoalId | undefined;
   readonly timerFocus?: boolean;
 } = {}): Promise<JSX.Element> {
   const user = await currentUser();
@@ -35,9 +35,7 @@ async function SiteHeader({
       <SiteLinks
         signedIn={true}
         isPrioritizeOn={user.isPrioritizeOn}
-        quickAdd={
-          <QuickAdd loadAction={listQuickAddGrimoiresAction} saveAction={saveQuickAddAction} />
-        }
+        quickAdd={<QuickAdd loadAction={listQuickAddGoalsAction} saveAction={saveQuickAddAction} />}
       />
     );
     feedback = <ReportExperienceTotal snapshot={{ user: user.id, ...activity.feedback }} />;
@@ -51,7 +49,7 @@ async function SiteHeader({
         trail={trail}
         gold={gold}
         showTimerPanel={showTimerPanel}
-        grimoireId={grimoireId}
+        goalId={goalId}
         timerFocus={timerFocus}
       />
       {feedback}

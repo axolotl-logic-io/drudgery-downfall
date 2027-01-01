@@ -1,6 +1,6 @@
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { ZoteroOutcome } from "@/domain/features/zotero/zotero-setup.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { ZoteroError } from "@/server/features/zotero/api/zotero-error.ts";
 import {
   deleteKey,
@@ -20,8 +20,8 @@ import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { readZoteroClientIfSet } from "@/server/shared/env.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
 import { AppError } from "@/shared/app-error.ts";
-import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
-import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import { GOALS_PATH } from "@/shared/constants/routes.ts";
+import { goalPath, zoteroSetupPath } from "@/shared/features/goals/goal-path.ts";
 
 interface FinishedConnection {
   readonly kind: "connected" | "declined" | "expired-link" | "no-library" | "zotero-unavailable";
@@ -36,12 +36,12 @@ async function beginZoteroConnection(
   {
     siteName,
     origin,
-    grimoireId,
+    goalId,
     section,
   }: {
     readonly siteName: string;
     readonly origin: string;
-    readonly grimoireId: GrimoireId;
+    readonly goalId: GoalId;
     readonly section: "zotero" | PassageId;
   },
 ): Promise<
@@ -59,7 +59,7 @@ async function beginZoteroConnection(
     await saveZoteroAuthorization(owner, {
       token,
       secret,
-      returnTo: grimoirePath(grimoireId, section),
+      returnTo: section === "zotero" ? zoteroSetupPath(goalId) : goalPath(goalId, section),
     });
     return { kind: "authorize", url: authorizeUrl };
   } catch (error) {
@@ -100,7 +100,7 @@ async function finishZoteroConnection(
   if (request === undefined) {
     return {
       kind: "expired-link",
-      address: withOutcome(GRIMOIRES_PATH, "failed"),
+      address: withOutcome(GOALS_PATH, "failed"),
     };
   }
   const { returnTo } = request;

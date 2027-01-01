@@ -11,7 +11,7 @@ import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
-import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
+import { getGoal } from "@/server/features/goals/goal-reads.ts";
 import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
 import { SIGN_IN_LINK_PATH } from "@/shared/constants/routes.ts";
 import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
@@ -59,14 +59,14 @@ describe("sign-in links", () => {
     await expectRedirect(() => continueSignInAction(continueForm(token)), SIGN_IN_LINK_PATH);
   });
 
-  test("signing in keeps what the account's grimoires' readers have read", async () => {
+  test("signing in keeps what the account's goals' readers have read", async () => {
     const user = await testUser();
-    const { id } = await testData(user).grimoire("Fox den");
+    const { id } = await testData(user).goal("Fox den");
     const token = await emailedLoginToken(user.email);
 
     await expect(
       doesWriteExpireRead(
-        () => getGrimoire(user.id, id),
+        () => getGoal(user.id, id),
         () => continueSignIn(token),
       ),
     ).resolves.toBe(false);

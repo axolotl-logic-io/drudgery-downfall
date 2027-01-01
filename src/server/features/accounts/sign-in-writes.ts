@@ -1,14 +1,11 @@
 import { eq, type SQL, sql } from "drizzle-orm";
 import type { WithSubquery } from "drizzle-orm/subquery";
-import { getTranslations } from "next-intl/server";
 import type { UserNameCheck } from "@/domain/features/accounts/user-name.ts";
-import type { Translate } from "@/i18n/translate.ts";
 import { LINK_EMAIL, signInLinkIdentifier } from "@/server/features/accounts/better-auth.ts";
 import { isUnexpiredLink } from "@/server/features/accounts/sign-in-link-reads.ts";
 import { knownTimeZone } from "@/server/features/accounts/user-writes.ts";
-import { firstGrimoireParts } from "@/server/features/grimoires/first-grimoire.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
-import { accountGrimoireIds } from "@/server/shared/db/grimoire-read-cache.ts";
+import { accountGoalIds } from "@/server/shared/db/goal-read-cache.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { verifications } from "@/server/shared/db/tables/sessions.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
@@ -30,7 +27,6 @@ function signUpTimeZone({ timeZone }: SignUpDetails): SQL {
 
 function signUpParts(
   tx: Transaction,
-  t: Translate,
   account: string,
   details: SignUpDetails,
 ): readonly WithSubquery[] {
@@ -45,12 +41,11 @@ function signUpParts(
       and ${users.accountState} = 'invited' and ${name}::text is not null
     returning ${users.id}
   `);
-  return [signedUp, ...firstGrimoireParts(tx, t)];
+  return [signedUp];
 }
 
 async function signUpWithLink(token: string, details: SignUpDetails, now: Date): Promise<void> {
   const link = isUnexpiredLink(signInLinkIdentifier(token), now);
-  const t = await getTranslations();
   const saved = await writeTransaction("signUp", async (tx) => {
     const signedUp = tx.$with("signed_up", {}).as(sql`
       insert into ${users} (email, name, time_zone)
@@ -63,19 +58,19 @@ async function signUpWithLink(token: string, details: SignUpDetails, now: Date):
       returning id
     `);
     const [account] = await tx
-      .with(signedUp, ...firstGrimoireParts(tx, t))
+      .with(signedUp)
       .select({ id: sql`id`.mapWith(users.id) })
       .from(sql`signed_up`);
     if (account === undefined) {
       return [];
     }
     return await tx
-      .select({ user: users.id, grimoires: accountGrimoireIds(account.id) })
+      .select({ user: users.id, goals: accountGoalIds(account.id) })
       .from(users)
       .where(eq(users.id, account.id));
   });
-  for (const { user, grimoires } of saved) {
-    expireReads({ accounts: [user], grimoires });
+  for (const { user, goals } of saved) {
+    expireReads({ accounts: [user], goals });
   }
 }
 

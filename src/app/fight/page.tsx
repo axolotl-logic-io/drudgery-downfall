@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import type { JSX } from "react";
 import { pageMetadata } from "@/i18n/page-metadata.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
+import { requireReviewedUser } from "@/server/features/goals/reviewed-user.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { isInFight, readSkirmishFor } from "@/server/features/skirmishes/skirmish-reads.ts";
 import { FightChoices } from "@/web/features/fights/fight-choices.tsx";
@@ -23,6 +24,8 @@ export default async function FightPage(): Promise<JSX.Element> {
   if (skirmish !== undefined && isInFight(skirmish)) {
     return <OwnFight activity={activity} skirmish={skirmish} user={user.id} />;
   }
+  // Other fighters may be waiting, so only a new fight waits for the goals' review.
+  await requireReviewedUser();
   return (
     <FightChoices
       lastFight={skirmish && { view: skirmish.view, own: { viewer: skirmish.viewer, health } }}

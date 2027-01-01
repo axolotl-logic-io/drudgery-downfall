@@ -10,7 +10,7 @@ const meta = preview.meta({
   component: ContinueForm,
   args: {
     token: "story-verification-token",
-    destination: "/grimoires",
+    destination: "/goals",
   },
 });
 

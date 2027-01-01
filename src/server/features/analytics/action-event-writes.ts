@@ -6,7 +6,7 @@ import type {
 } from "@/domain/features/analytics/usage-event.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import {
   type FightSnapshot,
   readFightSnapshot,
@@ -15,8 +15,8 @@ import { countSignedOut } from "@/server/features/analytics/signed-out-count.ts"
 import { usageWrite } from "@/server/shared/analytics/tracking-write.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
-import { grimoireOpenTo, passageOpenTo, taskOpenTo } from "@/server/shared/db/owner-scope.ts";
-import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
+import { goalOpenTo, passageOpenTo, taskOpenTo } from "@/server/shared/db/owner-scope.ts";
+import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { skirmishes } from "@/server/shared/db/tables/skirmishes.ts";
 import { actionEvents } from "@/server/shared/db/tables/usage-events.ts";
@@ -29,7 +29,7 @@ interface FinishedAction {
   readonly at: Date;
   readonly user?: UserId | undefined;
   readonly place: {
-    readonly grimoireId?: GrimoireId | undefined;
+    readonly goalId?: GoalId | undefined;
     readonly passageId?: PassageId | undefined;
     readonly taskId?: TaskId | undefined;
   };
@@ -42,12 +42,12 @@ interface FinishedAction {
 // The place can be gone by now, or the request can name one that this account
 // can't open. Either way the column stays empty. The lock keeps the place until
 // the row is saved, because the row can't point to a place that just went.
-function openGrimoire(user: UserId, id: GrimoireId | undefined): SQL {
+function openGoal(user: UserId, id: GoalId | undefined): SQL {
   if (id === undefined) {
     return sql`null::uuid`;
   }
-  return sql`(select ${grimoires.id} from ${grimoires}
-    where ${and(eq(grimoires.id, id), grimoireOpenTo(user))}
+  return sql`(select ${goals.id} from ${goals}
+    where ${and(eq(goals.id, id), goalOpenTo(user))}
     for key share)`;
 }
 
@@ -79,7 +79,7 @@ function combineKey(
     action,
     outcome,
     reason,
-    place.grimoireId,
+    place.goalId,
     place.passageId,
     utcDate(at),
     fightId,
@@ -115,11 +115,11 @@ async function insertAction(
   const endedAt = fight.fightEndedAt?.toISOString() ?? null;
   await tx.execute(sql`
     insert into ${actionEvents} (
-      at, last_at, user_id, grimoire_id, passage_id, source, action, outcome,
+      at, last_at, user_id, goal_id, passage_id, source, action, outcome,
       reason, duration_ms, release, combine_key, fight_id, monster,
       monster_health, player_health, fight_state, fight_ended_at
     )
-    select ${at}, ${at}, ${users.id}, ${openGrimoire(user, place.grimoireId)},
+    select ${at}, ${at}, ${users.id}, ${openGoal(user, place.goalId)},
       ${openPassage(user, place.passageId)}, 'server', ${action}, ${outcome},
       ${reason ?? null}, ${durationMs}::integer, ${readReleaseIfSet() ?? null},
       ${combineKey(user, finished, fight)}, ${savedFight(fight)},

@@ -10,6 +10,7 @@ import { WidgetPins, type WidgetView } from "@/web/features/pins/widget-pins.tsx
 const ICONS: Readonly<Record<HomeWidget, ComponentProps<typeof Icon>["name"]>> = {
   vitals: "heart",
   fight: "swords",
+  goals: "goal",
   recurring: "repeat",
   consistency: "chart",
   inbox: "list-task",

@@ -13,15 +13,13 @@ import {
 import { PageHeader } from "@/web/features/site/page-header.tsx";
 import { SitePanel } from "@/web/features/site/site-panel.tsx";
 
-const GRIMOIRES_LINK = "Grimoires";
+const GOALS_LINK = "Goals";
 
 describe("a drawer's header on a touch screen", () => {
   test("tapping the header closes the drawer without hover", async () => {
     await reduceMotion();
     await setViewport(PHONE_VIEWPORT);
-    await render(
-      <PageHeader panel={<SitePanel links={<a href="/grimoires">{GRIMOIRES_LINK}</a>} />} />,
-    );
+    await render(<PageHeader panel={<SitePanel links={<a href="/goals">{GOALS_LINK}</a>} />} />);
     await commands.tap(sitePanel.trigger().selector);
 
     const panel = sitePanel.dialog();

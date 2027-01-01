@@ -1,4 +1,5 @@
 import preview from "#.storybook/preview.tsx";
+import { HABIT_GOALS } from "#storybook/shared/home.ts";
 import { STREAK_PASSAGES } from "#storybook/shared/passages.ts";
 import {
   CORRESPONDENCE_VIEW,
@@ -8,11 +9,10 @@ import {
   ON_BREAK_VIEW,
   SKIRMISH_VIEW,
 } from "#storybook/shared/skirmishes.ts";
-import { STREAK_GRIMOIRES } from "#storybook/shared/streaks.ts";
 import { stopClock } from "#storybook/shared/timer.ts";
 import { SKIRMISH_WIDGET } from "@/domain/features/skirmishes/skirmish-pins.ts";
 import { LiveSkirmish } from "@/web/features/skirmishes/live-skirmish.tsx";
-import { RecurringTasks } from "@/web/features/streaks/recurring-tasks.tsx";
+import { HabitsWidget } from "@/web/features/streaks/habits-widget.tsx";
 
 const meta = preview.meta({
   component: LiveSkirmish,
@@ -22,7 +22,7 @@ const meta = preview.meta({
     viewer: HOST,
     activity: { health: 85, potions: { healing: 2, resurrection: 1 } },
     savedPins: SKIRMISH_WIDGET.options.map((id, row) => ({ id, row })),
-    tasks: { body: <RecurringTasks grimoires={STREAK_GRIMOIRES} taskPassages={STREAK_PASSAGES} /> },
+    tasks: { body: <HabitsWidget goals={HABIT_GOALS} taskPassages={STREAK_PASSAGES} /> },
   },
 });
 

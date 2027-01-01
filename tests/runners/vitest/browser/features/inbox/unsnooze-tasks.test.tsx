@@ -11,12 +11,12 @@ import {
   TWO_SNOOZED,
 } from "#tests/runners/vitest/browser/shared/inbox-test-kit.tsx";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
-import { FERN } from "#tests/runners/vitest/browser/shared/streak-grimoire-samples.ts";
+import { FERN } from "#tests/runners/vitest/browser/shared/streak-goal-samples.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
 
 function unsnoozeLink(count: number): Locator {
-  return button(t("inbox.unsnoozeTasks", { count }));
+  return button(t("inbox.unsnoozeItems", { count }));
 }
 
 function closeNotification(): Locator {

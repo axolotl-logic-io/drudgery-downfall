@@ -7,13 +7,14 @@ import { pageMetadata } from "@/i18n/page-metadata.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { localPath, signInPath } from "@/server/features/accounts/local-path.ts";
 import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
-import { readInvitationLink } from "@/server/features/grimoires/membership-reads.ts";
+import { readInvitationLink } from "@/server/features/goals/membership-reads.ts";
 import { systemNow } from "@/shared/clock.ts";
 import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
-import { INVITATION_LINK_LIFETIME_DAYS } from "@/shared/constants/grimoires.ts";
-import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
+import { INVITATION_LINK_LIFETIME_DAYS } from "@/shared/constants/goals.ts";
+import { GOALS_PATH, HOME_PATH } from "@/shared/constants/routes.ts";
 import { buttonAppearance } from "@/web/base/button-appearance.ts";
 import { Notice } from "@/web/base/form-message.tsx";
+import { TextLink } from "@/web/base/typography.tsx";
 import { ContinueForm } from "@/web/features/accounts/continue-form.tsx";
 import { SignInPanel } from "@/web/features/accounts/sign-in-panel.tsx";
 import { timeZoneChoices } from "@/web/features/accounts/time-zone.ts";
@@ -48,7 +49,7 @@ export default async function SignInLinkPage({
     const viewer = await currentUser();
     let intro = t("invitationLink.intro", {
       invitedBy: invitation.invitedBy,
-      grimoireName: invitation.grimoireName,
+      goalName: invitation.goalName,
     });
     if (invitation.needsName) {
       intro = `${intro} ${t("linkPage.signupIntro")}`;
@@ -75,9 +76,10 @@ export default async function SignInLinkPage({
     return (
       <SignInPanel intro={t("linkPage.expired")}>
         <p className="text-center text-balance">
-          {t("linkPage.expiredNext", {
+          {t.rich("linkPage.expiredNext", {
             minutes: SIGN_IN_LINK_MINUTES,
             days: INVITATION_LINK_LIFETIME_DAYS,
+            goals: (chunks) => <TextLink href={GOALS_PATH}>{chunks}</TextLink>,
           })}
         </p>
         {viewer === undefined && (
@@ -86,8 +88,8 @@ export default async function SignInLinkPage({
           </Link>
         )}
         {viewer !== undefined && (
-          <Link href={GRIMOIRES_PATH} {...buttonAppearance({})}>
-            {t("linkPage.openGrimoires")}
+          <Link href={HOME_PATH} {...buttonAppearance({})}>
+            {t("linkPage.openHome")}
           </Link>
         )}
       </SignInPanel>

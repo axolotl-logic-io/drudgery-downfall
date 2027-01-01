@@ -24,7 +24,7 @@ type Tally = Row<typeof TALLY_FIELDS> & {
   readonly sum: string;
 };
 
-interface TallyGrimoire {
+interface TallyGoal {
   readonly today: LocalDate;
   readonly tallies: readonly Tally[];
 }
@@ -42,5 +42,5 @@ interface SavedTallyDay extends SavedAction {
   readonly date: LocalDate;
 }
 
-export type { SavedTallyDay, Tally, TallyChange, TallyDay, TallyGrimoire };
+export type { SavedTallyDay, Tally, TallyChange, TallyDay, TallyGoal };
 export { TALLY_AMOUNT };

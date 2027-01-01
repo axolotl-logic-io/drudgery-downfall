@@ -7,11 +7,11 @@ import { named } from "#tests/shared/stable/named.ts";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
 import type { RemovedNote } from "@/domain/features/essays/essay-note.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
-import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
+import { GOAL_ID } from "@/domain/shared/ids.ts";
 import { EssayNotes } from "@/web/features/essays/essay-notes.tsx";
 
 const ADDRESS = {
-  grimoireId: GRIMOIRE_ID.parse("22222222-2222-4222-8222-222222222501"),
+  goalId: GOAL_ID.parse("22222222-2222-4222-8222-222222222501"),
   essayId: PASSAGE_ID.parse("22222222-2222-4222-8222-222222222502"),
 };
 const NOTES = ["First", "Second", "Third"].map((text) => ({

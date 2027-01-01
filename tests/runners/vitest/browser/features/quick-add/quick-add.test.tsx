@@ -1,7 +1,7 @@
 import { usePathname } from "next/navigation";
 import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
-import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
+import { FOX_GOAL } from "#tests/runners/vitest/browser/shared/goal-samples.ts";
 import { quickAdd } from "#tests/runners/vitest/browser/shared/parts/quick-add/browser.ts";
 import { sitePanel } from "#tests/runners/vitest/browser/shared/parts/site-panel/browser.ts";
 import {
@@ -12,21 +12,22 @@ import { t } from "#tests/shared/site-text.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { PASSAGE_WORD_MAX, TASK_LINE_MAX } from "@/shared/constants/passages.ts";
+import { EVERY_DAY } from "@/shared/constants/schedules.ts";
 import {
-  OTHER_GRIMOIRE,
+  HABITS_ID,
+  OTHER_GOAL,
   openQuickAdd,
-  PLANS_ID,
   type QuickAddInputs,
   type QuickAddResult,
-  SKETCHES_ID,
-  STUDIO_ID,
+  TALLIES_ID,
+  TASKS_ID,
   UNDOABLE,
 } from "./quick-add-test-kit.tsx";
 
 describe("the Quick Add dialog", () => {
-  describe("adding a task", () => {
-    test("asks for the task, then the grimoire, then the passage, and starts again once saved", async () => {
-      vi.mocked(usePathname).mockReturnValue(`/grimoires/${FOX_GRIMOIRE.id}`);
+  describe("adding an item", () => {
+    test("asks for the text, then the goal, then the collection, and starts again once saved", async () => {
+      vi.mocked(usePathname).mockReturnValue(`/goals/${FOX_GOAL.id}`);
       const reply = Promise.withResolvers<QuickAddResult>();
       const saveAction = vi.fn<QuickAddInputs["saveAction"]>().mockReturnValueOnce(reply.promise);
       await openQuickAdd({ saveAction });
@@ -36,9 +37,9 @@ describe("the Quick Add dialog", () => {
 
       await expect.element(sitePanel.dialog()).not.toBeInTheDocument();
       await expect.element(text).toHaveFocus();
-      await expect.element(quickAdd.grimoire(FOX_GRIMOIRE.name)).not.toBeInTheDocument();
+      await expect.element(quickAdd.goal(FOX_GOAL.name)).not.toBeInTheDocument();
 
-      await quickAdd.toGrimoireButton().click();
+      await quickAdd.toGoalButton().click();
 
       await expect
         .element(text)
@@ -50,24 +51,24 @@ describe("the Quick Add dialog", () => {
       await text.fill("Glaze the blue bowl");
       await userEvent.keyboard("{Enter}");
 
-      const grimoire = quickAdd.grimoire(FOX_GRIMOIRE.name);
+      const goal = quickAdd.goal(FOX_GOAL.name);
 
-      await expect.element(grimoire).toBeChecked();
-      await expect.element(grimoire).toHaveFocus();
+      await expect.element(goal).toBeChecked();
+      await expect.element(goal).toHaveFocus();
       await expect.element(text).not.toBeInTheDocument();
 
       await userEvent.keyboard("{Enter}");
 
-      await expect.element(quickAdd.passage("Plans")).toHaveFocus();
+      await expect.element(quickAdd.collection("task")).toHaveFocus();
 
-      await quickAdd.passage("Sketches", "tally").click();
+      await quickAdd.collection("tally").click();
 
       await quickAdd.submitButton().click();
 
       await expect
         .element(dialog.getByRole(...named("button", t("quickAdd.saving"))))
         .toBeDisabled();
-      await expect.element(quickAdd.backButton("passage")).toBeDisabled();
+      await expect.element(quickAdd.backButton("collection")).toBeDisabled();
       await expect.element(dialog.getByRole("status")).not.toBeInTheDocument();
 
       reply.resolve({ kind: "saved" });
@@ -75,19 +76,20 @@ describe("the Quick Add dialog", () => {
       await expect
         .element(dialog.getByRole(...named("status", "")))
         .toHaveTextContent(
-          t("quickAdd.savedToPassage", { passage: "Sketches", grimoire: FOX_GRIMOIRE.name }),
+          t("quickAdd.saved", { collection: t("passages.kinds.tally"), goal: FOX_GOAL.name }),
         );
       expect(saveAction).toHaveBeenCalledExactlyOnceWith({
-        grimoireId: FOX_GRIMOIRE.id,
-        passageId: SKETCHES_ID,
+        goalId: FOX_GOAL.id,
+        passageId: TALLIES_ID,
         text: "Glaze the blue bowl",
+        schedule: { days: [] },
       });
       await expect.element(text).toHaveValue("");
       await expect.element(text).toHaveFocus();
 
-      await quickAdd.toPassages("Fire on Friday");
+      await quickAdd.toCollections("Fire on Friday");
 
-      await expect.element(quickAdd.passage("Sketches", "tally")).toBeChecked();
+      await expect.element(quickAdd.collection("tally")).toBeChecked();
 
       await userEvent.keyboard("{Escape}");
 
@@ -95,130 +97,120 @@ describe("the Quick Add dialog", () => {
       await expect.element(sitePanel.trigger()).toHaveFocus();
     });
 
-    test("each step can go back to the one before it without losing the task", async () => {
+    test("each step can go back to the one before it without losing the text", async () => {
       await openQuickAdd();
-      await quickAdd.toPassages("Glaze the blue bowl");
-      await quickAdd.backButton("passage").click();
+      await quickAdd.toCollections("Glaze the blue bowl");
+      await quickAdd.backButton("collection").click();
 
-      const kiln = quickAdd.grimoire(OTHER_GRIMOIRE.name);
+      const kiln = quickAdd.goal(OTHER_GOAL.name);
 
       await expect.element(kiln).toBeChecked();
       await expect.element(kiln).toHaveFocus();
 
-      await quickAdd.backButton("grimoire").click();
+      await quickAdd.backButton("goal").click();
 
       await expect.element(quickAdd.text()).toHaveValue("Glaze the blue bowl");
       await expect.element(quickAdd.text()).toHaveFocus();
-      await expect.element(quickAdd.backButton("grimoire")).not.toBeInTheDocument();
+      await expect.element(quickAdd.backButton("goal")).not.toBeInTheDocument();
     });
 
-    test("a new task passage needs a name, and is offered for the next task", async () => {
-      const saveAction = vi.fn<QuickAddInputs["saveAction"]>().mockResolvedValueOnce({
-        kind: "saved",
-        newPassage: { id: STUDIO_ID, name: "Studio", type: "task" },
-      });
+    test("a habit has an aim, and the next one starts at once a day", async () => {
+      const saveAction = vi
+        .fn<QuickAddInputs["saveAction"]>()
+        .mockResolvedValueOnce({ kind: "saved" });
       await openQuickAdd({ saveAction });
-      await quickAdd.toPassages("Mix the slip");
-      await quickAdd.newPassage().click();
+      await quickAdd.toCollections("Sweep the studio");
+
+      await expect.element(quickAdd.collection("task")).toBeChecked();
+      await expect.element(quickAdd.howOften("daily")).not.toBeInTheDocument();
+
+      await quickAdd.collection("habit").click();
+
+      await expect.element(quickAdd.howOften("daily")).toBeChecked();
+
+      await quickAdd.howOften("weekly").click();
+      await quickAdd.submitButton().click();
+      await quickAdd.savedTo("habit", OTHER_GOAL.name);
+
+      expect(saveAction).toHaveBeenCalledExactlyOnceWith({
+        goalId: OTHER_GOAL.id,
+        passageId: HABITS_ID,
+        text: "Sweep the studio",
+        schedule: { days: EVERY_DAY, aim: { times: 1, cadence: "weekly" } },
+      });
+
+      await quickAdd.toCollections("Wedge the clay");
+
+      await expect.element(quickAdd.collection("habit")).toBeChecked();
+      await expect.element(quickAdd.howOften("daily")).toBeChecked();
+    });
+
+    test("a label goes along, and one that is too long keeps the item from being sent", async () => {
+      const saveAction = vi
+        .fn<QuickAddInputs["saveAction"]>()
+        .mockResolvedValueOnce({ kind: "saved" });
+      await openQuickAdd({ saveAction });
+      await quickAdd.toCollections("Mix the slip");
+      await quickAdd.label().fill("s".repeat(PASSAGE_WORD_MAX + 1));
       await quickAdd.submitButton().click();
 
-      const name = quickAdd.newPassageName();
-
-      await expect.element(name).toHaveAccessibleDescription(
-        containing(
-          t("passages.nameProblem", {
-            problem: "missing",
-            max: PASSAGE_WORD_MAX,
-          }),
-        ),
-      );
-      await expect.element(name).toHaveFocus();
+      await expect
+        .element(quickAdd.label())
+        .toHaveAccessibleDescription(
+          containing(t("labels.nameProblem", { problem: "tooLong", max: PASSAGE_WORD_MAX })),
+        );
       expect(saveAction).not.toHaveBeenCalled();
 
-      await name.fill(" Studio ");
-      await userEvent.keyboard("{Enter}");
-
-      await quickAdd.savedTo("Studio", OTHER_GRIMOIRE.name);
-      expect(saveAction).toHaveBeenCalledExactlyOnceWith({
-        grimoireId: OTHER_GRIMOIRE.id,
-        newPassage: "Studio",
-        text: "Mix the slip",
-      });
-
-      await quickAdd.toPassages("Wedge the clay");
-
-      await expect.element(quickAdd.passage("Studio")).toBeChecked();
-    });
-
-    test("a grimoire without passages asks only for the name of a new one", async () => {
-      await openQuickAdd({
-        loadAction: () =>
-          Promise.resolve({
-            kind: "saved",
-            grimoires: [{ ...OTHER_GRIMOIRE, passages: [] }],
-          }),
-      });
-      await quickAdd.toPassages("Mix the slip");
-
-      await expect.element(quickAdd.newPassageName()).toHaveFocus();
-      await expect.element(quickAdd.dialog().getByRole("radio")).not.toBeInTheDocument();
-    });
-
-    test("a repeating task goes only in a task passage, and the next one starts as one-off", async () => {
-      const saveAction = vi
-        .fn<QuickAddInputs["saveAction"]>()
-        .mockResolvedValueOnce({ kind: "saved" });
-      await openQuickAdd({ saveAction });
-
-      await expect.element(quickAdd.repeat("oneOff")).toBeChecked();
-
-      await quickAdd.repeat("weekly").click();
-      await quickAdd.toPassages("Sweep the studio");
-
-      await expect.element(quickAdd.passage("Plans")).toBeChecked();
-      await expect.element(quickAdd.passage("Sketches", "tally")).not.toBeInTheDocument();
-      await expect
-        .element(quickAdd.dialog().getByText(t("quickAdd.onlyTaskPassages")))
-        .toBeVisible();
-
+      await quickAdd.label().fill(" Studio ");
       await quickAdd.submitButton().click();
-      await quickAdd.savedTo("Plans", OTHER_GRIMOIRE.name);
+      await quickAdd.savedTo("task", OTHER_GOAL.name);
 
       expect(saveAction).toHaveBeenCalledExactlyOnceWith({
-        grimoireId: OTHER_GRIMOIRE.id,
-        passageId: PLANS_ID,
-        text: "Sweep the studio",
-        cadence: "weekly",
+        goalId: OTHER_GOAL.id,
+        passageId: TASKS_ID,
+        text: "Mix the slip",
+        label: "Studio",
+        schedule: { days: EVERY_DAY },
       });
-      await expect.element(quickAdd.repeat("oneOff")).toBeChecked();
+
+      await quickAdd.toCollections("Wedge the clay");
+
+      await expect.element(quickAdd.label()).toHaveValue("");
     });
 
-    test("a task added checked off goes only in a task passage, and the next one starts unchecked", async () => {
+    test("an item can be added checked off, except a tally, and the next one starts unchecked", async () => {
       const saveAction = vi
         .fn<QuickAddInputs["saveAction"]>()
         .mockResolvedValueOnce({ kind: "saved" });
       await openQuickAdd({ saveAction });
-      const checkbox = quickAdd.dialog().getByRole("checkbox");
-      await checkbox.click();
-      await quickAdd.toPassages("Sweep the studio");
+      const checkbox = quickAdd
+        .dialog()
+        .getByRole(...named("checkbox", t("quickAdd.checkedOffLabel")));
+      await quickAdd.toCollections("Sweep the studio");
+      await quickAdd.collection("tally").click();
 
-      await expect.element(quickAdd.passage("Sketches", "tally")).not.toBeInTheDocument();
       await expect.element(checkbox).not.toBeInTheDocument();
 
+      await quickAdd.collection("task").click();
+      await checkbox.click();
       await quickAdd.submitButton().click();
 
       await expect.element(quickAdd.dialog().getByRole("status")).toHaveTextContent(
         t("quickAdd.savedCheckedOff", {
-          passage: "Plans",
-          grimoire: OTHER_GRIMOIRE.name,
+          collection: t("passages.kinds.task"),
+          goal: OTHER_GOAL.name,
         }),
       );
       expect(saveAction).toHaveBeenCalledExactlyOnceWith({
-        grimoireId: OTHER_GRIMOIRE.id,
-        passageId: PLANS_ID,
+        goalId: OTHER_GOAL.id,
+        passageId: TASKS_ID,
         text: "Sweep the studio",
         checkedOff: true,
+        schedule: { days: EVERY_DAY },
       });
+
+      await quickAdd.toCollections("Wedge the clay");
+
       await expect.element(checkbox).not.toBeChecked();
     });
 
@@ -228,10 +220,10 @@ describe("the Quick Add dialog", () => {
         saveAction: async () => UNDOABLE,
       });
       const dialog = quickAdd.dialog();
-      await quickAdd.toPassages("Glaze the blue bowl");
+      await quickAdd.toCollections("Glaze the blue bowl");
       await quickAdd.submitButton().click();
 
-      await quickAdd.savedTo("Plans", OTHER_GRIMOIRE.name);
+      await quickAdd.savedTo("task", OTHER_GOAL.name);
 
       await dialog.getByRole(...named("button", t("passages.undo"))).click();
 
@@ -252,12 +244,12 @@ describe("the Quick Add dialog", () => {
         .mockReturnValueOnce(next.promise);
       await openQuickAdd({ saveAction });
       const dialog = quickAdd.dialog();
-      await quickAdd.toPassages("Glaze the blue bowl");
+      await quickAdd.toCollections("Glaze the blue bowl");
       await quickAdd.submitButton().click();
 
-      await quickAdd.savedTo("Plans", OTHER_GRIMOIRE.name);
+      await quickAdd.savedTo("task", OTHER_GOAL.name);
 
-      await quickAdd.toPassages("Fire on Friday");
+      await quickAdd.toCollections("Fire on Friday");
       await quickAdd.submitButton().click();
 
       await expect
@@ -277,9 +269,9 @@ describe("the Quick Add dialog", () => {
       await expect.element(quickAdd.closeButton()).toHaveFocus();
     });
 
-    test("focus starts on Close when there are no grimoires to add to", async () => {
+    test("focus starts on Close when there are no goals to add to", async () => {
       await openQuickAdd({
-        loadAction: () => Promise.resolve({ kind: "saved", grimoires: [] }),
+        loadAction: () => Promise.resolve({ kind: "saved", goals: [] }),
       });
 
       await expect.element(quickAdd.closeButton()).toHaveFocus();
@@ -288,7 +280,7 @@ describe("the Quick Add dialog", () => {
     test("the dialog can't be closed until its save is answered", async () => {
       const reply = Promise.withResolvers<QuickAddResult>();
       await openQuickAdd({ saveAction: () => reply.promise });
-      await quickAdd.toPassages("Glaze the blue bowl");
+      await quickAdd.toCollections("Glaze the blue bowl");
       await quickAdd.submitButton().click();
       const close = quickAdd.closeButton();
 
@@ -307,23 +299,23 @@ describe("the Quick Add dialog", () => {
           .fn<QuickAddInputs["saveAction"]>()
           .mockResolvedValueOnce({
             kind: "problem",
-            text: t("quickAdd.passageUnavailable"),
+            text: t("quickAdd.collectionUnavailable"),
           })
           .mockReturnValueOnce(retry.promise),
       });
 
       const dialog = quickAdd.dialog();
-      await quickAdd.toPassages("Fire on Friday");
+      await quickAdd.toCollections("Fire on Friday");
       const save = quickAdd.submitButton();
       await save.click();
 
       await expect
         .element(dialog.getByRole("alert"))
-        .toHaveTextContent(t("quickAdd.passageUnavailable"));
+        .toHaveTextContent(t("quickAdd.collectionUnavailable"));
       await expect
         .element(dialog.getByRole(...named("button", t("site.closeNotification"))))
         .not.toBeInTheDocument();
-      await expect.element(quickAdd.passage("Plans")).toBeChecked();
+      await expect.element(quickAdd.collection("task")).toBeChecked();
       await expect.element(save).toHaveFocus();
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(PHONE_VIEWPORT.width);
 
@@ -333,7 +325,7 @@ describe("the Quick Add dialog", () => {
 
       retry.resolve({ kind: "saved" });
 
-      await quickAdd.savedTo("Plans", OTHER_GRIMOIRE.name);
+      await quickAdd.savedTo("task", OTHER_GOAL.name);
       await expect.element(quickAdd.text()).toHaveValue("");
     });
   });

@@ -1,46 +1,21 @@
 "use client";
 
+import type { Route } from "next";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
-import type { JSX, MouseEvent } from "react";
-import type { Passage } from "@/domain/features/passages/passage.ts";
+import type { JSX } from "react";
 import type { Task } from "@/domain/features/passages/task.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
-import { Button } from "@/web/base/button.tsx";
-import { Icon } from "@/web/base/icon.tsx";
+import { buttonAppearance } from "@/web/base/button-appearance.ts";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { SearchHighlight } from "@/web/base/search-highlight.tsx";
 import { TaskCheck } from "@/web/base/task-check.tsx";
+import { isDone } from "@/web/features/passages/passage-filters.ts";
 import type { TaskRuns } from "@/web/features/passages/use-task-runs.ts";
-import { itemWords } from "@/web/shared/features/passages/item-words.ts";
-
-function RepeatBadge({
-  task,
-  inline = false,
-}: {
-  readonly task: Task;
-  readonly inline?: boolean;
-}): JSX.Element | undefined {
-  const t = useTranslations();
-  if (!task.recurring) {
-    return undefined;
-  }
-  return (
-    <span
-      role="img"
-      aria-label={t(`cadence.${task.cadence}.repeats`)}
-      className={mergeClasses(
-        "flex shrink-0 items-center gap-1 text-xs text-muted",
-        !inline && "max-sm:flex-col max-sm:gap-0",
-      )}
-    >
-      <Icon name="repeat" />
-      {t(`cadence.${task.cadence}.label`)}
-    </span>
-  );
-}
+import { TimeAdd } from "@/web/features/schedules/time-add.tsx";
 
 function TaskToggle({
-  task: { id, text, checkedOff },
+  task: { id, text, checkedOff, recurring },
   busy,
   compact = false,
   onSave,
@@ -52,7 +27,10 @@ function TaskToggle({
 }): JSX.Element {
   const t = useTranslations();
   function toggle(): void {
-    reportAsyncEventFailure(onSave({ kind: "check", id, checkedOff: !checkedOff }));
+    reportAsyncEventFailure(onSave({ kind: "check", id, checkedOff: recurring || !checkedOff }));
+  }
+  if (recurring) {
+    return <TimeAdd text={text} busy={busy} compact={compact} onAdd={toggle} />;
   }
   return (
     <TaskCheck
@@ -66,42 +44,31 @@ function TaskToggle({
 }
 
 function TaskTitle({
-  task: { text, checkedOff },
-  passage: { type },
-  busy,
+  task,
+  href,
   match = "",
   variant = "item",
   className,
-  onEdit,
 }: {
   readonly task: Task;
-  readonly passage: Passage;
-  readonly busy: boolean;
+  /** The item's own page. */
+  readonly href: Route;
   readonly match?: string;
   readonly variant?: "item" | "title";
   readonly className?: string;
-  readonly onEdit: (opener: HTMLElement) => void;
 }): JSX.Element {
-  const t = useTranslations();
-  function edit(event: MouseEvent<HTMLButtonElement>): void {
-    onEdit(event.currentTarget);
-  }
   return (
-    <Button
-      variant={variant}
-      className={mergeClasses("min-w-0 whitespace-pre-wrap", className)}
-      data-completed={type === "task" && checkedOff}
-      aria-label={t("taskEdit.edit", {
-        label: t(`${itemWords(type)}.editTask`),
-        text,
+    <Link
+      href={href}
+      {...buttonAppearance({
+        variant,
+        className: mergeClasses("min-w-0 whitespace-pre-wrap", className),
       })}
-      aria-haspopup="dialog"
-      disabled={busy}
-      onClick={edit}
+      data-completed={isDone(task)}
     >
-      <SearchHighlight text={text} query={match} />
-    </Button>
+      <SearchHighlight text={task.text} query={match} />
+    </Link>
   );
 }
 
-export { RepeatBadge, TaskTitle, TaskToggle };
+export { TaskTitle, TaskToggle };

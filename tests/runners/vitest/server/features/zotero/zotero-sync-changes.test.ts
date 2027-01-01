@@ -4,8 +4,8 @@ import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { steerZotero } from "#tests/shared/zotero/fake-zotero-test-kit.ts";
 import {
   bookBib,
-  type ZoteroGrimoire,
-  zoteroGrimoire,
+  type ZoteroGoal,
+  zoteroGoal,
   zoteroPassageOf,
 } from "#tests/shared/zotero/zotero-test-kit.ts";
 import { getDb } from "@/server/shared/db/client.ts";
@@ -13,7 +13,7 @@ import { essayCitations } from "@/server/shared/db/tables/essays.ts";
 import { zoteroPassages, zoteroReferences } from "@/server/shared/db/tables/zotero.ts";
 import { citedParagraph, entriesOf, referenceBy, sync, TWO_BOOKS } from "./zotero-sync-test-kit.ts";
 
-async function spoilEntries({ passageId }: ZoteroGrimoire): Promise<void> {
+async function spoilEntries({ passageId }: ZoteroGoal): Promise<void> {
   await getDb()
     .update(zoteroReferences)
     .set({ entry: [{ text: "Spoiled, Entry.", italic: false }] })
@@ -22,7 +22,7 @@ async function spoilEntries({ passageId }: ZoteroGrimoire): Promise<void> {
 
 async function lastWrites({
   passageId,
-}: ZoteroGrimoire): Promise<
+}: ZoteroGoal): Promise<
   Map<string, { readonly reference: string; readonly citation: string | null }>
 > {
   const rows = await getDb()
@@ -41,17 +41,17 @@ describe("a sync of a library that may not have changed", () => {
   test("a sync of an unchanged library leaves the references, and says that it synced", async () => {
     const owner = await testUser();
     const syncedAt = new Date("2026-11-20T10:00:00Z");
-    const grimoire = await zoteroGrimoire(owner, { items: TWO_BOOKS });
-    await steerZotero(grimoire.username, { kind: "fail", isFailing: true });
+    const goal = await zoteroGoal(owner, { items: TWO_BOOKS });
+    await steerZotero(goal.username, { kind: "fail", isFailing: true });
 
-    await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "zotero-unavailable" });
+    await expect(sync(goal)).resolves.toStrictEqual({ kind: "zotero-unavailable" });
 
-    await steerZotero(grimoire.username, { kind: "fail", isFailing: false });
-    await spoilEntries(grimoire);
-    const { references } = await zoteroPassageOf(owner, grimoire);
+    await steerZotero(goal.username, { kind: "fail", isFailing: false });
+    await spoilEntries(goal);
+    const { references } = await zoteroPassageOf(owner, goal);
 
-    await expect(sync(grimoire, () => syncedAt)).resolves.toStrictEqual({ kind: "saved" });
-    await expect(zoteroPassageOf(owner, grimoire)).resolves.toMatchObject({
+    await expect(sync(goal, () => syncedAt)).resolves.toStrictEqual({ kind: "saved" });
+    await expect(zoteroPassageOf(owner, goal)).resolves.toMatchObject({
       syncedAt,
       lastSyncProblem: null,
       references,
@@ -60,22 +60,22 @@ describe("a sync of a library that may not have changed", () => {
 
   test("a sync writes only the references and citations that changed", async () => {
     const owner = await testUser();
-    const grimoire = await zoteroGrimoire(owner, { items: TWO_BOOKS });
-    const [austen = "", zola = ""] = grimoire.itemKeys;
-    await citedParagraph(grimoire, [
-      { id: (await referenceBy(grimoire, "Austen")).id, ownText: null },
-      { id: (await referenceBy(grimoire, "Zola")).id, ownText: null },
+    const goal = await zoteroGoal(owner, { items: TWO_BOOKS });
+    const [austen = "", zola = ""] = goal.itemKeys;
+    await citedParagraph(goal, [
+      { id: (await referenceBy(goal, "Austen")).id, ownText: null },
+      { id: (await referenceBy(goal, "Zola")).id, ownText: null },
     ]);
-    const before = await lastWrites(grimoire);
-    await steerZotero(grimoire.username, {
+    const before = await lastWrites(goal);
+    await steerZotero(goal.username, {
       kind: "edit-item",
       itemKey: zola,
       edit: { bib: bookBib("Zola, Émile", "Nana") },
     });
 
-    await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "saved" });
+    await expect(sync(goal)).resolves.toStrictEqual({ kind: "saved" });
 
-    const after = await lastWrites(grimoire);
+    const after = await lastWrites(goal);
 
     expect(after.get(austen)).toStrictEqual(before.get(austen));
     expect(after.get(zola)?.reference).not.toBe(before.get(zola)?.reference);
@@ -84,18 +84,18 @@ describe("a sync of a library that may not have changed", () => {
 
   test("a sync reads an unchanged library again when its entries have another style", async () => {
     const owner = await testUser();
-    const grimoire = await zoteroGrimoire(owner, { items: TWO_BOOKS });
-    const { references } = await zoteroPassageOf(owner, grimoire);
-    await spoilEntries(grimoire);
+    const goal = await zoteroGoal(owner, { items: TWO_BOOKS });
+    const { references } = await zoteroPassageOf(owner, goal);
+    await spoilEntries(goal);
     await getDb()
       .update(zoteroPassages)
       .set({
         itemsVersion: sql`regexp_replace(${zoteroPassages.itemsVersion}, '^\\S+', 'another-style')`,
       })
-      .where(eq(zoteroPassages.passageId, grimoire.passageId));
+      .where(eq(zoteroPassages.passageId, goal.passageId));
 
-    await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "saved" });
-    await expect(zoteroPassageOf(owner, grimoire)).resolves.toMatchObject({
+    await expect(sync(goal)).resolves.toStrictEqual({ kind: "saved" });
+    await expect(zoteroPassageOf(owner, goal)).resolves.toMatchObject({
       references,
     });
   });
@@ -110,13 +110,13 @@ describe("a sync of a library that may not have changed", () => {
     "a sync reads an unchanged library again after Zotero sent a work without $missing",
     async ({ item }) => {
       const owner = await testUser();
-      const grimoire = await zoteroGrimoire(owner, {
+      const goal = await zoteroGoal(owner, {
         items: [...TWO_BOOKS, item],
       });
-      await spoilEntries(grimoire);
+      await spoilEntries(goal);
 
-      await expect(sync(grimoire)).resolves.toStrictEqual({ kind: "saved" });
-      expect(entriesOf(await zoteroPassageOf(owner, grimoire))).toStrictEqual(
+      await expect(sync(goal)).resolves.toStrictEqual({ kind: "saved" });
+      expect(entriesOf(await zoteroPassageOf(owner, goal))).toStrictEqual(
         expect.arrayContaining([
           "Austen, Jane. Emma. Example Press, 2020.",
           "Zola, Émile. Germinal. Example Press, 2020.",

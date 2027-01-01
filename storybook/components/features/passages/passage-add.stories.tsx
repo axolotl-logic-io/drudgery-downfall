@@ -1,5 +1,5 @@
 import { createRef } from "react";
-import { expect, fn, screen } from "storybook/test";
+import { expect, fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { OPEN_TASK, TASK_PASSAGE_TASKS, TASKS } from "#storybook/shared/passages.ts";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
@@ -31,24 +31,9 @@ export const Refused = meta.story({
   play: async (context: PlayContext): Promise<void> => {
     await type(context, `${OPEN_TASK.text}{Enter}`);
     await expect(await context.canvas.findByRole("alert")).toHaveTextContent(
-      t("grimoireOverview.adder.already", {
+      t("goalOverview.adder.already", {
         text: OPEN_TASK.text,
         checkedOff: "false",
-      }),
-    );
-  },
-});
-
-export const WeeklyCadence = meta.story({
-  play: async ({ canvas, userEvent }: PlayContext): Promise<void> => {
-    await userEvent.click(
-      canvas.getByRole("button", {
-        name: t("cadence.menu", { choice: t("cadence.oneOff") }),
-      }),
-    );
-    await userEvent.click(
-      await screen.findByRole("menuitemradio", {
-        name: t("cadence.weekly.repeat"),
       }),
     );
   },

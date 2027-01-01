@@ -58,7 +58,7 @@ function WidgetPins<Id extends string>({
       <PinnedSection
         title={t("home.pinned")}
         empty={t("home.noPins", {
-          button: t("grimoireOverview.pinAction"),
+          button: t("goalOverview.pinAction"),
           list: t("home.all"),
         })}
         onMove={move}
@@ -78,7 +78,7 @@ function WidgetPins<Id extends string>({
                   onPin={pin}
                   as="h3"
                   leading={<Icon name={icon} tone="primary" />}
-                  details={<span className="min-w-0 text-sm text-muted">{detail}</span>}
+                  details={<span className="shrink-999 text-sm text-muted">{detail}</span>}
                 >
                   {isFlush === true ? body : <CardBody>{body}</CardBody>}
                 </PinnedCard>

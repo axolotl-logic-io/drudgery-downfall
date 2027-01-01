@@ -1,19 +1,19 @@
-import { and, desc, eq, not, or, type SQL, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, not, or, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { PriorityPair, RankedTask } from "@/domain/features/priorities/priority-pair.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
-import { ONE_OFF_FIELDS } from "@/server/features/inbox/one-off-reads.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
+import { ONE_OFF_FIELDS } from "@/server/features/priorities/one-off-fields.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import { SOONEST_MIDNIGHT } from "@/server/shared/db/grimoire-read-cache.ts";
-import { checkedOffOnDate } from "@/server/shared/db/grimoire-today.ts";
+import { SOONEST_MIDNIGHT } from "@/server/shared/db/goal-read-cache.ts";
+import { checkedOffOnDate } from "@/server/shared/db/goal-today.ts";
 import {
   activeTasks,
   CLOCK,
   clock,
-  OPEN_GRIMOIRES,
+  OPEN_GOALS,
   OPEN_IDS,
-  openGrimoires,
-} from "@/server/shared/db/open-grimoires.ts";
+  openGoals,
+} from "@/server/shared/db/open-goals.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
 import { decodeField, readObject, readRows, selectNamed } from "@/server/shared/db/read-rows.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
@@ -21,7 +21,7 @@ import { priorityMatches } from "@/server/shared/db/tables/priority-matches.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 import { NEW_PRIORITY, SETTLED_DEVIATION } from "@/shared/constants/priorities.ts";
 
-const IS_UNFINISHED = or(tasks.recurring, not(tasks.checkedOff));
+const IS_UNFINISHED = and(isNotNull(tasks.taskNumber), or(tasks.recurring, not(tasks.checkedOff)));
 
 const TASK = readObject(ONE_OFF_FIELDS);
 
@@ -75,13 +75,13 @@ function latest(user: UserId, value: "rating" | "volatility"): SQL<number> {
   return sql`coalesce((${saved}), ${NEW_PRIORITY[value]})`;
 }
 
-// Tasks with the same rating stay in the order of their grimoires and passages.
+// Tasks with the same rating stay in the order of their goals and passages.
 function rankingColumn(user: UserId): SQL<readonly RankedTask[]> {
   const rating = latest(user, "rating");
   return readRows(
     {
       ...ONE_OFF_FIELDS,
-      checkedOff: checkedOffOnDate(OPEN_GRIMOIRES.columns.today),
+      checkedOff: checkedOffOnDate(OPEN_GOALS.columns.today),
       rating,
       volatility: latest(user, "volatility"),
     },
@@ -100,10 +100,10 @@ async function readPriorities(user: UserId): Promise<PrioritiesRead> {
     "readPriorities",
     async () => {
       const [row] = await getDb()
-        .with(clock(), openGrimoires(user))
+        .with(clock(), openGoals(user))
         .select({
           secondsLeft: SOONEST_MIDNIGHT,
-          grimoireIds: sql<readonly GrimoireId[]>`array(${OPEN_IDS})`,
+          goalIds: sql<readonly GoalId[]>`array(${OPEN_IDS})`,
           pair: pairColumn(user),
           ranking: rankingColumn(user),
         })
@@ -111,8 +111,8 @@ async function readPriorities(user: UserId): Promise<PrioritiesRead> {
       if (row === undefined) {
         throw new Error("The priorities read came back empty");
       }
-      const { secondsLeft, grimoireIds, pair, ranking } = row;
-      keepRead(user, grimoireIds, { secondsLeft: secondsLeft ?? undefined });
+      const { secondsLeft, goalIds, pair, ranking } = row;
+      keepRead(user, goalIds, { secondsLeft: secondsLeft ?? undefined });
       return { pair, ranking };
     },
     user,

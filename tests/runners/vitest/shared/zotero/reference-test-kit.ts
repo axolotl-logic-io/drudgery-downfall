@@ -32,6 +32,7 @@ function zoteroPassage(more: Partial<ZoteroPassage> = {}): ZoteroPassage {
     },
     collectionName: "Reading",
     checkable: true,
+    workDays: [],
     syncedAt: new Date("2026-11-20T09:00:00Z"),
     unavailable: null,
     lastSyncProblem: null,

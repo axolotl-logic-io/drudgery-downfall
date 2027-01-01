@@ -1,5 +1,5 @@
 import { eq, type SQL, sql, type WithSubquery } from "drizzle-orm";
-import { CLOCK, clock, openGrimoires } from "@/server/shared/db/open-grimoires.ts";
+import { CLOCK, clock, openGoals } from "@/server/shared/db/open-goals.ts";
 import type { UserRef } from "@/server/shared/db/owner-scope.ts";
 import { type StatementPart, statementPart } from "@/server/shared/db/statement-part.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
@@ -35,7 +35,7 @@ function accountParts(
       return isLocked ? account.for("update") : account;
     }),
     ME.as((select) => select.from(CLOCK.table).crossJoin(ACCOUNT.table)),
-    openGrimoires(user),
+    openGoals(user),
   ];
 }
 

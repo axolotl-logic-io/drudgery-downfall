@@ -10,8 +10,8 @@ import {
 } from "drizzle-orm/pg-core";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
-import { grimoires } from "./grimoires.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
+import { goals } from "./goals.ts";
 import { passages } from "./passages.ts";
 import { skirmishes } from "./skirmishes.ts";
 import { users } from "./users.ts";
@@ -28,9 +28,9 @@ const actionEvents = pgTable(
       .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    grimoireId: uuid("grimoire_id")
-      .$type<GrimoireId>()
-      .references(() => grimoires.id, { onDelete: "set null" }),
+    goalId: uuid("goal_id")
+      .$type<GoalId>()
+      .references(() => goals.id, { onDelete: "set null" }),
     passageId: uuid("passage_id")
       .$type<PassageId>()
       .references(() => passages.id, { onDelete: "set null" }),
@@ -54,7 +54,7 @@ const actionEvents = pgTable(
   (table) => [
     index("action_events_at_idx").on(table.at),
     index("action_events_user_id_at_idx").on(table.userId, table.at),
-    index("action_events_grimoire_id_idx").on(table.grimoireId),
+    index("action_events_goal_id_idx").on(table.goalId),
     index("action_events_passage_id_idx").on(table.passageId),
     index("action_events_fight_id_idx").on(table.fightId),
   ],
@@ -70,9 +70,9 @@ const pageViews = pgTable(
       .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    grimoireId: uuid("grimoire_id")
-      .$type<GrimoireId>()
-      .references(() => grimoires.id, { onDelete: "set null" }),
+    goalId: uuid("goal_id")
+      .$type<GoalId>()
+      .references(() => goals.id, { onDelete: "set null" }),
     route: text("route").notNull(),
     device: text("device").notNull(),
     release: text("release"),
@@ -88,7 +88,7 @@ const pageViews = pgTable(
   (table) => [
     index("page_views_at_idx").on(table.at),
     index("page_views_user_id_at_idx").on(table.userId, table.at),
-    index("page_views_grimoire_id_idx").on(table.grimoireId),
+    index("page_views_goal_id_idx").on(table.goalId),
     index("page_views_fight_id_idx").on(table.fightId),
   ],
 );

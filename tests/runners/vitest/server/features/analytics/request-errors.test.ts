@@ -20,10 +20,10 @@ async function caught(
 ): Promise<void> {
   await onRequestError(
     error,
-    { path: `/grimoires/${SECRET}?q=${SECRET}`, method: "GET", headers },
+    { path: `/goals/${SECRET}?q=${SECRET}`, method: "GET", headers },
     {
       routerKind: "App Router",
-      routePath: "/grimoires/[grimoireId]",
+      routePath: "/goals/[goalId]",
       routeType: "render",
       renderSource: "react-server-components",
       revalidateReason: undefined,
@@ -55,7 +55,7 @@ describe(onRequestError, () => {
         group: { source: "server", operation: "render", message: "No [text]" },
         event: {
           userId: her.id,
-          route: "/grimoires/[grimoireId]",
+          route: "/goals/[goalId]",
           digest: "1234567890",
           browser: "Firefox 150",
           device: "desktop",

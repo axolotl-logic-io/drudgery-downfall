@@ -27,7 +27,7 @@ npm run dev
 
 The site runs at <http://localhost:3000>. To sign in, run `npx drudgery-db sign-in-link` in a second terminal and open the link it prints.
 
-The first link for the developer account makes the account and fills it with sample data. Later links leave the account as it is. To get fresh sample data, run `npx drudgery-db reset`, which erases everything in the checkout's database, then `npx drudgery-db sign-in-link`. To try signing up instead, run `npx drudgery-db sign-in-link EMAIL` with an address that has no account: `EMAIL` is that address.
+The first link for the developer account makes the account and fills it with sample data. The sample data has five active goals, and one each that is postponed, completed and deleted. Each goal has habits, tasks and a history that ends today. To change the sample data, edit `src/cli/drudgery-db/features/sign-in/sample/sample-goals.ts`. Later links leave the account as it is. To get fresh sample data, run `npx drudgery-db reset`, which erases everything in the checkout's database, then `npx drudgery-db sign-in-link`. To try signing up instead, run `npx drudgery-db sign-in-link EMAIL` with an address that has no account: `EMAIL` is that address.
 
 ## Local databases
 
@@ -67,7 +67,7 @@ src/
   app/              Next.js routes only
   actions/          Server Actions
   domain/           types and schemas
-  rules/            the game's logic, as plain functions
+  rules/            the game's logic, as plain functions that every part can use
   data/             the game's data
   i18n/             next-intl setup
 

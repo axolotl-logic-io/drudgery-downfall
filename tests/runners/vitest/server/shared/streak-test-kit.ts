@@ -1,10 +1,11 @@
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { Goal } from "@/domain/features/goals/goal.ts";
+import type { CheckOffDay } from "@/domain/features/passages/item.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
-import type { Cadence, TaskHistory, TrackedTask } from "@/domain/features/streaks/streaks.ts";
-import { readStreakGrimoires } from "./home-reads-test-kit.ts";
+import type { HabitGoal } from "@/domain/features/streaks/habit-goal.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
+import { readHabitGoals } from "./home-reads-test-kit.ts";
 import { fromPassage, type Morning, morning, NOW } from "./morning-test-kit.ts";
 
 interface StreakMorning extends Morning {
@@ -13,7 +14,7 @@ interface StreakMorning extends Morning {
 
 async function morningTasks(cadence?: Cadence): Promise<StreakMorning> {
   const found = await morning(cadence);
-  const water = await testData(found.owner).task(found.grimoire, "Water the plants");
+  const water = await testData(found.owner).task(found.goal, "Water the plants");
   return { ...found, water };
 }
 
@@ -25,53 +26,30 @@ async function checkedOffMorning(cadence?: Cadence): Promise<StreakMorning> {
   return found;
 }
 
-async function streakGrimoireOf(
-  user: User,
-  grimoire: Grimoire,
-  now: Date,
-): Promise<StreakGrimoire | undefined> {
-  const read = await readStreakGrimoires(user.id, now);
-  return read.find((each) => each.grimoire.id === grimoire.id);
+async function habitGoalOf(user: User, goal: Goal, now: Date): Promise<HabitGoal | undefined> {
+  const read = await readHabitGoals(user.id, now);
+  return read.find((each) => each.goal.id === goal.id);
 }
 
-async function historyOf(
-  user: User,
-  grimoire: Grimoire,
-  now: Date,
-): Promise<TaskHistory | undefined> {
-  return (await streakGrimoireOf(user, grimoire, now))?.history;
-}
-
-async function recurringTasksOf(
-  user: User,
-  grimoire: Grimoire,
-  now: Date,
-): Promise<readonly TrackedTask[]> {
-  return (await streakGrimoireOf(user, grimoire, now))?.tasks ?? [];
-}
-
-function datesOf(
-  history: TaskHistory | undefined,
-  number: number | undefined,
-): readonly string[] | undefined {
-  return history?.checkOffs.find((each) => each.number === number)?.dates;
+async function habitsOf(user: User, goal: Goal, now: Date): Promise<readonly Task[]> {
+  return (await habitGoalOf(user, goal, now))?.habits.map(({ habit }) => habit) ?? [];
 }
 
 async function streakAt(
   owner: User,
-  grimoire: Grimoire,
+  goal: Goal,
   now: Date,
 ): Promise<{
   readonly today: string | undefined;
   readonly dates: readonly string[] | undefined;
   readonly done: boolean | undefined;
 }> {
-  const read = await streakGrimoireOf(owner, grimoire, now);
-  const [stretch] = read?.tasks ?? [];
+  const read = await habitGoalOf(owner, goal, now);
+  const [stretch] = read?.habits ?? [];
   return {
-    today: read?.history.today,
-    dates: datesOf(read?.history, stretch?.number),
-    done: stretch?.done,
+    today: read?.today,
+    dates: stretch?.days.map(({ date }) => date),
+    done: stretch?.habit.checkedOff,
   };
 }
 
@@ -79,24 +57,24 @@ const STREAKS_ADDED = new Date("2025-12-01T00:00:00Z");
 const TOKYO = "Asia/Tokyo";
 const TOKYO_MIDNIGHT = new Date("2026-03-10T15:00:00Z");
 
-async function checkOffDates(
+async function checkOffDays(
   owner: User,
-  grimoire: Grimoire,
+  goal: Goal,
   number: number,
   now: Date = NOW,
-): Promise<readonly string[] | undefined> {
-  return datesOf(await historyOf(owner, grimoire, now), number);
+): Promise<readonly CheckOffDay[] | undefined> {
+  const read = await habitGoalOf(owner, goal, now);
+  return read?.habits.find(({ habit }) => habit.taskNumber === number)?.days;
 }
 
 export {
   checkedOffMorning,
-  checkOffDates,
-  historyOf,
+  checkOffDays,
+  habitGoalOf,
+  habitsOf,
   morningTasks,
-  recurringTasksOf,
   STREAKS_ADDED,
   streakAt,
-  streakGrimoireOf,
   TOKYO,
   TOKYO_MIDNIGHT,
 };

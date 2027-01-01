@@ -1,6 +1,6 @@
 import { RedirectType, redirect } from "next/navigation";
 import type { ComponentProps, JSX } from "react";
-import { describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import {
@@ -12,65 +12,58 @@ import {
   renderInSite,
 } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { retype } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import { sampleGrimoireId, samplePassageId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { sampleGoalId, samplePassageId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { samplePassage } from "#tests/shared/passage-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
-import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
+import {
+  moveEssayAction,
+  saveEssayAction,
+} from "@/actions/features/essays/essay-settings-actions.ts";
+import { removeLabelAction, renameLabelAction } from "@/actions/features/passages/label-actions.ts";
 import { removeZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
 import { saveZoteroPassageSettingsAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
-import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
+import { LABEL_ID } from "@/domain/features/passages/label.ts";
 import { WORDS_PER_PARAGRAPH } from "@/shared/constants/essays.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
-import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { PassageArrival } from "@/web/features/passages/passage-arrival.tsx";
 import { PassageSettings } from "@/web/features/passages/passage-settings.tsx";
 
-const GRIMOIRE_ID = sampleGrimoireId();
-const TASKS = samplePassage({
+const GOAL_ID = sampleGoalId();
+const LIFE = { id: sampleGoalId(), name: "Life", sharing: { kind: "private" } } as const;
+const KITES = samplePassage({
   id: samplePassageId(),
-  name: "Tasks",
+  name: "Kites",
+  type: "essay",
 });
-const TRAVEL: MoveGrimoire = {
-  id: GRIMOIRE_ID,
-  name: "Travel",
-  active: true,
-  sharing: { kind: "private" },
-  nextTaskNumber: 4,
-  passages: [TASKS],
-};
-const LIFE: MoveGrimoire = {
-  ...TRAVEL,
-  id: sampleGrimoireId(),
-  name: "Life",
-  passages: [],
-};
-const TASK_COUNT = 3;
 const WORD_GOAL = 1200;
 const DROPPED = new TypeError("Failed to fetch");
+const PLACES = { goalName: "Travel", destinations: [LIFE] };
 const ZOTERO_LIST: ComponentProps<typeof PassageSettings> = {
-  grimoireId: GRIMOIRE_ID,
+  ...PLACES,
+  goalId: GOAL_ID,
   zotero: {
-    passage: { ...TASKS, type: "zotero-collection" },
+    passage: { ...KITES, type: "zotero-collection" },
     collectionName: "Kites",
     checkable: false,
+    workDays: [2, 7],
   },
 };
 
-function essay(): JSX.Element {
+function essay(places: Partial<typeof PLACES> = {}): JSX.Element {
   return (
     <PassageSettings
-      essay={{ grimoireId: GRIMOIRE_ID, essayId: TASKS.id }}
+      {...PLACES}
+      {...places}
+      essay={{ goalId: GOAL_ID, essayId: KITES.id }}
       title="Kites"
       wordGoal={null}
+      workDays={[]}
     />
   );
-}
-
-function passage(): JSX.Element {
-  return <PassageSettings grimoireId={GRIMOIRE_ID} passage={TASKS} grimoires={[]} count={0} />;
 }
 
 function button(name: string): Locator {
@@ -78,24 +71,29 @@ function button(name: string): Locator {
 }
 
 function dialog(): Locator {
-  return page.getByRole(...named("dialog", t("passages.settings")));
+  return page.getByRole(...named("dialog", t("zotero.settings.title")));
 }
 
-async function openSettings(settings: JSX.Element): Promise<void> {
-  await renderInSite(settings);
-  await button(t("passages.settings")).click();
+async function openEssay(): Promise<void> {
+  await renderInSite(essay());
+  await button(t("essay.settings")).click();
 }
 
-describe("a passage's settings", () => {
+async function openZotero(): Promise<void> {
+  await renderInSite(<PassageSettings {...ZOTERO_LIST} />);
+  await button(t("zotero.settings.title")).click();
+}
+
+describe("the settings of an essay or a Zotero List", () => {
   test("a name over the limit stays in the field, which says how to fix it", async () => {
     const long = "f".repeat(PASSAGE_WORD_MAX + 1);
-    vi.mocked(savePassageAction).mockResolvedValueOnce({
+    vi.mocked(saveEssayAction).mockResolvedValueOnce({
       kind: "problem",
       text: t("passages.nameProblem", { problem: "tooLong", max: PASSAGE_WORD_MAX }),
       field: "name",
     });
-    await openSettings(passage());
-    const name = page.getByRole(...named("textbox", t("passages.fields.name")));
+    await openEssay();
+    const name = page.getByRole(...named("textbox", t("essay.title")));
     await retype(name, long);
     await button(t("passages.save")).click();
 
@@ -109,34 +107,8 @@ describe("a passage's settings", () => {
       );
   });
 
-  test("choosing another grimoire says what the passage leaves behind", async () => {
-    await openSettings(
-      <PassageSettings
-        grimoireId={GRIMOIRE_ID}
-        passage={TASKS}
-        grimoires={[TRAVEL, LIFE]}
-        count={TASK_COUNT}
-      />,
-    );
-    await page.getByRole(...named("combobox", t("passages.fields.grimoire"))).click();
-    await page.getByRole(...named("option", LIFE.name)).click();
-
-    await expect
-      .element(
-        page.getByText(
-          t("taskWords.passageLeaves", {
-            name: TASKS.name,
-            count: TASK_COUNT,
-            from: TRAVEL.name,
-            to: LIFE.name,
-          }),
-        ),
-      )
-      .toBeVisible();
-  });
-
   test("typing an essay's word goal previews its paragraph goal", async () => {
-    await openSettings(essay());
+    await openEssay();
     await page.getByRole(...named("spinbutton", t("essay.wordGoal"))).fill(String(WORD_GOAL));
 
     await expect
@@ -152,17 +124,17 @@ describe("a passage's settings", () => {
   });
 
   test("the dialog can't be closed until its save is answered", async () => {
-    const save = holdAction(vi.mocked(savePassageAction));
-    await openSettings(passage());
+    const save = holdAction(vi.mocked(saveEssayAction));
+    await openEssay();
     await button(t("passages.save")).click();
     await save.called;
 
-    await expect.element(button(t("passages.closeSettings"))).toBeDisabled();
+    await expect.element(button(t("essay.close"))).toBeDisabled();
     await expect.element(button(t("passages.cancel"))).toBeDisabled();
 
     save.answer({ kind: "saved" });
 
-    await expect.element(dialog()).not.toBeInTheDocument();
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
     await expect.element(page.getByText(t("passages.saved"))).toBeVisible();
   });
 
@@ -170,19 +142,35 @@ describe("a passage's settings", () => {
     vi.mocked(saveZoteroPassageSettingsAction).mockResolvedValueOnce({
       kind: "saved",
     });
-    await openSettings(<PassageSettings {...ZOTERO_LIST} />);
+    await openZotero();
     await button(t("passages.save")).click();
 
     await expect.element(dialog()).not.toBeInTheDocument();
-    await expect.element(button(t("passages.settings"))).toHaveFocus();
+    await expect.element(button(t("zotero.settings.title"))).toHaveFocus();
     await expect.element(page.getByText(t("passages.saved"))).toBeVisible();
   });
 
-  test("the grimoire says that an essay was removed once it opens", async () => {
-    const home = grimoirePath(GRIMOIRE_ID);
+  test("an essay's settings send the chosen days", async () => {
+    const save = holdAction(vi.mocked(saveEssayAction));
+    await openEssay();
+
+    await expect.element(page.getByText(t("schedule.never"))).toBeVisible();
+
+    await page.getByRole(...named("checkbox", "Friday")).click();
+    await page.getByRole(...named("checkbox", "Tuesday")).click();
+    await button(t("passages.save")).click();
+    const [form] = await save.called;
+
+    expect(form?.get("days")).toBe("2,5");
+
+    save.answer({ kind: "saved" });
+  });
+
+  test("the goal says that an essay was removed once it opens", async () => {
+    const home = goalPath(GOAL_ID);
     vi.mocked(removeEssayAction).mockImplementationOnce(() => redirect(home, RedirectType.push));
     await errorPassedOn(essay(), async () => {
-      await button(t("passages.settings")).click();
+      await button(t("essay.settings")).click();
       await button(t("essay.removeEssay")).click();
       await page
         .getByRole(...named("alertdialog", t("essay.removeTitle")))
@@ -197,15 +185,132 @@ describe("a passage's settings", () => {
   });
 });
 
+describe("the labels of a goal", () => {
+  const STUDIO = {
+    id: LABEL_ID.parse("9d1c7a52-3f0e-4b6d-8a21-5e4f3c2b1a09"),
+    name: "Studio",
+    position: 0,
+  };
+  const GARDEN = {
+    id: LABEL_ID.parse("9d1c7a52-3f0e-4b6d-8a21-5e4f3c2b1a10"),
+    name: "Garden",
+    position: 1,
+  };
+
+  function labelForm(name: string): Locator {
+    return page.getByRole(...named("form", name));
+  }
+
+  function nameField(name: string): Locator {
+    return labelForm(name).getByRole(...named("textbox", t("labels.name")));
+  }
+
+  beforeEach(async () => {
+    await renderInSite(<PassageSettings goalId={GOAL_ID} labels={[STUDIO, GARDEN]} />);
+    await button(t("labels.title")).click();
+  });
+
+  test("a new name goes along with its label, and a refusal shows on that label's field only", async () => {
+    const problem = t("labels.nameProblem", { problem: "tooLong", max: PASSAGE_WORD_MAX });
+    vi.mocked(renameLabelAction).mockResolvedValueOnce({ kind: "problem", text: problem });
+    await nameField("Garden").fill("Greenhouse");
+    await button(t("labels.saveNamed", { name: "Garden" })).click();
+
+    await expect.element(nameField("Garden")).toHaveAccessibleDescription(problem);
+    await expect.element(nameField("Studio")).not.toHaveAccessibleDescription(problem);
+    expect(renameLabelAction).toHaveBeenCalledExactlyOnceWith({
+      goalId: GOAL_ID,
+      labelId: GARDEN.id,
+      name: "Greenhouse",
+    });
+  });
+
+  test("removes the chosen label and says that its items are still there", async () => {
+    vi.mocked(removeLabelAction).mockResolvedValueOnce({ kind: "saved" });
+    await button(t("labels.removeNamed", { name: "Studio" })).click();
+
+    await expect.element(page.getByText(t("labels.removed"))).toBeVisible();
+    expect(removeLabelAction).toHaveBeenCalledExactlyOnceWith({
+      goalId: GOAL_ID,
+      labelId: STUDIO.id,
+    });
+  });
+});
+
+describe("moving an essay to another goal", () => {
+  function moveDialog(): Locator {
+    return page.getByRole(...named("dialog", t("partMove.title")));
+  }
+
+  async function openMove(settings: JSX.Element): Promise<void> {
+    await renderInSite(settings);
+    await button(t("essay.settings")).click();
+    await button(t("partMove.open")).click();
+  }
+
+  test("sends the chosen goal, and stays open with the reason when it is refused", async () => {
+    vi.mocked(moveEssayAction).mockResolvedValueOnce({
+      kind: "problem",
+      text: t("partMove.unavailable"),
+    });
+    await openMove(essay());
+
+    await expect
+      .element(moveDialog().getByRole(...named("combobox", t("passages.fields.goal"))))
+      .toHaveValue(LIFE.name);
+
+    await moveDialog()
+      .getByRole(...named("button", t("partMove.move")))
+      .click();
+
+    await expect
+      .element(moveDialog().getByRole("alert"))
+      .toHaveTextContent(t("partMove.unavailable"));
+    expect(moveEssayAction).toHaveBeenCalledExactlyOnceWith({
+      goalId: GOAL_ID,
+      essayId: KITES.id,
+      destination: LIFE.id,
+    });
+  });
+
+  test("the goal it moved to says where it came from once it opens", async () => {
+    const moved = goalPath(LIFE.id, KITES.id);
+    vi.mocked(moveEssayAction).mockImplementationOnce(() => redirect(moved, RedirectType.push));
+    await errorPassedOn(essay(), async () => {
+      await button(t("essay.settings")).click();
+      await button(t("partMove.open")).click();
+      await moveDialog()
+        .getByRole(...named("button", t("partMove.move")))
+        .click();
+    });
+
+    usePathname.mockReturnValue(moved);
+    await renderInSite(<PassageArrival />);
+
+    await expect
+      .element(page.getByText(t("partMove.moved", { goal: PLACES.goalName })))
+      .toBeVisible();
+  });
+
+  test("without another goal, says what to do first", async () => {
+    await openMove(essay({ destinations: [] }));
+
+    await expect.element(moveDialog().getByText(t("partMove.noGoals"))).toBeVisible();
+    await expect
+      .element(moveDialog().getByRole(...named("button", t("partMove.move"))))
+      .toBeDisabled();
+  });
+});
+
 describe("a settings request that gets no answer", () => {
   function removalFailure(): Locator {
     return page.getByRole("alert").filter({ hasText: t("passages.removeFailed") });
   }
 
   test("keeps the draft when saving gets no answer", async () => {
-    vi.mocked(savePassageAction).mockRejectedValueOnce(DROPPED);
-    await openSettings(passage());
-    const name = page.getByRole(...named("textbox", t("passages.fields.name")));
+    vi.mocked(saveEssayAction).mockRejectedValueOnce(DROPPED);
+    await openEssay();
+    const name = page.getByRole(...named("textbox", t("essay.title")));
     await name.fill("Errands");
     await button(t("passages.save")).click();
 
@@ -217,7 +322,7 @@ describe("a settings request that gets no answer", () => {
 
   test("says so when removing an essay gets no answer", async () => {
     vi.mocked(removeEssayAction).mockRejectedValueOnce(DROPPED);
-    await openSettings(essay());
+    await openEssay();
     await button(t("essay.removeEssay")).click();
     const confirm = page.getByRole("alertdialog");
 
@@ -230,7 +335,7 @@ describe("a settings request that gets no answer", () => {
 
   test("says so when removing a Zotero List gets no answer", async () => {
     vi.mocked(removeZoteroPassageAction).mockRejectedValueOnce(DROPPED);
-    await openSettings(<PassageSettings {...ZOTERO_LIST} />);
+    await openZotero();
     const remove = button(t("zotero.settings.remove"));
     await remove.click();
     const confirm = page.getByRole("alertdialog");

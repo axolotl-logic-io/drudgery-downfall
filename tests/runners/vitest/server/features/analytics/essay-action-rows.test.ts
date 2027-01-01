@@ -17,7 +17,7 @@ import type { NoteAnswer } from "@/domain/features/essays/essay-note.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
 import { removeEssay } from "@/server/features/essays/essay-writes.ts";
 import {
   type ActionRow,
@@ -35,10 +35,10 @@ import {
 interface Essay {
   readonly owner: User;
   readonly address: {
-    readonly grimoireId: GrimoireId;
+    readonly goalId: GoalId;
     readonly essayId: PassageId;
   };
-  readonly place: Pick<ActionRow, "grimoireId" | "passageId">;
+  readonly place: Pick<ActionRow, "goalId" | "passageId">;
   readonly first: ParagraphView;
   readonly outer: NodeId;
   readonly inner: NodeId;
@@ -53,11 +53,11 @@ async function essay(): Promise<Essay> {
     ...address,
     change: { kind: "move", id: inner, to: { parentId: outer } },
   });
-  const { grimoireId, essayId } = address;
+  const { goalId, essayId } = address;
   return {
     owner,
     address,
-    place: { grimoireId, passageId: essayId },
+    place: { goalId, passageId: essayId },
     first,
     outer,
     inner,
@@ -235,14 +235,14 @@ describe(removeEssayAction, () => {
     expect((await actionRows(owner.id)).slice(before)).toMatchObject([
       {
         ...refused("essay.remove", "invalid-input"),
-        grimoireId: address.grimoireId,
+        goalId: address.goalId,
         passageId: null,
       },
       { ...failed("essay.remove"), ...place },
     ]);
   });
 
-  test("records a removal, and a second one, with the grimoire that is left", async () => {
+  test("records a removal, and a second one, with the goal that is left", async () => {
     const { owner, address } = await essay();
     const before = (await actionRows(owner.id)).length;
 
@@ -250,7 +250,7 @@ describe(removeEssayAction, () => {
 
     await removeEssayAction(address);
 
-    const left = { grimoireId: address.grimoireId, passageId: null };
+    const left = { goalId: address.goalId, passageId: null };
 
     expect((await actionRows(owner.id)).slice(before)).toMatchObject([
       { ...saved("essay.remove"), ...left },
@@ -285,7 +285,7 @@ describe("an essay's writes that can't be saved", () => {
     },
   );
 
-  test("a change to an essay that is gone names only its grimoire", async () => {
+  test("a change to an essay that is gone names only its goal", async () => {
     const { owner, address } = await essay();
     await removeEssay(owner.id, address);
     const before = (await actionRows(owner.id)).length;
@@ -294,7 +294,7 @@ describe("an essay's writes that can't be saved", () => {
     expect((await actionRows(owner.id)).slice(before)).toMatchObject([
       {
         ...refused(NOTE, "missing"),
-        grimoireId: address.grimoireId,
+        goalId: address.goalId,
         passageId: null,
       },
     ]);

@@ -1,42 +1,43 @@
 import { and, asc, desc, eq, inArray, type SQL, sql } from "drizzle-orm";
-import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
+import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import {
   LIST_PASSAGE_KIND,
   type ListPassage,
   type ListPassageKind,
 } from "@/domain/features/passages/passage.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
-import { SHARING_COLUMNS, sharingOf } from "@/server/features/grimoires/grimoire-sharing.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
+import { SHARING_COLUMNS, sharingOf } from "@/server/features/goals/goal-sharing.ts";
+import { GOAL_LABELS } from "@/server/features/passages/label-reads.ts";
 import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
+import { isActiveFor } from "@/server/shared/db/goal-status-for.ts";
+import { goalOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
 import { type Row, readRows, readWhen } from "@/server/shared/db/read-rows.ts";
-import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
+import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
-const IS_ACTIVE: SQL<boolean> = sql`${grimoires.status} = 'active'`;
-
 const MOVE_FIELDS = {
-  id: grimoires.id,
-  name: grimoires.name,
-  active: IS_ACTIVE,
-  nextTaskNumber: grimoires.nextTaskNumber,
+  id: goals.id,
+  name: goals.name,
+  nextTaskNumber: goals.nextTaskNumber,
+  labels: GOAL_LABELS,
   ...SHARING_COLUMNS,
 } as const;
 
 type MoveRow = Row<typeof MOVE_FIELDS> & {
+  readonly active: boolean;
   readonly passages: readonly ListPassage[] | null;
 };
 
-interface MoveChoice extends MoveGrimoire {
+interface MoveChoice extends MoveGoal {
   readonly passages: readonly ListPassage[];
 }
 
 interface MoveChoices {
   readonly choices: readonly MoveChoice[];
-  readonly open: readonly GrimoireId[];
+  readonly open: readonly GoalId[];
 }
 
 const PASSAGES: SQL<readonly ListPassage[]> = readRows(
@@ -44,50 +45,46 @@ const PASSAGES: SQL<readonly ListPassage[]> = readRows(
   (select) =>
     select
       .from(passages)
-      .where(
-        and(
-          eq(passages.grimoireId, grimoires.id),
-          inArray(passages.type, LIST_PASSAGE_KIND.options),
-        ),
-      )
+      .where(and(eq(passages.goalId, goals.id), inArray(passages.type, LIST_PASSAGE_KIND.options)))
       .orderBy(asc(passages.position)),
 );
 
-const NEWEST_FIRST = [desc(grimoires.createdAt), asc(grimoires.id)] as const;
+const NEWEST_FIRST = [desc(goals.createdAt), asc(goals.id)] as const;
 
-function movesColumn(user: UserId, current?: GrimoireId): SQL<readonly MoveRow[]> {
-  const offered =
-    current === undefined ? IS_ACTIVE : sql`${IS_ACTIVE} or ${grimoires.id} = ${current}`;
-  return readRows({ ...MOVE_FIELDS, passages: readWhen(offered, PASSAGES) }, (select) =>
+function movesColumn(user: UserId, current?: GoalId): SQL<readonly MoveRow[]> {
+  const active = isActiveFor(user);
+  const offered = current === undefined ? active : sql`${active} or ${goals.id} = ${current}`;
+  return readRows({ ...MOVE_FIELDS, active, passages: readWhen(offered, PASSAGES) }, (select) =>
     select
-      .from(grimoires)
-      .where(grimoireOpenTo(user))
+      .from(goals)
+      .where(goalOpenTo(user))
       .orderBy(...NEWEST_FIRST),
   );
 }
 
 function toMoveChoices(user: UserId, rows: readonly MoveRow[]): MoveChoices {
   return {
-    choices: rows.flatMap(({ ownerId, ownerName, hasMembers, passages: held, ...grimoire }) => {
+    choices: rows.flatMap(({ ownerId, ownerName, hasMembers, passages: held, ...goal }) => {
       if (held === null) {
         return [];
       }
       const sharing = sharingOf(user, { ownerId, ownerName, hasMembers });
-      return [{ ...grimoire, passages: held, sharing }];
+      return [{ ...goal, passages: held, sharing }];
     }),
     open: rows.map(({ id }) => id),
   };
 }
 
-async function readActiveGrimoires(user: UserId): Promise<readonly MoveChoice[]> {
+async function readActiveGoals(user: UserId): Promise<readonly MoveChoice[]> {
   "use cache";
   return await withAppErrors(
-    "readActiveGrimoires",
+    "readActiveGoals",
     async () => {
+      const active = isActiveFor(user);
       const rows = await getDb()
-        .select({ ...MOVE_FIELDS, passages: readWhen(IS_ACTIVE, PASSAGES) })
-        .from(grimoires)
-        .where(grimoireOpenTo(user))
+        .select({ ...MOVE_FIELDS, active, passages: readWhen(active, PASSAGES) })
+        .from(goals)
+        .where(goalOpenTo(user))
         .orderBy(...NEWEST_FIRST);
       const { choices, open } = toMoveChoices(user, rows);
       keepRead(user, open);
@@ -97,4 +94,4 @@ async function readActiveGrimoires(user: UserId): Promise<readonly MoveChoice[]>
   );
 }
 
-export { movesColumn, readActiveGrimoires, toMoveChoices };
+export { movesColumn, readActiveGoals, toMoveChoices };

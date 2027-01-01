@@ -14,10 +14,10 @@ function referenceParts(owner: UserId, items: readonly ZoteroItem[]): SQL[] {
     )`,
     sql`saved_references as (
       insert into zotero_references (
-        grimoire_id, passage_id, item_key, position, entry,
+        goal_id, passage_id, item_key, position, entry,
         default_citation_text, href
       )
-      select passage.grimoire_id, passage.id, item.key,
+      select passage.goal_id, passage.id, item.key,
         row_number() over (order by kept.position, kept.id, item.place) - 1,
         item.entry, item."defaultCitationText", item.href
       from passage cross join item

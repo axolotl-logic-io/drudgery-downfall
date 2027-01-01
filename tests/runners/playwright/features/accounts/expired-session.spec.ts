@@ -17,7 +17,7 @@ test.describe("an expired session", () => {
     await addSession(page, account, signedInAt);
 
     await test.step("an expired session stops background page prefetches", async () => {
-      const response = await page.request.get("/grimoires", {
+      const response = await page.request.get("/goals", {
         headers: {
           rsc: "1",
           "next-router-prefetch": "1",
@@ -30,11 +30,11 @@ test.describe("an expired session", () => {
     });
 
     await test.step("a page opened in the site shows the sign-in page", async () => {
-      const grimoires = page
+      const goals = page
         .getByRole(...named("navigation", t("sitePanel.placesLabel")))
-        .getByRole(...named("link", t("grimoiresPage.name")));
-      await click(grimoires);
-      await expect(page).toHaveURL(signInPath("/grimoires"));
+        .getByRole(...named("link", t("goalsPage.name")));
+      await click(goals);
+      await expect(page).toHaveURL(signInPath("/goals"));
       await expect(page.getByRole(...named("region", t("site.breadcrumbs")))).not.toHaveAttribute(
         "aria-busy",
       );

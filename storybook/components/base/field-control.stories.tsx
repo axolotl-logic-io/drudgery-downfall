@@ -6,7 +6,7 @@ const NOTE =
 
 const meta = preview.meta({
   component: TextInput,
-  args: { "aria-label": "Grimoire name", defaultValue: "Garden" },
+  args: { "aria-label": "Goal name", defaultValue: "Garden" },
 });
 
 export const Input = meta.story({});

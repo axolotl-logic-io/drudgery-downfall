@@ -14,7 +14,7 @@ import {
 import PrioritiesPage, { generateMetadata } from "@/app/priorities/page.tsx";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { setPrioritize } from "@/server/features/priorities/prioritize-flag-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { priorityMatches } from "@/server/shared/db/tables/priority-matches.ts";
@@ -27,20 +27,20 @@ vi.mock(
   () => import("#tests/runners/vitest/shared/current-user-test-kit.ts"),
 );
 
-async function twoTasks(user: User): Promise<GrimoireId> {
-  const grimoire = await testData(user).grimoire();
-  await testData(user).task(grimoire, "Water the fern");
-  await testData(user).task(grimoire, "Feed the fox");
-  return grimoire.id;
+async function twoTasks(user: User): Promise<GoalId> {
+  const goal = await testData(user).goal();
+  await testData(user).task(goal, "Water the fern");
+  await testData(user).task(goal, "Feed the fox");
+  return goal.id;
 }
 
 async function inbox(user: UserId): Promise<readonly TaskId[]> {
-  return (await readInbox(user)).map(({ id }) => id);
+  return (await readInbox(user)).flatMap((item) => ("task" in item ? [item.id] : []));
 }
 
-async function passageOrder(user: UserId, grimoire: GrimoireId): Promise<readonly TaskId[]> {
-  const { tasks } = await startingPassages(user, grimoire);
-  return (await readTasksNow(user, grimoire, tasks.id)).map(({ id }) => id);
+async function passageOrder(user: UserId, goal: GoalId): Promise<readonly TaskId[]> {
+  const { tasks } = await startingPassages(user, goal);
+  return (await readTasksNow(user, goal, tasks.id)).map(({ id }) => id);
 }
 
 /** A result in which the Inbox's last task beats its first. */
@@ -116,8 +116,8 @@ describe("the Prioritize flag", () => {
 
   test("leaves the Inbox and a passage's tasks in their own order", async () => {
     const user = await testUser();
-    const grimoire = await twoTasks(user);
-    const usual = await passageOrder(user.id, grimoire);
+    const goal = await twoTasks(user);
+    const usual = await passageOrder(user.id, goal);
 
     expect(usual).toHaveLength(2);
     await expect(inbox(user.id)).resolves.toStrictEqual(usual);
@@ -127,7 +127,7 @@ describe("the Prioritize flag", () => {
     await ratePairAction(sentRequest(await lastWins(user.id)));
 
     await expect(savedMatches(user.id)).resolves.toBe(2);
-    await expect(passageOrder(user.id, grimoire)).resolves.toStrictEqual(usual);
+    await expect(passageOrder(user.id, goal)).resolves.toStrictEqual(usual);
     await expect(inbox(user.id)).resolves.toStrictEqual(usual);
   });
 });

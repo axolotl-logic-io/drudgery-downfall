@@ -14,11 +14,12 @@ import {
 } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { taskIdentity } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
 import { morningTasks } from "#tests/runners/vitest/server/shared/streak-test-kit.ts";
+import { sampleTaskId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { sentRequest } from "#tests/shared/sent-request.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
-import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
+import { markHabitDayAction } from "@/actions/features/streaks/streak-actions.ts";
 import {
   startCurrentTimerAction,
   stopCurrentTimerAction,
@@ -41,26 +42,22 @@ const MISSING_NUMBER = 999_999;
 const DURATIONS = { workMinutes: 25, breakMinutes: 5 };
 const LONG_AGO = "2001-01-01";
 
-function snooze(
-  { grimoire, stretch }: Morning,
-  isSnoozed: boolean,
-  number = taskIdentity(stretch).number,
-): Promise<unknown> {
+function snooze({ goal, stretch }: Morning, isSnoozed: boolean, id = stretch.id): Promise<unknown> {
   return changeSnoozesAction({
     kind: "snooze",
-    grimoireId: grimoire.id,
-    number,
+    goalId: goal.id,
+    id,
     snoozed: isSnoozed,
   });
 }
 
 function mark(
-  { grimoire, stretch }: Morning,
+  { goal, stretch }: Morning,
   date: string,
   number = taskIdentity(stretch).number,
 ): Promise<unknown> {
-  return markTaskPeriodAction({
-    grimoireId: grimoire.id,
+  return markHabitDayAction({
+    goalId: goal.id,
     date,
     number,
     done: true,
@@ -142,7 +139,7 @@ const REFUSALS: readonly Refusal[] = [
     action: "task.snooze",
     reason: "missing",
     isPlaced: true,
-    run: (morning) => snooze(morning, true, MISSING_NUMBER),
+    run: (morning) => snooze(morning, true, sampleTaskId()),
   },
   {
     does: "a malformed snooze",
@@ -168,7 +165,7 @@ const REFUSALS: readonly Refusal[] = [
     does: "a malformed mark",
     action: "task.mark-period",
     reason: "invalid-input",
-    run: () => markTaskPeriodAction(sentRequest({ date: MARKED })),
+    run: () => markHabitDayAction(sentRequest({ date: MARKED })),
   },
   {
     does: "a malformed start",
@@ -202,7 +199,7 @@ describe("task and timer actions on Home", () => {
 
     await expect(run(morning)).resolves.toMatchObject({ kind: "saved" });
     await expect(takeSavedActions(morning.owner)).resolves.toStrictEqual([
-      savedAction(action, "saved", null, isPlaced ? { grimoireId: morning.grimoire.id } : {}),
+      savedAction(action, "saved", null, isPlaced ? { goalId: morning.goal.id } : {}),
     ]);
   });
 
@@ -214,7 +211,7 @@ describe("task and timer actions on Home", () => {
     });
     await expect(takeSavedActions(morning.owner)).resolves.toStrictEqual([
       savedAction("task.mark-period", "saved", null, {
-        grimoireId: morning.grimoire.id,
+        goalId: morning.goal.id,
         passageId: morning.passageId,
       }),
     ]);
@@ -225,7 +222,7 @@ describe("task and timer actions on Home", () => {
 
     await expect(run(morning)).resolves.toMatchObject({ kind: "problem" });
     await expect(takeSavedActions(morning.owner)).resolves.toStrictEqual([
-      savedAction(action, "refused", reason, isPlaced ? { grimoireId: morning.grimoire.id } : {}),
+      savedAction(action, "refused", reason, isPlaced ? { goalId: morning.goal.id } : {}),
     ]);
   });
 
@@ -243,7 +240,7 @@ describe("task and timer actions on Home", () => {
           action,
           "failed",
           "database-unreachable",
-          isPlaced ? { grimoireId: morning.grimoire.id } : {},
+          isPlaced ? { goalId: morning.goal.id } : {},
         ),
       ]);
     },

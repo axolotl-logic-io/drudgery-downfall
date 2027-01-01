@@ -1,9 +1,9 @@
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import type { PassageSummary } from "@/shared/features/passages/passage-summary.ts";
+import { itemWords } from "@/web/features/passages/item-words.ts";
 import { shownTasks } from "@/web/features/passages/passage-filters.ts";
 import { splitReferences } from "@/web/features/zotero/reference-view.ts";
-import { itemWords } from "@/web/shared/features/passages/item-words.ts";
 
 type PinChanger = (passage: PassageId, pinned: boolean) => void;
 
@@ -24,5 +24,19 @@ function passageSize(t: Translate, { passage, content }: PassageSummary): string
   }
 }
 
+/** Says how much a collection holds, checked off or not. */
+function passageTotal(t: Translate, summary: PassageSummary): string {
+  const { passage, content } = summary;
+  if (content.kind !== "list") {
+    return passageSize(t, summary);
+  }
+  const { contents } = content;
+  if (passage.type !== "task") {
+    return t(`${itemWords(passage.type)}.taskCount`, { count: contents.length });
+  }
+  const open = shownTasks(passage, contents).length;
+  return t("goalOverview.sizes.openAndDone", { open, done: contents.length - open });
+}
+
 export type { PinChanger };
-export { passageSize };
+export { passageSize, passageTotal };

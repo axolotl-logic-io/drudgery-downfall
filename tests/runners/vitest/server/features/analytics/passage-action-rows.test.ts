@@ -9,13 +9,19 @@ import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { sentRequest } from "#tests/shared/sent-request.ts";
-import { savedPassage } from "#tests/shared/test-database/data-test-kit.ts";
+import { testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import {
-  readGrimoireTallies,
+  readGoalTallies,
   readPassages,
+  readTasksNow,
+  startingPassages,
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
-import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
+import {
+  moveEssayAction,
+  saveEssayAction,
+} from "@/actions/features/essays/essay-settings-actions.ts";
+import { removeLabelAction, renameLabelAction } from "@/actions/features/passages/label-actions.ts";
 import {
   changeSkirmishAction,
   startSkirmishAction,
@@ -26,9 +32,9 @@ import {
   undoIncrementAction,
 } from "@/actions/features/tallies/tally-actions.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
+import type { LabelId } from "@/domain/features/passages/label.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import {
   actionRows,
@@ -46,20 +52,29 @@ import {
 
 interface Shelf {
   readonly owner: User;
-  readonly grimoireId: GrimoireId;
-  readonly otherGrimoire: GrimoireId;
-  readonly passageId: PassageId;
+  readonly goalId: GoalId;
+  readonly otherGoal: GoalId;
+  readonly essayId: PassageId;
+  readonly labelId: LabelId;
 }
 
 async function shelf(): Promise<Shelf> {
   const { her, herData } = await twoUsers();
-  const { id: grimoireId } = await herData.grimoire(`${MARK} workshop`);
-  const { id: otherGrimoire } = await herData.grimoire(`${MARK} garden`);
-  const { id: passageId } = await savedPassage(her.id, grimoireId, {
-    name: `${MARK} plans`,
-    type: "task",
-  });
-  return { owner: her, grimoireId, otherGrimoire, passageId };
+  const { id: goalId } = await herData.goal(`${MARK} workshop`);
+  const { id: otherGoal } = await herData.goal(`${MARK} garden`);
+  const { essayId } = await testEssay(her.id, goalId, `${MARK} plans`);
+  const { tasks } = await startingPassages(her.id, goalId);
+  for (const label of [`${MARK} tools`, `${MARK} wood`]) {
+    await writePassageContents(her.id, goalId, tasks.id, {
+      kind: "add",
+      text: `${label} to buy`,
+      label,
+    });
+  }
+  const [first] = await readTasksNow(her.id, goalId, tasks.id);
+  const labelId = first?.label?.id;
+  requireTestCondition(labelId !== undefined, "The label was not saved");
+  return { owner: her, goalId, otherGoal, essayId, labelId };
 }
 
 type Fields = Readonly<Record<string, string>>;
@@ -71,84 +86,116 @@ const FORMS: readonly (readonly [
 ])[] = [
   [
     "change",
-    saved("passage.change"),
-    ({ passageId }): Fields => ({ passageId, name: `${MARK} sketches` }),
+    saved("essay.change"),
+    ({ essayId }): Fields => ({ essayId, name: `${MARK} sketches` }),
   ],
-  [
-    "move, at the grimoire that it left",
-    saved("passage.move"),
-    ({ passageId, otherGrimoire }): Fields => ({
-      passageId,
-      name: `${MARK} plans`,
-      destination: otherGrimoire,
-    }),
-  ],
-  ["missing name", refused("passage.create", "needs-name"), (): Fields => ({ name: "" })],
+  ["missing name", refused("essay.create", "needs-name"), (): Fields => ({ name: "" })],
   [
     "name on two lines",
-    refused("passage.create", "invalid-text"),
+    refused("essay.create", "invalid-text"),
     (): Fields => ({ name: `${MARK}\n${MARK}` }),
   ],
   [
     "name that is taken",
-    refused("passage.create", "name-taken"),
+    refused("essay.create", "name-taken"),
     (): Fields => ({ name: `${MARK} plans` }),
   ],
   [
     "word goal of zero",
-    refused("passage.create", "out-of-range"),
-    (): Fields => ({ name: `${MARK} essay`, type: "essay", wordGoal: "0" }),
+    refused("essay.create", "out-of-range"),
+    (): Fields => ({ name: `${MARK} essay`, wordGoal: "0" }),
   ],
   [
-    "unknown kind of passage",
-    refused("passage.create", "invalid-input"),
-    (): Fields => ({ name: `${MARK} plans`, type: MARK }),
+    "essay that is gone",
+    refused("essay.change", "missing"),
+    (): Fields => ({ essayId: crypto.randomUUID(), name: `${MARK} lost` }),
   ],
   [
-    "passage that is gone",
-    refused("passage.change", "missing"),
-    (): Fields => ({ passageId: crypto.randomUUID(), name: `${MARK} lost` }),
+    "essay with no ID",
+    refused("essay.change", "invalid-input"),
+    (): Fields => ({ essayId: MARK, name: `${MARK} lost` }),
   ],
 ];
 
-describe(savePassageAction, () => {
+describe(saveEssayAction, () => {
   test.for(FORMS)("records the %s", async ([, expected, fields]) => {
     const here = await shelf();
-    const { owner, grimoireId } = here;
+    const { owner, goalId } = here;
 
     await expect(
-      rowOf(owner.id, () =>
-        savePassageAction(formOf({ grimoireId, type: "task", ...fields(here) })),
-      ),
-    ).resolves.toMatchObject({ ...expected, grimoireId });
+      rowOf(owner.id, () => saveEssayAction(formOf({ goalId, ...fields(here) }))),
+    ).resolves.toMatchObject({ ...expected, goalId });
   });
 
-  test("records a new passage with its own ID", async () => {
-    const { owner, grimoireId } = await shelf();
-    const row = await rowOf(owner.id, () =>
-      savePassageAction(formOf({ grimoireId, type: "task", name: `${MARK} new` })),
-    );
-    const added = (await readPassages(owner.id, grimoireId)).at(-1);
+  test("records a new essay with its own ID, and a failure", async () => {
+    const { owner, goalId } = await shelf();
+    const form = { goalId, name: `${MARK} new` };
+    const row = await rowOf(owner.id, () => saveEssayAction(formOf(form)));
+    const added = (await readPassages(owner.id, goalId)).at(-1);
 
     expect(row).toMatchObject({
-      ...saved("passage.create"),
-      grimoireId,
+      ...saved("essay.create"),
+      goalId,
       passageId: added?.id,
     });
-  });
 
-  test("records a move to an inactive grimoire, and a failure", async () => {
-    const { owner, grimoireId, otherGrimoire, passageId } = await shelf();
-    const name = `${MARK} plans`;
-    const form = { grimoireId, passageId, type: "task", name };
-    await changeGrimoireStatus(owner.id, otherGrimoire, "deleted");
-    await savePassageAction(formOf({ ...form, destination: otherGrimoire }));
+    await nextMoment();
     await failNextWrite();
-    await savePassageAction(formOf(form));
+    await saveEssayAction(formOf({ ...form, essayId: added?.id ?? "" }));
 
     await expect(actionRows(owner.id)).resolves.toMatchObject([
-      { ...refused("passage.move", "inactive"), grimoireId, passageId },
-      { ...failed("passage.change"), grimoireId, passageId },
+      {},
+      { ...failed("essay.change"), goalId },
+    ]);
+  });
+});
+
+describe(moveEssayAction, () => {
+  test("records a move at the goal that the essay left, and each refusal", async () => {
+    const { owner, goalId, otherGoal, essayId } = await shelf();
+    const move = { goalId, essayId, destination: otherGoal };
+    await testEssay(owner.id, otherGoal, `${MARK} plans`);
+    await moveEssayAction(move);
+    await nextMoment();
+    await moveEssayAction({ ...move, destination: goalId });
+    await nextMoment();
+    await saveEssayAction(formOf({ goalId, essayId, name: `${MARK} sketches` }));
+    await settled(() => moveEssayAction(move));
+    await nextMoment();
+    await moveEssayAction(move);
+
+    await expect(actionRows(owner.id)).resolves.toMatchObject([
+      { ...refused("essay.move", "name-taken"), goalId },
+      { ...refused("essay.move", "unchanged"), goalId },
+      { ...saved("essay.change"), goalId },
+      { ...saved("essay.move"), goalId },
+      { ...refused("essay.move", "missing"), goalId },
+    ]);
+  });
+});
+
+describe("label actions", () => {
+  test("record each result without the label's name", async () => {
+    const { owner, goalId, labelId } = await shelf();
+    const label = { goalId, labelId };
+    const steps = [
+      (): Promise<unknown> => renameLabelAction({ ...label, name: "" }),
+      (): Promise<unknown> => renameLabelAction({ ...label, name: `${MARK} WOOD` }),
+      (): Promise<unknown> => renameLabelAction({ ...label, name: `${MARK} paint` }),
+      (): Promise<unknown> => removeLabelAction(label),
+      (): Promise<unknown> => removeLabelAction(label),
+    ];
+    for (const step of steps) {
+      await step();
+      await nextMoment();
+    }
+
+    await expect(actionRows(owner.id)).resolves.toMatchObject([
+      { ...refused("label.rename", "needs-name"), goalId },
+      { ...refused("label.rename", "name-taken"), goalId },
+      { ...saved("label.rename"), goalId },
+      { ...saved("label.remove"), goalId },
+      { ...refused("label.remove", "missing"), goalId },
     ]);
   });
 });
@@ -156,21 +203,18 @@ describe(savePassageAction, () => {
 async function countedPages(): Promise<{
   readonly owner: User;
   readonly passageId: string;
-  readonly tally: { readonly grimoireId: GrimoireId; readonly id: string };
+  readonly tally: { readonly goalId: GoalId; readonly id: string };
 }> {
-  const { owner, grimoireId } = await shelf();
-  const counts = await savedPassage(owner.id, grimoireId, {
-    name: `${MARK} counts`,
-    type: "tally",
-  });
-  await writePassageContents(owner.id, grimoireId, counts.id, {
+  const { owner, goalId } = await shelf();
+  const { tallies: counts } = await startingPassages(owner.id, goalId);
+  await writePassageContents(owner.id, goalId, counts.id, {
     kind: "add",
     text: `${MARK} pages`,
   });
-  const read = await readGrimoireTallies(owner.id, grimoireId);
+  const read = await readGoalTallies(owner.id, goalId);
   const [tally] = read?.tallies ?? [];
   requireTestCondition(tally !== undefined, "The tally was not saved");
-  return { owner, passageId: counts.id, tally: { grimoireId, id: tally.id } };
+  return { owner, passageId: counts.id, tally: { goalId, id: tally.id } };
 }
 
 describe("tally actions", () => {
@@ -190,18 +234,18 @@ describe("tally actions", () => {
     }
     await failNextWrite();
     await incrementTallyAction(sentRequest({ ...tally, amount: "1" }));
-    const { grimoireId } = tally;
+    const { goalId } = tally;
 
     await expect(actionRows(owner.id)).resolves.toMatchObject([
-      { ...saved("tally.add"), grimoireId, passageId, count: 3 },
+      { ...saved("tally.add"), goalId, passageId, count: 3 },
       {
         ...refused("tally.add", "missing"),
-        grimoireId,
+        goalId,
         passageId: null,
         count: 1,
       },
-      { ...refused("tally.add", "invalid-input"), grimoireId, count: 2 },
-      { ...failed("tally.add"), grimoireId, count: 1 },
+      { ...refused("tally.add", "invalid-input"), goalId, count: 2 },
+      { ...failed("tally.add"), goalId, count: 1 },
     ]);
   });
 
@@ -268,28 +312,21 @@ describe(changeSkirmishAction, () => {
 describe("someone who is signed out", () => {
   test.for([
     [
-      "passage.move",
-      ({ grimoireId, passageId, otherGrimoire }: Shelf): Promise<unknown> =>
-        savePassageAction(
-          formOf({
-            grimoireId,
-            passageId,
-            destination: otherGrimoire,
-            type: "task",
-            name: MARK,
-          }),
-        ),
+      "essay.move",
+      ({ goalId, essayId, otherGoal }: Shelf): Promise<unknown> =>
+        moveEssayAction({ goalId, essayId, destination: otherGoal }),
     ],
+    ["essay.create", ({ goalId }: Shelf): Promise<unknown> => saveEssayAction(formOf({ goalId }))],
     [
-      "passage.create",
-      ({ grimoireId }: Shelf): Promise<unknown> => savePassageAction(formOf({ grimoireId })),
+      "label.remove",
+      ({ goalId, labelId }: Shelf): Promise<unknown> => removeLabelAction({ goalId, labelId }),
     ],
     [
       "tally.add",
-      ({ grimoireId }: Shelf): Promise<unknown> =>
+      ({ goalId }: Shelf): Promise<unknown> =>
         incrementTallyAction(
           sentRequest({
-            grimoireId,
+            goalId,
             id: crypto.randomUUID(),
             amount: "1",
           }),
@@ -297,10 +334,10 @@ describe("someone who is signed out", () => {
     ],
     [
       "tally.set-day",
-      ({ grimoireId }: Shelf): Promise<unknown> =>
+      ({ goalId }: Shelf): Promise<unknown> =>
         setTallyDayAction(
           sentRequest({
-            grimoireId,
+            goalId,
             id: crypto.randomUUID(),
             date: "2026-12-25",
             total: "1",

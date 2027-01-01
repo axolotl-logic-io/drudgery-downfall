@@ -6,13 +6,14 @@ import {
   FERN,
   SKETCH,
   SKETCH_ID,
-} from "#tests/runners/vitest/browser/shared/streak-grimoire-samples.ts";
+} from "#tests/runners/vitest/browser/shared/streak-goal-samples.ts";
 import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { smallTargets } from "#tests/shared/touch-targets-test-kit.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import type { RankedTask } from "@/domain/features/priorities/priority-pair.ts";
+import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { TaskRanking } from "@/web/features/priorities/task-ranking.tsx";
 
 const TOP: RankedTask = {
@@ -20,16 +21,15 @@ const TOP: RankedTask = {
   id: SKETCH_ID,
   taskNumber: 2,
   text: SKETCH,
-  recurring: true,
   rating: 1907.4,
   volatility: 0.089_975,
 };
 const NEXT: RankedTask = { ...FERN, rating: 1093.1, volatility: 0.090_03 };
 const ADDRESS = {
-  grimoireId: FERN.grimoire.id,
+  goalId: FERN.goal.id,
   passageId: FERN.passage.id,
 } as const;
-const SAVED = savedWithHistory(ADDRESS.grimoireId, ADDRESS.passageId, 1);
+const SAVED = savedWithHistory(ADDRESS.goalId, ADDRESS.passageId, 1);
 
 function checkbox(text: string): Locator {
   const label = t("passages.toggle", { text, checkedOff: "false" });
@@ -39,6 +39,10 @@ function checkbox(text: string): Locator {
 function checkedBox(text: string): Locator {
   const label = t("passages.toggle", { text, checkedOff: "true" });
   return page.getByRole(...named("checkbox", label));
+}
+
+function timeAdder(text: string): Locator {
+  return page.getByRole(...named("button", t("schedule.addTime", { text })));
 }
 
 function row(text: string): Locator {
@@ -79,13 +83,14 @@ describe("the ranking on the Prioritize page", () => {
     await expect.element(checkbox(SKETCH)).not.toBeChecked();
   });
 
-  test("a recurring task that is already checked off can be unchecked", async () => {
+  test("a habit that is already done can be done once more", async () => {
     const check = holdAction(vi.mocked(changeTaskAction));
-    await renderInSite(<TaskRanking tasks={[{ ...TOP, checkedOff: true }]} />);
-    await checkedBox(SKETCH).click();
+    const done = { recurring: true, checkedOff: true, timesToday: 1, timesInPeriod: 1 } as const;
+    await renderInSite(<TaskRanking tasks={[{ ...TOP, ...done }]} />);
+    await timeAdder(SKETCH).click();
 
     await expect(check.called).resolves.toStrictEqual([
-      { ...ADDRESS, change: { kind: "check", id: TOP.id, checkedOff: false } },
+      { ...ADDRESS, change: { kind: "check", id: TOP.id, checkedOff: true } },
     ]);
 
     check.answer(SAVED);
@@ -115,14 +120,12 @@ describe("the ranking on the Prioritize page", () => {
     await expect.element(checkbox(FERN.text)).not.toBeChecked();
   });
 
-  test("selecting a task's text edits it", async () => {
+  test("a task's name leads to its page", async () => {
     await renderInSite(<TaskRanking tasks={[NEXT]} />);
-    const label = t("taskWords.editTask");
-    await page
-      .getByRole(...named("button", t("taskEdit.edit", { label, text: FERN.text })))
-      .click();
 
-    await expect.element(page.getByRole(...named("dialog", label))).toBeVisible();
+    await expect
+      .element(page.getByRole(...named("link", FERN.text)))
+      .toHaveAttribute("href", goalPath(FERN.goal.id, FERN.id));
   });
 
   test("every control in a row is large enough to tap", async () => {

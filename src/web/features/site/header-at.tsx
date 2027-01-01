@@ -1,8 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
-import type { SearchParameters } from "@/web/features/grimoires/grimoire-destination.ts";
-import { grimoireOverviewBreadcrumb } from "@/web/features/grimoires/grimoire-overview-breadcrumb.tsx";
+import type { SearchParameters } from "@/web/features/goals/goal-destination.ts";
+import { goalOverviewBreadcrumb } from "@/web/features/goals/goal-overview-breadcrumb.tsx";
 import { PassageSettings } from "@/web/features/passages/passage-settings.tsx";
 import type { Breadcrumb } from "@/web/features/site/breadcrumb.ts";
 import {
@@ -35,7 +35,7 @@ async function HeaderAt({
   const breadcrumbs: readonly Breadcrumb[] = resolved.breadcrumbs.map(
     ({ passage, overview, ...item }) => {
       if (overview !== undefined) {
-        return grimoireOverviewBreadcrumb(t, overview);
+        return goalOverviewBreadcrumb(t, overview);
       }
       if (passage !== undefined) {
         return {
@@ -53,7 +53,7 @@ async function HeaderAt({
   return SiteHeader({
     trail: <TrailBand items={breadcrumbs} />,
     showTimerPanel: !(resolved.hasEssayPanel === true || timerFocus),
-    grimoireId: resolved.grimoireId,
+    goalId: resolved.goalId,
     timerFocus,
   });
 }

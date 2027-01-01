@@ -5,7 +5,7 @@ import {
   requestWithSession,
   signIn,
 } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
-import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { sampleGoalId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { readPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
@@ -20,11 +20,11 @@ import {
   bookBib,
   connectZotero,
   importPassage,
-  zoteroGrimoire,
+  zoteroGoal,
   zoteroPassageOf,
   zoteroUsername,
 } from "#tests/shared/zotero/zotero-test-kit.ts";
-import { listQuickAddGrimoiresAction } from "@/actions/features/quick-add/quick-add-actions.ts";
+import { listQuickAddGoalsAction } from "@/actions/features/quick-add/quick-add-actions.ts";
 import { GET as zoteroCallback } from "@/app/api/zotero/callback/route.ts";
 import SignInPage from "@/app/login/page.tsx";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
@@ -55,7 +55,7 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
   test("declining connects nothing, accepting lists the account's collections, and reconnecting or disconnecting revokes the earlier key", async () => {
     const owner = await testUser();
     const username = zoteroUsername();
-    const grimoireId = sampleGrimoireId();
+    const goalId = sampleGoalId();
 
     await expect(readZoteroSetup(owner.id)).resolves.toStrictEqual({
       kind: "not-connected",
@@ -64,7 +64,7 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
     const started = await beginZoteroConnection(owner.id, {
       siteName: t("site.name"),
       origin: SITE,
-      grimoireId,
+      goalId,
       section: "zotero",
     });
     requireTestCondition(started.kind === "authorize", started.kind);
@@ -82,7 +82,7 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
 
     const returned = new URL(back.headers.get("location") ?? "");
 
-    expect(returned.pathname).toBe(`/grimoires/${grimoireId}`);
+    expect(returned.pathname).toBe(`/goals/${goalId}`);
     expect(returned.searchParams.get("section")).toBe("zotero");
     expect(returned.searchParams.get("zotero")).toBe("failed");
     await expect(readZoteroKey(owner.id)).resolves.toBeUndefined();
@@ -124,7 +124,7 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
     });
   });
 
-  test("the Zotero callback sends the user to their grimoires when the site itself fails", async () => {
+  test("the Zotero callback sends the user to their goals when the site itself fails", async () => {
     await signIn(await testUser());
     spyOnErrorLog();
     vi.spyOn(getDb(), "transaction").mockRejectedValueOnce(
@@ -136,7 +136,7 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
       requestWithSession(`${SITE}/api/zotero/callback?oauth_token=abc&oauth_verifier=def`),
     );
 
-    expect(response.headers.get("location")).toBe(`${SITE}/grimoires?zotero=site-fault`);
+    expect(response.headers.get("location")).toBe(`${SITE}/goals?zotero=site-fault`);
   });
 
   test("the Zotero callback sends a signed-out visitor to sign in, which says to connect again", async () => {
@@ -185,7 +185,7 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
     const started = await beginZoteroConnection(owner.id, {
       siteName: t("site.name"),
       origin: SITE,
-      grimoireId: sampleGrimoireId(),
+      goalId: sampleGoalId(),
       section: "zotero",
     });
     requireTestCondition(started.kind === "authorize", started.kind);
@@ -197,14 +197,14 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
 
   test("a collection becomes a passage of its works in Works Cited order, which takes no tasks and stays out of Quick Add", async () => {
     const owner = await testUser();
-    const grimoire = await zoteroGrimoire(owner, {
+    const goal = await zoteroGoal(owner, {
       items: [
         ...THREE_BOOKS,
         { bib: "A note", itemType: "note" },
         { bib: "An attachment", itemType: "attachment" },
       ],
     });
-    const zotero = await zoteroPassageOf(owner, grimoire);
+    const zotero = await zoteroPassageOf(owner, goal);
 
     expect(zotero.passage).toMatchObject({
       name: "Reading",
@@ -225,13 +225,13 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
       unavailable: null,
     });
 
-    const passages = await readPassages(owner.id, grimoire.grimoireId);
+    const passages = await readPassages(owner.id, goal.goalId);
 
-    expect(passages.at(-1)?.id).toBe(grimoire.passageId);
+    expect(passages.at(-1)?.id).toBe(goal.passageId);
 
     expect(
       (
-        await writePassageContents(owner.id, grimoire.grimoireId, grimoire.passageId, {
+        await writePassageContents(owner.id, goal.goalId, goal.passageId, {
           kind: "add",
           text: "A new task",
         })
@@ -239,15 +239,15 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
     ).toBe("missing");
 
     await signIn(owner);
-    const listed = await listQuickAddGrimoiresAction();
+    const listed = await listQuickAddGoalsAction();
     requireTestCondition(listed.kind === "saved", listed.kind);
-    const target = listed.grimoires.find(({ id }) => id === grimoire.grimoireId);
+    const target = listed.goals.find(({ id }) => id === goal.goalId);
 
-    requireTestCondition(target !== undefined, "Grimoire is missing from Quick Add");
+    requireTestCondition(target !== undefined, "Goal is missing from Quick Add");
 
-    expect(target.passages.map(({ id }) => id)).not.toContain(grimoire.passageId);
+    expect(target.passages.map(({ id }) => id)).not.toContain(goal.passageId);
 
-    const { username } = grimoire;
+    const { username } = goal;
     const empty = await steerZotero(username, {
       kind: "add-collection",
       name: "Later",
@@ -255,7 +255,7 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
     const nested = await steerZotero(username, {
       kind: "add-collection",
       name: "Chapter 1",
-      parent: grimoire.collectionKey,
+      parent: goal.collectionKey,
     });
     await steerZotero(username, {
       kind: "add-item",
@@ -264,34 +264,34 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
         collections: [nested],
       },
     });
-    const emptyPassage = await importPassage(owner.id, grimoire.grimoireId, {
+    const emptyPassage = await importPassage(owner.id, goal.goalId, {
       collectionKey: empty,
       checkable: true,
     });
-    const nestedPassage = await importPassage(owner.id, grimoire.grimoireId, {
+    const nestedPassage = await importPassage(owner.id, goal.goalId, {
       collectionKey: nested,
       checkable: false,
     });
-    const [, , ...added] = await readPassages(owner.id, grimoire.grimoireId);
+    const [, , , ...added] = await readPassages(owner.id, goal.goalId);
 
     expect(added.map(({ name }) => name)).toStrictEqual(["Reading", "Later", "Chapter 1"]);
     expect(
       entriesOf(
         await zoteroPassageOf(owner, {
-          grimoireId: grimoire.grimoireId,
+          goalId: goal.goalId,
           passageId: nestedPassage,
         }),
       ),
     ).toStrictEqual(["Baldwin, James. Giovanni's Room. Example Press, 2020."]);
     await expect(
       zoteroPassageOf(owner, {
-        grimoireId: grimoire.grimoireId,
+        goalId: goal.goalId,
         passageId: emptyPassage,
       }),
     ).resolves.toMatchObject({ checkable: true, references: [] });
 
     await expect(
-      importZoteroCollection(owner.id, grimoire.grimoireId, {
+      importZoteroCollection(owner.id, goal.goalId, {
         collectionKey: "ZZZZZZZZ",
         checkable: false,
       }),
@@ -299,8 +299,6 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
       kind: "problem",
       problem: "collection-missing",
     });
-    await expect(readPassages(owner.id, grimoire.grimoireId)).resolves.toHaveLength(
-      passages.length + 2,
-    );
+    await expect(readPassages(owner.id, goal.goalId)).resolves.toHaveLength(passages.length + 2);
   });
 });

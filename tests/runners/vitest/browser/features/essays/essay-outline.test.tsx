@@ -5,7 +5,7 @@ import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-tes
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { retype } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import {
-  sampleGrimoireId,
+  sampleGoalId,
   sampleNodeId,
   samplePassageId,
   sampleUserId,
@@ -17,7 +17,7 @@ import type { OutlineNode } from "@/domain/features/essays/outline.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
 import { EssayPage } from "@/web/features/essays/essay-page.tsx";
 
-const GRIMOIRE = sampleGrimoireId();
+const GOAL = sampleGoalId();
 const VIEWER = sampleUserId();
 const ESSAY = samplePassageId();
 const INTRO: OutlineNode = {
@@ -52,7 +52,7 @@ const FLOODS_FIRST = /Floods.*Maps of the river/su;
 function shown(nodes = NODES): JSX.Element {
   return (
     <EssayPage
-      address={{ grimoireId: GRIMOIRE, essayId: ESSAY }}
+      address={{ goalId: GOAL, essayId: ESSAY }}
       viewer={VIEWER}
       outline={{
         nodes,

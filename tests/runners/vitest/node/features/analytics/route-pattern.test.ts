@@ -15,12 +15,13 @@ function patternOf(file: string): string {
 describe(routePattern, () => {
   test.each([
     ["/", "/"],
-    ["/grimoires/11111111-1111-4111-8111-111111111111", "/grimoires/[grimoireId]"],
-    ["/grimoires/", "/grimoires"],
+    ["/goals/11111111-1111-4111-8111-111111111111", "/goals/[goalId]"],
+    ["/goals/", "/goals"],
     ["/login/link?token=secret", "/login/link"],
     ["/timer/setup", "/timer/setup"],
     ["/someone@example.test", OTHER_ROUTE],
-    ["/grimoires/one/two", OTHER_ROUTE],
+    ["/goals/one/two", "/goals/[goalId]/[part]"],
+    ["/goals/one/two/three", OTHER_ROUTE],
   ])("turns %j into %j", (path, pattern) => {
     expect(routePattern(path)).toBe(pattern);
   });
