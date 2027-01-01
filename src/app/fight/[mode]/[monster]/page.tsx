@@ -4,6 +4,7 @@ import type { JSX } from "react";
 import { FIGHT_MODE } from "@/domain/features/fights/fight-mode.ts";
 import { pageMetadata } from "@/i18n/page-metadata.ts";
 import { readFightChoices } from "@/server/features/fights/fight-choices-reads.ts";
+import { InlineMonsterArt } from "@/web/features/fights/inline-monster-art.tsx";
 import { StartSkirmish } from "@/web/features/skirmishes/start-skirmish.tsx";
 
 export function generateMetadata(): Promise<Metadata> {
@@ -19,5 +20,10 @@ export default async function StartFightPage({
   if (mode === undefined || row === undefined) {
     notFound();
   }
-  return <StartSkirmish mode={mode} monster={row.monster} view={view} />;
+  return (
+    <>
+      <InlineMonsterArt monster={row.monster.id} />
+      <StartSkirmish mode={mode} monster={row.monster} view={view} />
+    </>
+  );
 }

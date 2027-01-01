@@ -96,16 +96,23 @@ function FightersInNeed({ view }: { readonly view: SkirmishView }): JSX.Element 
   );
 }
 
-function StreamInvite({ view: { code, isOpen } }: { readonly view: SkirmishView }): JSX.Element {
+function StreamInvite({
+  view: { code, isOpen },
+  host,
+}: {
+  readonly view: SkirmishView;
+  readonly host: string;
+}): JSX.Element {
   const t = useTranslations();
-  const url = useFullUrl(skirmishPath(code));
+  const path = skirmishPath(code);
+  const url = useFullUrl(path);
   return (
     <StreamSection>
       {isOpen ? (
         <>
           <p>{t("skirmish.stream.joinAt")}</p>
           <p className="min-h-lh text-stream-link font-bold wrap-anywhere text-experience">
-            {url.replace(/^https?:\/\//u, "")}
+            {url === "" ? `${host}${path}` : url.replace(/^https?:\/\//u, "")}
           </p>
         </>
       ) : (
@@ -132,7 +139,14 @@ function StreamEnding({
 }
 
 /** Fills the screen with a skirmish for a live stream, without anyone's tasks, gold, or potions. */
-function SkirmishStream({ initial }: { readonly initial: SkirmishView }): JSX.Element {
+function SkirmishStream({
+  initial,
+  host,
+}: {
+  readonly initial: SkirmishView;
+  /** The site's own host, as the request named it. */
+  readonly host: string;
+}): JSX.Element {
   const t = useTranslations();
   const view = useLiveSkirmish(initial);
   const { monster, round, fighters, hitPointsLeft, outcome } = view;
@@ -185,7 +199,7 @@ function SkirmishStream({ initial }: { readonly initial: SkirmishView }): JSX.El
           <StreamEnding outcome={outcome} view={view} />
         )}
         <StreamLog view={view} />
-        {outcome === undefined && <StreamInvite view={view} />}
+        {outcome === undefined && <StreamInvite host={host} view={view} />}
       </div>
     </div>
   );

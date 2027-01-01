@@ -1,8 +1,8 @@
-import { use, useLayoutEffect } from "react";
-import { HeaderPanelContext } from "@/web/features/site/header-panel-context.ts";
+import { useLayoutEffect } from "react";
+import { useHeaderPanelElement } from "@/web/features/site/header-panel-context.ts";
 
 function usePanelLayout(panel: "timer" | "essay", isOpen: boolean, canSlide: boolean): void {
-  const shell = use(HeaderPanelContext)?.shell;
+  const shell = useHeaderPanelElement("shell");
   useLayoutEffect(() => {
     shell?.toggleAttribute(`data-${panel}-open`, isOpen);
     shell?.toggleAttribute(`data-${panel}-slides`, canSlide);

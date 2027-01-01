@@ -1,16 +1,22 @@
 "use client";
 
-import { type JSX, type ReactNode, use, useCallback, useMemo, useState } from "react";
-
-import { HeaderPanelContext } from "@/web/features/site/header-panel-context.ts";
+import { type JSX, type ReactNode, use, useCallback, useState } from "react";
+import {
+  createHeaderPanelElements,
+  HeaderPanelContext,
+} from "@/web/features/site/header-panel-context.ts";
 
 function HeaderPanelProvider({ children }: { readonly children: ReactNode }): JSX.Element {
-  const [host, setHost] = useState<HTMLElement | null>(null);
-  const [shell, setShell] = useState<HTMLDivElement | null>(null);
-  const value = useMemo(() => ({ host, setHost, shell }), [host, shell]);
+  const [elements] = useState(createHeaderPanelElements);
+  const registerShell = useCallback(
+    (element: HTMLDivElement | null): void => {
+      elements.shell.write(element);
+    },
+    [elements],
+  );
   return (
-    <HeaderPanelContext value={value}>
-      <div data-header-shell="" ref={setShell}>
+    <HeaderPanelContext value={elements}>
+      <div data-header-shell="" ref={registerShell}>
         {children}
       </div>
     </HeaderPanelContext>
@@ -18,23 +24,20 @@ function HeaderPanelProvider({ children }: { readonly children: ReactNode }): JS
 }
 
 function HeaderPanelControl({ className }: { readonly className: string }): JSX.Element {
-  const setHost = use(HeaderPanelContext)?.setHost;
+  const host = use(HeaderPanelContext)?.host;
   const register = useCallback(
-    (host: HTMLDivElement | null): (() => void) | undefined => {
-      if (host === null || setHost === undefined) {
+    (element: HTMLDivElement | null): (() => void) | undefined => {
+      if (element === null || host === undefined) {
         return undefined;
       }
-      setHost(host);
+      host.write(element);
       return (): void => {
-        setHost((current) => {
-          if (current === host) {
-            return null;
-          }
-          return current;
-        });
+        if (host.read() === element) {
+          host.write(null);
+        }
       };
     },
-    [setHost],
+    [host],
   );
   return <div className={className} ref={register} />;
 }

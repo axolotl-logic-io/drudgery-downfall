@@ -20,7 +20,7 @@ import { TimerHourglass } from "@/web/features/timer/timer-hourglass.tsx";
 import { useAccountTimer } from "@/web/features/timer/use-account-timer.ts";
 import { rememberDurations } from "@/web/features/timer/use-remembered-durations.ts";
 import { currentSprintWords, useSprintWords } from "@/web/features/timer/use-sprint-words.ts";
-import { useTimerNow } from "@/web/features/timer/use-timer-now.ts";
+import { useShownTime, useTimerNow } from "@/web/features/timer/use-timer-now.ts";
 import { useTimerSounds } from "@/web/features/timer/use-timer-sounds.ts";
 import { signedWords } from "@/web/shared/utils/signed-words.ts";
 
@@ -155,11 +155,14 @@ function PhaseAnnouncement({ phase }: { readonly phase: TimerPhase }): JSX.Eleme
 
 function TimerDisplay({
   schedule,
+  renderedAt,
   goalId,
   shared = false,
   announcedElsewhere = false,
 }: {
   readonly schedule: TimerSchedule;
+  /** When the server rendered the page. */
+  readonly renderedAt?: number | undefined;
   readonly shared?: boolean;
   readonly announcedElsewhere?: boolean;
   readonly goalId?: GoalId | undefined;
@@ -175,6 +178,7 @@ function TimerDisplay({
   const timer = useTimerNow(schedule);
   const now = timer?.now;
   const phase = timer?.phase;
+  const shownPhase = useShownTime(schedule, timer, renderedAt)?.phase;
   const soundTime = shared || current?.schedule === undefined ? now : undefined;
   useTimerSounds(schedule, soundTime, phase, shared ? "solo" : "usual");
   const words = useSprintWords(accountTimer?.account, accountTimer?.history, goalId);
@@ -192,11 +196,11 @@ function TimerDisplay({
       className={TIMER_STAGE_CLASSES}
       data-timer-stage=""
     >
-      {phase === undefined && <div aria-hidden="true" className={FACE_CLASSES} />}
-      {phase !== undefined && (
+      {shownPhase === undefined && <div aria-hidden="true" className={FACE_CLASSES} />}
+      {shownPhase !== undefined && (
         <TimerFace
           schedule={schedule}
-          phase={phase}
+          phase={shownPhase}
           reserveSprintSpace={accountTimer !== undefined}
           words={currentSprintWords(words, schedule, now)}
         />

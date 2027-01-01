@@ -18,6 +18,7 @@ const BYTES_PER_KB = 1024;
 const MEASURED_ON_REQUEST = new Set([
   "Former address of Zotero setup",
   "Former address of a collection",
+  "Former address of a search",
   "Former address of an essay",
   "Former global timer link",
   "Former timer address",

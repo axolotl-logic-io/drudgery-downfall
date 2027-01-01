@@ -5,6 +5,10 @@ const sourceSerif = localFont({
   weight: "200 900",
   style: "normal",
   display: "swap",
+  // theme-font-fallback.css declares it. Next writes the name without quotes,
+  // so no word in it can start with a digit.
+  adjustFontFallback: false,
+  fallback: ["Source Serif Fallback"],
   variable: "--typeface-source-serif-4",
   preload: false,
 });
@@ -23,6 +27,7 @@ const fell = localFont({
   weight: "400",
   style: "normal",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
   variable: "--typeface-im-fell-english",
   preload: false,
 });
@@ -32,6 +37,7 @@ const fellItalic = localFont({
   weight: "400",
   style: "italic",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
   variable: "--typeface-im-fell-english-italic",
   preload: false,
 });
@@ -41,6 +47,7 @@ const cormorant = localFont({
   weight: "300 700",
   style: "normal",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
   variable: "--typeface-cormorant-garamond",
   preload: false,
 });

@@ -53,7 +53,7 @@ To measure only some, name them:
 
 ```sh
 npx measure-web-vitals --list
-npx measure-web-vitals --page Goals /timer --interaction "search the goals"
+npx measure-web-vitals --page Goals /timer --interaction "go from Goals to a goal"
 npx measure-web-vitals --page --profile phone
 ```
 

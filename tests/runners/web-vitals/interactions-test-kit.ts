@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { SMALL, seedSite } from "#tests/runners/playwright/global/seeded-site-test-kit.ts";
 import { CHANGE_ROWS } from "#tests/runners/playwright/global/statement-budget-changes-test-kit.ts";
 import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
+import { quickAdd } from "#tests/runners/playwright/shared/parts/quick-add/playwright.ts";
 import { sitePanel } from "#tests/runners/playwright/shared/parts/site-panel/playwright.ts";
 import { timerPanel } from "#tests/runners/playwright/shared/parts/timer-panel/playwright.ts";
 import { click } from "#tests/runners/playwright/shared/stable/playwright.ts";
@@ -17,10 +18,9 @@ import { sampleAccount } from "./measurement-test-kit.ts";
 type Interaction = (typeof CHANGE_ROWS)[number];
 type Perform = () => Promise<void>;
 
-const [SAMPLE_GOAL] = SAMPLE_GOALS;
-requireTestCondition(SAMPLE_GOAL !== undefined, "The sample account has a goal");
-const [SAMPLE_TASK] = SAMPLE_GOAL.tasks ?? [];
-requireTestCondition(SAMPLE_TASK !== undefined, "The sample account's first goal has a task");
+// The Goals page shows only the active ones at first.
+const SAMPLE_GOAL = SAMPLE_GOALS.find(({ ended }) => ended === undefined);
+requireTestCondition(SAMPLE_GOAL !== undefined, "The sample account has an active goal");
 
 /** Something to do on a page of the sample account. */
 function onSample(
@@ -78,16 +78,13 @@ const INTERACTIONS: readonly Interaction[] = [
     clickFor(timerPanel.trigger(page), page.getByRole(...named("dialog", t("timer.panelLabel")))),
   ),
   onSample("open the form for a new task", HOME_PATH, (page) =>
-    clickFor(
-      page.getByRole(...named("button", t("home.addTask"))).first(),
-      page.getByRole(...named("dialog", t("home.addTask"))),
-    ),
+    clickFor(page.getByRole(...named("button", t("home.addTask"))).first(), quickAdd.dialog(page)),
   ),
   onSample("go from Home to Goals", HOME_PATH, async (page) => {
     const panel = await sitePanel.open(page);
     return clickFor(
       panel.getByRole(...named("link", t("goalsPage.name"))),
-      page.getByRole(...named("searchbox", t("goalsPage.search"))),
+      page.getByRole("main").getByRole(...named("heading", SAMPLE_GOAL.name, { level: 2 })),
     );
   }),
   onSample("go from Goals to a goal", GOALS_PATH, (page) =>
@@ -99,15 +96,6 @@ const INTERACTIONS: readonly Interaction[] = [
       heading(page, SAMPLE_GOAL.name),
     ),
   ),
-  onSample("search the goals", GOALS_PATH, (page) => {
-    const field = page.getByRole(...named("searchbox", t("goalsPage.search")));
-    return async (): Promise<void> => {
-      await field.pressSequentially(SAMPLE_TASK.text);
-      await expect(
-        page.getByRole(...named("heading", t("goalsPage.passageMatches"))),
-      ).toBeVisible();
-    };
-  }),
   { name: "type in a paragraph", prepare: typeParagraph },
   ...CHANGE_ROWS,
 ];

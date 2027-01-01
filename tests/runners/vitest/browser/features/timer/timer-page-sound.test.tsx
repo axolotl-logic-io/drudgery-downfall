@@ -25,7 +25,9 @@ describe("a guest's Timer page", () => {
     const clock = vi.spyOn(Date, "now").mockReturnValue(FIFTY_TEN.startMs);
     signOut();
     startBrowserTimer(FIFTY_TEN);
-    await render(await inSiteFrame(<TimerPage />, await HeaderAt({ path: ["timer"], timerFocus })));
+    await render(
+      await inSiteFrame(await TimerPage(), await HeaderAt({ path: ["timer"], timerFocus })),
+    );
     await expect.element(phaseHeading("work")).toBeVisible();
     expect(played()).toStrictEqual([]);
 

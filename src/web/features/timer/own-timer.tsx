@@ -9,7 +9,7 @@ import { TimerDisplay } from "@/web/features/timer/timer-display.tsx";
 import { TimerLayout } from "@/web/features/timer/timer-layout.tsx";
 import { usePanelSchedule } from "@/web/features/timer/use-panel-schedule.ts";
 
-function OwnTimer(): JSX.Element {
+function OwnTimer({ renderedAt }: { readonly renderedAt?: number }): JSX.Element {
   const t = useTranslations();
   const schedule = usePanelSchedule();
   return (
@@ -33,7 +33,7 @@ function OwnTimer(): JSX.Element {
           })}
         </Notice>
       )}
-      {schedule !== undefined && <TimerDisplay schedule={schedule} />}
+      {schedule !== undefined && <TimerDisplay renderedAt={renderedAt} schedule={schedule} />}
     </TimerLayout>
   );
 }
