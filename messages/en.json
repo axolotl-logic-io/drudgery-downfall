@@ -707,11 +707,10 @@
   "newGoal": {
     "open": "New goal",
     "title": "New goal",
-    "description": "A goal is something that you’re working toward. It holds the tasks, essays and reading lists that get you there.",
+    "description": "A goal is a concrete and achievable outcome you can work towards completing.",
     "cancel": "Cancel",
     "nameLabel": "Goal",
     "start": "Start goal",
-    "activeCount": "{count, number} of {max, number} goals are active.",
     "openGoals": "Go to your goals.",
     "invalid": "Check the goal’s name and try again.",
     "failed": "The goal couldn’t be started. Try again.",

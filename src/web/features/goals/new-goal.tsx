@@ -49,7 +49,7 @@ function StartingHabits(): JSX.Element {
   );
 }
 
-function NewGoalForm({ active }: { readonly active: number }): JSX.Element {
+function NewGoalForm(): JSX.Element {
   const t = useTranslations();
   const isHydrated = useIsHydrated();
   const [problem, setProblem] = useState<ShownProblem | undefined>();
@@ -110,10 +110,7 @@ function NewGoalForm({ active }: { readonly active: number }): JSX.Element {
       />
       <StartingHabits />
       {problem !== undefined && problem.field === undefined && <Alert>{problem.text}</Alert>}
-      <div className="flex flex-wrap items-center gap-2 border-t border-line-row pt-3">
-        <p className="min-w-0 grow text-sm text-muted">
-          {t("newGoal.activeCount", { count: active, max: ACTIVE_GOALS_MAX })}
-        </p>
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line-row pt-3">
         <Link href={GOALS_PATH} {...buttonAppearance({ variant: "secondary" })}>
           {t("newGoal.cancel")}
         </Link>
@@ -130,7 +127,7 @@ function NewGoal({ active }: { readonly active: number }): JSX.Element {
   return (
     <Stack gap={4}>
       <p className="max-w-prose text-muted">{t("newGoal.description")}</p>
-      {active < ACTIVE_GOALS_MAX && <NewGoalForm active={active} />}
+      {active < ACTIVE_GOALS_MAX && <NewGoalForm />}
       {active >= ACTIVE_GOALS_MAX && (
         <Notice>
           {t("goalStatus.limited", { max: ACTIVE_GOALS_MAX })}{" "}
