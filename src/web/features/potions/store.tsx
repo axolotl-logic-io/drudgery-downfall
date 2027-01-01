@@ -12,6 +12,8 @@ import { Card } from "@/web/base/card.tsx";
 import { Icon } from "@/web/base/icon.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { Heading } from "@/web/base/typography.tsx";
+import { HealthRow } from "@/web/features/health/health-row.tsx";
+import { VitalRows } from "@/web/features/health/vital-rows.tsx";
 import { OwnPotions } from "@/web/features/potions/own-potions.tsx";
 import { PotionShelf } from "@/web/features/potions/potion-shelf.tsx";
 
@@ -37,6 +39,9 @@ function Store({
         <Heading className="text-primary" id={satchelId}>
           {t("store.satchel")}
         </Heading>
+        <VitalRows>
+          <HealthRow health={health} />
+        </VitalRows>
         <OwnPotions health={health} potions={potions} />
         {skirmishCode !== undefined && (
           <Link href={skirmishPath(skirmishCode)} {...buttonAppearance({ variant: "secondary" })}>

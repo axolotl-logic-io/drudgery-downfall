@@ -610,7 +610,7 @@
       "vitals": {
         "name": "Health and experience",
         "type": "Vitals",
-        "shows": "Your health, and your circle of experience"
+        "shows": "Your health, your circle of experience, and the potions you carry"
       },
       "fight": {
         "name": "Fight",
@@ -633,7 +633,7 @@
         "shows": "How often you work on each item, and on which days"
       },
       "inbox": {
-        "name": "Inbox",
+        "name": "Menu",
         "type": "Items",
         "shows": "What’s scheduled for today and isn’t done yet"
       }
@@ -648,13 +648,13 @@
     "habitsKey": "A number shows how many times that day. A dot is a day you didn’t choose. Select a square to add another time."
   },
   "inbox": {
-    "empty": "Your Inbox is empty.",
+    "empty": "Your Menu is empty.",
     "snooze": "Snooze until tomorrow",
     "snoozeTask": "Snooze “{text}” until tomorrow",
     "snoozed": "Snoozed “{text}” until tomorrow.",
-    "unsnoozed": "“{text}” is back in your Inbox.",
+    "unsnoozed": "“{text}” is back in your Menu.",
     "unsnoozeAll": "Unsnooze all",
-    "failed": "The change to your Inbox couldn’t be saved. Try again.",
+    "failed": "The change to your Menu couldn’t be saved. Try again.",
     "unavailable": "That can’t be snoozed. It may have been removed, or its goal may not be active.",
     "unsnoozeItems": "Unsnooze {count, plural, one {# item} other {# items}}",
     "forToday": "{count, number} for today",
@@ -1006,11 +1006,6 @@
         "type": "Fight",
         "shows": "The monster, its hit points, and the prize"
       },
-      "tasks": {
-        "name": "Your Inbox",
-        "type": "Tasks",
-        "shows": "Your tasks for today, which only you can see"
-      },
       "fighters": {
         "name": "Fighters",
         "type": "People",
@@ -1020,11 +1015,6 @@
         "name": "Battle log",
         "type": "Log",
         "shows": "Damage, heals, and arrivals as they happen"
-      },
-      "vitals": {
-        "name": "Health and potions",
-        "type": "Vitals",
-        "shows": "Your health and the potions you carry"
       },
       "invite": {
         "name": "Invite",
@@ -1292,7 +1282,7 @@
       "monthly": "You’ve reached your aim for this month. You can still add another time."
     },
     "otherDay": "{weekday} isn’t one of its days, but you can still do it.",
-    "doneToday": "You’ve done it today. It comes back to your Inbox on its next day.",
+    "doneToday": "You’ve done it today. It comes back to your Menu on its next day.",
     "stillDue": "{weekday} is one of its days, and you haven’t reached your aim yet.",
     "everyTime": "Every time earns experience, deals damage and can drop gold, even past your aim.",
     "consistency": "Consistency"
@@ -1327,9 +1317,9 @@
       "weekly": "{times, number} this week",
       "monthly": "{times, number} this month"
     },
-    "never": "It never shows in your Inbox. You can still open it from its goal.",
+    "never": "It never shows in your Menu. You can still open it from its goal.",
     "everyDay": "any day",
-    "shows": "Shows in your Inbox on {days}, until {until}.",
+    "shows": "Shows in your Menu on {days}, until {until}.",
     "untilAim": {
       "daily": "you’ve done it {times, plural, one {once} other {# times}} that day",
       "weekly": "you’ve done it {times, plural, one {once} other {# times}} that week",

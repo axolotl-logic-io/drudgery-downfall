@@ -1,42 +1,37 @@
 import { useTranslations } from "next-intl";
 import type { JSX } from "react";
-import { MAX_HEALTH } from "@/data/features/health/health.ts";
-import type { Experience } from "@/domain/features/experience/experience.ts";
+import type { Activity } from "@/domain/features/health/health.ts";
 import { Icon } from "@/web/base/icon.tsx";
+import { Stack } from "@/web/base/stack.tsx";
 import { CircleProgress } from "@/web/features/experience/circle-progress.tsx";
-import { HealthMeter } from "@/web/features/health/health-meter.tsx";
+import { HealthRow } from "@/web/features/health/health-row.tsx";
 import { VitalLabel, VitalRows, VitalValue } from "@/web/features/health/vital-rows.tsx";
+import { OwnPotions } from "@/web/features/potions/own-potions.tsx";
 import { formatCount } from "@/web/shared/utils/count.ts";
 
+/** The reader's health, their experience, and the potions that they can use here. */
 function Vitals({
   health,
   experience,
-}: {
-  readonly health: number;
-  readonly experience: Experience;
-}): JSX.Element {
+  potions,
+}: Pick<Activity, "experience" | "health" | "potions">): JSX.Element {
   const t = useTranslations();
   return (
-    <VitalRows>
-      <VitalLabel>
-        <Icon name="heart" tone="health" />
-        {t("health.health")}
-      </VitalLabel>
-      <HealthMeter aria-label={t("health.health")} max={MAX_HEALTH} min={0} value={health} />
-      <VitalValue>
-        <strong className="text-health">{formatCount(health)}</strong>{" "}
-        <span className="text-muted">{t("health.outOf", { max: MAX_HEALTH })}</span>
-      </VitalValue>
-      <VitalLabel>
-        <Icon name="sparkle" tone="experience" />
-        {t("health.circle", { circle: experience.circle })}
-      </VitalLabel>
-      <CircleProgress experience={experience} />
-      <VitalValue>
-        <strong className="text-experience">{formatCount(experience.experience)}</strong>{" "}
-        <span className="text-muted">{t("health.experienceUnit")}</span>
-      </VitalValue>
-    </VitalRows>
+    <Stack gap={3}>
+      <VitalRows>
+        <HealthRow health={health} />
+        <VitalLabel>
+          <Icon name="sparkle" tone="experience" />
+          {t("health.circle", { circle: experience.circle })}
+        </VitalLabel>
+        <CircleProgress experience={experience} />
+        <VitalValue>
+          <strong className="text-experience">{formatCount(experience.experience)}</strong>{" "}
+          <span className="text-muted">{t("health.experienceUnit")}</span>
+        </VitalValue>
+      </VitalRows>
+      <OwnPotions health={health} potions={potions} />
+    </Stack>
   );
 }
 
