@@ -20,6 +20,7 @@ import { HOME_WIDGET } from "@/domain/features/home/home-pins.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
 import { experienceOf } from "@/rules/features/experience/experience.ts";
 import type { Home } from "@/server/features/home/home-reads.ts";
+import { HOME_PAGE } from "@/server/features/pins/widget-pins.ts";
 import { NO_EVENTS } from "@/shared/constants/experience.ts";
 
 const THIS_WEEK = new Date("2026-12-17T12:00:00Z");
@@ -165,10 +166,10 @@ const HOME: Home = {
   moveGoals: [THESIS, LIFE],
 };
 
-/** Home for someone who has no goals yet. */
+/** Home for a new account, which has no goals yet. */
 const NEW_HOME: Home = {
   ...EMPTY_HOME,
-  pins: HOME.pins,
+  pins: HOME_PAGE.initial,
   moveGoals: [],
 };
 
