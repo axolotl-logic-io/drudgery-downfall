@@ -4,7 +4,6 @@ import type { ValidateText } from "@/web/features/passages/task-editor.ts";
 
 interface TaskText {
   readonly text: string;
-  readonly setText: (text: string | ((current: string) => string)) => void;
   readonly invalid: string | undefined;
   readonly problem: string | undefined;
   readonly setProblem: Refuse;
@@ -44,7 +43,6 @@ function useTaskText(validate: ValidateText, initial = ""): TaskText {
   }
   return {
     text,
-    setText,
     invalid,
     problem,
     setProblem,

@@ -3,7 +3,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { type ComponentProps, type JSX, type ReactNode, type Ref, useId } from "react";
+import { type JSX, type ReactNode, useId } from "react";
 import { Button } from "@/web/base/button.tsx";
 import { Card, CardHeader } from "@/web/base/card.tsx";
 import { Icon } from "@/web/base/icon.tsx";
@@ -63,16 +63,12 @@ function PinnedCard<Id extends string>({
   as,
   leading,
   details,
-  tone,
-  ref,
   children,
 }: Omit<FolioPinProps<Id>, "pinned"> & {
   readonly href?: Route | undefined;
   readonly as: "h3" | "h4";
   readonly leading: ReactNode;
   readonly details?: ReactNode;
-  readonly tone?: ComponentProps<typeof Card>["tone"];
-  readonly ref?: Ref<HTMLElement> | undefined;
   readonly children: ReactNode;
 }): JSX.Element {
   const headingId = useId();
@@ -85,12 +81,7 @@ function PinnedCard<Id extends string>({
       </Link>
     );
   return (
-    <Card
-      aria-labelledby={headingId}
-      className="flex h-full min-w-0 flex-col"
-      tone={tone}
-      ref={ref}
-    >
+    <Card aria-labelledby={headingId} className="flex h-full min-w-0 flex-col">
       <CardHeader>
         <ReorderHandle id={id} text={name} />
         {leading}

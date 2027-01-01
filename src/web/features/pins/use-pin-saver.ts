@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useLayoutEffect, useOptimistic, useRef } from "react";
-import type { PinChange, PinEdge } from "@/domain/features/passages/passage-pin-layout.ts";
+import type { PinChange, PinEdge } from "@/domain/features/pins/pin-layout.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { useAction } from "@/web/shared/use-action.ts";

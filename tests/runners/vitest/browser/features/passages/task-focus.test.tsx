@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
+import { shownCollection } from "#tests/runners/vitest/browser/shared/goal-contents-test-kit.tsx";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import {
@@ -14,7 +15,6 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";
 
 const GOAL_ID = sampleGoalId();
 const TASKS = samplePassage({
@@ -24,14 +24,12 @@ const TASKS = samplePassage({
 const PASSPORT = "Renew the passport";
 const DENTIST = "Book the dentist";
 const INK = "Order printer ink";
-const STAMPS = "Buy stamps";
 const SAVED = savedWithHistory(GOAL_ID, TASKS.id, 1);
 
 const EVERY_TASK = [
   sampleTask({ id: sampleTaskId(), text: PASSPORT }),
   sampleTask({ id: sampleTaskId(), text: DENTIST }),
   sampleTask({ id: sampleTaskId(), text: INK, checkedOff: true }),
-  sampleTask({ id: sampleTaskId(), text: STAMPS, checkedOff: true }),
 ];
 
 function tasksOf(...texts: readonly string[]): readonly Task[] {
@@ -41,19 +39,11 @@ function tasksOf(...texts: readonly string[]): readonly Task[] {
 const TASKS_SHOWN = tasksOf(PASSPORT, DENTIST, INK);
 
 function shownPassage(contents: readonly Task[]): JSX.Element {
-  return (
-    <EditablePassage
-      view="page"
-      goalId={GOAL_ID}
-      passage={TASKS}
-      contents={contents}
-      moveGoals={[]}
-    />
-  );
+  return shownCollection({ goalId: GOAL_ID, passage: TASKS, contents });
 }
 
-function addBox(): Locator {
-  return page.getByRole(...named("textbox", t("taskWords.addTask")));
+function addButton(): Locator {
+  return page.getByRole(...named("button", t("taskWords.addTask")));
 }
 
 function row(text: string): Locator {
@@ -99,22 +89,10 @@ describe("focus after a task leaves its group", () => {
       focused: () => checkbox(PASSPORT),
     },
     {
-      name: "checking off the only open task focuses the add box",
+      name: "checking off the only open task focuses the button that adds one",
       contents: [DENTIST, INK],
       toggle: DENTIST,
-      focused: addBox,
-    },
-    {
-      name: "unchecking a task focuses the next checked-off task's checkbox",
-      contents: [PASSPORT, INK, STAMPS],
-      toggle: INK,
-      focused: () => checkbox(STAMPS),
-    },
-    {
-      name: "unchecking the only checked-off task focuses the add box",
-      contents: [PASSPORT, DENTIST, INK],
-      toggle: INK,
-      focused: addBox,
+      focused: addButton,
     },
   ])("$name", async ({ contents, toggle, focused }) => {
     const shown = tasksOf(...contents);
@@ -124,15 +102,13 @@ describe("focus after a task leaves its group", () => {
     await userEvent.keyboard(" ");
     await check.called;
 
-    await expect.element(checkbox(toggle)).toHaveFocus();
-
     check.answer(SAVED);
     await view.rerender(shownPassage(toggled(shown, toggle)));
 
     await expect.element(focused()).toHaveFocus();
   });
 
-  test("a refused check-off leaves focus on its checkbox", async () => {
+  test("a refused check-off shows the task again and leaves focus on the next one", async () => {
     const check = holdAction(vi.mocked(changeTaskAction));
     await renderInSite(shownPassage(TASKS_SHOWN));
     checkbox(PASSPORT).element().focus();
@@ -141,7 +117,8 @@ describe("focus after a task leaves its group", () => {
     check.answer({ kind: "problem" });
 
     await expect.element(page.getByText(t("passages.changeFailed"))).toBeVisible();
-    await expect.element(checkbox(PASSPORT)).toHaveFocus();
+    await expect.element(checkbox(PASSPORT)).not.toBeChecked();
+    await expect.element(checkbox(DENTIST)).toHaveFocus();
   });
 
   test("focus that the user moved while a check-off saves stays there", async () => {
@@ -150,28 +127,12 @@ describe("focus after a task leaves its group", () => {
     checkbox(PASSPORT).element().focus();
     await userEvent.keyboard(" ");
     await check.called;
-    addBox().element().focus();
+    addButton().element().focus();
     check.answer(SAVED);
     await view.rerender(shownPassage(toggled(TASKS_SHOWN, PASSPORT)));
 
-    await expect.element(checkbox(PASSPORT)).toBeChecked();
-    await expect.element(addBox()).toHaveFocus();
-  });
-
-  test("focus that the user moved while a new task saves stays there", async () => {
-    const add = holdAction(vi.mocked(changeTaskAction));
-    await renderInSite(shownPassage(TASKS_SHOWN));
-    await addBox().fill("Water the seedlings");
-    await userEvent.keyboard("{Enter}");
-    await add.called;
-
-    await expect.element(addBox()).toHaveFocus();
-
-    checkbox(PASSPORT).element().focus();
-    add.answer(SAVED);
-
-    await expect.element(addBox()).toHaveValue("");
-    await expect.element(checkbox(PASSPORT)).toHaveFocus();
+    await expect.element(row(PASSPORT)).not.toBeInTheDocument();
+    await expect.element(addButton()).toHaveFocus();
   });
 
   test("removing a task focuses the next task's checkbox", async () => {
@@ -186,7 +147,7 @@ describe("focus after a task leaves its group", () => {
     await expect.element(checkbox(DENTIST)).toHaveFocus();
   });
 
-  test("removing the only task focuses the add box", async () => {
+  test("removing the only task focuses the button that adds one", async () => {
     const remove = holdAction(vi.mocked(changeTaskAction));
     const view = await renderInSite(shownPassage(tasksOf(PASSPORT)));
     await removeFromMenu(PASSPORT);
@@ -195,7 +156,7 @@ describe("focus after a task leaves its group", () => {
     remove.answer(SAVED);
 
     await expect.element(row(PASSPORT)).not.toBeInTheDocument();
-    await expect.element(addBox()).toHaveFocus();
+    await expect.element(addButton()).toHaveFocus();
   });
 
   test("a refused removal gives focus back to the task's actions", async () => {

@@ -1,12 +1,8 @@
-import type {
-  PassagePin,
-  PinChange,
-  PinEdge,
-} from "@/domain/features/passages/passage-pin-layout.ts";
+import type { PinChange, PinEdge, SavedPin } from "@/domain/features/pins/pin-layout.ts";
 import { movedOrder } from "@/shared/moved-order.ts";
 
 /** Each pin has a row of its own, unless someone dragged it beside another. */
-function pinRows<Id extends string>(pins: readonly PassagePin<Id>[]): Id[][] {
+function pinRows<Id extends string>(pins: readonly SavedPin<Id>[]): Id[][] {
   const rows: Id[][] = [];
   let previousRow: number | null = null;
   for (const { id, row } of pins) {
@@ -22,11 +18,11 @@ function pinRows<Id extends string>(pins: readonly PassagePin<Id>[]): Id[][] {
 }
 
 function tilePin<Id extends string>(
-  pins: readonly PassagePin<Id>[],
+  pins: readonly SavedPin<Id>[],
   id: Id,
   target: Id,
   edge: PinEdge,
-): readonly PassagePin<Id>[] {
+): readonly SavedPin<Id>[] {
   const rows = pinRows(pins)
     .map((row) => row.filter((pin) => pin !== id))
     .filter((row) => row.length > 0);
@@ -52,9 +48,9 @@ function tilePin<Id extends string>(
 }
 
 function withPinChange<Id extends string>(
-  pins: readonly PassagePin<Id>[],
+  pins: readonly SavedPin<Id>[],
   change: PinChange<Id>,
-): readonly PassagePin<Id>[] {
+): readonly SavedPin<Id>[] {
   const from = pins.findIndex(({ id }) => id === change.id);
   const isPinned = from !== -1;
   if (change.kind === "pin") {

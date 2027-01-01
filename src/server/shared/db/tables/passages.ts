@@ -51,8 +51,6 @@ const passages = snakeCase.table(
       .array()
       .notNull()
       .default([...NO_DAYS]),
-    pinnedPosition: integer(),
-    pinnedRow: integer(),
   },
   (table) => [
     unique("passages_goal_id_id_unique").on(table.goalId, table.id),

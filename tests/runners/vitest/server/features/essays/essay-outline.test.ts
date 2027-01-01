@@ -137,10 +137,12 @@ describe("essay outline", () => {
       "Records",
       "Water rose a foot.",
     ]);
+    expect(restored.nodes.filter(({ parentId }) => parentId === null).map(nodeLabel)).toStrictEqual(
+      ["Floods"],
+    );
     await expect(summary()).resolves.toStrictEqual({
       words: 4,
       paragraphs: 1,
-      sections: ["Floods"],
     });
     await expect(readEssayTools(writer.id, address)).resolves.toMatchObject({
       paragraphCount: 1,

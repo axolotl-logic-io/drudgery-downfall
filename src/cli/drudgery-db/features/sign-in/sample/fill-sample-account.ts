@@ -5,12 +5,10 @@ import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { GOAL_NAME } from "@/domain/features/goals/goal-name.ts";
 import type { HomePin } from "@/domain/features/home/home-pins.ts";
-import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import { saveUserName } from "@/server/features/accounts/user-writes.ts";
 import { pinGoal } from "@/server/features/goals/goal-pin-writes.ts";
 import { changeGoalStatus, startGoal } from "@/server/features/goals/goal-writes.ts";
-import { pinPassage } from "@/server/features/passages/passage-pin-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { startSkirmish } from "@/server/features/skirmishes/skirmish-writes.ts";
 import { startCurrentTimer } from "@/server/features/timer/current-timer-writes.ts";
@@ -62,11 +60,6 @@ async function startSampleGoal(owner: User, sample: SampleGoal): Promise<GoalId>
   return started.id;
 }
 
-async function pin(owner: User, goalId: GoalId, passageId: PassageId): Promise<void> {
-  const pinned = await pinPassage(owner.id, goalId, passageId, true);
-  requireTestCondition(pinned.kind === "saved", "The collection was not pinned");
-}
-
 async function shareGoal(
   { clock, goalId, people: { owner, Mabel, Soos } }: FilledGoal,
   started: number,
@@ -105,18 +98,12 @@ async function fillSampleGoal(
   const { owner } = people;
   const goalId = await startSampleGoal(owner, sample);
   const filled = { clock, goalId, people, ended: sample.ended?.age };
-  const { tallies, today } = await fillSampleItems(filled, sample);
-  if (sample.showsTallies === true) {
-    await pin(owner, goalId, tallies);
-  }
-  await Array.fromAsync((sample.essays ?? []).entries(), async ([place, essay]) => {
-    const essayId = await fillSampleEssay(clock, owner, goalId, essay);
-    if (place === 0) {
-      await pin(owner, goalId, essayId);
-    }
-  });
+  const today = await fillSampleItems(filled, sample);
+  await Array.fromAsync(sample.essays ?? [], (essay) =>
+    fillSampleEssay(clock, owner, goalId, essay),
+  );
   if (sample.reading !== undefined) {
-    await pin(owner, goalId, await fillSampleReading(clock, owner, goalId, sample.reading));
+    await fillSampleReading(clock, owner, goalId, sample.reading);
   }
   if (sample.isShared === true) {
     await shareGoal(filled, sample.started);

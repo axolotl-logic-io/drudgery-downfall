@@ -15,8 +15,8 @@ import { FieldHint } from "@/web/base/field-hint.tsx";
 import { FormDialog } from "@/web/base/form-dialog.tsx";
 import { Alert, FormStatus } from "@/web/base/form-message.tsx";
 import { SegmentedChoice } from "@/web/base/segmented-choice.tsx";
+import { GoalLink } from "@/web/features/passages/goal-link.tsx";
 import { LabelField } from "@/web/features/passages/label-field.tsx";
-import { PassageLink } from "@/web/features/passages/passage-link.tsx";
 import type { Refuse, TaskDraft } from "@/web/features/passages/task-draft.ts";
 import { type ValidateText, validateLabel } from "@/web/features/passages/task-editor.ts";
 import { useTaskText } from "@/web/features/passages/use-task-text.ts";
@@ -46,7 +46,7 @@ function TaskFormDialog({
   defaultLabel = "",
   blocked = false,
   after,
-  passageHref,
+  goalHref,
   initiallyOpen = false,
   onClosed,
   cancelLabel,
@@ -74,7 +74,7 @@ function TaskFormDialog({
   readonly defaultLabel?: string | undefined;
   readonly blocked?: boolean;
   readonly after?: ReactNode;
-  readonly passageHref?: Route | undefined;
+  readonly goalHref?: Route | undefined;
   readonly initiallyOpen?: boolean;
   readonly cancelLabel: string;
   readonly submitLabel: string;
@@ -160,9 +160,9 @@ function TaskFormDialog({
             readOnly={busy}
           />
         )}
-        {passageHref !== undefined && (
-          <PassageLink
-            href={passageHref}
+        {goalHref !== undefined && (
+          <GoalLink
+            href={goalHref}
             text={initial}
             edited={
               text !== initial ||

@@ -66,20 +66,16 @@ function moveOutline<T extends OutlineNode & { readonly removal?: string | null 
 function outlineSummary(nodes: readonly OutlineNode[]): {
   readonly words: number;
   readonly paragraphs: number;
-  readonly sections: readonly string[];
 } {
   let words = 0;
   let paragraphs = 0;
-  const sections: string[] = [];
   for (const node of nodes) {
     if (node.kind === "paragraph") {
       words += wordCount(node.content);
       paragraphs += 1;
-    } else if (node.parentId === null) {
-      sections.push(node.name);
     }
   }
-  return { words, paragraphs, sections };
+  return { words, paragraphs };
 }
 
 export { moveOutline, outlineBranch, outlineChildren, outlineSummary };

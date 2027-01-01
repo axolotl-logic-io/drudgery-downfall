@@ -163,7 +163,6 @@
     "preparingDownload": "Preparing download…",
     "downloadFailed": "Couldn’t prepare the download. Try again.",
     "empty": "To start writing, select {paragraph} or {section} below.",
-    "pinnedEmpty": "To start writing, open this essay and select {paragraph} or {section}.",
     "lastEdited": "Last edited paragraph",
     "write": "Write",
     "paragraph": "+ Paragraph",
@@ -476,17 +475,10 @@
     "failed": "Your choices couldn’t be saved. Try again."
   },
   "goalOverview": {
-    "pinned": {
-      "title": "Pinned",
-      "none": "To show something here in full, select {button} next to it in {list}.",
-      "buried": "{count, number} buried",
-      "sections": "Sections"
-    },
     "pinAction": "Pin",
     "pin": "Pin {name}",
     "unpin": "Unpin {name}",
     "allPassages": {
-      "title": "All collections",
       "newPassage": "New essay or Zotero List",
       "made": "Created {passage}."
     },
@@ -517,9 +509,6 @@
       "back": "Back",
       "cancel": "Cancel",
       "loadingZotero": "Opening Zotero setup…"
-    },
-    "sizes": {
-      "openAndDone": "{open, number} open, {done, number} done"
     },
     "why": {
       "title": "Why this goal",
@@ -794,10 +783,6 @@
       "change": "You can rename or remove them later."
     }
   },
-  "passagePage": {
-    "add": "Add",
-    "added": "Added “{text}”."
-  },
   "passages": {
     "closeSettings": "Close settings",
     "save": "Save",
@@ -816,7 +801,6 @@
     "alreadyThere": "{checkedOff, select, true {“{text}” is already there, checked off.} other {“{text}” is already there.}}",
     "saveFailed": "The settings couldn’t be saved. Try again.",
     "removeFailed": "It couldn’t be removed. Try again.",
-    "pinFailed": "The change to what’s pinned couldn’t be saved. Try again.",
     "changeFailed": "The change couldn’t be saved. Try again.",
     "undo": "Undo",
     "toggle": "{checkedOff, select, true {Uncheck {text}} other {Check off {text}}}",
@@ -943,7 +927,6 @@
       "right": "Place to the right of “{text}”"
     },
     "reordered": "Order saved.",
-    "moved": "Move saved.",
     "failed": "The order couldn’t be saved. Try again."
   },
   "search": {
@@ -1252,7 +1235,6 @@
     "addTask": "Add tally",
     "editTask": "Edit tally",
     "removeTask": "Remove tally",
-    "empty": "To count something each day, write its name in {field} above, then select {button}.",
     "passageSize": "{count, plural, one {# tally} other {# tallies}}",
     "split": {
       "title": "Split tally",
@@ -1291,7 +1273,6 @@
     "addTask": "Add task",
     "editTask": "Edit task",
     "removeTask": "Remove task",
-    "empty": "To add a task, write it in {field} above, then select {button}.",
     "passageSize": "{count, number} open",
     "split": {
       "title": "Split task",
@@ -1439,7 +1420,6 @@
       "noMatch": "No references match “{text}”.",
       "empty": "To add references, add works to this collection in Zotero, then select {button} above.",
       "emptyShared": "To add references, add works to this collection in Zotero, then ask the list’s owner to sync it.",
-      "pinnedEmpty": "To add references, add works to this collection in Zotero, then open this list and select {button}.",
       "openInZotero": "Open in Zotero",
       "openInZoteroFor": "Open in Zotero: {entry}",
       "check": "Checkmark for {entry}",
@@ -1483,7 +1463,6 @@
     "addTask": "Add repeatable task",
     "editTask": "Edit task",
     "removeTask": "Remove task",
-    "empty": "To add a repeatable task, write it in {field} above, then select {button}.",
     "passageSize": "{count, plural, one {# task} other {# tasks}}",
     "split": {
       "title": "Split task",
@@ -1520,8 +1499,7 @@
     "unavailable": "This label is no longer available.",
     "nameProblem": "{problem, select, multiLine {Keep the label on one line.} tooLong {Use a shorter label, of at most {max, number} characters.} other {A label needs a name.}}",
     "nameTaken": "This goal already has a label named {name}.",
-    "failed": "The change to the label couldn’t be saved. Try again.",
-    "addIn": "Add to {name}"
+    "failed": "The change to the label couldn’t be saved. Try again."
   },
   "partMove": {
     "open": "Move to another goal",

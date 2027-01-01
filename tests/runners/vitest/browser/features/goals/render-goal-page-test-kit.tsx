@@ -23,7 +23,6 @@ async function setUpGoalPage(): Promise<void> {
   signInAs(SIGNED_IN_USER);
   mockGoalOverview({
     passages: [{ passage: PASSAGE, contents: [] }],
-    pinned: [PASSAGE],
   });
 }
 

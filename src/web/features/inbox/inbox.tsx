@@ -127,7 +127,7 @@ function Inbox({
         <TaskDialogs
           dialog={dialog.choice}
           passage={dialog.item.passage}
-          passageHref={goalPath(dialog.item.goal.id, dialog.item.passage.id)}
+          goalHref={goalPath(dialog.item.goal.id)}
           contents={NO_CONTENTS}
           goalId={dialog.item.goal.id}
           moveGoals={moveGoals}

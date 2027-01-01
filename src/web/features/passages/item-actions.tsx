@@ -59,15 +59,15 @@ function ItemActions({
     },
   };
   function remove(): void {
-    const collection = goalPath(goalId, passage.id);
+    const goalHref = goalPath(goalId);
     reportAsyncEventFailure(
       changes.runOn(
         passage.id,
         { kind: "remove", id: item.id },
         {
           onSaved: (saved: SavedPassageChange): void => {
-            announceSaved(collection, t(`${words}.taskRemoved`), saved);
-            router.replace(collection);
+            announceSaved(goalHref, t(`${words}.taskRemoved`), saved);
+            router.replace(goalHref);
           },
         },
       ),

@@ -1,19 +1,19 @@
 import { describe, expect, test } from "vitest";
 import { PASSAGE_ID, type PassageId } from "@/domain/features/passages/passage.ts";
-import type { PassagePin, PinEdge } from "@/domain/features/passages/passage-pin-layout.ts";
-import { pinRows, withPinChange } from "@/shared/features/passages/passage-pin-layout.ts";
+import type { PinEdge, SavedPin } from "@/domain/features/pins/pin-layout.ts";
+import { pinRows, withPinChange } from "@/shared/features/pins/pin-layout.ts";
 
 const TASKS = PASSAGE_ID.parse("1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d");
 const IDEAS = PASSAGE_ID.parse("2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e");
 const QUOTES = PASSAGE_ID.parse("3c4d5e6f-7a8b-4c9d-8e1f-2a3b4c5d6e7f");
 const DATES = PASSAGE_ID.parse("4d5e6f7a-8b9c-4d0e-9f2a-3b4c5d6e7f80");
 
-function pins(...ids: readonly PassageId[]): PassagePin[] {
+function pins(...ids: readonly PassageId[]): SavedPin<PassageId>[] {
   return ids.map((id) => ({ id, row: null }));
 }
 
-describe("the order of pinned passages before the server replies", () => {
-  test("pins a passage after the others", () => {
+describe("the order of pins before the server replies", () => {
+  test("adds a pin after the others", () => {
     expect(
       withPinChange(pins(TASKS, IDEAS), {
         kind: "pin",
@@ -23,7 +23,7 @@ describe("the order of pinned passages before the server replies", () => {
     ).toStrictEqual(pins(TASKS, IDEAS, QUOTES));
   });
 
-  test("unpins a passage and closes its gap", () => {
+  test("removes a pin and closes its gap", () => {
     expect(
       withPinChange(pins(TASKS, IDEAS, QUOTES), {
         kind: "pin",
@@ -40,7 +40,7 @@ describe("the order of pinned passages before the server replies", () => {
     expect(withPinChange(saved, { kind: "pin", id: QUOTES, pinned: false })).toBe(saved);
   });
 
-  test("moves a pinned passage to just before another", () => {
+  test("moves a pin to just before another", () => {
     expect(
       withPinChange(pins(TASKS, IDEAS, QUOTES), {
         kind: "move",
@@ -50,7 +50,7 @@ describe("the order of pinned passages before the server replies", () => {
     ).toStrictEqual(pins(QUOTES, TASKS, IDEAS));
   });
 
-  test("moves a pinned passage to the end when there is none after it", () => {
+  test("moves a pin to the end when there is none after it", () => {
     expect(
       withPinChange(pins(TASKS, IDEAS, QUOTES), {
         kind: "move",
@@ -68,7 +68,7 @@ describe("the order of pinned passages before the server replies", () => {
   });
 });
 
-describe("the rows of pinned passages", () => {
+describe("the rows of pins", () => {
   test("gives each passage its own row until someone places it beside another", () => {
     const stacked = pins(TASKS, IDEAS);
 
@@ -90,7 +90,7 @@ describe("the rows of pinned passages", () => {
   });
 });
 
-describe("a pinned passage dropped on an edge of another", () => {
+describe("a pin dropped on an edge of another", () => {
   test.for([
     { edge: "above", rows: [[QUOTES], [TASKS], [IDEAS], [DATES]] },
     { edge: "below", rows: [[TASKS], [QUOTES], [IDEAS], [DATES]] },

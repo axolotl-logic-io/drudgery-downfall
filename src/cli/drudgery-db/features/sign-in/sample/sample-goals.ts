@@ -18,7 +18,6 @@ const RACE: SampleGoal = {
     "Last winter I got out of breath on the stairs at work. I want to feel strong again, and I want to cross the finish line beside my sister in the spring.",
   started: 84,
   isPinned: true,
-  showsTallies: true,
   habits: [
     { text: MAKE_PROGRESS, hour: 18, phases: [{ from: 84, perDay: 0.7 }] },
     { text: MAKE_EASIER, hour: 21, phases: [{ from: 84, perDay: 0.4 }], today: 1 },
@@ -207,7 +206,6 @@ const GARDEN: SampleGoal = {
   motivation:
     "The corner lot was empty for years. We want every family on the street to have fresh vegetables, and a place to meet.",
   started: 70,
-  showsTallies: true,
   isShared: true,
   habits: [
     {

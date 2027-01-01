@@ -10,7 +10,6 @@ import { zoteroPassage } from "#tests/runners/vitest/shared/zotero/reference-tes
 import { sampleTask } from "#tests/shared/passage-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
-import { LABEL_ID } from "@/domain/features/passages/label.ts";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { GoalSection } from "@/server/features/goals/goal-page-reads.ts";
@@ -34,8 +33,9 @@ const CHORES: Passage = {
 const RIVERS: Passage = { ...CHORES, name: "Rivers", type: "essay" };
 
 const OVERVIEW: GoalSection = {
-  kind: "overview",
-  folio: { passages: [], pins: [], tallies: undefined },
+  kind: "contents",
+  folio: { passages: [], tallies: undefined },
+  habits: { goal: { id: MORNINGS_ID, name: "Mornings" }, today: "2026-12-18", habits: [] },
   moveGoals: [],
 };
 const WORD_GOAL = 2000;
@@ -184,32 +184,18 @@ describe("header breadcrumbs", () => {
     });
   });
 
-  test("a collection's crumb is under its goal, and carries the goal's labels", async () => {
-    const labels = [{ id: LABEL_ID.parse(crypto.randomUUID()), name: "Studio", position: 0 }];
-    openMornings({
-      kind: "list",
-      passage: CHORES,
-      contents: [],
-      moveGoals: [{ ...REST, id: MORNINGS_ID, name: "Mornings", sharing: PRIVATE, labels }],
-    });
+  test("an old address of a collection has its goal's trail", async () => {
+    openMornings({ kind: "collection" });
 
     await expect(trailAt(["goals", MORNINGS_ID, CHORES.id])).resolves.toStrictEqual([
       HOME,
       GOALS,
-      { label: "Mornings", href: `/goals/${MORNINGS_ID}` },
-      {
-        label: t("passages.kinds.task"),
-        passage: { id: CHORES.id, settings: { goalId: MORNINGS_ID, labels } },
-      },
+      { label: "Mornings", overview: MORNINGS },
     ]);
-    expect(reads.readGoalPage).toHaveBeenCalledWith(MEMBER.id, MORNINGS_ID, {
-      section: CHORES.id,
-      citing: false,
-    });
   });
 
   test("a missing passage's trail ends at its goal's Overview", async () => {
-    openMornings({ kind: "missing", labelCollection: null, movedTo: null });
+    openMornings({ kind: "missing", movedTo: null });
 
     await expect(trailAt(["goals", MORNINGS_ID, CHORES.id])).resolves.toStrictEqual([
       HOME,
@@ -310,6 +296,27 @@ describe("header breadcrumbs", () => {
     ]);
   });
 
+  test("the History page sits under its goal", async () => {
+    openMornings({
+      kind: "history",
+      history: {
+        goalId: MORNINGS_ID,
+        today: "2026-12-18",
+        habits: [],
+        tallies: [],
+        writing: [],
+        finished: [],
+      },
+    });
+
+    await expect(trailAt(["goals", MORNINGS_ID, "history"])).resolves.toStrictEqual([
+      HOME,
+      GOALS,
+      { label: "Mornings", href: `/goals/${MORNINGS_ID}` },
+      { label: t("goalHistory.title") },
+    ]);
+  });
+
   test.each([
     { name: t("essay.export"), query: { export: "1" } },
     { name: t("essay.paragraphHeading"), query: { paragraph: PARAGRAPH.id } },
@@ -343,7 +350,7 @@ describe("header breadcrumbs", () => {
     await expect(trailAt(["missing"])).resolves.toStrictEqual([]);
   });
 
-  test("an item sits under its collection", async () => {
+  test("an item sits under its goal", async () => {
     openMornings({
       kind: "item",
       passage: CHORES,
@@ -357,7 +364,6 @@ describe("header breadcrumbs", () => {
       HOME,
       GOALS,
       { label: "Mornings", href: `/goals/${MORNINGS_ID}` },
-      { label: t("passages.kinds.task"), href: `/goals/${MORNINGS_ID}/${CHORES.id}` },
       { label: "Sweep the hall" },
     ]);
   });

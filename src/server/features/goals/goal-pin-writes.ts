@@ -1,6 +1,6 @@
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
-import type { PinEdge } from "@/domain/features/passages/passage-pin-layout.ts";
+import type { PinEdge } from "@/domain/features/pins/pin-layout.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import type { PinResult } from "@/domain/shared/pins.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
@@ -13,7 +13,7 @@ import { saveChange } from "@/server/shared/db/save-change.ts";
 import { goalPins } from "@/server/shared/db/tables/goal-pins.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
-import { withPinChange } from "@/shared/features/passages/passage-pin-layout.ts";
+import { withPinChange } from "@/shared/features/pins/pin-layout.ts";
 
 interface GoalPinPlacement {
   readonly goalId: GoalId;

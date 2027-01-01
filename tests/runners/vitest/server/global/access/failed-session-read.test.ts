@@ -12,7 +12,6 @@ import {
 } from "@/actions/features/goals/goal-pin-actions.ts";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
-import { changePassagePinAction } from "@/actions/features/passages/passage-pin-actions.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import {
   listQuickAddGoalsAction,
@@ -87,11 +86,6 @@ describe("a session that can't be read", () => {
       "a fight",
       (): Promise<ActionResult> =>
         changeSkirmishAction(sentRequest({ kind: "flee", skirmish: ID })),
-    ],
-    [
-      "a passage pin",
-      (): Promise<ActionResult> =>
-        changePassagePinAction(sentRequest({ goalId: ID, change: { ...PIN, id: ID } })),
     ],
     [
       "a task",

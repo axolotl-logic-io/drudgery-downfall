@@ -5,8 +5,6 @@ import type { Transaction } from "@/server/shared/db/client.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { LIST_PASSAGE_KINDS } from "@/shared/constants/passages.ts";
 
-const PINNED_AT_FIRST: ReadonlySet<string> = new Set(["habit", "task"]);
-
 /**
  * Gives a new goal its collections and its first habits. The person didn't
  * add those habits, so they earn nothing. The goal's next task number must
@@ -22,15 +20,11 @@ async function fillNewGoal(
     task: PASSAGE_ID.parse(crypto.randomUUID()),
     tally: PASSAGE_ID.parse(crypto.randomUUID()),
   } satisfies Record<(typeof LIST_PASSAGE_KINDS)[number], PassageId>;
-  const collections = tx.insert(passages).values(
-    LIST_PASSAGE_KINDS.map((type, position) => ({
-      id: ids[type],
-      goalId,
-      type,
-      position,
-      pinnedPosition: PINNED_AT_FIRST.has(type) ? position : null,
-    })),
-  );
+  const collections = tx
+    .insert(passages)
+    .values(
+      LIST_PASSAGE_KINDS.map((type, position) => ({ id: ids[type], goalId, type, position })),
+    );
   if (habits.length === 0) {
     await collections;
     return;

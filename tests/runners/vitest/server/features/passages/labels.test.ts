@@ -174,6 +174,15 @@ describe("the address that a label had as a list of its own", () => {
     await expect(redirectOf(() => openPage(goalId, studio.id))).resolves.toBe(goalPath(goalId));
   });
 
+  test("leads a member to the goal too", async () => {
+    const { owner, goalId, studio } = await labelledHabits();
+    const member = await testUser();
+    await addMember(owner, goalId, member);
+    await signIn(member);
+
+    await expect(redirectOf(() => openPage(goalId, studio.id))).resolves.toBe(goalPath(goalId));
+  });
+
   test("shows the goal itself once the label is removed", async () => {
     const { owner, goalId, studio } = await labelledHabits();
     await removeLabel(owner.id, { goalId, labelId: studio.id });

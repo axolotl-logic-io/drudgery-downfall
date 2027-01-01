@@ -18,7 +18,6 @@ import type { Goal } from "@/domain/features/goals/goal.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import { addEssay, moveEssay } from "@/server/features/essays/essay-settings-writes.ts";
 import { changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
-import { pinPassage } from "@/server/features/passages/passage-pin-writes.ts";
 import { moveZoteroPassage } from "@/server/features/zotero/zotero-passage-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
@@ -100,10 +99,9 @@ describe("moving an essay to another goal", () => {
     await expect(lastIn(owner, origin.id)).resolves.toBe(essay.essayId);
   });
 
-  test("puts it last and unpinned, with its text and what it earned", async () => {
+  test("puts it last, with its text and what it earned", async () => {
     const { owner, address: essay } = await sharedEssay("The river rose a foot. ".repeat(30));
     const destination = await testData(owner).goal("Garden");
-    await pinPassage(owner.id, essay.goalId, essay.essayId, true);
     const before = await readEssayOutline(owner.id, essay);
 
     expect(before.nodes).not.toHaveLength(0);
@@ -126,9 +124,7 @@ describe("moving an essay to another goal", () => {
     ).resolves.toStrictEqual(before);
     await expect(
       getDb().select().from(passages).where(eq(passages.id, essay.essayId)),
-    ).resolves.toMatchObject([
-      { goalId: destination.id, position: 3, pinnedPosition: null, pinnedRow: null },
-    ]);
+    ).resolves.toMatchObject([{ goalId: destination.id, position: 3 }]);
     await expect(eventGoals()).resolves.toStrictEqual(written.map(() => destination.id));
   });
 

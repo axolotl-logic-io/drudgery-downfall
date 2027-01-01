@@ -18,10 +18,9 @@ function TaskDialog({
   task,
   passage,
   other,
-  passageHref,
+  goalHref,
   contents,
   labels,
-  label = null,
   onSave,
   finalFocus,
   onClosed,
@@ -32,13 +31,11 @@ function TaskDialog({
   readonly other?:
     | { readonly passage: Passage; readonly contents?: readonly Task[] | undefined }
     | undefined;
-  /** Left out on the passage's own page. */
-  readonly passageHref?: ComponentProps<typeof TaskFormDialog>["passageHref"];
+  /** Left out on the goal's own page. */
+  readonly goalHref?: ComponentProps<typeof TaskFormDialog>["goalHref"];
   readonly contents: readonly Task[];
   /** The labels to choose from for an item that exists. A new one has no label field. */
   readonly labels?: readonly Label[] | undefined;
-  /** The label that a new item gets. */
-  readonly label?: string | null | undefined;
   readonly onSave: PassageChanges["runOn"];
   readonly finalFocus: () => boolean;
   readonly onClosed: () => void;
@@ -51,7 +48,7 @@ function TaskDialog({
   let submitLabel: string = t("goalOverview.adder.add");
   let busyLabel: string = t("goalOverview.adder.adding");
   let initialSchedule = firstSchedule(type);
-  let initialLabel = label;
+  let initialLabel: string | null = null;
   if (task !== undefined) {
     title = t(`${words}.editTask`);
     submitLabel = t("passages.saveEdit");
@@ -90,12 +87,7 @@ function TaskDialog({
   }
   function changeOf({ text, kind, schedule, label: chosen }: TaskDraft): TaskChange | undefined {
     if (task === undefined) {
-      return {
-        kind: "add",
-        text,
-        ...(chosen !== null && { label: chosen }),
-        schedule,
-      };
+      return { kind: "add", text, schedule };
     }
     const hasScheduleChanged = !isSameSchedule(schedule, initialSchedule);
     const hasLabelChanged = chosen !== initialLabel;
@@ -122,7 +114,7 @@ function TaskDialog({
       onClosed={onClosed}
       label={t(`${words}.task`)}
       initial={initial}
-      passageHref={task === undefined ? undefined : passageHref}
+      goalHref={task === undefined ? undefined : goalHref}
       validate={validate}
       onSave={(draft: TaskDraft, refuse: Refuse): Promise<boolean> => {
         const change = changeOf(draft);

@@ -271,17 +271,17 @@ describe("an item's page", () => {
     },
   );
 
-  test("its removal opens the collection, which can undo it", async () => {
+  test("its removal opens the goal, which can undo it", async () => {
     vi.mocked(changeTaskAction).mockResolvedValueOnce(savedWithHistory(HERE.id, TASKS.id, 1));
-    const collection = goalPath(HERE.id, TASKS.id);
+    const goal = goalPath(HERE.id);
     await renderInSite(passport());
     await button(t("taskWords.removeTask")).click();
 
     await vi.waitFor(() => {
-      expect(replace).toHaveBeenCalledWith(collection);
+      expect(replace).toHaveBeenCalledWith(goal);
     });
 
-    usePathname.mockReturnValue(collection);
+    usePathname.mockReturnValue(goal);
     await renderInSite(<PassageArrival />);
 
     await expect.element(page.getByText(t("taskWords.taskRemoved"))).toBeVisible();

@@ -80,8 +80,6 @@ interface SampleGoal {
     readonly age: number;
   };
   readonly isPinned?: boolean;
-  /** Whether the goal shows its tallies, which aren't pinned at first. */
-  readonly showsTallies?: boolean;
   /** Whether Mabel and Soos share it, and Wendy has an invitation. */
   readonly isShared?: boolean;
   readonly habits: readonly SampleHabit[];

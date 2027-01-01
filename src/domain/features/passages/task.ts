@@ -48,7 +48,6 @@ const TASK_CHANGE = z.discriminatedUnion("kind", [
     id: TASK_ID,
     destination: PASSAGE_ID,
     destinationGoal: GOAL_ID.optional(),
-    before: TASK_ID.optional(),
   }),
   z.object({
     kind: z.literal("place"),

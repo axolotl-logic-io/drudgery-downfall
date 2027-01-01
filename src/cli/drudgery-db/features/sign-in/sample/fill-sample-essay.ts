@@ -9,7 +9,6 @@ import {
   zoteroUsername,
 } from "#tests/shared/zotero/zotero-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import { addEssayNote } from "@/server/features/essays/essay-note-writes.ts";
 import { changeEssay } from "@/server/features/essays/essay-settings-writes.ts";
@@ -34,7 +33,7 @@ async function fillSampleEssay(
   owner: User,
   goalId: GoalId,
   { name, days, wordGoal, pace, notes, sections }: SampleEssay,
-): Promise<PassageId> {
+): Promise<void> {
   const address = await testEssay(owner.id, goalId, name, days);
   await changeEssay(owner.id, address, { name, wordGoal });
   const count = sections.reduce((sum, { paragraphs }) => sum + paragraphs.length, 0);
@@ -73,7 +72,6 @@ async function fillSampleEssay(
     });
   });
   await Array.fromAsync(notes, (note) => addEssayNote(owner.id, address, note));
-  return address.essayId;
 }
 
 async function addZoteroBooks(
@@ -100,7 +98,7 @@ async function fillSampleReading(
   owner: User,
   goalId: GoalId,
   { collection, days, books }: SampleReading,
-): Promise<PassageId> {
+): Promise<void> {
   const username = zoteroUsername();
   await connectZotero(owner, username);
   const { collectionKey, itemKeys } = await addZoteroBooks(username, { collection, books });
@@ -117,7 +115,6 @@ async function fillSampleReading(
         );
     }
   });
-  return passageId;
 }
 
 export { fillSampleEssay, fillSampleReading };

@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
+import { shownCollection } from "#tests/runners/vitest/browser/shared/goal-contents-test-kit.tsx";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { inPageFrame } from "#tests/runners/vitest/browser/shared/page-frame-test-kit.tsx";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
@@ -14,12 +15,10 @@ import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-cha
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { containing, named } from "#tests/shared/stable/named.ts";
+import { named } from "#tests/shared/stable/named.ts";
 import { smallTargets } from "#tests/shared/touch-targets-test-kit.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
-import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";
 
 const GOAL_ID = sampleGoalId();
 const TASKS = samplePassage({
@@ -35,7 +34,6 @@ const PASSPORT = "Renew the passport";
 const DENTIST = "Book the dentist";
 const INK = "Order printer ink";
 const ANOTHER_PAGE = "Another page";
-const bankAdded = page.getByText(t("passagePage.added", { text: "Call the bank" }));
 
 const TASKS_SHOWN = [PASSPORT, DENTIST, INK].map((text, index) =>
   sampleTask({
@@ -47,25 +45,22 @@ const TASKS_SHOWN = [PASSPORT, DENTIST, INK].map((text, index) =>
 );
 
 function shownPassage(contents: readonly Task[]): JSX.Element {
-  return (
-    <EditablePassage
-      view="page"
-      goalId={GOAL_ID}
-      passage={TASKS}
-      contents={contents}
-      moveGoals={[
-        {
-          id: GOAL_ID,
-          name: "Travel",
-          active: true,
-          sharing: { kind: "private" },
-          nextTaskNumber: 4,
-          passages: [TASKS, HABITS],
-          labels: [],
-        },
-      ]}
-    />
-  );
+  return shownCollection({
+    goalId: GOAL_ID,
+    passage: TASKS,
+    contents,
+    moveGoals: [
+      {
+        id: GOAL_ID,
+        name: "Travel",
+        active: true,
+        sharing: { kind: "private" },
+        nextTaskNumber: 4,
+        passages: [TASKS, HABITS],
+        labels: [],
+      },
+    ],
+  });
 }
 
 async function renderPage(): Promise<void> {
@@ -80,15 +75,11 @@ function rowId(text: string): Task["id"] {
   return shown.id;
 }
 
-function addBox(): Locator {
-  return page.getByRole(...named("textbox", t("taskWords.addTask")));
-}
-
 function row(text: string): Locator {
   return page.getByRole("listitem").filter({ hasText: text });
 }
 
-describe("a passage's page", () => {
+describe("the one-off tasks of a goal", () => {
   test("arrow keys reorder a task and leave focus on its handle", async () => {
     const place = holdAction(vi.mocked(changeTaskAction));
     const view = await renderInSite(shownPassage(TASKS_SHOWN));
@@ -136,40 +127,6 @@ describe("a passage's page", () => {
     await expect.element(handle).toHaveFocus();
   });
 
-  test("adds the text as a new task on Enter and empties the box", async () => {
-    const add = holdAction(vi.mocked(changeTaskAction));
-    await renderPage();
-    await addBox().fill("Call the bank");
-    await userEvent.keyboard("{Enter}");
-
-    await expect(add.called).resolves.toStrictEqual([
-      {
-        goalId: GOAL_ID,
-        passageId: TASKS.id,
-        change: { kind: "add", text: "Call the bank" },
-      },
-    ]);
-    expect(changeTaskAction).toHaveBeenCalledTimes(1);
-
-    add.answer(savedWithHistory(GOAL_ID, TASKS.id, 1));
-
-    await expect.element(addBox()).toHaveValue("");
-    await expect.element(bankAdded).toBeVisible();
-  });
-
-  test("keeps a task typed while the one before it saves", async () => {
-    const add = holdAction(vi.mocked(changeTaskAction));
-    await renderPage();
-    await addBox().fill("Call the bank");
-    await userEvent.keyboard("{Enter}");
-    await add.called;
-    await addBox().fill("Water the plants");
-    add.answer(savedWithHistory(GOAL_ID, TASKS.id, 1));
-
-    await expect.element(bankAdded).toBeVisible();
-    await expect.element(addBox()).toHaveValue("Water the plants");
-  });
-
   test("a second press while an edit saves sends nothing", async () => {
     const edit = holdAction(vi.mocked(changeTaskAction));
     await renderPage();
@@ -188,18 +145,18 @@ describe("a passage's page", () => {
     expect(changeTaskAction).toHaveBeenCalledTimes(1);
   });
 
-  test("tells the user that Undo undid the change after they leave the passage", async () => {
+  test("tells the user that Undo undid the change after they leave the goal", async () => {
     vi.mocked(changeTaskAction).mockResolvedValueOnce(savedWithHistory(GOAL_ID, TASKS.id, 1));
     const view = await renderInSite(shownPassage(TASKS_SHOWN));
-    await addBox().fill("Call the bank");
-    await userEvent.keyboard("{Enter}");
+    await page.getByRole(...named("button", t("passages.actions", { text: DENTIST }))).click();
+    await page.getByRole(...named("menuitem", t("taskWords.removeTask"))).click();
     const undo = page.getByRole(...named("button", t("passages.undo")));
 
     await expect.element(undo).toBeVisible();
 
     await view.rerender(<p>{ANOTHER_PAGE}</p>);
 
-    await expect.element(addBox()).not.toBeInTheDocument();
+    await expect.element(row(DENTIST)).not.toBeInTheDocument();
 
     const undone = holdAction(vi.mocked(changeTaskAction));
     await undo.click();
@@ -207,55 +164,6 @@ describe("a passage's page", () => {
     undone.answer({ kind: "saved" });
 
     await expect.element(page.getByText(t("passages.undoneChange"))).toBeVisible();
-  });
-
-  test("keeps the whole of a text that is too long, and says what the limit is", async () => {
-    await renderPage();
-    const text = "a".repeat(TASK_LINE_MAX + 1);
-    await addBox().fill(text);
-    await userEvent.keyboard("{Enter}");
-
-    await expect
-      .element(addBox())
-      .toHaveAccessibleDescription(containing(t("passages.invalidText", { max: TASK_LINE_MAX })));
-    await expect.element(addBox()).toHaveValue(text);
-  });
-
-  test("refuses a task the passage already has, says why and keeps the text", async () => {
-    await renderPage();
-    await addBox().fill(DENTIST);
-    await userEvent.keyboard("{Enter}");
-
-    await expect.element(page.getByRole("alert")).toHaveTextContent(
-      t("goalOverview.adder.already", {
-        checkedOff: "false",
-        text: DENTIST,
-      }),
-    );
-    await expect.element(addBox()).toHaveValue(DENTIST);
-    expect(changeTaskAction).not.toHaveBeenCalled();
-  });
-
-  test("a task that the server refuses keeps its text, with the reason on its field until the next try", async () => {
-    const reason = "The goal is deleted. Restore it, then try again.";
-    vi.mocked(changeTaskAction).mockResolvedValueOnce({
-      kind: "problem",
-      text: reason,
-    });
-    await renderPage();
-    await addBox().fill("Call the bank");
-    await userEvent.keyboard("{Enter}");
-
-    await expect.element(addBox()).toHaveAccessibleDescription(reason);
-    await expect.element(addBox()).toBeInvalid();
-    await expect.element(addBox()).toHaveValue("Call the bank");
-    expect(page.getByText(reason).elements()).toHaveLength(1);
-
-    vi.mocked(changeTaskAction).mockResolvedValueOnce(savedWithHistory(GOAL_ID, TASKS.id, 1));
-    await userEvent.keyboard("{Enter}");
-
-    await expect.element(addBox()).toHaveValue("");
-    await expect.element(addBox()).toBeValid();
   });
 
   test("a task's handle and menu stay beside its text on the narrowest phone", async () => {

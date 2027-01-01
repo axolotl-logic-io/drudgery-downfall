@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
+import { shownCollection } from "#tests/runners/vitest/browser/shared/goal-contents-test-kit.tsx";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { sampleGoalId } from "#tests/runners/vitest/shared/id-test-kit.ts";
@@ -18,7 +19,6 @@ import {
   AMOUNT_WHOLE_DIGITS,
   TALLY_DAYS,
 } from "@/shared/constants/tallies.ts";
-import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";
 import { GoalCardTasks } from "@/web/features/passages/goal-card-tasks.tsx";
 import { BOOKS, TALLY_GOAL, TALLY_PASSAGE_ID, WORDS, WORDS_ID } from "./tally-goal-samples.ts";
 
@@ -52,23 +52,14 @@ async function renderOnGoals(): Promise<void> {
 }
 
 function shownPassage(contents: readonly Task[]): JSX.Element {
-  return (
-    <EditablePassage
-      view="page"
-      goalId={GOAL_ID}
-      passage={PASSAGE}
-      contents={contents}
-      moveGoals={[]}
-      tallies={TALLY_GOAL}
-    />
-  );
+  return shownCollection({ goalId: GOAL_ID, passage: PASSAGE, contents, tallies: TALLY_GOAL });
 }
 
 async function renderPassage(): Promise<void> {
   await renderInSite(shownPassage(CONTENTS));
 }
 
-describe("a tally passage", () => {
+describe("the tallies of a goal", () => {
   test("each tally is a card with today's total, its last seven days and its total", async () => {
     await renderPassage();
 
@@ -97,9 +88,7 @@ describe("a tally passage", () => {
   test("the page, a tally's menu and its dialogs call it a tally", async () => {
     vi.mocked(changeTaskAction).mockResolvedValueOnce({ kind: "saved" });
     await renderPassage();
-    await expect
-      .element(page.getByRole(...named("textbox", t("tallyWords.addTask"))))
-      .toBeVisible();
+    await expect.element(page.getByRole(...named("button", t("tallyWords.addTask")))).toBeVisible();
 
     const actions = card(WORDS).getByRole(
       ...named("button", t("passages.actions", { text: WORDS })),

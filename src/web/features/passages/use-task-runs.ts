@@ -14,7 +14,6 @@ interface TaskRuns {
   readonly tasks: readonly Task[];
   readonly run: (change: TaskChange, refuse?: Refuse) => Promise<boolean>;
   readonly place: (id: string, before: string | undefined) => Promise<boolean>;
-  readonly transfer: (id: string, to: string, before: string | undefined) => Promise<boolean>;
 }
 
 function useTaskRuns({
@@ -22,19 +21,17 @@ function useTaskRuns({
   contents,
   runOn,
   isCard,
-  sectionRef,
   fallback,
 }: {
   readonly passage: Passage;
   readonly contents: readonly Task[];
   readonly runOn: PassageChanges["runOn"];
   readonly isCard: boolean;
-  readonly sectionRef: RefObject<HTMLElement | null>;
-  readonly fallback: RefObject<HTMLElement | null>;
+  readonly fallback: RefObject<HTMLElement | null> | undefined;
 }): TaskRuns {
   const t = useTranslations();
   const [tasks, showCheck] = useOptimistic(contents, withCheck<Task>);
-  const keepFocus = useKeptFocus(() => fallback.current ?? sectionRef.current);
+  const keepFocus = useKeptFocus(() => fallback?.current ?? null);
   function didRun(change: TaskChange, refuse?: Refuse): Promise<boolean> {
     keepFocus(change);
     const status = changeStatus(t, change, passage.type);
@@ -61,8 +58,6 @@ function useTaskRuns({
     run: didRun,
     place: (id: string, before: string | undefined): Promise<boolean> =>
       didRunParsed({ kind: "place", id, before }),
-    transfer: (id: string, to: string, before: string | undefined): Promise<boolean> =>
-      didRunParsed({ kind: "move", id, destination: to, before }),
   };
 }
 

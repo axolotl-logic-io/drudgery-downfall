@@ -114,14 +114,14 @@ async function moveTask(
   { goalId, passageId }: PassageAddress,
   change: ChangeOf<"move"> & Partial<Pick<ChangeOf<"edit">, "text" | "label">>,
 ): Promise<RefusedChange | DuplicateTask | SavedChange> {
-  const { id, before } = change;
+  const { id } = change;
   const move = {
     source: goalId,
     destination: change.destinationGoal ?? goalId,
   };
   const task = sql`(tasks.id = ${id} and tasks.passage_id = ${passageId})`;
   const target = sql`(select id from target)`;
-  const { anchor, position } = placeBefore(target, before);
+  const { anchor, position } = placeBefore(target, undefined);
   const locked = await lockRelocation(tx, user, { ...move, tasks: task }, { needsActive: true });
   if (locked !== "locked") {
     return locked;

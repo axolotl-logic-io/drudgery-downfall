@@ -2,9 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { type ComponentProps, type JSX, type ReactNode, useId } from "react";
-import type { PassagePin, PinChange } from "@/domain/features/passages/passage-pin-layout.ts";
+import type { PinChange, SavedPin } from "@/domain/features/pins/pin-layout.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
-import { pinRows, withPinChange } from "@/shared/features/passages/passage-pin-layout.ts";
+import { pinRows, withPinChange } from "@/shared/features/pins/pin-layout.ts";
 import { Card, CardBody } from "@/web/base/card.tsx";
 import { FolioSection } from "@/web/base/folio-section.tsx";
 import { Icon } from "@/web/base/icon.tsx";
@@ -38,7 +38,7 @@ function WidgetPins<Id extends string>({
   failed,
 }: {
   readonly page: string;
-  readonly savedPins: readonly PassagePin<Id>[];
+  readonly savedPins: readonly SavedPin<Id>[];
   readonly widgets: readonly PinnableWidget<Id>[];
   readonly changePin: (change: PinChange<Id>) => Promise<ActionResult>;
   readonly failed: string;

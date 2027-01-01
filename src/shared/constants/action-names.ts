@@ -18,9 +18,6 @@ const ACTION_NAMES = [
   "goal.unpin",
   "goal.move-pin",
   "goal.choose-shown-collections",
-  "collection.pin",
-  "collection.unpin",
-  "collection.move-pin",
   "label.rename",
   "label.remove",
   "task.add",
@@ -85,6 +82,10 @@ const ACTION_NAMES = [
   // Rows from before Prioritize was removed hold these two.
   "account.change-prioritize",
   "priority.rate-pair",
+  // Rows from before pins in a goal were removed hold these three.
+  "collection.pin",
+  "collection.unpin",
+  "collection.move-pin",
 ] as const;
 
 // Only the browser sees these, so it reports them itself.

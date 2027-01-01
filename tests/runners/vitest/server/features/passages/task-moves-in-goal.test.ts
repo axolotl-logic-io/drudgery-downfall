@@ -4,7 +4,7 @@ import { testData, testEssay } from "#tests/shared/test-database/data-test-kit.t
 import { readTasksNow, startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
-import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
+import type { Task } from "@/domain/features/passages/task.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { EVERY_DAY } from "@/shared/constants/schedules.ts";
 import { checkedNumbers, counts, tasksOf } from "./relocation-test-kit.ts";
@@ -45,34 +45,12 @@ async function tasksAndHabits(): Promise<{
 }
 
 describe("moving a task to another collection of its goal", () => {
-  test("puts it just before the task it was dropped on", async () => {
+  test("puts it at the end", async () => {
     const { change, order, tasks, habits, task, speak, save } = await tasksAndHabits();
 
-    const moved = await change(tasks.id, {
-      kind: "move",
-      id: task.id,
-      destination: habits.id,
-      before: save.id,
-    });
-    requireTestCondition(moved.kind === "saved", "The task was moved");
-
-    await expect(order(habits.id)).resolves.toStrictEqual([speak.id, task.id, save.id]);
-  });
-
-  test("puts it at the end when the task it was dropped on isn't in that collection", async () => {
-    const { change, order, tasks, habits, task, speak, save } = await tasksAndHabits();
-    await change(tasks.id, { kind: "add", text: "Renew the passport" });
-    const [, passport] = await order(tasks.id);
-    requireTestCondition(passport !== undefined, "Tasks has a second task");
-
-    const moved = await change(tasks.id, {
-      kind: "move",
-      id: task.id,
-      destination: habits.id,
-      before: TASK_ID.parse(passport),
-    });
-
-    expect(moved.kind).toBe("saved");
+    await expect(
+      change(tasks.id, { kind: "move", id: task.id, destination: habits.id }),
+    ).resolves.toMatchObject({ kind: "saved" });
     await expect(order(habits.id)).resolves.toStrictEqual([speak.id, save.id, task.id]);
   });
 

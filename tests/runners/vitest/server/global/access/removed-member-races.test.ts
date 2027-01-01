@@ -23,7 +23,6 @@ import {
 } from "@/server/features/essays/essay-settings-writes.ts";
 import { pinGoal } from "@/server/features/goals/goal-pin-writes.ts";
 import { renameLabel } from "@/server/features/passages/label-writes.ts";
-import { pinPassage } from "@/server/features/passages/passage-pin-writes.ts";
 import { writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
@@ -139,12 +138,6 @@ describe("a write that waits for the goal", () => {
           destinationGoal: id,
         });
       },
-      answer: { kind: "missing" },
-    },
-    {
-      write: "a passage's pin",
-      start: ({ member, goal, passageId }: SharedTask) =>
-        pinPassage(member.id, goal.id, passageId, true),
       answer: { kind: "missing" },
     },
     {
