@@ -10,6 +10,7 @@ const UNRUN_TEST_FILES = Object.keys(
     "!/tests/runners/vitest/server/**/*.test.ts",
     "!/tests/runners/vitest/browser/**/*.test.tsx",
     "!/tests/runners/playwright/**/*.spec.ts",
+    "!/tests/runners/web-vitals/**/*.spec.ts",
   ]),
 );
 
