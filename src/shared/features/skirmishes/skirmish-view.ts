@@ -1,4 +1,5 @@
 import type { Monster } from "@/domain/features/fights/monsters.ts";
+import type { SkirmishGains } from "@/domain/features/health/health.ts";
 import type { PotionKind } from "@/domain/features/potions/potions.ts";
 import type {
   FighterId,
@@ -71,6 +72,8 @@ interface SkirmishViewer {
   readonly fighter: FighterId | undefined;
   readonly isHost: boolean;
   readonly damage: number;
+  /** Left out for someone who never fought in it. */
+  readonly gains: SkirmishGains | undefined;
 }
 
 /** What someone needs to know to return to their skirmish, or to flee from it. */

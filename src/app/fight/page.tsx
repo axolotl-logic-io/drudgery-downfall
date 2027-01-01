@@ -26,10 +26,5 @@ export default async function Page(): Promise<JSX.Element> {
     const [home, pins] = await Promise.all([readHome(user.id), readSkirmishPins(user.id)]);
     return <OwnFight activity={activity} home={home} pins={pins} skirmish={skirmish} />;
   }
-  return (
-    <FightChoices
-      lastFight={skirmish && { view: skirmish.view, own: { viewer: skirmish.viewer, health } }}
-      needsHealing={health === 0}
-    />
-  );
+  return <FightChoices lastFight={skirmish} needsHealing={health === 0} />;
 }

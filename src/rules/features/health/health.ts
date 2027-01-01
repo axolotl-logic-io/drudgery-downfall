@@ -16,6 +16,7 @@ import { bestiaryOf } from "@/rules/features/fights/bestiary.ts";
 import { activeTasks, wordsByDay } from "@/rules/features/health/midnight-damage.ts";
 import type { Player } from "@/rules/features/health/player.ts";
 import { replayTimeline } from "@/rules/features/health/replay-timeline.ts";
+import { skirmishGains } from "@/rules/features/health/skirmish-gains.ts";
 import {
   newSkirmishRun,
   ownDamage,
@@ -100,6 +101,7 @@ function replayActivity(
         deaths.map((at) => ({ skirmishId, at })),
       ),
       skirmishWounds: skirmishes.flatMap(({ wounds }) => wounds),
+      skirmishGains: skirmishes.map((run) => skirmishGains(run, facts.events)),
       fightWork: fightWorkOf(facts),
       feedback: {
         experience: experience.experience,

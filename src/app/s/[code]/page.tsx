@@ -42,7 +42,7 @@ async function VisitorSkirmish({
     return <SkirmishStream initial={view} />;
   }
   if (view.outcome !== undefined) {
-    return <SkirmishEnd own={undefined} view={view} />;
+    return <SkirmishEnd view={view} viewer={undefined} />;
   }
   return (
     <JoinSkirmish
@@ -79,7 +79,7 @@ async function UserSkirmish({
       />
     );
   }
-  return <SkirmishEnd own={{ viewer, health: activity.health }} view={view} />;
+  return <SkirmishEnd view={view} viewer={viewer} />;
 }
 
 export default async function Page({
