@@ -552,6 +552,8 @@
     "dayOf": "Day you finished {text}",
     "putBack": "Put back",
     "putBackNamed": "Put back {text}",
+    "isBack": "{text} is back with your tasks to do.",
+    "dayChanged": "{text} now shows as finished on {day}.",
     "addTime": "Add one time",
     "takeTime": "Take back one time",
     "square": "{habit}, {day}, {count, plural, =0 {not done} one {done once} other {done # times}}",

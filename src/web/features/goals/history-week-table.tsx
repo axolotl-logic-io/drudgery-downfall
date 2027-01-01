@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type JSX, type ReactNode, useState } from "react";
+import { type JSX, type ReactNode, type RefObject, useLayoutEffect, useRef, useState } from "react";
 import type { GoalHistory, HistoryChanges } from "@/domain/features/goals/goal-history.ts";
 import type { HabitRecord } from "@/domain/features/streaks/habit-goal.ts";
 import type { Tally, TallyDay } from "@/domain/features/tallies/tally.ts";
@@ -86,6 +86,35 @@ function ItemName({
   );
 }
 
+interface SwappedFocus {
+  readonly buttonRef: RefObject<HTMLButtonElement | null>;
+  readonly keep: () => void;
+  readonly release: () => void;
+}
+
+/**
+ * An empty day and a done one have different buttons. Focus goes from one to
+ * the other, also when a refused change brings the first one back.
+ */
+function useSwappedFocus(): SwappedFocus {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const isKeptRef = useRef(false);
+  useLayoutEffect(() => {
+    if (isKeptRef.current && document.activeElement === document.body) {
+      buttonRef.current?.focus();
+    }
+  });
+  return {
+    buttonRef,
+    keep: (): void => {
+      isKeptRef.current = true;
+    },
+    release: (): void => {
+      isKeptRef.current = false;
+    },
+  };
+}
+
 /** A day of a habit. An empty one takes a time at once, and a done one asks which way to go. */
 function HabitDay({
   record,
@@ -103,15 +132,24 @@ function HabitDay({
   const times = timesFrom(record.days, date);
   const label = t("goalHistory.square", { habit: text, day: dayName(date), count: times });
   const square = <SquareMark mark={dayMark(record, date, today)} times={times} />;
-  const look = "group/task grid min-h-target place-items-center";
+  const { buttonRef, keep, release } = useSwappedFocus();
+  const button = {
+    ref: buttonRef,
+    "aria-label": label,
+    className: "group/task grid min-h-target place-items-center",
+    variant: "cell",
+    onBlur: release,
+  } as const;
+  function change(done: boolean): void {
+    keep();
+    onMark(id, date, done);
+  }
   if (times === 0) {
     return (
       <Button
-        aria-label={label}
-        className={look}
-        variant="cell"
+        {...button}
         onClick={(): void => {
-          onMark(id, date, true);
+          change(true);
         }}
       >
         {square}
@@ -119,18 +157,11 @@ function HabitDay({
     );
   }
   return (
-    <ActionsMenu
-      label={label}
-      trigger={
-        <Button aria-label={label} className={look} variant="cell">
-          {square}
-        </Button>
-      }
-    >
+    <ActionsMenu label={label} trigger={<Button {...button}>{square}</Button>}>
       <MenuAction
         icon="plus"
         onSelect={(): void => {
-          onMark(id, date, true);
+          change(true);
         }}
       >
         {t("goalHistory.addTime")}
@@ -138,7 +169,7 @@ function HabitDay({
       <MenuAction
         icon="minus"
         onSelect={(): void => {
-          onMark(id, date, false);
+          change(false);
         }}
       >
         {t("goalHistory.takeTime")}
@@ -163,6 +194,7 @@ function HistoryWeekTable({
   }): JSX.Element {
   const t = useTranslations();
   const [edited, setEdited] = useState<EditedDay | undefined>();
+  const editedRef = useRef<HTMLButtonElement>(null);
   const week = { dates, today };
   return (
     <div className="@container flex flex-col gap-3">
@@ -219,7 +251,8 @@ function HistoryWeekTable({
                     aria-label={t("goalHistory.changeAmount", { item: tally.text, day, total })}
                     className="grid min-h-target place-items-center usable:hover:underline"
                     variant="cell"
-                    onClick={(): void => {
+                    onClick={({ currentTarget }): void => {
+                      editedRef.current = currentTarget;
                       setEdited({ tally, date });
                     }}
                   >
@@ -261,6 +294,7 @@ function HistoryWeekTable({
           }}
           onClose={(): void => {
             setEdited(undefined);
+            editedRef.current?.focus();
           }}
         />
       )}
