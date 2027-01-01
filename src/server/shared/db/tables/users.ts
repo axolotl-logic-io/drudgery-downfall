@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, jsonb, snakeCase, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { isOneLine } from "@/server/shared/db/one-line.ts";
 import { isOneOf } from "@/server/shared/db/one-of.ts";
@@ -7,24 +7,24 @@ import { ACCOUNT_STATES, DEFAULT_TIME_ZONE, USER_NAME_MAX } from "@/shared/const
 
 // home_pins and skirmish_pins have no type, because their shape can be older than the build that
 // reads it.
-const users = pgTable(
+const users = snakeCase.table(
   "users",
   {
-    id: uuid("id").$type<UserId>().primaryKey().defaultRandom(),
-    email: text("email").notNull().unique(),
-    name: text("name"),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-    accountState: text("account_state", { enum: ACCOUNT_STATES }).notNull().default("signed_up"),
-    timeZone: text("time_zone").notNull().default(DEFAULT_TIME_ZONE),
-    healthSince: timestamp("health_since", { withTimezone: true }).notNull().defaultNow(),
-    homePins: jsonb("home_pins"),
-    skirmishPins: jsonb("skirmish_pins"),
-    emailVerified: boolean("email_verified").notNull().default(true),
-    image: text("image"),
-    isAdmin: boolean("is_admin").notNull().default(false),
-    isTestAccount: boolean("is_test_account").notNull().default(false),
-    isAnalyticsOn: boolean("is_analytics_on").notNull().default(true),
-    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    id: uuid().$type<UserId>().primaryKey().defaultRandom(),
+    email: text().notNull().unique(),
+    name: text(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    accountState: text({ enum: ACCOUNT_STATES }).notNull().default("signed_up"),
+    timeZone: text().notNull().default(DEFAULT_TIME_ZONE),
+    healthSince: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    homePins: jsonb(),
+    skirmishPins: jsonb(),
+    emailVerified: boolean().notNull().default(true),
+    image: text(),
+    isAdmin: boolean().notNull().default(false),
+    isTestAccount: boolean().notNull().default(false),
+    isAnalyticsOn: boolean().notNull().default(true),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     check("users_account_state_valid", isOneOf(table.accountState, ACCOUNT_STATES)),

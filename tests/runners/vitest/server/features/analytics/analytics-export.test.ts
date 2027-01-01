@@ -1,4 +1,4 @@
-import { getTableColumns, type Table } from "drizzle-orm";
+import { getColumns, type Table } from "drizzle-orm";
 import { afterEach, describe, expect, test } from "vitest";
 import {
   askForExport,
@@ -32,7 +32,7 @@ const ERROR_ROWS = /^declare .*"error_events"/su;
 const SECTIONS = ["actions", "pageViews", "pageSpeeds", "errors"] as const;
 
 function columnsOf(table: Table, ...leftOut: readonly string[]): Set<string> {
-  return new Set(Object.keys(getTableColumns(table))).difference(new Set(leftOut));
+  return new Set(Object.keys(getColumns(table))).difference(new Set(leftOut));
 }
 
 function fieldsOf(rows: ExportFile["actions"]): Set<string> {

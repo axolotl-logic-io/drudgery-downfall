@@ -1,4 +1,4 @@
-import { and, eq, getTableColumns, gte, type SQL, sql } from "drizzle-orm";
+import { and, eq, getColumns, gte, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import { CHECK_OFF_HEALING } from "@/data/features/health/health.ts";
 import type { Healing, RecordedEvent } from "@/domain/features/health/health.ts";
@@ -18,7 +18,7 @@ interface EventFacts {
 
 const EVENT_FIELDS = {
   id: events.id,
-  event: sql`${events.event}`.mapWith(recordedKind),
+  event: sql<string>`${events.event}`.mapWith(recordedKind),
   source: events.source,
   cadence: events.checkOffCadence,
   goalId: events.goalId,
@@ -35,14 +35,14 @@ function eventsColumn(user: UserRef): SQL<readonly EventRow[]> {
   const isRecent = gte(events.recordedAt, ME.only.since);
   const own = new QueryBuilder()
     .select({
-      ...getTableColumns(events),
+      ...getColumns(events),
       received: sql<boolean>`false`.as("received"),
     })
     .from(events)
     .where(and(eventOwnedBy(user), isRecent));
   const shared = new QueryBuilder()
     .select({
-      ...getTableColumns(events),
+      ...getColumns(events),
       received: sql<boolean>`true`.as("received"),
     })
     .from(sharedHealing)

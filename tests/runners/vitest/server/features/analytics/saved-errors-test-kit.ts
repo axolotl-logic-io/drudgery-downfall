@@ -1,4 +1,4 @@
-import { eq, getTableColumns } from "drizzle-orm";
+import { eq, getColumns } from "drizzle-orm";
 import { afterTasksDone } from "#tests/runners/vitest/server/shared/after-test-kit.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { errorEvents, errorGroups } from "@/server/shared/db/tables/tracked-errors.ts";
@@ -28,8 +28,8 @@ async function savedErrors(name: string): Promise<SavedErrors[]> {
   await afterTasksDone();
   return await getDb()
     .select({
-      group: getTableColumns(errorGroups),
-      event: getTableColumns(errorEvents),
+      group: getColumns(errorGroups),
+      event: getColumns(errorEvents),
     })
     .from(errorGroups)
     .innerJoin(errorEvents, eq(errorEvents.groupId, errorGroups.id))

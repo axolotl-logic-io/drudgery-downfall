@@ -5,7 +5,7 @@ import { WORKS_CITED_ENTRY } from "@/domain/features/zotero/zotero.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { zoteroPassageOpenTo, zoteroReferenceOpenTo } from "@/server/shared/db/owner-scope.ts";
-import { orNull, type Row, readObject, readRows } from "@/server/shared/db/read-rows.ts";
+import { type Row, readObject, readRows } from "@/server/shared/db/read-rows.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { zoteroPassages, zoteroReferences } from "@/server/shared/db/tables/zotero.ts";
 
@@ -53,7 +53,7 @@ function zoteroColumn(user: UserId): SQL<ZoteroRow | null> {
         zoteroPassageOpenTo(user),
       ),
     );
-  return orNull(sql`${found}`.mapWith(passage.decoder));
+  return sql`${found}`.mapWith(passage.decoder).nullable();
 }
 
 function toZoteroPassage(passage: Passage, row: ZoteroRow | null): ZoteroPassage {

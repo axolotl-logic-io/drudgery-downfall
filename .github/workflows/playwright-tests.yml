@@ -32,7 +32,7 @@ jobs:
 
       - uses: ./.github/actions/setup-playwright # zizmor: ignore[self-repository]
 
-      - run: docker compose --file compose.test-db.yml up --detach --wait
+      - run: docker compose up --detach --wait
 
       - id: playwright
         run: npx playwright test "--shard=$SHARD/$SHARD_TOTAL"

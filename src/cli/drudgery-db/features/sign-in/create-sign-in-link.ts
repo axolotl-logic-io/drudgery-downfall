@@ -37,7 +37,7 @@ async function createSignInLink(databaseUrl: string, origin: string, email: stri
   } catch (error) {
     // A database error may name the database URL.
     throw new CommandError(
-      "Could not save a sign-in link in the development database. Check that Docker is running, then run npx drudgery-db setup.",
+      "Could not save a sign-in link in the development database. Check that Docker is running, then run docker compose up -d.",
       { cause: error },
     );
   } finally {

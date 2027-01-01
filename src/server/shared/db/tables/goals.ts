@@ -1,23 +1,23 @@
 import { sql } from "drizzle-orm";
-import { check, index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { check, index, integer, snakeCase, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { isOneOf } from "@/server/shared/db/one-of.ts";
 import { GOAL_NAME_MAX, MOTIVATION_MAX, STORED_GOAL_STATUSES } from "@/shared/constants/goals.ts";
 import { users } from "./users.ts";
 
-const goals = pgTable(
+const goals = snakeCase.table(
   "goals",
   {
-    id: uuid("id").$type<GoalId>().primaryKey().defaultRandom(),
-    userId: uuid("user_id")
+    id: uuid().$type<GoalId>().primaryKey().defaultRandom(),
+    userId: uuid()
       .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    name: text("name").notNull(),
+    name: text().notNull(),
     motivation: text("starting_context"),
-    status: text("status", { enum: STORED_GOAL_STATUSES }).notNull().default("active"),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-    nextTaskNumber: integer("next_task_number").notNull().default(1),
+    status: text({ enum: STORED_GOAL_STATUSES }).notNull().default("active"),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    nextTaskNumber: integer().notNull().default(1),
   },
   (table) => [
     index("goals_user_id_idx").on(table.userId),

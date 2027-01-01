@@ -67,12 +67,7 @@ function codeOf(error: Error): string | undefined {
 // Next bundles instrumentation.ts apart from the site, so instanceof can miss
 // Drizzle's class.
 function failedQueryOf(error: Error): string | undefined {
-  if (
-    "query" in error &&
-    typeof error.query === "string" &&
-    "params" in error &&
-    Array.isArray(error.params)
-  ) {
+  if ("query" in error && typeof error.query === "string" && "params" in error) {
     return storable(error.query.slice(0, QUERY_MAX));
   }
   return undefined;

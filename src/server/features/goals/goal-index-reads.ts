@@ -1,4 +1,4 @@
-import { and, desc, eq, isNotNull, not, type SQL, sql } from "drizzle-orm";
+import { and, desc, eq, getColumns, isNotNull, not, type SQL, sql } from "drizzle-orm";
 import { alias, QueryBuilder } from "drizzle-orm/pg-core";
 import type { GoalEntry } from "@/domain/features/goals/goal-entry.ts";
 import type { GoalPin } from "@/domain/features/goals/goal-pin.ts";
@@ -18,7 +18,7 @@ import {
 import { getDb } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { keepReadToday, secondsToMidnight } from "@/server/shared/db/goal-read-cache.ts";
-import { isActiveFor } from "@/server/shared/db/goal-status-for.ts";
+import { goalStatusFor, isActiveFor } from "@/server/shared/db/goal-status-for.ts";
 import { checkedOffOnDate, dateInTimeZone } from "@/server/shared/db/goal-today.ts";
 import { goalOpenTo, passageOpenTo, taskOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { readWhen } from "@/server/shared/db/read-rows.ts";
@@ -103,6 +103,23 @@ const SHOWN_PASSAGE_IDS: SQL<PassageId[] | null> = readWhen(
 async function readIndexRows(user: UserId): Promise<IndexRow[]> {
   const db = getDb();
   const readers = alias(users, "readers");
+  const open = db.$with("open_goals").as(
+    db
+      .select({
+        ...goalFields(user),
+        status: goalStatusFor(user).as("status"),
+        ownerId: SHARING_COLUMNS.ownerId,
+        ownerName: SHARING_COLUMNS.ownerName.as("owner_name"),
+        hasMembers: SHARING_COLUMNS.hasMembers.as("has_members"),
+        lastActive: lastActive(user).as("last_active"),
+        openTasks: countOpenTasks(user).as("open_tasks"),
+        habitCount: countHabits(user).as("habit_count"),
+        secondsLeft: secondsToMidnight(databaseInstant(), users.timeZone).as("seconds_left"),
+      })
+      .from(goals)
+      .innerJoin(users, eq(users.id, goals.userId))
+      .where(goalOpenTo(user)),
+  );
   const pinned = db.$with("pinned").as(
     db
       .select({
@@ -118,16 +135,9 @@ async function readIndexRows(user: UserId): Promise<IndexRow[]> {
       .where(and(eq(goalPins.userId, user), isActiveFor(user), goalOpenTo(user))),
   );
   return await db
-    .with(pinned)
+    .with(open, pinned)
     .select({
-      goal: {
-        ...goalFields(user),
-        ...SHARING_COLUMNS,
-        lastActive: lastActive(user).as("last_active"),
-        openTasks: countOpenTasks(user),
-        habitCount: countHabits(user),
-        secondsLeft: secondsToMidnight(databaseInstant(), users.timeZone),
-      },
+      goal: getColumns(open),
       pin: {
         position: pinned.position,
         row: pinned.row,
@@ -138,11 +148,10 @@ async function readIndexRows(user: UserId): Promise<IndexRow[]> {
       pending: pendingColumn(user),
     })
     .from(readers)
-    .leftJoin(goals, goalOpenTo(user))
-    .leftJoin(users, eq(users.id, goals.userId))
-    .leftJoin(pinned, eq(pinned.goalId, goals.id))
+    .leftJoin(open, sql`true`)
+    .leftJoin(pinned, eq(pinned.goalId, open.id))
     .where(eq(readers.id, user))
-    .orderBy(sql`last_active desc`, desc(goals.id));
+    .orderBy(desc(open.lastActive), desc(open.id));
 }
 
 function toPinned(

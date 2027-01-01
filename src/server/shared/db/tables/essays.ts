@@ -7,7 +7,7 @@ import {
   index,
   integer,
   jsonb,
-  pgTable,
+  snakeCase,
   text,
   timestamp,
   unique,
@@ -28,26 +28,26 @@ import { zoteroReferences } from "./zotero.ts";
 
 const WORD_CHANGE_KINDS = ["save", "remove", "restore"] as const;
 
-const outlineNodes = pgTable(
+const outlineNodes = snakeCase.table(
   "essay_outline_nodes",
   {
-    id: uuid("id").$type<NodeId>().primaryKey().defaultRandom(),
-    essayId: uuid("essay_id")
+    id: uuid().$type<NodeId>().primaryKey().defaultRandom(),
+    essayId: uuid()
       .$type<PassageId>()
       .notNull()
       .references(() => passages.id, { onDelete: "cascade" }),
-    parentId: uuid("parent_id").$type<NodeId>(),
-    position: integer("position").notNull(),
-    kind: text("kind", { enum: ["topic", "paragraph"] }).notNull(),
-    name: text("name"),
-    content: text("content"),
-    version: integer("version").notNull().default(0),
-    savedBy: uuid("saved_by")
+    parentId: uuid().$type<NodeId>(),
+    position: integer().notNull(),
+    kind: text({ enum: ["topic", "paragraph"] }).notNull(),
+    name: text(),
+    content: text(),
+    version: integer().notNull().default(0),
+    savedBy: uuid()
       .$type<UserId>()
       .references(() => users.id, { onDelete: "set null" }),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-    removal: uuid("removal"),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    removal: uuid(),
   },
   (table) => [
     unique("essay_outline_nodes_essay_id_id_unique").on(table.essayId, table.id),
@@ -73,22 +73,22 @@ const outlineNodes = pgTable(
   ],
 );
 
-const essayCitations = pgTable(
+const essayCitations = snakeCase.table(
   "essay_citations",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    nodeId: uuid("node_id")
+    id: uuid().primaryKey().defaultRandom(),
+    nodeId: uuid()
       .$type<NodeId>()
       .notNull()
       .references(() => outlineNodes.id, { onDelete: "cascade" }),
-    referenceId: uuid("reference_id")
+    referenceId: uuid()
       .$type<ZoteroReferenceId>()
       .references(() => zoteroReferences.id, { onDelete: "set null" }),
-    referenceHref: text("reference_href"),
-    workKey: text("work_key").notNull(),
-    worksCited: jsonb("works_cited").$type<WorksCitedEntry>().notNull(),
-    defaultText: text("default_text").notNull(),
-    ownText: text("own_text"),
+    referenceHref: text(),
+    workKey: text().notNull(),
+    worksCited: jsonb().$type<WorksCitedEntry>().notNull(),
+    defaultText: text().notNull(),
+    ownText: text(),
   },
   (table) => [
     index("essay_citations_node_id_idx").on(table.nodeId),
@@ -102,25 +102,25 @@ const essayCitations = pgTable(
   ],
 );
 
-const essayWordChanges = pgTable(
+const essayWordChanges = snakeCase.table(
   "essay_word_changes",
   {
-    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
-    essayId: uuid("essay_id")
+    id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    essayId: uuid()
       .$type<PassageId>()
       .notNull()
       .references(() => passages.id, { onDelete: "cascade" }),
-    nodeId: uuid("node_id")
+    nodeId: uuid()
       .$type<NodeId>()
       .references(() => outlineNodes.id, { onDelete: "set null" }),
-    userId: uuid("user_id")
+    userId: uuid()
       .$type<UserId>()
       .references(() => users.id, { onDelete: "set null" }),
-    at: timestamp("at", { withTimezone: true }).notNull(),
-    wordsBefore: integer("words_before").notNull(),
-    wordsAfter: integer("words_after").notNull(),
-    kind: text("kind", { enum: WORD_CHANGE_KINDS }).notNull(),
-    endsChange: boolean("ends_change").notNull(),
+    at: timestamp({ withTimezone: true }).notNull(),
+    wordsBefore: integer().notNull(),
+    wordsAfter: integer().notNull(),
+    kind: text({ enum: WORD_CHANGE_KINDS }).notNull(),
+    endsChange: boolean().notNull(),
   },
   (table) => [
     index("essay_word_changes_essay_id_at_idx").on(table.essayId, table.at),
@@ -130,16 +130,16 @@ const essayWordChanges = pgTable(
   ],
 );
 
-const essayNotes = pgTable(
+const essayNotes = snakeCase.table(
   "essay_notes",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    essayId: uuid("essay_id")
+    id: uuid().primaryKey().defaultRandom(),
+    essayId: uuid()
       .$type<PassageId>()
       .notNull()
       .references(() => passages.id, { onDelete: "cascade" }),
-    text: text("text").notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    text: text().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     index("essay_notes_essay_id_created_at_idx").on(table.essayId, table.createdAt),

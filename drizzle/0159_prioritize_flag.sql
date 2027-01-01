@@ -1,1 +1,0 @@
-ALTER TABLE "users" ADD COLUMN "is_prioritize_on" boolean DEFAULT false NOT NULL;
