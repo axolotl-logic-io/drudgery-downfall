@@ -25,10 +25,11 @@ function useTimerSync(
 
 /**
  * Follows the account's own timer during a live fight, which time or someone
- * else's hit can end.
+ * else's hit can end. The page has the fight from the site or from another tab,
+ * so it doesn't ask at once.
  */
 function useFightSync(isInFight: boolean, receive: (data: unknown) => void): void {
-  usePolledJson(isInFight ? OWN_TIMER_PATH : undefined, receive, SHARED_SYNC_INTERVAL_MS);
+  usePolledJson(isInFight ? OWN_TIMER_PATH : undefined, receive, SHARED_SYNC_INTERVAL_MS, true);
 }
 
 export { OWN_TIMER_PATH, SHARED_SYNC_INTERVAL_MS, useFightSync, useTimerSync };

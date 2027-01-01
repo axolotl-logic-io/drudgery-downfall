@@ -17,6 +17,7 @@ import { EMPTY_TIMER } from "@/shared/constants/timer.ts";
 import { CurrentTimerProvider } from "@/web/features/timer/current-timer-provider.tsx";
 import { PanelTimer } from "@/web/features/timer/panel-timer.tsx";
 import { SharedTimer } from "@/web/features/timer/shared-timer.tsx";
+import { SHARED_SYNC_INTERVAL_MS } from "@/web/features/timer/use-timer-sync.ts";
 import { countdown, PANEL_ACCOUNT, T } from "./timer-test-kit.tsx";
 
 const OTHER_ACCOUNT = sampleUserId("00000000-0000-4000-8000-000000000002");
@@ -164,6 +165,31 @@ describe("a live fight", () => {
 
     await expect(asksPerMinute()).resolves.toStrictEqual({});
   });
+
+  test("that starts makes the page ask after 30 seconds, and not at once", async () => {
+    answerPaths({ [OWN_PATH]: { account: PANEL_ACCOUNT, timer: RUNNING, fight: FIGHT } });
+    const { rerender } = await render(accountTimer(RUNNING, <PanelTimer />));
+    await rerender(accountTimer(RUNNING, <PanelTimer />, FIGHT));
+    await expect.element(page.getByText(t("timer.followsFight"))).toBeVisible();
+    await vi.advanceTimersByTimeAsync(SHARED_SYNC_INTERVAL_MS - 1);
+
+    expect(asks()).toStrictEqual({});
+
+    await vi.advanceTimersByTimeAsync(1);
+
+    expect(asks()).toStrictEqual({ [OWN_PATH]: 1 });
+  });
+
+  test.for(RETURNS)(
+    "makes the page ask for the account's own timer as it $when",
+    async ({ target, type }) => {
+      answerPaths({ [OWN_PATH]: { account: PANEL_ACCOUNT, timer: RUNNING, fight: FIGHT } });
+      await render(accountTimer(RUNNING, <PanelTimer />, FIGHT));
+      await expect.element(page.getByText(t("timer.followsFight"))).toBeVisible();
+
+      await expect(asksOn(target, type)).resolves.toMatchObject({ [OWN_PATH]: 1 });
+    },
+  );
 
   test("that one tab finds over is over in the other tabs at once", async () => {
     vi.mocked(readSprintWordsAction).mockResolvedValue(undefined);
