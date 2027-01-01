@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import type { GrimoireName } from "@/domain/features/grimoires/grimoire-name.ts";
 import type { GrimoireStatus } from "@/domain/features/grimoires/grimoire-status.ts";
 import { GRIMOIRE_ID, type GrimoireId, type UserId } from "@/domain/shared/ids.ts";
-import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
+import { saveEndedFights } from "@/server/features/skirmishes/ended-stays.ts";
 import { hexSha256 } from "@/server/shared/crypto.ts";
 import { getDb, type Transaction } from "@/server/shared/db/client.ts";
 import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";

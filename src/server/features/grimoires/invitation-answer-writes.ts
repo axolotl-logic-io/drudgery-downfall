@@ -10,8 +10,8 @@ import {
   signUpName,
   signUpParts,
 } from "@/server/features/accounts/sign-in-writes.ts";
-import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { invitationWithLink } from "@/server/features/grimoires/invitation-link.ts";
+import { saveEndedFights } from "@/server/features/skirmishes/ended-stays.ts";
 import { lockAccountForWrite } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { grimoireInvitationTo } from "@/server/shared/db/owner-scope.ts";

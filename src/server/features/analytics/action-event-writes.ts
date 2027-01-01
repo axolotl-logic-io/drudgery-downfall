@@ -16,9 +16,9 @@ import { usageWrite } from "@/server/shared/analytics/tracking-write.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { grimoireOpenTo, passageOpenTo, taskOpenTo } from "@/server/shared/db/owner-scope.ts";
-import { fightRecords } from "@/server/shared/db/tables/fights.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
+import { skirmishes } from "@/server/shared/db/tables/skirmishes.ts";
 import { actionEvents } from "@/server/shared/db/tables/usage-events.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { readReleaseIfSet } from "@/server/shared/env.ts";
@@ -61,8 +61,8 @@ function openPassage(user: UserId, id: PassageId | undefined): SQL {
 }
 
 function savedFight({ fightId }: FightSnapshot): SQL {
-  return sql`(select ${fightRecords.id} from ${fightRecords}
-    where ${fightRecords.id} = ${fightId}::uuid
+  return sql`(select ${skirmishes.id} from ${skirmishes}
+    where ${skirmishes.id} = ${fightId}::uuid
     for key share)`;
 }
 

@@ -2,6 +2,7 @@ import { type SQL, sql } from "drizzle-orm";
 import { LIST_PASSAGE_KIND } from "@/domain/features/passages/passage.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import { checkOffDamage } from "@/rules/features/fights/monsters.ts";
 import { newCheckOff, openGrimoire } from "@/server/features/experience/check-off-parts.ts";
 import {
   SAVED_ROW,
@@ -98,7 +99,9 @@ async function insertCheckedOff(
   task: NewTask,
 ): Promise<SavedChange | "missing"> {
   const { grimoireId, passageId } = target;
-  const skirmish = await skirmishToHit(tx, user);
+  const skirmish = await skirmishToHit(tx, user, {
+    damageTo: (monster) => checkOffDamage(monster, task.cadence),
+  });
   const [row] = await readStatement(
     tx,
     { version: sql`version`.mapWith(passages.version) },

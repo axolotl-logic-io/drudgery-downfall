@@ -96,13 +96,21 @@ function UndoFlee({ skirmish }: { readonly skirmish: SkirmishId }): JSX.Element 
   );
 }
 
+/** A host who fled alone can return, like anyone whose fight goes on without them. */
+function canUndoFlee(
+  { outcome, fighters }: SkirmishView,
+  { standing, isHost, fighter }: SkirmishViewer,
+): boolean {
+  return outcome === undefined
+    ? standing === "fled"
+    : outcome === "fled" && isHost && fighters.every(({ id }) => id === fighter);
+}
+
 /** Says how a skirmish ended, or that it goes on without the reader. */
 function SkirmishEnd(props: SkirmishEndProps): JSX.Element {
   const t = useTranslations();
-  const {
-    view: { monster, outcome },
-    own,
-  } = props;
+  const { view, own } = props;
+  const { monster } = view;
   const { heading, text } = endingOf(t, props);
   return (
     <PageWorkspace>
@@ -125,7 +133,7 @@ function SkirmishEnd(props: SkirmishEndProps): JSX.Element {
             <Link href={BADLANDS_PATH} {...buttonAppearance({})}>
               {t("skirmish.ended.badlands")}
             </Link>
-            {outcome === undefined && own?.viewer.standing === "fled" && (
+            {own !== undefined && canUndoFlee(view, own.viewer) && (
               <UndoFlee skirmish={own.viewer.skirmish} />
             )}
           </div>

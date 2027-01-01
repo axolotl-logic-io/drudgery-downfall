@@ -5,7 +5,6 @@ import { sentRequest } from "#tests/shared/sent-request.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { signOutEverywhereAction } from "@/actions/features/accounts/settings-actions.ts";
 import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
-import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
 import {
   changeGrimoirePinAction,
   setGrimoirePinPassagesAction,
@@ -19,6 +18,7 @@ import {
   listQuickAddGrimoiresAction,
   saveQuickAddAction,
 } from "@/actions/features/quick-add/quick-add-actions.ts";
+import { changeSkirmishAction } from "@/actions/features/skirmishes/skirmish-actions.ts";
 import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
 import {
   incrementTallyAction,
@@ -85,7 +85,8 @@ describe("a session that can't be read", () => {
     ],
     [
       "a fight",
-      (): Promise<ActionResult> => changeFightAction(sentRequest({ kind: "flee", fight: ID })),
+      (): Promise<ActionResult> =>
+        changeSkirmishAction(sentRequest({ kind: "flee", skirmish: ID })),
     ],
     [
       "a passage pin",

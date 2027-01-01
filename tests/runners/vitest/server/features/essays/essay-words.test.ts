@@ -1,3 +1,4 @@
+import { asc, eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { savedParagraph, testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
@@ -15,6 +16,7 @@ import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { replayFrom } from "@/server/features/health/activity-replay.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
+import { skirmishWords } from "@/server/shared/db/tables/skirmishes.ts";
 import { MS_PER_DAY } from "@/shared/constants/time.ts";
 import { citationMarker } from "@/shared/features/essays/citation-marker.ts";
 import { addDays, localDate, startOfDate } from "@/shared/local-date.ts";
@@ -28,8 +30,6 @@ const CONCURRENT_SAVE = 65;
 const SPLIT_PART = 100;
 const FINAL_DAY_TOTAL = 230;
 const TOTAL_EVENTS = 4;
-
-const WORDS_PER_DAMAGE = 50;
 
 const WORDS = {
   yesterday: 130,
@@ -60,13 +60,14 @@ async function wordSaves(user: UserId): Promise<WordSave[]> {
   const { entries } = await replayFrom(getDb(), user, {
     clock: databaseInstant(new Date()),
   });
-  return entries.flatMap((entry) => {
-    if (entry.kind !== "word-save") {
-      return [];
-    }
-    const damage = entry.hits.reduce((sum, hit) => sum + hit.damage, 0);
-    return [{ gain: damage * WORDS_PER_DAMAGE, experience: entry.experience }];
-  });
+  const saves = entries.filter(({ kind }) => kind === "word-save");
+  const hits = await getDb()
+    .select({ gain: skirmishWords.words })
+    .from(skirmishWords)
+    .where(eq(skirmishWords.userId, user))
+    .orderBy(asc(skirmishWords.at));
+  requireTestCondition(hits.length === saves.length, "Some saves that count are not hits");
+  return hits.map(({ gain }, index) => ({ gain, experience: saves[index]?.experience ?? 0 }));
 }
 
 function gained(high: number, gain: number): WordSave {

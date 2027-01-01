@@ -50,10 +50,11 @@ type SkirmishRound = NonNullable<ReturnType<typeof useTimerNow>>["phase"] & {
   readonly round: number;
 };
 
-/** The phase and the round by this device's clock, which moves on between answers. */
+/** The phase and the round of a live fight by this device's clock, which moves on between answers. */
 function useSkirmishRound({ schedule }: Pick<SkirmishView, "schedule">): SkirmishRound | undefined {
   const time = useTimerNow(schedule);
   return (
+    schedule &&
     time && {
       ...time.phase,
       round: roundAt({ ...schedule, startedAt: new Date(schedule.startMs) }, new Date(time.now)),

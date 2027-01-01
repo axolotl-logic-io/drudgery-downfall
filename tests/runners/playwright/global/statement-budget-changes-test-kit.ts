@@ -30,6 +30,7 @@ import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
 import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import { startFightPath } from "@/shared/features/skirmishes/skirmish-path.ts";
 import { essayPath, paragraphPath } from "@/web/shared/features/essays/essay-path.ts";
 import { fillEssay, fillTasks, LARGE } from "./seeded-site-test-kit.ts";
 
@@ -168,11 +169,10 @@ async function uncheckDuringFight(setup: Setup): Promise<Perform> {
 async function startFight(setup: Setup): Promise<Perform> {
   const { page, account, testData } = setup;
   await testData.task(await testData.grimoire(), "Stretch");
-  await logIn(page, account, "/badlands");
+  await logIn(page, account, startFightPath("correspondence", GNOME.id));
+  await fill(page.getByRole(...named("textbox", t("skirmish.nicknameLabel"))), "Dipper");
   return async (): Promise<void> => {
-    await click(
-      page.getByRole(...named("button", t("fights.fightMonster", { monster: GNOME.name }))),
-    );
+    await click(page.getByRole(...named("button", t("skirmish.start"))));
     await expect(
       page.getByRole(...named("meter", t("fights.meter", { monster: GNOME.name }))),
     ).toBeVisible();
@@ -243,7 +243,14 @@ const CHANGE_ROWS: readonly ChangeRow[] = [
   },
   { name: "add an essay note", prepare: addEssayNote },
   { name: "pin a passage", prepare: pinPassage },
-  { name: "start a fight", prepare: startFight },
+  {
+    name: "start a fight",
+    prepare: startFight,
+    exception: {
+      limit: 4,
+      reason: "it locks the account before it replays what the person did",
+    },
+  },
   { name: "change the account name", prepare: setName },
   {
     name: "sync a Zotero List passage",

@@ -1,4 +1,3 @@
-import type { Monster } from "@/domain/features/fights/monsters.ts";
 import type {
   SkirmishAttack,
   SkirmishFacts,
@@ -7,11 +6,20 @@ import type {
   SkirmishState,
   Stay,
 } from "@/domain/features/skirmishes/skirmish.ts";
-import { checkOffDamage } from "@/rules/features/fights/monsters.ts";
+import type { TimerDurations } from "@/domain/features/timer/schedule.ts";
 import { IDLE_ROUNDS } from "@/shared/constants/skirmishes.ts";
 import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
 
-type Rounds = Pick<SkirmishFacts, "startedAt" | "workMinutes" | "breakMinutes">;
+interface Rounds extends TimerDurations {
+  readonly startedAt: Date;
+}
+
+/** Damage comes in hundredths, because each word counts. */
+const DAMAGE_PARTS = 100;
+
+function roundsOf({ timer, startedAt }: SkirmishFacts): Rounds | undefined {
+  return timer && { ...timer, startedAt };
+}
 
 function roundAt({ startedAt, workMinutes, breakMinutes }: Rounds, at: Date): number {
   const roundMs = (workMinutes + breakMinutes) * MS_PER_MINUTE;
@@ -25,28 +33,29 @@ function attackOf({ startedAt, workMinutes, breakMinutes }: Rounds, round: numbe
   return { round, breakStartedAt: new Date(at.getTime() - breakMinutes * MS_PER_MINUTE), at };
 }
 
-function damageOf(monster: Monster, hits: readonly SkirmishHit[]): number {
-  return hits.reduce((sum, { cadence }) => sum + checkOffDamage(monster, cadence), 0);
+function damageOf(hits: readonly SkirmishHit[]): number {
+  const damage = hits.reduce((sum, hit) => sum + hit.damage, 0);
+  return Math.round(damage * DAMAGE_PARTS) / DAMAGE_PARTS;
 }
 
 function slainAt(skirmish: SkirmishFacts, hits: readonly SkirmishHit[]): Date | undefined {
-  let left = skirmish.monster.hitPoints;
-  return hits.find(({ cadence }) => {
-    left -= checkOffDamage(skirmish.monster, cadence);
+  let left = Math.round(skirmish.monster.hitPoints * DAMAGE_PARTS);
+  return hits.find(({ damage }) => {
+    left -= Math.round(damage * DAMAGE_PARTS);
     return left <= 0;
   })?.at;
 }
 
-function idleAt(skirmish: SkirmishFacts, hits: readonly SkirmishHit[]): Date {
+function idleAt(rounds: Rounds, hits: readonly SkirmishHit[]): Date {
   let lastRound = 0;
   for (const { at } of hits) {
-    const round = roundAt(skirmish, at);
+    const round = roundAt(rounds, at);
     if (round > lastRound + IDLE_ROUNDS) {
       break;
     }
     lastRound = round;
   }
-  return attackOf(skirmish, lastRound + IDLE_ROUNDS).at;
+  return attackOf(rounds, lastRound + IDLE_ROUNDS).at;
 }
 
 function resultOf(
@@ -58,11 +67,33 @@ function resultOf(
     return skirmish.result.endedAt <= now ? skirmish.result : undefined;
   }
   const slain = slainAt(skirmish, hits);
-  const idle = idleAt(skirmish, hits);
-  if (slain !== undefined && slain < idle) {
+  const rounds = roundsOf(skirmish);
+  const idle = rounds && idleAt(rounds, hits);
+  if (slain !== undefined && (idle === undefined || slain < idle)) {
     return { outcome: "slaying", endedAt: slain };
   }
-  return idle <= now ? { outcome: "idle", endedAt: idle } : undefined;
+  return idle !== undefined && idle <= now ? { outcome: "idle", endedAt: idle } : undefined;
+}
+
+function leftAfter({ monster }: SkirmishFacts, hits: readonly SkirmishHit[]): number {
+  return Math.round((monster.hitPoints - damageOf(hits)) * DAMAGE_PARTS) / DAMAGE_PARTS;
+}
+
+interface Attacks {
+  readonly attacks: readonly SkirmishAttack[];
+  readonly next: SkirmishAttack | undefined;
+}
+
+const NO_ATTACKS: Attacks = { attacks: [], next: undefined };
+
+function attacksUntil(rounds: Rounds, until: Date): Attacks {
+  const attacks: SkirmishAttack[] = [];
+  let next = attackOf(rounds, 1);
+  while (next.at <= until) {
+    attacks.push(next);
+    next = attackOf(rounds, next.round + 1);
+  }
+  return { attacks, next };
 }
 
 /** Works out how a skirmish stands at a moment from its timer and its hits. */
@@ -75,21 +106,15 @@ function skirmishState<Hit extends SkirmishHit>(
     .toSorted((a, b) => a.at.getTime() - b.at.getTime());
   const result = resultOf(skirmish, hits, now);
   const until = result?.endedAt ?? now;
-  const attacks: SkirmishAttack[] = [];
-  let next = attackOf(skirmish, 1);
-  while (next.at <= until) {
-    attacks.push(next);
-    next = attackOf(skirmish, next.round + 1);
-  }
+  const rounds = roundsOf(skirmish);
+  const { attacks, next } = rounds === undefined ? NO_ATTACKS : attacksUntil(rounds, until);
   const landed = hits.filter(({ at }) => at <= until);
   return {
     // An idle skirmish ends as its last round does.
-    round: result?.outcome === "idle" ? next.round - 1 : next.round,
+    round: result?.outcome === "idle" ? attacks.at(-1)?.round : next?.round,
     // A task taken back after the monster died doesn't revive it.
     hitPointsLeft:
-      result?.outcome === "slaying"
-        ? 0
-        : Math.max(1, skirmish.monster.hitPoints - damageOf(skirmish.monster, landed)),
+      result?.outcome === "slaying" ? 0 : Math.max(1 / DAMAGE_PARTS, leftAfter(skirmish, landed)),
     attacks,
     nextAttack: next,
     result,

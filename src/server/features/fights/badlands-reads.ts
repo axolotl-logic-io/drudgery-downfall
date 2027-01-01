@@ -1,31 +1,25 @@
-import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
-import type { UserId } from "@/domain/shared/ids.ts";
-import { isSkirmishMonster } from "@/rules/features/fights/monsters.ts";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
-import { readSkirmishInProgress } from "@/server/features/skirmishes/skirmish-reads.ts";
-import type { BadlandsView, MonsterGroup } from "@/shared/features/fights/badlands-view.ts";
-import { fightView } from "@/shared/features/fights/fight-view.ts";
+import type { BadlandsView } from "@/shared/features/fights/badlands-view.ts";
+import { skirmishPath } from "@/shared/features/skirmishes/skirmish-path.ts";
 
-function monsterGroup(rows: readonly BestiaryRow[]): MonsterGroup {
+/** Lets someone choose a fight, or takes them to the one that they are in. */
+async function enterBadlands(): Promise<BadlandsView> {
+  const user = await requireUser();
+  // Everyone in a fight changes it, so its reads aren't kept between requests.
+  await connection();
+  const { bestiary, skirmish, badlandsFightWork, health } = await readActivityNow(user.id);
+  if (skirmish?.isFighting === true) {
+    redirect(skirmishPath(skirmish.code));
+  }
   return {
-    withinReach: rows.filter(({ locked }) => !locked),
-    lockedCircles: rows.filter(({ locked }) => locked).map(({ monster }) => monster.circle),
+    monsters: bestiary.filter(({ locked }) => !locked),
+    lockedCircles: bestiary.filter(({ locked }) => locked).map(({ monster }) => monster.circle),
+    work: badlandsFightWork,
+    needsHealing: health === 0,
   };
 }
 
-async function readBadlands(user: UserId): Promise<BadlandsView> {
-  const activity = await readActivityNow(user);
-  const { fight, work, needsHealing } = fightView(activity);
-  const { bestiary, skirmish } = activity;
-  return {
-    fight,
-    work,
-    needsHealing,
-    skirmish:
-      skirmish?.isFighting === true ? await readSkirmishInProgress(user, skirmish.id) : undefined,
-    fightMonsters: monsterGroup(bestiary.filter(({ monster }) => !isSkirmishMonster(monster))),
-    skirmishMonsters: monsterGroup(bestiary.filter(({ monster }) => isSkirmishMonster(monster))),
-  };
-}
-
-export { readBadlands };
+export { enterBadlands };

@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import type { JSX, ReactNode } from "react";
 import type { SkirmishOutcome } from "@/domain/features/skirmishes/skirmish.ts";
 import { skirmishPath } from "@/shared/features/skirmishes/skirmish-path.ts";
-import type { SkirmishView } from "@/shared/features/skirmishes/skirmish-view.ts";
+import { fightMode, type SkirmishView } from "@/shared/features/skirmishes/skirmish-view.ts";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { MonsterArt } from "@/web/features/fights/monster-art.tsx";
 import { MONSTER_INK } from "@/web/features/fights/monster-art-classes.ts";
@@ -48,13 +48,28 @@ function StreamTimer({ view }: { readonly view: SkirmishView }): JSX.Element {
       </p>
       <p>
         {phase === "break"
-          ? t("skirmish.stream.then", { monster: monster.name, attack: monster.skirmish.attack })
+          ? t("skirmish.stream.then", { monster: monster.name, attack: monster.attack })
           : t("skirmish.phaseGoal", {
               phase,
               monster: monster.name,
-              attack: monster.skirmish.attack,
+              attack: monster.attack,
             })}
       </p>
+    </div>
+  );
+}
+
+/** What happens next: the phase of a live fight, or the next midnight. */
+function StreamNext({ view }: { readonly view: SkirmishView }): JSX.Element {
+  const t = useTranslations();
+  return fightMode(view) === "live" ? (
+    <StreamTimer view={view} />
+  ) : (
+    <div>
+      <h2 className="font-heading text-stream-heading font-semibold text-primary">
+        {t("fights.modes.correspondence.name")}
+      </h2>
+      <p>{t("skirmish.midnightGoal", { monster: view.monster.name })}</p>
     </div>
   );
 }
@@ -135,7 +150,9 @@ function SkirmishStream({ initial }: { readonly initial: SkirmishView }): JSX.El
             {monster.name}
           </h1>
           <p className="text-stream-heading">
-            {t("skirmish.stream.standing", { round, count: fighters.length })}
+            {round === undefined
+              ? t("skirmish.stream.fighters", { count: fighters.length })
+              : t("skirmish.stream.standing", { round, count: fighters.length })}
           </p>
         </div>
         <div className="min-h-0 flex-1">
@@ -162,7 +179,7 @@ function SkirmishStream({ initial }: { readonly initial: SkirmishView }): JSX.El
       >
         {outcome === undefined ? (
           <>
-            <StreamTimer view={view} />
+            <StreamNext view={view} />
             <FightersInNeed view={view} />
           </>
         ) : (

@@ -1,4 +1,4 @@
-import type { Fight } from "@/domain/features/fights/fight.ts";
+import type { Monster } from "@/domain/features/fights/monsters.ts";
 import type {
   ActivityFacts,
   EssayWords,
@@ -6,6 +6,7 @@ import type {
   NightlyAttack,
   WatchedTask,
 } from "@/domain/features/health/health.ts";
+import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { shortfallDamage } from "@/rules/features/fights/monsters.ts";
@@ -13,6 +14,14 @@ import { addPeriods, firstPeriod, periodOf } from "@/rules/features/streaks/stre
 import { msUntilInactive } from "@/rules/shared/inactivity.ts";
 import { FIGHT_RESTING_DAYS } from "@/shared/constants/fights.ts";
 import { addDays, localDate, startOfDate } from "@/shared/local-date.ts";
+
+/** One person's time in a correspondence fight. */
+interface Siege {
+  readonly skirmishId: SkirmishId;
+  readonly monster: Monster;
+  readonly startedAt: Date;
+  readonly until: Date;
+}
 
 function activeTasks(tasks: readonly WatchedTask[]): readonly WatchedTask[] {
   return tasks.filter(({ active }) => active);
@@ -64,10 +73,8 @@ function missedPeriodEnds(
 }
 
 function missedDamage(
-  { id: fightId, monster: { missedRecurring } }: Fight,
+  { skirmishId, monster: { missedRecurring }, startedAt, until }: Siege,
   tasks: readonly WatchedTask[],
-  since: Date,
-  until: Date,
 ): readonly MissedDamage[] {
   if (missedRecurring <= 0) {
     return [];
@@ -76,24 +83,24 @@ function missedDamage(
     if (task.cadence === undefined) {
       return [];
     }
-    return missedPeriodEnds(task, task.cadence, since, until);
+    return missedPeriodEnds(task, task.cadence, startedAt, until);
   });
   const missed = Map.groupBy(ends, (end) => end.getTime());
   return [...missed].map(([time, { length }]) => ({
     kind: "missing",
     at: new Date(time),
-    fightId,
+    skirmishId,
     health: -missedRecurring * length,
     experience: 0,
   }));
 }
 
 function nightlyAttacks(
-  { id: fightId, monster }: Pick<Fight, "id" | "monster">,
+  { skirmishId, monster }: Siege,
   at: Date,
   words: number,
 ): readonly NightlyAttack[] {
-  const attack = { at, fightId, monster, experience: 0 };
+  const attack = { at, skirmishId, monster, experience: 0 };
   const attacks: NightlyAttack[] = [];
   if (monster.bite > 0) {
     attacks.push({ ...attack, kind: "bite", health: -monster.bite });
@@ -114,35 +121,33 @@ function nightlyAttacks(
 }
 
 /** The monster leaves someone alone after days without any activity. */
-function activityBefore(fight: Fight, { events, words }: ActivityFacts): (at: Date) => Date {
+function activityBefore(
+  { startedAt }: Siege,
+  { events, words }: ActivityFacts,
+): (at: Date) => Date {
   const active = [...events.map(({ recordedAt }) => recordedAt), ...words.map(({ at }) => at)]
-    .filter((at) => at > fight.startedAt)
+    .filter((at) => at > startedAt)
     .toSorted((a, b) => a.getTime() - b.getTime());
-  return (at) => active.findLast((moment) => moment <= at) ?? fight.startedAt;
+  return (at) => active.findLast((moment) => moment <= at) ?? startedAt;
 }
 
 function midnightDamage(
-  fight: Fight,
+  siege: Siege,
   facts: ActivityFacts,
   words: ReadonlyMap<LocalDate, number>,
 ): readonly (MissedDamage | NightlyAttack)[] {
-  const { now, timeZone, tasks } = facts;
-  const { startedAt, fledAt, closedAt } = fight;
-  const until = new Date(
-    Math.min(...[now, fledAt, closedAt].flatMap((end) => end?.getTime() ?? [])),
-  );
-  const damage: (MissedDamage | NightlyAttack)[] = [
-    ...missedDamage(fight, tasks, startedAt, until),
-  ];
+  const { timeZone, tasks } = facts;
+  const { startedAt, until } = siege;
+  const damage: (MissedDamage | NightlyAttack)[] = [...missedDamage(siege, tasks)];
   const last = localDate(until, timeZone);
   let day = localDate(startedAt, timeZone);
   while (day < last) {
     const next = addDays(day, 1);
     const midnight = startOfDate(next, timeZone);
-    damage.push(...nightlyAttacks(fight, midnight, words.get(day) ?? 0));
+    damage.push(...nightlyAttacks(siege, midnight, words.get(day) ?? 0));
     day = next;
   }
-  const lastActive = activityBefore(fight, facts);
+  const lastActive = activityBefore(siege, facts);
   return damage.filter(({ at }) => msUntilInactive(lastActive(at), at, FIGHT_RESTING_DAYS) > 0);
 }
 

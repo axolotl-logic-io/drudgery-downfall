@@ -163,6 +163,7 @@ function saveWithin(
     },
     changed: nodes,
   });
+  const wordSaves = wordWrites(write, "save", words);
   return {
     result: savedAnswer(saved.rows, { index, section }, arranged),
     save: {
@@ -170,8 +171,9 @@ function saveWithin(
       queries: [
         ...saved.queries,
         ...citationWrites(write.tx, arranged.changed),
-        ...wordWrites(write, "save", words),
+        ...wordSaves.queries,
       ],
+      newWords: wordSaves.newWords,
     },
   };
 }

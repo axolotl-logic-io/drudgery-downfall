@@ -25,8 +25,13 @@ function outcomeEnding(
             ? t("skirmish.ended.wonByNobody")
             : t("skirmish.ended.wonBy", {
                 fighter: fighterName(t, lastHitBy, viewer?.fighter),
-                round,
+                round: round ?? 0,
               }),
+      };
+    case "defeated":
+      return {
+        heading: t("skirmish.ended.over"),
+        text: t("skirmish.ended.defeated", { monster: name }),
       };
     case "idle":
       return {

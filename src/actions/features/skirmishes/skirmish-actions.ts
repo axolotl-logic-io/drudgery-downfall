@@ -24,11 +24,11 @@ import {
 import { NICKNAME_MAX } from "@/shared/constants/skirmishes.ts";
 import { skirmishPath } from "@/shared/features/skirmishes/skirmish-path.ts";
 
-const START = z.object({
-  monster: MONSTER_ID,
-  nickname: NICKNAME,
-  ...SKIRMISH_DURATION_FIELDS,
-});
+const FIGHT = { monster: MONSTER_ID, nickname: NICKNAME };
+const START = z.discriminatedUnion("mode", [
+  z.object({ mode: z.literal("live"), ...FIGHT, ...SKIRMISH_DURATION_FIELDS }),
+  z.object({ mode: z.literal("correspondence"), ...FIGHT }),
+]);
 const JOIN = z.object({ code: SKIRMISH_CODE, nickname: NICKNAME });
 const FIND = z.object({ code: SKIRMISH_CODE });
 const CHANGE = z.discriminatedUnion("kind", [
@@ -66,8 +66,10 @@ const startSkirmishAction: UserAction<z.input<typeof START>, ActionProblem> = us
     failed: "skirmish.startFailed",
     invalid: (t, error) => nicknameProblem(t, error, "start"),
   },
-  async ({ t, user, record, refuse }, skirmish) => {
-    const started = await startSkirmish(user.id, skirmish);
+  async ({ t, user, record, refuse }, fight) => {
+    const { monster, nickname } = fight;
+    const timer = fight.mode === "live" ? fight : undefined;
+    const started = await startSkirmish(user.id, { monster, nickname, timer });
     if (started.kind !== "saved") {
       return refuse("unavailable", t(`skirmish.refused.${started.kind}`));
     }

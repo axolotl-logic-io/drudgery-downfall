@@ -1,5 +1,10 @@
 import preview from "#.storybook/preview.tsx";
-import { ON_BREAK_VIEW, SKIRMISH_VIEW, WON_VIEW } from "#storybook/shared/skirmishes.ts";
+import {
+  CORRESPONDENCE_VIEW,
+  ON_BREAK_VIEW,
+  SKIRMISH_VIEW,
+  WON_VIEW,
+} from "#storybook/shared/skirmishes.ts";
 import { stopClock } from "#storybook/shared/timer.ts";
 import { SkirmishStream } from "@/web/features/skirmishes/skirmish-stream.tsx";
 
@@ -13,5 +18,7 @@ const meta = preview.meta({
 export const Working = meta.story({});
 
 export const OnBreak = meta.story({ args: { initial: ON_BREAK_VIEW } });
+
+export const Correspondence = meta.story({ args: { initial: CORRESPONDENCE_VIEW } });
 
 export const Won = meta.story({ args: { initial: WON_VIEW } });

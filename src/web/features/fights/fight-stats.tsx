@@ -1,7 +1,8 @@
 import { useTranslations } from "next-intl";
 import type { JSX } from "react";
-import type { FightInProgress } from "@/domain/features/fights/fight.ts";
 import type { Monster } from "@/domain/features/fights/monsters.ts";
+import type { FightMode } from "@/shared/constants/fights.ts";
+import type { SkirmishView } from "@/shared/features/skirmishes/skirmish-view.ts";
 import { Icon } from "@/web/base/icon.tsx";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
 import {
@@ -15,9 +16,11 @@ import { formatAmount, formatCount } from "@/web/shared/utils/count.ts";
 
 function FightStatSheet({
   monster,
+  mode,
   hitPoints = false,
 }: {
   readonly monster: Monster;
+  readonly mode: FightMode;
   readonly hitPoints?: boolean;
 }): JSX.Element {
   const t = useTranslations();
@@ -33,7 +36,7 @@ function FightStatSheet({
         <dt>{t("fights.weakAgainstLabel")}</dt>
         <dd>{t(`fights.weaknesses.${monster.weakness}`)}</dd>
       </div>
-      <MonsterAttackStat monster={monster} />
+      <MonsterAttackStat mode={mode} monster={monster} />
       <MonsterPrizeStat monster={monster} />
     </dl>
   );
@@ -42,7 +45,7 @@ function FightStatSheet({
 function FightHitPoints({
   monster,
   hitPointsLeft,
-}: Pick<FightInProgress, "monster" | "hitPointsLeft">): JSX.Element {
+}: Pick<SkirmishView, "monster" | "hitPointsLeft">): JSX.Element {
   const t = useTranslations();
   return (
     <VitalRows compact={true}>

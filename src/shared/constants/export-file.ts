@@ -26,7 +26,7 @@ const FIELD_MEANINGS: Readonly<Record<string, string>> = {
   monster: "The monster in that fight.",
   monsterHealth: "The monster’s health.",
   playerHealth: "Your health, from 0 to 100.",
-  fightState: "fighting, or how your latest fight ended: slaying, defeated, or fled.",
+  fightState: "fighting, or how your latest fight ended: slaying, defeated, idle, or fled.",
   fightEndedAt: "When your latest fight ended.",
   pageLoadId: "Records with the same ID come from one full load of the site in a tab.",
   route: "The kind of page, without its exact address.",

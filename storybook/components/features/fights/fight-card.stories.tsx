@@ -1,26 +1,31 @@
 import preview from "#.storybook/preview.tsx";
+import { SKIRMISH, SKIRMISH_IN_PROGRESS } from "#storybook/shared/skirmishes.ts";
 import { GLUTTON, GNOME, TROGLODYTE } from "#tests/shared/fight-view-test-kit.ts";
-import { FIGHT_ID } from "@/domain/features/fights/fight.ts";
 import { FightCard } from "@/web/features/fights/fight-card.tsx";
 
-const FIGHT = FIGHT_ID.parse("11111111-1111-4111-8111-111111111111");
-
 const ENDED = new Date("2026-03-02T09:00:00Z");
+const IDLE = { fight: undefined, finished: undefined, needsHealing: false };
 
 const meta = preview.meta({
   component: FightCard,
+  args: { view: IDLE },
 });
 
-export const ActiveFight = meta.story({
+export const ActiveLiveFight = meta.story({
+  args: { view: { ...IDLE, fight: SKIRMISH_IN_PROGRESS } },
+});
+
+export const ActiveCorrespondenceFight = meta.story({
   args: {
     view: {
+      ...IDLE,
       fight: {
-        id: FIGHT,
+        ...SKIRMISH_IN_PROGRESS,
+        mode: "correspondence",
         monster: TROGLODYTE,
         hitPointsLeft: 9.5,
+        fighterCount: 1,
       },
-      result: undefined,
-      needsHealing: false,
     },
   },
 });
@@ -28,16 +33,17 @@ export const ActiveFight = meta.story({
 export const SlainResult = meta.story({
   args: {
     view: {
-      fight: undefined,
-      result: {
-        fightId: FIGHT,
-        outcome: "slaying",
+      ...IDLE,
+      finished: {
+        id: SKIRMISH,
         monster: GNOME,
-        endedAt: ENDED,
-        experience: GNOME.hitPoints,
-        health: 0,
+        result: {
+          outcome: "slaying",
+          experience: GNOME.prize.experience,
+          health: 0,
+          endedAt: ENDED,
+        },
       },
-      needsHealing: false,
     },
   },
 });
@@ -46,13 +52,10 @@ export const DefeatedResult = meta.story({
   args: {
     view: {
       fight: undefined,
-      result: {
-        fightId: FIGHT,
-        outcome: "defeated",
+      finished: {
+        id: SKIRMISH,
         monster: GLUTTON,
-        endedAt: ENDED,
-        experience: 0,
-        health: -12,
+        result: { outcome: "defeated", experience: 0, health: -12, endedAt: ENDED },
       },
       needsHealing: true,
     },
@@ -62,26 +65,27 @@ export const DefeatedResult = meta.story({
 export const FledResult = meta.story({
   args: {
     view: {
-      fight: undefined,
-      result: {
-        fightId: FIGHT,
-        outcome: "fled",
+      ...IDLE,
+      finished: {
+        id: SKIRMISH,
         monster: GLUTTON,
-        endedAt: ENDED,
-        experience: 0,
-        health: -4,
+        result: { outcome: "fled", experience: 0, health: -4, endedAt: ENDED },
       },
-      needsHealing: false,
     },
   },
 });
 
-export const Idle = meta.story({
+export const IdleResult = meta.story({
   args: {
     view: {
-      fight: undefined,
-      result: undefined,
-      needsHealing: false,
+      ...IDLE,
+      finished: {
+        id: SKIRMISH,
+        monster: GLUTTON,
+        result: { outcome: "idle", experience: 0, health: -4, endedAt: ENDED },
+      },
     },
   },
 });
+
+export const Idle = meta.story({});

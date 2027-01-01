@@ -1,8 +1,9 @@
 import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
 import {
+  fightModePath,
   skirmishPath,
   skirmishStreamPath,
-  startSkirmishPath,
+  startFightPath,
 } from "@/shared/features/skirmishes/skirmish-path.ts";
 import { essayExportPath, paragraphPath } from "@/web/shared/features/essays/essay-path.ts";
 import { sharedTimerPath } from "@/web/shared/features/timer/shared-timer-path.ts";
@@ -17,6 +18,8 @@ interface PageRow {
   readonly name: string;
   readonly path: (site: SeededSite) => string;
   readonly isSignedOut?: boolean;
+  /** Opens for the site's resting account, because a fight would lead elsewhere. */
+  readonly isResting?: boolean;
   readonly exception?: { readonly limit: number; readonly reason: string };
 }
 
@@ -35,12 +38,40 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
   "@header/page.tsx": [],
   "@header/[...path]/page.tsx": [],
   "page.tsx": [
-    { name: "Home", path: fixedPath("/") },
+    {
+      name: "Home",
+      path: fixedPath("/"),
+      exception: {
+        limit: 5,
+        reason: "everyone's hits change the fight, so Home reads it anew once it finds one",
+      },
+    },
     { name: "Home, signed out", path: fixedPath("/"), isSignedOut: true },
   ],
-  "badlands/page.tsx": [{ name: "Badlands", path: fixedPath("/badlands") }],
-  "badlands/[monster]/page.tsx": [
-    { name: "New skirmish", path: fixedPath(startSkirmishPath("minotaur")) },
+  "badlands/page.tsx": [{ name: "Badlands", path: fixedPath("/badlands"), isResting: true }],
+  "badlands/[mode]/page.tsx": [
+    {
+      name: "Monsters for a live fight",
+      path: fixedPath(fightModePath("live")),
+      isResting: true,
+    },
+    {
+      name: "Monsters for a correspondence fight",
+      path: fixedPath(fightModePath("correspondence")),
+      isResting: true,
+    },
+  ],
+  "badlands/[mode]/[monster]/page.tsx": [
+    {
+      name: "New live fight",
+      path: fixedPath(startFightPath("live", "gnome")),
+      isResting: true,
+    },
+    {
+      name: "New correspondence fight",
+      path: fixedPath(startFightPath("correspondence", "gnome")),
+      isResting: true,
+    },
   ],
   "s/[code]/page.tsx": [
     {

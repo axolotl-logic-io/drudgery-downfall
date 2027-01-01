@@ -1,18 +1,12 @@
 import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
-import type { FightInProgress } from "@/domain/features/fights/fight.ts";
-import type { FightView } from "@/shared/features/fights/fight-view.ts";
-import type { SkirmishInProgress } from "@/shared/features/skirmishes/skirmish-view.ts";
+import type { DamageKinds } from "@/domain/features/fights/monsters.ts";
 
-interface MonsterGroup {
-  readonly withinReach: readonly BestiaryRow[];
+/** What someone who isn't in a fight can choose from. */
+interface BadlandsView {
+  readonly monsters: readonly BestiaryRow[];
   readonly lockedCircles: readonly number[];
+  readonly work: DamageKinds;
+  readonly needsHealing: boolean;
 }
 
-interface BadlandsView extends Pick<FightView, "work" | "needsHealing"> {
-  readonly fight: FightInProgress | undefined;
-  readonly skirmish: SkirmishInProgress | undefined;
-  readonly fightMonsters: MonsterGroup;
-  readonly skirmishMonsters: MonsterGroup;
-}
-
-export type { BadlandsView, MonsterGroup };
+export type { BadlandsView };

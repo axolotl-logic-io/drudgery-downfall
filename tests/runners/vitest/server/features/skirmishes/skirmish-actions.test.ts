@@ -3,16 +3,22 @@ import { SIGNED_IN_USER, signInAs } from "#tests/runners/vitest/shared/current-u
 import { sentRequest } from "#tests/shared/sent-request.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
-import { changeFight } from "@/server/features/fights/fight-writes.ts";
+import { changeSkirmishAction } from "@/actions/features/skirmishes/skirmish-actions.ts";
+import {
+  changeSkirmish,
+  type joinSkirmish,
+  type startSkirmish,
+} from "@/server/features/skirmishes/skirmish-writes.ts";
 import { AppError } from "@/shared/app-error.ts";
 
 vi.mock(
   import("@/server/features/accounts/current-user.ts"),
   () => import("#tests/runners/vitest/shared/current-user-test-kit.ts"),
 );
-vi.mock(import("@/server/features/fights/fight-writes.ts"), () => ({
-  changeFight: vi.fn<typeof changeFight>(),
+vi.mock(import("@/server/features/skirmishes/skirmish-writes.ts"), () => ({
+  changeSkirmish: vi.fn<typeof changeSkirmish>(),
+  joinSkirmish: vi.fn<typeof joinSkirmish>(),
+  startSkirmish: vi.fn<typeof startSkirmish>(),
 }));
 
 const FIGHT_ID = "123e4567-e89b-42d3-a456-426614174001";
@@ -22,12 +28,12 @@ describe("a fight change of an unknown kind", () => {
     signInAs(SIGNED_IN_USER);
 
     await expect(
-      changeFightAction(sentRequest({ kind: "befriend", fight: FIGHT_ID })),
+      changeSkirmishAction(sentRequest({ kind: "befriend", skirmish: FIGHT_ID })),
     ).resolves.toStrictEqual({
       kind: "problem",
-      text: t("fights.unavailable"),
+      text: t("skirmish.changeFailed"),
     });
-    expect(changeFight).not.toHaveBeenCalled();
+    expect(changeSkirmish).not.toHaveBeenCalled();
   });
 });
 
@@ -37,10 +43,10 @@ describe("a fight change that can't be saved", () => {
     const refused = new AppError("database-unreachable", {
       cause: new Error("connect ECONNREFUSED"),
     });
-    vi.mocked(changeFight).mockRejectedValueOnce(refused);
+    vi.mocked(changeSkirmish).mockRejectedValueOnce(refused);
 
     await expect(
-      changeFightAction(sentRequest({ kind: "flee", fight: FIGHT_ID })),
+      changeSkirmishAction(sentRequest({ kind: "flee", skirmish: FIGHT_ID })),
     ).resolves.toStrictEqual({
       kind: "problem",
       text: t("problems.cases.database-unreachable"),

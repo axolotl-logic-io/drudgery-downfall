@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { type JSX, type ReactNode, useId } from "react";
-import type { FightInProgress } from "@/domain/features/fights/fight.ts";
-import type { FightResult } from "@/domain/features/health/health.ts";
+import type { Monster } from "@/domain/features/fights/monsters.ts";
+import type { SkirmishEnding } from "@/domain/features/health/health.ts";
+import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import { BADLANDS_PATH, STORE_PATH } from "@/shared/constants/routes.ts";
-import type { FightView } from "@/shared/features/fights/fight-view.ts";
-import { Button } from "@/web/base/button.tsx";
+import { IDLE_ROUNDS } from "@/shared/constants/skirmishes.ts";
+import { skirmishPath } from "@/shared/features/skirmishes/skirmish-path.ts";
+import type { SkirmishInProgress } from "@/shared/features/skirmishes/skirmish-view.ts";
 import { buttonAppearance } from "@/web/base/button-appearance.ts";
 import { HeldRoom } from "@/web/base/held-room.tsx";
 import { Icon } from "@/web/base/icon.tsx";
@@ -17,18 +19,26 @@ import { FIGHT_HEADING_CLASSES, FIGHT_LABEL_CLASSES } from "@/web/features/fight
 import { FightPortrait } from "@/web/features/fights/fight-portrait.tsx";
 import { FightHitPoints, FightStatSheet } from "@/web/features/fights/fight-stats.tsx";
 import { HealthChange } from "@/web/features/fights/health-change.tsx";
-import { useFightFlee } from "@/web/features/fights/use-flee.ts";
+import { FleeButton } from "@/web/features/skirmishes/flee-button.tsx";
+import { useSkirmishFlee } from "@/web/features/skirmishes/use-skirmish-flee.ts";
 
-const OUTCOME_TONES: Readonly<Record<FightResult["outcome"], string>> = {
+interface FinishedFight {
+  readonly id: SkirmishId;
+  readonly monster: Monster;
+  readonly result: SkirmishEnding;
+}
+
+const OUTCOME_TONES: Readonly<Record<SkirmishEnding["outcome"], string>> = {
   slaying: "text-experience",
   defeated: "text-health",
   fled: "text-muted",
+  idle: "text-muted",
 };
 
 function ResultEffects({
   result: { experience, health },
 }: {
-  readonly result: FightResult;
+  readonly result: SkirmishEnding;
 }): JSX.Element | null {
   const t = useTranslations();
   if (experience <= 0 && health >= 0) {
@@ -46,7 +56,7 @@ function ResultEffects({
   );
 }
 
-function OutcomeBadge({ outcome }: Pick<FightResult, "outcome">): JSX.Element {
+function OutcomeBadge({ outcome }: Pick<SkirmishEnding, "outcome">): JSX.Element {
   const t = useTranslations();
   return (
     <p
@@ -60,25 +70,28 @@ function OutcomeBadge({ outcome }: Pick<FightResult, "outcome">): JSX.Element {
   );
 }
 
-function FightOutcome({ result }: { readonly result: FightResult }): JSX.Element {
+function FightOutcome({ monster, result }: FinishedFight): JSX.Element {
   const t = useTranslations();
   return (
     <>
       <p className="mt-2 font-heading text-sm text-muted italic">
-        {t(`fights.result.${result.outcome}`, { monster: result.monster.name })}
+        {t(`fights.result.${result.outcome}`, {
+          monster: monster.name,
+          rounds: IDLE_ROUNDS,
+        })}
       </p>
       <ResultEffects result={result} />
     </>
   );
 }
 
-function FightProgress({ fight }: { readonly fight: FightInProgress }): JSX.Element {
+function FightProgress({ fight }: { readonly fight: SkirmishInProgress }): JSX.Element {
   return (
     <>
       <div className="mt-2">
         <FightHitPoints hitPointsLeft={fight.hitPointsLeft} monster={fight.monster} />
       </div>
-      <FightStatSheet monster={fight.monster} />
+      <FightStatSheet mode={fight.mode} monster={fight.monster} />
     </>
   );
 }
@@ -119,23 +132,60 @@ function FightCardLayout({
   );
 }
 
-interface FightCardProps {
-  readonly view: Pick<FightView, "fight" | "result" | "needsHealing">;
+function HealFirst(): JSX.Element {
+  const t = useTranslations();
+  return (
+    <p className="mt-auto pt-2.5 text-sm wrap-anywhere">
+      {t("fights.noHealth")}{" "}
+      <TextLink
+        className="pointer-coarse:inline-flex pointer-coarse:min-h-target pointer-coarse:max-w-full pointer-coarse:min-w-target pointer-coarse:items-center pointer-coarse:wrap-anywhere"
+        href={STORE_PATH}
+      >
+        {t("fights.healAction")}
+      </TextLink>
+    </p>
+  );
 }
 
-function FightCardContents({ view: { fight, result, needsHealing } }: FightCardProps): JSX.Element {
+function FightLink({ fight }: Pick<FightCardProps["view"], "fight">): JSX.Element {
+  const t = useTranslations();
+  return (
+    <div className="mt-auto pt-2.5">
+      <Link
+        href={fight === undefined ? BADLANDS_PATH : skirmishPath(fight.code)}
+        {...buttonAppearance({
+          className: "text-sm",
+          variant: "secondary",
+        })}
+      >
+        {t(fight === undefined ? "fights.choose" : "skirmish.return")} <Icon name="arrow-right" />
+      </Link>
+    </div>
+  );
+}
+
+interface FightCardProps {
+  readonly view: {
+    readonly fight: SkirmishInProgress | undefined;
+    /** How the last fight went for this person. */
+    readonly finished: FinishedFight | undefined;
+    readonly needsHealing: boolean;
+  };
+}
+
+function FightCardContents({
+  view: { fight, finished, needsHealing },
+}: FightCardProps): JSX.Element {
   const t = useTranslations();
   const headingId = useId();
-  const { busy, flee, headingRef } = useFightFlee(fight);
-  const shown = fight === undefined ? result : undefined;
+  const { busy, flee, headingRef } = useSkirmishFlee(fight);
+  const shown = fight === undefined ? finished : undefined;
   const monster = fight?.monster ?? shown?.monster;
   let figure: ReactNode;
   if (fight !== undefined) {
     figure = (
       <FightPortrait monster={fight.monster} variant="sheet">
-        <Button attached={true} busy={busy} onClick={flee} variant="secondary">
-          {t("fights.flee")}
-        </Button>
+        <FleeButton attached={true} busy={busy} onFlee={flee} skirmish={fight} />
       </FightPortrait>
     );
   } else if (shown !== undefined) {
@@ -160,46 +210,24 @@ function FightCardContents({ view: { fight, result, needsHealing } }: FightCardP
             <h4 className={FIGHT_HEADING_CLASSES} id={headingId} ref={headingRef} tabIndex={-1}>
               {monster.name}
             </h4>
-            {shown !== undefined && <OutcomeBadge outcome={shown.outcome} />}
+            {shown !== undefined && <OutcomeBadge outcome={shown.result.outcome} />}
           </div>
           <p className={FIGHT_LABEL_CLASSES}>
             {shown === undefined ? t("home.widgets.fight.name") : t("fights.resultHeading")}
           </p>
         </>
       )}
-      {shown !== undefined && <FightOutcome result={shown} />}
+      {shown !== undefined && <FightOutcome {...shown} />}
       {fight !== undefined && <FightProgress fight={fight} />}
-      {needsHealing === true && (
-        <p className="mt-auto pt-2.5 text-sm wrap-anywhere">
-          {t("fights.noHealth")}{" "}
-          <TextLink
-            className="pointer-coarse:inline-flex pointer-coarse:min-h-target pointer-coarse:max-w-full pointer-coarse:min-w-target pointer-coarse:items-center pointer-coarse:wrap-anywhere"
-            href={STORE_PATH}
-          >
-            {t("fights.healAction")}
-          </TextLink>
-        </p>
-      )}
-      {fight === undefined && !needsHealing && (
-        <div className="mt-auto pt-2.5">
-          <Link
-            href={BADLANDS_PATH}
-            {...buttonAppearance({
-              className: "text-sm",
-              variant: "secondary",
-            })}
-          >
-            {t("fights.choose")} <Icon name="arrow-right" />
-          </Link>
-        </div>
-      )}
+      {needsHealing && <HealFirst />}
+      {(fight !== undefined || !needsHealing) && <FightLink fight={fight} />}
     </FightCardLayout>
   );
 }
 
 function FightCard(props: FightCardProps): JSX.Element {
-  const { fight, result } = props.view;
-  return <FightCardContents key={fight?.id ?? result?.fightId} {...props} />;
+  const { fight, finished } = props.view;
+  return <FightCardContents key={fight?.id ?? finished?.id} {...props} />;
 }
 
 export { FightCard };

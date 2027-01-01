@@ -15,8 +15,11 @@ import {
   readGrimoireTallies,
   readPassages,
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
-import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
 import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
+import {
+  changeSkirmishAction,
+  startSkirmishAction,
+} from "@/actions/features/skirmishes/skirmish-actions.ts";
 import {
   incrementTallyAction,
   setTallyDayAction,
@@ -230,32 +233,34 @@ describe("tally actions", () => {
   });
 });
 
-describe(changeFightAction, () => {
+const START = { mode: "correspondence", monster: GNOME.id, nickname: "Dipper" } as const;
+
+describe(changeSkirmishAction, () => {
   test("records a start, a flight, its undo, and each refusal", async () => {
     const { owner } = await missedMorning();
     await signIn(owner);
-    await changeFightAction({ kind: "start", monster: GNOME.id });
-    const [{ fightId: fight } = { fightId: null }] = await actionRows(owner.id);
-    await changeFightAction({ kind: "start", monster: GNOME.id });
-    await changeFightAction(sentRequest({ kind: "flee", fight }));
-    await changeFightAction(sentRequest({ kind: "undo-flee", fight }));
-    await changeFightAction(sentRequest({ kind: "flee", fight: crypto.randomUUID() }));
-    await changeFightAction(sentRequest({ kind: "flee", fight: MARK }));
+    await settled(() => startSkirmishAction(START));
+    const [{ fightId: skirmish } = { fightId: null }] = await actionRows(owner.id);
+    await settled(() => startSkirmishAction(START));
+    await changeSkirmishAction(sentRequest({ kind: "flee", skirmish }));
+    await changeSkirmishAction(sentRequest({ kind: "undo-flee", skirmish }));
+    await changeSkirmishAction(sentRequest({ kind: "flee", skirmish: crypto.randomUUID() }));
+    await changeSkirmishAction(sentRequest({ kind: "flee", skirmish: MARK }));
     await nextMoment();
-    await changeFightAction(sentRequest({ kind: MARK }));
+    await changeSkirmishAction(sentRequest({ kind: MARK }));
     await nextMoment();
     await failNextWrite();
-    await changeFightAction(sentRequest({ kind: "flee", fight }));
+    await changeSkirmishAction(sentRequest({ kind: "flee", skirmish }));
 
     await expect(actionRows(owner.id)).resolves.toMatchObject([
-      { ...saved("fight.start"), fightId: fight, fightState: "fighting" },
-      refused("fight.start", "unavailable"),
-      { ...saved("fight.flee"), fightId: fight, fightState: "fled" },
-      { ...saved("fight.undo-flee"), fightId: fight, fightState: "fighting" },
-      refused("fight.flee", "unavailable"),
-      refused("fight.flee", "invalid-input"),
-      refused("fight.start", "invalid-input"),
-      failed("fight.flee"),
+      { ...saved("skirmish.start"), fightId: skirmish, fightState: "fighting" },
+      refused("skirmish.start", "unavailable"),
+      { ...saved("skirmish.flee"), fightId: skirmish, fightState: "fled" },
+      { ...saved("skirmish.undo-flee"), fightId: skirmish, fightState: "fighting" },
+      refused("skirmish.flee", "unavailable"),
+      refused("skirmish.flee", "invalid-input"),
+      refused("skirmish.flee", "invalid-input"),
+      failed("skirmish.flee"),
     ]);
   });
 });
@@ -302,10 +307,7 @@ describe("someone who is signed out", () => {
           }),
         ),
     ],
-    [
-      "fight.start",
-      (): Promise<unknown> => changeFightAction({ kind: "start", monster: GNOME.id }),
-    ],
+    ["skirmish.start", (): Promise<unknown> => startSkirmishAction(START)],
   ] as const)("only adds to the total of %s", async ([action, act]) => {
     const here = await shelf();
     forgetSessionCookie();

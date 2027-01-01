@@ -23,8 +23,7 @@ const meta = preview.meta({
       locked: false,
       slayings: 0,
     },
-    fighting: undefined,
-    headingRef: null,
+    mode: "correspondence",
     action: (
       <Button attached={true} variant="secondary">
         {t("fights.fight")}
@@ -59,17 +58,12 @@ export const SlainManyTimes = meta.story({
 
 export const Blocked = meta.story({
   args: {
-    note: {
-      children: t(`fights.requiredWork.${GLUTTON.weakness}`, {
-        monster: GLUTTON.name,
-      }),
-    },
+    action: undefined,
+    note: t(`fights.requiredWork.${GLUTTON.weakness}`, { monster: GLUTTON.name }),
   },
 });
 
-export const Fighting = meta.story({
-  args: { fighting: { label: t("fights.fightingLabel"), hitPointsLeft: 5 } },
-});
+export const Live = meta.story({ args: { mode: "live" } });
 
 export const Locked = meta.story({
   render: () => <LockedCard circle={TROGLODYTE.circle} />,

@@ -1,10 +1,21 @@
-import type { SkirmishPart } from "@/domain/features/health/health.ts";
+import type {
+  ActivityFacts,
+  MissedDamage,
+  NightlyAttack,
+  SkirmishEnding,
+  SkirmishPart,
+  SkirmishWound,
+} from "@/domain/features/health/health.ts";
 import type {
   JoinedSkirmish,
-  SkirmishAttack,
+  OwnStay,
+  SkirmishResult,
   SkirmishState,
+  StayResult,
 } from "@/domain/features/skirmishes/skirmish.ts";
-import { type Player, place } from "@/rules/features/health/battle.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
+import { midnightDamage } from "@/rules/features/health/midnight-damage.ts";
+import { type Player, place } from "@/rules/features/health/player.ts";
 import {
   damageOf,
   isHitBy,
@@ -17,79 +28,219 @@ interface SkirmishRun {
   readonly skirmish: JoinedSkirmish;
   readonly state: SkirmishState;
   readonly deaths: Date[];
+  readonly wounds: SkirmishWound[];
+  readonly results: Map<OwnStay["id"], StayResult>;
+  /** The health that the monster took. */
+  health: number;
+  /** When the user fell with nobody else in the fight. */
+  defeatedAt?: Date;
 }
+
+type Attack = MissedDamage | NightlyAttack;
 
 function newSkirmishRun(skirmish: JoinedSkirmish, now: Date): SkirmishRun {
-  return { skirmish, state: skirmishState(skirmish, now), deaths: [] };
+  return {
+    skirmish,
+    state: skirmishState(skirmish, now),
+    deaths: [],
+    wounds: [],
+    results: new Map(),
+    health: 0,
+  };
 }
 
-function attacksOn({ skirmish, state }: SkirmishRun): readonly SkirmishAttack[] {
-  return state.attacks.filter((attack) => isHitBy(skirmish.stays, attack));
+/** How the skirmish ended for everyone in it. */
+function resultOf({ state, defeatedAt }: SkirmishRun): SkirmishResult | undefined {
+  return defeatedAt === undefined ? state.result : { outcome: "defeated", endedAt: defeatedAt };
 }
 
-function wonAt({ skirmish, state: { result } }: SkirmishRun): Date | undefined {
-  const isWinner =
-    result?.outcome === "slaying" &&
-    !skirmish.isRemoved &&
-    isPresent(skirmish.stays, result.endedAt);
-  return isWinner ? result.endedAt : undefined;
+function isCorrespondence({ skirmish: { timer } }: SkirmishRun): boolean {
+  return timer === undefined;
 }
 
-function takeSkirmishAttack(
+function liveAttacks({ skirmish: { id, monster, stays }, state }: SkirmishRun) {
+  return state.attacks
+    .filter((attack) => isHitBy(stays, attack))
+    .map(({ at }) => ({
+      kind: "skirmish-attack" as const,
+      at,
+      skirmishId: id,
+      monster,
+      health: -monster.attack,
+      experience: 0,
+    }));
+}
+
+/** How the skirmish ended for the user, who may have left before the others. */
+function stayEnd(run: SkirmishRun, { leftAt }: OwnStay): SkirmishResult | undefined {
+  const result = resultOf(run);
+  if (leftAt !== null && (result === undefined || leftAt < result.endedAt)) {
+    return { outcome: "fled", endedAt: leftAt };
+  }
+  return result;
+}
+
+function midnightAttacks(
+  run: SkirmishRun,
+  stay: OwnStay,
+  facts: ActivityFacts,
+  words: ReadonlyMap<LocalDate, number>,
+): readonly Attack[] {
+  const { id: skirmishId, monster } = run.skirmish;
+  const until = stayEnd(run, stay)?.endedAt ?? facts.now;
+  return midnightDamage({ skirmishId, monster, startedAt: stay.joinedAt, until }, facts, words);
+}
+
+function isOwnWin({ skirmish }: SkirmishRun, { outcome, endedAt }: SkirmishResult): boolean {
+  return outcome === "slaying" && !skirmish.isRemoved && isPresent(skirmish.stays, endedAt);
+}
+
+function wonAt(run: SkirmishRun): Date | undefined {
+  const { result } = run.state;
+  return result !== undefined && isOwnWin(run, result) ? result.endedAt : undefined;
+}
+
+function takeAttack(
   player: Player,
-  { skirmish: { id, monster }, deaths }: SkirmishRun,
-  at: Date,
+  run: SkirmishRun,
+  attack: Attack | ReturnType<typeof liveAttacks>[number],
 ): void {
-  const wasAlive = player.health > 0;
-  place(player, {
-    kind: "skirmish-attack",
-    at,
-    skirmishId: id,
-    monster,
-    health: -monster.skirmish.attack,
-    experience: 0,
-  });
-  if (wasAlive && player.health === 0) {
-    deaths.push(at);
+  if (run.defeatedAt !== undefined) {
+    return;
+  }
+  const { health } = player;
+  place(player, attack);
+  const { at } = attack;
+  if (health > 0) {
+    run.health += attack.health;
+    if (isCorrespondence(run)) {
+      run.wounds.push({ skirmishId: run.skirmish.id, at, damage: -attack.health });
+    }
+    if (player.health === 0) {
+      run.deaths.push(at);
+    }
   }
 }
 
-function winSkirmish(player: Player, { skirmish: { id, monster } }: SkirmishRun, at: Date): void {
+function winSkirmish(player: Player, { skirmish }: SkirmishRun, at: Date): void {
+  const { id, monster, stays } = skirmish;
+  const saved = stays.find(({ result }) => result?.outcome === "slaying")?.result;
   place(player, {
     kind: "skirmish-won",
     at,
     skirmishId: id,
     monster,
     health: 0,
-    experience: monster.prize.experience,
+    experience: saved?.experience ?? monster.prize.experience,
   });
 }
 
-function ownDamage({ skirmish: { monster, hits } }: SkirmishRun): number {
-  return damageOf(
-    monster,
-    hits.filter(({ isOwn }) => isOwn),
+function isWithin({ joinedAt, leftAt }: OwnStay, at: Date): boolean {
+  return joinedAt <= at && (leftAt === null || at <= leftAt);
+}
+
+function ownDamage(run: SkirmishRun): number {
+  const { hits, stays } = run.skirmish;
+  const end = resultOf(run)?.endedAt;
+  const saved = stays.filter(({ result }) => result !== null);
+  return saved.reduce(
+    (sum, { result }) => sum + (result?.damage ?? 0),
+    damageOf(
+      hits.filter(
+        ({ isOwn, at }) =>
+          isOwn && (end === undefined || at <= end) && !saved.some((stay) => isWithin(stay, at)),
+      ),
+    ),
   );
 }
 
-function skirmishPart({ skirmish, state }: SkirmishRun, now: Date): SkirmishPart {
+/** Works out how a finished stay went, so it can be saved. */
+function endStay(player: Player, run: SkirmishRun, stay: OwnStay, end: SkirmishResult): void {
+  if (run.results.has(stay.id)) {
+    return;
+  }
+  const { hits, monster } = run.skirmish;
+  const { outcome, endedAt } = end;
+  const before = [...run.results.values()].reduce((sum, { health }) => sum + health, 0);
+  run.results.set(stay.id, {
+    outcome,
+    endedAt,
+    experience: isOwnWin(run, end) ? monster.prize.experience : 0,
+    health: run.health - before,
+    damage: damageOf(hits.filter(({ isOwn, at }) => isOwn && at <= endedAt && isWithin(stay, at))),
+    healthAfter: player.health,
+  });
+}
+
+/** Ends a correspondence fight when its last fighter has no health left. */
+function fall(player: Player, run: SkirmishRun, at: Date): void {
+  const { skirmish } = run;
+  const stay = skirmish.stays.find((each) => isPresent([each], at));
+  if (
+    !isCorrespondence(run) ||
+    resultOf(run) !== undefined ||
+    stay === undefined ||
+    stay.result !== null ||
+    isPresent(skirmish.companions, at)
+  ) {
+    return;
+  }
+  run.defeatedAt = at;
+  endStay(player, run, stay, { outcome: "defeated", endedAt: at });
+}
+
+function restoreStay(player: Player, run: SkirmishRun, stay: OwnStay, result: StayResult): void {
+  run.results.set(stay.id, result);
+  run.health += result.health;
+  player.health = result.healthAfter;
+}
+
+function endingOf(run: SkirmishRun): SkirmishEnding | undefined {
+  const { stays, monster } = run.skirmish;
+  const stay = stays.at(-1);
+  const end = stay && (stay.result ?? stayEnd(run, stay));
+  if (end === undefined) {
+    return undefined;
+  }
+  const { outcome, endedAt } = end;
+  const prize = isOwnWin(run, end) ? monster.prize.experience : 0;
+  return {
+    outcome,
+    endedAt,
+    experience: stay?.result?.experience ?? prize,
+    health: run.health,
+  };
+}
+
+function skirmishPart(run: SkirmishRun, now: Date): SkirmishPart {
+  const { skirmish, state } = run;
   const { id, code, monster, stays } = skirmish;
+  const isFighting = resultOf(run) === undefined && isPresent(stays, now);
   return {
     id,
     code,
     monster,
-    isFighting: state.result === undefined && isPresent(stays, now),
-    nextAttackAt: state.nextAttack.at,
+    isFighting,
+    hitPointsLeft: state.hitPointsLeft,
+    nextAttackAt: state.nextAttack?.at,
+    result: isFighting ? undefined : endingOf(run),
   };
 }
 
 export type { SkirmishRun };
 export {
-  attacksOn,
+  endStay,
+  fall,
+  isCorrespondence,
+  liveAttacks,
+  midnightAttacks,
   newSkirmishRun,
   ownDamage,
+  restoreStay,
+  resultOf,
   skirmishPart,
-  takeSkirmishAttack,
+  stayEnd,
+  takeAttack,
   winSkirmish,
   wonAt,
 };

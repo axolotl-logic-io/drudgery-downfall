@@ -4,7 +4,8 @@ const OTHER_ROUTE = "other";
 const ROUTE_PATTERNS = [
   "/",
   "/badlands",
-  "/badlands/[monster]",
+  "/badlands/[mode]",
+  "/badlands/[mode]/[monster]",
   "/cli/approve",
   "/cli/device",
   "/credits",

@@ -5,10 +5,11 @@ import type { JSX } from "react";
 import type { SkirmishInProgress } from "@/shared/features/skirmishes/skirmish-view.ts";
 import { Button } from "@/web/base/button.tsx";
 import { ConfirmDialog } from "@/web/base/confirm-dialog.tsx";
+import { endsForOthers } from "@/web/features/skirmishes/use-skirmish-flee.ts";
 
-/** Asks a host first, because the skirmish ends for everyone. */
+/** Asks a host who would end the fight for others first. */
 function FleeButton({
-  skirmish: { monster, isHost, fighterCount },
+  skirmish,
   busy,
   onFlee,
   attached = false,
@@ -19,8 +20,9 @@ function FleeButton({
   readonly attached?: boolean;
 }): JSX.Element {
   const t = useTranslations();
+  const { monster, fighterCount } = skirmish;
   const look = { attached, busy, variant: "secondary" } as const;
-  if (!isHost) {
+  if (!endsForOthers(skirmish)) {
     return (
       <Button {...look} onClick={onFlee}>
         {t("fights.flee")}
