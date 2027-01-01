@@ -13,8 +13,6 @@ const GOAL_STATUSES = ["active", "postponed", "completed", "deleted"] as const;
 
 const PINNED_PASSAGES_MAX = 200;
 
-const RESTING_DAYS = 30;
-
 const INVITATION_LINK_LIFETIME_DAYS = 7;
 const INVITATIONS_PER_HOUR = 20;
 
@@ -26,6 +24,5 @@ export {
   INVITATIONS_PER_HOUR,
   MOTIVATION_MAX,
   PINNED_PASSAGES_MAX,
-  RESTING_DAYS,
   STORED_GOAL_STATUSES,
 };

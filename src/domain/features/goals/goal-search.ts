@@ -5,11 +5,6 @@ import type { Task, TaskId } from "@/domain/features/passages/task.ts";
 
 type GoalSearchGoal = Pick<Goal, "id" | "name" | "status" | "sharing">;
 
-interface GoalNameMatch {
-  readonly goal: GoalSearchGoal;
-  readonly resting: boolean;
-}
-
 interface PassageMatch {
   readonly goal: GoalSearchGoal;
   readonly passage: Passage;
@@ -19,8 +14,8 @@ interface PassageMatch {
 }
 
 interface GoalSearch {
-  readonly goals: readonly GoalNameMatch[];
+  readonly goals: readonly GoalSearchGoal[];
   readonly passages: readonly PassageMatch[];
 }
 
-export type { GoalNameMatch, GoalSearch, GoalSearchGoal, PassageMatch };
+export type { GoalSearch, GoalSearchGoal, PassageMatch };

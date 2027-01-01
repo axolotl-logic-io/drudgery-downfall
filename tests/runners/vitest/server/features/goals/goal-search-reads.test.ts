@@ -25,9 +25,6 @@ import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { searchGoals } from "@/server/features/goals/goal-search-reads.ts";
 import { changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
 
-const DAYS_TO_REST = -31;
-const DAYS_TO_STAY = -29;
-
 const NOTHING_FOUND = { goals: [], passages: [], pending: [] };
 
 async function addTask(
@@ -202,17 +199,14 @@ describe("search across a user's goals", () => {
     ]);
   });
 
-  test("finds goals by name, the newest activity first, and marks those that rest", async () => {
+  test("finds goals by name, the newest activity first", async () => {
     const owner = await testUser();
-    const resting = await testData(owner).goal("Fern garden", daysFromNow(DAYS_TO_REST));
-    const recent = await testData(owner).goal("FERN walk", daysFromNow(DAYS_TO_STAY));
+    const older = await testData(owner).goal("Fern garden", daysFromNow(-2));
+    const recent = await testData(owner).goal("FERN walk", daysFromNow(-1));
     await testData(owner).goal("Moss");
 
     const { goals } = await searchGoals(owner.id, "fern");
 
-    expect(goals).toMatchObject([
-      { goal: { id: recent.id }, resting: false },
-      { goal: { id: resting.id }, resting: true },
-    ]);
+    expect(goals).toMatchObject([{ id: recent.id }, { id: older.id }]);
   });
 });

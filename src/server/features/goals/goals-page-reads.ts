@@ -5,7 +5,6 @@ import type { PendingGoal } from "@/domain/features/goals/membership.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import type { Translate } from "@/i18n/translate.ts";
-import { isResting } from "@/rules/features/goals/resting.ts";
 import { readGoalIndex } from "@/server/features/goals/goal-index-reads.ts";
 import { searchGoals } from "@/server/features/goals/goal-search-reads.ts";
 import { systemNow } from "@/shared/clock.ts";
@@ -25,8 +24,7 @@ function datesAgo(moment: Date, now: Date, timeZone: string): number {
 }
 
 function goalListEntry(t: Translate, entry: GoalEntry, now: Date, timeZone: string): GoalListEntry {
-  const { goal, lastActive } = entry;
-  const days = datesAgo(lastActive, now, timeZone);
+  const days = datesAgo(entry.lastActive, now, timeZone);
   let activity = RELATIVE.format(-days, "day");
   if (days === 0) {
     activity = t("goalsPage.today");
@@ -36,7 +34,6 @@ function goalListEntry(t: Translate, entry: GoalEntry, now: Date, timeZone: stri
   return {
     ...entry,
     activity,
-    resting: isResting({ status: goal.status, lastActive }, now),
   };
 }
 

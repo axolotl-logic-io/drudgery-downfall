@@ -94,7 +94,7 @@ describe("the one button that adds a task to a goal", () => {
   });
 
   test("a task that the server refuses keeps its text, with the reason in the dialog until the next try", async () => {
-    const reason = "The goal is deleted. Restore it, then try again.";
+    const reason = "The goal is retired. Restore it, then try again.";
     vi.mocked(changeTaskAction).mockResolvedValueOnce({ kind: "problem", text: reason });
     const dialog = await openAdd();
     await userEvent.keyboard("{Enter}");

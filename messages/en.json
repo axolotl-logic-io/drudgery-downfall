@@ -512,21 +512,21 @@
   "goalStatus": {
     "postpone": "Postpone",
     "complete": "Complete",
-    "delete": "Delete",
+    "delete": "Retire",
     "resume": "Resume",
     "reopen": "Reopen",
     "restore": "Restore",
     "postponed": "The goal is postponed.",
     "completed": "The goal is completed.",
-    "deleted": "The goal is deleted.",
+    "deleted": "The goal is retired.",
     "resumed": "The goal is active again.",
     "reopened": "The goal is active again.",
     "restored": "The goal is restored.",
-    "limited": "You can have at most {max, number} active goals. Postpone, complete or delete one first.",
+    "limited": "You can have at most {max, number} active goals. Postpone, complete or retire one first.",
     "tags": {
       "postponed": "Postponed",
       "completed": "Completed",
-      "deleted": "Deleted"
+      "deleted": "Retired"
     },
     "failed": "The goal couldn’t be updated. Try again."
   },
@@ -547,9 +547,9 @@
     "none": "To add a goal, select {button} below.",
     "taskCount": "{count, plural, one {# open task} other {# open tasks}}",
     "contents": "{habits, plural, one {# repeatable task} other {# repeatable tasks}} · {tasks, plural, one {# open one-off task} other {# open one-off tasks}} · {activity}",
-    "resting": "Resting",
-    "showDeleted": "Show deleted goals",
-    "hideDeleted": "Hide deleted goals",
+    "allHidden": "All your goals are postponed or retired. To see them, select {show} below. To add one, select {button}.",
+    "showHidden": "Show hidden goals",
+    "hideHidden": "Hide postponed and retired",
     "today": "today",
     "lastWeek": "last week",
     "open": "Open",
@@ -1321,7 +1321,7 @@
     "saved": "Schedule saved."
   },
   "goalsWidget": {
-    "none": "You have no active goals. <start>Start a goal</start>, or go to <goals>Goals</goals> to make a postponed one active.",
+    "none": "You have no active goals. <start>Start a goal</start>. To make a postponed one active, go to <goals>Goals</goals> and select {showHidden}.",
     "activeDays": "{count, plural, =0 {No activity in the last {days} days} one {Active on one of the last {days} days} other {Active on # of the last {days} days}}"
   }
 }

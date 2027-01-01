@@ -15,6 +15,7 @@ function GoalsWidget({ goals }: { readonly goals: readonly GoalSummary[] }): JSX
       <p className="m-0 text-muted">
         {t.rich("goalsWidget.none", {
           goals: (chunks) => <TextLink href={GOALS_PATH}>{chunks}</TextLink>,
+          showHidden: t("goalsPage.showHidden"),
           start: (chunks) => <TextLink href={NEW_GOAL_PATH}>{chunks}</TextLink>,
         })}
       </p>

@@ -83,14 +83,14 @@ function GoalSearchResults({
           <Card as="div">
             <CardBody>
               <ul aria-label={t("goalsPage.goals")}>
-                {goals.map(({ goal, resting }) => (
+                {goals.map((goal) => (
                   <FinderRow key={goal.id}>
                     <GoalSeal goal={goal} />
                     <div className="flex min-w-0 flex-wrap items-center gap-2">
                       <FinderLink href={goalPath(goal.id)}>
                         <SearchHighlight text={goal.name} query={query} />
                       </FinderLink>
-                      <GoalMarks goal={goal} resting={resting} />
+                      <GoalMarks goal={goal} />
                     </div>
                   </FinderRow>
                 ))}
