@@ -10,7 +10,10 @@ import { z } from "zod";
 import { ROOT } from "@/cli/base/repository-root.mts";
 
 const MIGRATIONS_FOLDER = join(ROOT, "drizzle");
-const DATABASE_TIMEOUT_MS = 3000;
+// The hosted database can be slow to accept its first connection after a quiet
+// time.
+const CONNECTION_TIMEOUT_MS = 30_000;
+const HISTORY_TIMEOUT_MS = 3000;
 const LOCK_TIMEOUT_MS = 5000;
 
 // Squashing the migrations into one writes this file beside that one. It
@@ -74,7 +77,7 @@ async function inMigrationTransaction<T>(
 ): Promise<T> {
   const client = new pg.Client({
     connectionString: databaseUrl,
-    connectionTimeoutMillis: DATABASE_TIMEOUT_MS,
+    connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
   });
   try {
     await client.connect();
@@ -94,7 +97,7 @@ async function migrationState(
     throw new Error(`${migrationsFolder} has no migrations.`);
   }
   const applied = await inMigrationTransaction(databaseUrl, async (tx) => {
-    await limitTransaction(tx, "statement_timeout", DATABASE_TIMEOUT_MS);
+    await limitTransaction(tx, "statement_timeout", HISTORY_TIMEOUT_MS);
     return await appliedMigrations(tx);
   });
   if (replacementFor(applied, migrations, migrationsFolder) !== undefined) {
