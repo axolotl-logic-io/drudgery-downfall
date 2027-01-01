@@ -7,14 +7,23 @@ import { readDatabaseUrlForTooling } from "@/server/shared/env.ts";
 
 const FOLDER = "drizzle";
 
-// The log is public, and the message can quote a value or name the user.
+// The message that pg gives a connection that took too long. It has no code.
+const CONNECTION_TIMED_OUT = "timeout expired";
+
+// The log is public, and the message can quote a value or name the user or host.
 function databaseDetails(failure: unknown): string {
   const error = failure instanceof DrizzleQueryError ? failure.cause : failure;
-  if (!(error instanceof pg.DatabaseError)) {
+  if (error instanceof pg.DatabaseError) {
+    const { code, table, constraint } = error;
+    return `\n${JSON.stringify({ code, table, constraint })}`;
+  }
+  if (!(error instanceof Error)) {
     return "";
   }
-  const { code, table, constraint } = error;
-  return `\n${JSON.stringify({ code, table, constraint })}`;
+  if (error.message === CONNECTION_TIMED_OUT) {
+    return "\nThe database took too long to accept the connection.";
+  }
+  return "code" in error ? `\n${JSON.stringify({ code: error.code })}` : "";
 }
 
 async function orStop<T>(work: Promise<T>, message: string): Promise<T> {
