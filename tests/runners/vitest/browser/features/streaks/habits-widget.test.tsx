@@ -61,7 +61,7 @@ describe("adding a habit from Home", () => {
 describe("a habit's last seven days", () => {
   function square(date: string, count: number): Locator {
     return page.getByRole(
-      ...named("button", t("home.square", { habit: SKETCH, day: dayName(date), count })),
+      ...named("button", t("goalHistory.square", { habit: SKETCH, day: dayName(date), count })),
     );
   }
 
@@ -72,12 +72,6 @@ describe("a habit's last seven days", () => {
       date: EARLIER,
       before: 0,
       status: t("schedule.timeAddedOn", { day: dayName(EARLIER) }),
-    },
-    {
-      name: "a day it was already done",
-      date: ALREADY_DONE,
-      before: 1,
-      status: t("schedule.timeAddedOn", { day: dayName(ALREADY_DONE) }),
     },
   ])("selecting $name adds one time and offers Undo", async ({ date, before, status }) => {
     const mark = holdAction(vi.mocked(markHabitDayAction));
@@ -93,6 +87,24 @@ describe("a habit's last seven days", () => {
 
     await expect.element(page.getByText(status)).toBeVisible();
     await expect.element(page.getByRole(...named("button", t("passages.undo")))).toBeVisible();
+  });
+
+  test("a day it was already done can lose its time", async () => {
+    const mark = holdAction(vi.mocked(markHabitDayAction));
+    await renderInSite(<HabitsWidget goals={HABIT_GOALS} taskPassages={TASK_PASSAGES} />);
+    await square(ALREADY_DONE, 1).click();
+    await page.getByRole(...named("menuitem", t("goalHistory.takeTime"))).click();
+
+    await expect(mark.called).resolves.toStrictEqual([
+      { goalId: STREAK_GOAL.id, number: 2, date: ALREADY_DONE, done: false },
+    ]);
+    await expect.element(square(ALREADY_DONE, 0)).toHaveFocus();
+
+    mark.answer(savedWithHistory(STREAK_GOAL.id, STREAK_PASSAGE_ID, 3));
+
+    await expect
+      .element(page.getByText(t("schedule.timeTakenOn", { day: dayName(ALREADY_DONE) })))
+      .toBeVisible();
   });
 
   test("counts the days in a row that met the aim", async () => {

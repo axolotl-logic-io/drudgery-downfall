@@ -13,6 +13,7 @@ import { Icon } from "@/web/base/icon.tsx";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { SegmentedChoice } from "@/web/base/segmented-choice.tsx";
 import { inboxText } from "@/web/features/schedules/schedule-text.ts";
+import { STEP_BUTTON, STEP_COUNT, STEP_GROUP } from "@/web/features/schedules/step-classes.ts";
 import { longWeekdayName, weekdayName } from "@/web/shared/utils/calendar-days.ts";
 
 interface ScheduleFieldsProps {
@@ -26,9 +27,6 @@ interface ScheduleFieldsProps {
   readonly onDraft?: (schedule: Schedule) => void;
   readonly disabled?: boolean;
 }
-
-const STEP_BUTTON =
-  "grid size-target cursor-pointer place-items-center rounded-control text-primary hover:bg-row-highlight disabled:cursor-not-allowed disabled:opacity-50";
 
 function DayChoice({
   day,
@@ -100,14 +98,11 @@ function AimFields({
             }
           }}
         >
-          <NumberField.Group className="flex rounded-control border border-line bg-field">
+          <NumberField.Group className={STEP_GROUP}>
             <NumberField.Decrement className={STEP_BUTTON} aria-label={t("schedule.fewer")}>
               <Icon name="minus" />
             </NumberField.Decrement>
-            <NumberField.Input
-              aria-label={t("schedule.times")}
-              className="w-10 min-w-0 bg-transparent text-center font-semibold tabular-nums"
-            />
+            <NumberField.Input aria-label={t("schedule.times")} className={STEP_COUNT} />
             <NumberField.Increment className={STEP_BUTTON} aria-label={t("schedule.more")}>
               <Icon name="plus" />
             </NumberField.Increment>

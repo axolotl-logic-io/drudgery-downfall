@@ -47,7 +47,7 @@ function Habits({ goal: saved }: { readonly goal: HabitGoal }): JSX.Element {
   const t = useTranslations();
   const headingId = useId();
   const [goal, showMark] = useOptimistic(saved, withHabitMark);
-  const { mark } = useHabitMarks();
+  const mark = useHabitMarks();
   return (
     <FolioSection aria-labelledby={headingId} className="@container">
       <SectionHead

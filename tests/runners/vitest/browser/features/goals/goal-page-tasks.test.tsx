@@ -87,7 +87,7 @@ describe("the tasks on a goal's page", () => {
   test("marking a habit's day shows at once and keeps focus on that day", async () => {
     function square(count: number): Locator {
       return habits().getByRole(
-        ...named("button", t("home.square", { habit: SKETCH, day: dayName(TODAY), count })),
+        ...named("button", t("goalHistory.square", { habit: SKETCH, day: dayName(TODAY), count })),
       );
     }
     const mark = holdAction(vi.mocked(markHabitDayAction));
@@ -100,8 +100,18 @@ describe("the tasks on a goal's page", () => {
     ]);
     await expect.element(square(1)).toHaveFocus();
 
-    mark.answer(savedWithHistory(FOX_GOAL.id, STREAK_PASSAGE.id, 1));
+    const takeBack = holdAction(vi.mocked(markHabitDayAction));
+    await square(1).click();
+    await page.getByRole(...named("menuitem", t("goalHistory.takeTime"))).click();
 
-    await expect.element(page.getByText(t("schedule.timeAdded"))).toBeVisible();
+    await expect(takeBack.called).resolves.toStrictEqual([
+      { goalId: FOX_GOAL.id, number: 2, date: TODAY, done: false },
+    ]);
+    await expect.element(square(0)).toHaveFocus();
+
+    mark.answer(savedWithHistory(FOX_GOAL.id, STREAK_PASSAGE.id, 1));
+    takeBack.answer(savedWithHistory(FOX_GOAL.id, STREAK_PASSAGE.id, 2));
+
+    await expect.element(page.getByText(t("schedule.timeTaken"))).toBeVisible();
   });
 });

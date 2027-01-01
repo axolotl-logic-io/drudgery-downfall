@@ -13,7 +13,12 @@ import { ReorderableItem } from "@/web/base/reorderable-item.tsx";
 import { itemWords } from "@/web/features/passages/item-words.ts";
 import { isDone } from "@/web/features/passages/passage-filters.ts";
 import type { TaskDialogChoice } from "@/web/features/passages/passage-view.ts";
-import { TaskTitle, TaskToggle } from "@/web/features/passages/task-row-parts.tsx";
+import {
+  HabitCounter,
+  HabitIcon,
+  TaskTitle,
+  TaskToggle,
+} from "@/web/features/passages/task-row-parts.tsx";
 import type { TaskRuns } from "@/web/features/passages/use-task-runs.ts";
 import { ScheduleBadge } from "@/web/features/schedules/schedule-badge.tsx";
 import { useFocusReturn } from "@/web/shared/use-focus-return.ts";
@@ -127,19 +132,20 @@ function TaskRow({
   readonly detail?: ReactNode;
   readonly action?: ReactNode;
 }): JSX.Element {
-  const { id, text } = task;
-  const hasDetail = detail !== undefined;
+  const { id, text, recurring } = task;
+  const hasDetail = detail !== undefined || recurring;
   return (
     <ReorderableItem
       id={id}
       className={mergeClasses(
         "relative grid min-w-0 grid-cols-control-row items-start",
         hasDetail && "items-center",
+        recurring && "sm:grid-cols-counter-row",
       )}
       data-completed={isDone(task)}
     >
       <span className={mergeClasses(hasDetail && "row-span-2")}>
-        <TaskToggle task={task} busy={busy} onSave={onSave} />
+        {recurring ? <HabitIcon /> : <TaskToggle task={task} busy={busy} onSave={onSave} />}
       </span>
       <TaskTitle
         task={task}
@@ -147,7 +153,20 @@ function TaskRow({
         match={match}
         className={mergeClasses(hasDetail && TITLE_OVER_DETAIL)}
       />
-      <span className={mergeClasses("flex items-center", hasDetail && "row-span-2")}>
+      {recurring && (
+        <HabitCounter
+          habit={task}
+          onSave={onSave}
+          className="max-sm:col-start-2 max-sm:row-start-3 max-sm:mx-2 max-sm:mb-2 sm:row-span-2"
+        />
+      )}
+      <span
+        className={mergeClasses(
+          "flex items-center",
+          hasDetail && "row-span-2",
+          recurring && "max-sm:col-start-3 max-sm:row-start-1 max-sm:self-start",
+        )}
+      >
         {!hasDetail && <ScheduleBadge task={task} />}
         <ReorderHandle id={id} text={text} disabled={busy} />
         {action}

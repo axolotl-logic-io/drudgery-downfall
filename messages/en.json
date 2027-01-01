@@ -488,7 +488,7 @@
     "dayChanged": "{text} now shows as finished on {day}.",
     "addTime": "Add one time",
     "takeTime": "Take back one time",
-    "square": "{habit}, {day}, {count, plural, =0 {not done} one {done once} other {done # times}}",
+    "square": "{habit}, {day}, {count, plural, =0 {not done} one {done # time} other {done # times}}",
     "save": "Save",
     "cancel": "Cancel",
     "earlier": "Show earlier weeks",
@@ -575,7 +575,6 @@
     "heading": "Home",
     "streakColumn": "Streak",
     "today": "Today",
-    "square": "Add one time to {habit} on {day}, {count, plural, =0 {not done} one {done once} other {done # times}}",
     "addTask": "Add repeatable task",
     "add": "Add",
     "cancel": "Cancel",
@@ -624,7 +623,7 @@
     "noTasks": "To add a repeatable task, select {button} below.",
     "noGoals": "To add a repeatable task, first start a goal. Go to {page}, then select {newGoal}.",
     "habitsOf": "Repeatable tasks of {goal}",
-    "habitsKey": "A number shows how many times that day. A dot is a day you didn’t choose. Select a square to add another time."
+    "habitsKey": "A number shows how many times that day. A dot is a day you didn’t choose. Select a day to add a time or take one back."
   },
   "inbox": {
     "empty": "Your Menu is empty.",
@@ -747,7 +746,6 @@
     "undoneChange": "Change undone.",
     "cancel": "Cancel",
     "close": "Close",
-    "done": "Checked off",
     "saveEdit": "Save",
     "actions": "Actions for {text}",
     "taskNumber": "Task #{number, number}",
@@ -1248,9 +1246,12 @@
     "cancel": "Cancel"
   },
   "itemPage": {
-    "didIt": "I did it",
-    "checkOff": "Check off",
+    "state": "{done, select, true {Done} other {Not done yet}}",
+    "checkOff": "Complete",
     "takeBack": "Take it back",
+    "edit": "Edit",
+    "move": "Move",
+    "remove": "Remove",
     "streak": "{count, plural, =0 {No streak at the moment} other {# {unit} in a row at your aim}}",
     "aimMet": {
       "daily": "You’ve reached your aim for today. You can still add another time.",
@@ -1309,6 +1310,9 @@
     "timeAdded": "Added one time.",
     "timeTaken": "Took back one time.",
     "addTime": "Add one time: {text}",
+    "takeTime": "Take back one time: {text}",
+    "today": "today",
+    "timesToday": "{count, plural, =0 {Not done today} one {Done once today} other {Done # times today}}",
     "timeAddedOn": "Added one time on {day}.",
     "streakUnit": {
       "daily": "{count, plural, one {day} other {days}}",

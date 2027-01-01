@@ -40,7 +40,7 @@ function HabitsWidget({
   const t = useTranslations();
   const [shown, showMark] = useOptimistic(goals, marked);
   const settling = useSettling();
-  const { mark } = useHabitMarks();
+  const mark = useHabitMarks();
   const changes = usePassageChangeAction();
   function addTime(change: Mark, today: LocalDate): void {
     reportAsyncEventFailure(

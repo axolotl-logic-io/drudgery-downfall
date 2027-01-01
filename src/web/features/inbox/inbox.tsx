@@ -11,7 +11,7 @@ import { Button } from "@/web/base/button.tsx";
 import { EmptyText } from "@/web/base/form-message.tsx";
 import { ReorderableList } from "@/web/base/reorderable-list.tsx";
 import { Stack } from "@/web/base/stack.tsx";
-import { FIRST_CONTROL } from "@/web/features/inbox/inbox-context.ts";
+import { mainControl } from "@/web/features/inbox/inbox-context.ts";
 import { InboxRow } from "@/web/features/inbox/inbox-row.tsx";
 import { changeStatus } from "@/web/features/passages/change-status.ts";
 import type { TaskDialogChoice } from "@/web/features/passages/passage-view.ts";
@@ -32,14 +32,14 @@ function Inbox({
   items,
   moveGoals,
   changes: { run, busy },
-  onDone,
+  onCheck,
   onSnooze,
   onUnsnoozeAll,
 }: {
   readonly items: readonly InboxItem[];
   readonly moveGoals: readonly MoveGoal[];
   readonly changes: Pick<PassageChangeAction, "run" | "busy">;
-  readonly onDone: (item: InboxTask) => Promise<boolean>;
+  readonly onCheck: (item: InboxTask, done: boolean) => Promise<boolean>;
   readonly onSnooze: (item: InboxItem) => void;
   readonly onUnsnoozeAll: () => void;
 }): JSX.Element {
@@ -49,24 +49,27 @@ function Inbox({
   const [dialog, setDialog] = useState<InboxDialog | undefined>();
   const focusNext = useNextFocus();
   const keepFocus = useKeptFocus(() => rootRef.current);
-  function focusAfter(item: InboxItem, control: "[data-snooze]" | ":is(input, a, button)"): void {
+  function focusAfter(item: InboxItem, control: "main" | "snooze"): void {
     const index = awake.indexOf(item);
     const next = awake[index + 1] ?? awake[index - 1];
-    focusNext(() =>
-      next === undefined
-        ? rootRef.current
-        : rootRef.current?.querySelector<HTMLElement>(
-            `[data-reorder-item="${next.id}"] ${control}`,
-          ),
-    );
+    focusNext(() => {
+      const { current: root } = rootRef;
+      if (next === undefined) {
+        return root;
+      }
+      return control === "main"
+        ? mainControl(root, next.id)
+        : root?.querySelector<HTMLElement>(`[data-reorder-item="${next.id}"] [data-snooze]`);
+    });
   }
   function didSave(item: InboxTask, change: TaskChange, refuse?: Refuse): Promise<boolean> {
     if (change.kind === "check") {
       // A habit stays until its aim is met, and keeps the focus.
-      if (withInboxChange([item], { kind: "done", id: item.id }).length === 0) {
-        focusAfter(item, ":is(input, a, button)");
+      const { checkedOff: done } = change;
+      if (withInboxChange([item], { kind: "check", id: item.id, done }).length === 0) {
+        focusAfter(item, "main");
       }
-      return onDone(item);
+      return onCheck(item, done);
     }
     keepFocus(change);
     const { goal, passage } = item;
@@ -76,11 +79,11 @@ function Inbox({
     });
   }
   function snooze(item: InboxItem): void {
-    focusAfter(item, "[data-snooze]");
+    focusAfter(item, "snooze");
     onSnooze(item);
   }
   function unsnoozeAll(): void {
-    focusNext(() => rootRef.current?.querySelector<HTMLElement>(FIRST_CONTROL));
+    focusNext(() => mainControl(rootRef.current));
     onUnsnoozeAll();
   }
   return (

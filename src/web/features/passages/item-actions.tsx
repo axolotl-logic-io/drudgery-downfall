@@ -23,6 +23,7 @@ interface ItemActionProps {
   readonly changes: PassageChanges;
 }
 
+/** What people can do with an item besides working on it. They go in a row that has more. */
 function ItemActions({
   goalId,
   item,
@@ -78,12 +79,12 @@ function ItemActions({
     router.replace(moved);
   }
   return (
-    <div className="flex flex-wrap gap-2">
+    <>
       <Button variant="secondary" icon="pencil" disabled={changes.busy} onClick={openEdit}>
-        {t(`${words}.editTask`)}
+        {t("itemPage.edit")}
       </Button>
       <Button variant="secondary" icon="move-task" disabled={changes.busy} onClick={openMove}>
-        {t("partMove.open")}
+        {t("itemPage.move")}
       </Button>
       <Button
         variant="secondary"
@@ -92,7 +93,7 @@ function ItemActions({
         disabled={changes.busy}
         onClick={remove}
       >
-        {t(`${words}.removeTask`)}
+        {t("itemPage.remove")}
       </Button>
       {dialog === "edit" && (
         <TaskDialog
@@ -115,7 +116,7 @@ function ItemActions({
           onMoved={openMoved}
         />
       )}
-    </div>
+    </>
   );
 }
 

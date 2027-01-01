@@ -88,6 +88,7 @@
   --text-step-number: 0.6875rem;
   --radius-bar: 2px;
   --grid-template-columns-control-row: auto minmax(0, 1fr) auto;
+  --grid-template-columns-counter-row: auto minmax(0, 1fr) auto auto;
   --grid-template-columns-row-leading: auto minmax(0, 1fr);
   --background-image-switch-knob: radial-gradient(
     circle closest-side,

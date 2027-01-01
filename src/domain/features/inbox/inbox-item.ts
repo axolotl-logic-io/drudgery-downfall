@@ -20,7 +20,10 @@ const SNOOZE_CHANGE = z.discriminatedUnion("kind", [
 type SnoozeChange = z.infer<typeof SNOOZE_CHANGE>;
 
 /** What someone did in the Inbox, before the server saves it. */
-type InboxChange = SnoozeChange | { readonly kind: "done"; readonly id: TaskId };
+type InboxChange =
+  | SnoozeChange
+  /** `done` is false when someone takes back one time of a habit. */
+  | { readonly kind: "check"; readonly id: TaskId; readonly done: boolean };
 
 type UsualPlace = Row<typeof USUAL_PLACE_FIELDS>;
 

@@ -7,7 +7,7 @@ import type { InboxItem, SnoozeChange } from "@/domain/features/inbox/inbox-item
 import { awakeItems, withInboxChange } from "@/rules/features/inbox/inbox.ts";
 import { Button } from "@/web/base/button.tsx";
 import { Icon } from "@/web/base/icon.tsx";
-import { FIRST_CONTROL, InboxContext, useInboxItems } from "@/web/features/inbox/inbox-context.ts";
+import { InboxContext, mainControl, useInboxItems } from "@/web/features/inbox/inbox-context.ts";
 import { useAction } from "@/web/shared/use-action.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
 
@@ -44,7 +44,7 @@ function InboxCount(): JSX.Element {
   const count = items.length - awake;
   function unsnooze({ currentTarget }: MouseEvent<HTMLButtonElement>): void {
     const card = currentTarget.closest("section");
-    focusNext(() => card?.querySelector<HTMLElement>(FIRST_CONTROL));
+    focusNext(() => mainControl(card));
     unsnoozeAll();
   }
   return (

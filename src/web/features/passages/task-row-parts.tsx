@@ -7,15 +7,16 @@ import type { JSX } from "react";
 import type { Task } from "@/domain/features/passages/task.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { buttonAppearance } from "@/web/base/button-appearance.ts";
+import { Icon } from "@/web/base/icon.tsx";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { SearchHighlight } from "@/web/base/search-highlight.tsx";
 import { TaskCheck } from "@/web/base/task-check.tsx";
 import { isDone } from "@/web/features/passages/passage-filters.ts";
 import type { TaskRuns } from "@/web/features/passages/use-task-runs.ts";
-import { TimeAdd } from "@/web/features/schedules/time-add.tsx";
+import { TimeCounter } from "@/web/features/schedules/time-counter.tsx";
 
 function TaskToggle({
-  task: { id, text, checkedOff, recurring },
+  task: { id, text, checkedOff },
   busy,
   compact = false,
   onSave,
@@ -27,10 +28,7 @@ function TaskToggle({
 }): JSX.Element {
   const t = useTranslations();
   function toggle(): void {
-    reportAsyncEventFailure(onSave({ kind: "check", id, checkedOff: recurring || !checkedOff }));
-  }
-  if (recurring) {
-    return <TimeAdd text={text} busy={busy} compact={compact} onAdd={toggle} />;
+    reportAsyncEventFailure(onSave({ kind: "check", id, checkedOff: !checkedOff }));
   }
   return (
     <TaskCheck
@@ -39,6 +37,35 @@ function TaskToggle({
       busy={busy}
       label={t("passages.toggle", { text, checkedOff: String(checkedOff) })}
       onChange={toggle}
+    />
+  );
+}
+
+/** Stands where a one-off task has its checkbox, so the names line up. */
+function HabitIcon(): JSX.Element {
+  return (
+    <span className="grid size-target shrink-0 place-items-center">
+      <Icon name="list-habit" tone="primary" />
+    </span>
+  );
+}
+
+function HabitCounter({
+  habit,
+  onSave,
+  className,
+}: {
+  readonly habit: Task;
+  readonly onSave: TaskRuns["run"];
+  readonly className: string;
+}): JSX.Element {
+  return (
+    <TimeCounter
+      habit={habit}
+      className={className}
+      onChange={(done): void => {
+        reportAsyncEventFailure(onSave({ kind: "check", id: habit.id, checkedOff: done }));
+      }}
     />
   );
 }
@@ -69,4 +96,4 @@ function TaskTitle({
   );
 }
 
-export { TaskTitle, TaskToggle };
+export { HabitCounter, HabitIcon, TaskTitle, TaskToggle };

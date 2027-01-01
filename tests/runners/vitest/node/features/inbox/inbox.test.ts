@@ -198,10 +198,10 @@ describe("changes in the Inbox", () => {
   });
 
   test("a task that is done leaves, and so does a habit once its aim is met", () => {
-    const left = withInboxChange(withInboxChange(items, { kind: "done", id: WALK.id }), {
-      kind: "done",
-      id: PASSPORT.id,
-    });
+    const left = withInboxChange(
+      withInboxChange(items, { kind: "check", id: WALK.id, done: true }),
+      { kind: "check", id: PASSPORT.id, done: true },
+    );
 
     expect(left.map(nameOf)).toStrictEqual(["Write", "Rivers"]);
   });
@@ -209,11 +209,12 @@ describe("changes in the Inbox", () => {
   test("a habit that needs more times today stays, with its new count", () => {
     const twice = { ...WRITE, aimTimes: 2 };
     const once = withInboxChange(inboxItems({ ...HOME, tasks: [twice], parts: [] }), {
-      kind: "done",
+      kind: "check",
       id: twice.id,
+      done: true,
     });
 
     expect(once).toMatchObject([{ id: twice.id, task: { timesToday: 1, timesInPeriod: 1 } }]);
-    expect(withInboxChange(once, { kind: "done", id: twice.id })).toStrictEqual([]);
+    expect(withInboxChange(once, { kind: "check", id: twice.id, done: true })).toStrictEqual([]);
   });
 });

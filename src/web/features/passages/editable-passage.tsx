@@ -63,7 +63,7 @@ function EditablePassage(props: PassageProps): JSX.Element {
   } else {
     const matchingIds = new Set(props.matches);
     body = (
-      <TaskGroup tasks={contents.filter(({ id }) => matchingIds.has(id))} row={row} label={name} />
+      <TaskGroup tasks={tasks.filter(({ id }) => matchingIds.has(id))} row={row} label={name} />
     );
   }
   return (

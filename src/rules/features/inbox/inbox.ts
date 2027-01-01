@@ -90,12 +90,12 @@ function awakeItems(items: readonly InboxItem[]): readonly InboxItem[] {
   return items.filter(({ snoozed }) => !snoozed);
 }
 
-/** The item after someone did it, or nothing once it has left the Inbox. */
-function afterDone(item: InboxItem): readonly InboxItem[] {
+/** The item after someone did it or took a time back, or nothing once it has left the Inbox. */
+function afterCheck(item: InboxItem, done: boolean): readonly InboxItem[] {
   if (item.kind !== "habit") {
     return [];
   }
-  const task = withTime(item.task, { isAdded: true, isToday: true });
+  const task = withTime(item.task, { isAdded: done, isToday: true });
   return isHabitDue(task, item.today) ? [{ ...item, task }] : [];
 }
 
@@ -107,7 +107,9 @@ function withInboxChange(items: readonly InboxItem[], change: InboxChange): read
     if (item.id !== change.id) {
       return [item];
     }
-    return change.kind === "done" ? afterDone(item) : [{ ...item, snoozed: change.snoozed }];
+    return change.kind === "check"
+      ? afterCheck(item, change.done)
+      : [{ ...item, snoozed: change.snoozed }];
   });
 }
 

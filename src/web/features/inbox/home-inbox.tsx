@@ -22,24 +22,27 @@ function snoozeOf(item: InboxItem, snoozed: boolean): SnoozeChange {
 function HomeInbox({ moveGoals }: { readonly moveGoals: readonly MoveGoal[] }): JSX.Element {
   const t = useTranslations();
   const { items, showChange, unsnoozeAll } = useInboxItems();
-  const { mark } = useHabitMarks();
+  const mark = useHabitMarks();
   const { run: checkOffOnce } = usePassageChangeAction();
   const changes = usePassageChangeAction();
   const { start, run } = useAction(t("inbox.failed"));
 
-  function didFinish({ kind, id, goal, passage, today, task }: InboxTask): Promise<boolean> {
+  function didCheck(
+    { kind, id, goal, passage, today, task }: InboxTask,
+    done: boolean,
+  ): Promise<boolean> {
     function show(): void {
-      showChange({ kind: "done", id });
+      showChange({ kind: "check", id, done });
     }
     if (kind === "habit" && task.taskNumber !== null) {
-      const change = { goalId: goal.id, number: task.taskNumber, date: today, done: true };
+      const change = { goalId: goal.id, number: task.taskNumber, date: today, done };
       return mark(change, today, show);
     }
     return checkOffOnce(
       {
         goalId: goal.id,
         passageId: passage.id,
-        change: { kind: "check", id, checkedOff: true },
+        change: { kind: "check", id, checkedOff: done },
       },
       { show },
     );
@@ -71,7 +74,7 @@ function HomeInbox({ moveGoals }: { readonly moveGoals: readonly MoveGoal[] }): 
       items={items}
       moveGoals={moveGoals}
       changes={changes}
-      onDone={didFinish}
+      onCheck={didCheck}
       onSnooze={snooze}
       onUnsnoozeAll={unsnoozeAll}
     />

@@ -123,6 +123,7 @@ const mergeClasses = extendTailwindMerge({
             "consistency",
             "consistency-compact",
             "control-row",
+            "counter-row",
             "fight-stats",
             "folio-tiles",
             "paragraph-dock",

@@ -2,8 +2,7 @@ import { useTranslations } from "next-intl";
 import type { JSX, ReactNode } from "react";
 import type { HabitGoal, HabitRecord } from "@/domain/features/streaks/habit-goal.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
-import { timesFrom } from "@/rules/features/schedules/schedule.ts";
-import { dayMark, streakLength } from "@/rules/features/streaks/streaks.ts";
+import { streakLength } from "@/rules/features/streaks/streaks.ts";
 import { STREAK_TABLE_DAYS } from "@/shared/constants/streaks.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { datesUpTo } from "@/shared/local-date.ts";
@@ -12,7 +11,7 @@ import { TextLink } from "@/web/base/typography.tsx";
 import { GoalTitle } from "@/web/features/goals/goal-title.tsx";
 import { AimCount } from "@/web/features/schedules/aim-count.tsx";
 import { daysText } from "@/web/features/schedules/schedule-text.ts";
-import { HabitSquare } from "@/web/features/streaks/habit-square.tsx";
+import { HabitDay } from "@/web/features/streaks/habit-day.tsx";
 import type { Mark } from "@/web/features/streaks/mark.ts";
 import { dayOfMonth, weekdayOf } from "@/web/shared/utils/calendar-days.ts";
 import { formatCount } from "@/web/shared/utils/count.ts";
@@ -62,9 +61,9 @@ function HabitRow({
   const { habit, days, earlier } = record;
   const { id, text, taskNumber, cadence } = habit;
   const streak = streakLength(habit, days, today, earlier);
-  function add(date: LocalDate): void {
+  function change(date: LocalDate, done: boolean): void {
     if (taskNumber !== null) {
-      onMark({ goalId: goal.id, number: taskNumber, date, done: true }, today);
+      onMark({ goalId: goal.id, number: taskNumber, date, done }, today);
     }
   }
   return (
@@ -81,12 +80,13 @@ function HabitRow({
       </th>
       {dates.map((date) => (
         <td className={DAY_CELL} data-today={date === today} key={date}>
-          <HabitSquare
+          <HabitDay
             date={date}
-            mark={dayMark(record, date, today)}
-            onAdd={add}
-            text={text}
-            times={timesFrom(days, date)}
+            onMark={(done): void => {
+              change(date, done);
+            }}
+            record={record}
+            today={today}
           />
         </td>
       ))}

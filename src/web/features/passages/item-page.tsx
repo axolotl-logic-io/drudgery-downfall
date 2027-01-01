@@ -1,6 +1,5 @@
 "use client";
 
-import { useTranslations } from "next-intl";
 import { type JSX, useOptimistic } from "react";
 import type { ItemHistory } from "@/domain/features/passages/item.ts";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
@@ -53,38 +52,33 @@ function ItemPage({
   today,
   moveGoals,
 }: ItemPageProps): JSX.Element {
-  const t = useTranslations();
   const changes = usePassageChanges(goalId);
   const [{ item, history }, showDay] = useOptimistic(
     { item: saved, history: savedHistory },
     withDay,
   );
-  const days = useHabitDays(goalId, item.taskNumber, today, (date, done) => {
+  const mark = useHabitDays(goalId, item.taskNumber, today, (date, done) => {
     showDay({ date, done, today });
   });
   const { type: kind } = passage;
   const isHabit = kind === "habit";
-  const { taskNumber } = item;
-  const actions = { item, passage, changes };
-  const number = taskNumber !== null && (
-    <span className="text-muted">{t("passages.taskNumber", { number: taskNumber })}</span>
-  );
+  const shared = { item, passage, changes };
+  const actions = <ItemActions {...shared} goalId={goalId} moveGoals={moveGoals} />;
   return (
     <PageWorkspace inset="padded">
       <Panel variant="feature">
         <Stack gap={4}>
-          {isHabit && <HabitProgress habit={item} today={today} days={days} />}
-          <div className="flex flex-wrap items-center gap-4">
-            {/* The basis has room for the text that a check-off adds, so the actions stay in place. */}
-            <div className="flex min-w-0 flex-1 basis-80 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-              {isHabit ? number : <TaskProgress {...actions}>{number}</TaskProgress>}
-            </div>
-            <ItemActions {...actions} goalId={goalId} moveGoals={moveGoals} />
-          </div>
+          {isHabit ? (
+            <HabitProgress habit={item} today={today} mark={mark}>
+              {actions}
+            </HabitProgress>
+          ) : (
+            <TaskProgress {...shared}>{actions}</TaskProgress>
+          )}
         </Stack>
       </Panel>
       <div className="grid grid-cols-1 items-start gap-4 lg:has-[>:nth-child(2)]:grid-cols-2">
-        <ItemSchedule {...actions} />
+        <ItemSchedule {...shared} />
         {isHabit && <ItemConsistency item={item} history={history} today={today} />}
       </div>
     </PageWorkspace>
