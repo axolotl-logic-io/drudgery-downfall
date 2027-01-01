@@ -38,14 +38,13 @@ interface NewTask {
   readonly days: readonly number[];
   /** Only a habit has one. */
   readonly aim: Aim | undefined;
-  readonly isNumbered: boolean;
   readonly isQuickAdd: boolean;
 }
 
 function insertedTask(
   user: UserId,
   { passageId }: PassageAddress,
-  { text, hasText, days, aim, isNumbered, isQuickAdd }: NewTask,
+  { text, hasText, days, aim, isQuickAdd }: NewTask,
   { isCheckedOff }: { readonly isCheckedOff: boolean },
 ): SQL {
   const isRecurring = aim !== undefined;
@@ -64,7 +63,7 @@ function insertedTask(
     number as (
       update goals
       set next_task_number = next_task_number + 1
-      where id = (select id from room) and ${isNumbered}::boolean
+      where id = (select id from room)
       returning next_task_number - 1 as value
     ),
     new_task as (
@@ -183,10 +182,9 @@ async function addTask(
     hasText,
     days: change.schedule?.days ?? FIRST_DAYS[type],
     aim: isHabit ? (change.schedule?.aim ?? FIRST_AIM) : undefined,
-    isNumbered: type !== "tally",
     isQuickAdd,
   };
-  const isCheckedOff = task.isNumbered && isQuickAdd && change.checkedOff === true;
+  const isCheckedOff = isQuickAdd && change.checkedOff === true;
   const saved = isCheckedOff
     ? await insertCheckedOff(tx, user, target, task)
     : await saveTaskChange(tx, user, target, {

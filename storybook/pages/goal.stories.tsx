@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview.tsx";
 import { GOALS, goalPartPage } from "#storybook/shared/goal-page.ts";
-import { THESIS_GOAL, THESIS_PASSAGES, THESIS_TALLIES } from "#storybook/shared/goals.ts";
+import { THESIS_GOAL, THESIS_PASSAGES } from "#storybook/shared/goals.ts";
 import { THESIS_HABITS } from "#storybook/shared/habits.ts";
 import { LIFE, THESIS } from "#storybook/shared/passages.ts";
 import { MEMBER_ID, OWNER_ID, SHARED_PEOPLE } from "#storybook/shared/people.ts";
@@ -18,10 +18,7 @@ const JOINED_GOAL: Goal = {
 
 const CONTENTS: Extract<GoalPageSection, { kind: "contents" }> = {
   kind: "contents",
-  folio: {
-    passages: [...THESIS_PASSAGES],
-    tallies: THESIS_TALLIES,
-  },
+  folio: THESIS_PASSAGES,
   habits: THESIS_HABITS,
   moveGoals: [THESIS, LIFE],
   zoteroSetup: undefined,
@@ -52,14 +49,11 @@ export const Empty = meta.story({
   args: {
     section: {
       ...CONTENTS,
-      folio: {
-        passages: THESIS_PASSAGES.flatMap((summary) =>
-          summary.content.kind === "list"
-            ? [{ ...summary, content: { kind: "list", contents: [] } }]
-            : [],
-        ),
-        tallies: undefined,
-      },
+      folio: THESIS_PASSAGES.flatMap((summary) =>
+        summary.content.kind === "list"
+          ? [{ ...summary, content: { kind: "list", contents: [] } }]
+          : [],
+      ),
       habits: { ...THESIS_HABITS, habits: [] },
     },
   },

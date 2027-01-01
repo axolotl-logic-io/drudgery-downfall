@@ -123,7 +123,6 @@ describe("a Zotero List passage's name", () => {
     expect((await readPassages(owner.id, goalId)).map(({ name }) => name)).toStrictEqual([
       null,
       null,
-      null,
       "Reading",
       "Notes",
     ]);

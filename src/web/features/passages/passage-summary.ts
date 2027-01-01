@@ -14,7 +14,7 @@ function passageSize(t: Translate, { passage, content }: PassageSummary): string
       });
     case "list":
       return t(`${itemWords(passage.type)}.passageSize`, {
-        count: shownTasks(passage, content.contents).length,
+        count: shownTasks(content.contents).length,
       });
     default:
       return content satisfies never;

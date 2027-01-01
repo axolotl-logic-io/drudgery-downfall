@@ -17,7 +17,6 @@ const GOALS: readonly GoalToReview[] = NAMES.map((name, index) => ({
   motivation: name === "Fox den" ? "" : `Why ${name}`,
   tasks: 2,
   habits: 0,
-  tallies: 0,
   essays: 0,
   lists: 1,
 }));

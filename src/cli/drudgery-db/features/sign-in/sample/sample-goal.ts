@@ -35,14 +35,6 @@ interface SampleTask {
   readonly done?: number;
 }
 
-interface SampleTally {
-  readonly text: string;
-  readonly days: readonly number[];
-  readonly phases: Phases;
-  /** The counts of one day after another, which then start again. */
-  readonly amounts: readonly [string, ...string[]];
-}
-
 interface SampleSection {
   readonly name: string;
   readonly paragraphs: readonly string[];
@@ -83,7 +75,6 @@ interface SampleGoal {
   readonly isShared?: boolean;
   readonly habits: readonly SampleHabit[];
   readonly tasks?: readonly SampleTask[];
-  readonly tallies?: readonly SampleTally[];
   readonly essays?: readonly SampleEssay[];
   readonly reading?: SampleReading;
 }
@@ -95,6 +86,5 @@ export type {
   SampleHabit,
   SamplePerson,
   SampleReading,
-  SampleTally,
   SampleTask,
 };

@@ -1,10 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type JSX, type ReactNode, type RefObject, useLayoutEffect, useRef, useState } from "react";
-import type { GoalHistory, HistoryChanges } from "@/domain/features/goals/goal-history.ts";
+import { type JSX, type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
+import type {
+  DayTotal,
+  GoalHistory,
+  HistoryChanges,
+} from "@/domain/features/goals/goal-history.ts";
 import type { HabitRecord } from "@/domain/features/streaks/habit-goal.ts";
-import type { Tally, TallyDay } from "@/domain/features/tallies/tally.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { timesFrom } from "@/rules/features/schedules/schedule.ts";
@@ -17,20 +20,14 @@ import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { TextLink } from "@/web/base/typography.tsx";
 import { passageName } from "@/web/features/passages/item-words.ts";
 import { SquareMark } from "@/web/features/streaks/habit-square.tsx";
-import { formatTally, plainAmount } from "@/web/features/tallies/amount.ts";
-import { TallyAmountForm } from "@/web/features/tallies/tally-amount-form.tsx";
 import { dayName, dayOfMonth, weekdayOf } from "@/web/shared/utils/calendar-days.ts";
+import { formatCount } from "@/web/shared/utils/count.ts";
 
 const ROW = "grid grid-cols-week items-center @max-streak-table:grid-cols-streak-compact";
 const NAME_CELL =
   "py-2 pe-2 text-start font-normal wrap-anywhere @max-streak-table:col-span-7 @max-streak-table:pb-0";
 const DAY_CELL =
   "grid min-h-target place-items-center self-stretch text-sm tabular-nums data-[today=true]:bg-period-current";
-
-interface EditedDay {
-  readonly tally: Tally;
-  readonly date: LocalDate;
-}
 
 interface WeekProps {
   readonly goalId: GoalId;
@@ -39,8 +36,9 @@ interface WeekProps {
   readonly changes: HistoryChanges;
 }
 
-function totalOn(days: readonly TallyDay[], date: LocalDate): string {
-  return days.find((day) => day.date === date)?.total ?? "0";
+function totalOn(days: readonly DayTotal[], date: LocalDate): string {
+  const total = Number(days.find((day) => day.date === date)?.total ?? 0);
+  return formatCount(total).replace("-", "−");
 }
 
 function ItemRow({
@@ -73,7 +71,7 @@ function ItemName({
   children,
 }: {
   readonly href: ReturnType<typeof goalPath>;
-  readonly icon: `list-${"habit" | "tally" | "task" | "essay" | "zotero-collection"}`;
+  readonly icon: `list-${"habit" | "task" | "essay" | "zotero-collection"}`;
   readonly children: string;
 }): JSX.Element {
   return (
@@ -185,16 +183,13 @@ function HistoryWeekTable({
   today,
   dates,
   habits,
-  tallies,
   writing,
   changes,
 }: WeekProps &
-  Pick<GoalHistory, "habits" | "tallies" | "writing"> & {
+  Pick<GoalHistory, "habits" | "writing"> & {
     readonly label: string;
   }): JSX.Element {
   const t = useTranslations();
-  const [edited, setEdited] = useState<EditedDay | undefined>();
-  const editedRef = useRef<HTMLButtonElement>(null);
   const week = { dates, today };
   return (
     <div className="@container flex flex-col gap-3">
@@ -233,35 +228,6 @@ function HistoryWeekTable({
               )}
             </ItemRow>
           ))}
-          {tallies.map((tally) => (
-            <ItemRow
-              {...week}
-              key={tally.id}
-              name={
-                <ItemName href={goalPath(goalId, tally.id)} icon="list-tally">
-                  {tally.text}
-                </ItemName>
-              }
-            >
-              {(date): JSX.Element => {
-                const total = formatTally(totalOn(tally.days, date));
-                const day = dayName(date);
-                return (
-                  <Button
-                    aria-label={t("goalHistory.changeAmount", { item: tally.text, day, total })}
-                    className="grid min-h-target place-items-center usable:hover:underline"
-                    variant="cell"
-                    onClick={({ currentTarget }): void => {
-                      editedRef.current = currentTarget;
-                      setEdited({ tally, date });
-                    }}
-                  >
-                    {total}
-                  </Button>
-                );
-              }}
-            </ItemRow>
-          ))}
           {writing.map(({ passage, days }) => (
             <ItemRow
               {...week}
@@ -272,32 +238,11 @@ function HistoryWeekTable({
                 </ItemName>
               }
             >
-              {(date): JSX.Element => (
-                <span className="text-muted">{formatTally(totalOn(days, date))}</span>
-              )}
+              {(date): JSX.Element => <span className="text-muted">{totalOn(days, date)}</span>}
             </ItemRow>
           ))}
         </tbody>
       </table>
-      {edited !== undefined && (
-        <TallyAmountForm
-          key={`${edited.tally.id}:${edited.date}`}
-          label={t("goalHistory.totalOn", {
-            tally: edited.tally.text,
-            day: dayName(edited.date),
-          })}
-          submit={t("goalHistory.save")}
-          initial={plainAmount(totalOn(edited.tally.days, edited.date))}
-          disabled={false}
-          onSave={(total): void => {
-            changes.setTally(edited.tally.id, edited.date, total);
-          }}
-          onClose={(): void => {
-            setEdited(undefined);
-            editedRef.current?.focus();
-          }}
-        />
-      )}
     </div>
   );
 }

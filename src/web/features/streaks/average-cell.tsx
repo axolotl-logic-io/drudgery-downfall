@@ -3,7 +3,6 @@ import type { JSX, ReactNode } from "react";
 import type { ItemConsistency } from "@/domain/features/streaks/consistency.ts";
 import { AVERAGES } from "@/shared/constants/consistency.ts";
 import { Icon } from "@/web/base/icon.tsx";
-import { formatTally } from "@/web/features/tallies/amount.ts";
 import { formatTenths } from "@/web/shared/utils/count.ts";
 
 const LINE_WIDTH = 116;
@@ -70,7 +69,6 @@ function AverageDetail({
   } else if (total !== undefined && kind !== "habit" && kind !== "task") {
     text = t(`consistency.total.${kind}`, {
       count: Number(total),
-      total: kind === "tally" ? formatTally(total) : total,
     });
   }
   return text === undefined ? undefined : <span className="block text-xs text-muted">{text}</span>;

@@ -12,7 +12,7 @@ import { EmptyText } from "@/web/base/form-message.tsx";
 import { ReorderableList } from "@/web/base/reorderable-list.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { FIRST_CONTROL } from "@/web/features/inbox/inbox-context.ts";
-import { InboxRow, type TaskHandlers } from "@/web/features/inbox/inbox-row.tsx";
+import { InboxRow } from "@/web/features/inbox/inbox-row.tsx";
 import { changeStatus } from "@/web/features/passages/change-status.ts";
 import type { TaskDialogChoice } from "@/web/features/passages/passage-view.ts";
 import { TaskDialogs } from "@/web/features/passages/task-dialogs.tsx";
@@ -33,10 +33,9 @@ function Inbox({
   moveGoals,
   changes: { run, busy },
   onDone,
-  onCount,
   onSnooze,
   onUnsnoozeAll,
-}: Pick<TaskHandlers, "onCount"> & {
+}: {
   readonly items: readonly InboxItem[];
   readonly moveGoals: readonly MoveGoal[];
   readonly changes: Pick<PassageChangeAction, "run" | "busy">;
@@ -76,10 +75,6 @@ function Inbox({
       formProblem: refuse,
     });
   }
-  function count(item: InboxTask, amount: string): void {
-    focusAfter(item, ":is(input, a, button)");
-    onCount(item, amount);
-  }
   function snooze(item: InboxItem): void {
     focusAfter(item, "[data-snooze]");
     onSnooze(item);
@@ -117,7 +112,6 @@ function Inbox({
                   setDialog({ item, choice });
                 }
               }}
-              onCount={count}
               onSnooze={snooze}
             />
           ))}

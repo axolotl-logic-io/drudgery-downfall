@@ -3,19 +3,14 @@
 import { useTranslations } from "next-intl";
 import type { JSX } from "react";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
-import {
-  incrementTallyAction,
-  undoIncrementAction,
-} from "@/actions/features/tallies/tally-actions.ts";
 import type { InboxItem, InboxTask, SnoozeChange } from "@/domain/features/inbox/inbox-item.ts";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
-import type { SavedTallyDay } from "@/domain/features/tallies/tally.ts";
 import { Inbox } from "@/web/features/inbox/inbox.tsx";
 import { useInboxItems } from "@/web/features/inbox/inbox-context.ts";
 import { passageName } from "@/web/features/passages/item-words.ts";
 import { usePassageChangeAction } from "@/web/features/passages/use-passage-changes.ts";
 import { useHabitMarks } from "@/web/features/streaks/use-habit-days.ts";
-import { type ActionNotice, useAction } from "@/web/shared/use-action.ts";
+import { useAction } from "@/web/shared/use-action.ts";
 
 function snoozeOf(item: InboxItem, snoozed: boolean): SnoozeChange {
   const { goal } = item;
@@ -31,7 +26,6 @@ function HomeInbox({ moveGoals }: { readonly moveGoals: readonly MoveGoal[] }): 
   const { run: checkOffOnce } = usePassageChangeAction();
   const changes = usePassageChangeAction();
   const { start, run } = useAction(t("inbox.failed"));
-  const { start: startCount, run: runCount } = useAction(t("tallies.saveFailed"));
 
   function didFinish({ kind, id, goal, passage, today, task }: InboxTask): Promise<boolean> {
     function show(): void {
@@ -49,22 +43,6 @@ function HomeInbox({ moveGoals }: { readonly moveGoals: readonly MoveGoal[] }): 
       },
       { show },
     );
-  }
-
-  function count({ id, goal }: InboxTask, amount: string): void {
-    const address = { goalId: goal.id, id, amount };
-    startCount(() => incrementTallyAction(address), {
-      show: () => {
-        showChange({ kind: "done", id });
-      },
-      notice: ({ date }: SavedTallyDay): ActionNotice => ({
-        message: t("tallies.saved"),
-        undo: (): Promise<boolean> =>
-          runCount(() => undoIncrementAction({ ...address, date }), {
-            notice: t("passages.undoneChange"),
-          }),
-      }),
-    });
   }
 
   function snooze(item: InboxItem): void {
@@ -94,7 +72,6 @@ function HomeInbox({ moveGoals }: { readonly moveGoals: readonly MoveGoal[] }): 
       moveGoals={moveGoals}
       changes={changes}
       onDone={didFinish}
-      onCount={count}
       onSnooze={snooze}
       onUnsnoozeAll={unsnoozeAll}
     />

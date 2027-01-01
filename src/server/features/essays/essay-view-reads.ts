@@ -13,7 +13,7 @@ import {
   type ShownNode,
   sectionName,
 } from "@/server/features/essays/essay-nodes.ts";
-import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
+import { WRITTEN_DAYS } from "@/shared/constants/essays.ts";
 import {
   outlineBranch,
   outlineChildren,
@@ -123,7 +123,7 @@ function essayTools(content: EssayContent): EssayToolsView {
     count: words,
     wordGoal,
     paragraphCount: paragraphs,
-    days: datesUpTo(today, TALLY_DAYS).map((date) => ({
+    days: datesUpTo(today, WRITTEN_DAYS).map((date) => ({
       date,
       total: totals.get(date) ?? 0,
     })),

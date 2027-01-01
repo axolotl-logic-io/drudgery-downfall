@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { HISTORY as SAMPLE } from "#storybook/shared/goal-history.ts";
-import { HABIT, HABITS, TALLY, TASKS, TODAY } from "#storybook/shared/passages.ts";
+import { HABIT, HABITS, TASKS, TODAY } from "#storybook/shared/passages.ts";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
@@ -10,11 +10,9 @@ import { named } from "#tests/shared/stable/named.ts";
 import { setFinishDayAction } from "@/actions/features/passages/finish-day-actions.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { markHabitDayAction } from "@/actions/features/streaks/streak-actions.ts";
-import { setTallyDayAction } from "@/actions/features/tallies/tally-actions.ts";
 import type { GoalHistory as GoalHistoryData } from "@/domain/features/goals/goal-history.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
 import { GoalHistory } from "@/web/features/goals/goal-history.tsx";
-import { formatTally } from "@/web/features/tallies/amount.ts";
 import { dayName } from "@/web/shared/utils/calendar-days.ts";
 
 const { goalId } = SAMPLE;
@@ -57,19 +55,6 @@ function square(date: string, count: number): Locator {
   );
 }
 
-function amount(date: string, total: string): Locator {
-  return page.getByRole(
-    ...named(
-      "button",
-      t("goalHistory.changeAmount", {
-        item: TALLY.text,
-        day: dayName(date),
-        total: formatTally(total),
-      }),
-    ),
-  );
-}
-
 function row(text: string): Locator {
   return page.getByRole("listitem").filter({ hasText: text });
 }
@@ -88,16 +73,6 @@ function finishedOn(date: string): string {
 
 function renderHistory(history: GoalHistoryData = HISTORY): ReturnType<typeof renderInSite> {
   return renderInSite(<GoalHistory history={history} />);
-}
-
-async function setTotal(date: string, before: string, total: string): Promise<void> {
-  await amount(date, before).click();
-  await page
-    .getByRole(
-      ...named("spinbutton", t("goalHistory.totalOn", { tally: TALLY.text, day: dayName(date) })),
-    )
-    .fill(total);
-  await userEvent.keyboard("{Enter}");
 }
 
 async function setDay(text: string, date: string): Promise<void> {
@@ -180,40 +155,6 @@ describe("a day of a repeatable task", () => {
 
     await expect.element(notice(REFUSED)).toBeVisible();
     await expect.element(square(TODAY, 1)).toBeVisible();
-  });
-});
-
-describe("a day of a tally", () => {
-  test.for([
-    { name: "a day with no count", date: "2026-12-10", before: "0", total: "75.5" },
-    { name: "zero on a day outside the last seven", date: "2026-12-09", before: "460", total: "0" },
-  ])("saves $name, and goes back to the day's button", async ({ date, before, total }) => {
-    const set = holdAction(vi.mocked(setTallyDayAction));
-    await renderHistory();
-    await setTotal(date, before, total);
-
-    await expect(set.called).resolves.toStrictEqual([{ goalId, id: TALLY.id, date, total }]);
-    await expect.element(amount(date, total)).toHaveFocus();
-
-    set.answer({ kind: "saved", date });
-
-    await expect.element(notice(t("tallies.saved"))).toBeVisible();
-  });
-
-  test("of two quick changes, the later total shows, and a refusal brings back the first", async () => {
-    const first = holdAction(vi.mocked(setTallyDayAction));
-    const second = holdAction(vi.mocked(setTallyDayAction));
-    await renderHistory();
-    await setTotal(TODAY, "600", "610");
-    await setTotal(TODAY, "610", "620");
-
-    await expect.element(amount(TODAY, "620")).toBeVisible();
-
-    first.answer(PROBLEM);
-    second.answer(PROBLEM);
-
-    await expect.element(notice(REFUSED)).toBeVisible();
-    await expect.element(amount(TODAY, "600")).toBeVisible();
   });
 });
 

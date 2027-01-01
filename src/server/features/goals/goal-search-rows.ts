@@ -3,9 +3,7 @@ import { alias } from "drizzle-orm/pg-core";
 import type { GoalStatus } from "@/domain/features/goals/goal-status.ts";
 import { LIST_PASSAGE_KIND, type Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import type { TallyDay } from "@/domain/features/tallies/tally.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { containsText } from "@/server/features/goals/contains-text.ts";
 import { lastActive } from "@/server/features/goals/goal-activity.ts";
 import { SHARING_COLUMNS, type SharingRow } from "@/server/features/goals/goal-sharing.ts";
@@ -15,19 +13,16 @@ import {
 } from "@/server/features/goals/pending-invitation-reads.ts";
 import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import { TASK_FIELDS } from "@/server/features/passages/task-reads.ts";
-import { totalsColumns } from "@/server/features/tallies/tally-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { secondsToMidnight } from "@/server/shared/db/goal-read-cache.ts";
 import { goalStatusFor } from "@/server/shared/db/goal-status-for.ts";
 import { checkedOffOnDate, dateInTimeZone } from "@/server/shared/db/goal-today.ts";
-import { goalOpenTo, tallyDayOpenTo } from "@/server/shared/db/owner-scope.ts";
+import { goalOpenTo } from "@/server/shared/db/owner-scope.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
-import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
 
 const MAX_MATCHES = 200;
 
@@ -42,7 +37,6 @@ interface SearchGoal extends SharingRow, Row<typeof SEARCH_GOAL_FIELDS> {
   readonly status: GoalStatus;
   readonly lastActive: Date;
   readonly now: Date;
-  readonly today: LocalDate;
   readonly secondsLeft: number;
 }
 
@@ -52,8 +46,6 @@ interface SearchRow {
   readonly isNamed: boolean | null;
   readonly task: Task | null;
   readonly isFound: boolean | null;
-  readonly days: readonly TallyDay[] | null;
-  readonly sum: string | null;
   readonly pending: PendingRows | null;
 }
 
@@ -89,30 +81,9 @@ async function readSearchRows(user: UserId, search: string): Promise<SearchRow[]
       .limit(MAX_MATCHES),
   );
   const today: SQL<string> = sql<string>`${open.today}`;
-  const { days, sum } = totalsColumns(sql`${today} - ${TALLY_DAYS - 1}::int`, today);
-  const totals = db.$with("totals").as(
-    db
-      .select({
-        tallyId: tallyDays.taskId,
-        days: days.as("tally_days"),
-        sum: sum.as("sum"),
-      })
-      .from(tallyDays)
-      .innerJoin(tasks, eq(tasks.id, tallyDays.taskId))
-      .innerJoin(passages, eq(passages.id, tasks.passageId))
-      .innerJoin(open, eq(open.id, tallyDays.goalId))
-      .where(
-        and(
-          eq(passages.type, "tally"),
-          inArray(tasks.passageId, db.select({ id: found.passageId }).from(found)),
-          tallyDayOpenTo(user),
-        ),
-      )
-      .groupBy(tallyDays.taskId),
-  );
   const readers = alias(users, "readers");
   return await db
-    .with(open, found, totals)
+    .with(open, found)
     .select({
       goal: {
         id: open.id,
@@ -125,7 +96,6 @@ async function readSearchRows(user: UserId, search: string): Promise<SearchRow[]
         hasMembers: open.hasMembers,
         lastActive: open.lastActive,
         now: open.now,
-        today: sql<string>`${today}::text`,
         secondsLeft: open.secondsLeft,
       },
       passage: PASSAGE_FIELDS,
@@ -135,8 +105,6 @@ async function readSearchRows(user: UserId, search: string): Promise<SearchRow[]
         checkedOff: checkedOffOnDate(today),
       },
       isFound: sql<boolean>`${inArray(tasks.id, db.select({ id: found.id }).from(found))}`,
-      days: totals.days,
-      sum: totals.sum,
       pending: pendingColumn(user),
     })
     .from(readers)
@@ -155,7 +123,6 @@ async function readSearchRows(user: UserId, search: string): Promise<SearchRow[]
         inArray(tasks.passageId, db.select({ id: found.passageId }).from(found)),
       ),
     )
-    .leftJoin(totals, eq(totals.tallyId, tasks.id))
     .where(eq(readers.id, user))
     .orderBy(open.createdAt, open.id, passages.position, tasks.position, tasks.id);
 }

@@ -26,7 +26,6 @@ const THESIS = sampleHomeGoal({ id: sampleGoalId(), name: "Thesis", today: TODAY
 const LIFE = sampleHomeGoal({ id: sampleGoalId(), name: "Life", today: TODAY });
 const HABITS = samplePassage({ id: samplePassageId(), name: null, type: "habit" });
 const TASKS = samplePassage({ id: samplePassageId(), name: null, type: "task" });
-const TALLIES = samplePassage({ id: samplePassageId(), name: null, type: "tally" });
 
 function habit(text: string, values?: Partial<HomeTask>): HomeTask {
   return sampleHomeTask({
@@ -45,7 +44,6 @@ function task(text: string, values?: Partial<HomeTask>): HomeTask {
 const WRITE = habit("Write");
 const WALK = habit("Walk", { goalId: LIFE.id });
 const PASSPORT = task("Renew passport", { goalId: LIFE.id });
-const PAGES = task("Pages", { passage: TALLIES });
 const RIVERS = sampleHomePart({
   goalId: THESIS.id,
   id: samplePassageId(),
@@ -61,7 +59,7 @@ const READING = sampleHomePart({
 const HOME: HomeSample = {
   ...EMPTY_HOME,
   goals: [THESIS, LIFE],
-  tasks: [PAGES, PASSPORT, WRITE, WALK],
+  tasks: [PASSPORT, WRITE, WALK],
   parts: [READING, RIVERS],
 };
 
@@ -74,15 +72,8 @@ function names(home: Partial<HomeSample>): readonly string[] {
 }
 
 describe("what the Inbox lists", () => {
-  test("habits, then tasks, essays, Zotero lists and tallies, from every goal", () => {
-    expect(names(HOME)).toStrictEqual([
-      "Write",
-      "Walk",
-      "Renew passport",
-      "Rivers",
-      "Reading",
-      "Pages",
-    ]);
+  test("habits, then tasks, essays and Zotero lists, from every goal", () => {
+    expect(names(HOME)).toStrictEqual(["Write", "Walk", "Renew passport", "Rivers", "Reading"]);
   });
 
   test("the habits that someone usually does first come first", () => {
@@ -95,7 +86,7 @@ describe("what the Inbox lists", () => {
           { id: WALK.id, earliness: 1 },
         ],
       }),
-    ).toStrictEqual(["Walk", "Write", "Renew passport", "Pages"]);
+    ).toStrictEqual(["Walk", "Write", "Renew passport"]);
   });
 });
 
@@ -168,21 +159,20 @@ describe("when another item is in the Inbox", () => {
     expect(names({ tasks: [item] })).toStrictEqual(isListed ? ["Renew passport"] : []);
   });
 
-  test("a tally, an essay and a list leave once they have activity today", () => {
-    const today = [PAGES.id, RIVERS.id, READING.id].map((id) => sampleRecord(id, "x"));
-    const yesterday = [PAGES.id, RIVERS.id, READING.id].map((id) => sampleRecord(id, "x."));
-    const items = { tasks: [PAGES], parts: [RIVERS, READING] };
+  test("an essay and a list leave once they have activity today", () => {
+    const today = [RIVERS.id, READING.id].map((id) => sampleRecord(id, "x"));
+    const yesterday = [RIVERS.id, READING.id].map((id) => sampleRecord(id, "x."));
+    const items = { parts: [RIVERS, READING] };
 
     expect(names({ ...items, records: today })).toStrictEqual([]);
-    expect(names({ ...items, records: yesterday })).toStrictEqual(["Rivers", "Reading", "Pages"]);
+    expect(names({ ...items, records: yesterday })).toStrictEqual(["Rivers", "Reading"]);
   });
 
-  test("a tally, an essay and a list are there only on their days", () => {
+  test("an essay and a list are there only on their days", () => {
     const days = [TUESDAY];
 
     expect(
       names({
-        tasks: [{ ...PAGES, days }],
         parts: [
           { ...RIVERS, days },
           { ...READING, days: [] },
@@ -198,12 +188,7 @@ describe("changes in the Inbox", () => {
   test("a snooze hides only its item", () => {
     const snoozed = inboxItems({ ...HOME, snoozes: [{ id: WALK.id }, { id: RIVERS.id }] });
 
-    expect(awakeItems(snoozed).map(nameOf)).toStrictEqual([
-      "Write",
-      "Renew passport",
-      "Reading",
-      "Pages",
-    ]);
+    expect(awakeItems(snoozed).map(nameOf)).toStrictEqual(["Write", "Renew passport", "Reading"]);
   });
 
   test("a snooze lasts until it is ended, alone or with every other", () => {
@@ -227,7 +212,7 @@ describe("changes in the Inbox", () => {
       id: PASSPORT.id,
     });
 
-    expect(left.map(nameOf)).toStrictEqual(["Write", "Rivers", "Reading", "Pages"]);
+    expect(left.map(nameOf)).toStrictEqual(["Write", "Rivers", "Reading"]);
   });
 
   test("a habit that needs more times today stays, with its new count", () => {

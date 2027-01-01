@@ -10,7 +10,6 @@ import type { GoalPeople } from "@/domain/features/goals/membership.ts";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import type { ListPassageKind, Passage, PassageId } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import type { TallyGoal } from "@/domain/features/tallies/tally.ts";
 import type {
   ZoteroPassage,
   ZoteroReferenceSummary,
@@ -67,20 +66,16 @@ async function readPassageSummaries(
   return (await overviewOf(user, goalId))?.folio;
 }
 
-async function readGoalTallies(user: UserId, goalId: GoalId): Promise<TallyGoal | undefined> {
-  return (await readPassageSummaries(user, goalId))?.tallies;
-}
-
 async function readPassages(user: UserId, goalId: GoalId): Promise<Passage[]> {
   const overview = await overviewOf(user, goalId);
-  return overview?.folio.passages.map(({ passage }) => passage) ?? [];
+  return overview?.folio.map(({ passage }) => passage) ?? [];
 }
 
 /** The collections that every goal has. */
 async function startingPassages(
   user: UserId,
   goalId: GoalId,
-): Promise<{ readonly habits: Passage; readonly tasks: Passage; readonly tallies: Passage }> {
+): Promise<{ readonly habits: Passage; readonly tasks: Passage }> {
   const passages = await readPassages(user, goalId);
   function collection(kind: ListPassageKind): Passage {
     const found = passages.find(({ type }) => type === kind);
@@ -90,7 +85,6 @@ async function startingPassages(
   return {
     habits: collection("habit"),
     tasks: collection("task"),
-    tallies: collection("tally"),
   };
 }
 
@@ -120,7 +114,7 @@ async function readGoalTasks(
 ): Promise<ReadonlyMap<PassageId, readonly Task[]>> {
   const overview = await overviewOf(user, goalId);
   return new Map(
-    overview?.folio.passages.flatMap(({ passage, content }) => {
+    overview?.folio.flatMap(({ passage, content }) => {
       if (content.kind !== "list" || content.contents.length === 0) {
         return [];
       }
@@ -159,7 +153,7 @@ async function readGoalZoteroReferences(
 ): Promise<ReadonlyMap<PassageId, readonly ZoteroReferenceSummary[]>> {
   const overview = await overviewOf(user, goalId);
   return new Map(
-    overview?.folio.passages.flatMap(({ passage, content }) => {
+    overview?.folio.flatMap(({ passage, content }) => {
       if (content.kind !== "zotero" || content.references.length === 0) {
         return [];
       }
@@ -220,7 +214,7 @@ async function readEssaySummaries(
 ): Promise<ReadonlyMap<PassageId, ReturnType<typeof outlineSummary>>> {
   const overview = await overviewOf(user, goalId);
   return new Map(
-    overview?.folio.passages.flatMap(({ passage, content }) => {
+    overview?.folio.flatMap(({ passage, content }) => {
       if (content.kind !== "essay") {
         return [];
       }
@@ -237,7 +231,6 @@ export {
   readEssaySummaries,
   readEssayTools,
   readGoalPassage,
-  readGoalTallies,
   readGoalTasks,
   readGoalZoteroReferences,
   readMoveGoals,

@@ -16,7 +16,6 @@ const meta = preview.meta({
         motivation,
         tasks: openTasks,
         habits: habitCount,
-        tallies: 0,
         essays: index % 2,
         lists: 0,
       }),

@@ -123,10 +123,9 @@ function Contents({
       <GoalWhy goal={goal} />
       <GoalContents
         goalId={goal.id}
-        passages={byKind(folio.passages)}
+        passages={byKind(folio)}
         habits={habits}
         moveGoals={moveGoals}
-        tallies={folio.tallies}
         newPassageZotero={newPassageZotero(goal, zoteroSetup, zoteroOutcome)}
       />
     </PageWorkspace>
@@ -193,7 +192,6 @@ function Section({ viewer, goal, section, zoteroOutcome }: GoalPageProps): JSX.E
           history={section.history}
           today={section.today}
           moveGoals={section.moveGoals}
-          tallies={section.tallies}
         />
       );
     default:

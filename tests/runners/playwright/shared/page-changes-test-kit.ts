@@ -3,14 +3,11 @@ import { eq } from "drizzle-orm";
 import { fillNewGoal } from "#tests/runners/playwright/shared/new-goal-test-kit.ts";
 import { quickAdd } from "#tests/runners/playwright/shared/parts/quick-add/playwright.ts";
 import { timerPanel } from "#tests/runners/playwright/shared/parts/timer-panel/playwright.ts";
-import { click, fill } from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { click } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import type { TestData } from "#tests/shared/test-database/data-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
-import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
-import type { User } from "@/domain/features/accounts/user.ts";
-import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { localDate } from "@/shared/local-date.ts";
@@ -18,17 +15,11 @@ import { dayName } from "@/web/shared/utils/calendar-days.ts";
 import { noonZone } from "./noon-zone-test-kit.ts";
 
 type PageChangeName =
-  | "check-off-task"
-  | "uncheck-task"
-  | "increment-tally"
-  | "quick-add-task"
-  | "start-timer"
-  | "start-goal";
-type PageName = "home" | "overview" | "timer" | "goals";
+  "check-off-task" | "uncheck-task" | "quick-add-task" | "start-timer" | "start-goal";
+type PageName = "home" | "timer" | "goals";
 
 const GOAL = "Seed garden";
 const TASK = "Order seeds";
-const TALLY = "Waterings";
 const NEW_GOAL = "New seed goal";
 const GOAL_PATH = /\/goals\/[\da-f-]{36}$/u;
 
@@ -62,19 +53,6 @@ async function undoTime(page: Page): Promise<PageChange> {
   await click(target);
   await outcome();
   return visible(button(page, t("passages.undo")), yesterdaySquare(page, 0));
-}
-
-async function incrementTally(page: Page): Promise<PageChange> {
-  const list = page.getByRole(...named("list", t("passages.kinds.tally")));
-  await click(button(list, t("tallies.incrementOne", { name: TALLY })));
-  await fill(
-    list.getByRole(...named("spinbutton", t("tallies.incrementBy", { tally: TALLY }))),
-    "3",
-  );
-  return visible(
-    button(list, t("tallies.add")),
-    page.getByText(t("tallies.saved"), { exact: true }),
-  );
 }
 
 async function addTask(page: Page): Promise<PageChange> {
@@ -113,17 +91,12 @@ const PAGE_CHANGES: Record<
 > = {
   "check-off-task": { page: "home", prepare: addTime },
   "uncheck-task": { page: "home", prepare: undoTime },
-  "increment-tally": { page: "overview", prepare: incrementTally },
   "quick-add-task": { page: "home", prepare: addTask },
   "start-timer": { page: "timer", prepare: startTimer },
   "start-goal": { page: "goals", prepare: startGoal },
 };
 
-async function seedPageChange(
-  change: PageChangeName,
-  testData: TestData,
-  owner: User,
-): Promise<string> {
+async function seedPageChange(change: PageChangeName, testData: TestData): Promise<string> {
   const goal = await testData.goal(GOAL);
   const { [change]: target } = PAGE_CHANGES;
   if (change === "check-off-task" || change === "uncheck-task") {
@@ -135,17 +108,6 @@ async function seedPageChange(
       .where(eq(tasks.id, task.id));
   } else {
     await testData.task(goal, TASK);
-  }
-  if (change === "increment-tally") {
-    const { tallies } = await startingPassages(owner.id, goal.id);
-    const seeded = await writePassageContents(owner.id, goal.id, tallies.id, {
-      kind: "add",
-      text: TALLY,
-    });
-    if (seeded.kind !== "saved") {
-      throw new Error("Could not seed a tally");
-    }
-    return `/goals/${goal.id}`;
   }
   if (target.page === "home") {
     return "/";

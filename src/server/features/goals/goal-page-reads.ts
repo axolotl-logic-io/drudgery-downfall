@@ -8,7 +8,6 @@ import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import { CONTENT_OF, type Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { HabitGoal } from "@/domain/features/streaks/habit-goal.ts";
-import type { TallyGoal } from "@/domain/features/tallies/tally.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
 import { GOAL_ID, type GoalId, type UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
@@ -18,17 +17,16 @@ import {
   toEssayContent,
 } from "@/server/features/essays/essay-content-reads.ts";
 import { folioColumn } from "@/server/features/goals/folio-columns.ts";
-import { type Folio, toFolio } from "@/server/features/goals/folio-reads.ts";
+import { toFolio } from "@/server/features/goals/folio-reads.ts";
 import { historyColumn, toGoalHistory } from "@/server/features/goals/goal-history-reads.ts";
 import { goalFields, toGoal } from "@/server/features/goals/goal-reads.ts";
 import { SHARING_COLUMNS } from "@/server/features/goals/goal-sharing.ts";
 import { peopleColumn, toGoalPeople } from "@/server/features/goals/membership-reads.ts";
 import { currentGoal, itemCollection, itemColumn } from "@/server/features/passages/item-reads.ts";
-import { isGoalLabel } from "@/server/features/passages/label-reads.ts";
+import { isOldAddress } from "@/server/features/passages/old-address-reads.ts";
 import { movesColumn, toMoveChoices } from "@/server/features/passages/passage-move-reads.ts";
 import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import { habitsColumn, recentHabits } from "@/server/features/streaks/habit-reads.ts";
-import { tallyColumn } from "@/server/features/tallies/tally-reads.ts";
 import { toZoteroPassage, zoteroColumn } from "@/server/features/zotero/zotero-passage-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
@@ -41,11 +39,12 @@ import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
+import type { PassageSummary } from "@/shared/features/passages/passage-summary.ts";
 
 type GoalSection =
   | {
       readonly kind: "contents";
-      readonly folio: Folio;
+      readonly folio: readonly PassageSummary[];
       readonly habits: HabitGoal;
       readonly moveGoals: readonly MoveGoal[];
     }
@@ -58,7 +57,7 @@ type GoalSection =
       readonly people: GoalPeople;
     }
   | {
-      /** An old address, of a collection or a label. Neither has a page now. */
+      /** An old address, of something that has no page now, such as a collection or a label. */
       readonly kind: "collection";
     }
   | {
@@ -74,7 +73,6 @@ type GoalSection =
       readonly history: ItemHistory;
       readonly today: LocalDate;
       readonly moveGoals: readonly MoveGoal[];
-      readonly tallies?: TallyGoal;
     }
   | {
       readonly kind: "essay";
@@ -110,11 +108,10 @@ interface Content {
   readonly item: {
     readonly row: ValueOf<typeof itemColumn>;
     readonly today: LocalDate;
-    readonly tallies: ValueOf<typeof tallyColumn> | null;
   } | null;
   readonly essay: ValueOf<typeof essayContentColumn> | null;
   readonly zotero: ValueOf<typeof zoteroColumn> | null;
-  readonly isLabel: boolean | null;
+  readonly isOldAddress: boolean | null;
   readonly movedTo: GoalId | null;
 }
 
@@ -132,7 +129,7 @@ const NO_CONTENT: ContentColumns = {
   item: NONE,
   essay: NONE,
   zotero: NONE,
-  isLabel: NONE,
+  isOldAddress: NONE,
   movedTo: NONE,
 };
 
@@ -149,13 +146,11 @@ function contentColumns(user: UserId, goal: GoalId, { section, citing }: GoalVie
   }
   const { type } = passages;
   const today = sql<string>`${TODAY}::text`;
-  const isTally = eq(type, "tally");
   const isMissing = sql`${passages.id} is null`;
   const isPart = sql`${passages.id} = ${section}::uuid`;
   const item = readObject({
     row: itemColumn(user, section),
     today,
-    tallies: readWhen(isTally, tallyColumn(user, TODAY, { only: section })),
   });
   return {
     ...NO_CONTENT,
@@ -163,7 +158,7 @@ function contentColumns(user: UserId, goal: GoalId, { section, citing }: GoalVie
     item: readWhen(sql`not ${isPart}`, item),
     essay: readWhen(eq(type, "essay"), essayContentColumn(user, citing)),
     zotero: readWhen(eq(type, "zotero-collection"), zoteroColumn(user)),
-    isLabel: readWhen(isMissing, isGoalLabel(user, section)),
+    isOldAddress: readWhen(isMissing, isOldAddress(user, section)),
     movedTo: readWhen(isMissing, currentGoal(user, section)),
   };
 }
@@ -204,8 +199,8 @@ function toSection(
     };
   }
   if (passage === null) {
-    const { isLabel, movedTo } = row;
-    if (isLabel === true) {
+    const { movedTo } = row;
+    if (row.isOldAddress === true) {
       return { section: { kind: "collection" } };
     }
     return {
@@ -214,17 +209,16 @@ function toSection(
     };
   }
   if (row.item !== null) {
-    const { row: found, today, tallies } = row.item;
-    const { since, checkOffs, totals, ...item } = contentRead(found);
+    const { row: found, today } = row.item;
+    const { since, checkOffs, ...item } = contentRead(found);
     return {
       section: {
         kind: "item",
         passage,
         item,
-        history: { since, checkOffs, totals },
+        history: { since, checkOffs },
         today,
         moveGoals,
-        ...(tallies !== null && { tallies: { today, tallies } }),
       },
       open,
     };

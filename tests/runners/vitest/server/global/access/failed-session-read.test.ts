@@ -20,11 +20,6 @@ import {
 import { changeSkirmishAction } from "@/actions/features/skirmishes/skirmish-actions.ts";
 import { markHabitDayAction } from "@/actions/features/streaks/streak-actions.ts";
 import {
-  incrementTallyAction,
-  setTallyDayAction,
-  undoIncrementAction,
-} from "@/actions/features/tallies/tally-actions.ts";
-import {
   startCurrentTimerAction,
   stopCurrentTimerAction,
 } from "@/actions/features/timer/current-timer-actions.ts";
@@ -108,28 +103,6 @@ describe("a session that can't be read", () => {
             done: true,
           }),
         ),
-    ],
-    [
-      "a tally's increment",
-      (): Promise<ActionResult> =>
-        incrementTallyAction(sentRequest({ goalId: ID, id: ID, amount: "1" })),
-    ],
-    [
-      "a tally's undo",
-      (): Promise<ActionResult> =>
-        undoIncrementAction(
-          sentRequest({
-            goalId: ID,
-            id: ID,
-            date: DATE,
-            amount: "1",
-          }),
-        ),
-    ],
-    [
-      "a tally's day",
-      (): Promise<ActionResult> =>
-        setTallyDayAction(sentRequest({ goalId: ID, id: ID, date: DATE, total: "1" })),
     ],
     [
       "a timer's start",

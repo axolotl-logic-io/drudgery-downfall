@@ -13,13 +13,11 @@ import type { PassageData } from "@/web/features/passages/passage-view.ts";
 import { TaskDialog } from "@/web/features/passages/task-dialog.tsx";
 import { usePassageChanges } from "@/web/features/passages/use-passage-changes.ts";
 import { useTaskRuns } from "@/web/features/passages/use-task-runs.ts";
-import { useTallyCards } from "@/web/features/tallies/use-tally-cards.ts";
 
 function GoalCardTasks({
   goalId,
   passage,
   contents,
-  tallies,
   label,
   heading = false,
   className,
@@ -33,7 +31,6 @@ function GoalCardTasks({
   const addRef = useRef<HTMLButtonElement>(null);
   const [isAdding, setIsAdding] = useState(false);
   const { runOn, busy } = usePassageChanges(goalId);
-  const tallyCardOf = useTallyCards(goalId, tallies, busy);
   const { tasks, run } = useTaskRuns({
     passage,
     contents,
@@ -41,21 +38,15 @@ function GoalCardTasks({
     isCard: true,
     fallback: addRef,
   });
-  const shown = shownTasks(passage, tasks);
+  const shown = shownTasks(tasks);
   return (
     <>
       <section aria-label={label} className={mergeClasses("min-w-0 px-3 pt-1 pb-2", className)}>
         {heading === true && (
           <Heading as="h4" className="goal-card-passage-heading" size="group">
             {name}
-            {passage.type !== "tally" && (
-              <>
-                {t("goalsPage.separator")}
-                {t(`${itemWords(passage.type)}.passageSize`, {
-                  count: shown.length,
-                })}
-              </>
-            )}
+            {t("goalsPage.separator")}
+            {t(`${itemWords(passage.type)}.passageSize`, { count: shown.length })}
           </Heading>
         )}
         <ul className="min-w-0" aria-label={name}>
@@ -63,11 +54,9 @@ function GoalCardTasks({
             <CompactTaskRow
               key={task.id}
               task={task}
-              passage={passage}
               href={goalPath(goalId, task.id)}
               showNumber={!heading}
               busy={busy}
-              card={tallyCardOf(task)}
               onSave={run}
             />
           ))}

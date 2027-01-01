@@ -9,7 +9,7 @@ import type { Row } from "@/server/shared/db/read-rows.ts";
 
 type HomeGoal = Row<typeof HOME_GOAL_FIELDS>;
 
-/** A habit, a tally, or a task that is open or was done in the last week. */
+/** A habit, or a task that is open or was done in the last week. */
 type HomeTask = Row<typeof HOME_TASK_FIELDS>;
 
 /** An essay or a Zotero list. */

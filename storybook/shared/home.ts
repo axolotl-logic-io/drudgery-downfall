@@ -5,7 +5,6 @@ import {
   LIFE_HABITS,
   LIFE_TASKS,
   SOURCES,
-  TALLIES,
   TASKS,
   THESIS,
   TODAY,
@@ -27,7 +26,6 @@ const WEEKS_SHOWN = 26;
 const DRAFT_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000831");
 const NOTE_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000832");
 const BACKUP_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000833");
-const PAGES_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000834");
 const LIBRARIAN_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000835");
 const FIGURES_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000836");
 const WALK_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000837");
@@ -99,13 +97,6 @@ const HOME: Home = {
       checkedOffOn: "2026-12-16",
     }),
     sampleHomeTask({
-      goalId: THESIS.id,
-      id: PAGES_ID,
-      text: "Pages read",
-      passage: TALLIES,
-      days: [2, 6],
-    }),
-    sampleHomeTask({
       goalId: LIFE.id,
       id: WALK_ID,
       text: "Morning walk",
@@ -151,7 +142,6 @@ const HOME: Home = {
     sampleRecord(DRAFT_ID, weeks("xx2x1..", "1xx3.2x")),
     sampleRecord(NOTE_ID, weeks(".....x.", ".....x.")),
     sampleRecord(BACKUP_ID, `x${".".repeat(29)}x${".".repeat(27)}x${".".repeat(9)}`),
-    sampleRecord(PAGES_ID, weeks("..x....", "..x.x.."), "148"),
     sampleRecord(WALK_ID, weeks(".x.x.xx", ".x.2.x.")),
     sampleRecord(PIANO_ID, "xx."),
     sampleRecord(CHAPTER_TWO.id, weeks(".x..x..", ".x..x.."), "4210"),

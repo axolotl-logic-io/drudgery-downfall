@@ -12,7 +12,6 @@ interface Page {
   readonly goalId: GoalId;
   readonly passageId: Passage["id"];
   readonly habits: Passage["id"];
-  readonly counts: Passage["id"];
   readonly first: Task;
   readonly second: Task;
   readonly version: number;
@@ -20,7 +19,7 @@ interface Page {
 
 async function page(): Promise<Page> {
   const { owner, goal, passageId, change } = await taskChanges();
-  const { habits, tallies: counts } = await startingPassages(owner.id, goal.id);
+  const { habits } = await startingPassages(owner.id, goal.id);
   const first = await testData(owner).task(goal, `${MARK} first`);
   const second = await testData(owner).task(goal, `${MARK} second`);
   const { passage } = await change({ kind: "add", text: `${MARK} third` });
@@ -29,7 +28,6 @@ async function page(): Promise<Page> {
     goalId: goal.id,
     passageId,
     habits: habits.id,
-    counts: counts.id,
     first,
     second,
     version: passage?.version ?? 0,

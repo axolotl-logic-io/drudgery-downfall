@@ -1,14 +1,12 @@
 import { and, eq, inArray, isNotNull, not, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
-import type { FinishedTask, GoalHistory } from "@/domain/features/goals/goal-history.ts";
+import type { DayTotal, FinishedTask, GoalHistory } from "@/domain/features/goals/goal-history.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
-import type { Tally, TallyDay } from "@/domain/features/tallies/tally.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { changeDay, WORD_DELTA } from "@/server/features/essays/word-gains.ts";
 import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import { type HabitRow, habitsColumn, wholeHabits } from "@/server/features/streaks/habit-reads.ts";
-import { tallyColumn } from "@/server/features/tallies/tally-reads.ts";
 import { checkOffDay, dateInTimeZone } from "@/server/shared/db/goal-today.ts";
 import {
   checkOffInGoalOpenTo,
@@ -24,21 +22,19 @@ import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { zoteroReferences } from "@/server/shared/db/tables/zotero.ts";
 
-type WritingRow = Passage & { readonly days: readonly TallyDay[] };
+type WritingRow = Passage & { readonly days: readonly DayTotal[] };
 
 interface GoalHistoryRow {
   readonly today: LocalDate;
   readonly habits: readonly HabitRow[];
-  readonly tallies: readonly Tally[];
   readonly writing: readonly WritingRow[];
   readonly finished: readonly FinishedTask[];
 }
 
 const TIME_ZONE: SQL = sql`${users.timeZone}`;
-const ALWAYS: SQL = sql`'-infinity'::date`;
 
 /** How many words the essay that the query reads gained or lost each day. */
-function writtenDays(): SQL<readonly TallyDay[]> {
+function writtenDays(): SQL<readonly DayTotal[]> {
   const day = changeDay(TIME_ZONE);
   const words = sql`sum(${WORD_DELTA})`;
   return readRows(
@@ -54,7 +50,7 @@ function writtenDays(): SQL<readonly TallyDay[]> {
 }
 
 /** How many references of the Zotero List that the query reads were marked each day. */
-function markedDays(user: UserId): SQL<readonly TallyDay[]> {
+function markedDays(user: UserId): SQL<readonly DayTotal[]> {
   const day = dateInTimeZone(sql`${zoteroReferences.checkedAt}`, TIME_ZONE);
   return readRows(
     { date: sql<LocalDate>`${day}::text`, total: sql<string>`count(*)::text` },
@@ -126,7 +122,6 @@ function historyColumn(user: UserId, today: SQL<string>): SQL<GoalHistoryRow> {
   return readObject({
     today: sql<LocalDate>`${today}::text`,
     habits: habitsColumn(user),
-    tallies: tallyColumn(user, today, { first: ALWAYS }),
     writing: writingColumn(user),
     finished: finishedColumn(user),
   });
@@ -134,13 +129,12 @@ function historyColumn(user: UserId, today: SQL<string>): SQL<GoalHistoryRow> {
 
 function toGoalHistory(
   goalId: GoalId,
-  { today, habits, tallies, writing, finished }: GoalHistoryRow,
+  { today, habits, writing, finished }: GoalHistoryRow,
 ): GoalHistory {
   return {
     goalId,
     today,
     habits: wholeHabits(habits),
-    tallies,
     writing: writing.map(({ days, ...passage }) => ({ passage, days })),
     finished,
   };

@@ -39,9 +39,6 @@ const ACTION_NAMES = [
   "essay.save-paragraph",
   "essay.save-note",
   "essay.remove",
-  "tally.add",
-  "tally.undo-add",
-  "tally.set-day",
   // Rows from before every fight was a skirmish hold these three.
   "fight.start",
   "fight.flee",
@@ -88,6 +85,10 @@ const ACTION_NAMES = [
   // Rows from before labels were removed hold these two.
   "label.rename",
   "label.remove",
+  // Rows from before tallies were removed hold these three.
+  "tally.add",
+  "tally.undo-add",
+  "tally.set-day",
 ] as const;
 
 // Only the browser sees these, so it reports them itself.

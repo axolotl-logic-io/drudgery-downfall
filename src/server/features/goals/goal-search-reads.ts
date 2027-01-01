@@ -12,9 +12,7 @@ import {
   type PassageId,
 } from "@/domain/features/passages/passage.ts";
 import type { Task, TaskId } from "@/domain/features/passages/task.ts";
-import type { Tally } from "@/domain/features/tallies/tally.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
-import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { isResting, secondsToRest } from "@/rules/features/goals/resting.ts";
 import {
   MAX_MATCHES,
@@ -36,7 +34,6 @@ interface FoundPassage {
   readonly isNamed: boolean;
   readonly contents: Task[];
   readonly matches: TaskId[];
-  readonly tallies: Tally[];
 }
 
 interface FoundGoal {
@@ -44,7 +41,6 @@ interface FoundGoal {
   readonly createdAt: Date;
   readonly lastActive: Date;
   readonly nextTaskNumber: number;
-  readonly today: LocalDate;
   readonly resting: boolean;
   readonly secondsLeft: number;
   readonly passages: Map<PassageId, FoundPassage>;
@@ -61,17 +57,13 @@ function toFoundGoal(user: UserId, row: SearchGoal): FoundGoal {
     createdAt: row.createdAt,
     lastActive: row.lastActive,
     nextTaskNumber: row.nextTaskNumber,
-    today: row.today,
     resting: isResting(row, row.now),
     secondsLeft: Math.min(row.secondsLeft, secondsToRest(row, row.now) ?? row.secondsLeft),
     passages: new Map(),
   };
 }
 
-function addPassage(
-  goal: FoundGoal,
-  { passage, isNamed, task, isFound, days, sum }: SearchRow,
-): void {
+function addPassage(goal: FoundGoal, { passage, isNamed, task, isFound }: SearchRow): void {
   if (passage === null) {
     return;
   }
@@ -80,7 +72,6 @@ function addPassage(
     isNamed: isNamed === true,
     contents: [],
     matches: [],
-    tallies: [],
   };
   goal.passages.set(passage.id, found);
   if (task === null) {
@@ -89,15 +80,6 @@ function addPassage(
   found.contents.push(task);
   if (isFound === true) {
     found.matches.push(task.id);
-  }
-  if (passage.type === "tally") {
-    found.tallies.push({
-      id: task.id,
-      passageId: passage.id,
-      text: task.text,
-      days: days ?? [],
-      sum: sum ?? "0",
-    });
   }
 }
 
@@ -133,29 +115,18 @@ function moveChoices(goals: readonly FoundGoal[]): MoveGoal[] {
 function passageMatches(goals: readonly FoundGoal[]): PassageMatch[] {
   const choices = moveChoices(goals);
   const all = goals.flatMap((found) => {
-    const { goal, today } = found;
+    const { goal } = found;
     const moveGoals = choices.filter(({ id, active }) => active || id === goal.id);
-    return Array.from(
-      found.passages.values(),
-      ({ passage, isNamed, contents, matches, tallies }) => {
-        const match: PassageMatch = {
-          goal,
-          passage,
-          matches,
-          contents,
-          tallies: undefined,
-          moveGoals: [],
-        };
-        if (matches.length === 0) {
-          return { isNamed, match };
-        }
-        if (passage.type !== "tally") {
-          return { isNamed, match: { ...match, moveGoals } };
-        }
-        const totals = { today, tallies };
-        return { isNamed, match: { ...match, moveGoals, tallies: totals } };
+    return Array.from(found.passages.values(), ({ passage, isNamed, contents, matches }) => ({
+      isNamed,
+      match: {
+        goal,
+        passage,
+        matches,
+        contents,
+        moveGoals: matches.length === 0 ? [] : moveGoals,
       },
-    );
+    }));
   });
   const named = all.filter(({ isNamed }) => isNamed).slice(0, MAX_MATCHES);
   const shown = new Set(named);

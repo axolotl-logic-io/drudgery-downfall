@@ -124,7 +124,7 @@ describe("moving an essay to another goal", () => {
     ).resolves.toStrictEqual(before);
     await expect(
       getDb().select().from(passages).where(eq(passages.id, essay.essayId)),
-    ).resolves.toMatchObject([{ goalId: destination.id, position: 3 }]);
+    ).resolves.toMatchObject([{ goalId: destination.id, position: 2 }]);
     await expect(eventGoals()).resolves.toStrictEqual(written.map(() => destination.id));
   });
 

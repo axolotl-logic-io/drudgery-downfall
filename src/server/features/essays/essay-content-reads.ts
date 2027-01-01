@@ -25,7 +25,7 @@ import {
 } from "@/server/shared/db/tables/essays.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
+import { WRITTEN_DAYS } from "@/shared/constants/essays.ts";
 
 interface EssayContent {
   readonly wordGoal: number | null;
@@ -104,7 +104,7 @@ function daysColumn(today: SQL<string>): SQL<EssayContent["days"]> {
         .where(
           and(
             eq(essayWordChanges.essayId, passages.id),
-            sql`${changed} > ${today} - ${TALLY_DAYS}::int`,
+            sql`${changed} > ${today} - ${WRITTEN_DAYS}::int`,
           ),
         )
         .groupBy(sql`1`)

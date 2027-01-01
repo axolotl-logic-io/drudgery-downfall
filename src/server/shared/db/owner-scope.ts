@@ -7,7 +7,6 @@ import { goalInvitations, goalMembers } from "@/server/shared/db/tables/goal-mem
 import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passageChanges } from "@/server/shared/db/tables/passage-changes.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
-import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import {
   zoteroAuthorizations,
   zoteroConnections,
@@ -103,10 +102,6 @@ function taskOpenTo(user: UserId): SQL {
   return sql`(${inArray(tasks.goalId, openGoalIds(user))} and ${isInShownList()})`;
 }
 
-function tallyDayOpenTo(user: UserId): SQL {
-  return inArray(tallyDays.goalId, openGoalIds(user));
-}
-
 function openPassageIds(user: UserId): SQL {
   return sql`${new QueryBuilder()
     .select({ id: passages.id })
@@ -162,7 +157,6 @@ export {
   passageChangeOpenTo,
   passageOpenTo,
   passageOwnedBy,
-  tallyDayOpenTo,
   taskOpenTo,
   zoteroAuthorizationOwnedBy,
   zoteroConnectionOwnedBy,

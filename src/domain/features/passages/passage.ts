@@ -24,7 +24,6 @@ type ListPassageKind = z.infer<typeof LIST_PASSAGE_KIND>;
 const CONTENT_OF: Readonly<Record<PassageKind, "list" | "essay" | "zotero">> = {
   habit: "list",
   task: "list",
-  tally: "list",
   essay: "essay",
   "zotero-collection": "zotero",
 };

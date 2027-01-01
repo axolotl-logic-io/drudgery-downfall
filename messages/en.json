@@ -50,7 +50,6 @@
     "kinds": {
       "habit": "Repeatable",
       "task": "One-off",
-      "tally": "Tally",
       "essay": "Essay",
       "zotero-collection": "Zotero List"
     },
@@ -66,7 +65,6 @@
     },
     "aim": "Aim: {times, plural, one {once} other {#}} {period}",
     "total": {
-      "tally": "{total} counted",
       "essay": "{count, plural, one {# word} other {# words}}",
       "zotero-collection": "{count, plural, one {# reference} other {# references}}"
     },
@@ -460,7 +458,6 @@
     "counts": {
       "tasks": "{count, plural, one {# one-off task} other {# one-off tasks}}",
       "habits": "{count, plural, one {# repeatable task} other {# repeatable tasks}}",
-      "tallies": "{count, plural, one {# tally} other {# tallies}}",
       "essays": "{count, plural, one {# essay} other {# essays}}",
       "lists": "{count, plural, one {# Zotero list} other {# Zotero lists}}",
       "none": "Nothing in it yet"
@@ -529,7 +526,7 @@
   "goalHistory": {
     "title": "History",
     "open": "History",
-    "intro": "To correct a repeatable task or a tally, select the day. To correct a finished task, use the buttons next to it.",
+    "intro": "To correct a repeatable task, select the day. To correct a finished task, use the buttons next to it.",
     "thisWeek": "This week",
     "week": "{first} to {last}",
     "weekOf": "What you did, {week}",
@@ -546,9 +543,6 @@
     "addTime": "Add one time",
     "takeTime": "Take back one time",
     "square": "{habit}, {day}, {count, plural, =0 {not done} one {done once} other {done # times}}",
-    "amount": "{item}, {day}: {total}",
-    "changeAmount": "Change {item} on {day}, now {total}",
-    "totalOn": "Total for {tally} on {day}",
     "save": "Save",
     "cancel": "Cancel",
     "earlier": "Show earlier weeks",
@@ -557,7 +551,7 @@
       "missing": "This task is no longer finished, or no longer available.",
       "out-of-range": "Choose a day from 1970 to today."
     },
-    "empty": "Your finished tasks, repeatable tasks and counts show here, week by week."
+    "empty": "Your finished tasks, repeatable tasks and writing show here, week by week."
   },
   "goalSharing": {
     "marks": {
@@ -698,8 +692,6 @@
     "unavailable": "That can’t be snoozed. It may have been removed, or its goal may not be active.",
     "unsnoozeItems": "Unsnooze {count, plural, one {# item} other {# items}}",
     "forToday": "{count, number} for today",
-    "count": "Count",
-    "countIn": "Count: {text}",
     "work": {
       "essay": "Write",
       "zotero-collection": "Read"
@@ -772,7 +764,7 @@
   "newGoal": {
     "open": "New goal",
     "title": "New goal",
-    "description": "A goal is something that you’re working toward. It holds the tasks, tallies, essays and reading lists that get you there.",
+    "description": "A goal is something that you’re working toward. It holds the tasks, essays and reading lists that get you there.",
     "cancel": "Cancel",
     "nameLabel": "Goal",
     "start": "Start goal",
@@ -817,7 +809,7 @@
     "done": "Checked off",
     "saveEdit": "Save",
     "actions": "Actions for {text}",
-    "taskNumber": "{kind, select, tally {Tally} other {Task}} #{number, number}",
+    "taskNumber": "Task #{number, number}",
     "fields": {
       "goal": "Goal",
       "collection": "Collection",
@@ -826,7 +818,6 @@
     "kinds": {
       "habit": "Repeatable",
       "task": "One-off",
-      "tally": "Tallies",
       "essay": "Essay",
       "zotero-collection": "Zotero List"
     },
@@ -918,8 +909,7 @@
     "saved": "Added to {collection} in {goal}.",
     "tiles": {
       "habit": "To do again and again",
-      "task": "To check off once",
-      "tally": "Daily counts"
+      "task": "To check off once"
     }
   },
   "reorder": {
@@ -1207,60 +1197,6 @@
     "tooExpensive": "You don’t have enough gold for this.",
     "satchel": "Your satchel",
     "useInSkirmish": "Use in your fight"
-  },
-  "tallies": {
-    "todayAmount": "{amount} today",
-    "incrementOne": "Increment {name}",
-    "today": "Today",
-    "total": "Total",
-    "recentDays": "Last seven days",
-    "day": "{weekday} {date}: {total}",
-    "increment": "Increment",
-    "incrementBy": "Amount to add to {tally}",
-    "add": "Add",
-    "editToday": "Edit today",
-    "editTodayOf": "Edit today for {tally}",
-    "todayTotal": "Today’s total for {tally}",
-    "save": "Save",
-    "cancel": "Cancel",
-    "saved": "Count saved.",
-    "saveFailed": "The count couldn’t be saved. Try again.",
-    "problems": {
-      "invalid-amount": "Enter a number with at most {whole, number} digits before the decimal point and {decimals, number} after it.",
-      "missing": "This tally is no longer available.",
-      "out-of-range": "Choose a day from 1970 to today.",
-      "too-large": "That would make the day’s total too large."
-    }
-  },
-  "tallyWords": {
-    "task": "Tally",
-    "taskCount": "{count, plural, one {# tally} other {# tallies}}",
-    "taskAdded": "Tally added.",
-    "taskEdited": "Tally edited.",
-    "taskRemoved": "Tally removed.",
-    "taskSplit": "Tally split into {count, plural, one {# tally} other {# tallies}}.",
-    "addTask": "Add tally",
-    "editTask": "Edit tally",
-    "removeTask": "Remove tally",
-    "passageSize": "{count, plural, one {# tally} other {# tallies}}",
-    "split": {
-      "title": "Split tally",
-      "description": "Write each part as its own tally. The parts replace this tally in the same place.",
-      "original": "This tally",
-      "parts": "New tallies",
-      "part": "Tally {number, number}",
-      "removePart": "Remove tally {number, number}",
-      "addPart": "Add another tally",
-      "pasteHint": "Paste several lines to make a tally from each.",
-      "notAdded": "{count, plural, one {1 pasted line wasn’t added.} other {# pasted lines weren’t added.}} You can split a tally into at most {max, number} tallies.",
-      "submit": "Split into {count, plural, one {# tally} other {# tallies}}"
-    },
-    "move": {
-      "title": "Move tally",
-      "menu": "Move tally…",
-      "description": "Choose a goal. The tally goes to the end of Tallies there.",
-      "original": "This tally"
-    }
   },
   "taskEdit": {
     "saving": "Saving…",
@@ -1559,7 +1495,6 @@
     "until": {
       "habit": "you’ve done it",
       "task": "you check it off",
-      "tally": "you count something that day",
       "essay": "you write in it that day",
       "zotero-collection": "you mark a reference that day"
     },

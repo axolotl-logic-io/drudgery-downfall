@@ -74,7 +74,6 @@ async function readGoalsToReview(user: UserId): Promise<readonly GoalToReview[]>
           motivation: sql<string>`coalesce(${goals.motivation}, '')`,
           tasks: countItems("task"),
           habits: countItems("habit"),
-          tallies: countItems("tally"),
           essays: countPassages("essay"),
           lists: countPassages("zotero-collection"),
         })

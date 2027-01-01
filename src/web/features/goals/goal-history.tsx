@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { type JSX, useOptimistic } from "react";
 import { setFinishDayAction } from "@/actions/features/passages/finish-day-actions.ts";
-import { setTallyDayAction } from "@/actions/features/tallies/tally-actions.ts";
 import type {
   GoalHistory as GoalHistoryData,
   HistoryChanges,
@@ -24,7 +23,6 @@ function GoalHistory({ history: saved }: { readonly history: GoalHistoryData }):
   const [history, showChange] = useOptimistic(saved, withHistoryChange);
   const { goalId, today, habits, finished } = history;
   const { mark } = useHabitMarks();
-  const { start: saveTally } = useAction(t("tallies.saveFailed"));
   const { start: saveFinishDay } = useAction(t("goalHistory.finishDayFailed"));
   const { runOn } = usePassageChanges(goalId);
   const changes: HistoryChanges = {
@@ -39,14 +37,6 @@ function GoalHistory({ history: saved }: { readonly history: GoalHistoryData }):
           showChange(markChange(record, date, done));
         }),
       );
-    },
-    setTally: (id: TaskId, date: LocalDate, total: string): void => {
-      saveTally(() => setTallyDayAction({ goalId, id, date, total }), {
-        show: () => {
-          showChange({ kind: "tally", id, date, total });
-        },
-        notice: t("tallies.saved"),
-      });
     },
     finishOn: (id: TaskId, date: LocalDate): void => {
       const task = finished.find((each) => each.id === id);

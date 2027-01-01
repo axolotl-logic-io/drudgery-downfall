@@ -34,7 +34,7 @@ const RIVERS: Passage = { ...CHORES, name: "Rivers", type: "essay" };
 
 const OVERVIEW: GoalSection = {
   kind: "contents",
-  folio: { passages: [], tallies: undefined },
+  folio: [],
   habits: { goal: { id: MORNINGS_ID, name: "Mornings" }, today: "2026-12-18", habits: [] },
   moveGoals: [],
 };
@@ -293,7 +293,6 @@ describe("header breadcrumbs", () => {
         goalId: MORNINGS_ID,
         today: "2026-12-18",
         habits: [],
-        tallies: [],
         writing: [],
         finished: [],
       },
@@ -343,7 +342,7 @@ describe("header breadcrumbs", () => {
       kind: "item",
       passage: CHORES,
       item: sampleTask({ id: sampleTaskId(), text: "Sweep the hall" }),
-      history: { since: "2026-04-01", checkOffs: [], totals: [] },
+      history: { since: "2026-04-01", checkOffs: [] },
       today: "2026-04-12",
       moveGoals: [],
     });

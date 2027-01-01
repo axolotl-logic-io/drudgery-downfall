@@ -15,7 +15,6 @@ import { activeTasks, CLOCK, inActiveGoal, OPEN_GOALS } from "@/server/shared/db
 import {
   checkOffInGoalOpenTo,
   passageOpenTo,
-  tallyDayOpenTo,
   zoteroReferenceOpenTo,
 } from "@/server/shared/db/owner-scope.ts";
 import { readObject, readRows, readRowsSql, selectNamed } from "@/server/shared/db/read-rows.ts";
@@ -23,7 +22,6 @@ import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
-import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { zoteroReferences } from "@/server/shared/db/tables/zotero.ts";
 import { DAYS_PER_MONTH, DONE_TASK_DAYS } from "@/shared/constants/consistency.ts";
 import { HISTORY_DAYS } from "@/shared/constants/streaks.ts";
@@ -69,7 +67,7 @@ const HOME_TASKS_COLUMN: SQL<readonly HomeTask[]> = readRows(HOME_TASK_FIELDS, (
   activeTasks(
     select,
     and(
-      or(isNotNull(tasks.taskNumber), eq(passages.type, "tally")),
+      isNotNull(tasks.taskNumber),
       or(
         tasks.recurring,
         not(tasks.checkedOff),
@@ -108,7 +106,7 @@ const ITEM_RECORD_FIELDS = {
   ages: sql<readonly number[]>`array_agg(work.age order by work.age)`,
   /** How many times a habit was done on each of those days, or 1. */
   times: sql<readonly number[]>`array_agg(work.times order by work.age)`,
-  /** How much was counted, written or marked in the last month. */
+  /** How much was written or marked in the last month. */
   total: sql<string | null>`(sum(work.amount) filter (where work.age < ${DAYS_PER_MONTH}))::text`,
 } as const;
 
@@ -141,19 +139,6 @@ function checkOffDays(user: UserId): SQL {
       ),
     )
     .groupBy(tasks.id, GOAL.today, day)
-    .getSQL();
-}
-
-function countedDays(user: UserId): SQL {
-  return selectNamed({
-    item: tallyDays.taskId,
-    age: age(sql`${tallyDays.localDate}`),
-    times: sql`1`,
-    amount: tallyDays.total,
-  })
-    .from(tallyDays)
-    .innerJoin(OPEN_GOALS.table, eq(tallyDays.goalId, GOAL.id))
-    .where(and(inActiveGoal(tallyDays.goalId), tallyDayOpenTo(user), gt(tallyDays.total, "0")))
     .getSQL();
 }
 
@@ -226,7 +211,6 @@ function itemRecordsColumn(user: UserId): SQL<readonly ItemRecord[]> {
     (columns) => sql`
       select ${columns} from (
         ${checkOffDays(user)}
-        union all ${countedDays(user)}
         union all ${writtenDays(user)}
         union all ${markedDays(user)}
       ) work

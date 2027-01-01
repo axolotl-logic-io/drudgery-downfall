@@ -20,7 +20,6 @@ interface GoalToReview {
   readonly motivation: string;
   readonly tasks: number;
   readonly habits: number;
-  readonly tallies: number;
   readonly essays: number;
   readonly lists: number;
 }

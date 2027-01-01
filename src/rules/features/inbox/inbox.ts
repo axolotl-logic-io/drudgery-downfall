@@ -19,7 +19,7 @@ import { isHabitDue, isPossibleDay, withTime } from "@/rules/features/schedules/
 // Below the lowest place, so these habits come last, in the order they had.
 const NO_USUAL_PLACE = -1;
 
-const KIND_ORDER = ["habit", "task", "essay", "zotero-collection", "tally"] as const;
+const KIND_ORDER = ["habit", "task", "essay", "zotero-collection"] as const;
 
 function hasActivityToday(record: ItemRecord | undefined): boolean {
   return record?.ages[0] === 0;
@@ -36,10 +36,6 @@ function dueTask(
     return isHabitDue(task, goal.today) ? { kind: "habit", id, passage, task } : undefined;
   }
   const task = shownTask(row, [], goal.today);
-  if (passage.type === "tally") {
-    const isDue = isPossibleDay(row.days, goal.today) && !hasActivityToday(record);
-    return isDue ? { kind: "tally", id, passage, task } : undefined;
-  }
   const isDue = isPossibleDay(row.days, goal.today) && !row.checkedOff;
   return isDue ? { kind: "task", id, passage, task } : undefined;
 }

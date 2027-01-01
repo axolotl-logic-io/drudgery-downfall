@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { type JSX, type ReactNode, useRef, useState } from "react";
+import type { JSX, ReactNode } from "react";
 import type { InboxItem, InboxPart, InboxTask } from "@/domain/features/inbox/inbox-item.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { Button } from "@/web/base/button.tsx";
@@ -14,18 +14,14 @@ import { passageName } from "@/web/features/passages/item-words.ts";
 import type { TaskDialogChoice } from "@/web/features/passages/passage-view.ts";
 import { TaskRow } from "@/web/features/passages/task-row.tsx";
 import type { TaskRuns } from "@/web/features/passages/use-task-runs.ts";
-import { TallyAmountForm } from "@/web/features/tallies/tally-amount-form.tsx";
-import { useFocusReturn } from "@/web/shared/use-focus-return.ts";
 
 interface TaskHandlers {
   readonly busy: boolean;
   readonly onSave: TaskRuns["run"];
   readonly onOpen: (choice: TaskDialogChoice) => void;
-  /** Adds an amount to a tally. */
-  readonly onCount: (item: InboxTask, amount: string) => void;
 }
 
-function KindIcon({ kind }: Pick<InboxItem, "kind">): JSX.Element {
+function KindIcon({ kind }: Pick<InboxPart, "kind">): JSX.Element {
   return (
     <span className="grid size-target place-items-center">
       <Icon name={`list-${kind}`} tone="primary" size="choice" />
@@ -46,71 +42,26 @@ function GoalLink({ goal }: Pick<InboxItem, "goal">): JSX.Element {
 }
 
 function InboxTaskRow({
-  item,
+  item: { task, goal, passage },
   snooze,
   busy,
   onSave,
   onOpen,
-  onCount,
 }: TaskHandlers & {
   readonly item: InboxTask;
   readonly snooze: ReactNode;
 }): JSX.Element {
-  const t = useTranslations();
-  const { kind, task, goal, passage } = item;
-  const [isCounting, setCounting] = useState(false);
-  const countRef = useRef<HTMLButtonElement>(null);
-  const returnFocusTo = useFocusReturn(!isCounting);
-  function close(): void {
-    returnFocusTo(countRef);
-    setCounting(false);
-  }
-  const isTally = kind === "tally";
   return (
     <TaskRow
       task={task}
       passage={passage}
       href={goalPath(goal.id, task.id)}
-      layout="rows"
       match=""
       busy={busy}
       onSave={onSave}
       onOpen={onOpen}
-      lead={isTally ? <KindIcon kind={kind} /> : undefined}
       detail={<GoalLink goal={goal} />}
-      below={
-        isCounting ? (
-          <TallyAmountForm
-            label={t("tallies.incrementBy", { tally: task.text })}
-            submit={t("tallies.add")}
-            initial="1"
-            disabled={false}
-            onSave={(amount: string): void => {
-              onCount(item, amount);
-            }}
-            onClose={close}
-          />
-        ) : undefined
-      }
-      action={
-        <>
-          {isTally && (
-            <Button
-              ref={countRef}
-              variant="link"
-              size="sm"
-              aria-label={t("inbox.countIn", { text: task.text })}
-              aria-expanded={isCounting}
-              onClick={(): void => {
-                setCounting(!isCounting);
-              }}
-            >
-              {t("inbox.count")}
-            </Button>
-          )}
-          {snooze}
-        </>
-      }
+      action={snooze}
     />
   );
 }

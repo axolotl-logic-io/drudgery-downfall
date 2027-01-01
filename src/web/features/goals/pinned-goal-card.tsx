@@ -171,7 +171,6 @@ function PinnedGoalCard({
                   goalId={goal.id}
                   passage={passage}
                   contents={content.contents}
-                  tallies={folio?.tallies}
                   heading={shown.length > 1}
                   className={columns}
                 />

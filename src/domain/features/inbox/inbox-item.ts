@@ -33,7 +33,7 @@ interface InboxPlace {
 }
 
 interface InboxTask extends InboxPlace {
-  readonly kind: "habit" | "task" | "tally";
+  readonly kind: "habit" | "task";
   readonly id: TaskId;
   readonly task: Task;
 }

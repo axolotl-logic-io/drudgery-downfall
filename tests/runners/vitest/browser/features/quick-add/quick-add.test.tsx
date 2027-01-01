@@ -19,7 +19,6 @@ import {
   openQuickAdd,
   type QuickAddInputs,
   type QuickAddResult,
-  TALLIES_ID,
   TASKS_ID,
   UNDOABLE,
 } from "./quick-add-test-kit.tsx";
@@ -61,8 +60,6 @@ describe("the Quick Add dialog", () => {
 
       await expect.element(quickAdd.collection("task")).toHaveFocus();
 
-      await quickAdd.collection("tally").click();
-
       await quickAdd.submitButton().click();
 
       await expect
@@ -76,11 +73,11 @@ describe("the Quick Add dialog", () => {
       await expect
         .element(dialog.getByRole(...named("status", "")))
         .toHaveTextContent(
-          t("quickAdd.saved", { collection: t("passages.kinds.tally"), goal: FOX_GOAL.name }),
+          t("quickAdd.saved", { collection: t("passages.kinds.task"), goal: FOX_GOAL.name }),
         );
       expect(saveAction).toHaveBeenCalledExactlyOnceWith({
         goalId: FOX_GOAL.id,
-        passageId: TALLIES_ID,
+        passageId: TASKS_ID,
         text: "Glaze the blue bowl",
         schedule: { days: [] },
       });
@@ -89,7 +86,7 @@ describe("the Quick Add dialog", () => {
 
       await quickAdd.toCollections("Fire on Friday");
 
-      await expect.element(quickAdd.collection("tally")).toBeChecked();
+      await expect.element(quickAdd.collection("task")).toBeChecked();
 
       await userEvent.keyboard("{Escape}");
 
@@ -145,7 +142,7 @@ describe("the Quick Add dialog", () => {
       await expect.element(quickAdd.howOften("daily")).toBeChecked();
     });
 
-    test("an item can be added checked off, except a tally, and the next one starts unchecked", async () => {
+    test("an item can be added checked off, and the next one starts unchecked", async () => {
       const saveAction = vi
         .fn<QuickAddInputs["saveAction"]>()
         .mockResolvedValueOnce({ kind: "saved" });
@@ -154,11 +151,6 @@ describe("the Quick Add dialog", () => {
         .dialog()
         .getByRole(...named("checkbox", t("quickAdd.checkedOffLabel")));
       await quickAdd.toCollections("Sweep the studio");
-      await quickAdd.collection("tally").click();
-
-      await expect.element(checkbox).not.toBeInTheDocument();
-
-      await quickAdd.collection("task").click();
       await checkbox.click();
       await quickAdd.submitButton().click();
 

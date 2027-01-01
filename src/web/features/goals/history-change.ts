@@ -4,7 +4,6 @@ import type { HabitRecord } from "@/domain/features/streaks/habit-goal.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { timesFrom } from "@/rules/features/schedules/schedule.ts";
 import { withMark } from "@/rules/features/streaks/streaks.ts";
-import { withTallyChange } from "@/web/features/tallies/tally.ts";
 
 /**
  * One correction. Each gives the result and not the difference, so a history
@@ -17,12 +16,6 @@ type HistoryChange =
       readonly date: LocalDate;
       /** How many times the day has after the correction. */
       readonly times: number;
-    }
-  | {
-      readonly kind: "tally";
-      readonly id: TaskId;
-      readonly date: LocalDate;
-      readonly total: string;
     }
   | { readonly kind: "finish"; readonly id: TaskId; readonly date: LocalDate }
   | { readonly kind: "put-back"; readonly id: TaskId };
@@ -56,11 +49,6 @@ function withHistoryChange(history: GoalHistory, change: HistoryChange): GoalHis
         habits: habits.map((record) =>
           record.habit.id === id ? withTimes(record, change, today) : record,
         ),
-      };
-    case "tally":
-      return {
-        ...history,
-        ...withTallyChange(history, id, { kind: "set", date: change.date, total: change.total }),
       };
     case "finish":
       return {

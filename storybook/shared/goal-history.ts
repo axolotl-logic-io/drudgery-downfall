@@ -3,7 +3,6 @@ import {
   CHAPTER_TWO,
   DONE_TASK,
   SOURCES,
-  TALLY,
   TASKS,
   THESIS,
   TODAY,
@@ -15,18 +14,6 @@ const HISTORY: GoalHistory = {
   goalId: THESIS.id,
   today: TODAY,
   habits: [HABIT_RECORD],
-  tallies: [
-    {
-      ...TALLY,
-      sum: "4870",
-      days: [
-        { date: "2026-12-01", total: "350" },
-        { date: "2026-12-04", total: "610" },
-        { date: "2026-12-09", total: "460" },
-        ...TALLY.days,
-      ],
-    },
-  ],
   writing: [
     {
       passage: CHAPTER_TWO,

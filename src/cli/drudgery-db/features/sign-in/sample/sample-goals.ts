@@ -1,5 +1,5 @@
 import { t } from "#tests/shared/site-text.ts";
-import { EVERY_DAY, NO_DAYS } from "@/shared/constants/schedules.ts";
+import { EVERY_DAY } from "@/shared/constants/schedules.ts";
 import type { SampleGoal } from "./sample-goal.ts";
 import { FLOOD_CHAPTER, FLOOD_READING, MAP_CHAPTER } from "./sample-thesis.ts";
 
@@ -53,23 +53,6 @@ const RACE: SampleGoal = {
     { text: "Buy new running shoes", days: [6], added: 12 },
     { text: "Ask the physiotherapist about my knee", days: WEEKDAYS, added: 4 },
     { text: "Find a flat route for the long run", days: [5], added: 2 },
-  ],
-  tallies: [
-    {
-      text: "Kilometres run",
-      days: RUN_DAYS,
-      phases: [
-        { from: 82, perDay: 0.7 },
-        { from: 45, perDay: 0.95 },
-      ],
-      amounts: ["3", "3.5", "5", "4", "4.5", "6.2"],
-    },
-    {
-      text: "Glasses of water",
-      days: EVERY_DAY,
-      phases: [{ from: 40, perDay: 0.8 }],
-      amounts: ["6", "7", "5", "8"],
-    },
   ],
 };
 
@@ -130,17 +113,6 @@ const SPANISH: SampleGoal = {
     { text: "Book a place in the evening class", days: [1], added: 15 },
     { text: "Take the grammar book back to the library", days: [6], added: 3 },
   ],
-  tallies: [
-    {
-      text: "New words learned",
-      days: NO_DAYS,
-      phases: [
-        { from: 60, perDay: 0.7 },
-        { from: 20, perDay: 0.3 },
-      ],
-      amounts: ["8", "5", "10", "12"],
-    },
-  ],
 };
 
 /** A goal with essays and a Zotero list. */
@@ -187,14 +159,6 @@ const THESIS: SampleGoal = {
     { text: "Redraw the map of the lowest street", days: WEEKDAYS, added: 6 },
     { text: "Send Chapter 2 to my adviser", days: [5], added: 1 },
   ],
-  tallies: [
-    {
-      text: "Pages read",
-      days: WEEKDAYS,
-      phases: [{ from: 80, perDay: 0.65 }],
-      amounts: ["12", "20", "8", "31", "15"],
-    },
-  ],
   essays: [FLOOD_CHAPTER, MAP_CHAPTER],
   reading: FLOOD_READING,
 };
@@ -233,14 +197,6 @@ const GARDEN: SampleGoal = {
     { text: "Mend the gate", days: WEEKEND, added: 18, done: 6 },
     { text: "Order onion seeds", days: WEEKDAYS, added: 8 },
     { text: "Ask the council for a second water barrel", days: [1, 2], added: 5 },
-  ],
-  tallies: [
-    {
-      text: "Kilograms picked",
-      days: WEEKEND,
-      phases: [{ from: 56, perDay: 0.8 }],
-      amounts: ["1.2", "0.8", "2.5", "1.75"],
-    },
   ],
 };
 

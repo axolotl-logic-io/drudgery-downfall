@@ -53,7 +53,7 @@ function passport(): JSX.Element {
       goalId={HERE.id}
       passage={TASKS}
       item={PASSPORT}
-      history={{ since: SINCE, checkOffs: [], totals: [] }}
+      history={{ since: SINCE, checkOffs: [] }}
       today={TODAY}
       moveGoals={[HERE, GARDEN]}
     />
@@ -73,7 +73,6 @@ function stretch(): JSX.Element {
           { date: "2026-04-10", times: 1 },
           { date: "2026-04-11", times: 2 },
         ],
-        totals: [],
       }}
       today={TODAY}
       moveGoals={[HERE, GARDEN]}

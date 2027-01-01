@@ -25,7 +25,6 @@ import { saveUserName } from "@/server/features/accounts/user-writes.ts";
 import { addEssayNote } from "@/server/features/essays/essay-note-writes.ts";
 import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
 import { startCurrentTimer } from "@/server/features/timer/current-timer-writes.ts";
 import type { PassageAddress } from "@/server/shared/db/goal-write-lock.ts";
 import { USER_NAME_MAX } from "@/shared/constants/accounts.ts";
@@ -59,7 +58,6 @@ interface SeededSite {
   readonly habit: TaskId;
   readonly tasks: PassageId;
   readonly task: TaskId;
-  readonly tally: TaskId;
   readonly essay: PassageId;
   readonly paragraph: ParagraphView["id"];
   readonly zoteroGoal: GoalId;
@@ -100,27 +98,6 @@ async function makeInTurn<Made>(
   }));
   requireTestCondition(first !== undefined, "The seed makes at least one");
   return first.made;
-}
-
-async function seedTallies(
-  account: User,
-  { goalId, passageId }: PassageAddress,
-  { items, named }: ItemSize,
-): Promise<TaskId> {
-  return await makeInTurn(items, async (number) => {
-    const { passage } = await writeAndReadPassage(account.id, goalId, passageId, {
-      kind: "add",
-      text: named(`Words ${number}`, TASK_LINE_MAX),
-    });
-    const tally = passage?.tasks.at(-1);
-    requireTestCondition(tally !== undefined, "The tally was not saved");
-    await writeTallyDay(account.id, goalId, {
-      kind: "increment",
-      id: tally.id,
-      amount: "5",
-    });
-    return tally.id;
-  });
 }
 
 async function fillEssay(
@@ -199,16 +176,14 @@ async function fillGoal(
       await addMember(account, goal, member);
     }),
   );
-  const { habits, tasks, tallies } = await startingPassages(account.id, goal);
+  const { habits, tasks } = await startingPassages(account.id, goal);
   const habit = await fillTasks(account, { goalId: goal, passageId: habits.id }, size);
   const task = await fillTasks(account, { goalId: goal, passageId: tasks.id }, size);
-  const tally = await seedTallies(account, { goalId: goal, passageId: tallies.id }, size);
   return {
     goal,
     habit,
     tasks: tasks.id,
     task,
-    tally,
     ...(await seedEssays(account, goal, size)),
   };
 }

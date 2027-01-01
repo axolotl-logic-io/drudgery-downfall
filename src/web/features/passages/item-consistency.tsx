@@ -13,22 +13,20 @@ import { ShareCircle } from "@/web/features/streaks/share-circle.tsx";
 import { shareCircles } from "@/web/features/streaks/weekday-circles.ts";
 import { weekdayName } from "@/web/shared/utils/calendar-days.ts";
 
-/** What the Consistency Monitor shows for this item, with a habit's streak. */
+/** What the Consistency Monitor shows for this habit, with its streak. */
 function ItemConsistency({
-  kind,
   item,
   history,
   today,
 }: {
-  readonly kind: "habit" | "tally";
   readonly item: Task;
   readonly history: ItemHistory;
   readonly today: LocalDate;
 }): JSX.Element {
   const t = useTranslations();
   const headingId = useId();
-  const consistency = itemConsistency(kind, item, history, today);
-  const streak = kind === "habit" ? streakLength(item, history.checkOffs, today) : 0;
+  const consistency = itemConsistency(item, history, today);
+  const streak = streakLength(item, history.checkOffs, today);
   return (
     <Card aria-labelledby={headingId}>
       <CardHeader className="ps-3">
@@ -49,14 +47,12 @@ function ItemConsistency({
             ))}
           </ul>
           <AverageCell item={consistency} />
-          {kind === "habit" && (
-            <p className="text-sm">
-              {t("itemPage.streak", {
-                count: streak,
-                unit: t(`schedule.streakUnit.${item.cadence}`, { count: streak }),
-              })}
-            </p>
-          )}
+          <p className="text-sm">
+            {t("itemPage.streak", {
+              count: streak,
+              unit: t(`schedule.streakUnit.${item.cadence}`, { count: streak }),
+            })}
+          </p>
         </Stack>
       </CardBody>
     </Card>

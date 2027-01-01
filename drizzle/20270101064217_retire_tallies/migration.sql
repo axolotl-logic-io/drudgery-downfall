@@ -1,0 +1,8 @@
+-- The site no longer uses the objects below, but the build that is live while
+-- this runs still names them, so they stay. A later release must drop:
+--   the table tally_days
+--   the passages with the type 'tally', with their tasks and passage_changes
+--   the value 'tally' in passages_type_valid, passages_named_valid and
+--   passages_goal_id_list_kind_idx
+-- The site still reads the IDs of those passages and tasks, to lead their old
+-- addresses to their goal.

@@ -14,7 +14,7 @@ import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { goalStatusFor } from "@/server/shared/db/goal-status-for.ts";
 import { dateInTimeZone, TASK_COLUMNS } from "@/server/shared/db/goal-today.ts";
-import { goalOpenTo } from "@/server/shared/db/owner-scope.ts";
+import { goalOpenTo, isInShownList, isShownKind } from "@/server/shared/db/owner-scope.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
@@ -125,7 +125,7 @@ async function lockPassage(
     })
     .from(goal)
     .innerJoin(passages, eq(passages.goalId, goal.id))
-    .where(eq(passages.id, passageId))
+    .where(and(eq(passages.id, passageId), isShownKind()))
     .for("no key update", { of: passages });
   return row;
 }
@@ -171,7 +171,7 @@ async function lockTask(
     .from(goal)
     .innerJoin(tasks, eq(tasks.goalId, goal.id))
     .innerJoin(users, eq(users.id, goal.userId))
-    .where(isAt(address))
+    .where(and(isAt(address), isInShownList()))
     .for("update", { of: tasks });
   return row;
 }

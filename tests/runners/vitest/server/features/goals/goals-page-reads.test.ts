@@ -25,8 +25,7 @@ const SEARCHES = [
 async function pinnedGoal(owner: User, name: string): Promise<void> {
   const goal = await testData(owner).goal(name);
   await testData(owner).task(goal, "Water the fern", "daily");
-  const { tallies } = await startingPassages(owner.id, goal.id);
-  await writePassageContents(owner.id, goal.id, tallies.id, { kind: "add", text: "Ferns seen" });
+  await testData(owner).task(goal, "Buy a fern");
   await testEssay(owner.id, goal.id, "Fern essay");
   await pinGoal(owner.id, goal.id, true);
 }

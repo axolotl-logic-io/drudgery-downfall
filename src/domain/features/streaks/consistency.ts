@@ -29,7 +29,7 @@ interface ItemConsistency {
   readonly aim: Aim | undefined;
   readonly weekdays: readonly WeekdayShare[];
   readonly average: ItemAverage;
-  /** How much a tally, an essay or a Zotero list had in the last month. */
+  /** How much an essay or a Zotero list had in the last month. */
   readonly total: string | undefined;
 }
 

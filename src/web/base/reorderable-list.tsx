@@ -41,7 +41,7 @@ function ReorderableList({
   readonly children: ReactNode;
   readonly label: string;
   readonly className: string;
-  readonly layout?: "rows" | "cards" | "tiles";
+  readonly layout?: "rows" | "tiles";
   readonly tiles?: readonly ReorderTile[];
   readonly onMove?:
     | ((id: string, target: string | undefined, edge?: TileEdge) => Promise<boolean>)

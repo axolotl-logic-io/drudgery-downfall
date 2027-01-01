@@ -15,7 +15,6 @@ import {
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
-import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
 const SAMPLE_ID = "123e4567-e89b-42d3-a456-426614174001";
@@ -28,7 +27,7 @@ describe("rows inside a row", () => {
     [essayWordChanges.wordsBefore, "0", 0],
     [essayWordChanges.endsChange, "true", true],
     [goals.createdAt, CREATED_AT.toISOString(), CREATED_AT],
-    [tallyDays.localDate, "2026-03-04", "2026-03-04"],
+    [tasks.checkedOffOn, "2026-03-04", "2026-03-04"],
     [users.homePins, '["vitals"]', ["vitals"]],
   ] as const)("decode a column as a select does: %#", async ([column, text, value]) => {
     const field = sql`${text}::${sql.raw(column.getSQLType())}`.mapWith(column);
@@ -41,22 +40,22 @@ describe("rows inside a row", () => {
     expect(read).toStrictEqual({ plain: value, nested: { field: value } });
   });
 
-  test.for([
-    [tallyDays.total, "123456789012.345678", "123456789012.345678"],
-    [essayWordChanges.id, "9007199254740991", Number.MAX_SAFE_INTEGER],
-  ] as const)("keep all the digits of a long number: %#", async ([column, text, value]) => {
-    const field = sql`${text}::${sql.raw(column.getSQLType())}`.mapWith(column);
-    const [read] = await readStatement(
-      getDb(),
-      {
-        nested: readObject({ field }),
-        rows: readRowsSql({ field }, (columns) => sql`select ${columns}`),
-      },
-      (columns) => sql`select ${columns}`,
-    );
+  test.for([[essayWordChanges.id, "9007199254740991", Number.MAX_SAFE_INTEGER]] as const)(
+    "keep all the digits of a long number: %#",
+    async ([column, text, value]) => {
+      const field = sql`${text}::${sql.raw(column.getSQLType())}`.mapWith(column);
+      const [read] = await readStatement(
+        getDb(),
+        {
+          nested: readObject({ field }),
+          rows: readRowsSql({ field }, (columns) => sql`select ${columns}`),
+        },
+        (columns) => sql`select ${columns}`,
+      );
 
-    expect(read).toStrictEqual({ nested: { field: value }, rows: [{ field: value }] });
-  });
+      expect(read).toStrictEqual({ nested: { field: value }, rows: [{ field: value }] });
+    },
+  );
 
   test("decode as an ordinary select decodes them", async () => {
     const data = testData(await testUser());

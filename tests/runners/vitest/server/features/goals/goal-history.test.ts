@@ -8,7 +8,6 @@ import {
   checkOffAt,
   taskIdentity,
 } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
-import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { sharedGoal } from "#tests/shared/stored-members-test-kit.ts";
 import { testData, testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
@@ -16,7 +15,6 @@ import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { bookBib, zoteroGoal } from "#tests/shared/zotero/zotero-test-kit.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
-import { writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { tasks as taskTable } from "@/server/shared/db/tables/passages.ts";
 import { zoteroReferences } from "@/server/shared/db/tables/zotero.ts";
@@ -31,7 +29,7 @@ describe("a goal's history", () => {
     const owner = await testUser();
     const data = testData(owner);
     const goal = await data.goal();
-    const { habits, tasks, tallies } = await startingPassages(owner.id, goal.id);
+    const { habits, tasks } = await startingPassages(owner.id, goal.id);
     const habit = await data.task(goal, "Stretch", "daily");
     const done = await data.task(goal, "Find a map");
     await data.task(goal, "Still open");
@@ -45,10 +43,6 @@ describe("a goal's history", () => {
       id: done.id,
       checkedOff: true,
     });
-    await writePassageContents(owner.id, goal.id, tallies.id, { kind: "add", text: "Pages" });
-    const [tally] = (await historyOf(owner.id, goal.id)).tallies;
-    requireTestCondition(tally !== undefined, "The tally was not saved");
-    await writeTallyDay(owner.id, goal.id, { kind: "increment", id: tally.id, amount: "4" });
     const essay = await testEssay(owner.id, goal.id, "River towns");
     savedParagraph(
       await saveParagraph(owner.id, essay, { place: { kind: "end" }, text: "Water rose a foot." }),
@@ -67,7 +61,6 @@ describe("a goal's history", () => {
           earlier: { before: today, length: 0 },
         },
       ],
-      tallies: [{ text: "Pages", days: [{ date: today, total: "4.000000" }] }],
       writing: [{ passage: { id: essay.essayId }, days: [{ date: today, total: "4" }] }],
       finished: [{ id: done.id, passageId: tasks.id, text: "Find a map", finishedOn: today }],
     });
@@ -81,7 +74,6 @@ describe("a goal's history", () => {
       goalId: goal.id,
       today: expect.any(String),
       habits: [],
-      tallies: [],
       writing: [],
       finished: [],
     });
@@ -162,15 +154,13 @@ describe("the address of a collection", () => {
   test("leads to its goal", async () => {
     const owner = await testUser();
     const { id: goalId } = await testData(owner).goal();
-    const { habits, tasks, tallies } = await startingPassages(owner.id, goalId);
+    const { habits, tasks } = await startingPassages(owner.id, goalId);
     await signIn(owner);
 
-    const targets = [habits, tasks, tallies].map(
+    const targets = [habits, tasks].map(
       async ({ id }) => await redirectOf(() => goalRoute({ goalId, part: id, query: {} })),
     );
 
-    await expect(Promise.all(targets)).resolves.toStrictEqual(
-      Array.from({ length: 3 }, () => goalPath(goalId)),
-    );
+    await expect(Promise.all(targets)).resolves.toStrictEqual([goalPath(goalId), goalPath(goalId)]);
   });
 });

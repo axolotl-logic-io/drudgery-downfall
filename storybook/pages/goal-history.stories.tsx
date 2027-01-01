@@ -17,9 +17,6 @@ function EditableHistory({ history: saved }: { readonly history: GoalHistory }):
         change(markChange(record, date, done));
       }
     },
-    setTally: (id, date, total) => {
-      change({ kind: "tally", id, date, total });
-    },
     finishOn: (id, date) => {
       change({ kind: "finish", id, date });
     },
@@ -40,5 +37,5 @@ const meta = preview.meta({
 export const History = meta.story();
 
 export const Empty = meta.story({
-  args: { history: { ...HISTORY, habits: [], tallies: [], writing: [], finished: [] } },
+  args: { history: { ...HISTORY, habits: [], writing: [], finished: [] } },
 });

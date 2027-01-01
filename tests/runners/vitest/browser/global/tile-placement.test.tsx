@@ -18,7 +18,7 @@ const SELECTED: Reorder = {
   selected: TILE_ID,
   tiles: [
     { id: TILE_ID, label: "Tasks" },
-    { id: "tallies", label: "Exercise" },
+    { id: "exercise", label: "Exercise" },
     { id: "reading", label: "Reading" },
   ],
   select: undefined,

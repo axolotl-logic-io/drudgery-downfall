@@ -13,11 +13,10 @@ import { TaskGroup } from "@/web/features/passages/task-group.tsx";
 import { TaskRow } from "@/web/features/passages/task-row.tsx";
 import { usePassageChanges } from "@/web/features/passages/use-passage-changes.ts";
 import { useTaskRuns } from "@/web/features/passages/use-task-runs.ts";
-import { useTallyCards } from "@/web/features/tallies/use-tally-cards.ts";
 
 /** The items of a collection, which people can change in place. */
 function EditablePassage(props: PassageProps): JSX.Element {
-  const { goalId, passage, contents, moveGoals, tallies, view } = props;
+  const { goalId, passage, contents, moveGoals, view } = props;
   const { type } = passage;
   const t = useTranslations();
   const name = passageName(t, passage);
@@ -27,7 +26,6 @@ function EditablePassage(props: PassageProps): JSX.Element {
   const [dialog, setDialog] = useState<TaskDialogChoice | undefined>();
   const changes = usePassageChanges(goalId);
   const { runOn, busy } = changes;
-  const tallyCardOf = useTallyCards(goalId, tallies, busy);
   const { tasks, run, place } = useTaskRuns({
     passage,
     contents,
@@ -35,7 +33,6 @@ function EditablePassage(props: PassageProps): JSX.Element {
     isCard: view === "section",
     fallback,
   });
-  const layout: "rows" | "cards" = type === "tally" ? "cards" : "rows";
   function row(task: Task): JSX.Element {
     return (
       <TaskRow
@@ -45,8 +42,6 @@ function EditablePassage(props: PassageProps): JSX.Element {
         href={goalPath(goalId, task.id)}
         onSave={run}
         busy={busy}
-        layout={layout}
-        card={tallyCardOf(task)}
         match={query}
         onOpen={setDialog}
       />
@@ -54,7 +49,7 @@ function EditablePassage(props: PassageProps): JSX.Element {
   }
   let body: JSX.Element;
   if (props.view === "section") {
-    const shown = shownTasks(passage, tasks);
+    const shown = shownTasks(tasks);
     body = (
       <FolioSection aria-labelledby={headingId} hidden={shown.length === 0}>
         <SectionHead
@@ -62,18 +57,13 @@ function EditablePassage(props: PassageProps): JSX.Element {
           title={name}
           detail={t(`${itemWords(type)}.passageSize`, { count: shown.length })}
         />
-        <TaskGroup tasks={shown} row={row} label={name} layout={layout} onMove={place} />
+        <TaskGroup tasks={shown} row={row} label={name} onMove={place} />
       </FolioSection>
     );
   } else {
     const matchingIds = new Set(props.matches);
     body = (
-      <TaskGroup
-        tasks={contents.filter(({ id }) => matchingIds.has(id))}
-        row={row}
-        label={name}
-        layout={layout}
-      />
+      <TaskGroup tasks={contents.filter(({ id }) => matchingIds.has(id))} row={row} label={name} />
     );
   }
   return (

@@ -35,7 +35,7 @@ describe("what Quick Add offers and saves", () => {
 
     expect(offered).toMatchObject({
       id: goal.id,
-      passages: [{ type: "habit" }, { type: "task" }, { type: "tally" }],
+      passages: [{ type: "habit" }, { type: "task" }],
     });
 
     await expect(
@@ -94,9 +94,7 @@ describe("what Quick Add offers and saves", () => {
   });
 
   test("empty or over-long text is refused with its reason", async () => {
-    const { owner, goal } = await ownerWithGoal("Pottery");
-    const { tallies: counts } = await startingPassages(owner.id, goal.id);
-    const passageId = counts.id;
+    const { owner, goal, passageId } = await ownerWithGoal("Pottery");
     const target = { goalId: goal.id, passageId };
 
     await expect(saveQuickAddAction({ ...target, text: " \n\t " })).resolves.toStrictEqual({

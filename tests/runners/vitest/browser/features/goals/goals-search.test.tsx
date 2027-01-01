@@ -35,7 +35,6 @@ function matchOf(type: ListPassageKind, texts: readonly string[]): PassageMatch 
     passage: { id: samplePassageId(), name: null, type },
     matches: contents.map(({ id }) => id),
     contents,
-    tallies: undefined,
     moveGoals: [],
   };
 }
@@ -72,14 +71,14 @@ test("a link to Goals clears the search", async () => {
 
 test.for([
   {
-    found: "a task and two tallies",
-    passages: [matchOf("task", ["Draw a fox"]), matchOf("tally", ["Foxes seen", "Fox pages"])],
-    count: `${t("taskWords.taskCount", { count: 1 })}${t("goalsPage.separator")}${t("tallyWords.taskCount", { count: 2 })}`,
+    found: "a task and two habits",
+    passages: [matchOf("habit", ["Watch foxes", "Feed the fox"]), matchOf("task", ["Draw a fox"])],
+    count: `${t("habitWords.taskCount", { count: 2 })}${t("goalsPage.separator")}${t("taskWords.taskCount", { count: 1 })}`,
   },
   {
-    found: "a tally",
-    passages: [matchOf("tally", ["Foxes seen"])],
-    count: t("tallyWords.taskCount", { count: 1 }),
+    found: "a habit",
+    passages: [matchOf("habit", ["Watch foxes"])],
+    count: t("habitWords.taskCount", { count: 1 }),
   },
   {
     found: "a task",

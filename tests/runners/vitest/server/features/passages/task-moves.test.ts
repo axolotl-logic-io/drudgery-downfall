@@ -2,7 +2,6 @@ import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { readActivity } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import { expiredReads } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
-import { checkOffAt } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
 import { checkOffDays } from "#tests/runners/vitest/server/shared/streak-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
@@ -15,8 +14,7 @@ import { changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
-import { MS_PER_DAY, MS_PER_MINUTE } from "@/shared/constants/time.ts";
-import { checkedNumbers, counts, tasksOf } from "./relocation-test-kit.ts";
+import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
 import { twoGoals } from "./two-goals-test-kit.ts";
 
 describe("moving a task to another goal", () => {
@@ -172,64 +170,6 @@ describe("moving a task to another goal", () => {
         checkedOff: true,
       },
     ]);
-  });
-
-  test("makes it a tally there, and a task again with the next number", async () => {
-    const { owner, origin, destination, tasks: passage, incoming, task } = await twoGoals("daily");
-    const { passage: tallies, tally } = await counts(owner.id, destination.id);
-    await testData(owner).task(destination, "Review flashcards");
-    const now = new Date();
-    await checkOffAt(
-      owner,
-      origin,
-      { id: task.id, number: 1 },
-      { at: new Date(now.getTime() - MS_PER_DAY), timeZone: "UTC" },
-      { at: now, timeZone: "UTC" },
-    );
-
-    await expect(
-      writePassageContents(owner.id, origin.id, passage.id, {
-        kind: "move",
-        id: task.id,
-        destination: tallies.id,
-        destinationGoal: destination.id,
-      }),
-    ).resolves.toMatchObject({ kind: "saved" });
-
-    await expect(checkedNumbers(origin)).resolves.toStrictEqual(["1"]);
-    const [, arrived] = await tasksOf(tallies);
-
-    expect(arrived).toMatchObject({
-      id: task.id,
-      goalId: destination.id,
-      taskNumber: null,
-      checkedOff: false,
-      checkedOffOn: null,
-      recurring: false,
-    });
-    expect(arrived?.movedAt).toBeInstanceOf(Date);
-
-    await expect(
-      writePassageContents(owner.id, destination.id, tallies.id, {
-        kind: "move",
-        id: task.id,
-        destination: passage.id,
-        destinationGoal: origin.id,
-      }),
-    ).resolves.toMatchObject({ kind: "saved" });
-    await expect(tasksOf(passage)).resolves.toMatchObject([
-      { id: task.id, goalId: origin.id, taskNumber: 2, checkedOff: false },
-    ]);
-
-    await expect(tasksOf(tallies)).resolves.toMatchObject([{ id: tally }]);
-
-    await expect(
-      writePassageContents(owner.id, destination.id, tallies.id, {
-        kind: "move",
-        id: task.id,
-        destination: incoming.id,
-      }),
-    ).resolves.toStrictEqual({ kind: "missing" });
   });
 
   test("ends the open Undo of the task's edit", async () => {

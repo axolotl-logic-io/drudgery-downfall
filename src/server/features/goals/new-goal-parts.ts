@@ -18,7 +18,6 @@ async function fillNewGoal(
   const ids = {
     habit: PASSAGE_ID.parse(crypto.randomUUID()),
     task: PASSAGE_ID.parse(crypto.randomUUID()),
-    tally: PASSAGE_ID.parse(crypto.randomUUID()),
   } satisfies Record<(typeof LIST_PASSAGE_KINDS)[number], PassageId>;
   const collections = tx
     .insert(passages)

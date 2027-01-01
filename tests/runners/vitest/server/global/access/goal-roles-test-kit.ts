@@ -1,6 +1,5 @@
 import { addInvitee, addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
-import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import { readTasksNow, startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
@@ -10,8 +9,6 @@ import { removeFromGoal } from "@/server/features/goals/membership-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
-import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
-import { localDate } from "@/shared/local-date.ts";
 
 const ROLES = ["owner", "member", "pending invitee", "removed member", "stranger"] as const;
 type Role = (typeof ROLES)[number];
@@ -78,14 +75,6 @@ async function goalWithEveryRole(): Promise<{
     goalId: goal.id,
     source: "1",
   });
-  await getDb()
-    .insert(tallyDays)
-    .values({
-      goalId: goal.id,
-      taskId: first.id,
-      localDate: localDate(daysFromNow(-1), "UTC"),
-      total: "3",
-    });
   return {
     users: {
       owner,

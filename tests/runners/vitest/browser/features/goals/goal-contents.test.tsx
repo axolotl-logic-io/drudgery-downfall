@@ -21,7 +21,6 @@ async function openAdd(): Promise<Locator> {
       passages={THESIS_PASSAGES}
       habits={THESIS_HABITS}
       moveGoals={[THESIS]}
-      tallies={undefined}
       newPassageZotero={undefined}
     />,
   );

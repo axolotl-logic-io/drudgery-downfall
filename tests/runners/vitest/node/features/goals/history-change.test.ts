@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { HISTORY } from "#storybook/shared/goal-history.ts";
-import { HABIT, TALLY, TODAY } from "#storybook/shared/passages.ts";
+import { HABIT } from "#storybook/shared/passages.ts";
 import type { GoalHistory } from "@/domain/features/goals/goal-history.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { timesFrom } from "@/rules/features/schedules/schedule.ts";
@@ -9,21 +9,6 @@ import {
   markChange,
   withHistoryChange,
 } from "@/web/features/goals/history-change.ts";
-
-describe("a tally's new total for a day", () => {
-  test.for([
-    { name: "a day with no count", date: "2026-12-10", total: "75.5", sum: "4945.5" },
-    { name: "a day outside the last seven", date: "2026-12-09", total: "500", sum: "4910" },
-    { name: "zero", date: "2026-12-09", total: "0", sum: "4410" },
-    { name: "less than zero", date: TODAY, total: "-10", sum: "4260" },
-  ])("changes the day and the sum: $name", ({ date, total, sum }) => {
-    const { tallies } = withHistoryChange(HISTORY, { kind: "tally", id: TALLY.id, date, total });
-    const [tally] = tallies;
-
-    expect(tally?.days.filter((day) => day.date === date)).toStrictEqual([{ date, total }]);
-    expect(tally?.sum).toBe(sum);
-  });
-});
 
 describe("a time of a repeatable task", () => {
   function change(date: LocalDate, done: boolean): HistoryChange {

@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vitest";
-import { counts } from "#tests/runners/vitest/server/features/passages/relocation-test-kit.ts";
 import { readHabitGoals } from "#tests/runners/vitest/server/shared/home-reads-test-kit.ts";
 import { addedAt } from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
 import { lifetimesOf } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
@@ -28,8 +27,6 @@ import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { type GoalPage, readGoalPage } from "@/server/features/goals/goal-page-reads.ts";
 import { getGoal } from "@/server/features/goals/goal-reads.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
-import { getDb } from "@/server/shared/db/client.ts";
-import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { STREAK_TABLE_DAYS } from "@/shared/constants/streaks.ts";
 import { SECONDS_PER_DAY } from "@/shared/constants/time.ts";
 import { localDate } from "@/shared/local-date.ts";
@@ -75,10 +72,9 @@ async function fullGoal(size: number): Promise<FullGoal> {
       citation: `(${name})`,
     })),
   });
-  const { tasks, habits, tallies } = await startingPassages(owner.id, goalId);
+  const { tasks, habits } = await startingPassages(owner.id, goalId);
   await addTasks({ owner, goalId }, tasks.id, names);
   await addTasks({ owner, goalId }, habits.id, names);
-  await addTasks({ owner, goalId }, tallies.id, names);
   const essay = await testEssay(owner.id, goalId, "Rivers");
   await saveParagraph(owner.id, essay, {
     place: { kind: "end" },
@@ -126,16 +122,11 @@ function sizesOf(page: GoalPage | undefined): readonly number[] {
   const section = page?.section;
   switch (section?.kind) {
     case "contents": {
-      const { passages, tallies } = section.folio;
-      const tasks = passages.find(({ passage }) => passage.type === "task")?.content;
-      return [
-        tasks?.kind === "list" ? tasks.contents.length : 0,
-        tallies?.tallies.length ?? 0,
-        section.habits.habits.length,
-      ];
+      const tasks = section.folio.find(({ passage }) => passage.type === "task")?.content;
+      return [tasks?.kind === "list" ? tasks.contents.length : 0, section.habits.habits.length];
     }
     case "history":
-      return [section.history.tallies.length, section.history.habits.length];
+      return [section.history.habits.length];
     case "members":
       return [section.people.members.length];
     case "essay":
@@ -289,28 +280,7 @@ describe("the read of an item's page", () => {
           { date: "2026-04-01", times: 1 },
           { date: "2026-04-02", times: 2 },
         ],
-        totals: [],
       },
-    });
-  });
-
-  test("has every day of a tally, and the last seven for its card", async () => {
-    const owner = await testUser();
-    const { id: goalId } = await testData(owner).goal("Fox den");
-    const { tally } = await counts(owner.id, goalId);
-    await getDb()
-      .insert(tallyDays)
-      .values({ goalId, taskId: tally, localDate: "2026-01-05", total: "2" });
-
-    const page = await readGoalPage(owner.id, goalId, { section: tally, citing: false });
-
-    expect(page?.section).toMatchObject({
-      kind: "item",
-      history: {
-        checkOffs: [],
-        totals: [{ date: "2026-01-05", total: "2.000000" }, { total: "5.000000" }],
-      },
-      tallies: { tallies: [{ id: tally, sum: "7.000000", days: [{ total: "5.000000" }] }] },
     });
   });
 });

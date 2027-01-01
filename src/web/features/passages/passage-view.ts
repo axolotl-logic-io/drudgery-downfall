@@ -2,7 +2,6 @@ import type { RefObject } from "react";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task, TaskId } from "@/domain/features/passages/task.ts";
-import type { TallyGoal } from "@/domain/features/tallies/tally.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 
 interface PassageData {
@@ -10,7 +9,6 @@ interface PassageData {
   readonly passage: Passage;
   readonly contents: readonly Task[];
   readonly moveGoals: readonly MoveGoal[];
-  readonly tallies?: TallyGoal | undefined;
 }
 
 type PassageView =

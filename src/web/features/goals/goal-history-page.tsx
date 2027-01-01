@@ -24,10 +24,10 @@ function shortDate(date: LocalDate): string {
 }
 
 /** The earliest date with something on it. */
-function firstDate({ habits, tallies, writing, finished }: GoalHistory): LocalDate | undefined {
+function firstDate({ habits, writing, finished }: GoalHistory): LocalDate | undefined {
   const dates = [
     ...habits.flatMap(({ since, days }) => [since, ...days.map(({ date }) => date)]),
-    ...[...tallies, ...writing].flatMap(({ days }) => days.map(({ date }) => date)),
+    ...writing.flatMap(({ days }) => days.map(({ date }) => date)),
     ...finished.map(({ finishedOn }) => finishedOn),
   ];
   return dates.toSorted((one, other) => one.localeCompare(other))[0];
@@ -47,12 +47,8 @@ function weekStarts(first: LocalDate, today: LocalDate): LocalDate[] {
   return starts;
 }
 
-function hasBegun(days: readonly { readonly date: LocalDate }[], last: LocalDate): boolean {
-  return days.some(({ date }) => date <= last);
-}
-
 function HistoryWeek({
-  history: { goalId, today, habits, tallies, writing, finished },
+  history: { goalId, today, habits, writing, finished },
   start,
   changes,
 }: {
@@ -65,10 +61,11 @@ function HistoryWeek({
   const last = addDays(start, DAYS_PER_WEEK - 1);
   const week: string = t("goalHistory.week", { first: shortDate(start), last: shortDate(last) });
   const isThisWeek = today <= last;
-  // A habit or tally has a row from its first week on, so that someone can fill in a day they missed.
+  // A habit has a row from its first week on, so that someone can fill in a day they missed.
   const shown = {
-    habits: habits.filter(({ since, days }) => since <= last || hasBegun(days, last)),
-    tallies: tallies.filter(({ days }) => hasBegun(days, last)),
+    habits: habits.filter(
+      ({ since, days }) => since <= last || days.some(({ date }) => date <= last),
+    ),
     // Nobody can fill in these days here, so a week without any has no row.
     writing: writing.filter(({ days }) => days.some(({ date }) => date >= start && date <= last)),
   };

@@ -64,19 +64,16 @@ function mockGoalOverview(
   mockGoalPage(
     {
       kind: "contents",
-      folio: {
-        passages: passages.map(
-          ({ passage, contents }): PassageSummary => ({
-            passage,
-            content:
-              passage.type === "essay"
-                ? { kind: "essay", essay: outlineSummary([]) }
-                : { kind: "list", contents },
-            href: passage.type === "essay" ? goalPath(goal.id, passage.id) : goalPath(goal.id),
-          }),
-        ),
-        tallies: undefined,
-      },
+      folio: passages.map(
+        ({ passage, contents }): PassageSummary => ({
+          passage,
+          content:
+            passage.type === "essay"
+              ? { kind: "essay", essay: outlineSummary([]) }
+              : { kind: "list", contents },
+          href: passage.type === "essay" ? goalPath(goal.id, passage.id) : goalPath(goal.id),
+        }),
+      ),
       habits: {
         goal: { id: goal.id, name: goal.name },
         today: TODAY,

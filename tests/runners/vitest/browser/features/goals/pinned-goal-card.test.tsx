@@ -66,7 +66,6 @@ async function renderPins(): Promise<void> {
           id: LIFE.goal.id,
           passages: PASSAGES,
           defaultPassages: PASSAGES.map(({ passage }) => passage.id),
-          tallies: undefined,
         },
       ]}
     />,

@@ -7,13 +7,9 @@ import {
   LIFE,
   LIFE_TASKS,
   SOURCES,
-  TALLIES,
-  TALLY,
-  TALLY_TASK,
   TASK,
   TASKS,
   THESIS,
-  TODAY,
 } from "#storybook/shared/passages.ts";
 import { ZOTERO_LIST } from "#storybook/shared/zotero.ts";
 import { sampleTask } from "#tests/shared/passage-test-kit.ts";
@@ -22,7 +18,6 @@ import type { GoalListEntry } from "@/domain/features/goals/goal-list.ts";
 import type { GoalSearch } from "@/domain/features/goals/goal-search.ts";
 import type { PendingGoal } from "@/domain/features/goals/membership.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
-import type { TallyGoal } from "@/domain/features/tallies/tally.ts";
 import { GOAL_ID } from "@/domain/shared/ids.ts";
 import { outlineSummary } from "@/shared/features/essays/outline.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
@@ -127,11 +122,6 @@ const THESIS_PASSAGES: readonly PassageSummary[] = [
     href: goalPath(THESIS.id),
   },
   {
-    passage: TALLIES,
-    content: { kind: "list", contents: [TALLY_TASK] },
-    href: goalPath(THESIS.id),
-  },
-  {
     passage: CHAPTER_TWO,
     content: { kind: "essay", essay: outlineSummary(NODES) },
     href: goalPath(THESIS.id, CHAPTER_TWO.id),
@@ -142,8 +132,6 @@ const THESIS_PASSAGES: readonly PassageSummary[] = [
     href: goalPath(THESIS.id, SOURCES.id),
   },
 ];
-
-const THESIS_TALLIES: TallyGoal = { tallies: [TALLY], today: TODAY };
 
 const FOLIOS: readonly GoalFolio[] = [
   {
@@ -165,13 +153,11 @@ const FOLIOS: readonly GoalFolio[] = [
       },
     ],
     defaultPassages: [LIFE_TASKS.id],
-    tallies: undefined,
   },
   {
     id: THESIS.id,
     passages: THESIS_PASSAGES,
     defaultPassages: [TASKS.id, HABITS.id],
-    tallies: THESIS_TALLIES,
   },
 ];
 
@@ -193,7 +179,6 @@ const FOUND: GoalSearch = {
       passage: TASKS,
       matches: [TASK.id],
       contents: [TASK, DONE_TASK],
-      tallies: undefined,
       moveGoals: [],
     },
   ],
@@ -207,4 +192,4 @@ const INVITATIONS: readonly PendingGoal[] = [
   },
 ];
 
-export { BROWSING, FOUND, GOAL_ENTRIES, INVITATIONS, THESIS_GOAL, THESIS_PASSAGES, THESIS_TALLIES };
+export { BROWSING, FOUND, GOAL_ENTRIES, INVITATIONS, THESIS_GOAL, THESIS_PASSAGES };

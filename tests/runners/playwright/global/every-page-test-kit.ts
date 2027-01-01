@@ -191,11 +191,6 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
       exception: REVIEWED,
     },
     {
-      name: "Tally",
-      path: ({ goal, tally }: SeededSite) => goalPath(goal, tally),
-      exception: REVIEWED,
-    },
-    {
       name: "Former address of an essay",
       path: ({ goal, essay }: SeededSite) => `${goalPath(goal)}?section=${essay}`,
       exception: REVIEWED,

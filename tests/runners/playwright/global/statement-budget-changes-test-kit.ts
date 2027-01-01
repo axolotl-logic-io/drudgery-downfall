@@ -61,7 +61,7 @@ function pageChange(name: keyof typeof PAGE_CHANGES): ChangeRow {
   return {
     name,
     prepare: async ({ page, account, testData }: Setup) => {
-      await logIn(page, account, await seedPageChange(name, testData, account));
+      await logIn(page, account, await seedPageChange(name, testData));
       const { target, outcome } = await PAGE_CHANGES[name].prepare(page);
       return async (): Promise<void> => {
         await click(target);
@@ -202,7 +202,6 @@ const CHANGE_ROWS: readonly ChangeRow[] = [
     },
   },
   { name: "remove a task", prepare: removeTask },
-  pageChange("increment-tally"),
   pageChange("quick-add-task"),
   {
     ...pageChange("start-goal"),

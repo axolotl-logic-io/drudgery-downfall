@@ -6,19 +6,12 @@ import type { Task } from "@/domain/features/passages/task.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { TASK_FIELDS } from "@/server/features/passages/task-reads.ts";
-import { TALLY_DAY_FIELDS } from "@/server/features/tallies/tally-reads.ts";
 import { checkOffDay } from "@/server/shared/db/goal-today.ts";
-import {
-  checkOffInGoalOpenTo,
-  passageOpenTo,
-  tallyDayOpenTo,
-  taskOpenTo,
-} from "@/server/shared/db/owner-scope.ts";
+import { checkOffInGoalOpenTo, passageOpenTo, taskOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { readObject, readRows } from "@/server/shared/db/read-rows.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
-import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
 const CHECK_OFF_DAY: SQL<string> = checkOffDay(sql`${users.timeZone}`);
@@ -66,12 +59,6 @@ function itemColumn(user: UserId, id: string): SQL<(Task & ItemHistory) | null> 
     ...TASK_FIELDS,
     since: SINCE,
     checkOffs: checkOffsColumn(user),
-    totals: readRows(TALLY_DAY_FIELDS, (select) =>
-      select
-        .from(tallyDays)
-        .where(and(eq(tallyDays.taskId, tasks.id), tallyDayOpenTo(user)))
-        .orderBy(tallyDays.localDate),
-    ),
   });
   return sql`(${new QueryBuilder().select({ item: row }).from(tasks).where(isItem(user, id))})`.mapWith(
     row.decoder,

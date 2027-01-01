@@ -21,7 +21,7 @@ import { GoalSeal } from "@/web/features/goals/goal-seal.tsx";
 import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";
 import { itemWords, passageName } from "@/web/features/passages/item-words.ts";
 
-/** Counts the habits, tasks and tallies that match, and leaves out a kind with none. */
+/** Counts the habits and tasks that match, and leaves out a kind with none. */
 function matchCounts(t: Translate, passages: readonly PassageMatch[]): string {
   return LIST_PASSAGE_KIND.options
     .flatMap((kind) => {
@@ -106,7 +106,7 @@ function GoalSearchResults({
             title={t("goalsPage.passageMatches")}
             detail={matchCounts(t, passages)}
           />
-          {passages.map(({ goal, passage, matches, contents, tallies, moveGoals }) => (
+          {passages.map(({ goal, passage, matches, contents, moveGoals }) => (
             <Card key={passage.id}>
               <CardBody>
                 <Heading as="h3" size="group">
@@ -130,7 +130,6 @@ function GoalSearchResults({
                     goalId={goal.id}
                     passage={passage}
                     contents={contents}
-                    tallies={tallies}
                     moveGoals={moveGoals}
                   />
                 )}

@@ -14,7 +14,6 @@ import {
 } from "#tests/shared/test-database/data-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import {
-  readGoalTallies,
   readMoveGoals,
   startingPassages,
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
@@ -35,7 +34,7 @@ const NOTHING_FOUND = { goals: [], passages: [], pending: [] };
 async function addTask(
   owner: User,
   goal: Goal,
-  kind: "habits" | "tasks" | "tallies",
+  kind: "habits" | "tasks",
   text: string,
 ): Promise<Task> {
   const { [kind]: collection } = await startingPassages(owner.id, goal.id);
@@ -65,11 +64,10 @@ describe("search across a user's goals", () => {
     });
     await testData(owner).task(goal, "Water plants");
     const later = await addTask(owner, goal, "tasks", "Buy rain boots");
-    const tally = await addTask(owner, goal, "tallies", "Rain drops");
 
     const { passages } = await searchGoals(owner.id, "rain");
 
-    const { habits, tasks, tallies } = await startingPassages(owner.id, goal.id);
+    const { habits, tasks } = await startingPassages(owner.id, goal.id);
     const at = { goal: { id: goal.id, name: "Garden" } };
 
     expect(passages).toMatchObject([
@@ -88,11 +86,6 @@ describe("search across a user's goals", () => {
           { text: "Water plants", checkedOff: false },
           { id: later.id, checkedOff: false },
         ],
-      },
-      {
-        ...at,
-        passage: { id: tallies.id, type: "tally" },
-        matches: [tally.id],
       },
     ]);
   });
@@ -189,7 +182,7 @@ describe("search across a user's goals", () => {
     const plant = await addTask(owner, garden, "tasks", "Plant ferns");
     const water = await addTask(owner, garden, "tasks", "Water");
     const old = await testData(owner).goal("Old garden", daysFromNow(1));
-    const seen = await addTask(owner, old, "tallies", "Ferns seen");
+    const seen = await addTask(owner, old, "habits", "Ferns seen");
     await changeGoalStatus(owner.id, old.id, "deleted");
 
     const { passages } = await searchGoals(owner.id, "ferns");
@@ -200,16 +193,14 @@ describe("search across a user's goals", () => {
         passage: { type: "task" },
         matches: [plant.id],
         contents: [{ id: plant.id }, { id: water.id }],
-        tallies: undefined,
       },
       {
         goal: { id: old.id },
-        passage: { type: "tally" },
+        passage: { type: "habit" },
         matches: [seen.id],
         contents: [{ id: seen.id }],
       },
     ]);
-    expect(passages[1]?.tallies).toStrictEqual(await readGoalTallies(owner.id, old.id));
     expect(passages.map(({ moveGoals }) => moveGoals)).toStrictEqual([
       await readMoveGoals(owner.id, garden.id),
       await readMoveGoals(owner.id, old.id),

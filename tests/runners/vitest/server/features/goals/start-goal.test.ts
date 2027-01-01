@@ -74,7 +74,6 @@ describe("starting a goal", () => {
     await expect(readPassages(user.id, started.id)).resolves.toMatchObject([
       { type: "habit" },
       { type: "task" },
-      { type: "tally" },
     ]);
   });
 

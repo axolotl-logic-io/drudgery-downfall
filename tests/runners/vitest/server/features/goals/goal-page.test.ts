@@ -161,7 +161,7 @@ async function titleOf(goalId: string, part?: string): Promise<unknown> {
 }
 
 describe("the address that a collection had as a page of its own", () => {
-  test.for(["tasks", "habits", "tallies"] as const)(
+  test.for(["tasks", "habits"] as const)(
     "leads a member from the goal's %s to the goal",
     async (collection) => {
       const { owner, member, goal } = await sharedGoal("Fox den");

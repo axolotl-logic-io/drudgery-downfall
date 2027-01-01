@@ -7,12 +7,7 @@ import {
   type SharedTask,
   sharedTask,
 } from "#tests/runners/vitest/server/shared/shared-task-test-kit.ts";
-import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import {
-  testData,
-  testEssay,
-  writeAndReadPassage,
-} from "#tests/shared/test-database/data-test-kit.ts";
+import { testData, testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import {
@@ -21,12 +16,10 @@ import {
   moveEssay,
 } from "@/server/features/essays/essay-settings-writes.ts";
 import { pinGoal } from "@/server/features/goals/goal-pin-writes.ts";
-import { writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { goalPins } from "@/server/shared/db/tables/goal-pins.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
-import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 
 interface SharedParts extends SharedTask {
   readonly essay: EssayAddress;
@@ -144,29 +137,5 @@ describe("a write that waits for the goal", () => {
       writeOnceRemoved(shared.member.id, shared.goal.id, () => start(shared)),
     ).resolves.toStrictEqual([{ status: "fulfilled", value: answer }]);
     await expect(rowsIn(shared)).resolves.toStrictEqual(before);
-  });
-
-  test("saves no tally's total once its member is removed", async () => {
-    const { owner, member, goal } = await sharedTask();
-    const { tallies: counts } = await startingPassages(owner.id, goal.id);
-    const { passage } = await writeAndReadPassage(owner.id, goal.id, counts.id, {
-      kind: "add",
-      text: "Pages read",
-    });
-    const [tally] = passage?.tasks ?? [];
-    requireTestCondition(tally !== undefined, "Missing tally");
-
-    await expect(
-      writeOnceRemoved(member.id, goal.id, () =>
-        writeTallyDay(member.id, goal.id, {
-          kind: "increment",
-          id: tally.id,
-          amount: "1",
-        }),
-      ),
-    ).resolves.toStrictEqual([{ status: "fulfilled", value: { kind: "missing" } }]);
-    await expect(
-      getDb().select().from(tallyDays).where(eq(tallyDays.taskId, tally.id)),
-    ).resolves.toStrictEqual([]);
   });
 });

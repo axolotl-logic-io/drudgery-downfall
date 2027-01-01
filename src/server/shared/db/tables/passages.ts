@@ -40,7 +40,7 @@ const passages = snakeCase.table(
       .notNull()
       .references(() => goals.id, { onDelete: "cascade" }),
     position: integer().notNull(),
-    // Empty for a goal's habits, tasks and tallies, which the site names.
+    // Empty for a goal's habits and tasks, which the site names.
     name: text(),
     // Scopes leave out the kinds that the site no longer shows.
     type: text({ enum: STORED_PASSAGE_KINDS }).$type<(typeof PASSAGE_KINDS)[number]>().notNull(),

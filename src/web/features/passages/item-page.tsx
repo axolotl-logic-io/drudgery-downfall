@@ -6,7 +6,6 @@ import type { ItemHistory } from "@/domain/features/passages/item.ts";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import type { TallyGoal } from "@/domain/features/tallies/tally.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { withMark } from "@/rules/features/streaks/streaks.ts";
@@ -19,8 +18,6 @@ import { HabitProgress, TaskProgress } from "@/web/features/passages/item-progre
 import { ItemSchedule } from "@/web/features/passages/item-schedule.tsx";
 import { usePassageChanges } from "@/web/features/passages/use-passage-changes.ts";
 import { useHabitDays } from "@/web/features/streaks/use-habit-days.ts";
-import { TallyCard } from "@/web/features/tallies/tally-card.tsx";
-import { useTallyCards } from "@/web/features/tallies/use-tally-cards.ts";
 
 interface ItemPageProps {
   readonly goalId: GoalId;
@@ -30,7 +27,6 @@ interface ItemPageProps {
   readonly history: ItemHistory;
   readonly today: LocalDate;
   readonly moveGoals: readonly MoveGoal[];
-  readonly tallies?: TallyGoal | undefined;
 }
 
 interface ShownItem {
@@ -56,11 +52,9 @@ function ItemPage({
   history: savedHistory,
   today,
   moveGoals,
-  tallies,
 }: ItemPageProps): JSX.Element {
   const t = useTranslations();
   const changes = usePassageChanges(goalId);
-  const card = useTallyCards(goalId, tallies, changes.busy)(saved);
   const [{ item, history }, showDay] = useOptimistic(
     { item: saved, history: savedHistory },
     withDay,
@@ -74,33 +68,23 @@ function ItemPage({
   const actions = { item, passage, changes };
   const details = (
     <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm wrap-anywhere text-muted empty:hidden">
-      {taskNumber !== null && <span>{t("passages.taskNumber", { kind, number: taskNumber })}</span>}
+      {taskNumber !== null && <span>{t("passages.taskNumber", { number: taskNumber })}</span>}
     </span>
   );
-  let progress = <TaskProgress {...actions}>{details}</TaskProgress>;
-  if (card !== undefined) {
-    progress = (
-      <Stack gap={3}>
-        <TallyCard {...card} />
-        {details}
-      </Stack>
-    );
-  } else if (isHabit) {
-    progress = (
-      <Stack gap={3}>
-        <HabitProgress habit={item} today={today} days={days} />
-        {details}
-      </Stack>
-    );
-  }
+  const progress = isHabit ? (
+    <Stack gap={3}>
+      <HabitProgress habit={item} today={today} days={days} />
+      {details}
+    </Stack>
+  ) : (
+    <TaskProgress {...actions}>{details}</TaskProgress>
+  );
   return (
     <PageWorkspace inset="padded">
       <Panel variant="feature">{progress}</Panel>
       <div className="grid grid-cols-1 items-start gap-4 lg:has-[>:nth-child(2)]:grid-cols-2">
         <ItemSchedule {...actions} />
-        {(isHabit || kind === "tally") && (
-          <ItemConsistency kind={kind} item={item} history={history} today={today} />
-        )}
+        {isHabit && <ItemConsistency item={item} history={history} today={today} />}
       </div>
       <ItemActions {...actions} goalId={goalId} moveGoals={moveGoals} />
     </PageWorkspace>

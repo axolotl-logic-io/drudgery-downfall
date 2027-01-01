@@ -22,7 +22,7 @@ function TaskDialogs({
   onSave,
   fallback,
   onClosed,
-}: Omit<PassageData, "tallies"> & {
+}: PassageData & {
   readonly dialog: TaskDialogChoice;
   readonly goalHref?: ComponentProps<typeof TaskDialog>["goalHref"];
   readonly changes: PassageChanges;

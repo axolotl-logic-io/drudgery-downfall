@@ -8,7 +8,6 @@ import { t } from "#tests/shared/site-text.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import {
   readGoalPassage,
-  readGoalTallies,
   readPassages,
   readTasksNow,
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
@@ -20,11 +19,6 @@ import {
   saveQuickAddAction,
 } from "@/actions/features/quick-add/quick-add-actions.ts";
 import { markHabitDayAction } from "@/actions/features/streaks/streak-actions.ts";
-import {
-  incrementTallyAction,
-  setTallyDayAction,
-  undoIncrementAction,
-} from "@/actions/features/tallies/tally-actions.ts";
 import type { TaskChange } from "@/domain/features/passages/task.ts";
 import { getGoal } from "@/server/features/goals/goal-reads.ts";
 import { localDate } from "@/shared/local-date.ts";
@@ -72,18 +66,8 @@ describe("access to a shared goal", () => {
         readGoalPassage(outsider.id, goal.id, tasksPassage.id),
         listQuickAddGoalsAction(),
         readHabitGoals(outsider.id),
-        readGoalTallies(outsider.id, goal.id),
       ]),
-    ).resolves.toStrictEqual([
-      [],
-      undefined,
-      [],
-      [],
-      undefined,
-      { kind: "saved", goals: [] },
-      [],
-      undefined,
-    ]);
+    ).resolves.toStrictEqual([[], undefined, [], [], undefined, { kind: "saved", goals: [] }, []]);
     await expect(
       markHabitDayAction({
         goalId: goal.id,
@@ -106,36 +90,6 @@ describe("access to a shared goal", () => {
       kind: "problem",
       text: t("inbox.unavailable"),
     });
-
-    const tallyMissing = {
-      kind: "problem",
-      text: t("tallies.problems.missing"),
-    };
-
-    await expect(
-      incrementTallyAction({
-        goalId: goal.id,
-        id: first.id,
-        amount: "1",
-      }),
-    ).resolves.toStrictEqual(tallyMissing);
-    await expect(
-      setTallyDayAction({
-        goalId: goal.id,
-        id: first.id,
-        date: localDate(daysFromNow(-1), "UTC"),
-        total: "1",
-      }),
-    ).resolves.toStrictEqual(tallyMissing);
-
-    await expect(
-      undoIncrementAction({
-        goalId: goal.id,
-        id: first.id,
-        date: localDate(daysFromNow(0), "UTC"),
-        amount: "1",
-      }),
-    ).resolves.toStrictEqual(tallyMissing);
 
     const changes: readonly TaskChange[] = [
       { kind: "add", text: "Sweep the studio" },
@@ -236,6 +190,6 @@ describe("access to a shared goal", () => {
     });
     expect(
       (await readPassages(shared.users.owner.id, goal.id)).map(({ name }) => name),
-    ).toStrictEqual([null, null, null, "Firings"]);
+    ).toStrictEqual([null, null, "Firings"]);
   });
 });

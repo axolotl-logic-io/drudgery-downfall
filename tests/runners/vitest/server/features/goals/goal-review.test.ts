@@ -104,7 +104,6 @@ describe("the review of goals", () => {
         motivation: MOTIVATION,
         tasks: 2,
         habits: 1,
-        tallies: 0,
         essays: 0,
         lists: 0,
       },

@@ -92,14 +92,13 @@ function QuickAddForm({
   ): Promise<void> {
     setProblem(undefined);
     const place = { goal: goalName, collection: t(`passages.kinds.${type}`) };
-    const isCheckedOff = checkedOff && type !== "tally";
     const wasSaved = await onSave(
       {
         goalId: id,
         passageId,
         text: added,
         schedule,
-        ...(isCheckedOff && { checkedOff: true }),
+        ...(checkedOff && { checkedOff }),
       },
       {
         onProblem: (refusal: ShownProblem): void => {
@@ -107,7 +106,7 @@ function QuickAddForm({
         },
         notice: (saved: SavedPassageChange): ActionNotice =>
           noticeOf(
-            isCheckedOff ? t("quickAdd.savedCheckedOff", place) : t("quickAdd.saved", place),
+            checkedOff ? t("quickAdd.savedCheckedOff", place) : t("quickAdd.saved", place),
             saved,
           ),
       },

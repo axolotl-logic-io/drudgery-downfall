@@ -66,9 +66,6 @@ const ICON_PATHS = {
   },
   screen: { stroke: "M2 3h12v8H2zM5.5 13.5h5M8 11v2.5" },
   "list-task": { stroke: "M2.5 2.5h11v11h-11zM5 8l2 2 4-4" },
-  "list-tally": {
-    stroke: "M3.5 3v10M6.25 3v10M9 3v10M11.75 3v10M2 10.5l11.5-5.5",
-  },
   section: {
     stroke: "M11 4C9 1 4 3 5 6c.5 1.5 4 2 5 3s1 2-1 3m-4 0c2 3 7 1 6-2-.5-1.5-4-2-5-3S5 5 7 4",
   },

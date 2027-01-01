@@ -272,7 +272,7 @@ describe("connecting Zotero and adding a Zotero List passage", () => {
       collectionKey: nested,
       checkable: false,
     });
-    const [, , , ...added] = await readPassages(owner.id, goal.goalId);
+    const [, , ...added] = await readPassages(owner.id, goal.goalId);
 
     expect(added.map(({ name }) => name)).toStrictEqual(["Reading", "Later", "Chapter 1"]);
     expect(

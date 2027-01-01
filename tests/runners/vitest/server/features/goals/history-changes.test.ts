@@ -7,7 +7,6 @@ import {
   checkOffAt,
   taskIdentity,
 } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
-import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { addInvitee, addRemovedMember, sharedGoal } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
@@ -15,14 +14,11 @@ import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { setFinishDayAction } from "@/actions/features/passages/finish-day-actions.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { markHabitDayAction } from "@/actions/features/streaks/streak-actions.ts";
-import { setTallyDayAction } from "@/actions/features/tallies/tally-actions.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
 import type { GoalHistory } from "@/domain/features/goals/goal-history.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import type { Tally } from "@/domain/features/tallies/tally.ts";
-import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 
@@ -37,7 +33,6 @@ interface PastGoal {
   readonly tasksId: PassageId;
   readonly habit: Task;
   readonly done: Task;
-  readonly tally: Tally;
 }
 
 /** A shared goal whose owner finished a task long ago. */
@@ -45,14 +40,11 @@ async function pastGoal(): Promise<PastGoal> {
   const shared = await sharedGoal();
   const { owner, goal } = shared;
   const data = testData(owner);
-  const { tasks, tallies } = await startingPassages(owner.id, goal.id);
+  const { tasks } = await startingPassages(owner.id, goal.id);
   const habit = await data.task(goal, "Stretch", "daily");
   const done = await data.task(goal, "Find a map");
   await checkOffAt(owner, goal, taskIdentity(done), LONG_AGO);
-  await writePassageContents(owner.id, goal.id, tallies.id, { kind: "add", text: "Pages" });
-  const [tally] = (await historyOf(owner.id, goal.id)).tallies;
-  requireTestCondition(tally !== undefined, "The tally was not saved");
-  return { ...shared, tasksId: tasks.id, habit, done, tally };
+  return { ...shared, tasksId: tasks.id, habit, done };
 }
 
 interface Change {
@@ -72,12 +64,6 @@ const CHANGES: readonly Change[] = [
         done: true,
       }),
     shows: { habits: [{ days: [{ date: OLD_DAY, times: 1 }] }] },
-  },
-  {
-    change: "a tally set for an old day",
-    run: ({ goal, tally }) =>
-      setTallyDayAction({ goalId: goal.id, id: tally.id, date: OLD_DAY, total: "12" }),
-    shows: { tallies: [{ days: [{ date: OLD_DAY, total: "12.000000" }] }] },
   },
   {
     change: "another finish day",

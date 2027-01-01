@@ -6,16 +6,10 @@ import {
   signIn,
 } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit.ts";
-import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { sentRequest } from "#tests/shared/sent-request.ts";
 import { testEssay } from "#tests/shared/test-database/data-test-kit.ts";
-import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
-import {
-  readGoalTallies,
-  readPassages,
-  startingPassages,
-} from "#tests/shared/test-database/page-reads-test-kit.ts";
+import { readPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import {
   moveEssayAction,
   saveEssayAction,
@@ -24,15 +18,9 @@ import {
   changeSkirmishAction,
   startSkirmishAction,
 } from "@/actions/features/skirmishes/skirmish-actions.ts";
-import {
-  incrementTallyAction,
-  setTallyDayAction,
-  undoIncrementAction,
-} from "@/actions/features/tallies/tally-actions.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
-import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import {
   actionRows,
   type Expected,
@@ -159,83 +147,6 @@ describe(moveEssayAction, () => {
   });
 });
 
-async function countedPages(): Promise<{
-  readonly owner: User;
-  readonly passageId: string;
-  readonly tally: { readonly goalId: GoalId; readonly id: string };
-}> {
-  const { owner, goalId } = await shelf();
-  const { tallies: counts } = await startingPassages(owner.id, goalId);
-  await writePassageContents(owner.id, goalId, counts.id, {
-    kind: "add",
-    text: `${MARK} pages`,
-  });
-  const read = await readGoalTallies(owner.id, goalId);
-  const [tally] = read?.tallies ?? [];
-  requireTestCondition(tally !== undefined, "The tally was not saved");
-  return { owner, passageId: counts.id, tally: { goalId, id: tally.id } };
-}
-
-describe("tally actions", () => {
-  test("count repeated taps in one row for each result", async () => {
-    const { owner, passageId, tally } = await countedPages();
-    const gone = { ...tally, id: crypto.randomUUID() };
-    for (const request of [
-      { ...tally, amount: "1" },
-      { ...tally, amount: "2.5" },
-      { ...gone, amount: "1" },
-      { ...tally, amount: MARK },
-      { ...tally, amount: MARK },
-      { ...tally, amount: "1" },
-    ]) {
-      await incrementTallyAction(sentRequest(request));
-      await actionRows(owner.id);
-    }
-    await failNextWrite();
-    await incrementTallyAction(sentRequest({ ...tally, amount: "1" }));
-    const { goalId } = tally;
-
-    await expect(actionRows(owner.id)).resolves.toMatchObject([
-      { ...saved("tally.add"), goalId, passageId, count: 3 },
-      {
-        ...refused("tally.add", "missing"),
-        goalId,
-        passageId: null,
-        count: 1,
-      },
-      { ...refused("tally.add", "invalid-input"), goalId, count: 2 },
-      { ...failed("tally.add"), goalId, count: 1 },
-    ]);
-  });
-
-  test("save a row for each day that is set and each undo", async () => {
-    const { owner, tally } = await countedPages();
-    const today = daysFromNow(0).toISOString().slice(0, "2026-12-25".length);
-    await setTallyDayAction(sentRequest({ ...tally, date: today, total: "4" }));
-    await setTallyDayAction(sentRequest({ ...tally, date: today, total: "5" }));
-    await setTallyDayAction(sentRequest({ ...tally, date: "1969-12-31", total: "5" }));
-    await undoIncrementAction(sentRequest({ ...tally, date: today, amount: "1" }));
-
-    await expect(actionRows(owner.id)).resolves.toMatchObject([
-      { ...saved("tally.set-day"), count: 1 },
-      { ...saved("tally.set-day"), count: 1 },
-      { ...refused("tally.set-day", "out-of-range"), count: 1 },
-      { ...saved("tally.undo-add"), count: 1 },
-    ]);
-  });
-
-  test("record a total that is too large", async () => {
-    const { owner, tally } = await countedPages();
-    await incrementTallyAction(sentRequest({ ...tally, amount: "999999999999" }));
-    await incrementTallyAction(sentRequest({ ...tally, amount: "999999999999" }));
-
-    await expect(actionRows(owner.id)).resolves.toMatchObject([
-      saved("tally.add"),
-      refused("tally.add", "too-large"),
-    ]);
-  });
-});
-
 const START = { mode: "correspondence", monster: GNOME.id } as const;
 
 describe(changeSkirmishAction, () => {
@@ -276,29 +187,6 @@ describe("someone who is signed out", () => {
         moveEssayAction({ goalId, essayId, destination: otherGoal }),
     ],
     ["essay.create", ({ goalId }: Shelf): Promise<unknown> => saveEssayAction(formOf({ goalId }))],
-    [
-      "tally.add",
-      ({ goalId }: Shelf): Promise<unknown> =>
-        incrementTallyAction(
-          sentRequest({
-            goalId,
-            id: crypto.randomUUID(),
-            amount: "1",
-          }),
-        ),
-    ],
-    [
-      "tally.set-day",
-      ({ goalId }: Shelf): Promise<unknown> =>
-        setTallyDayAction(
-          sentRequest({
-            goalId,
-            id: crypto.randomUUID(),
-            date: "2026-12-25",
-            total: "1",
-          }),
-        ),
-    ],
     ["skirmish.start", (): Promise<unknown> => startSkirmishAction(START)],
   ] as const)("only adds to the total of %s", async ([action, act]) => {
     const here = await shelf();

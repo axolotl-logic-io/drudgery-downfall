@@ -47,14 +47,12 @@ describe("a goal's passage summaries", () => {
       ],
     });
     const { goalId } = zotero;
-    const { tallies: counts } = await startingPassages(owner.id, goalId);
     const drafted = await testEssay(owner.id, goalId, "River towns");
     await testEssay(owner.id, goalId, "Not started");
     await addParagraph(owner, drafted, "Water rose a foot.");
     await addParagraph(owner, drafted, "It fell by morning.");
     const { tasks } = await startingPassages(owner.id, goalId);
     await addTask(owner, goalId, tasks.id, "Find a map");
-    await addTask(owner, goalId, counts.id, "Words written");
     await addTask(owner, goalId, tasks.id, "Call Ana");
     await addTask(owner, goalId, tasks.id, "Return the books");
     const [reference] = (await zoteroPassageOf(owner, zotero)).references;
@@ -68,7 +66,7 @@ describe("a goal's passage summaries", () => {
     const folio = await readPassageSummaries(owner.id, goalId);
 
     expect(
-      folio?.passages.map(({ passage, content }) => ({
+      folio?.map(({ passage, content }) => ({
         type: passage.type,
         name: passage.name,
         ...(content.kind === "list" && {
@@ -86,11 +84,9 @@ describe("a goal's passage summaries", () => {
         name: null,
         tasks: ["Find a map", "Call Ana", "Return the books"],
       },
-      { type: "tally", name: null, tasks: ["Words written"] },
       { type: "zotero-collection", name: "Reading", buried: [true, false] },
       { type: "essay", name: "River towns", words: 8 },
       { type: "essay", name: "Not started", words: 0 },
     ]);
-    expect(folio?.tallies?.tallies.map(({ text }) => text)).toStrictEqual(["Words written"]);
   });
 });

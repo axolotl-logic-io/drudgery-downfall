@@ -169,16 +169,16 @@ describe(changeTaskAction, () => {
     ).resolves.toMatchObject(saved("task.undo-check-off"));
   });
 
-  test("records an aim that a tally can't have, and an inactive goal", async () => {
-    const { owner, goalId, habits, counts } = await page();
+  test("records an aim that a one-off task can't have, and an inactive goal", async () => {
+    const { owner, goalId, passageId, habits } = await page();
     await signIn(owner);
     const change = { kind: "add", text: `${MARK} walk`, schedule: onceA("daily") } as const;
-    await changeTaskAction({ goalId, passageId: counts, change });
+    await changeTaskAction({ goalId, passageId, change });
     await changeGoalStatus(owner.id, goalId, "deleted");
     await changeTaskAction({ goalId, passageId: habits, change });
 
     await expect(actionRows(owner.id)).resolves.toMatchObject([
-      { ...refused("task.add", "invalid-input"), passageId: counts },
+      { ...refused("task.add", "invalid-input"), passageId },
       { ...refused("task.add", "inactive"), passageId: habits },
     ]);
   });

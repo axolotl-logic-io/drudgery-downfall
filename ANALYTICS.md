@@ -58,9 +58,9 @@ The site doesn't save a tracking cookie or a visitor ID in the browser.
 
 ### Actions
 
-Each row has the action's name, the account ID, the time, how long it took, and the result: saved, refused, failed, or abandoned. A refused action also has a short reason code. Where they apply, a row has the goal ID and the ID of the part of the goal: the Repeatable, One-off, or Tallies collection, an essay, or a Zotero list.
+Each row has the action's name, the account ID, the time, how long it took, and the result: saved, refused, failed, or abandoned. A refused action also has a short reason code. Where they apply, a row has the goal ID and the ID of the part of the goal: the Repeatable or One-off collection, an essay, or a Zotero list.
 
-Repeated essay autosaves and tally taps share one row with a count.
+Repeated essay autosaves share one row with a count.
 
 - **Account:** request a sign-in link, send its email, finish signup, sign in, change name, change time zone, sign out, sign out everywhere.
 - **Feedback:** send feedback. The row never holds the text. See [Feedback](#feedback).
@@ -68,7 +68,6 @@ Repeated essay autosaves and tally taps share one row with a count.
 - **Goals:** create, change the name or why, change status, choose goals on the review page, invite someone, answer an invitation, remove a member, pin, unpin, move a pin, choose which collections its card shows.
 - **Tasks:** add, quick add, edit, split, check off, undo a check-off, move, reorder, remove, undo a change, snooze, end all snoozes, mark a day of a repeatable task, change the day a one-off task was finished. An edit can also make a one-off task repeatable, or the reverse. Snoozing an essay or a Zotero list is recorded under the same name as snoozing a task.
 - **Essays:** create, change the name, word target, or days, move to another goal, change the outline, save a paragraph, save a note, remove an essay.
-- **Tallies:** add to a tally, undo an addition, set a day's tally.
 - **Fights:** start, flee, undo fleeing.
 - **Timer:** start, stop.
 - **Home page:** pin, unpin, move a pin.
@@ -122,7 +121,7 @@ Each action, page view, page speed row, and error records which release of the s
 
 ## What the site never records
 
-- Task, essay, note, tally, or feedback text, or the names of goals, essays, and Zotero lists.
+- Task, essay, note, or feedback text, or the names of goals, essays, and Zotero lists.
 - Names or email addresses.
 - Sign-in links, session tokens, or Zotero keys.
 - IP addresses or locations. The rate limits keep a coded form of the network address for a short time, apart from this data.

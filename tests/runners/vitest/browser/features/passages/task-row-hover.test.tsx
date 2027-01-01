@@ -31,14 +31,7 @@ function didSave(): Promise<boolean> {
 
 function row(detail?: ReactNode): ReactNode {
   return (
-    <TaskRow
-      {...SHARED}
-      layout="rows"
-      match=""
-      detail={detail}
-      onSave={didSave}
-      onOpen={vi.fn<() => void>()}
-    />
+    <TaskRow {...SHARED} match="" detail={detail} onSave={didSave} onOpen={vi.fn<() => void>()} />
   );
 }
 
@@ -75,7 +68,7 @@ describe("hovering a task row", () => {
     { name: "the Inbox", shown: row(DETAIL) },
     {
       name: "a goal card",
-      shown: <CompactTaskRow {...SHARED} showNumber={false} card={undefined} onSave={didSave} />,
+      shown: <CompactTaskRow {...SHARED} showNumber={false} onSave={didSave} />,
     },
   ])("in $name, only the title or the checkbox under the pointer changes", async ({ shown }) => {
     await reduceMotion();
