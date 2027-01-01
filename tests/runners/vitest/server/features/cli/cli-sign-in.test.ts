@@ -131,7 +131,10 @@ describe(signInWithBrowser, () => {
           [CLI_ANSWER_FIELD]: CLI_ANSWERS.approve,
         }),
       ),
-    ).resolves.toMatchObject({ kind: "problem" });
+    ).resolves.toMatchObject({
+      kind: "problem",
+      text: "No request is waiting, or it is too old. To sign in on the command line, run drudgery login again.",
+    });
     await expect(takeSavedActions(ada)).resolves.toStrictEqual([
       savedAction("cli.approve", "refused", "expired-link"),
     ]);

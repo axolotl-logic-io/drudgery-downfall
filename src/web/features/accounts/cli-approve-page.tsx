@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import type { ComponentProps, JSX } from "react";
+import { Code } from "@/web/base/typography.tsx";
 import { CliAccess } from "@/web/features/accounts/cli-access.tsx";
 import { CliApprovalForm } from "@/web/features/accounts/cli-approval-form.tsx";
 import { SignInPanel } from "@/web/features/accounts/sign-in-panel.tsx";
@@ -19,7 +20,7 @@ function CliApprovePage({
   if (approval === undefined) {
     return (
       <SignInPanel intro={t("cli.nothingWaiting")}>
-        <p>{t("cli.nothingWaitingNext")}</p>
+        <p>{t.rich("cli.nothingWaitingNext", { command: (chunks) => <Code>{chunks}</Code> })}</p>
       </SignInPanel>
     );
   }
