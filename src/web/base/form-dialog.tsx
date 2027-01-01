@@ -49,7 +49,7 @@ function FormDialog({
   title: string;
   sheet?: boolean;
   width?: ComponentProps<typeof DialogSurface>["width"];
-  description?: string;
+  description?: string | undefined;
   closeLabel: string;
   closeDisabled?: boolean;
   children: ReactNode;

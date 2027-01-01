@@ -39,6 +39,7 @@ describe("the Quick Add dialog", () => {
 
       await expect.element(sitePanel.dialog()).not.toBeInTheDocument();
       await expect.element(text).toHaveFocus();
+      await expect.element(dialog.getByText(t("passages.taskDefinition"))).toBeVisible();
       await expect.element(quickAdd.goal(FOX_GOAL.name)).not.toBeInTheDocument();
 
       await quickAdd.toGoalButton().click();

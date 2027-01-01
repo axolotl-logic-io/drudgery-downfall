@@ -91,6 +91,7 @@ function TaskDialog({
   return (
     <TaskFormDialog
       title={title}
+      description={task === undefined ? t("passages.taskDefinition") : undefined}
       closeLabel={t("passages.close")}
       initiallyOpen={true}
       finalFocus={finalFocus}

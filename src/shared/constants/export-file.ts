@@ -63,7 +63,7 @@ const COMPLETE_NOTE = "The last line says that the file is whole.";
 
 const FILE_NOTES = {
   times: TIMES_NOTE,
-  actions: "One record for each thing done, such as checking off a task.",
+  actions: "One record for each thing done, such as checking off a subgoal.",
   pageViews: "One record for each page shown.",
   pageSpeeds: "One record for each measurement of a page’s speed.",
   errors: "One record for each error. A repeated error can share a record.",

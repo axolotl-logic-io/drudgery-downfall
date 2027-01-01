@@ -6,7 +6,7 @@
 
 Drudgery's Downfall mainly uses this data to learn which features people do and don't use, so that we can ask the right questions when we improve the app.
 
-The data also shows what breaks or runs slowly, and patterns such as the time of day when people check off tasks.
+The data also shows what breaks or runs slowly, and patterns such as the time of day when people check off subgoals.
 
 The data is never used for advertising, and it is never sold.
 
@@ -66,7 +66,7 @@ Repeated essay autosaves share one row with a count.
 - **Feedback:** send feedback. The row never holds the text. See [Feedback](#feedback).
 - **Command line:** allow or cancel a sign-in, allow a sign-in with a code. What the command reads afterward is not recorded.
 - **Goals:** create, change the name or why, change status, invite someone, answer an invitation, remove a member. Saving a goal's settings with a new status is recorded only as a status change, even if the name or why changed too.
-- **Tasks:** add, quick add, edit, split, check off, undo a check-off, move, reorder, remove, undo a change, snooze, end all snoozes, mark a day of a repeatable task, change the day a one-off task was finished. An edit can also make a one-off task repeatable, or the reverse. Snoozing an essay is recorded under the same name as snoozing a task.
+- **Subgoals:** add, quick add, edit, split, check off, undo a check-off, move, reorder, remove, undo a change, snooze, end all snoozes, mark a day of a repeatable subgoal, change the day a one-off subgoal was finished. An edit can also make a one-off subgoal repeatable, or the reverse. Snoozing an essay is recorded under the same name as snoozing a subgoal. The names of these actions start with `task.`.
 - **Essays:** create, change the name, word target, or days, move to another goal, change the outline, save a paragraph, save a note, remove an essay.
 - **Fights:** start, flee, undo fleeing.
 - **Timer:** start, stop.
@@ -120,7 +120,7 @@ Each action, page view, page speed row, and error records which release of the s
 
 ## What the site never records
 
-- Task, essay, note, or feedback text, or the names of goals and essays.
+- Subgoal, essay, note, or feedback text, or the names of goals and essays.
 - Names or email addresses.
 - Sign-in links or session tokens.
 - IP addresses or locations. The rate limits keep a coded form of the network address for a short time, apart from this data.
@@ -171,7 +171,7 @@ The `drudgery-dashboard` command shows the same reports on one screen, and reads
 
 Reports leave out test accounts unless the admin adds `--include-tests`. They count admins unless the admin adds `--exclude-admins`. The saved totals always count admins.
 
-Being an admin gives no access to anyone's goals, tasks, or essays.
+Being an admin gives no access to anyone's goals, subgoals, or essays.
 
 ## Command line
 

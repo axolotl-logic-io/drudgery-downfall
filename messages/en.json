@@ -29,7 +29,7 @@
   },
   "analytics": {
     "heading": "Analytics",
-    "explanation": "When enabled, we track high level activity like how fast pages load, which are used, or what time of day tasks get checked off. Primarily, we plan to use this to learn what features are and aren’t used by this community so we can ask the right questions when trying to improve the app. You can see exactly what we see for analytics by exporting here.",
+    "explanation": "When enabled, we track high level activity like how fast pages load, which are used, or what time of day subgoals get checked off. Primarily, we plan to use this to learn what features are and aren’t used by this community so we can ask the right questions when trying to improve the app. You can see exactly what we see for analytics by exporting here.",
     "switchLabel": "Use my activity to improve the app",
     "switchHint": "If you turn this off, we do not collect analytics. We still record errors your account encounters, so we can fix them.",
     "switchFailed": "Your choice couldn’t be saved, so nothing changed. Try again.",
@@ -75,7 +75,7 @@
     "never": "Never",
     "everyTime": "Every time",
     "unscheduledKey": "Not one of its days",
-    "note": "Circles show the last year. Averages and amounts cover the last 30 days, or the last three months for an aim by the month. Finished tasks stay for {days} days.",
+    "note": "Circles show the last year. Averages and amounts cover the last 30 days, or the last three months for an aim by the month. Finished subgoals stay for {days} days.",
     "noItems": "This widget shows how often you work on each item in your active goals."
   },
   "cli": {
@@ -333,17 +333,17 @@
     "fleeUndone": "Flee undone.",
     "weaknesses": {
       "any-check-off": "Any check-off",
-      "recurring-check-off": "Repeatable task check-offs",
+      "recurring-check-off": "Repeatable subgoal check-offs",
       "essay-words": "Essay words"
     },
     "requiredWork": {
-      "any-check-off": "Add a task to a goal to fight the {monster}.",
-      "recurring-check-off": "Add a repeatable task to a goal to fight the {monster}.",
+      "any-check-off": "Add a subgoal to a goal to fight the {monster}.",
+      "recurring-check-off": "Add a repeatable subgoal to a goal to fight the {monster}.",
       "essay-words": "Add an essay to a goal to fight the {monster}."
     },
     "attackRules": {
       "bite": "Deals {damage, number, integer} damage at midnight",
-      "missedRecurring": "Deals {damage, number, integer} damage per missed repeatable task",
+      "missedRecurring": "Deals {damage, number, integer} damage per missed repeatable subgoal",
       "wordShortfall": "Deals 1 damage per {words, number} words below the daily target of {goal, number} (round up)",
       "live": "Deals {damage, number, integer} damage to everyone after each break"
     },
@@ -468,19 +468,19 @@
   "goalHistory": {
     "title": "History",
     "open": "History",
-    "intro": "To correct a repeatable task, select the day. To correct a finished task, use the buttons next to it.",
+    "intro": "To correct a repeatable subgoal, select the day. To correct a finished subgoal, use the buttons next to it.",
     "thisWeek": "This week",
     "week": "{first} to {last}",
     "weekOf": "What you did, {week}",
     "item": "Item",
-    "finished": "Finished tasks",
+    "finished": "Finished subgoals",
     "finishedOn": "Finished {day}",
     "changeDay": "Change day",
     "changeDayOf": "Change day for {text}",
     "dayOf": "Day you finished {text}",
     "putBack": "Put back",
     "putBackNamed": "Put back {text}",
-    "isBack": "{text} is back with your tasks to do.",
+    "isBack": "{text} is back with your unfinished subgoals.",
     "dayChanged": "{text} now shows as finished on {day}.",
     "addTime": "Add 1",
     "takeTime": "Remove 1",
@@ -490,10 +490,10 @@
     "earlier": "Show earlier weeks",
     "finishDayFailed": "The day couldn’t be changed. Try again.",
     "finishDayProblems": {
-      "missing": "This task is no longer finished, or no longer available.",
+      "missing": "This subgoal is no longer finished, or no longer available.",
       "out-of-range": "Choose a day from 1970 to today."
     },
-    "empty": "Your finished tasks, repeatable tasks and writing show here, week by week."
+    "empty": "Your finished subgoals, repeatable subgoals and writing show here, week by week."
   },
   "goalSharing": {
     "marks": {
@@ -546,7 +546,7 @@
     "heading": "Home",
     "streakColumn": "Streak",
     "today": "Today",
-    "addTask": "Add task",
+    "addTask": "Add subgoal",
     "pinned": "Pinned widgets",
     "noPins": "To show a widget here, select {button} next to it in {list}.",
     "canPin": "You can pin the {widget} widget on Home.",
@@ -570,16 +570,16 @@
       "inbox": {
         "name": "Menu",
         "type": "Items",
-        "shows": "Your repeatable tasks with their last seven days, and what else is scheduled for today"
+        "shows": "What is scheduled for today, with the last seven days of each repeatable subgoal"
       }
     },
     "noFight": "No fight",
     "pinFailed": "The change to Home couldn’t be saved. Try again.",
     "markFailed": "The change to that day couldn’t be saved. Try again.",
-    "markUnavailable": "That can’t be changed. You can change a repeatable task only for today and earlier days, and take a time back only from a day it was done.",
-    "noTasks": "To add a task, select {button} below.",
-    "noGoals": "You have no active goals. To add tasks, <start>start a goal</start>. To make a postponed one active, go to <goals>Goals</goals> and select {showHidden}.",
-    "habitsOf": "Repeatable tasks of {goal}"
+    "markUnavailable": "That can’t be changed. You can change a repeatable subgoal only for today and earlier days, and take a time back only from a day it was done.",
+    "noTasks": "To add a subgoal, select {button} below.",
+    "noGoals": "You have no active goals. To add subgoals, <start>start a goal</start>. To make a postponed one active, go to <goals>Goals</goals> and select {showHidden}.",
+    "habitsOf": "Repeatable subgoals of {goal}"
   },
   "inbox": {
     "empty": "Your Menu is empty.",
@@ -671,13 +671,13 @@
     "invalid": "Check the goal’s name and try again.",
     "failed": "The goal couldn’t be started. Try again.",
     "habits": {
-      "title": "Starts with two repeatable tasks",
+      "title": "Starts with two repeatable subgoals",
       "makeProgress": "Make Progress",
       "makeEasier": "Make Easier",
       "progressHint": "Do anything that brings the goal closer.",
       "easierHint": "Do anything that makes the next step easier.",
       "schedule": "Once a day",
-      "change": "You can choose their days, rename them or remove them later."
+      "change": "To show them in your Menu, choose their days later. You can also rename them or remove them."
     }
   },
   "passages": {
@@ -705,11 +705,12 @@
     "close": "Close",
     "saveEdit": "Save",
     "actions": "Actions for {text}",
-    "taskNumber": "Task #{number, number}",
+    "taskDefinition": "An achievable outcome, like brushed teeth or reading progress.",
+    "taskNumber": "Subgoal #{number, number}",
     "fields": {
       "goal": "Goal",
       "collection": "Collection",
-      "kind": "Kind of task"
+      "kind": "Kind of subgoal"
     },
     "kinds": {
       "habit": "Repeatable",
@@ -718,17 +719,17 @@
     },
     "nameTaken": "{goal} already has an essay named {passage}.",
     "newTaskNumber": {
-      "plain": "In {name} it becomes task #{number, number}.",
+      "plain": "In {name} it becomes subgoal #{number, number}.",
       "recurring": "In {name} it gets the number #{number, number}. Its checkmarks and streak come with it.",
-      "checkedOff": "In {name} it becomes task #{number, number}. Its checkmark comes with it."
+      "checkedOff": "In {name} it becomes subgoal #{number, number}. Its checkmark comes with it."
     },
     "turnsInto": {
       "habit": "It becomes repeatable, so you can do it again and again.",
       "task": "It becomes one-off, so you check it off once. Its streak ends, and you can’t undo this.{finished, select, true { You’ve met its aim, so it counts as finished.} other {}}"
     },
     "turned": {
-      "habit": "This is a repeatable task now.",
-      "task": "This is a one-off task now."
+      "habit": "This is a repeatable subgoal now.",
+      "task": "This is a one-off subgoal now."
     }
   },
   "pinTable": {
@@ -795,7 +796,7 @@
     "loadFailed": "Quick Add couldn’t be opened. Try again.",
     "noGoals": "To use Quick Add, first add a goal. Go to {page} and select {button}.",
     "noGoalsLink": "Go to {page}",
-    "text": "What to add",
+    "text": "Subgoal",
     "toCollection": "Choose collection",
     "collectionLegend": "Choose a collection in {goal}",
     "collectionUnavailable": "This collection is no longer available.",
@@ -886,9 +887,9 @@
         "correspondence": "The {monster} dies, its last fighter dies, or you flee as the host."
       },
       "damage": {
-        "title": "Tasks do the damage",
-        "any-check-off": "Each task you do deals {damage, number} damage.",
-        "recurring-check-off": "Each time you do a repeatable task deals {damage, number} damage.",
+        "title": "Subgoals do the damage",
+        "any-check-off": "Each subgoal you complete deals {damage, number} damage.",
+        "recurring-check-off": "Each time you complete a repeatable subgoal deals {damage, number} damage.",
         "essay-words": "Every {words, number} new words in an essay deal {damage, number} damage."
       },
       "attack": {
@@ -901,8 +902,8 @@
       },
       "privacy": {
         "title": "Others see your name and health",
-        "live": "Your tasks stay private. Your name can appear on a live stream.",
-        "correspondence": "They also see the damage you take at midnight. Your tasks stay private. Your name can appear on a live stream."
+        "live": "Your subgoals stay private. Your name can appear on a live stream.",
+        "correspondence": "They also see the damage you take at midnight. Your subgoals stay private. Your name can appear on a live stream."
       },
       "midnight": {
         "title": "The {monster} attacks at midnight",
@@ -910,7 +911,7 @@
       }
     },
     "phaseRound": "{phase, select, break {Break} other {Work}}, round {round, number}",
-    "phaseGoal": "{phase, select, break {The {monster} attacks everyone for {attack, number} when the break ends.} other {Do tasks to kill the {monster} before the break ends.}}",
+    "phaseGoal": "{phase, select, break {The {monster} attacks everyone for {attack, number} when the break ends.} other {Complete subgoals to kill the {monster} before the break ends.}}",
     "hostedBy": "Hosted by {host}",
     "youHost": "You are the host",
     "invite": "Invite",
@@ -974,7 +975,7 @@
     "newFighters": "New fighters",
     "newFightersHint": "Let people join with the link or code.",
     "streamView": "Stream view",
-    "streamViewHint": "Shows no tasks, gold, or potions.",
+    "streamViewHint": "Shows no subgoals, gold, or potions.",
     "openStream": "Open",
     "openStreamNamed": "Open stream view",
     "removeSomeone": "Remove someone",
@@ -1062,7 +1063,7 @@
       "healing": "Restores {health, number} health to you or a party member.",
       "resurrection": "Returns you or a party member at {health, number} health."
     },
-    "goldChance": "Each time you do a task, it has a 1 in {oneIn, number} chance to drop {least, number} to {most, number} gold.",
+    "goldChance": "Each time you complete a subgoal, it has a 1 in {oneIn, number} chance to drop {least, number} to {most, number} gold.",
     "buy": "Buy",
     "buyNamed": "Buy a {potion}",
     "bought": {
@@ -1082,33 +1083,33 @@
     "goToGoal": "Open in its goal"
   },
   "taskWords": {
-    "task": "Task",
-    "taskCount": "{count, plural, one {# one-off task} other {# one-off tasks}}",
-    "taskAdded": "Task added.",
-    "taskEdited": "Task edited.",
-    "taskRemoved": "Task removed.",
-    "taskSplit": "Task split into {count, plural, one {# task} other {# tasks}}.",
-    "addTask": "Add task",
-    "editTask": "Edit task",
-    "removeTask": "Remove task",
+    "task": "Subgoal",
+    "taskCount": "{count, plural, one {# one-off subgoal} other {# one-off subgoals}}",
+    "taskAdded": "Subgoal added.",
+    "taskEdited": "Subgoal edited.",
+    "taskRemoved": "Subgoal removed.",
+    "taskSplit": "Subgoal split into {count, plural, one {# subgoal} other {# subgoals}}.",
+    "addTask": "Add subgoal",
+    "editTask": "Edit subgoal",
+    "removeTask": "Remove subgoal",
     "passageSize": "{count, number} open",
     "split": {
-      "title": "Split task",
-      "description": "Write each part as its own task. The parts replace this task in the same place.",
-      "original": "This task",
-      "parts": "New tasks",
-      "part": "Task {number, number}",
-      "removePart": "Remove task {number, number}",
-      "addPart": "Add another task",
-      "pasteHint": "Paste several lines to make a task from each.",
-      "notAdded": "{count, plural, one {1 pasted line wasn’t added.} other {# pasted lines weren’t added.}} You can split a task into at most {max, number} tasks.",
-      "submit": "Split into {count, plural, one {# task} other {# tasks}}"
+      "title": "Split subgoal",
+      "description": "Write each part as its own subgoal. The parts replace this subgoal in the same place.",
+      "original": "This subgoal",
+      "parts": "New subgoals",
+      "part": "Subgoal {number, number}",
+      "removePart": "Remove subgoal {number, number}",
+      "addPart": "Add another subgoal",
+      "pasteHint": "Paste several lines to make a subgoal from each.",
+      "notAdded": "{count, plural, one {1 pasted line wasn’t added.} other {# pasted lines weren’t added.}} You can split a subgoal into at most {max, number} subgoals.",
+      "submit": "Split into {count, plural, one {# subgoal} other {# subgoals}}"
     },
     "move": {
-      "title": "Move task",
-      "menu": "Move task…",
-      "description": "Choose a goal. The task goes to the end of One-off there.",
-      "original": "This task"
+      "title": "Move subgoal",
+      "menu": "Move subgoal…",
+      "description": "Choose a goal. The subgoal goes to the end of One-off there.",
+      "original": "This subgoal"
     }
   },
   "timer": {
@@ -1159,33 +1160,33 @@
     "wholeHours": "{minutes, plural, one {# minute} other {# minutes}} ({hours, plural, one {# hour} other {# hours}})"
   },
   "habitWords": {
-    "task": "Task",
-    "taskCount": "{count, plural, one {# repeatable task} other {# repeatable tasks}}",
-    "taskAdded": "Task added.",
-    "taskEdited": "Task edited.",
-    "taskRemoved": "Task removed.",
-    "taskSplit": "Task split into {count, plural, one {# task} other {# tasks}}.",
-    "addTask": "Add repeatable task",
-    "editTask": "Edit task",
-    "removeTask": "Remove task",
-    "passageSize": "{count, plural, one {# task} other {# tasks}}",
+    "task": "Subgoal",
+    "taskCount": "{count, plural, one {# repeatable subgoal} other {# repeatable subgoals}}",
+    "taskAdded": "Subgoal added.",
+    "taskEdited": "Subgoal edited.",
+    "taskRemoved": "Subgoal removed.",
+    "taskSplit": "Subgoal split into {count, plural, one {# subgoal} other {# subgoals}}.",
+    "addTask": "Add repeatable subgoal",
+    "editTask": "Edit subgoal",
+    "removeTask": "Remove subgoal",
+    "passageSize": "{count, plural, one {# subgoal} other {# subgoals}}",
     "split": {
-      "title": "Split task",
-      "description": "Write each part as its own task. The parts replace this task in the same place.",
-      "original": "This task",
-      "parts": "New tasks",
-      "part": "Task {number, number}",
-      "removePart": "Remove task {number, number}",
-      "addPart": "Add another task",
-      "pasteHint": "Paste several lines to make a task from each.",
-      "notAdded": "{count, plural, one {1 pasted line wasn’t added.} other {# pasted lines weren’t added.}} You can split a task into at most {max, number} tasks.",
-      "submit": "Split into {count, plural, one {# task} other {# tasks}}"
+      "title": "Split subgoal",
+      "description": "Write each part as its own subgoal. The parts replace this subgoal in the same place.",
+      "original": "This subgoal",
+      "parts": "New subgoals",
+      "part": "Subgoal {number, number}",
+      "removePart": "Remove subgoal {number, number}",
+      "addPart": "Add another subgoal",
+      "pasteHint": "Paste several lines to make a subgoal from each.",
+      "notAdded": "{count, plural, one {1 pasted line wasn’t added.} other {# pasted lines weren’t added.}} You can split a subgoal into at most {max, number} subgoals.",
+      "submit": "Split into {count, plural, one {# subgoal} other {# subgoals}}"
     },
     "move": {
-      "title": "Move task",
-      "menu": "Move task…",
-      "description": "Choose a goal. The task goes to the end of Repeatable there.",
-      "original": "This task"
+      "title": "Move subgoal",
+      "menu": "Move subgoal…",
+      "description": "Choose a goal. The subgoal goes to the end of Repeatable there.",
+      "original": "This subgoal"
     }
   },
   "partMove": {
@@ -1213,7 +1214,7 @@
       "weekly": "You’ve reached your aim for this week. You can still add another time.",
       "monthly": "You’ve reached your aim for this month. You can still add another time."
     },
-    "otherDay": "{weekday} isn’t one of its days, but you can still do it.",
+    "otherDay": "It isn’t in your Menu on {weekday}, but you can still do it.",
     "doneToday": "You’ve done it today. It’s due again on its next day.",
     "stillDue": "{weekday} is one of its days, and you haven’t reached your aim yet.",
     "everyTime": "Every time earns experience, deals damage and can drop gold, even past your aim.",
@@ -1221,7 +1222,6 @@
   },
   "schedule": {
     "heading": "Schedule",
-    "possibleDays": "Possible days",
     "menuDays": "Days in your Menu",
     "aimField": "How often you’re aiming for",
     "aimHeading": "Aim",
@@ -1250,15 +1250,9 @@
       "monthly": "{times, number} this month"
     },
     "never": "It never shows in your Menu. You can still open it from its goal.",
-    "neverDue": "It stays in your Menu, but it’s never due.",
     "everyDay": "any day",
     "shows": "Shows in your Menu on {days}, until {until}.",
-    "due": "Due on {days}, until {until}. It stays in your Menu on other days too.",
-    "untilAim": {
-      "daily": "you’ve done it {times, plural, one {once} other {# times}} that day",
-      "weekly": "you’ve done it {times, plural, one {once} other {# times}} that week",
-      "monthly": "you’ve done it {times, plural, one {once} other {# times}} that month"
-    },
+    "showsHabit": "Shows in your Menu on {days}, even after you reach your aim.",
     "until": {
       "task": "you check it off",
       "essay": "you write in it that day"
