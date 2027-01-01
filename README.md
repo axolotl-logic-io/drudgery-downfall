@@ -47,7 +47,7 @@ To run one group of tests, name its Vitest project: `node`, `shell`, `server`, `
 
 ## Run other commands
 
-The npm scripts are only `dev`, `build`, `lint`, and `test`. Run everything else with `npx`, from any folder in the checkout. For example, `npx storybook dev` shows the stories, and `npx biome format --write` formats the code.
+The npm scripts are only `dev`, `build`, `storybook`, `lint`, and `test`. `npm run storybook` shows the stories. Run everything else with `npx`, from any folder in the checkout. For example, `npx biome format --write` formats the code.
 
 `tools/` holds the repository's own programs, such as `drudgery-db`. Most are symbolic links to their code. `npx` runs their current code, so a change to the code needs no install. To add a program, or to use one that somebody else added:
 
