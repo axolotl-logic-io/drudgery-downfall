@@ -6,7 +6,7 @@ import {
   outboxEntriesTo,
 } from "#tests/shared/outbox-files-test-kit.ts";
 
-const SIGN_IN_LINK = /https?:\/\/\S+\/login\/link\?token=[\w-]+(?:&next=[\w%-]+)?/u;
+const SIGN_IN_LINK = /https?:\/\/\S+\/login\/link\?token=[\w-]+(?:&(?:kind|next)=[\w%-]+)*/u;
 
 async function waitForOutbox<Entry>(
   read: (address: string) => Promise<Entry[]>,

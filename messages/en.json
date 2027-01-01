@@ -665,8 +665,10 @@
     "continue": "Continue",
     "continueFailed": "You couldn’t be signed in. Try again.",
     "signupIntro": "Enter your name to finish creating your account.",
-    "expired": "This link has expired or no longer works.",
-    "expiredNext": "A sign-in link works once, for {minutes, number} minutes, and a goal invitation link works once, for {days, number} days. If your invitation is still pending, it’s waiting at the top of the <goals>Goals page</goals>.",
+    "expiredSignIn": "This sign-in link has expired or no longer works.",
+    "expiredSignInNext": "A sign-in link works once, for {minutes, number} minutes.",
+    "expiredInvitation": "This invitation link has expired or no longer works.",
+    "expiredInvitationNext": "A goal invitation link works once, for {days, number} days. If your invitation is still pending, it’s waiting at the top of the <goals>Goals page</goals>.",
     "signIn": "Sign in",
     "openHome": "Open Home"
   },

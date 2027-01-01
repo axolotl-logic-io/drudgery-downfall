@@ -215,6 +215,11 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
       path: fixedPath(`/login/link?token=${UNKNOWN_TOKEN}`),
       isSignedOut: true,
     },
+    {
+      name: "Unknown invitation link",
+      path: fixedPath(`/login/link?token=${UNKNOWN_TOKEN}&kind=invitation`),
+      isSignedOut: true,
+    },
   ],
   "settings/page.tsx": [{ name: "Settings", path: fixedPath("/settings") }],
   "signup/page.tsx": [
