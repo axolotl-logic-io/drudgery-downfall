@@ -14,6 +14,7 @@ import {
   zoteroPassages,
   zoteroReferences,
 } from "@/server/shared/db/tables/zotero.ts";
+import { LIST_PASSAGE_KINDS, PASSAGE_KINDS } from "@/shared/constants/passages.ts";
 
 /** One user, or the column that holds each user of a statement about several. */
 type UserRef = UserId | SQL<UserId>;
@@ -48,12 +49,17 @@ function goalPendingFor(invitee: UserId): SQL {
   );
 }
 
+/** The database can also hold kinds that the site no longer shows. */
+function isShownKind(): SQL {
+  return inArray(passages.type, [...PASSAGE_KINDS]);
+}
+
 function passageOpenTo(user: UserId): SQL {
-  return inArray(passages.goalId, openGoalIds(user));
+  return sql`(${inArray(passages.goalId, openGoalIds(user))} and ${isShownKind()})`;
 }
 
 function passageOwnedBy(owner: UserId): SQL {
-  return inArray(passages.goalId, ownedGoalIds(owner));
+  return sql`(${inArray(passages.goalId, ownedGoalIds(owner))} and ${isShownKind()})`;
 }
 
 function zoteroPassageOpenTo(user: UserId): SQL {
@@ -80,8 +86,21 @@ function zoteroAuthorizationOwnedBy(owner: UserId): SQL {
   return eq(zoteroAuthorizations.userId, owner);
 }
 
+/** Whether a task is in a list that the site shows. */
+function isInShownList(): SQL {
+  return inArray(
+    tasks.passageId,
+    new QueryBuilder()
+      .select({ id: passages.id })
+      .from(passages)
+      .where(
+        and(eq(passages.goalId, tasks.goalId), inArray(passages.type, [...LIST_PASSAGE_KINDS])),
+      ),
+  );
+}
+
 function taskOpenTo(user: UserId): SQL {
-  return inArray(tasks.goalId, openGoalIds(user));
+  return sql`(${inArray(tasks.goalId, openGoalIds(user))} and ${isInShownList()})`;
 }
 
 function tallyDayOpenTo(user: UserId): SQL {
@@ -136,6 +155,8 @@ export {
   goalOpenTo,
   goalOwnedBy,
   goalPendingFor,
+  isInShownList,
+  isShownKind,
   labelOpenTo,
   ownedGoalIds,
   passageChangeOpenTo,
