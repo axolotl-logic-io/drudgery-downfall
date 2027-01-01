@@ -1,135 +1,248 @@
 import { describe, expect, test } from "vitest";
-import { sampleTrackedTask } from "#tests/runners/vitest/shared/tracked-task-test-kit.ts";
-import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
-import type { OneOffTask } from "@/domain/features/inbox/inbox-task.ts";
-import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
-import { TASK_ID } from "@/domain/features/passages/task.ts";
-import type { StreakGrimoire } from "@/domain/features/streaks/streak-grimoire.ts";
-import type { Cadence, TrackedTask } from "@/domain/features/streaks/streaks.ts";
-import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
-import { awakeTasks, inboxTasks, withInboxChange } from "@/rules/features/inbox/inbox.ts";
+import {
+  sampleGoalId,
+  samplePassageId,
+  sampleTaskId,
+} from "#tests/runners/vitest/shared/id-test-kit.ts";
+import {
+  EMPTY_HOME,
+  type HomeSample,
+  sampleHomeGoal,
+  sampleHomePart,
+  sampleHomeTask,
+  sampleRecord,
+} from "#tests/shared/home-test-kit.ts";
+import { samplePassage } from "#tests/shared/passage-test-kit.ts";
+import type { HomeTask } from "@/domain/features/home/home-items.ts";
+import type { InboxItem } from "@/domain/features/inbox/inbox-item.ts";
+import { awakeItems, inboxItems, withInboxChange } from "@/rules/features/inbox/inbox.ts";
 
-const READ_NUMBER = 3;
-const THESIS = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000901");
-const LIFE = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000902");
-const TASKS = samplePassage({
-  id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000921"),
-  name: "Tasks",
-});
+// A Wednesday.
+const TODAY = "2026-12-23";
+const TUESDAY = 2;
+const WEDNESDAY = 3;
+const THURSDAY = 4;
+const THESIS = sampleHomeGoal({ id: sampleGoalId(), name: "Thesis", today: TODAY });
+const LIFE = sampleHomeGoal({ id: sampleGoalId(), name: "Life", today: TODAY });
+const HABITS = samplePassage({ id: samplePassageId(), name: null, type: "habit" });
+const TASKS = samplePassage({ id: samplePassageId(), name: null, type: "task" });
+const TALLIES = samplePassage({ id: samplePassageId(), name: null, type: "tally" });
 
-function tracked(number: number, text: string, cadence: Cadence, isDone = false): TrackedTask {
-  return sampleTrackedTask({
-    number,
+function habit(text: string, values?: Partial<HomeTask>): HomeTask {
+  return sampleHomeTask({
+    goalId: THESIS.id,
+    id: sampleTaskId(),
     text,
-    cadence,
-    done: isDone,
-    createdAt: new Date("2026-01-01T00:00:00Z"),
+    passage: HABITS,
+    ...values,
   });
 }
 
-function grimoire(id: typeof THESIS, name: string, tasks: readonly TrackedTask[]): StreakGrimoire {
-  return {
-    grimoire: { id, name },
-    history: { today: "2026-12-23", timeZone: "UTC", checkOffs: [] },
-    tasks,
-  };
+function task(text: string, values?: Partial<HomeTask>): HomeTask {
+  return habit(text, { passage: TASKS, recurring: false, recurringSince: null, ...values });
 }
 
-const GRIMOIRES: readonly StreakGrimoire[] = [
-  grimoire(THESIS, "Thesis", [
-    tracked(1, "Back up", "monthly"),
-    tracked(2, "Write", "daily"),
-    tracked(READ_NUMBER, "Read", "daily", true),
-  ]),
-  grimoire(LIFE, "Life", [tracked(1, "Call Mum", "weekly"), tracked(2, "Walk", "daily")]),
-];
-const ONE_OFFS: readonly OneOffTask[] = [
-  {
-    ...sampleTask({
-      id: TASK_ID.parse("00000000-0000-4000-8000-000000000911"),
-      text: "Renew passport",
-    }),
-    taskNumber: READ_NUMBER,
-    passage: TASKS,
-    grimoire: { id: LIFE, name: "Life" },
-  },
-];
-const HOME: Parameters<typeof inboxTasks>[0] = {
-  streaks: GRIMOIRES,
-  oneOffs: ONE_OFFS,
-  snoozes: [],
-  usualPlaces: [],
+const WRITE = habit("Write");
+const WALK = habit("Walk", { goalId: LIFE.id });
+const PASSPORT = task("Renew passport", { goalId: LIFE.id });
+const PAGES = task("Pages", { passage: TALLIES });
+const RIVERS = sampleHomePart({
+  goalId: THESIS.id,
+  id: samplePassageId(),
+  name: "Rivers",
+  type: "essay",
+});
+const READING = sampleHomePart({
+  goalId: THESIS.id,
+  id: samplePassageId(),
+  name: "Reading",
+  type: "zotero-collection",
+});
+const HOME: HomeSample = {
+  ...EMPTY_HOME,
+  goals: [THESIS, LIFE],
+  tasks: [PAGES, PASSPORT, WRITE, WALK],
+  parts: [READING, RIVERS],
 };
-const PASSPORT = { grimoireId: LIFE, number: READ_NUMBER } as const;
-const WALK = { grimoireId: LIFE, number: 2 } as const;
 
-function texts(tasks: ReturnType<typeof inboxTasks>): readonly string[] {
-  return tasks.map(({ text }) => text);
+function nameOf(item: InboxItem): string {
+  return "task" in item ? item.task.text : (item.passage.name ?? "");
 }
 
-describe("the Inbox", () => {
-  test("lists what isn't checked off: daily, weekly, monthly, then one-off tasks", () => {
-    expect(texts(inboxTasks(HOME))).toStrictEqual([
+function names(home: Partial<HomeSample>): readonly string[] {
+  return inboxItems({ ...EMPTY_HOME, goals: [THESIS, LIFE], ...home }).map(nameOf);
+}
+
+describe("what the Inbox lists", () => {
+  test("habits, then tasks, essays, Zotero lists and tallies, from every goal", () => {
+    expect(names(HOME)).toStrictEqual([
       "Write",
       "Walk",
-      "Call Mum",
-      "Back up",
       "Renew passport",
+      "Rivers",
+      "Reading",
+      "Pages",
     ]);
   });
 
-  test("puts recurring tasks with a usual place first, whatever their cadence, and one-off tasks last", () => {
-    const backUp = tracked(1, "Back up", "monthly");
-    const write = tracked(2, "Write", "daily");
-    const callMum = tracked(READ_NUMBER, "Call Mum", "weekly");
-    const tasks = inboxTasks({
-      ...HOME,
-      streaks: [grimoire(THESIS, "Thesis", [write, callMum, backUp])],
-      usualPlaces: [
-        { id: callMum.id, earliness: 0 },
-        { id: backUp.id, earliness: 1 },
-      ],
-    });
+  test("the habits that someone usually does first come first", () => {
+    expect(
+      names({
+        ...HOME,
+        parts: [],
+        usualPlaces: [
+          { id: WRITE.id, earliness: 0 },
+          { id: WALK.id, earliness: 1 },
+        ],
+      }),
+    ).toStrictEqual(["Walk", "Write", "Renew passport", "Pages"]);
+  });
+});
 
-    expect(texts(tasks)).toStrictEqual(["Back up", "Call Mum", "Write", "Renew passport"]);
+describe("when a habit is in the Inbox", () => {
+  test.for<{
+    readonly name: string;
+    readonly values: Partial<HomeTask>;
+    readonly done: string;
+    readonly isListed: boolean;
+  }>([
+    { name: "its day has come", values: { days: [WEDNESDAY] }, done: "", isListed: true },
+    { name: "today isn't its day", values: { days: [THURSDAY] }, done: "", isListed: false },
+    { name: "its aim for today is met", values: {}, done: "x", isListed: false },
+    { name: "its aim for today isn't met", values: { aimTimes: 2 }, done: "x", isListed: true },
+    {
+      name: "it was done today and is for the week",
+      values: { cadence: "weekly", aimTimes: 3 },
+      done: "x",
+      isListed: false,
+    },
+    {
+      name: "the week needs more times",
+      values: { cadence: "weekly", aimTimes: 3 },
+      done: "xx.",
+      isListed: true,
+    },
+    {
+      name: "the week's aim is met",
+      values: { cadence: "weekly", aimTimes: 2 },
+      done: "xx.",
+      isListed: false,
+    },
+    {
+      name: "only last week met its aim",
+      values: { cadence: "weekly" },
+      done: "x...",
+      isListed: true,
+    },
+    {
+      name: "the month's aim is met",
+      values: { cadence: "monthly" },
+      done: "x...............",
+      isListed: false,
+    },
+  ])("$name: $isListed", ({ values, done, isListed }) => {
+    const item = habit("Write", values);
+
+    expect(names({ tasks: [item], records: [sampleRecord(item.id, done)] })).toStrictEqual(
+      isListed ? ["Write"] : [],
+    );
+  });
+});
+
+describe("when another item is in the Inbox", () => {
+  const monday = new Date("2026-12-21T12:00:00Z");
+
+  test.for<{
+    readonly name: string;
+    readonly values: Partial<HomeTask>;
+    readonly isListed: boolean;
+  }>([
+    { name: "its day is today", values: { days: [WEDNESDAY] }, isListed: true },
+    { name: "its day passed without it", values: { days: [TUESDAY] }, isListed: true },
+    { name: "its day is still to come", values: { days: [THURSDAY] }, isListed: false },
+    {
+      name: "its day was chosen after that day passed",
+      values: { days: [TUESDAY], scheduledSince: new Date("2026-12-23T08:00:00Z") },
+      isListed: false,
+    },
+    { name: "it has no day", values: { days: [] }, isListed: false },
+    { name: "it is done", values: { checkedOff: true, checkedOffOn: TODAY }, isListed: false },
+  ])("a task, when $name: $isListed", ({ values, isListed }) => {
+    const item = task("Renew passport", { createdAt: monday, ...values });
+
+    expect(names({ tasks: [item] })).toStrictEqual(isListed ? ["Renew passport"] : []);
   });
 
-  test("hides only the snoozed task, not another grimoire's with its number", () => {
-    expect(texts(awakeTasks(inboxTasks({ ...HOME, snoozes: [WALK] })))).toStrictEqual([
+  test("a tally, an essay and a list leave once they have activity today", () => {
+    const today = [PAGES.id, RIVERS.id, READING.id].map((id) => sampleRecord(id, "x"));
+    const yesterday = [PAGES.id, RIVERS.id, READING.id].map((id) => sampleRecord(id, "x."));
+    const items = { tasks: [PAGES], parts: [RIVERS, READING] };
+
+    expect(names({ ...items, records: today })).toStrictEqual([]);
+    expect(names({ ...items, records: yesterday })).toStrictEqual(["Rivers", "Reading", "Pages"]);
+  });
+
+  test("a tally, an essay and a list are there only on their days", () => {
+    const days = [TUESDAY];
+
+    expect(
+      names({
+        tasks: [{ ...PAGES, days }],
+        parts: [
+          { ...RIVERS, days },
+          { ...READING, days: [] },
+        ],
+      }),
+    ).toStrictEqual([]);
+  });
+});
+
+describe("changes in the Inbox", () => {
+  const items = inboxItems(HOME);
+
+  test("a snooze hides only its item", () => {
+    const snoozed = inboxItems({ ...HOME, snoozes: [{ id: WALK.id }, { id: RIVERS.id }] });
+
+    expect(awakeItems(snoozed).map(nameOf)).toStrictEqual([
       "Write",
-      "Call Mum",
-      "Back up",
       "Renew passport",
+      "Reading",
+      "Pages",
     ]);
   });
 
-  test("hides a snoozed one-off task", () => {
-    const tasks = inboxTasks({ ...HOME, snoozes: [PASSPORT] });
-
-    expect(texts(awakeTasks(tasks))).toStrictEqual(["Write", "Walk", "Call Mum", "Back up"]);
-  });
-
-  test("a snooze hides a task until it is ended, alone or with every other", () => {
-    const tasks = inboxTasks(HOME);
-    const snoozed = withInboxChange(tasks, {
+  test("a snooze lasts until it is ended, alone or with every other", () => {
+    const snoozed = withInboxChange(items, {
       kind: "snooze",
-      ...WALK,
+      goalId: LIFE.id,
+      id: WALK.id,
       snoozed: true,
     });
 
-    expect(texts(awakeTasks(snoozed))).not.toContain("Walk");
-    expect(withInboxChange(snoozed, { kind: "snooze", ...WALK, snoozed: false })).toStrictEqual(
-      tasks,
-    );
-    expect(withInboxChange(snoozed, { kind: "unsnooze-all" })).toStrictEqual(tasks);
+    expect(awakeItems(snoozed).map(nameOf)).not.toContain("Walk");
+    expect(
+      withInboxChange(snoozed, { kind: "snooze", goalId: LIFE.id, id: WALK.id, snoozed: false }),
+    ).toStrictEqual(items);
+    expect(withInboxChange(snoozed, { kind: "unsnooze-all" })).toStrictEqual(items);
   });
 
-  test("a task checked off leaves", () => {
-    const left = withInboxChange(inboxTasks(HOME), {
-      kind: "check-off",
-      ...WALK,
+  test("a task that is done leaves, and so does a habit once its aim is met", () => {
+    const left = withInboxChange(withInboxChange(items, { kind: "done", id: WALK.id }), {
+      kind: "done",
+      id: PASSPORT.id,
     });
 
-    expect(texts(left)).toStrictEqual(["Write", "Call Mum", "Back up", "Renew passport"]);
+    expect(left.map(nameOf)).toStrictEqual(["Write", "Rivers", "Reading", "Pages"]);
+  });
+
+  test("a habit that needs more times today stays, with its new count", () => {
+    const twice = { ...WRITE, aimTimes: 2 };
+    const once = withInboxChange(inboxItems({ ...HOME, tasks: [twice], parts: [] }), {
+      kind: "done",
+      id: twice.id,
+    });
+
+    expect(once).toMatchObject([{ id: twice.id, task: { timesToday: 1, timesInPeriod: 1 } }]);
+    expect(withInboxChange(once, { kind: "done", id: twice.id })).toStrictEqual([]);
   });
 });

@@ -15,8 +15,8 @@ import { steerZotero } from "#tests/shared/zotero/fake-zotero-test-kit.ts";
 import {
   bookBib,
   connectZotero,
-  type ZoteroGrimoire,
-  zoteroGrimoire,
+  type ZoteroGoal,
+  zoteroGoal,
   zoteroUsername,
 } from "#tests/shared/zotero/zotero-test-kit.ts";
 import {
@@ -26,7 +26,7 @@ import {
 } from "@/actions/features/zotero/zotero-actions.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import { ZOTERO_REFERENCE_ID, type ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
 import {
   actionRows,
@@ -41,13 +41,13 @@ import {
   signedOutCount,
 } from "./action-rows-test-kit.ts";
 
-interface List extends ZoteroGrimoire {
+interface List extends ZoteroGoal {
   readonly austen: ZoteroReferenceId;
   readonly zola: ZoteroReferenceId;
 }
 
 async function list(isCheckable = true): Promise<List> {
-  const grimoire = await zoteroGrimoire(await testUser(), {
+  const goal = await zoteroGoal(await testUser(), {
     items: [
       { bib: bookBib("Austen, Jane", `${MARK} One`) },
       { bib: bookBib("Zola, Émile", `${MARK} Two`) },
@@ -55,10 +55,10 @@ async function list(isCheckable = true): Promise<List> {
     checkable: isCheckable,
     collection: MARK,
   });
-  const { id: austen } = await referenceBy(grimoire, "Austen");
-  const { id: zola } = await referenceBy(grimoire, "Zola");
-  await signIn(grimoire.owner);
-  return { ...grimoire, austen, zola };
+  const { id: austen } = await referenceBy(goal, "Austen");
+  const { id: zola } = await referenceBy(goal, "Zola");
+  await signIn(goal.owner);
+  return { ...goal, austen, zola };
 }
 
 type Change = Parameters<typeof changeZoteroReferenceAction>[0]["change"];
@@ -97,22 +97,22 @@ const CHANGES: readonly (readonly [
 describe(changeZoteroReferenceAction, () => {
   test.for(CHANGES)("records the %s", async ([, expected, change]) => {
     const here = await list();
-    const { owner, grimoireId, passageId } = here;
+    const { owner, goalId, passageId } = here;
 
     await expect(
       rowOf(owner.id, () =>
-        changeZoteroReferenceAction({ grimoireId, passageId, change: change(here) }),
+        changeZoteroReferenceAction({ goalId, passageId, change: change(here) }),
       ),
-    ).resolves.toMatchObject({ ...expected, grimoireId, passageId });
+    ).resolves.toMatchObject({ ...expected, goalId, passageId });
   });
 
   test("records a checkmark on a list without them", async () => {
-    const { owner, grimoireId, passageId, austen } = await list(false);
+    const { owner, goalId, passageId, austen } = await list(false);
 
     await expect(
       rowOf(owner.id, () =>
         changeZoteroReferenceAction({
-          grimoireId,
+          goalId,
           passageId,
           change: {
             kind: "mark",
@@ -157,20 +157,20 @@ describe(syncZoteroPassageAction, () => {
     ],
   ] as const)("records $0.outcome $0.reason", async ([expected, prepare]) => {
     const here = await list();
-    const { owner, grimoireId, passageId } = here;
+    const { owner, goalId, passageId } = here;
     spyOnErrorLog();
     await prepare(here);
 
     await expect(
-      rowOf(owner.id, () => syncZoteroPassageAction({ grimoireId, passageId })),
-    ).resolves.toMatchObject({ ...expected, grimoireId, passageId });
+      rowOf(owner.id, () => syncZoteroPassageAction({ goalId, passageId })),
+    ).resolves.toMatchObject({ ...expected, goalId, passageId });
   });
 
   test("records a sync that waits for another", async () => {
     const here = await list();
-    const { owner, grimoireId, passageId } = here;
+    const { owner, goalId, passageId } = here;
     const { running, release } = await heldSync(here);
-    await syncZoteroPassageAction({ grimoireId, passageId });
+    await syncZoteroPassageAction({ goalId, passageId });
     await release();
     await running;
 
@@ -181,12 +181,12 @@ describe(syncZoteroPassageAction, () => {
 });
 
 describe("a Zotero list's buttons", () => {
-  test("removing records the grimoire that is left", async () => {
-    const { owner, grimoireId, passageId } = await list();
-    await settled(() => removeZoteroPassageAction({ grimoireId, passageId }));
-    await removeZoteroPassageAction({ grimoireId, passageId });
+  test("removing records the goal that is left", async () => {
+    const { owner, goalId, passageId } = await list();
+    await settled(() => removeZoteroPassageAction({ goalId, passageId }));
+    await removeZoteroPassageAction({ goalId, passageId });
 
-    const left = { grimoireId, passageId: null };
+    const left = { goalId, passageId: null };
 
     await expect(actionRows(owner.id)).resolves.toMatchObject([
       { ...saved("zotero.remove-list"), ...left },
@@ -199,7 +199,7 @@ describe("a Zotero list's buttons", () => {
     ["zotero.remove-list", removeZoteroPassageAction],
     [
       "zotero.mark-reference",
-      (place: { grimoireId: GrimoireId; passageId: PassageId }): Promise<unknown> =>
+      (place: { goalId: GoalId; passageId: PassageId }): Promise<unknown> =>
         changeZoteroReferenceAction({
           ...place,
           change: {
@@ -212,17 +212,17 @@ describe("a Zotero list's buttons", () => {
   ] as const)(
     "%s records an ID that isn't one and a failure, and no row for someone who is signed out",
     async ([action, act]) => {
-      const { owner, grimoireId, passageId } = await list();
-      await act(sentRequest({ grimoireId, passageId: MARK }));
+      const { owner, goalId, passageId } = await list();
+      await act(sentRequest({ goalId, passageId: MARK }));
       await failNextWrite();
-      await act({ grimoireId, passageId });
+      await act({ goalId, passageId });
       const before = await signedOutCount(action);
       forgetSessionCookie();
-      await settled(() => act({ grimoireId, passageId }));
+      await settled(() => act({ goalId, passageId }));
 
       await expect(actionRows(owner.id)).resolves.toMatchObject([
-        { ...refused(action, "invalid-input"), grimoireId, passageId: null },
-        { ...failed(action), grimoireId, passageId },
+        { ...refused(action, "invalid-input"), goalId, passageId: null },
+        { ...failed(action), goalId, passageId },
       ]);
       await expect(signedOutCount(action)).resolves.toBeGreaterThan(before);
     },

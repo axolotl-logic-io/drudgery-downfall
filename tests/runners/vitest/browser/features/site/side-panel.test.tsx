@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { beforeEach, describe, expect, onTestFinished, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
+import { FOX_GOAL } from "#tests/runners/vitest/browser/shared/goal-samples.ts";
 import { inPageFrame } from "#tests/runners/vitest/browser/shared/page-frame-test-kit.tsx";
 import { essayPanel } from "#tests/runners/vitest/browser/shared/parts/essay-panel/browser.ts";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
@@ -25,11 +25,11 @@ import { TrailBand } from "@/web/features/site/trail-band.tsx";
 
 const OVERVIEW_TEXT = "Overview";
 
-const GRIMOIRE_TITLE = "Fox grimoire";
-const GRIMOIRE_TRAIL: readonly Breadcrumb[] = [{ label: GRIMOIRE_TITLE }];
+const GOAL_TITLE = "Fox goal";
+const GOAL_TRAIL: readonly Breadcrumb[] = [{ label: GOAL_TITLE }];
 
 const ESSAY = {
-  address: { grimoireId: FOX_GRIMOIRE.id, essayId: samplePassageId() },
+  address: { goalId: FOX_GOAL.id, essayId: samplePassageId() },
   view: {
     count: 0,
     wordGoal: null,
@@ -48,7 +48,7 @@ function essayFrame(): JSX.Element {
       <PageHeader
         panel={VISITOR_PANEL}
         showTimerPanel={false}
-        trail={<TrailBand items={GRIMOIRE_TRAIL} />}
+        trail={<TrailBand items={GOAL_TRAIL} />}
       />
       {inPageFrame(
         <EssayPanel {...ESSAY}>
@@ -62,7 +62,7 @@ function essayFrame(): JSX.Element {
 function timerFrame(): JSX.Element {
   return (
     <HeaderPanelProvider>
-      <PageHeader panel={VISITOR_PANEL} trail={<TrailBand items={GRIMOIRE_TRAIL} />} />
+      <PageHeader panel={VISITOR_PANEL} trail={<TrailBand items={GOAL_TRAIL} />} />
       {inPageFrame(<p>{OVERVIEW_TEXT}</p>)}
     </HeaderPanelProvider>
   );

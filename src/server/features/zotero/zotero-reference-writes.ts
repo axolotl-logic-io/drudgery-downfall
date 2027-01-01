@@ -3,7 +3,8 @@ import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
-import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
+import { databaseInstant } from "@/server/shared/db/database-clock.ts";
+import type { PassageAddress } from "@/server/shared/db/goal-write-lock.ts";
 import { zoteroPassageOpenTo, zoteroReferenceOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { saveChange, type WriteResult } from "@/server/shared/db/save-change.ts";
 import { zoteroPassages, zoteroReferences } from "@/server/shared/db/tables/zotero.ts";
@@ -14,10 +15,10 @@ interface ReferenceAddress extends PassageAddress {
 
 function editZoteroReference(
   user: UserId,
-  { grimoireId, passageId, referenceId }: ReferenceAddress,
+  { goalId, passageId, referenceId }: ReferenceAddress,
   edit: { readonly checked?: boolean; readonly buried?: boolean },
 ): Promise<WriteResult<"unchanged" | "missing" | "closed">> {
-  const changed = { grimoires: [grimoireId] };
+  const changed = { goals: [goalId] };
   return saveChange(
     { name: "editZoteroReference", user, changed },
     async (tx): Promise<WriteResult<"unchanged" | "missing" | "closed">> => {
@@ -34,7 +35,7 @@ function editZoteroReference(
           and(
             isReference,
             eq(zoteroPassages.passageId, passageId),
-            eq(zoteroPassages.grimoireId, grimoireId),
+            eq(zoteroPassages.goalId, goalId),
             zoteroPassageOpenTo(user),
           ),
         )
@@ -49,7 +50,14 @@ function editZoteroReference(
       if ((edit.checked ?? checked) === checked && (edit.buried ?? buried) === buried) {
         return { kind: "unchanged" };
       }
-      await tx.update(zoteroReferences).set(edit).where(isReference);
+      const isMarkChanged = edit.checked !== undefined && edit.checked !== checked;
+      await tx
+        .update(zoteroReferences)
+        .set({
+          ...edit,
+          ...(isMarkChanged ? { checkedAt: edit.checked ? databaseInstant() : null } : {}),
+        })
+        .where(isReference);
       return { kind: "saved" };
     },
   );
@@ -138,10 +146,10 @@ async function placeReference(
 
 function moveZoteroReference(
   user: UserId,
-  { grimoireId, passageId, referenceId }: ReferenceAddress,
+  { goalId, passageId, referenceId }: ReferenceAddress,
   before: ZoteroReferenceId | undefined,
 ): Promise<WriteResult<"unchanged" | "missing">> {
-  const changed = { grimoires: [grimoireId] };
+  const changed = { goals: [goalId] };
   return saveChange(
     { name: "moveZoteroReference", user, changed },
     async (tx): Promise<WriteResult<"unchanged" | "missing">> => {
@@ -151,7 +159,7 @@ function moveZoteroReference(
         .where(
           and(
             eq(zoteroPassages.passageId, passageId),
-            eq(zoteroPassages.grimoireId, grimoireId),
+            eq(zoteroPassages.goalId, goalId),
             zoteroPassageOpenTo(user),
           ),
         )

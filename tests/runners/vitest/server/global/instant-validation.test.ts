@@ -27,13 +27,13 @@ describe("next dev's instant validation", () => {
   }, async ({ signal }) => {
     const account = await testUser();
     const data = testData(account);
-    const grimoire = await data.grimoire("Open the den");
-    await data.task(grimoire, "Feed the fox");
+    const goal = await data.goal("Open the den");
+    await data.task(goal, "Feed the fox");
     const pages = [
       { path: "/", content: t("home.widgets.vitals.name") },
-      { path: `/grimoires/${grimoire.id}`, content: grimoire.name },
-      { path: "/grimoires", content: grimoire.name },
-      { path: "/grimoires?q=fox", content: HIGHLIGHTED_FOX },
+      { path: `/goals/${goal.id}`, content: goal.name },
+      { path: "/goals", content: goal.name },
+      { path: "/goals?q=fox", content: HIGHLIGHTED_FOX },
       { path: "/badlands", content: t("fights.badlands") },
     ];
     const session = await newSessionCookie(account.id);

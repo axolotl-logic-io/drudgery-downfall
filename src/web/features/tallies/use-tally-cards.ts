@@ -12,10 +12,10 @@ import type {
   SavedTallyDay,
   Tally,
   TallyChange,
-  TallyGrimoire,
+  TallyGoal,
 } from "@/domain/features/tallies/tally.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { withTallyChange } from "@/web/features/tallies/tally.ts";
 import { type ActionNotice, useAction } from "@/web/shared/use-action.ts";
@@ -27,7 +27,7 @@ interface TallyChanges {
 
 interface TallyOf {
   readonly tally: Tally;
-  readonly today: TallyGrimoire["today"];
+  readonly today: TallyGoal["today"];
   readonly changes: TallyChanges;
   readonly busy: boolean;
 }
@@ -38,9 +38,9 @@ interface ShownChange {
 }
 
 function withChange(
-  tallies: TallyGrimoire | undefined,
+  tallies: TallyGoal | undefined,
   { id, change }: ShownChange,
-): TallyGrimoire | undefined {
+): TallyGoal | undefined {
   if (tallies === undefined) {
     return undefined;
   }
@@ -48,21 +48,21 @@ function withChange(
 }
 
 function saveChange(
-  grimoireId: GrimoireId,
+  goalId: GoalId,
   { id, change }: ShownChange,
 ): Promise<ActionResult<SavedTallyDay>> {
   if (change.kind === "increment") {
-    return incrementTallyAction({ grimoireId, id, amount: change.amount });
+    return incrementTallyAction({ goalId, id, amount: change.amount });
   }
   if (change.kind === "undo-increment") {
-    return undoIncrementAction({ grimoireId, id, date: change.date, amount: change.amount });
+    return undoIncrementAction({ goalId, id, date: change.date, amount: change.amount });
   }
-  return setTallyDayAction({ grimoireId, id, date: change.date, total: change.total });
+  return setTallyDayAction({ goalId, id, date: change.date, total: change.total });
 }
 
 function useTallyCards(
-  grimoireId: GrimoireId,
-  tallies: TallyGrimoire | undefined,
+  goalId: GoalId,
+  tallies: TallyGoal | undefined,
   isPassageBusy: boolean,
 ): (task: Task) => TallyOf | undefined {
   const t = useTranslations();
@@ -72,7 +72,7 @@ function useTallyCards(
     request: ShownChange,
     notice: (saved: SavedTallyDay) => ActionNotice,
   ): Promise<boolean> {
-    return send(() => saveChange(grimoireId, request), {
+    return send(() => saveChange(goalId, request), {
       show: () => {
         showChange(request);
       },

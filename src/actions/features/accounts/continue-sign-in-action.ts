@@ -13,10 +13,11 @@ import { recordAction } from "@/server/features/analytics/record-action.ts";
 import { systemNow } from "@/shared/clock.ts";
 import {
   HOME_PATH,
+  NEW_GOAL_PATH,
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_LINK_PATH,
 } from "@/shared/constants/routes.ts";
-import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import { goalPath } from "@/shared/features/goals/goal-path.ts";
 
 async function continueSignInAction(formData: FormData): Promise<ActionProblem> {
   const t = await getTranslations();
@@ -46,12 +47,13 @@ async function continueSignInAction(formData: FormData): Promise<ActionProblem> 
           return redirect(SIGN_IN_LINK_PATH);
         }
         record.by(authentication.userId);
-        record.at({ grimoireId: authentication.grimoireId });
+        record.at({ goalId: authentication.goalId });
         record.saved();
-        if (authentication.grimoireId !== undefined) {
-          return redirect(grimoirePath(authentication.grimoireId));
+        if (authentication.goalId !== undefined) {
+          return redirect(goalPath(authentication.goalId));
         }
-        return redirect(destination ?? HOME_PATH);
+        // A new account has no goals yet, so it starts by making one.
+        return redirect(destination ?? (formData.has("name") ? NEW_GOAL_PATH : HOME_PATH));
       }),
     (text) => ({ kind: "problem", text }),
     t("linkPage.continueFailed"),

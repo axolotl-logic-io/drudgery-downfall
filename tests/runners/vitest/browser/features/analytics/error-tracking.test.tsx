@@ -10,8 +10,8 @@ import { reportShownError, startErrorTracking } from "@/web/features/analytics/e
 import { pageLoadId } from "@/web/features/analytics/page-load.ts";
 import { PageError } from "@/web/features/site/page-error.tsx";
 
-const GRIMOIRE_ID = "11111111-1111-4111-8111-111111111111";
-const GRIMOIRE_PATH = `/grimoires/${GRIMOIRE_ID}`;
+const GOAL_ID = "11111111-1111-4111-8111-111111111111";
+const GOAL_PATH = `/goals/${GOAL_ID}`;
 const SECRET = "marked";
 const STACK_START = /^at /u;
 const testPage = location.href;
@@ -34,7 +34,7 @@ function answer(status: number): Promise<Response> {
 
 beforeEach(() => {
   server.mockImplementation(() => answer(HTTP_STATUS.noContent));
-  history.replaceState(null, "", GRIMOIRE_PATH);
+  history.replaceState(null, "", GOAL_PATH);
   startErrorTracking();
 });
 
@@ -91,9 +91,9 @@ describe("what is sent", () => {
             name: "TypeError",
             message: "It broke",
             stack: expect.stringMatching(STACK_START),
-            route: "/grimoires/[grimoireId]",
+            route: "/goals/[goalId]",
             pageLoadId: pageLoadId(),
-            grimoireId: GRIMOIRE_ID,
+            goalId: GOAL_ID,
             breadcrumbs: [],
           },
         ],

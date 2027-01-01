@@ -1,17 +1,17 @@
 import type { Route } from "next";
-import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
+import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task, TaskId } from "@/domain/features/passages/task.ts";
-import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { TallyGoal } from "@/domain/features/tallies/tally.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
 import type { PinChanger } from "@/web/features/passages/passage-summary.ts";
 
 interface PassageData {
-  readonly grimoireId: GrimoireId;
+  readonly goalId: GoalId;
   readonly passage: Passage;
   readonly contents: readonly Task[];
-  readonly moveGrimoires: readonly MoveGrimoire[];
-  readonly tallies?: TallyGrimoire | undefined;
+  readonly moveGoals: readonly MoveGoal[];
+  readonly tallies?: TallyGoal | undefined;
 }
 
 type PassageView =
@@ -40,7 +40,8 @@ type PassageDialog =
   | {
       readonly kind: "add";
       readonly task?: undefined;
-      readonly opener?: undefined;
+      readonly label?: string;
+      readonly opener?: HTMLElement;
     };
 
 export type { PassageData, PassageDialog, PassageProps, TaskDialogChoice };

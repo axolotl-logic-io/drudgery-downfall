@@ -1,8 +1,8 @@
 import { and, eq, gte, lt, type SQL, sql } from "drizzle-orm";
-import type { UsualPlace } from "@/domain/features/inbox/inbox-task.ts";
+import type { UsualPlace } from "@/domain/features/inbox/inbox-item.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { checkOffDay } from "@/server/shared/db/grimoire-today.ts";
-import { CLOCK, inActiveGrimoire, OPEN_GRIMOIRES } from "@/server/shared/db/open-grimoires.ts";
+import { checkOffDay } from "@/server/shared/db/goal-today.ts";
+import { CLOCK, inActiveGoal, OPEN_GOALS } from "@/server/shared/db/open-goals.ts";
 import { readRowsSql, selectNamed } from "@/server/shared/db/read-rows.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
@@ -22,20 +22,17 @@ const USUAL_PLACE_FIELDS = {
 // at the time it was made counts. Today's don't, so the Inbox keeps its order
 // while someone uses it.
 function checkOffTimes(user: UserId): SQL {
-  const day = checkOffDay(OPEN_GRIMOIRES.columns.timeZone);
+  const day = checkOffDay(OPEN_GOALS.columns.timeZone);
   return selectNamed({
     id: tasks.id,
     day,
     at: sql`min(${events.gainedAt})`,
   })
     .from(events)
-    .innerJoin(OPEN_GRIMOIRES.table, eq(events.grimoireId, OPEN_GRIMOIRES.columns.id))
+    .innerJoin(OPEN_GOALS.table, eq(events.goalId, OPEN_GOALS.columns.id))
     .innerJoin(
       tasks,
-      and(
-        eq(tasks.grimoireId, events.grimoireId),
-        eq(sql`${tasks.taskNumber}::text`, events.source),
-      ),
+      and(eq(tasks.goalId, events.goalId), eq(sql`${tasks.taskNumber}::text`, events.source)),
     )
     .where(
       and(
@@ -46,8 +43,8 @@ function checkOffTimes(user: UserId): SQL {
           events.gainedAt,
           sql`${CLOCK.only.now} - make_interval(months => ${USUAL_ORDER_MONTHS})`,
         ),
-        lt(day, OPEN_GRIMOIRES.columns.today),
-        inActiveGrimoire(events.grimoireId),
+        lt(day, OPEN_GOALS.columns.today),
+        inActiveGoal(events.goalId),
         tasks.recurring,
       ),
     )

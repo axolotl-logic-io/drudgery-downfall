@@ -10,7 +10,7 @@ import {
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { savedPassage } from "#tests/shared/test-database/data-test-kit.ts";
+import { testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { readEssayOutline } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
@@ -24,12 +24,8 @@ test.describe("essays", () => {
     page,
     testData,
   }) => {
-    const grimoire = await testData.grimoire("Delta history");
-    const essay = await savedPassage(account.id, grimoire.id, {
-      type: "essay",
-      name: TITLE,
-    });
-    const address = { grimoireId: grimoire.id, essayId: essay.id };
+    const goal = await testData.goal("Delta history");
+    const address = await testEssay(account.id, goal.id, TITLE);
     const writtenSummary = t("essay.summary", { words: 11, paragraphs: 2 });
     await changeOutline(account.id, address, {
       place: { kind: "end" },

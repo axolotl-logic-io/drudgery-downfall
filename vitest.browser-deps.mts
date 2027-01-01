@@ -5,6 +5,7 @@ const PREBUNDLED_DEPS: string[] = [
   "@base-ui/react/combobox",
   "@base-ui/react/dialog",
   "@base-ui/react/menu",
+  "@base-ui/react/number-field",
   "@base-ui/react/tabs",
   "@sentry/browser",
   "analytics",

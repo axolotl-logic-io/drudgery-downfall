@@ -6,7 +6,7 @@ import { inPageFrame } from "#tests/runners/vitest/browser/shared/page-frame-tes
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { boxOf, setViewport } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import {
-  sampleGrimoireId,
+  sampleGoalId,
   samplePassageId,
   sampleTaskId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
@@ -21,22 +21,21 @@ import type { Task } from "@/domain/features/passages/task.ts";
 import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
 import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";
 
-const GRIMOIRE_ID = sampleGrimoireId();
+const GOAL_ID = sampleGoalId();
 const TASKS = samplePassage({
   id: samplePassageId(),
-  name: "Tasks",
+  name: null,
 });
-const ERRANDS = samplePassage({
+const HABITS = samplePassage({
   id: samplePassageId(),
-  name: "Errands",
+  name: null,
+  type: "habit",
 });
 const PASSPORT = "Renew the passport";
 const DENTIST = "Book the dentist";
 const INK = "Order printer ink";
 const ANOTHER_PAGE = "Another page";
-const bankAdded = page.getByText(
-  t("passagePage.added", { text: "Call the bank", passage: TASKS.name }),
-);
+const bankAdded = page.getByText(t("passagePage.added", { text: "Call the bank" }));
 
 const TASKS_SHOWN = [PASSPORT, DENTIST, INK].map((text, index) =>
   sampleTask({
@@ -51,17 +50,18 @@ function shownPassage(contents: readonly Task[]): JSX.Element {
   return (
     <EditablePassage
       view="page"
-      grimoireId={GRIMOIRE_ID}
+      goalId={GOAL_ID}
       passage={TASKS}
       contents={contents}
-      moveGrimoires={[
+      moveGoals={[
         {
-          id: GRIMOIRE_ID,
+          id: GOAL_ID,
           name: "Travel",
           active: true,
           sharing: { kind: "private" },
           nextTaskNumber: 4,
-          passages: [ERRANDS],
+          passages: [TASKS, HABITS],
+          labels: [],
         },
       ]}
     />
@@ -93,7 +93,7 @@ describe("a passage's page", () => {
     const place = holdAction(vi.mocked(changeTaskAction));
     const view = await renderInSite(shownPassage(TASKS_SHOWN));
     const handle = page.getByRole(...named("button", t("reorder.reorder", { text: PASSPORT })));
-    const tasks = page.getByRole(...named("list", TASKS.name));
+    const tasks = page.getByRole(...named("list", t("passages.kinds.task")));
     row(PASSPORT).getByRole("checkbox").element().focus();
     await userEvent.tab();
     await userEvent.tab();
@@ -109,7 +109,7 @@ describe("a passage's page", () => {
 
     await expect(place.called).resolves.toStrictEqual([
       {
-        grimoireId: GRIMOIRE_ID,
+        goalId: GOAL_ID,
         passageId: TASKS.id,
         change: { kind: "place", id: rowId(PASSPORT), before: undefined },
       },
@@ -144,14 +144,14 @@ describe("a passage's page", () => {
 
     await expect(add.called).resolves.toStrictEqual([
       {
-        grimoireId: GRIMOIRE_ID,
+        goalId: GOAL_ID,
         passageId: TASKS.id,
         change: { kind: "add", text: "Call the bank" },
       },
     ]);
     expect(changeTaskAction).toHaveBeenCalledTimes(1);
 
-    add.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, 1));
+    add.answer(savedWithHistory(GOAL_ID, TASKS.id, 1));
 
     await expect.element(addBox()).toHaveValue("");
     await expect.element(bankAdded).toBeVisible();
@@ -164,7 +164,7 @@ describe("a passage's page", () => {
     await userEvent.keyboard("{Enter}");
     await add.called;
     await addBox().fill("Water the plants");
-    add.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, 1));
+    add.answer(savedWithHistory(GOAL_ID, TASKS.id, 1));
 
     await expect.element(bankAdded).toBeVisible();
     await expect.element(addBox()).toHaveValue("Water the plants");
@@ -173,11 +173,8 @@ describe("a passage's page", () => {
   test("a second press while an edit saves sends nothing", async () => {
     const edit = holdAction(vi.mocked(changeTaskAction));
     await renderPage();
-    await page
-      .getByRole(
-        ...named("button", t("taskEdit.edit", { label: t("taskWords.editTask"), text: DENTIST })),
-      )
-      .click();
+    await page.getByRole(...named("button", t("passages.actions", { text: DENTIST }))).click();
+    await page.getByRole(...named("menuitem", t("taskWords.editTask"))).click();
     const dialog = page.getByRole(...named("dialog", t("taskWords.editTask")));
     await dialog.getByRole(...named("textbox", t("taskWords.task"))).fill("Call the dentist");
     await dialog.getByRole(...named("button", t("passages.saveEdit"))).dblClick();
@@ -185,14 +182,14 @@ describe("a passage's page", () => {
 
     expect(changeTaskAction).toHaveBeenCalledTimes(1);
 
-    edit.answer(savedWithHistory(GRIMOIRE_ID, TASKS.id, 1));
+    edit.answer(savedWithHistory(GOAL_ID, TASKS.id, 1));
 
     await expect.element(dialog).not.toBeInTheDocument();
     expect(changeTaskAction).toHaveBeenCalledTimes(1);
   });
 
   test("tells the user that Undo undid the change after they leave the passage", async () => {
-    vi.mocked(changeTaskAction).mockResolvedValueOnce(savedWithHistory(GRIMOIRE_ID, TASKS.id, 1));
+    vi.mocked(changeTaskAction).mockResolvedValueOnce(savedWithHistory(GOAL_ID, TASKS.id, 1));
     const view = await renderInSite(shownPassage(TASKS_SHOWN));
     await addBox().fill("Call the bank");
     await userEvent.keyboard("{Enter}");
@@ -230,7 +227,7 @@ describe("a passage's page", () => {
     await userEvent.keyboard("{Enter}");
 
     await expect.element(page.getByRole("alert")).toHaveTextContent(
-      t("grimoireOverview.adder.already", {
+      t("goalOverview.adder.already", {
         checkedOff: "false",
         text: DENTIST,
       }),
@@ -240,7 +237,7 @@ describe("a passage's page", () => {
   });
 
   test("a task that the server refuses keeps its text, with the reason on its field until the next try", async () => {
-    const reason = "The grimoire is deleted. Restore it, then try again.";
+    const reason = "The goal is deleted. Restore it, then try again.";
     vi.mocked(changeTaskAction).mockResolvedValueOnce({
       kind: "problem",
       text: reason,
@@ -254,7 +251,7 @@ describe("a passage's page", () => {
     await expect.element(addBox()).toHaveValue("Call the bank");
     expect(page.getByText(reason).elements()).toHaveLength(1);
 
-    vi.mocked(changeTaskAction).mockResolvedValueOnce(savedWithHistory(GRIMOIRE_ID, TASKS.id, 1));
+    vi.mocked(changeTaskAction).mockResolvedValueOnce(savedWithHistory(GOAL_ID, TASKS.id, 1));
     await userEvent.keyboard("{Enter}");
 
     await expect.element(addBox()).toHaveValue("");
@@ -276,11 +273,7 @@ describe("a passage's page", () => {
         ]),
       ),
     );
-    const words = await boxOf(
-      page.getByRole(
-        ...named("button", t("taskEdit.edit", { label: t("taskWords.editTask"), text })),
-      ),
-    );
+    const words = await boxOf(page.getByRole(...named("link", text)));
     const handle = await boxOf(page.getByRole(...named("button", t("reorder.reorder", { text }))));
     const menu = await boxOf(page.getByRole(...named("button", t("passages.actions", { text }))));
 

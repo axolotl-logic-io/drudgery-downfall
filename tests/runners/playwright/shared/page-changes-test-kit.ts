@@ -1,21 +1,22 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
+import { fillNewGoal } from "#tests/runners/playwright/shared/new-goal-test-kit.ts";
 import { quickAdd } from "#tests/runners/playwright/shared/parts/quick-add/playwright.ts";
 import { timerPanel } from "#tests/runners/playwright/shared/parts/timer-panel/playwright.ts";
 import { click, fill } from "#tests/runners/playwright/shared/stable/playwright.ts";
-import { STARTING_PASSAGE } from "#tests/shared/create-grimoire-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import type { TestData } from "#tests/shared/test-database/data-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
+import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
+import { pinPassage } from "@/server/features/passages/passage-pin-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
 import { localDate } from "@/shared/local-date.ts";
-import { periodName } from "@/web/features/streaks/period-name.ts";
+import { dayName } from "@/web/shared/utils/calendar-days.ts";
 import { noonZone } from "./noon-zone-test-kit.ts";
-import { pinnedPassage } from "./stored-passages-test-kit.ts";
 
 type PageChangeName =
   | "check-off-task"
@@ -23,15 +24,14 @@ type PageChangeName =
   | "increment-tally"
   | "quick-add-task"
   | "start-timer"
-  | "start-grimoire";
-type PageName = "home" | "overview" | "timer" | "grimoires";
+  | "start-goal";
+type PageName = "home" | "overview" | "timer" | "goals";
 
-const GRIMOIRE = "Seed garden";
+const GOAL = "Seed garden";
 const TASK = "Order seeds";
 const TALLY = "Waterings";
-const TALLY_PASSAGE = "Tallies";
-const NEW_GRIMOIRE = "New seed grimoire";
-const GRIMOIRE_PATH = /\/grimoires\/[^/?]+$/u;
+const NEW_GOAL = "New seed goal";
+const GOAL_PATH = /\/goals\/[\da-f-]{36}$/u;
 
 interface PageChange {
   readonly target: Locator;
@@ -49,35 +49,24 @@ function button(page: Page | Locator, name: string): Locator {
   return page.getByRole(...named("button", name));
 }
 
-function taskPeriodName(): string {
-  const yesterday = localDate(daysFromNow(-1), noonZone());
-  return t("home.square", {
-    task: TASK,
-    period: periodName(t, "daily", yesterday),
-  });
+function yesterdaySquare(page: Page, count: number): Locator {
+  const day = dayName(localDate(daysFromNow(-1), noonZone()));
+  return button(page, t("home.square", { habit: TASK, day, count }));
 }
 
-function markTask(page: Page, name: string, isPressed: boolean): PageChange {
-  return visible(
-    page.getByRole(...named("button", name)),
-    page.getByRole(...named("button", name, { pressed: isPressed })),
-  );
+function addTime(page: Page): Promise<PageChange> {
+  return Promise.resolve(visible(yesterdaySquare(page, 0), yesterdaySquare(page, 1)));
 }
 
-function mark(page: Page): Promise<PageChange> {
-  return Promise.resolve(markTask(page, taskPeriodName(), true));
-}
-
-async function unmark(page: Page): Promise<PageChange> {
-  const name = taskPeriodName();
-  const check = markTask(page, name, true);
-  await click(check.target);
-  await check.outcome();
-  return markTask(page, name, false);
+async function undoTime(page: Page): Promise<PageChange> {
+  const { target, outcome } = await addTime(page);
+  await click(target);
+  await outcome();
+  return visible(button(page, t("passages.undo")), yesterdaySquare(page, 0));
 }
 
 async function incrementTally(page: Page): Promise<PageChange> {
-  const list = page.getByRole(...named("list", TALLY_PASSAGE));
+  const list = page.getByRole(...named("list", t("passages.kinds.tally")));
   await click(button(list, t("tallies.incrementOne", { name: TALLY })));
   await fill(
     list.getByRole(...named("spinbutton", t("tallies.incrementBy", { tally: TALLY }))),
@@ -91,18 +80,12 @@ async function incrementTally(page: Page): Promise<PageChange> {
 
 async function addTask(page: Page): Promise<PageChange> {
   const dialog = await quickAdd.open(page);
-  await quickAdd.prepare(dialog, "Buy gloves", STARTING_PASSAGE);
+  await quickAdd.prepare(dialog, "Buy gloves", "task");
   return visible(
     quickAdd.submitButton(dialog),
-    dialog.getByText(
-      t("quickAdd.savedToPassage", {
-        grimoire: GRIMOIRE,
-        passage: STARTING_PASSAGE,
-      }),
-      {
-        exact: true,
-      },
-    ),
+    dialog.getByText(t("quickAdd.saved", { goal: GOAL, collection: t("passages.kinds.task") }), {
+      exact: true,
+    }),
   );
 }
 
@@ -111,15 +94,13 @@ async function startTimer(page: Page): Promise<PageChange> {
   return visible(button(panel, t("timer.start")), button(panel, t("timer.startAgain")));
 }
 
-async function startGrimoire(page: Page): Promise<PageChange> {
-  await click(button(page, t("newGrimoire.open")));
-  const dialog = page.getByRole(...named("dialog", t("newGrimoire.title")));
-  await fill(dialog.getByRole(...named("textbox", t("newGrimoire.nameLabel"))), NEW_GRIMOIRE);
+async function startGoal(page: Page): Promise<PageChange> {
+  await fillNewGoal(page, NEW_GOAL);
   return {
-    target: button(dialog, t("newGrimoire.start")),
+    target: button(page, t("newGoal.start")),
     outcome: async (): Promise<void> => {
-      await expect(page).toHaveURL(GRIMOIRE_PATH);
-      await expect(page.getByRole(...named("heading", NEW_GRIMOIRE, { level: 1 }))).toBeVisible();
+      await expect(page).toHaveURL(GOAL_PATH);
+      await expect(page.getByRole(...named("heading", NEW_GOAL, { level: 1 }))).toBeVisible();
     },
   };
 }
@@ -131,12 +112,12 @@ const PAGE_CHANGES: Record<
     readonly prepare: (page: Page) => PageChange | Promise<PageChange>;
   }
 > = {
-  "check-off-task": { page: "home", prepare: mark },
-  "uncheck-task": { page: "home", prepare: unmark },
+  "check-off-task": { page: "home", prepare: addTime },
+  "uncheck-task": { page: "home", prepare: undoTime },
   "increment-tally": { page: "overview", prepare: incrementTally },
   "quick-add-task": { page: "home", prepare: addTask },
   "start-timer": { page: "timer", prepare: startTimer },
-  "start-grimoire": { page: "grimoires", prepare: startGrimoire },
+  "start-goal": { page: "goals", prepare: startGoal },
 };
 
 async function seedPageChange(
@@ -144,31 +125,29 @@ async function seedPageChange(
   testData: TestData,
   owner: User,
 ): Promise<string> {
-  const grimoire = await testData.grimoire(GRIMOIRE);
+  const goal = await testData.goal(GOAL);
   const { [change]: target } = PAGE_CHANGES;
   if (change === "check-off-task" || change === "uncheck-task") {
-    const task = await testData.task(grimoire, TASK, "daily");
+    const task = await testData.task(goal, TASK, "daily");
     const yesterday = daysFromNow(-1);
     await getDb()
       .update(tasks)
       .set({ createdAt: yesterday, recurringSince: yesterday })
       .where(eq(tasks.id, task.id));
   } else {
-    await testData.task(grimoire, TASK);
+    await testData.task(goal, TASK);
   }
   if (change === "increment-tally") {
-    const passage = await pinnedPassage(owner, grimoire.id, {
-      name: TALLY_PASSAGE,
-      type: "tally",
-    });
-    const seeded = await writePassageContents(owner.id, grimoire.id, passage.id, {
+    const { tallies } = await startingPassages(owner.id, goal.id);
+    await pinPassage(owner.id, goal.id, tallies.id, true);
+    const seeded = await writePassageContents(owner.id, goal.id, tallies.id, {
       kind: "add",
       text: TALLY,
     });
     if (seeded.kind !== "saved") {
       throw new Error("Could not seed a tally");
     }
-    return `/grimoires/${grimoire.id}`;
+    return `/goals/${goal.id}`;
   }
   if (target.page === "home") {
     return "/";

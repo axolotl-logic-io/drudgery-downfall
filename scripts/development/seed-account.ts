@@ -4,7 +4,7 @@ import { deleteTestUsers, findUserByEmail } from "#tests/shared/test-database/us
 import type { User } from "@/domain/features/accounts/user.ts";
 import { saveUserName } from "@/server/features/accounts/user-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
+import { goals } from "@/server/shared/db/tables/goals.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
 interface NewAccount {
@@ -29,7 +29,7 @@ async function insertAccount({ email, name }: NewAccount): Promise<User | undefi
 }
 
 async function deleteAccount({ id }: User): Promise<void> {
-  await getDb().delete(grimoires).where(eq(grimoires.userId, id));
+  await getDb().delete(goals).where(eq(goals.userId, id));
   await getDb().delete(users).where(eq(users.id, id));
   await deleteTestUsers();
 }

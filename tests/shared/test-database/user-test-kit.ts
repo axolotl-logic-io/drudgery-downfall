@@ -3,7 +3,7 @@ import type { User } from "@/domain/features/accounts/user.ts";
 import { normalizeEmail } from "@/server/features/accounts/email.ts";
 import { toUser } from "@/server/features/accounts/user-rows.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
+import { goals } from "@/server/shared/db/tables/goals.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { endRateLimitWindowsFor } from "./rate-limit-test-kit.ts";
 
@@ -42,7 +42,7 @@ function testAddress(): string {
   return address;
 }
 
-// One statement deletes them all, grimoires first. Separate deletes can
+// One statement deletes them all, goals first. Separate deletes can
 // deadlock with each other or with a write that is still running.
 async function deleteTestUsers(): Promise<void> {
   const invited = await Promise.all(
@@ -58,7 +58,7 @@ async function deleteTestUsers(): Promise<void> {
     return;
   }
   const ids = made.map(({ id }) => id);
-  await getDb().delete(grimoires).where(inArray(grimoires.userId, ids));
+  await getDb().delete(goals).where(inArray(goals.userId, ids));
   await getDb().delete(users).where(inArray(users.id, ids));
   await Promise.all(made.map(({ email }) => endRateLimitWindowsFor({ address: email })));
 }

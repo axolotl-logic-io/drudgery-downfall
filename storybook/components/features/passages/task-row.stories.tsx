@@ -1,7 +1,15 @@
 import type { ComponentType, JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import { DONE_TASK, OPEN_TASK, RECURRING_TASK, TASKS } from "#storybook/shared/passages.ts";
+import {
+  DONE_TASK,
+  HABITS,
+  OPEN_TASK,
+  RECURRING_TASK,
+  TASKS,
+  THESIS_ID,
+} from "#storybook/shared/passages.ts";
+import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { TaskRow } from "@/web/features/passages/task-row.tsx";
 
 const meta = preview.meta({
@@ -9,6 +17,7 @@ const meta = preview.meta({
   args: {
     task: OPEN_TASK,
     passage: TASKS,
+    href: goalPath(THESIS_ID, OPEN_TASK.id),
     onSave: fn((): Promise<boolean> => Promise.resolve(true)),
     busy: false,
     match: "",
@@ -26,7 +35,7 @@ const meta = preview.meta({
 
 export const OpenTask = meta.story({});
 
-export const Recurring = meta.story({ args: { task: RECURRING_TASK } });
+export const Habit = meta.story({ args: { task: RECURRING_TASK, passage: HABITS } });
 
 export const CheckedOff = meta.story({ args: { task: DONE_TASK } });
 

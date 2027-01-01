@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { type Locator, page } from "vitest/browser";
 import { inPageFrame } from "#tests/runners/vitest/browser/shared/page-frame-test-kit.tsx";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import {
@@ -7,90 +7,115 @@ import {
   setViewport,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import {
-  STREAK_GRIMOIRE,
+  FERN,
+  SKETCH,
+  SKETCH_ID,
+  STREAK_GOAL,
   STRETCH,
-} from "#tests/runners/vitest/browser/shared/streak-grimoire-samples.ts";
+  STRETCH_ID,
+} from "#tests/runners/vitest/browser/shared/streak-goal-samples.ts";
+import { sampleGoalId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import type { TaskConsistency } from "@/domain/features/streaks/consistency.ts";
+import type {
+  GoalConsistency,
+  ItemConsistency,
+  TaskConsistency,
+} from "@/domain/features/streaks/consistency.ts";
+import { EVERY_DAY } from "@/shared/constants/schedules.ts";
+import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { ConsistencyMonitor } from "@/web/features/streaks/consistency-monitor.tsx";
 
-const RISING: TaskConsistency = {
-  grimoire: STREAK_GRIMOIRE.grimoire,
-  number: 1,
-  text: STRETCH,
-  cadence: "daily",
-  weekdays: [40, 0, 52, 1, 1, 1, 1].map((done) => ({ done, of: 52 })),
-  average: 4.44,
-  line: [0.4, 0.5, 0.6],
-  change: 1.4,
+const RISING: ItemConsistency & { readonly kind: "habit" } = {
+  id: STRETCH_ID,
+  kind: "habit",
+  name: STRETCH,
+  days: [1, 2],
+  aim: { times: 5, cadence: "weekly" },
+  weekdays: [40, 30, 0, 0, 0, 0, 0].map((done, place) => ({
+    done,
+    of: 52,
+    scheduled: place < 2,
+  })),
+  average: { unit: "week", average: 4.44, line: [0.4, 0.5, 0.6], change: 1.4 },
+  total: undefined,
 };
-const FALLING: TaskConsistency = {
+const NEW: GoalConsistency["items"][number] = {
   ...RISING,
-  number: 2,
-  text: "Send the note",
-  cadence: "weekly",
-  average: 3,
-  change: -1.1,
+  id: SKETCH_ID,
+  name: SKETCH,
+  average: { unit: "week", average: undefined, line: [], change: undefined },
 };
-const NEW: TaskConsistency = {
-  ...RISING,
-  number: 3,
-  text: "Back up the library",
-  cadence: "monthly",
-  average: undefined,
-  line: [],
-  change: undefined,
+const TASK: TaskConsistency = {
+  id: FERN.id,
+  kind: "task",
+  name: FERN.text,
+  days: EVERY_DAY,
+  doneOn: "2026-11-23",
 };
+const OTHER = { id: sampleGoalId(), name: "A quiet garden" };
+const GOALS: readonly GoalConsistency[] = [
+  { goal: STREAK_GOAL, items: [RISING, NEW] },
+  { goal: OTHER, items: [TASK] },
+];
 
-test("shows how often each task is done, and on which days", async () => {
-  await render(inPageFrame(<ConsistencyMonitor tasks={[RISING, FALLING, NEW]} />));
-  const daily = page.getByRole(...named("table", t("cadence.daily.heading")));
-  const weekly = page.getByRole(...named("table", t("cadence.weekly.heading")));
+function itemsOf(goal: string): Locator {
+  return page.getByRole(...named("table", t("consistency.itemsOf", { goal })));
+}
+
+test("shows each goal's items apart, with how often and on which days they're done", async () => {
+  await render(inPageFrame(<ConsistencyMonitor goals={GOALS} />));
+  const habits = itemsOf(STREAK_GOAL.name);
 
   await expect
     .element(
-      daily.getByRole(
+      habits.getByRole(
         ...named(
           "img",
-          t("consistency.daily.circle", { task: STRETCH, done: 40, of: 52, weekday: "Monday" }),
+          t("consistency.circle", { item: STRETCH, done: 40, of: 52, weekday: "Monday" }),
         ),
       ),
     )
     .toBeVisible();
-  await expect.element(daily.getByText("4.4×")).toBeVisible();
-  await expect.element(daily.getByText(t("consistency.up", { amount: "1.4" }))).toBeVisible();
   await expect
     .element(
-      weekly.getByRole(
-        ...named(
-          "img",
-          t("consistency.weekly.circle", {
-            task: FALLING.text,
-            done: 0,
-            of: 52,
-            weekday: "Tuesday",
-          }),
-        ),
+      habits.getByRole(
+        ...named("img", t("consistency.unscheduled", { item: STRETCH, weekday: "Sunday" })),
       ),
     )
     .toBeVisible();
-  await expect.element(weekly.getByText(t("consistency.down", { amount: "1.1" }))).toBeVisible();
-  await expect.element(page.getByText(t("consistency.monthly.tooNew", { count: 3 }))).toBeVisible();
+  await expect.element(habits.getByText("4.4×")).toBeVisible();
+  await expect.element(habits.getByText(t("consistency.up", { amount: "1.4" }))).toBeVisible();
+  await expect.element(habits.getByText(FERN.text)).not.toBeInTheDocument();
+  await expect
+    .element(habits.getByRole(...named("link", STRETCH)))
+    .toHaveAttribute("href", goalPath(STREAK_GOAL.id, STRETCH_ID));
+});
+
+test("a finished task shows the day it was done", async () => {
+  await render(inPageFrame(<ConsistencyMonitor goals={GOALS} />));
+  const task = itemsOf(OTHER.name);
+
+  await expect
+    .element(
+      task.getByRole(
+        ...named("img", t("consistency.taskDone", { item: FERN.text, weekday: "Monday" })),
+      ),
+    )
+    .toBeVisible();
+  await expect.element(task.getByText("2026-11-23")).toBeVisible();
 });
 
 test("fits a phone", async () => {
   await setViewport(PHONE_VIEWPORT);
-  await render(inPageFrame(<ConsistencyMonitor tasks={[RISING, FALLING, NEW]} />));
-  const table = await page.getByRole(...named("table", t("cadence.daily.heading"))).findElement();
+  await render(inPageFrame(<ConsistencyMonitor goals={GOALS} />));
+  const table = await itemsOf(STREAK_GOAL.name).findElement();
 
   expect(table.scrollWidth).toBeLessThanOrEqual(table.clientWidth);
 });
 
-test("says how to add a task when none repeats", async () => {
-  await render(<ConsistencyMonitor tasks={[]} />);
+test("says what it shows when no goal has an item", async () => {
+  await render(<ConsistencyMonitor goals={[]} />);
 
-  await expect
-    .element(page.getByText(t("consistency.noTasks", { widget: t("home.widgets.recurring.name") })))
-    .toBeVisible();
+  await expect.element(page.getByText(t("consistency.noItems"))).toBeVisible();
 });

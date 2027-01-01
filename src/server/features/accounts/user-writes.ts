@@ -1,14 +1,14 @@
 import { and, eq, isNotNull, like, type SQL, sql } from "drizzle-orm";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { LINK_EMAIL, SIGN_IN_LINK_PREFIX } from "@/server/features/accounts/better-auth.ts";
 import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { unsavedFighters } from "@/server/shared/db/account-write-lock.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import { accountGrimoireIds } from "@/server/shared/db/grimoire-read-cache.ts";
-import { ownedGrimoireIds } from "@/server/shared/db/owner-scope.ts";
+import { accountGoalIds } from "@/server/shared/db/goal-read-cache.ts";
+import { ownedGoalIds } from "@/server/shared/db/owner-scope.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { saveChange, type WriteResult } from "@/server/shared/db/save-change.ts";
-import { grimoireInvitations } from "@/server/shared/db/tables/grimoire-members.ts";
+import { goalInvitations } from "@/server/shared/db/tables/goal-members.ts";
 import {
   deviceCodes,
   oauthAccessTokens,
@@ -47,9 +47,9 @@ async function endEverySession(id: UserId): Promise<void> {
       ended_cli_codes as (
         delete from ${deviceCodes} where ${deviceCodes.userId} = ${id}
       )
-      update ${grimoireInvitations}
+      update ${goalInvitations}
       set token_hash = null, link_expires_at = null
-      where ${grimoireInvitations.inviteeId} = ${id}
+      where ${goalInvitations.inviteeId} = ${id}
     `),
     id,
   );
@@ -63,15 +63,15 @@ async function saveUserName(owner: UserId, name: string): Promise<void> {
         .update(users)
         .set({ name })
         .where(eq(users.id, owner))
-        .returning({ grimoires: accountGrimoireIds(owner) }),
+        .returning({ goals: accountGoalIds(owner) }),
     owner,
   );
-  expireReads({ accounts: [owner], grimoires: saved?.grimoires ?? [], users: [owner] });
+  expireReads({ accounts: [owner], goals: saved?.goals ?? [], users: [owner] });
 }
 
 function saveTimeZone(owner: UserId, timeZone: string): Promise<WriteResult> {
-  const grimoires: GrimoireId[] = [];
-  const changed = { accounts: [owner], grimoires, users: [owner] };
+  const goals: GoalId[] = [];
+  const changed = { accounts: [owner], goals, users: [owner] };
   return saveChange(
     { name: "saveTimeZone", user: owner, changed },
     async (tx): Promise<WriteResult> => {
@@ -80,8 +80,8 @@ function saveTimeZone(owner: UserId, timeZone: string): Promise<WriteResult> {
           fighters: unsavedFighters(sql`
           select ${owner}::uuid
           union all
-          select user_id from grimoire_members
-          where grimoire_id in ${ownedGrimoireIds(owner)}
+          select user_id from goal_members
+          where goal_id in ${ownedGoalIds(owner)}
         `),
         })
         .from(users)
@@ -92,11 +92,11 @@ function saveTimeZone(owner: UserId, timeZone: string): Promise<WriteResult> {
         .update(users)
         .set({ timeZone })
         .where(and(eq(users.id, owner), isNotNull(knownTimeZone(timeZone))))
-        .returning({ grimoires: accountGrimoireIds(owner) });
+        .returning({ goals: accountGoalIds(owner) });
       if (saved === undefined) {
         return { kind: "missing" };
       }
-      grimoires.push(...saved.grimoires);
+      goals.push(...saved.goals);
       return { kind: "saved" };
     },
   );

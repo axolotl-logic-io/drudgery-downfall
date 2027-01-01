@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
+import { onceA } from "#tests/shared/test-database/data-test-kit.ts";
 import { TASK_ID, type TaskChange } from "@/domain/features/passages/task.ts";
 import {
   type StoredChangesKit,
@@ -18,7 +19,7 @@ describe("a change stores the keys that other releases read", () => {
     readonly before: StoredTask;
     readonly after: readonly StoredTask[];
   }> {
-    await kit.change({ kind: "add", text: "Mix", cadence: "weekly" });
+    await kit.change({ kind: "add", text: "Mix", schedule: onceA("weekly") });
     const [before] = await kit.savedTasks();
     requireTestCondition(before !== undefined, "Missing task");
     const version = await kit.change(body(before.id));
@@ -30,11 +31,11 @@ describe("a change stores the keys that other releases read", () => {
   }
 
   test("for an add", async () => {
-    const kit = await storedChangesKit();
+    const kit = await storedChangesKit("habits");
     const version = await kit.change({
       kind: "add",
       text: "Mix",
-      cadence: "weekly",
+      schedule: onceA("weekly"),
     });
 
     await expect(kit.storedChange(version)).resolves.toStrictEqual({
@@ -51,18 +52,18 @@ describe("a change stores the keys that other releases read", () => {
   });
 
   test("for an edit", async () => {
-    const { stored, before, after } = await changed(await storedChangesKit(), (id) => ({
+    const { stored, before, after } = await changed(await storedChangesKit("habits"), (id) => ({
       kind: "edit",
       id: TASK_ID.parse(id),
       text: "Knead",
-      cadence: "monthly",
+      schedule: onceA("monthly"),
     }));
 
     expect(stored).toStrictEqual({ kind: "edit", before, after: after[0] });
   });
 
   test("for a split", async () => {
-    const { stored, before, after } = await changed(await storedChangesKit(), (id) => ({
+    const { stored, before, after } = await changed(await storedChangesKit("habits"), (id) => ({
       kind: "split",
       id: TASK_ID.parse(id),
       texts: ["Weigh", "Sift", "Stir"],
@@ -78,7 +79,7 @@ describe("a change stores the keys that other releases read", () => {
   });
 
   test("for a removal", async () => {
-    const kit = await storedChangesKit();
+    const kit = await storedChangesKit("habits");
     const { stored, before } = await changed(kit, (id) => ({
       kind: "remove",
       id: TASK_ID.parse(id),
@@ -88,8 +89,8 @@ describe("a change stores the keys that other releases read", () => {
   });
 
   test("for a check-off and an uncheck", async () => {
-    const kit = await storedChangesKit();
-    const { owner, member, grimoire } = kit;
+    const kit = await storedChangesKit("habits");
+    const { owner, member, goal } = kit;
     const { stored, before, after } = await changed(kit, (id) => ({
       kind: "check",
       id: TASK_ID.parse(id),
@@ -98,13 +99,13 @@ describe("a change stores the keys that other releases read", () => {
     const checkOff = {
       id: expect.any(String),
       userId: owner.id,
-      grimoireId: grimoire.id,
+      goalId: goal.id,
       event: "checking-off",
       source: "1",
       gainedAt: SAVED_TIME,
       recordedAt: SAVED_TIME,
       checkOffCadence: "weekly",
-      earnedGrimoireId: null,
+      earnedGoalId: null,
       earnedSource: null,
       checkOffDay: null,
       recipients: [member.id],
@@ -125,8 +126,8 @@ describe("a change stores the keys that other releases read", () => {
 
     await expect(kit.storedChange(unchecked)).resolves.toStrictEqual({
       kind: "check",
-      before: after[0],
-      after: before,
+      before: { ...after[0], checkedOff: true },
+      after: { ...before, checkedOff: true },
       checkOff,
     });
   });
@@ -152,13 +153,13 @@ describe("a change stores the keys that other releases read", () => {
       checkOffAfter: {
         id: expect.any(String),
         userId: kit.owner.id,
-        grimoireId: kit.grimoire.id,
+        goalId: kit.goal.id,
         event: "checking-off",
         source: "1",
         gainedAt: SAVED_TIME,
         recordedAt: SAVED_TIME,
         checkOffCadence: null,
-        earnedGrimoireId: null,
+        earnedGoalId: null,
         earnedSource: null,
         checkOffDay: null,
         recipients: [],

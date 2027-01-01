@@ -1,19 +1,23 @@
 import { describe, expect, test, vi } from "vitest";
 import { SIGNED_IN_USER as MEMBER } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
 import {
-  sampleGrimoireId,
+  sampleGoalId,
   sampleNodeId,
   samplePassageId,
+  sampleTaskId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { zoteroPassage } from "#tests/runners/vitest/shared/zotero/reference-test-kit.ts";
+import { sampleTask } from "#tests/shared/passage-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { Goal } from "@/domain/features/goals/goal.ts";
+import { LABEL_ID } from "@/domain/features/passages/label.ts";
+import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
-import type { GrimoireSection } from "@/server/features/grimoires/grimoire-page-reads.ts";
+import type { GoalSection } from "@/server/features/goals/goal-page-reads.ts";
 import { headerBreadcrumbs, publicBreadcrumbs } from "@/web/features/site/header-breadcrumbs.ts";
 
-const MORNINGS_ID = sampleGrimoireId("006b3300-e390-4fc8-b13c-5ff46ebf9400");
-const MORNINGS: Grimoire = {
+const MORNINGS_ID = sampleGoalId("006b3300-e390-4fc8-b13c-5ff46ebf9400");
+const MORNINGS: Goal = {
   id: MORNINGS_ID,
   name: "Mornings",
   createdAt: new Date("2026-10-09T12:00:00Z"),
@@ -23,16 +27,16 @@ const MORNINGS: Grimoire = {
 
 const CHORES: Passage = {
   id: samplePassageId("4c1c0f2e-5f5a-4a49-9c51-3b0c8f6a2d10"),
-  name: "Chores",
+  name: null,
   type: "task",
 };
 
 const RIVERS: Passage = { ...CHORES, name: "Rivers", type: "essay" };
 
-const OVERVIEW: GrimoireSection = {
+const OVERVIEW: GoalSection = {
   kind: "overview",
-  folio: { passages: [], pins: [], tallies: undefined },
-  moveGrimoires: [],
+  folio: { passages: [], pins: [], tallies: undefined, labels: [] },
+  moveGoals: [],
 };
 const WORD_GOAL = 2000;
 
@@ -44,12 +48,28 @@ const PARAGRAPH = {
   version: 0,
 } as const;
 
-function essaySection(passage: Passage): GrimoireSection {
+const PRIVATE = { kind: "private" } as const;
+const GARDEN = { id: sampleGoalId(), name: "Garden", sharing: PRIVATE };
+const CHOIR = {
+  id: sampleGoalId(),
+  name: "Choir",
+  sharing: { kind: "joined", owner: "Owner" },
+} as const;
+const REST = { active: true, nextTaskNumber: 1, labels: [], passages: [] };
+
+const MOVE_GOALS: readonly MoveGoal[] = [
+  { ...REST, id: MORNINGS_ID, name: "Mornings", sharing: PRIVATE },
+  { ...REST, ...GARDEN },
+  { ...REST, ...CHOIR },
+];
+
+function essaySection(passage: Passage): GoalSection {
   return {
     kind: "essay",
     passage,
     essay: {
       wordGoal: WORD_GOAL,
+      workDays: [2],
       today: "2026-12-18",
       nodes: [PARAGRAPH],
       citations: [],
@@ -58,17 +78,17 @@ function essaySection(passage: Passage): GrimoireSection {
       notes: [],
       collections: [],
     },
+    moveGoals: MOVE_GOALS,
   };
 }
 
 const reads = vi.hoisted(() => ({
-  readGrimoirePage:
-    vi.fn<typeof import("@/server/features/grimoires/grimoire-page-reads.ts").readGrimoirePage>(),
+  readGoalPage: vi.fn<typeof import("@/server/features/goals/goal-page-reads.ts").readGoalPage>(),
 }));
-vi.mock(import("@/server/features/grimoires/grimoire-page-reads.ts"), () => reads);
+vi.mock(import("@/server/features/goals/goal-page-reads.ts"), () => reads);
 
-function openMornings(section: GrimoireSection): void {
-  reads.readGrimoirePage.mockResolvedValue({ grimoire: MORNINGS, section });
+function openMornings(section: GoalSection): void {
+  reads.readGoalPage.mockResolvedValue({ goal: MORNINGS, section });
 }
 
 async function trailAt(
@@ -80,7 +100,7 @@ async function trailAt(
 }
 
 const HOME = { label: t("home.heading"), href: "/" };
-const GRIMOIRES = { label: t("grimoiresPage.name"), href: "/grimoires" };
+const GOALS = { label: t("goalsPage.name"), href: "/goals" };
 const TIMER = { label: t("timer.heading") };
 const TIMER_PATHS = [
   ["timer"],
@@ -110,68 +130,67 @@ describe("header breadcrumbs", () => {
       TIMER_PATHS.map(() => [TIMER]),
     );
     expect(
-      [["grimoires"], ["grimoires", "x"], [], ["settings"]].map((path) =>
-        publicBreadcrumbs(t, path),
-      ),
+      [["goals"], ["goals", "x"], [], ["settings"]].map((path) => publicBreadcrumbs(t, path)),
     ).toStrictEqual([[], [], [], []]);
-    expect(reads.readGrimoirePage).not.toHaveBeenCalled();
+    expect(reads.readGoalPage).not.toHaveBeenCalled();
   });
 
-  test("a grimoire's Overview crumb carries its details", async () => {
+  test("a new goal's page comes under Goals, and the review page stands alone", async () => {
+    await expect(trailAt(["goals", "new"])).resolves.toStrictEqual([
+      HOME,
+      GOALS,
+      { label: t("newGoal.title") },
+    ]);
+    await expect(trailAt(["review"])).resolves.toStrictEqual([{ label: t("review.title") }]);
+    expect(reads.readGoalPage).not.toHaveBeenCalled();
+  });
+
+  test("a goal's Overview crumb carries its details", async () => {
     openMornings(OVERVIEW);
 
-    await expect(trailAt(["grimoires", MORNINGS_ID])).resolves.toStrictEqual([
+    await expect(trailAt(["goals", MORNINGS_ID])).resolves.toStrictEqual([
       HOME,
-      GRIMOIRES,
+      GOALS,
       { label: "Mornings", overview: MORNINGS },
     ]);
-    expect(reads.readGrimoirePage).toHaveBeenCalledWith(MEMBER.id, MORNINGS_ID, {
+    expect(reads.readGoalPage).toHaveBeenCalledWith(MEMBER.id, MORNINGS_ID, {
       section: "overview",
       citing: false,
     });
   });
 
-  test("a list passage's breadcrumb names it under its grimoire and carries its settings", async () => {
+  test("a collection's crumb is under its goal, and carries the goal's labels", async () => {
+    const labels = [{ id: LABEL_ID.parse(crypto.randomUUID()), name: "Studio", position: 0 }];
     openMornings({
       kind: "list",
       passage: CHORES,
       contents: [],
-      moveGrimoires: [],
+      moveGoals: [{ ...REST, id: MORNINGS_ID, name: "Mornings", sharing: PRIVATE, labels }],
     });
 
-    await expect(
-      trailAt(["grimoires", MORNINGS_ID], { section: CHORES.id }),
-    ).resolves.toStrictEqual([
+    await expect(trailAt(["goals", MORNINGS_ID, CHORES.id])).resolves.toStrictEqual([
       HOME,
-      GRIMOIRES,
-      { label: "Mornings", href: `/grimoires/${MORNINGS_ID}` },
+      GOALS,
+      { label: "Mornings", href: `/goals/${MORNINGS_ID}` },
       {
-        label: "Chores",
-        passage: {
-          id: CHORES.id,
-          settings: {
-            grimoireId: MORNINGS_ID,
-            passage: CHORES,
-            grimoires: [],
-            count: 0,
-          },
-        },
+        label: t("passages.kinds.task"),
+        passage: { id: CHORES.id, settings: { goalId: MORNINGS_ID, labels } },
       },
     ]);
-    expect(reads.readGrimoirePage).toHaveBeenCalledWith(MEMBER.id, MORNINGS_ID, {
+    expect(reads.readGoalPage).toHaveBeenCalledWith(MEMBER.id, MORNINGS_ID, {
       section: CHORES.id,
       citing: false,
     });
   });
 
-  test("a missing passage's trail ends at its grimoire's Overview", async () => {
-    openMornings({ kind: "missing" });
+  test("a missing passage's trail ends at its goal's Overview", async () => {
+    openMornings({ kind: "missing", labelCollection: null, movedTo: null });
 
-    await expect(
-      trailAt(["grimoires", MORNINGS_ID], {
-        section: CHORES.id,
-      }),
-    ).resolves.toStrictEqual([HOME, GRIMOIRES, { label: "Mornings", overview: MORNINGS }]);
+    await expect(trailAt(["goals", MORNINGS_ID, CHORES.id])).resolves.toStrictEqual([
+      HOME,
+      GOALS,
+      { label: "Mornings", overview: MORNINGS },
+    ]);
   });
 
   test.each([
@@ -186,19 +205,19 @@ describe("header breadcrumbs", () => {
     },
   ])("the crumb for $shown carries the essay's settings", async ({ query }) => {
     openMornings(essaySection(RIVERS));
-    const trail = await trailAt(["grimoires", MORNINGS_ID], {
-      section: RIVERS.id,
-      ...query,
-    });
+    const trail = await trailAt(["goals", MORNINGS_ID, RIVERS.id], query);
 
     expect(trail.at(-1)).toStrictEqual({
       label: "Rivers",
       passage: {
         id: RIVERS.id,
         settings: {
-          essay: { grimoireId: MORNINGS_ID, essayId: RIVERS.id },
+          essay: { goalId: MORNINGS_ID, essayId: RIVERS.id },
           title: "Rivers",
           wordGoal: WORD_GOAL,
+          workDays: [2],
+          goalName: "Mornings",
+          destinations: [GARDEN, CHOIR],
         },
       },
     });
@@ -211,11 +230,9 @@ describe("header breadcrumbs", () => {
       type: "zotero-collection",
     };
     const zotero = { ...zoteroPassage(), passage };
-    const section: GrimoireSection = { kind: "zotero", passage, zotero };
+    const section: GoalSection = { kind: "zotero", passage, zotero, moveGoals: MOVE_GOALS };
     async function lastCrumb(): Promise<unknown> {
-      const trail = await trailAt(["grimoires", MORNINGS_ID], {
-        section: passage.id,
-      });
+      const trail = await trailAt(["goals", MORNINGS_ID, passage.id]);
       return trail.at(-1);
     }
 
@@ -226,18 +243,21 @@ describe("header breadcrumbs", () => {
       passage: {
         id: passage.id,
         settings: {
-          grimoireId: MORNINGS_ID,
+          goalId: MORNINGS_ID,
           zotero: {
             passage,
             collectionName: zotero.collectionName,
             checkable: zotero.checkable,
+            workDays: zotero.workDays,
           },
+          goalName: "Mornings",
+          destinations: [GARDEN],
         },
       },
     });
 
-    reads.readGrimoirePage.mockResolvedValue({
-      grimoire: {
+    reads.readGoalPage.mockResolvedValue({
+      goal: {
         ...MORNINGS,
         sharing: { kind: "joined", owner: "Owner" },
       },
@@ -247,7 +267,7 @@ describe("header breadcrumbs", () => {
     await expect(lastCrumb()).resolves.toStrictEqual({ label: "Reading" });
   });
 
-  test("the Members page sits under its grimoire", async () => {
+  test("the Members page sits under its goal", async () => {
     openMornings({
       kind: "members",
       people: {
@@ -257,13 +277,11 @@ describe("header breadcrumbs", () => {
       },
     });
 
-    await expect(
-      trailAt(["grimoires", MORNINGS_ID], { section: "members" }),
-    ).resolves.toStrictEqual([
+    await expect(trailAt(["goals", MORNINGS_ID, "members"])).resolves.toStrictEqual([
       HOME,
-      GRIMOIRES,
-      { label: "Mornings", href: `/grimoires/${MORNINGS_ID}` },
-      { label: t("grimoireMembers.heading") },
+      GOALS,
+      { label: "Mornings", href: `/goals/${MORNINGS_ID}` },
+      { label: t("goalMembers.heading") },
     ]);
   });
 
@@ -274,36 +292,57 @@ describe("header breadcrumbs", () => {
   ])("an essay's page sits under the essay: $query", async ({ name, query }) => {
     openMornings(essaySection(RIVERS));
 
-    await expect(
-      trailAt(["grimoires", MORNINGS_ID], { section: RIVERS.id, ...query }),
-    ).resolves.toStrictEqual([
+    await expect(trailAt(["goals", MORNINGS_ID, RIVERS.id], query)).resolves.toStrictEqual([
       HOME,
-      GRIMOIRES,
-      { label: "Mornings", href: `/grimoires/${MORNINGS_ID}` },
+      GOALS,
+      { label: "Mornings", href: `/goals/${MORNINGS_ID}` },
       {
         label: "Rivers",
-        href: `/grimoires/${MORNINGS_ID}?section=${RIVERS.id}`,
+        href: `/goals/${MORNINGS_ID}/${RIVERS.id}`,
       },
       { label: name },
     ]);
   });
 
   test("exposes no private name or parent for foreign or unknown ids", async () => {
-    reads.readGrimoirePage.mockResolvedValue(undefined);
+    reads.readGoalPage.mockResolvedValue(undefined);
     const trails = await Promise.all(
-      ["grimoires", "settings", "missing"].map((section) => trailAt([section, "foreign"])),
+      ["goals", "settings", "missing"].map((section) => trailAt([section, "foreign"])),
     );
 
     expect(trails).toStrictEqual(trails.map(() => []));
-    expect(reads.readGrimoirePage).toHaveBeenCalledWith(MEMBER.id, "foreign", {
+    expect(reads.readGoalPage).toHaveBeenCalledWith(MEMBER.id, "foreign", {
       section: "overview",
       citing: false,
     });
     await expect(trailAt(["missing"])).resolves.toStrictEqual([]);
   });
 
-  test("deeper grimoire paths have no trail", async () => {
-    await expect(trailAt(["grimoires", "grimoire", "notes"])).resolves.toStrictEqual([]);
-    expect(reads.readGrimoirePage).not.toHaveBeenCalled();
+  test("an item sits under its collection", async () => {
+    openMornings({
+      kind: "item",
+      passage: CHORES,
+      item: sampleTask({ id: sampleTaskId(), text: "Sweep the hall" }),
+      history: { since: "2026-04-01", checkOffs: [], totals: [] },
+      today: "2026-04-12",
+      moveGoals: [],
+    });
+
+    await expect(trailAt(["goals", MORNINGS_ID, sampleTaskId()])).resolves.toStrictEqual([
+      HOME,
+      GOALS,
+      { label: "Mornings", href: `/goals/${MORNINGS_ID}` },
+      { label: t("passages.kinds.task"), href: `/goals/${MORNINGS_ID}/${CHORES.id}` },
+      { label: "Sweep the hall" },
+    ]);
+  });
+
+  test("addresses that a goal has no page for, or that moved, have no trail", async () => {
+    await expect(trailAt(["goals", MORNINGS_ID, "notes"])).resolves.toStrictEqual([]);
+    await expect(trailAt(["goals", MORNINGS_ID, CHORES.id, "notes"])).resolves.toStrictEqual([]);
+    await expect(trailAt(["goals", MORNINGS_ID], { section: CHORES.id })).resolves.toStrictEqual(
+      [],
+    );
+    expect(reads.readGoalPage).not.toHaveBeenCalled();
   });
 });

@@ -42,7 +42,7 @@ async function addEssayNote(
     user,
   );
   const result: WriteResult = { kind: rows.length === 0 ? "missing" : "saved" };
-  expireAfterWrite(user, result, { grimoires: [address.grimoireId] });
+  expireAfterWrite(user, result, { goals: [address.goalId] });
   return result;
 }
 
@@ -71,7 +71,7 @@ async function editEssayNote(
     },
     user,
   );
-  expireAfterWrite(user, result, { grimoires: [address.grimoireId] });
+  expireAfterWrite(user, result, { goals: [address.goalId] });
   return result;
 }
 
@@ -97,7 +97,7 @@ async function removeEssayNote(
     removed === undefined
       ? ({ kind: "missing" } as const)
       : ({ kind: "saved", undo: signRemovedNote(user, address, removed) } as const);
-  expireAfterWrite(user, result, { grimoires: [address.grimoireId] });
+  expireAfterWrite(user, result, { goals: [address.goalId] });
   return result;
 }
 
@@ -135,7 +135,7 @@ async function restoreEssayNote(
     );
   }
   const result: WriteResult = { kind: rows.length === 0 ? "missing" : "saved" };
-  expireAfterWrite(user, result, { grimoires: [address.grimoireId] });
+  expireAfterWrite(user, result, { goals: [address.goalId] });
   return result;
 }
 

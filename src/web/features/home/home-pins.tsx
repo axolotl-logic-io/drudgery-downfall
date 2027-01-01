@@ -20,9 +20,12 @@ const PLACE = "home-table";
 const RECURRING: HomeWidget = "recurring";
 const FIGHT: HomeWidget = "fight";
 
-const ICONS: Readonly<Record<HomeWidget, "chart" | "heart" | "list-task" | "repeat" | "swords">> = {
+const ICONS: Readonly<
+  Record<HomeWidget, "chart" | "goal" | "heart" | "list-task" | "repeat" | "swords">
+> = {
   vitals: "heart",
   fight: "swords",
+  goals: "goal",
   recurring: "repeat",
   consistency: "chart",
   inbox: "list-task",
@@ -50,7 +53,7 @@ function HomePins({
       <PinnedSection
         title={t("home.pinned")}
         empty={t("home.noPins", {
-          button: t("grimoireOverview.pinAction"),
+          button: t("goalOverview.pinAction"),
           list: t("home.all"),
         })}
         onMove={move}
@@ -74,7 +77,7 @@ function HomePins({
                       <Icon name={ICONS[id]} tone="primary" />
                     </span>
                   }
-                  details={<span className="min-w-0 text-sm text-muted">{detail}</span>}
+                  details={<span className="shrink-999 text-sm text-muted">{detail}</span>}
                 >
                   {id === FIGHT ? body : <CardBody>{body}</CardBody>}
                 </PinnedCard>

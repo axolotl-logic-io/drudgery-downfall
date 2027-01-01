@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
-import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
+import { FOX_GOAL } from "#tests/runners/vitest/browser/shared/goal-samples.ts";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { t } from "#tests/shared/site-text.ts";
@@ -68,19 +68,17 @@ function breakSelect(): Locator {
 }
 
 describe("the Timer panel", () => {
-  test("in a grimoire's header, counts the words written in that grimoire", async () => {
+  test("in a goal's header, counts the words written in that goal", async () => {
     vi.spyOn(Date, "now").mockReturnValue(T);
     const readWords = vi.mocked(readSprintWordsAction).mockResolvedValue(undefined);
     await renderInSite(
       <CurrentTimerProvider account={PANEL_ACCOUNT} initial={RUNNING}>
-        <PageHeader panel={null} grimoireId={FOX_GRIMOIRE.id} />
+        <PageHeader panel={null} goalId={FOX_GOAL.id} />
       </CurrentTimerProvider>,
     );
     await page.getByRole(...named("button", t("timer.openPanel"))).click();
 
-    await expect
-      .poll(() => readWords.mock.lastCall?.[0])
-      .toMatchObject({ grimoireId: FOX_GRIMOIRE.id });
+    await expect.poll(() => readWords.mock.lastCall?.[0]).toMatchObject({ goalId: FOX_GOAL.id });
   });
 
   describe("starting a timer", () => {

@@ -5,7 +5,7 @@ import { recordAction } from "@/server/features/analytics/record-action.ts";
 import { finishZoteroConnection, withOutcome } from "@/server/features/zotero/zotero-connection.ts";
 import { orOnAppError } from "@/shared/app-error.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
-import { GRIMOIRES_PATH, SIGN_IN_PATH } from "@/shared/constants/routes.ts";
+import { GOALS_PATH, SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 
 async function finishedAddress(user: User | undefined, query: URLSearchParams): Promise<string> {
   return await recordAction("zotero.finish-connecting", async (record) => {
@@ -31,7 +31,7 @@ export async function GET(request: Request): Promise<Response> {
   const user = await currentUser();
   const back = await orOnAppError(
     () => finishedAddress(user, new URL(request.url).searchParams),
-    withOutcome(GRIMOIRES_PATH, "site-fault"),
+    withOutcome(GOALS_PATH, "site-fault"),
   );
   return NextResponse.redirect(new URL(back, request.url), HTTP_STATUS.seeOther);
 }

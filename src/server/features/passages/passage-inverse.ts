@@ -2,11 +2,11 @@ import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
 import { SAVED_INSTANT, TASK_RECORD } from "@/domain/features/passages/task-record.ts";
-import { GRIMOIRE_ID, USER_ID, type UserId } from "@/domain/shared/ids.ts";
-import { openGrimoire, savedInstant } from "@/server/features/experience/check-off-parts.ts";
+import { GOAL_ID, USER_ID, type UserId } from "@/domain/shared/ids.ts";
+import { openGoal, savedInstant } from "@/server/features/experience/check-off-parts.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
-import { TASK_COLUMNS } from "@/server/shared/db/grimoire-today.ts";
-import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
+import { TASK_COLUMNS } from "@/server/shared/db/goal-today.ts";
+import type { PassageAddress } from "@/server/shared/db/goal-write-lock.ts";
 import { orNull, readObject, readStatement } from "@/server/shared/db/read-rows.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { CADENCES } from "@/shared/constants/streaks.ts";
@@ -14,13 +14,13 @@ import { CADENCES } from "@/shared/constants/streaks.ts";
 const CHECK_OFF = z.object({
   id: z.guid(),
   userId: USER_ID,
-  grimoireId: GRIMOIRE_ID,
+  goalId: GOAL_ID,
   event: z.literal("checking-off"),
   source: z.string(),
   gainedAt: SAVED_INSTANT,
   recordedAt: SAVED_INSTANT,
   checkOffCadence: z.enum(CADENCES).nullable(),
-  earnedGrimoireId: GRIMOIRE_ID.nullable(),
+  earnedGoalId: GOAL_ID.nullable(),
   earnedSource: z.string().nullable(),
   checkOffDay: z.iso.date().nullable(),
   recipients: z.array(USER_ID),
@@ -71,6 +71,7 @@ const SAVED_ROW: SQL = sql`${readObject({
   createdAt: savedInstant(sql`${tasks.createdAt}`),
   movedAt: savedInstant(sql`${tasks.movedAt}`),
   recurringSince: savedInstant(sql`${tasks.recurringSince}`),
+  scheduledSince: savedInstant(sql`${tasks.scheduledSince}`),
 })}::jsonb`;
 
 interface TaskStatement {
@@ -84,7 +85,7 @@ interface TaskStatement {
 async function saveTaskChange(
   tx: Transaction,
   user: UserId,
-  { grimoireId, passageId }: PassageAddress,
+  { goalId, passageId }: PassageAddress,
   { inverse, parts }: TaskStatement,
 ): Promise<SavedChange | "missing" | "unchanged"> {
   let change = sql``;
@@ -104,17 +105,17 @@ async function saveTaskChange(
     tx,
     SAVED_VERSION,
     (columns) => sql`
-    with open_grimoire as (${openGrimoire(user, grimoireId)}),
+    with open_goal as (${openGoal(user, goalId)}),
     ${parts},
     passage as (
       update passages
       set version = version + 1
-      where id = ${passageId} and grimoire_id = (select id from open_grimoire)
+      where id = ${passageId} and goal_id = (select id from open_goal)
         and exists (select from task)
       returning id, version
     )
     ${change}
-    select ${columns} from open_grimoire left join passage on true
+    select ${columns} from open_goal left join passage on true
   `,
   );
   if (row === undefined) {

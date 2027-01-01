@@ -38,7 +38,8 @@ function useTaskRuns({
   function didRun(change: TaskChange, refuse?: Refuse): Promise<boolean> {
     keepFocus(change);
     const status = changeStatus(t, change, passage.type);
-    if (!isCard || change.kind !== "check") {
+    const showsNow = isCard || passage.type === "habit";
+    if (!showsNow || change.kind !== "check") {
       return runOn(passage.id, change, { status, formProblem: refuse });
     }
     return runOn(passage.id, change, {

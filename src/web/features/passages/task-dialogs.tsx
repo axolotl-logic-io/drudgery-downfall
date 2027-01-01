@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentProps, JSX, RefObject } from "react";
+import { goalLabels } from "@/web/features/passages/goal-labels.ts";
 import { TaskMoveDialog } from "@/web/features/passages/move-task-dialog.tsx";
 import type { PassageData, PassageDialog } from "@/web/features/passages/passage-view.ts";
 import { returnFocus } from "@/web/features/passages/return-focus.ts";
@@ -15,8 +16,8 @@ function TaskDialogs({
   passage,
   passageHref,
   contents,
-  grimoireId,
-  moveGrimoires,
+  goalId,
+  moveGoals,
   changes,
   onSave,
   fallback,
@@ -55,8 +56,8 @@ function TaskDialogs({
         {...closing}
         task={dialog.task}
         passage={passage}
-        grimoires={moveGrimoires}
-        grimoireId={grimoireId}
+        goals={moveGoals}
+        goalId={goalId}
         changes={changes}
       />
     );
@@ -68,6 +69,8 @@ function TaskDialogs({
       passage={passage}
       passageHref={passageHref}
       contents={contents}
+      labels={goalLabels(moveGoals, goalId)}
+      label={dialog.kind === "add" ? dialog.label : undefined}
       onSave={changes.runOn}
     />
   );

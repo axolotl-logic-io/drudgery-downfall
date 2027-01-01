@@ -1,12 +1,9 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import {
-  addSection,
-  savedParagraph,
-  testEssay,
-} from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
+import { addSection, savedParagraph } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
-import { sharedGrimoire } from "#tests/shared/stored-members-test-kit.ts";
+import { sharedGoal } from "#tests/shared/stored-members-test-kit.ts";
+import { testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import {
   readEssayExport,
   readParagraphEditor,
@@ -21,9 +18,9 @@ import { storedCitation } from "./citation-test-kit.ts";
 
 describe("essay export", () => {
   test("a member reads the essay's text, its works cited and the names of its empty sections, and a stranger reads nothing", async () => {
-    const { owner, member, grimoire } = await sharedGrimoire();
+    const { owner, member, goal } = await sharedGoal();
     const stranger = await testUser();
-    const address = await testEssay(owner.id, grimoire.id, "Rivers Remembered");
+    const address = await testEssay(owner.id, goal.id, "Rivers Remembered");
     const section = await addSection(owner.id, address, "Floods");
     await addSection(owner.id, address, "Counterarguments");
 

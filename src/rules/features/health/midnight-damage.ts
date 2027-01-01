@@ -9,8 +9,9 @@ import type {
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { shortfallDamage } from "@/rules/features/fights/monsters.ts";
-import { addPeriods, firstPeriod, periodOf } from "@/rules/features/streaks/streaks.ts";
-import { addDays, localDate, startOfDate } from "@/shared/local-date.ts";
+import { possibleDays } from "@/rules/features/schedules/schedule.ts";
+import { addPeriods, latestDate, periodOf } from "@/rules/features/streaks/streaks.ts";
+import { addDays, laterDate, localDate, startOfDate } from "@/shared/local-date.ts";
 
 function activeTasks(tasks: readonly WatchedTask[]): readonly WatchedTask[] {
   return tasks.filter(({ active }) => active);
@@ -31,29 +32,46 @@ function wordsByDay(
   return totals;
 }
 
+/**
+ * How many times the task had to be done from a day until its period's end. An
+ * aim for a week or month can't ask for more days than were left.
+ */
+function timesNeeded(
+  { days, aimTimes }: WatchedTask,
+  cadence: Cadence,
+  first: LocalDate,
+  next: LocalDate,
+): number {
+  const left = possibleDays(days, first, next);
+  if (cadence === "daily") {
+    return left > 0 ? aimTimes : 0;
+  }
+  return Math.min(aimTimes, left);
+}
+
 function missedPeriodEnds(
   task: WatchedTask,
   cadence: Cadence,
   since: Date,
   until: Date,
 ): readonly Date[] {
-  const { timeZone } = task;
+  const { timeZone, createdAt, recurringSince, scheduledSince } = task;
   const watchedFrom = new Date(Math.max(task.watchedFrom.getTime(), since.getTime()));
-  const checkedPeriods = new Set(task.checkOffDays.map((day) => periodOf(day, cadence)));
-  function periodAt(moment: Date): LocalDate {
-    return periodOf(localDate(moment, timeZone), cadence);
+  const times = new Map<LocalDate, number>();
+  for (const day of task.checkOffDays) {
+    const period = periodOf(day, cadence);
+    times.set(period, (times.get(period) ?? 0) + 1);
   }
-  const first = firstPeriod(task, cadence, timeZone);
-  const current = periodAt(until);
+  const begun = latestDate([createdAt, recurringSince, scheduledSince], timeZone);
+  const watched = localDate(watchedFrom, timeZone);
+  const current = periodOf(localDate(until, timeZone), cadence);
   const ends: Date[] = [];
-  let period = periodAt(watchedFrom);
-  if (first > period) {
-    period = first;
-  }
+  let period = periodOf(laterDate(begun, watched), cadence);
   while (period < current) {
     const next = addPeriods(period, cadence, 1);
     const end = startOfDate(next, timeZone);
-    if (!checkedPeriods.has(period) && end > watchedFrom) {
+    const needed = timesNeeded(task, cadence, laterDate(begun, period), next);
+    if ((times.get(period) ?? 0) < needed && end > watchedFrom) {
       ends.push(end);
     }
     period = next;

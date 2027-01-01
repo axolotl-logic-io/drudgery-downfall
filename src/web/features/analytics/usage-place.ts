@@ -1,15 +1,15 @@
-import { GRIMOIRE_ID, type GrimoireId } from "@/domain/shared/ids.ts";
+import { GOAL_ID, type GoalId } from "@/domain/shared/ids.ts";
 
-const GRIMOIRE_PATH = /^\/grimoires\/(?<id>[^/]+)/u;
+const GOAL_PATH = /^\/goals\/(?<id>[^/]+)/u;
 
 interface UsagePlace {
-  readonly grimoireId?: GrimoireId;
+  readonly goalId?: GoalId;
 }
 
 function usagePlace(pathname: string): UsagePlace {
-  const { id } = GRIMOIRE_PATH.exec(pathname)?.groups ?? {};
-  const { data } = GRIMOIRE_ID.safeParse(id);
-  return data === undefined ? {} : { grimoireId: data };
+  const { id } = GOAL_PATH.exec(pathname)?.groups ?? {};
+  const { data } = GOAL_ID.safeParse(id);
+  return data === undefined ? {} : { goalId: data };
 }
 
 export type { UsagePlace };

@@ -7,7 +7,7 @@ import {
 import { click, fill, open } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { HOME_PATH } from "@/shared/constants/routes.ts";
+import { HOME_PATH, NEW_GOAL_PATH } from "@/shared/constants/routes.ts";
 
 test.describe("signing up and signing in", () => {
   test("a visitor signs up from an emailed link, then signs in on another device from a new one", async ({
@@ -21,7 +21,7 @@ test.describe("signing up and signing in", () => {
       await fill(page.getByRole(...named("textbox", t("account.nameLabel"))), "Mabel");
       await click(page.getByRole(...named("button", t("linkPage.continue"))));
 
-      await expect(page).toHaveURL(HOME_PATH);
+      await expect(page).toHaveURL(NEW_GOAL_PATH);
       await expectSignedInFor30Days(context);
     });
 

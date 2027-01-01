@@ -2,12 +2,15 @@
 
 import { useTranslations } from "next-intl";
 import type { ComponentProps, JSX } from "react";
+import type { Label } from "@/domain/features/passages/label.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
+import { Button } from "@/web/base/button.tsx";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { ReorderableList } from "@/web/base/reorderable-list.tsx";
+import { itemWords, passageName } from "@/web/features/passages/item-words.ts";
+import { isDone } from "@/web/features/passages/passage-filters.ts";
 import { PassageEmpty, PassageSection } from "@/web/features/passages/passage-heading.tsx";
-import { itemWords } from "@/web/shared/features/passages/item-words.ts";
 
 function TaskGroup({
   tasks,
@@ -41,19 +44,32 @@ function TaskGroup({
   );
 }
 
+/** The labels that the items have, in the goal's order. */
+function labelsOf(tasks: readonly Task[]): Label[] {
+  const labels = new Map<string, Label>();
+  for (const { label } of tasks) {
+    if (label !== null) {
+      labels.set(label.id, label);
+    }
+  }
+  return [...labels.values()].toSorted((a, b) => a.position - b.position);
+}
+
 function PassageTaskGroups({
-  passage: { type, name },
+  passage,
   contents,
   onMove,
+  onAdd,
   ...group
 }: Pick<ComponentProps<typeof TaskGroup>, "row" | "layout" | "onMove"> & {
   readonly passage: Passage;
   readonly contents: readonly Task[];
+  readonly onAdd: (label: string, opener: HTMLElement) => void;
 }): JSX.Element {
   const t = useTranslations();
-  const words = itemWords(type);
-  const open = contents.filter(({ checkedOff }) => !checkedOff);
-  const done = contents.filter(({ checkedOff }) => checkedOff);
+  const words = itemWords(passage.type);
+  const open = contents.filter((task) => !isDone(task));
+  const done = contents.filter(isDone);
   return (
     <>
       {contents.length === 0 && (
@@ -64,7 +80,37 @@ function PassageTaskGroups({
           })}
         </PassageEmpty>
       )}
-      <TaskGroup {...group} tasks={open} label={name} onMove={onMove} />
+      <TaskGroup
+        {...group}
+        tasks={open.filter(({ label }) => label === null)}
+        label={passageName(t, passage)}
+        onMove={onMove}
+      />
+      {labelsOf(open).map(({ id, name }) => {
+        const labelled = open.filter(({ label }) => label?.id === id);
+        return (
+          <PassageSection
+            key={id}
+            title={name}
+            count={labelled.length}
+            action={
+              <Button
+                variant="link"
+                icon="plus"
+                size="sm"
+                aria-haspopup="dialog"
+                onClick={({ currentTarget }): void => {
+                  onAdd(name, currentTarget);
+                }}
+              >
+                {t("labels.addIn", { name })}
+              </Button>
+            }
+          >
+            <TaskGroup {...group} tasks={labelled} label={name} onMove={onMove} />
+          </PassageSection>
+        );
+      })}
       {done.length > 0 && (
         <PassageSection title={t("passages.done")} count={done.length}>
           <TaskGroup {...group} tasks={done} label={t("passages.done")} />

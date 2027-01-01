@@ -26,7 +26,7 @@ import {
   type ShownNode,
 } from "@/server/features/essays/essay-nodes.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
-import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
+import { dateInTimeZone } from "@/server/shared/db/goal-today.ts";
 import { type Row, readObject, readRows } from "@/server/shared/db/read-rows.ts";
 import {
   essayCitations,
@@ -40,6 +40,8 @@ import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
 
 interface EssayContent {
   readonly wordGoal: number | null;
+  /** The days of the week that someone means to write on. */
+  readonly workDays: readonly number[];
   readonly today: LocalDate;
   readonly nodes: readonly ShownNode[];
   readonly citations: readonly StoredCitation[];
@@ -127,6 +129,7 @@ function essayContentColumn(user: UserId, isCiting: boolean): SQL<EssayContentRo
   const today = dateInTimeZone(databaseInstant(), sql`${users.timeZone}`);
   return readObject({
     wordGoal: passages.essayWordGoal,
+    workDays: passages.days,
     today: sql<string>`${today}::text`,
     nodes: NODES,
     citations: CITATIONS,

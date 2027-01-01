@@ -2,7 +2,7 @@ import { emailsTo, type OutboxEmail } from "#tests/shared/outbox-files-test-kit.
 import { endRateLimitWindowsFor } from "#tests/shared/test-database/rate-limit-test-kit.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { requestSignInLink } from "@/server/features/accounts/sign-in-links.ts";
-import { HOME_PATH } from "@/shared/constants/routes.ts";
+import { NEW_GOAL_PATH } from "@/shared/constants/routes.ts";
 import { afterTasksDone } from "./after-test-kit.ts";
 import { testClientAddress } from "./client-address-test-kit.ts";
 import { formOf } from "./form-test-kit.ts";
@@ -52,8 +52,9 @@ function continueForm(token: string, name?: string): FormData {
   return formOf({ token, name });
 }
 
+/** Continues with the form for a new account, which asks for a name. */
 async function continueSignIn(token: string): Promise<void> {
-  await expectRedirect(() => continueSignInAction(continueForm(token, "Mabel")), HOME_PATH);
+  await expectRedirect(() => continueSignInAction(continueForm(token, "Mabel")), NEW_GOAL_PATH);
 }
 
 export { continueForm, continueSignIn, emailedLoginToken, emailLinkToken, emailSentTo };

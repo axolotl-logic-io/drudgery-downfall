@@ -1,4 +1,4 @@
-import { INBOX_TASKS } from "#storybook/shared/inbox.ts";
+import { INBOX_TASKS } from "#storybook/shared/home.ts";
 import type { RankedTask } from "@/domain/features/priorities/priority-pair.ts";
 import { NEW_PRIORITY } from "@/shared/constants/priorities.ts";
 
@@ -11,8 +11,11 @@ const RATINGS: readonly Pick<RankedTask, "rating" | "volatility">[] = [
   { rating: 1093.1, volatility: 0.089_975 },
 ];
 
-const RANKED_TASKS: readonly RankedTask[] = INBOX_TASKS.map((task, index) => ({
+const RANKED_TASKS: readonly RankedTask[] = INBOX_TASKS.map(({ task, goal, passage }, index) => ({
   ...task,
+  goal,
+  passage,
+  taskNumber: index + 1,
   checkedOff: index === 1,
   ...(RATINGS[index] ?? NEW_PRIORITY),
 }));

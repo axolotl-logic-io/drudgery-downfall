@@ -21,9 +21,9 @@ export const Replace = meta.story({});
 
 export const Danger = meta.story({
   args: {
-    trigger: <Button tone="danger">Delete grimoire</Button>,
+    trigger: <Button tone="danger">Delete goal</Button>,
     title: "Delete Thesis?",
-    description: "This deletes the grimoire and every passage in it.",
+    description: "This deletes the goal and every passage in it.",
     confirmLabel: "Delete",
     tone: "danger",
   },

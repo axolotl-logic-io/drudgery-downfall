@@ -11,7 +11,7 @@ type SentErrors = z.input<typeof BROWSER_ERRORS>;
 type SentError = SentErrors["errors"][number];
 
 const DIGEST_FORM = /^[\w-]{1,80}(?:@E\d{1,10})?$/u;
-const GRIMOIRE_PAGE = /^\/grimoires\/(?<grimoireId>[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})\/?$/iu;
+const GOAL_PAGE = /^\/goals\/(?<goalId>[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})(?:\/[^/]+)?\/?$/iu;
 const FIRST_ADDRESS = /(?<scheme>[a-z][a-z\d+.-]*):\/\//iu;
 const EXTENSION_SCHEME = /-extension$|^webkit-masked-url$|^user-?script$/iu;
 
@@ -68,12 +68,12 @@ function describeThrown(thrown: unknown): ErrorText {
 
 function describeError(thrown: unknown, breadcrumbs: Breadcrumb[]): SentError {
   const { pathname } = location;
-  const { grimoireId } = GRIMOIRE_PAGE.exec(pathname)?.groups ?? {};
+  const { goalId } = GOAL_PAGE.exec(pathname)?.groups ?? {};
   return {
     ...describeThrown(thrown),
     route: routePattern(pathname),
     pageLoadId: pageLoadId(),
-    ...(grimoireId === undefined ? {} : { grimoireId }),
+    ...(goalId === undefined ? {} : { goalId }),
     breadcrumbs,
   };
 }

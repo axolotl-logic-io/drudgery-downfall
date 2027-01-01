@@ -1,23 +1,23 @@
 import { type SQL, sql } from "drizzle-orm";
 import type { InverseOf } from "@/server/features/passages/passage-inverse.ts";
-import { CHECKED_OFF_NOW } from "@/server/shared/db/grimoire-today.ts";
+import { CHECKED_OFF_NOW } from "@/server/shared/db/goal-today.ts";
 
 function givenBack(checkOff: NonNullable<InverseOf<"check">["checkOff"]>): SQL {
   return sql`
     check_off as (
       insert into events (
-        id, user_id, event, grimoire_id, source, gained_at, recorded_at,
-        check_off_cadence, earned_grimoire_id, earned_source, check_off_day
+        id, user_id, event, goal_id, source, gained_at, recorded_at,
+        check_off_cadence, earned_goal_id, earned_source, check_off_day
       )
       select
-        saved.id, "userId", event, "grimoireId", source, "gainedAt", "recordedAt",
+        saved.id, "userId", event, "goalId", source, "gainedAt", "recordedAt",
         "checkOffCadence",
-        (select id from grimoires where id = saved."earnedGrimoireId"),
+        (select id from goals where id = saved."earnedGoalId"),
         "earnedSource", "checkOffDay"
       from jsonb_to_recordset(${JSON.stringify([checkOff])}::jsonb) as saved (
-        id uuid, "userId" uuid, event text, "grimoireId" uuid, source text,
+        id uuid, "userId" uuid, event text, "goalId" uuid, source text,
         "gainedAt" timestamptz, "recordedAt" timestamptz,
-        "checkOffCadence" text, "earnedGrimoireId" uuid, "earnedSource" text,
+        "checkOffCadence" text, "earnedGoalId" uuid, "earnedSource" text,
         "checkOffDay" date
       )
         cross join ready
@@ -44,23 +44,30 @@ function reversedCheckOff({ before, after, checkOff, checkOffAfter }: InverseOf<
       check_off as (
         delete from events
         where id = ${checkOffAfter.id}
-          and grimoire_id = (select grimoire_id from ready)
+          and goal_id = (select goal_id from ready)
       ),
     `;
   }
+  // A habit can be done again after the change that is undone. Only the
+  // check-off that the change added has to be there still.
+  const isStillAsLeft = after.recurring
+    ? sql`(${checkOffAfter === undefined}::boolean or exists (
+        select from events where id = ${checkOffAfter?.id ?? null}::uuid
+      ))`
+    : sql`${CHECKED_OFF_NOW} = ${after.checkedOff}`;
   return sql`
     ready as (
-      select id, grimoire_id from tasks
-      where id = ${after.id} and grimoire_id = (select id from open_grimoire)
+      select id, goal_id from tasks
+      where id = ${after.id} and goal_id = (select id from open_goal)
         and task_number is not distinct from ${after.taskNumber}::integer
-        and ${CHECKED_OFF_NOW} = ${after.checkedOff}
+        and ${isStillAsLeft}
     ),
     ${event}
     task as (
       update tasks
       set
-        checked_off = ${before.checkedOff},
-        checked_off_on = ${before.checkedOffOn}::date
+        checked_off = ${!before.recurring && before.checkedOff},
+        checked_off_on = ${before.recurring ? null : before.checkedOffOn}::date
       where id = (select id from ready)
       returning id
     )

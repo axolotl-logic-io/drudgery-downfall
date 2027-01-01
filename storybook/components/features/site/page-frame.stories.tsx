@@ -10,7 +10,7 @@ const meta = preview.meta({
     children: (
       <>
         <Heading as="h1" size="page">
-          Grimoires
+          Goals
         </Heading>
         <Panel>
           <p>Thesis</p>

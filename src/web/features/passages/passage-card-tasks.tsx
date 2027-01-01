@@ -4,8 +4,8 @@ import { useTranslations } from "next-intl";
 import type { ComponentProps, JSX, ReactNode, RefObject } from "react";
 import { Button } from "@/web/base/button.tsx";
 import { useHasCrossingInto } from "@/web/base/use-reorder-group.ts";
+import { itemWords } from "@/web/features/passages/item-words.ts";
 import { PinnedPassageCard } from "@/web/features/passages/pinned-passage-card.tsx";
-import { itemWords } from "@/web/shared/features/passages/item-words.ts";
 
 function PassageCardTasks({
   passage,
@@ -42,7 +42,6 @@ function PassageCardTasks({
           variant="link"
           icon="plus"
           size="sm"
-          aria-label={t(`${words}.addTo`, { passage: passage.name })}
           aria-haspopup="dialog"
           onClick={onAdd}
         >

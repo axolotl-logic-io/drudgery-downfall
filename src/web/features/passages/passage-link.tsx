@@ -27,13 +27,13 @@ function PassageLink({
   if (!edited) {
     return (
       <Link {...buttonAppearance(look)} href={href} onNavigate={onLeave}>
-        {t("taskEdit.goToPassage")}
+        {t("taskEdit.goToGoal")}
       </Link>
     );
   }
   return (
     <ConfirmDialog
-      trigger={<Button {...look}>{t("taskEdit.goToPassage")}</Button>}
+      trigger={<Button {...look}>{t("taskEdit.goToGoal")}</Button>}
       title={t("taskEdit.leave")}
       description={t("taskEdit.leaveDetail", { text })}
       confirmLabel={t("taskEdit.discard")}

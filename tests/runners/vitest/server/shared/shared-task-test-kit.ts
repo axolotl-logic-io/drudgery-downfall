@@ -3,7 +3,7 @@ import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { Goal } from "@/domain/features/goals/goal.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { events, sharedHealing } from "@/server/shared/db/tables/events.ts";
@@ -16,15 +16,15 @@ interface SharedTask extends Morning {
 async function sharedTask(): Promise<SharedTask> {
   const found = await morning();
   const member = await testUser();
-  await addMember(found.owner, found.grimoire.id, member);
+  await addMember(found.owner, found.goal.id, member);
   return { ...found, member };
 }
 
 function changeAsMember(
-  { member, grimoire, passageId }: SharedTask,
+  { member, goal, passageId }: SharedTask,
   body: Parameters<typeof writePassageContents>[3],
 ): ReturnType<typeof writePassageContents> {
-  return writePassageContents(member.id, grimoire.id, passageId, body);
+  return writePassageContents(member.id, goal.id, passageId, body);
 }
 
 async function checkedByMember(shared: SharedTask, isCheckedOff: boolean): Promise<number> {
@@ -34,13 +34,13 @@ async function checkedByMember(shared: SharedTask, isCheckedOff: boolean): Promi
 }
 
 async function checkOffsIn(
-  grimoire: Grimoire,
+  goal: Goal,
 ): Promise<{ readonly by: string; readonly healed: string | null }[]> {
   return await getDb()
     .select({ by: events.userId, healed: sharedHealing.userId })
     .from(events)
     .leftJoin(sharedHealing, eq(sharedHealing.eventId, events.id))
-    .where(and(eq(events.grimoireId, grimoire.id), eq(events.event, "checking-off")));
+    .where(and(eq(events.goalId, goal.id), eq(events.event, "checking-off")));
 }
 
 export type { SharedTask };

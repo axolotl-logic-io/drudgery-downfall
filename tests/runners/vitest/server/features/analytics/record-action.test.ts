@@ -136,19 +136,19 @@ describe(recordAction, () => {
     await expect(rowsOf(id)).resolves.toStrictEqual([]);
   });
 
-  test("leaves out a grimoire that the account can't open", async () => {
+  test("leaves out a goal that the account can't open", async () => {
     const { her, herData, other } = await twoUsers();
-    const { id: grimoireId } = await herData.grimoire();
+    const { id: goalId } = await herData.goal();
     for (const { id } of [her, other]) {
-      await recordAction("grimoire.rename", async (record) => {
+      await recordAction("goal.change", async (record) => {
         record.by(id);
-        record.at({ grimoireId });
+        record.at({ goalId });
         return await Promise.resolve(SAVED);
       });
     }
 
-    await expect(rowsOf(her.id)).resolves.toMatchObject([{ grimoireId }]);
-    await expect(rowsOf(other.id)).resolves.toMatchObject([{ grimoireId: null }]);
+    await expect(rowsOf(her.id)).resolves.toMatchObject([{ goalId }]);
+    await expect(rowsOf(other.id)).resolves.toMatchObject([{ goalId: null }]);
   });
 
   test("adds repeats of a combined action to one row", async () => {
@@ -171,7 +171,7 @@ describe(recordAction, () => {
 
   test("saves the fight as the action left it", async () => {
     const { her, herData } = await twoUsers();
-    await herData.grimoire();
+    await herData.goal();
     const fightId = await seedFight(her, GNOME.id, aMinuteAgo());
     await recordAction("task.check-off", async (record) => {
       record.by(her.id);

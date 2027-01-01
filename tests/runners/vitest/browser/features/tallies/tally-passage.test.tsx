@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
-import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { sampleGoalId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
@@ -19,40 +19,35 @@ import {
   TALLY_DAYS,
 } from "@/shared/constants/tallies.ts";
 import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";
-import { GrimoireCardTasks } from "@/web/features/passages/grimoire-card-tasks.tsx";
-import {
-  BOOKS,
-  TALLY_GRIMOIRE,
-  TALLY_PASSAGE_ID,
-  WORDS,
-  WORDS_ID,
-} from "./tally-grimoire-samples.ts";
+import { GoalCardTasks } from "@/web/features/passages/goal-card-tasks.tsx";
+import { BOOKS, TALLY_GOAL, TALLY_PASSAGE_ID, WORDS, WORDS_ID } from "./tally-goal-samples.ts";
 
-const GRIMOIRE_ID = sampleGrimoireId();
+const GOAL_ID = sampleGoalId();
 const PASSAGE = samplePassage({
   id: TALLY_PASSAGE_ID,
-  name: "Counts",
+  name: null,
   type: "tally",
 });
 const TOO_MANY_DIGITS = 13;
 const TOO_LARGE = "1".repeat(TOO_MANY_DIGITS);
-const SAVED = { kind: "saved", date: TALLY_GRIMOIRE.today } as const;
+const SAVED = { kind: "saved", date: TALLY_GOAL.today } as const;
 const status = page.getByRole("status").filter({ hasText: t("tallies.saved") });
 
-const CONTENTS = TALLY_GRIMOIRE.tallies.map(({ id, text }) => sampleTask({ id, text }));
+const CONTENTS = TALLY_GOAL.tallies.map(({ id, text }) => sampleTask({ id, text }));
 
 function card(text: string): Locator {
   return page.getByRole("listitem").filter({ has: page.getByText(text) });
 }
 
-async function renderOnGrimoires(): Promise<void> {
+async function renderOnGoals(): Promise<void> {
   await renderInSite(
-    <GrimoireCardTasks
-      label="Counts in Writing"
-      grimoireId={GRIMOIRE_ID}
+    <GoalCardTasks
+      label="Tallies in Writing"
+      labels={[]}
+      goalId={GOAL_ID}
       passage={PASSAGE}
       contents={CONTENTS}
-      tallies={TALLY_GRIMOIRE}
+      tallies={TALLY_GOAL}
     />,
   );
 }
@@ -61,11 +56,11 @@ function shownPassage(contents: readonly Task[]): JSX.Element {
   return (
     <EditablePassage
       view="page"
-      grimoireId={GRIMOIRE_ID}
+      goalId={GOAL_ID}
       passage={PASSAGE}
       contents={contents}
-      moveGrimoires={[]}
-      tallies={TALLY_GRIMOIRE}
+      moveGoals={[]}
+      tallies={TALLY_GOAL}
     />
   );
 }
@@ -158,7 +153,7 @@ describe("a tally passage", () => {
       .click();
 
     await expect(increment.called).resolves.toStrictEqual([
-      { grimoireId: GRIMOIRE_ID, id: WORDS_ID, amount: "-2.75" },
+      { goalId: GOAL_ID, id: WORDS_ID, amount: "-2.75" },
     ]);
     expect(incrementTallyAction).toHaveBeenCalledTimes(1);
     await expect.element(field).not.toBeInTheDocument();
@@ -190,7 +185,7 @@ describe("a tally passage", () => {
     await page.getByRole(...named("button", t("passages.undo"))).click();
 
     await expect(undo.called).resolves.toStrictEqual([
-      { grimoireId: GRIMOIRE_ID, id: WORDS_ID, date, amount: "2.75" },
+      { goalId: GOAL_ID, id: WORDS_ID, date, amount: "2.75" },
     ]);
     await expect.element(card(WORDS).getByText("Mon 23: 1,497.75")).toBeInTheDocument();
 
@@ -202,16 +197,16 @@ describe("a tally passage", () => {
       .not.toBeInTheDocument();
   });
 
-  test("a card of the Grimoires page adds one with Increment", async () => {
+  test("a card of the Goals page adds one with Increment", async () => {
     vi.mocked(incrementTallyAction).mockResolvedValueOnce(SAVED);
-    await renderOnGrimoires();
+    await renderOnGoals();
     await card(WORDS)
       .getByRole(...named("button", t("tallies.incrementOne", { name: WORDS })))
       .click();
 
     await expect.element(status).toHaveTextContent(t("tallies.saved"));
     expect(incrementTallyAction).toHaveBeenCalledExactlyOnceWith({
-      grimoireId: GRIMOIRE_ID,
+      goalId: GOAL_ID,
       id: WORDS_ID,
       amount: "1",
     });
@@ -276,23 +271,11 @@ describe("a tally passage", () => {
     remove.answer({ kind: "saved" });
 
     await expect.element(card(WORDS)).not.toBeInTheDocument();
-    await expect
-      .element(
-        card(BOOKS).getByRole(
-          ...named(
-            "button",
-            t("taskEdit.edit", {
-              label: t("tallyWords.editTask"),
-              text: BOOKS,
-            }),
-          ),
-        ),
-      )
-      .toHaveFocus();
+    await expect.element(card(BOOKS).getByRole(...named("link", BOOKS))).toHaveFocus();
   });
 
-  test("a tally on a Grimoires card keeps focus on Increment after each save", async () => {
-    await renderOnGrimoires();
+  test("a tally on a Goals card keeps focus on Increment after each save", async () => {
+    await renderOnGoals();
     const button = card(WORDS).getByRole(
       ...named("button", t("tallies.incrementOne", { name: WORDS })),
     );

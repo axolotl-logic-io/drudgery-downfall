@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type JSX, useCallback, useTransition } from "react";
 import type { TimerDurations, TimerSchedule } from "@/domain/features/timer/schedule.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
 import { TIMER_PATH } from "@/shared/constants/timer.ts";
 import { Button } from "@/web/base/button.tsx";
 import { NativeSelectField } from "@/web/base/field.tsx";
@@ -65,7 +65,7 @@ function TimerSettings({
   );
 }
 
-function PanelTimer({ grimoireId }: { readonly grimoireId?: GrimoireId | undefined }): JSX.Element {
+function PanelTimer({ goalId }: { readonly goalId?: GoalId | undefined }): JSX.Element {
   const t = useTranslations();
   const timer = useAccountTimer();
   const schedule = usePanelSchedule();
@@ -95,7 +95,7 @@ function PanelTimer({ grimoireId }: { readonly grimoireId?: GrimoireId | undefin
       {schedule !== undefined && (
         <TimerDisplay
           schedule={schedule}
-          grimoireId={grimoireId}
+          goalId={goalId}
           announcedElsewhere={isBesidePage && isOnTimerPage}
         />
       )}

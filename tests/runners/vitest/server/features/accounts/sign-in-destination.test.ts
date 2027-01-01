@@ -74,8 +74,8 @@ describe("continuing from a sign-in link", () => {
 
   test("opens the page the form names", async () => {
     const user = await testUser();
-    const grimoire = await testData(user).grimoire();
-    const destination = `/grimoires/${grimoire.id}`;
+    const goal = await testData(user).goal();
+    const destination = `/goals/${goal.id}`;
     const form = formOf({
       token: await emailedLoginToken(user.email),
       next: destination,

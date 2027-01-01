@@ -1,8 +1,9 @@
 import { useTranslations } from "next-intl";
 import type { JSX, ReactNode } from "react";
-import type { TaskConsistency } from "@/domain/features/streaks/consistency.ts";
+import type { ItemConsistency } from "@/domain/features/streaks/consistency.ts";
 import { AVERAGES } from "@/shared/constants/consistency.ts";
 import { Icon } from "@/web/base/icon.tsx";
+import { formatTally } from "@/web/features/tallies/amount.ts";
 import { formatTenths } from "@/web/shared/utils/count.ts";
 
 const LINE_WIDTH = 116;
@@ -55,29 +56,50 @@ function AverageChange({ change }: { readonly change: number }): JSX.Element {
   );
 }
 
-function AverageCell({
-  task: { cadence, average, change, line },
+/** Says under the average what someone aims for, or how much they did. */
+function AverageDetail({
+  item: { kind, aim, total },
 }: {
-  readonly task: TaskConsistency;
-}): JSX.Element {
+  readonly item: ItemConsistency;
+}): JSX.Element | undefined {
   const t = useTranslations();
+  let text: string | undefined;
+  if (aim !== undefined) {
+    const period = t(`schedule.per.${aim.cadence}`);
+    text = t("consistency.aim", { times: aim.times, period });
+  } else if (total !== undefined && kind !== "habit" && kind !== "task") {
+    text = t(`consistency.total.${kind}`, {
+      count: Number(total),
+      total: kind === "tally" ? formatTally(total) : total,
+    });
+  }
+  return text === undefined ? undefined : <span className="block text-xs text-muted">{text}</span>;
+}
+
+function AverageCell({ item }: { readonly item: ItemConsistency }): JSX.Element {
+  const t = useTranslations();
+  const { unit, average, change, line } = item.average;
   if (average === undefined) {
     return (
-      <span className="block text-xs text-muted">
-        {t(`consistency.${cadence}.tooNew`, {
-          count: AVERAGES[cadence].smooth,
-        })}
+      <span className="block">
+        <span className="block text-xs text-muted">
+          {t("consistency.tooNew", { count: AVERAGES[unit].smooth })}
+        </span>
+        <AverageDetail item={item} />
       </span>
     );
   }
   return (
     <span className="flex items-center gap-3 @max-consistency:flex-col @max-consistency:items-end @max-consistency:gap-1">
-      <span className="w-26 whitespace-nowrap tabular-nums @max-consistency:w-auto">
-        {t.rich(`consistency.${cadence}.rate`, {
-          average: formatTenths(average),
-          often: (text: ReactNode) => <strong>{text}</strong>,
-          unit: (text: ReactNode) => <span className="text-xs text-muted">{text}</span>,
-        })}
+      <span className="w-28 @max-consistency:w-auto">
+        <span className="whitespace-nowrap tabular-nums">
+          {t.rich(`consistency.rate.${unit}`, {
+            average: formatTenths(average),
+            often: (text: ReactNode) => <strong>{text}</strong>,
+            unit: (text: ReactNode) => <span className="text-xs text-muted">{text}</span>,
+          })}
+        </span>
+        <AverageDetail item={item} />
       </span>
       {change !== undefined && (
         <>

@@ -1,14 +1,10 @@
 import { eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import {
-  addSection,
-  sharedEssay,
-  testEssay,
-} from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
+import { addSection, sharedEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
-import { testData } from "#tests/shared/test-database/data-test-kit.ts";
+import { testData, testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import {
   readEssayOutline,
   readEssaySummaries,
@@ -17,9 +13,9 @@ import {
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { OutlineNode } from "@/domain/features/essays/outline.ts";
+import { changeEssay } from "@/server/features/essays/essay-settings-writes.ts";
 import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { outlineSummary } from "@/shared/features/essays/outline.ts";
@@ -31,25 +27,20 @@ function nodeLabel(node: OutlineNode): string {
 describe("essay outline", () => {
   test("members share nested moves and undo while retaining their own last edited paragraph", async () => {
     const [owner, writer, outsider] = await Promise.all([testUser(), testUser(), testUser()]);
-    const grimoire = await testData(owner).grimoire();
-    await addMember(owner, grimoire.id, writer);
-    const address = await testEssay(owner.id, grimoire.id, "River towns");
+    const goal = await testData(owner).goal();
+    await addMember(owner, goal.id, writer);
+    const address = await testEssay(owner.id, goal.id, "River towns");
     function read(): ReturnType<typeof readEssayOutline> {
       return readEssayOutline(owner.id, address);
     }
     async function summary(): Promise<unknown> {
-      const summaries = await readEssaySummaries(owner.id, grimoire.id);
+      const summaries = await readEssaySummaries(owner.id, goal.id);
       return summaries.get(address.essayId);
     }
 
-    await expect(
-      savePassage(
-        writer.id,
-        grimoire.id,
-        { type: "task", name: "Errands" },
-        { passageId: address.essayId },
-      ),
-    ).resolves.toStrictEqual({ kind: "missing" });
+    await expect(changeEssay(outsider.id, address, { name: "Errands" })).resolves.toStrictEqual({
+      kind: "missing",
+    });
 
     await Promise.all([
       changeOutline(writer.id, address, {
@@ -83,7 +74,7 @@ describe("essay outline", () => {
       }),
     ).resolves.toStrictEqual({ kind: "missing" });
     expect((await readEssayOutline(outsider.id, address)).nodes).toHaveLength(0);
-    await expect(readEssaySummaries(outsider.id, grimoire.id)).resolves.toStrictEqual(new Map());
+    await expect(readEssaySummaries(outsider.id, goal.id)).resolves.toStrictEqual(new Map());
 
     await expect(
       doesWriteExpireRead(read, async () => {
@@ -161,8 +152,8 @@ describe("essay outline", () => {
 
   test("a section's menu adds paragraphs and sections at the end of that section", async () => {
     const owner = await testUser();
-    const grimoire = await testData(owner).grimoire();
-    const address = await testEssay(owner.id, grimoire.id, "River towns");
+    const goal = await testData(owner).goal();
+    const address = await testEssay(owner.id, goal.id, "River towns");
     const records = await addSection(owner.id, address, "Records");
     await addSection(owner.id, address, "Floods");
     await saveParagraph(owner.id, address, {
@@ -210,8 +201,8 @@ describe("essay outline", () => {
 
   test("a section is renamed, and a change to one that is gone shows the user the outline as it is now", async () => {
     const owner = await testUser();
-    const grimoire = await testData(owner).grimoire();
-    const address = await testEssay(owner.id, grimoire.id, "River towns");
+    const goal = await testData(owner).goal();
+    const address = await testEssay(owner.id, goal.id, "River towns");
     const id = await addSection(owner.id, address, "Records");
 
     await expect(

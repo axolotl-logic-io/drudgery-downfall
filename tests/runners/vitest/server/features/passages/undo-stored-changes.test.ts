@@ -69,20 +69,20 @@ describe("a change that another release stored", () => {
   });
 
   test("takes back the check-off it gave", async () => {
-    const { owner, grimoire, ...kit } = await storedChangesKit();
+    const { owner, goal, ...kit } = await storedChangesKit();
     const before = kit.storedTask(0, "Mix");
     const after = checkedOff(before);
     await kit.putTasks(after);
     const checkOff = {
       id: crypto.randomUUID(),
       userId: owner.id,
-      grimoireId: grimoire.id,
+      goalId: goal.id,
       event: "checking-off",
       source: "1",
       gainedAt: GAINED,
       recordedAt: RECORDED,
       checkOffCadence: null,
-      earnedGrimoireId: null,
+      earnedGoalId: null,
       earnedSource: null,
       checkOffDay: null,
       recipients: [],
@@ -90,7 +90,7 @@ describe("a change that another release stored", () => {
     await getDb().insert(events).values({
       id: checkOff.id,
       userId: owner.id,
-      grimoireId: grimoire.id,
+      goalId: goal.id,
       event: "checking-off",
       source: "1",
     });
@@ -105,21 +105,21 @@ describe("a change that another release stored", () => {
   });
 
   test("gives back the check-off it took, with where it was earned and whom it healed", async () => {
-    const { owner, member, grimoire, ...kit } = await storedChangesKit();
-    const earnedIn = await testData(owner).grimoire("Bakery");
+    const { owner, member, goal, ...kit } = await storedChangesKit();
+    const earnedIn = await testData(owner).goal("Bakery");
     const after = weekly(kit.storedTask(0, "Mix"));
     const before = checkedOff(after);
     await kit.putTasks(after);
     const checkOff = {
       id: crypto.randomUUID(),
       userId: owner.id,
-      grimoireId: grimoire.id,
+      goalId: goal.id,
       event: "checking-off",
       source: "1",
       gainedAt: GAINED,
       recordedAt: RECORDED,
       checkOffCadence: "weekly",
-      earnedGrimoireId: earnedIn.id,
+      earnedGoalId: earnedIn.id,
       earnedSource: "7",
       checkOffDay: "2026-11-04",
       recipients: [member.id],
@@ -128,17 +128,20 @@ describe("a change that another release stored", () => {
     await expect(kit.undoStored({ kind: "check", before, after, checkOff })).resolves.toStrictEqual(
       USED,
     );
-    await expect(kit.savedTasks()).resolves.toStrictEqual([before]);
+    // A habit's row no longer says whether it is checked off.
+    await expect(kit.savedTasks()).resolves.toStrictEqual([
+      { ...before, checkedOff: false, checkedOffOn: null },
+    ]);
     await expect(
       getDb()
         .select({
           by: events.userId,
-          in: events.grimoireId,
+          in: events.goalId,
           source: events.source,
           gainedAt: events.gainedAt,
           recordedAt: events.recordedAt,
           cadence: events.checkOffCadence,
-          earnedIn: events.earnedGrimoireId,
+          earnedIn: events.earnedGoalId,
           earnedSource: events.earnedSource,
           day: events.checkOffDay,
           healed: sharedHealing.userId,
@@ -149,7 +152,7 @@ describe("a change that another release stored", () => {
     ).resolves.toStrictEqual([
       {
         by: owner.id,
-        in: grimoire.id,
+        in: goal.id,
         source: "1",
         gainedAt: new Date(GAINED),
         recordedAt: new Date(RECORDED),
@@ -178,13 +181,13 @@ describe("a change that another release stored", () => {
     },
   );
 
-  test("can't be undone when it calls a grimoire a quest and a passage a list", async () => {
+  test("can't be undone when it calls a goal a quest and a passage a list", async () => {
     const { storedTask, putTasks, savedTasks, undoStored } = await storedChangesKit();
     const before = storedTask(0, "Mix");
     const after = { ...before, text: "Knead" };
     await putTasks(after);
-    function oldNames({ grimoireId, passageId, ...task }: StoredTask): object {
-      return { ...task, questId: grimoireId, listId: passageId };
+    function oldNames({ goalId, passageId, ...task }: StoredTask): object {
+      return { ...task, questId: goalId, listId: passageId };
     }
 
     const errorLog = spyOnErrorLog();
@@ -202,9 +205,9 @@ describe("a change that another release stored", () => {
         JSON.stringify({
           name: "Error",
           message: [
-            "before.grimoireId: invalid_type",
+            "before.goalId: invalid_type",
             "before.passageId: invalid_type",
-            "after.grimoireId: invalid_type",
+            "after.goalId: invalid_type",
             "after.passageId: invalid_type",
           ].join(", "),
         }),

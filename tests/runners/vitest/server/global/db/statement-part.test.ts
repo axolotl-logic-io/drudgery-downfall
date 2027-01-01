@@ -7,13 +7,13 @@ import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import {
   CLOCK,
   clock,
-  inActiveGrimoire,
-  inOpenGrimoire,
-  OPEN_GRIMOIRES,
-  openGrimoires,
-} from "@/server/shared/db/open-grimoires.ts";
+  inActiveGoal,
+  inOpenGoal,
+  OPEN_GOALS,
+  openGoals,
+} from "@/server/shared/db/open-goals.ts";
 import { readRows } from "@/server/shared/db/read-rows.ts";
-import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
+import { goals } from "@/server/shared/db/tables/goals.ts";
 
 const CREATED_AT = new Date("2026-03-04T05:06:07.089Z");
 const NOW = new Date("2026-03-09T12:00:00.123Z");
@@ -21,16 +21,16 @@ const NOW = new Date("2026-03-09T12:00:00.123Z");
 describe("the parts of a statement", () => {
   test("give their columns' own types to whatever reads them", async () => {
     const user = await testUser();
-    const grimoire = await testData(user).grimoire("Cellar", CREATED_AT);
-    await testData(await testUser()).grimoire("Not theirs", CREATED_AT);
-    const { id, createdAt, today } = OPEN_GRIMOIRES.columns;
+    const goal = await testData(user).goal("Cellar", CREATED_AT);
+    await testData(await testUser()).goal("Not theirs", CREATED_AT);
+    const { id, createdAt, today } = OPEN_GOALS.columns;
 
     const read = await getDb()
-      .with(clock(databaseInstant(NOW)), openGrimoires(user.id))
+      .with(clock(databaseInstant(NOW)), openGoals(user.id))
       .select({
         now: CLOCK.columns.now,
         open: readRows({ id, createdAt, today: sql<string>`${today}::text` }, (select) =>
-          select.from(OPEN_GRIMOIRES.table).orderBy(createdAt, id),
+          select.from(OPEN_GOALS.table).orderBy(createdAt, id),
         ),
       })
       .from(CLOCK.table);
@@ -38,28 +38,28 @@ describe("the parts of a statement", () => {
     expect(read).toStrictEqual([
       {
         now: NOW,
-        open: [{ id: grimoire.id, createdAt: CREATED_AT, today: "2026-03-09" }],
+        open: [{ id: goal.id, createdAt: CREATED_AT, today: "2026-03-09" }],
       },
     ]);
   });
 
-  test("find rows in the user's open and Active grimoires", async () => {
+  test("find rows in the user's open and Active goals", async () => {
     const user = await testUser();
     const data = testData(user);
-    const active = await data.grimoire("Cellar", CREATED_AT);
-    const deleted = await data.grimoire("Attic", CREATED_AT);
-    await getDb().update(grimoires).set({ status: "deleted" }).where(eq(grimoires.id, deleted.id));
+    const active = await data.goal("Cellar", CREATED_AT);
+    const deleted = await data.goal("Attic", CREATED_AT);
+    await getDb().update(goals).set({ status: "deleted" }).where(eq(goals.id, deleted.id));
 
     const read = await getDb()
-      .with(clock(), openGrimoires(user.id))
+      .with(clock(), openGoals(user.id))
       .select({
-        name: grimoires.name,
-        isOpen: inOpenGrimoire(grimoires.id),
-        isActive: inActiveGrimoire(grimoires.id),
+        name: goals.name,
+        isOpen: inOpenGoal(goals.id),
+        isActive: inActiveGoal(goals.id),
       })
-      .from(grimoires)
-      .where(inArray(grimoires.id, [active.id, deleted.id]))
-      .orderBy(grimoires.name);
+      .from(goals)
+      .where(inArray(goals.id, [active.id, deleted.id]))
+      .orderBy(goals.name);
 
     expect(read).toStrictEqual([
       { name: "Attic", isOpen: true, isActive: false },

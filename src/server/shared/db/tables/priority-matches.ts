@@ -4,7 +4,7 @@ import { users } from "./users.ts";
 
 // A comparison adds a row for each task, and a task's newest row has its
 // rating. An item's ID has no foreign key, because older rows can have a
-// passage's or a grimoire's.
+// passage's or a goal's.
 const priorityMatches = pgTable(
   "priority_matches",
   {

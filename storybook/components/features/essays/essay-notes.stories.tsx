@@ -1,10 +1,10 @@
 import preview from "#.storybook/preview.tsx";
 import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
-import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
+import { GOAL_ID } from "@/domain/shared/ids.ts";
 import { EssayNotes } from "@/web/features/essays/essay-notes.tsx";
 
-const GRIMOIRE = GRIMOIRE_ID.parse("22222222-2222-4222-8222-222222222501");
+const GOAL = GOAL_ID.parse("22222222-2222-4222-8222-222222222501");
 const ESSAY_ID = PASSAGE_ID.parse("22222222-2222-4222-8222-222222222502");
 
 const NOTES: readonly EssayNote[] = [
@@ -23,7 +23,7 @@ const NOTES: readonly EssayNote[] = [
 const meta = preview.meta({
   component: EssayNotes,
   args: {
-    address: { grimoireId: GRIMOIRE, essayId: ESSAY_ID },
+    address: { goalId: GOAL, essayId: ESSAY_ID },
   },
 });
 

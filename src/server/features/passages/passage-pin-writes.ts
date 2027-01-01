@@ -1,10 +1,10 @@
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { PassagePin, PinEdge } from "@/domain/features/passages/passage-pin-layout.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import type { PinResult } from "@/domain/shared/pins.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
-import { lockedGrimoires, lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
+import { lockedGoals, lockGoals } from "@/server/shared/db/goal-write-lock.ts";
 import { integersById } from "@/server/shared/db/integers-by-id.ts";
 import { passageOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { saveChange } from "@/server/shared/db/save-change.ts";
@@ -13,28 +13,26 @@ import { withPinChange } from "@/shared/features/passages/passage-pin-layout.ts"
 
 function pinPassage(
   user: UserId,
-  grimoireId: GrimoireId,
+  goalId: GoalId,
   passageId: PassageId,
   shouldPin: boolean,
 ): Promise<PinResult> {
-  const changed = { grimoires: [grimoireId] };
+  const changed = { goals: [goalId] };
   return saveChange({ name: "pinPassage", user, changed }, async (tx): Promise<PinResult> => {
-    if ((await lockGrimoires(tx, user, [grimoireId])) === undefined) {
+    if ((await lockGoals(tx, user, [goalId])) === undefined) {
       return { kind: "missing" };
     }
     let pinnedPosition = sql`null`;
     if (shouldPin) {
       pinnedPosition = sql`(
         select coalesce(max(pinned_position), -1) + 1
-        from passages where grimoire_id = ${grimoireId}
+        from passages where goal_id = ${goalId}
       )`;
     }
     const found = tx
       .select({ id: passages.id, pinnedPosition: passages.pinnedPosition })
       .from(passages)
-      .where(
-        and(eq(passages.grimoireId, grimoireId), eq(passages.id, passageId), passageOpenTo(user)),
-      );
+      .where(and(eq(passages.goalId, goalId), eq(passages.id, passageId), passageOpenTo(user)));
     const { rows } = await tx.execute<{ saved: boolean }>(sql`
       with passage as (${found}),
       saved as (
@@ -61,11 +59,11 @@ function pinPassage(
 async function lockPins(
   tx: Transaction,
   user: UserId,
-  grimoireId: GrimoireId,
+  goalId: GoalId,
 ): Promise<readonly PassagePin[]> {
-  const grimoire = lockedGrimoires(tx, user, [grimoireId]);
+  const goal = lockedGoals(tx, user, [goalId]);
   const rows = await tx
-    .with(grimoire)
+    .with(goal)
     .select({
       id: passages.id,
       position: passages.position,
@@ -73,7 +71,7 @@ async function lockPins(
       row: passages.pinnedRow,
     })
     .from(passages)
-    .where(sql`${passages.grimoireId} = any(array(select id from ${grimoire}))`)
+    .where(sql`${passages.goalId} = any(array(select id from ${goal}))`)
     .orderBy(asc(passages.id))
     .for("no key update", { of: passages });
   return rows
@@ -91,7 +89,7 @@ async function lockPins(
 
 function placePinnedPassage(
   user: UserId,
-  grimoireId: GrimoireId,
+  goalId: GoalId,
   {
     passageId,
     target,
@@ -102,11 +100,11 @@ function placePinnedPassage(
     readonly edge?: PinEdge | undefined;
   },
 ): Promise<PinResult> {
-  const changed = { grimoires: [grimoireId] };
+  const changed = { goals: [goalId] };
   return saveChange(
     { name: "placePinnedPassage", user, changed },
     async (tx): Promise<PinResult> => {
-      const pins = await lockPins(tx, user, grimoireId);
+      const pins = await lockPins(tx, user, goalId);
       const ids = pins.map(({ id }) => id);
       if (!ids.includes(passageId) || (target !== undefined && !ids.includes(target))) {
         return { kind: "missing" };
@@ -117,11 +115,7 @@ function placePinnedPassage(
         target,
         edge,
       });
-      const open = and(
-        eq(passages.grimoireId, grimoireId),
-        inArray(passages.id, ids),
-        passageOpenTo(user),
-      );
+      const open = and(eq(passages.goalId, goalId), inArray(passages.id, ids), passageOpenTo(user));
       if (arranged === pins) {
         const still = await tx.select({ id: passages.id }).from(passages).where(open);
         if (still.length === 0) {

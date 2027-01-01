@@ -2,28 +2,43 @@ import type { Route } from "next";
 import { getTranslations } from "next-intl/server";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { ParagraphTarget } from "@/domain/features/essays/paragraph.ts";
-import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { Goal } from "@/domain/features/goals/goal.ts";
+import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import type { Passage, PassageId } from "@/domain/features/passages/passage.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { paragraphEditor } from "@/server/features/essays/essay-view-reads.ts";
 import {
-  type GrimoirePage,
-  type GrimoireSection,
-  readGrimoirePage,
-} from "@/server/features/grimoires/grimoire-page-reads.ts";
-import { GRIMOIRES_PATH, GRIMOIRES_SEGMENT, HOME_PATH } from "@/shared/constants/routes.ts";
-import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+  type GoalPage,
+  type GoalSection,
+  readGoalPage,
+} from "@/server/features/goals/goal-page-reads.ts";
 import {
-  type GrimoireDestination,
-  grimoireDestination,
+  GOALS_PATH,
+  GOALS_SEGMENT,
+  HOME_PATH,
+  NEW_GOAL_SEGMENT,
+} from "@/shared/constants/routes.ts";
+import { goalPath } from "@/shared/features/goals/goal-path.ts";
+import {
+  type GoalDestination,
+  goalDestination,
+  movedAddress,
   type SearchParameters,
-} from "@/web/features/grimoires/grimoire-destination.ts";
-import type { Settings } from "@/web/features/passages/passage-settings-contract.ts";
+} from "@/web/features/goals/goal-destination.ts";
+import { goalLabels } from "@/web/features/passages/goal-labels.ts";
+import { passageName } from "@/web/features/passages/item-words.ts";
+import type {
+  MoveDestination,
+  Settings,
+} from "@/web/features/passages/passage-settings-contract.ts";
 import type { Breadcrumb } from "@/web/features/site/breadcrumb.ts";
 
+/** `/goals/GOAL_ID/PART` */
+const GOAL_PART_DEPTH = 3;
+
 interface HeaderBreadcrumb extends Breadcrumb {
-  readonly overview?: Grimoire;
+  readonly overview?: Goal;
   readonly passage?: {
     readonly id: PassageId;
     readonly settings: Settings;
@@ -32,13 +47,13 @@ interface HeaderBreadcrumb extends Breadcrumb {
 
 interface HeaderTrail {
   readonly breadcrumbs: readonly HeaderBreadcrumb[];
-  readonly grimoireId?: GrimoireId;
+  readonly goalId?: GoalId;
   readonly hasEssayPanel?: boolean;
 }
 
 interface SiteBreadcrumbs {
   readonly home: Breadcrumb & { readonly href: Route };
-  readonly grimoires: Breadcrumb & { readonly href: Route };
+  readonly goals: Breadcrumb & { readonly href: Route };
   readonly timer: Breadcrumb;
   readonly credits: Breadcrumb;
 }
@@ -46,7 +61,7 @@ interface SiteBreadcrumbs {
 function siteBreadcrumbs(t: Translate): SiteBreadcrumbs {
   return {
     home: { label: t("home.heading"), href: HOME_PATH },
-    grimoires: { label: t("grimoiresPage.name"), href: GRIMOIRES_PATH },
+    goals: { label: t("goalsPage.name"), href: GOALS_PATH },
     timer: { label: t("timer.heading") },
     credits: { label: t("credits.heading") },
   };
@@ -68,10 +83,12 @@ function sectionBreadcrumbs(
   section: string,
   isPrioritizeOn: boolean,
 ): readonly HeaderBreadcrumb[] {
-  const { home, grimoires, timer, credits } = siteBreadcrumbs(t);
+  const { home, goals, timer, credits } = siteBreadcrumbs(t);
   switch (section) {
-    case GRIMOIRES_SEGMENT:
-      return [home, { label: grimoires.label }];
+    case GOALS_SEGMENT:
+      return [home, { label: goals.label }];
+    case "review":
+      return [{ label: t("review.title") }];
     case "timer":
       return [home, timer];
     case "badlands":
@@ -92,9 +109,14 @@ async function headerBreadcrumbs(
   path: readonly string[],
   query: SearchParameters = {},
 ): Promise<HeaderTrail> {
-  const [section = "", id] = path;
-  if (section === GRIMOIRES_SEGMENT && id !== undefined && path.length === 2) {
-    return await grimoireTrail(user.id, id, query);
+  const [section = "", id, part] = path;
+  if (section === GOALS_SEGMENT && id === NEW_GOAL_SEGMENT && path.length === 2) {
+    const t = await getTranslations();
+    const { home, goals } = siteBreadcrumbs(t);
+    return { breadcrumbs: [home, goals, { label: t("newGoal.title") }] };
+  }
+  if (section === GOALS_SEGMENT && id !== undefined && path.length <= GOAL_PART_DEPTH) {
+    return await goalTrail(user.id, id, part, query);
   }
   // Every timer page shares one trail. Elsewhere, an unknown page has none.
   if (id !== undefined && section !== "timer") {
@@ -105,33 +127,47 @@ async function headerBreadcrumbs(
   };
 }
 
+function moveDestinations(moveGoals: readonly MoveGoal[], goalId: GoalId): MoveDestination[] {
+  // Leaves out the goals' collections, which the header would send to the browser.
+  return moveGoals.flatMap(({ id, name, sharing }) =>
+    id === goalId ? [] : [{ id, name, sharing }],
+  );
+}
+
 function passageSettings(
-  { id: grimoireId, sharing }: Grimoire,
-  section: Extract<GrimoireSection, { readonly passage: Passage }>,
+  { id: goalId, name: goalName, sharing }: Goal,
+  section: Exclude<Extract<GoalSection, { readonly passage: Passage }>, { readonly kind: "item" }>,
 ): Settings | undefined {
   const { passage } = section;
   switch (section.kind) {
     case "essay":
       return {
-        essay: { grimoireId, essayId: passage.id },
-        title: passage.name,
+        essay: { goalId, essayId: passage.id },
+        title: passage.name ?? "",
         wordGoal: section.essay.wordGoal,
+        workDays: section.essay.workDays,
+        goalName,
+        destinations: moveDestinations(section.moveGoals, goalId),
       };
     case "zotero": {
       if (sharing.kind === "joined") {
         return undefined;
       }
       // Leaves out the references, which the header would send to the browser.
-      const { collectionName, checkable } = section.zotero;
-      return { grimoireId, zotero: { passage, collectionName, checkable } };
-    }
-    case "list":
+      const { collectionName, checkable, workDays } = section.zotero;
+      const destinations = moveDestinations(section.moveGoals, goalId);
       return {
-        grimoireId,
-        passage,
-        grimoires: section.moveGrimoires,
-        count: section.contents.length,
+        goalId,
+        zotero: { passage, collectionName, checkable, workDays },
+        goalName,
+        // A person can only add their own Zotero library to a goal that they own.
+        destinations: destinations.filter((each) => each.sharing.kind !== "joined"),
       };
+    }
+    case "list": {
+      const labels = goalLabels(section.moveGoals, goalId);
+      return labels.length === 0 ? undefined : { goalId, labels };
+    }
     default:
       return section satisfies never;
   }
@@ -139,7 +175,7 @@ function passageSettings(
 
 function essayPageHeading(
   t: Translate,
-  essay: Extract<GrimoireSection, { readonly kind: "essay" }>["essay"],
+  essay: Extract<GoalSection, { readonly kind: "essay" }>["essay"],
   target: ParagraphTarget | undefined,
   isExporting: boolean,
 ): string | undefined {
@@ -153,51 +189,58 @@ function essayPageHeading(
   return t("essay.paragraphHeading");
 }
 
-async function grimoireTrail(
+async function goalTrail(
   user: UserId,
   id: string,
+  part: string | undefined,
   query: SearchParameters,
 ): Promise<HeaderTrail> {
-  const destination = grimoireDestination(query);
-  const page = await readGrimoirePage(user, id, destination.view);
+  const destination = goalDestination(part, query);
+  // The page sends an old address on to its new one.
+  const isMoved = part === undefined && movedAddress(id, query) !== undefined;
+  if (destination === undefined || isMoved) {
+    return { breadcrumbs: [] };
+  }
+  const page = await readGoalPage(user, id, destination.view);
   if (page === undefined) {
     return { breadcrumbs: [] };
   }
+  const { kind } = page.section;
   return {
-    breadcrumbs: grimoireBreadcrumbs(await getTranslations(), page, destination),
-    grimoireId: page.grimoire.id,
-    hasEssayPanel: page.section.kind === "essay",
+    breadcrumbs: await goalBreadcrumbs(page, destination),
+    goalId: page.goal.id,
+    hasEssayPanel: kind === "essay",
   };
 }
 
-function grimoireBreadcrumbs(
-  t: Translate,
-  { grimoire, section }: GrimoirePage,
-  { target, exporting }: GrimoireDestination,
-): readonly HeaderBreadcrumb[] {
-  const { home, grimoires } = siteBreadcrumbs(t);
+async function goalBreadcrumbs(
+  { goal, section }: GoalPage,
+  { target, exporting }: GoalDestination,
+): Promise<readonly HeaderBreadcrumb[]> {
+  const t = await getTranslations();
+  const { home, goals } = siteBreadcrumbs(t);
   if (section.kind === "overview" || section.kind === "missing") {
-    return [home, grimoires, { label: grimoire.name, overview: grimoire }];
+    return [home, goals, { label: goal.name, overview: goal }];
   }
-  const trail = [home, grimoires, { label: grimoire.name, href: grimoirePath(grimoire.id) }];
+  const trail = [home, goals, { label: goal.name, href: goalPath(goal.id) }];
   if (section.kind === "members") {
-    return [...trail, { label: t("grimoireMembers.heading") }];
+    return [...trail, { label: t("goalMembers.heading") }];
   }
   const { passage } = section;
+  const label = passageName(t, passage);
+  if (section.kind === "item") {
+    return [...trail, { label, href: goalPath(goal.id, passage.id) }, { label: section.item.text }];
+  }
   const inside =
     section.kind === "essay" ? essayPageHeading(t, section.essay, target, exporting) : undefined;
   if (inside !== undefined) {
-    return [
-      ...trail,
-      { label: passage.name, href: grimoirePath(grimoire.id, passage.id) },
-      { label: inside },
-    ];
+    return [...trail, { label, href: goalPath(goal.id, passage.id) }, { label: inside }];
   }
-  const settings = passageSettings(grimoire, section);
+  const settings = passageSettings(goal, section);
   if (settings === undefined) {
-    return [...trail, { label: passage.name }];
+    return [...trail, { label }];
   }
-  return [...trail, { label: passage.name, passage: { id: passage.id, settings } }];
+  return [...trail, { label, passage: { id: passage.id, settings } }];
 }
 
 export type { HeaderTrail };

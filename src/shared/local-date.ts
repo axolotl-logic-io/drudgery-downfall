@@ -29,6 +29,10 @@ function addDays(date: LocalDate, days: number): LocalDate {
   return utcDate(new Date(dateMoment(date).getTime() + days * MS_PER_DAY));
 }
 
+function laterDate(one: LocalDate, other: LocalDate): LocalDate {
+  return one.localeCompare(other) > 0 ? one : other;
+}
+
 function localDate(moment: Date, timeZone: string): LocalDate {
   const parts = formatIn(
     DATE_FORMATS,
@@ -93,4 +97,4 @@ function datesUpTo(last: LocalDate, count: number): LocalDate[] {
   return Array.from({ length: count }, (_, place) => addDays(last, place - count + 1));
 }
 
-export { addDays, dateMoment, datesUpTo, localDate, startOfDate };
+export { addDays, dateMoment, datesUpTo, laterDate, localDate, startOfDate };

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { samplePassageId, sampleTaskId } from "#tests/runners/vitest/shared/id-test-kit.ts";
-import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
+import type { TallyGoal } from "@/domain/features/tallies/tally.ts";
 import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
 import { formatTally, parseAmount, plainAmount } from "@/web/features/tallies/amount.ts";
 import { tallyDays, withTallyChange } from "@/web/features/tallies/tally.ts";
@@ -9,7 +9,7 @@ const PASSAGE = samplePassageId("2f7d0c1e-5a3b-4c6d-8e9f-0a1b2c3d4e5f");
 const WORDS = sampleTaskId("9c1d2e3f-4a5b-4c6d-9e7f-8a9b0c1d2e3f");
 const BOOKS = sampleTaskId("3e4f5a6b-7c8d-4e9f-8a0b-1c2d3e4f5a6b");
 
-const GRIMOIRE: TallyGrimoire = {
+const GOAL: TallyGoal = {
   today: "2026-11-24",
   tallies: [
     {
@@ -26,7 +26,7 @@ const GRIMOIRE: TallyGrimoire = {
   ],
 };
 
-function words(entry: TallyGrimoire): TallyGrimoire["tallies"][number] | undefined {
+function words(entry: TallyGoal): TallyGoal["tallies"][number] | undefined {
   return entry.tallies.find(({ id }) => id === WORDS);
 }
 
@@ -67,7 +67,7 @@ describe("tallies", () => {
   });
 
   test("an increment adds to today's total and the sum, keeping every digit", () => {
-    const changed = withTallyChange(GRIMOIRE, WORDS, {
+    const changed = withTallyChange(GOAL, WORDS, {
       kind: "increment",
       amount: "-0.000001",
     });
@@ -77,11 +77,11 @@ describe("tallies", () => {
       total: "249.999999",
     });
     expect(words(changed)?.sum).toBe("1750.499999");
-    expect(changed.tallies.find(({ id }) => id === BOOKS)).toBe(GRIMOIRE.tallies[1]);
+    expect(changed.tallies.find(({ id }) => id === BOOKS)).toBe(GOAL.tallies[1]);
   });
 
   test("an increment on a tally with no total today starts today's from 0", () => {
-    const changed = withTallyChange(GRIMOIRE, BOOKS, {
+    const changed = withTallyChange(GOAL, BOOKS, {
       kind: "increment",
       amount: "2.5",
     });
@@ -93,7 +93,7 @@ describe("tallies", () => {
   });
 
   test("a new total replaces its date's and moves the sum by the difference", () => {
-    const changed = withTallyChange(GRIMOIRE, WORDS, {
+    const changed = withTallyChange(GOAL, WORDS, {
       kind: "set",
       date: "2026-11-23",
       total: "-12",

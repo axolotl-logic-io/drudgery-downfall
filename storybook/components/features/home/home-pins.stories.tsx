@@ -1,9 +1,13 @@
 import type { ComponentProps } from "react";
 import preview from "#.storybook/preview.tsx";
-import { CONSISTENCY } from "#storybook/shared/consistency.ts";
-import { INBOX_TASKS, PARTLY_SNOOZED_TASKS } from "#storybook/shared/inbox.ts";
-import { MOVE_GRIMOIRES, STREAK_PASSAGES } from "#storybook/shared/passages.ts";
-import { STREAK_GRIMOIRES } from "#storybook/shared/streaks.ts";
+import {
+  CONSISTENCY,
+  GOAL_SUMMARIES,
+  HABIT_GOALS,
+  INBOX_ITEMS,
+  PARTLY_SNOOZED_ITEMS,
+} from "#storybook/shared/home.ts";
+import { MOVE_GOALS, STREAK_PASSAGES } from "#storybook/shared/passages.ts";
 import { TROGLODYTE } from "#tests/shared/fight-view-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { MAX_HEALTH } from "@/data/features/health/health.ts";
@@ -12,13 +16,14 @@ import type { HomePin, HomeWidget } from "@/domain/features/home/home-pins.ts";
 import { experienceOf } from "@/rules/features/experience/experience.ts";
 import { NO_EVENTS } from "@/shared/constants/experience.ts";
 import { FightCard } from "@/web/features/fights/fight-card.tsx";
+import { GoalsWidget } from "@/web/features/goals/goals-widget.tsx";
 import { Vitals } from "@/web/features/health/vitals.tsx";
 import { HomePins } from "@/web/features/home/home-pins.tsx";
 import type { HomeWidgetView } from "@/web/features/home/home-widget-view.ts";
 import { HomeInbox } from "@/web/features/inbox/home-inbox.tsx";
-import { InboxTasks, UnsnoozeTasks } from "@/web/features/inbox/inbox-tasks.tsx";
+import { InboxCount, InboxItems } from "@/web/features/inbox/inbox-items.tsx";
 import { ConsistencyMonitor } from "@/web/features/streaks/consistency-monitor.tsx";
-import { RecurringTasks } from "@/web/features/streaks/recurring-tasks.tsx";
+import { HabitsWidget } from "@/web/features/streaks/habits-widget.tsx";
 
 const CHECKING_OFF_STEPS = 40;
 const EXPERIENCE = experienceOf({ ...NO_EVENTS, "checking-off": CHECKING_OFF_STEPS }, 0);
@@ -44,28 +49,30 @@ const WIDGETS: Readonly<Record<HomeWidget, HomeWidgetView>> = {
       />
     ),
   },
+  goals: { detail: undefined, body: <GoalsWidget goals={GOAL_SUMMARIES} /> },
   recurring: {
-    detail: t("taskWords.taskCount", {
-      count: STREAK_GRIMOIRES.flatMap(({ tasks }) => tasks).length,
+    detail: t("habitWords.taskCount", {
+      count: HABIT_GOALS.flatMap(({ habits }) => habits).length,
     }),
-    body: <RecurringTasks grimoires={STREAK_GRIMOIRES} taskPassages={STREAK_PASSAGES} />,
+    body: <HabitsWidget goals={HABIT_GOALS} taskPassages={STREAK_PASSAGES} />,
   },
   consistency: {
     detail: undefined,
-    body: <ConsistencyMonitor tasks={CONSISTENCY} />,
+    body: <ConsistencyMonitor goals={CONSISTENCY} />,
   },
   inbox: {
-    detail: <UnsnoozeTasks />,
-    body: <HomeInbox moveGrimoires={MOVE_GRIMOIRES} />,
+    detail: <InboxCount />,
+    body: <HomeInbox moveGoals={MOVE_GOALS} />,
   },
 };
 
 const DEFAULT_PINS: readonly HomePin[] = [
   { id: "vitals", row: 0 },
   { id: "fight", row: 0 },
-  { id: "recurring", row: 1 },
-  { id: "consistency", row: 2 },
-  { id: "inbox", row: 3 },
+  { id: "goals", row: 1 },
+  { id: "recurring", row: 2 },
+  { id: "consistency", row: 3 },
+  { id: "inbox", row: 4 },
 ];
 
 const meta = preview.meta({
@@ -77,9 +84,9 @@ const meta = preview.meta({
     widgets: WIDGETS,
   },
   render: (args: ComponentProps<typeof HomePins>) => (
-    <InboxTasks tasks={INBOX_TASKS}>
+    <InboxItems items={INBOX_ITEMS}>
       <HomePins {...args} />
-    </InboxTasks>
+    </InboxItems>
   ),
 });
 
@@ -94,9 +101,9 @@ export const SomeSnoozed = meta.story({
     savedPins: [{ id: "inbox", row: 0 }],
   },
   render: (args: ComponentProps<typeof HomePins>) => (
-    <InboxTasks tasks={PARTLY_SNOOZED_TASKS}>
+    <InboxItems items={PARTLY_SNOOZED_ITEMS}>
       <HomePins {...args} />
-    </InboxTasks>
+    </InboxItems>
   ),
 });
 

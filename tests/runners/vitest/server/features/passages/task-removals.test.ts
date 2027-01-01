@@ -48,7 +48,7 @@ describe("undoing a removal", () => {
       text: "mix",
       checkedOff: false,
     });
-    await expect(readTasksNow(kit.owner.id, kit.grimoire.id, kit.passageId)).resolves.toStrictEqual(
+    await expect(readTasksNow(kit.owner.id, kit.goal.id, kit.passageId)).resolves.toStrictEqual(
       added.tasks,
     );
 

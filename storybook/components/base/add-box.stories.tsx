@@ -18,14 +18,14 @@ export const TaskRow = meta.story({
   ),
 });
 
-export const WithCadence = meta.story({
+export const WithSelect = meta.story({
   render: () => (
     <AddBox aria-label="Add a task">
-      <AddBoxRow cadence={true} icon="repeat">
+      <AddBoxRow icon="repeat">
         <AddBoxField aria-label="Task" placeholder="Water the seedlings" />
-        <select aria-label="Cadence" className="min-h-target">
-          <option>Daily</option>
-          <option>Weekly</option>
+        <select aria-label="Goal" className="min-h-target">
+          <option>Garden</option>
+          <option>Thesis</option>
         </select>
       </AddBoxRow>
     </AddBox>
@@ -50,7 +50,7 @@ export const WithError = meta.story({
         <AddBoxField aria-invalid={true} aria-label="Task" defaultValue={TASK_TEXT} />
       </AddBoxRow>
       <AddBoxError>
-        {t("grimoireOverview.adder.already", {
+        {t("goalOverview.adder.already", {
           text: TASK_TEXT,
           checkedOff: "false",
         })}

@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
-import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { sampleGoalId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { replace } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import {
   reference,
@@ -14,12 +14,12 @@ import { named } from "#tests/shared/stable/named.ts";
 import { disconnectZoteroAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import type { ZoteroOutcome, ZoteroSetup } from "@/domain/features/zotero/zotero-setup.ts";
 import { MOST_ZOTERO_OBJECTS } from "@/shared/constants/zotero.ts";
-import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
-import { NewPassageDialog } from "@/web/features/grimoires/new-passage-dialog.tsx";
+import { goalPath } from "@/shared/features/goals/goal-path.ts";
+import { NewPassageDialog } from "@/web/features/goals/new-passage-dialog.tsx";
 import { ZoteroPassagePage } from "@/web/features/zotero/zotero-passage-page.tsx";
 import { ZoteroSetupPanel } from "@/web/features/zotero/zotero-setup.tsx";
 
-const GRIMOIRE_ID = sampleGrimoireId();
+const GOAL_ID = sampleGoalId();
 const ZOTERO_KEYS_PAGE = "https://www.zotero.org/settings/keys";
 const CONNECTED: ZoteroSetup = {
   kind: "connected",
@@ -32,21 +32,14 @@ function alertOf(text: string): Locator {
 }
 
 function setup(state: ZoteroSetup, outcome?: ZoteroOutcome): JSX.Element {
-  const href = grimoirePath(GRIMOIRE_ID);
+  const href = goalPath(GOAL_ID);
   return (
     <NewPassageDialog
-      grimoireId={GRIMOIRE_ID}
+      goalId={GOAL_ID}
       zotero={{
         href,
         back: href,
-        setup: (
-          <ZoteroSetupPanel
-            grimoireId={GRIMOIRE_ID}
-            setup={state}
-            outcome={outcome}
-            shared={false}
-          />
-        ),
+        setup: <ZoteroSetupPanel goalId={GOAL_ID} setup={state} outcome={outcome} shared={false} />,
       }}
     />
   );
@@ -98,11 +91,11 @@ describe("a Zotero key that Zotero didn't revoke", () => {
 describe("coming back from Zotero", () => {
   test("a passage of another kind leaves the setup, so the page doesn't open it again", async () => {
     await renderInSite(setup({ kind: "not-connected" }));
-    await page.getByRole(...named("button", t("grimoireOverview.newPassage.back"))).click();
-    await page.getByRole(...named("radio", newPassageKindName("task"))).click();
-    await page.getByRole(...named("button", t("grimoireOverview.newPassage.next"))).click();
+    await page.getByRole(...named("button", t("goalOverview.newPassage.back"))).click();
+    await page.getByRole(...named("radio", newPassageKindName("essay"))).click();
+    await page.getByRole(...named("button", t("goalOverview.newPassage.next"))).click();
 
-    expect(replace).toHaveBeenCalledWith(grimoirePath(GRIMOIRE_ID), {
+    expect(replace).toHaveBeenCalledWith(goalPath(GOAL_ID), {
       scroll: false,
     });
   });
@@ -110,7 +103,7 @@ describe("coming back from Zotero", () => {
   function passageAfter(outcome: ZoteroOutcome, isOwner: boolean): JSX.Element {
     return (
       <ZoteroPassagePage
-        grimoireId={GRIMOIRE_ID}
+        goalId={GOAL_ID}
         zotero={zoteroPassage({
           references: [reference("Austen, Jane", "Emma")],
         })}

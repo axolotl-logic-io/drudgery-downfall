@@ -5,21 +5,21 @@ import { sentRequest } from "#tests/shared/sent-request.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { signOutEverywhereAction } from "@/actions/features/accounts/settings-actions.ts";
 import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
+import { saveEssayAction } from "@/actions/features/essays/essay-settings-actions.ts";
 import { changeFightAction } from "@/actions/features/fights/fight-actions.ts";
 import {
-  changeGrimoirePinAction,
-  setGrimoirePinPassagesAction,
-} from "@/actions/features/grimoires/grimoire-pin-actions.ts";
+  changeGoalPinAction,
+  setGoalPinPassagesAction,
+} from "@/actions/features/goals/goal-pin-actions.ts";
 import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
-import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
 import { changePassagePinAction } from "@/actions/features/passages/passage-pin-actions.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import {
-  listQuickAddGrimoiresAction,
+  listQuickAddGoalsAction,
   saveQuickAddAction,
 } from "@/actions/features/quick-add/quick-add-actions.ts";
-import { markTaskPeriodAction } from "@/actions/features/streaks/streak-actions.ts";
+import { markHabitDayAction } from "@/actions/features/streaks/streak-actions.ts";
 import {
   incrementTallyAction,
   setTallyDayAction,
@@ -45,8 +45,8 @@ vi.mock(
 
 const ID = "123e4567-e89b-42d3-a456-426614174001";
 const PIN = { kind: "pin", pinned: true };
-const PASSAGE: { readonly grimoireId: string; readonly passageId: string } = {
-  grimoireId: ID,
+const PASSAGE: { readonly goalId: string; readonly passageId: string } = {
+  goalId: ID,
   passageId: ID,
 };
 const DATE = "2026-03-04";
@@ -70,18 +70,18 @@ describe("a session that can't be read", () => {
       (): Promise<ActionResult> => changeHomePinAction(sentRequest({ ...PIN, id: "vitals" })),
     ],
     [
-      "a grimoire pin",
-      (): Promise<ActionResult> => changeGrimoirePinAction(sentRequest({ ...PIN, id: ID })),
+      "a goal pin",
+      (): Promise<ActionResult> => changeGoalPinAction(sentRequest({ ...PIN, id: ID })),
     ],
     [
       "a pin's passages",
       (): Promise<ActionResult> =>
-        setGrimoirePinPassagesAction(sentRequest({ grimoireId: ID, passageIds: [] })),
+        setGoalPinPassagesAction(sentRequest({ goalId: ID, passageIds: [] })),
     ],
     ["a snooze", (): Promise<ActionResult> => changeSnoozesAction({ kind: "unsnooze-all" })],
     [
       "an essay's removal",
-      (): Promise<ActionResult> => removeEssayAction(sentRequest({ grimoireId: ID, essayId: ID })),
+      (): Promise<ActionResult> => removeEssayAction(sentRequest({ goalId: ID, essayId: ID })),
     ],
     [
       "a fight",
@@ -90,14 +90,14 @@ describe("a session that can't be read", () => {
     [
       "a passage pin",
       (): Promise<ActionResult> =>
-        changePassagePinAction(sentRequest({ grimoireId: ID, change: { ...PIN, id: ID } })),
+        changePassagePinAction(sentRequest({ goalId: ID, change: { ...PIN, id: ID } })),
     ],
     [
       "a task",
       (): Promise<ActionResult> =>
         changeTaskAction(sentRequest({ ...PASSAGE, change: { kind: "remove", id: ID } })),
     ],
-    ["Quick add's grimoires", (): Promise<ActionResult> => listQuickAddGrimoiresAction()],
+    ["Quick add's goals", (): Promise<ActionResult> => listQuickAddGoalsAction()],
     [
       "a quick add",
       (): Promise<ActionResult> => saveQuickAddAction(sentRequest({ ...PASSAGE, text: "Sweep" })),
@@ -105,9 +105,9 @@ describe("a session that can't be read", () => {
     [
       "a streak's mark",
       (): Promise<ActionResult> =>
-        markTaskPeriodAction(
+        markHabitDayAction(
           sentRequest({
-            grimoireId: ID,
+            goalId: ID,
             date: DATE,
             number: 1,
             done: true,
@@ -117,14 +117,14 @@ describe("a session that can't be read", () => {
     [
       "a tally's increment",
       (): Promise<ActionResult> =>
-        incrementTallyAction(sentRequest({ grimoireId: ID, id: ID, amount: "1" })),
+        incrementTallyAction(sentRequest({ goalId: ID, id: ID, amount: "1" })),
     ],
     [
       "a tally's undo",
       (): Promise<ActionResult> =>
         undoIncrementAction(
           sentRequest({
-            grimoireId: ID,
+            goalId: ID,
             id: ID,
             date: DATE,
             amount: "1",
@@ -134,7 +134,7 @@ describe("a session that can't be read", () => {
     [
       "a tally's day",
       (): Promise<ActionResult> =>
-        setTallyDayAction(sentRequest({ grimoireId: ID, id: ID, date: DATE, total: "1" })),
+        setTallyDayAction(sentRequest({ goalId: ID, id: ID, date: DATE, total: "1" })),
     ],
     [
       "a timer's start",
@@ -154,7 +154,7 @@ describe("a session that can't be read", () => {
     [
       "a Zotero sync",
       (): Promise<ActionResult> =>
-        syncZoteroPassageAction(sentRequest({ grimoireId: ID, passageId: ID })),
+        syncZoteroPassageAction(sentRequest({ goalId: ID, passageId: ID })),
     ],
     ["Zotero's disconnection", (): Promise<ActionResult> => disconnectZoteroAction()],
   ] as const)("refuses %s with the failure's message", async ([, act]) => {
@@ -165,12 +165,12 @@ describe("a session that can't be read", () => {
   });
 
   test.for([
-    ["a passage", { grimoireId: ID, name: "Chores", type: "task" }, savePassageAction, {}],
+    ["an essay", { goalId: ID, name: "Chores" }, saveEssayAction, {}],
     [
       "a Zotero import",
-      { grimoireId: ID, collectionKey: "ABCD2345" },
+      { goalId: ID, collectionKey: "ABCD2345" },
       (form: FormData): Promise<unknown> => createZoteroPassageAction({ kind: "idle" }, form),
-      { draft: { grimoireId: ID, collectionKey: "ABCD2345" } },
+      { draft: { goalId: ID, collectionKey: "ABCD2345" } },
     ],
     [
       "a Zotero passage's settings",
@@ -188,7 +188,7 @@ describe("a session that can't be read", () => {
 
   test("refuses to connect Zotero or sign out everywhere, with the failure's message", async () => {
     await expect(
-      connectZoteroAction({ kind: "idle" }, formOf({ grimoireId: ID, section: "zotero" })),
+      connectZoteroAction({ kind: "idle" }, formOf({ goalId: ID, section: "zotero" })),
     ).resolves.toStrictEqual({ kind: "problem", text: UNREACHABLE });
     await expect(signOutEverywhereAction()).resolves.toBe(UNREACHABLE);
   });

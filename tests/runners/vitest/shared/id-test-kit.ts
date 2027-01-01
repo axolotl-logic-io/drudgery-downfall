@@ -2,14 +2,14 @@ import { NODE_ID, type NodeId } from "@/domain/features/essays/outline.ts";
 import { PASSAGE_ID, type PassageId } from "@/domain/features/passages/passage.ts";
 import { TASK_ID, type TaskId } from "@/domain/features/passages/task.ts";
 import { ZOTERO_REFERENCE_ID, type ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
-import { GRIMOIRE_ID, type GrimoireId, USER_ID, type UserId } from "@/domain/shared/ids.ts";
+import { GOAL_ID, type GoalId, USER_ID, type UserId } from "@/domain/shared/ids.ts";
 
 function sampleUserId(value: string = crypto.randomUUID()): UserId {
   return USER_ID.parse(value);
 }
 
-function sampleGrimoireId(value: string = crypto.randomUUID()): GrimoireId {
-  return GRIMOIRE_ID.parse(value);
+function sampleGoalId(value: string = crypto.randomUUID()): GoalId {
+  return GOAL_ID.parse(value);
 }
 
 function samplePassageId(value: string = crypto.randomUUID()): PassageId {
@@ -29,7 +29,7 @@ function sampleZoteroReferenceId(value: string = crypto.randomUUID()): ZoteroRef
 }
 
 export {
-  sampleGrimoireId,
+  sampleGoalId,
   sampleNodeId,
   samplePassageId,
   sampleTaskId,

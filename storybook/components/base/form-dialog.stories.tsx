@@ -8,8 +8,8 @@ import { FormDialog } from "@/web/base/form-dialog.tsx";
 const meta = preview.meta({
   component: FormDialog,
   args: {
-    title: "Rename grimoire",
-    description: "Choose a name you will recognize in your grimoires.",
+    title: "Rename goal",
+    description: "Choose a name you will recognize in your goals.",
     closeLabel: "Close",
     trigger: <Button>Rename</Button>,
     children: (

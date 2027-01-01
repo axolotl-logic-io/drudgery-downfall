@@ -1,19 +1,12 @@
-import { and, eq, gte, lt, type SQL, sql } from "drizzle-orm";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { MarkChange } from "@/domain/features/streaks/streaks.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
-import { addPeriods, periodOf } from "@/rules/features/streaks/streaks.ts";
-import { newCheckOff, openGrimoire } from "@/server/features/experience/check-off-parts.ts";
-import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { checkOff } from "@/server/features/passages/check-off-writes.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
-import { databaseInstant } from "@/server/shared/db/database-clock.ts";
-import { checkOffDay } from "@/server/shared/db/grimoire-today.ts";
-import { lockTask } from "@/server/shared/db/grimoire-write-lock.ts";
+import { lockTask } from "@/server/shared/db/goal-write-lock.ts";
 import { saveChange } from "@/server/shared/db/save-change.ts";
-import { events } from "@/server/shared/db/tables/events.ts";
-import { STREAK_TABLE_PERIODS } from "@/shared/constants/streaks.ts";
-import { localDate } from "@/shared/local-date.ts";
+import { STREAK_TABLE_DAYS } from "@/shared/constants/streaks.ts";
+import { addDays } from "@/shared/local-date.ts";
 
 type MarkResult =
   | { readonly kind: "missing" | "out-of-range" }
@@ -27,90 +20,48 @@ type MarkResult =
 
 interface Marker {
   readonly user: UserId;
-  readonly grimoireId: GrimoireId;
+  readonly goalId: GoalId;
   readonly now?: Date | undefined;
 }
 
 async function markWithin(
   tx: Transaction,
-  { user, grimoireId, now }: Marker,
+  { user, goalId, now }: Marker,
   { number, date, done }: MarkChange,
 ): Promise<MarkResult> {
-  const locked = await lockTask(tx, user, { grimoireId, number }, now);
+  const locked = await lockTask(tx, user, { goalId, number }, now);
   if (locked?.status !== "active" || !locked.task.recurring) {
     return { kind: "missing" };
   }
-  const { task, timeZone, today, fighters } = locked;
-  const { cadence } = task;
-  const period = periodOf(date, cadence);
-  const current = periodOf(today, cadence);
-  if (period === current) {
-    const saved = await checkOff(tx, user, locked, {
-      checkedOff: done,
-      now,
-    });
-    if (saved === "missing") {
-      return { kind: "missing" };
-    }
-    if (saved === "unchanged") {
-      return { kind: "saved" };
-    }
-    const { passageId } = task;
-    return { kind: "saved", change: { passageId, version: saved.version } };
-  }
-  if (period > current || period < addPeriods(today, cadence, 1 - STREAK_TABLE_PERIODS)) {
+  const { task, today } = locked;
+  if (date > today || date <= addDays(today, -STREAK_TABLE_DAYS)) {
     return { kind: "out-of-range" };
   }
-  await saveEndedFights(tx, fighters);
-  const source = String(number);
-  const ownerDate = checkOffDay(sql`${timeZone}`);
-  const inPeriod = and(
-    eq(events.grimoireId, grimoireId),
-    eq(events.event, "checking-off"),
-    eq(events.source, source),
-    gte(ownerDate, sql`${period}::date`),
-    lt(ownerDate, sql`${addPeriods(period, cadence, 1)}::date`),
-  );
-  let change: SQL;
-  if (done) {
-    const added = localDate(task.createdAt, timeZone);
-    const day = periodOf(added, cadence) === period ? added : period;
-    change = newCheckOff(user, {
-      source,
-      cadence,
-      gainedAt: sql`(${day}::date + time '12:00') at time zone ${timeZone}`,
-      recordedAt: databaseInstant(now),
-      unless: inPeriod,
-    });
-  } else {
-    change = sql`
-      taken_back as (
-        delete from events
-        where grimoire_id = (select id from open_grimoire) and ${inPeriod}
-      )
-    `;
-  }
-  const { rows } = await tx.execute(sql`
-    with open_grimoire as (${openGrimoire(user, grimoireId)}),
-    ${change}
-    select id from open_grimoire
-  `);
-  if (rows.length === 0) {
+  const saved = await checkOff(tx, user, locked, {
+    checkedOff: done,
+    pastDay: date === today ? undefined : date,
+    now,
+  });
+  if (saved === "missing") {
     return { kind: "missing" };
   }
-  return { kind: "saved" };
+  if (saved === "unchanged") {
+    return { kind: "saved" };
+  }
+  return { kind: "saved", change: { passageId: task.passageId, version: saved.version } };
 }
 
-function markTaskPeriod(
+/** Adds a time to one of a habit's last seven days, or takes the latest away. */
+function markHabitDay(
   user: UserId,
-  grimoireId: GrimoireId,
+  goalId: GoalId,
   change: MarkChange,
   now?: Date,
 ): Promise<MarkResult> {
-  const changed = { accounts: [user], grimoires: [grimoireId] };
-  return saveChange({ name: "markTaskPeriod", user, changed }, (tx) =>
-    markWithin(tx, { user, grimoireId, now }, change),
+  const changed = { accounts: [user], goals: [goalId] };
+  return saveChange({ name: "markHabitDay", user, changed }, (tx) =>
+    markWithin(tx, { user, goalId, now }, change),
   );
 }
 
-export { markTaskPeriod };
+export { markHabitDay };

@@ -17,19 +17,19 @@ const CHANGE = /^(?![\s\S]*(?:action_events|usage_totals))\s*(?:with|insert|upda
 const MARKED = "Marked Zebra";
 
 type SavedRow = typeof actionEvents.$inferSelect;
-type SavedAction = Pick<SavedRow, "action" | "outcome" | "reason" | "grimoireId" | "passageId">;
+type SavedAction = Pick<SavedRow, "action" | "outcome" | "reason" | "goalId" | "passageId">;
 
 function savedAction(
   action: ActionName,
   outcome: ActionOutcome,
   reason: ActionReason | null = null,
-  place: Partial<Pick<SavedAction, "grimoireId" | "passageId">> = {},
+  place: Partial<Pick<SavedAction, "goalId" | "passageId">> = {},
 ): SavedAction {
   return {
     action,
     outcome,
     reason,
-    grimoireId: null,
+    goalId: null,
     passageId: null,
     ...place,
   };
@@ -43,11 +43,11 @@ async function takeSavedActions({ id }: User): Promise<SavedAction[]> {
   if (text.includes(MARKED) || text.includes("@")) {
     throw new Error("A saved action holds text that a person wrote");
   }
-  return rows.map(({ action, outcome, reason, grimoireId, passageId }) => ({
+  return rows.map(({ action, outcome, reason, goalId, passageId }) => ({
     action,
     outcome,
     reason,
-    grimoireId,
+    goalId,
     passageId,
   }));
 }

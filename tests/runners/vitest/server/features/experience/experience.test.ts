@@ -1,65 +1,68 @@
 import { describe, expect, test } from "vitest";
-import { testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import { sharedGrimoire } from "#tests/shared/stored-members-test-kit.ts";
-import { testData, writeAndReadPassage } from "#tests/shared/test-database/data-test-kit.ts";
+import { sharedGoal } from "#tests/shared/stored-members-test-kit.ts";
+import {
+  testData,
+  testEssay,
+  writeAndReadPassage,
+} from "#tests/shared/test-database/data-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { Goal } from "@/domain/features/goals/goal.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import { removeEssay } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
+import { changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
 import { NO_EVENTS } from "@/shared/constants/experience.ts";
 
 const SECOND_CIRCLE_START = 5;
 const FIRST_WRITING_EVENT_WORDS = 100;
 
-async function ownGrimoire(): Promise<{
+async function ownGoal(): Promise<{
   readonly owner: User;
-  readonly grimoire: Grimoire;
+  readonly goal: Goal;
   readonly tasks: Passage;
-  readonly ideas: Passage;
+  readonly tallies: Passage;
 }> {
   const owner = await testUser();
-  const grimoire = await testData(owner).grimoire();
+  const goal = await testData(owner).goal();
   return {
     owner,
-    grimoire,
-    ...(await startingPassages(owner.id, grimoire.id)),
+    goal,
+    ...(await startingPassages(owner.id, goal.id)),
   };
 }
 
 describe("experience", () => {
   test("an uncheck takes back the experience of the person who checked the task off, and Undo gives it back", async () => {
-    const { owner, member, grimoire } = await sharedGrimoire();
-    const { tasks: passage } = await startingPassages(member.id, grimoire.id);
-    const added = await writeAndReadPassage(member.id, grimoire.id, passage.id, {
+    const { owner, member, goal } = await sharedGoal();
+    const { tasks: passage } = await startingPassages(member.id, goal.id);
+    const added = await writeAndReadPassage(member.id, goal.id, passage.id, {
       kind: "add",
       text: "Pack lunch",
     });
     const task = added.passage?.tasks[0];
     requireTestCondition(task !== undefined, "Missing task");
-    await writeAndReadPassage(owner.id, grimoire.id, passage.id, {
+    await writeAndReadPassage(owner.id, goal.id, passage.id, {
       kind: "check",
       id: task.id,
       checkedOff: true,
     });
-    await changeGrimoireStatus(member.id, grimoire.id, "deleted");
+    await changeGoalStatus(member.id, goal.id, "deleted");
 
     expect((await readExperience(member.id)).counts).toMatchObject({
       adding: 1,
     });
     expect((await readExperience(owner.id)).counts["checking-off"]).toBe(1);
 
-    const unchecked = await writeAndReadPassage(member.id, grimoire.id, passage.id, {
+    const unchecked = await writeAndReadPassage(member.id, goal.id, passage.id, {
       kind: "check",
       id: task.id,
       checkedOff: false,
     });
-    await changeGrimoireStatus(owner.id, grimoire.id, "active");
+    await changeGoalStatus(owner.id, goal.id, "active");
 
     expect((await readExperience(member.id)).experience).toBe(1);
     expect((await readExperience(owner.id)).experience).toBe(0);
@@ -68,7 +71,7 @@ describe("experience", () => {
     requireTestCondition(version !== undefined, "Missing version to undo");
 
     await expect(
-      writeAndReadPassage(member.id, grimoire.id, passage.id, {
+      writeAndReadPassage(member.id, goal.id, passage.id, {
         kind: "undo",
         version,
       }),
@@ -81,8 +84,8 @@ describe("experience", () => {
   });
 
   test("removing an essay keeps its Writing events", async () => {
-    const { owner, grimoire } = await ownGrimoire();
-    const address = await testEssay(owner.id, grimoire.id, "River records");
+    const { owner, goal } = await ownGoal();
+    const address = await testEssay(owner.id, goal.id, "River records");
     const before = await readExperience(owner.id);
     const saved = await saveParagraph(owner.id, address, {
       place: { kind: "end" },
@@ -110,8 +113,8 @@ describe("experience", () => {
   });
 
   test("removing a task keeps the experience for adding it", async () => {
-    const { owner, grimoire, tasks } = await ownGrimoire();
-    const added = await writeAndReadPassage(owner.id, grimoire.id, tasks.id, {
+    const { owner, goal, tasks } = await ownGoal();
+    const added = await writeAndReadPassage(owner.id, goal.id, tasks.id, {
       kind: "add",
       text: "Sweep the studio",
     });
@@ -119,7 +122,7 @@ describe("experience", () => {
     requireTestCondition(task !== undefined, "Missing task");
 
     await expect(
-      writeAndReadPassage(owner.id, grimoire.id, tasks.id, {
+      writeAndReadPassage(owner.id, goal.id, tasks.id, {
         kind: "remove",
         id: task.id,
       }),

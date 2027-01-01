@@ -1,11 +1,12 @@
 import { unstable_rethrow } from "next/navigation";
+import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
 
 type Arrival =
-  | {
+  | ({
       readonly kind: "message";
       readonly path: string;
       readonly message: string;
-    }
+    } & Pick<SavedPassageChange, "historyRequest">)
   | { readonly kind: "started"; readonly path: string };
 
 let arrival: Arrival | undefined;
@@ -52,6 +53,15 @@ function announceOn<Answer>(
   );
 }
 
+/** Says that a change was saved, on the page that opens after it. */
+function announceSaved(
+  path: string,
+  message: string,
+  { historyRequest }: Pick<SavedPassageChange, "historyRequest"> = {},
+): void {
+  arrival = { kind: "message", path, message, ...(historyRequest && { historyRequest }) };
+}
+
 function focusStarted<Answer>(send: () => Promise<Answer>): Promise<Answer> {
   return keepArrival((path) => ({ kind: "started", path }), send);
 }
@@ -66,4 +76,4 @@ function takeArrival(location: string): Arrival | undefined {
   return kept;
 }
 
-export { announceOn, focusStarted, takeArrival };
+export { announceOn, announceSaved, focusStarted, takeArrival };

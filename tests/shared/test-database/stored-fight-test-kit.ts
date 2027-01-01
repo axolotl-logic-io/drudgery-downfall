@@ -6,7 +6,7 @@ import { monsterById } from "@/rules/features/fights/monsters.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { fightRecords } from "@/server/shared/db/tables/fights.ts";
-import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
+import { goals } from "@/server/shared/db/tables/goals.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
 async function seedFight(
@@ -45,15 +45,15 @@ async function seedFight(
       .returning({ id: fightRecords.id });
     const id = FIGHT_ID.parse(record?.id);
     if (slainAt !== undefined) {
-      const [grimoire] = await tx
-        .insert(grimoires)
+      const [goal] = await tx
+        .insert(goals)
         .values({ userId: user.id, name: "Garden" })
-        .returning({ id: grimoires.id });
+        .returning({ id: goals.id });
       await tx.insert(events).values(
         Array.from({ length: sheet.hitPoints }, (): typeof events.$inferInsert => ({
           userId: user.id,
           event: "checking-off",
-          grimoireId: grimoire?.id,
+          goalId: goal?.id,
           source: crypto.randomUUID(),
           gainedAt: slainAt,
           recordedAt: slainAt,

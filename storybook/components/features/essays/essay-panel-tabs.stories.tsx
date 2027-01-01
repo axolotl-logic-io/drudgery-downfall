@@ -16,7 +16,7 @@ export const Default = meta.story({
     pages: {
       essay: <EssayTools {...PANEL_ESSAY} />,
       notes: <EssayNotes {...PANEL_ESSAY} />,
-      timer: <PanelTimer grimoireId={ADDRESS.grimoireId} />,
+      timer: <PanelTimer goalId={ADDRESS.goalId} />,
     },
   },
 });

@@ -14,7 +14,7 @@ import { changeZoteroReferenceAction } from "@/actions/features/zotero/zotero-ac
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { ReferenceChange } from "@/domain/features/zotero/zotero.ts";
 import type { ZoteroReference } from "@/domain/features/zotero/zotero-passage.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
 import { FormStatus } from "@/web/base/form-message.tsx";
@@ -54,7 +54,7 @@ function FilterStatus({
 }
 
 function ZoteroReferences({
-  grimoireId,
+  goalId,
   passageId,
   label,
   references,
@@ -64,7 +64,7 @@ function ZoteroReferences({
   hideChecked,
   onClearFilter,
 }: {
-  readonly grimoireId: GrimoireId;
+  readonly goalId: GoalId;
   readonly passageId: PassageId;
   readonly label: string;
   readonly references: readonly ZoteroReference[];
@@ -89,12 +89,12 @@ function ZoteroReferences({
   const { open, buried } = splitReferences(inView);
   const save = useCallback(
     (change: ReferenceChange): Promise<boolean> =>
-      run(() => changeZoteroReferenceAction({ grimoireId, passageId, change }), {
+      run(() => changeZoteroReferenceAction({ goalId, passageId, change }), {
         show: () => {
           showChange(change);
         },
       }),
-    [passageId, grimoireId, run, showChange],
+    [passageId, goalId, run, showChange],
   );
   function edit(change: ReferenceChange): void {
     if (change.kind === "bury") {

@@ -1,4 +1,6 @@
-const LIST_PASSAGE_KINDS = ["task", "tally"] as const;
+// Each goal has one passage of each of these kinds, and people can't add or
+// rename one.
+const LIST_PASSAGE_KINDS = ["habit", "task", "tally"] as const;
 
 const PASSAGE_KINDS = [...LIST_PASSAGE_KINDS, "zotero-collection", "essay"] as const;
 

@@ -1,49 +1,58 @@
 import { and, eq } from "drizzle-orm";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import { createGrimoire } from "#tests/shared/create-grimoire-test-kit.ts";
+import { createGoal } from "#tests/shared/create-goal-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
-import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
-import type { Passage } from "@/domain/features/passages/passage.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { Goal } from "@/domain/features/goals/goal.ts";
+import { GOAL_NAME } from "@/domain/features/goals/goal-name.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
+import type { Schedule } from "@/domain/features/schedules/schedule.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
-import type { UserId } from "@/domain/shared/ids.ts";
-import { savePassage } from "@/server/features/passages/passage-writes.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
+import { addEssay } from "@/server/features/essays/essay-settings-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import { grimoireOwnedBy } from "@/server/shared/db/owner-scope.ts";
-import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
+import { goalOwnedBy } from "@/server/shared/db/owner-scope.ts";
+import { goals } from "@/server/shared/db/tables/goals.ts";
+import { EVERY_DAY } from "@/shared/constants/schedules.ts";
 import { readTasksNow, startingPassages } from "./page-reads-test-kit.ts";
 
-interface TestData {
-  readonly grimoire: (name?: string, createdAt?: Date) => Promise<Grimoire>;
-  readonly task: (grimoire: Grimoire, text: string, cadence?: Cadence) => Promise<Task>;
+/** The schedule of a habit for any day, once a day, week or month. */
+function onceA(cadence: Cadence): Schedule {
+  return { days: EVERY_DAY, aim: { times: 1, cadence } };
 }
 
-async function testGrimoire(
-  owner: UserId,
-  name: string,
-  createdAt: Date | undefined,
-): Promise<Grimoire> {
-  const grimoire = await createGrimoire(owner, GRIMOIRE_NAME.parse(name));
+interface TestData {
+  readonly goal: (name?: string, createdAt?: Date) => Promise<Goal>;
+  /** Adds a task, or a habit if there is a cadence. */
+  readonly task: (goal: Goal, text: string, cadence?: Cadence) => Promise<Task>;
+}
+
+async function testGoal(owner: UserId, name: string, createdAt: Date | undefined): Promise<Goal> {
+  const goal = await createGoal(owner, GOAL_NAME.parse(name));
   if (createdAt === undefined) {
-    return grimoire;
+    return goal;
   }
   await getDb()
-    .update(grimoires)
+    .update(goals)
     .set({ createdAt })
-    .where(and(eq(grimoires.id, grimoire.id), grimoireOwnedBy(owner)));
-  return { ...grimoire, createdAt };
+    .where(and(eq(goals.id, goal.id), goalOwnedBy(owner)));
+  return { ...goal, createdAt };
 }
 
-async function savedPassage(...save: Parameters<typeof savePassage>): Promise<Passage> {
-  const saved = await savePassage(...save);
-  requireTestCondition(saved.kind === "saved", "The passage was not saved");
-  return saved.passage;
+async function testEssay(
+  owner: UserId,
+  goalId: GoalId,
+  name: string,
+  days?: readonly number[],
+): Promise<EssayAddress> {
+  const saved = await addEssay(owner, goalId, { name, ...(days !== undefined && { days }) });
+  requireTestCondition(saved.kind === "saved", "The essay was not saved");
+  return { goalId, essayId: saved.id };
 }
 
 async function writeAndReadPassage(
-  ...[user, grimoireId, passageId, change]: Parameters<typeof writePassageContents>
+  ...[user, goalId, passageId, change]: Parameters<typeof writePassageContents>
 ): Promise<
   Awaited<ReturnType<typeof writePassageContents>> & {
     readonly passage?: {
@@ -52,25 +61,21 @@ async function writeAndReadPassage(
     };
   }
 > {
-  const written = await writePassageContents(user, grimoireId, passageId, change);
+  const written = await writePassageContents(user, goalId, passageId, change);
   if (written.kind !== "saved") {
     return written;
   }
-  const tasks = await readTasksNow(user, grimoireId, passageId);
+  const tasks = await readTasksNow(user, goalId, passageId);
   return { ...written, passage: { version: written.version, tasks } };
 }
 
-async function testTask(
-  owner: UserId,
-  grimoire: Grimoire,
-  text: string,
-  cadence?: Cadence,
-): Promise<Task> {
-  const { tasks } = await startingPassages(owner, grimoire.id);
-  const { passage } = await writeAndReadPassage(owner, grimoire.id, tasks.id, {
+async function testTask(owner: UserId, goal: Goal, text: string, cadence?: Cadence): Promise<Task> {
+  const { habits, tasks } = await startingPassages(owner, goal.id);
+  const { id } = cadence === undefined ? tasks : habits;
+  const { passage } = await writeAndReadPassage(owner, goal.id, id, {
     kind: "add",
     text,
-    cadence,
+    ...(cadence !== undefined && { schedule: onceA(cadence) }),
   });
   const task = passage?.tasks.at(-1);
   if (task === undefined) {
@@ -81,12 +86,12 @@ async function testTask(
 
 function testData(user: User): TestData {
   return {
-    grimoire: (name?: string, createdAt?: Date): Promise<Grimoire> =>
-      testGrimoire(user.id, name ?? "Test grimoire", createdAt),
-    task: (grimoire: Grimoire, text: string, cadence?: Cadence): Promise<Task> =>
-      testTask(user.id, grimoire, text, cadence),
+    goal: (name?: string, createdAt?: Date): Promise<Goal> =>
+      testGoal(user.id, name ?? "Test goal", createdAt),
+    task: (goal: Goal, text: string, cadence?: Cadence): Promise<Task> =>
+      testTask(user.id, goal, text, cadence),
   };
 }
 
 export type { TestData };
-export { savedPassage, testData, writeAndReadPassage };
+export { onceA, testData, testEssay, writeAndReadPassage };

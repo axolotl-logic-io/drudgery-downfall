@@ -1,6 +1,6 @@
 import type { Fight } from "@/domain/features/fights/fight.ts";
 import type { ActivityReplay } from "@/domain/features/health/health.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { replayActivity } from "@/rules/features/health/health.ts";
 import { fightsColumn, fightsOf } from "@/server/features/fights/fight-reads.ts";
 import {
@@ -25,7 +25,7 @@ interface ReplayRead extends ActivityReplay {
   readonly now: Date;
   readonly fights: readonly Fight[];
   readonly openFight: Fight | undefined;
-  readonly grimoireIds: readonly GrimoireId[];
+  readonly goalIds: readonly GoalId[];
   readonly secondsLeft: number;
 }
 
@@ -53,7 +53,7 @@ async function replayFrom(
   const account = accountFactsOf(row.account, row.counts, row.open, row.activeEssays);
   const { now, open } = account;
   const fights = fightsOf(row.fights, now);
-  const { grimoireIds, ...recorded } = eventFactsOf(row.events, account);
+  const { goalIds, ...recorded } = eventFactsOf(row.events, account);
   const midnights = [account.timeZone, ...open.values()].map((zone) =>
     startOfDate(addDays(localDate(now, zone), 1), zone).getTime(),
   );
@@ -72,7 +72,7 @@ async function replayFrom(
     now,
     fights,
     openFight: fights.find(({ closedAt }) => closedAt === null),
-    grimoireIds: [...new Set([...open.keys(), ...grimoireIds])],
+    goalIds: [...new Set([...open.keys(), ...goalIds])],
     secondsLeft: Math.max(1, Math.floor(millisecondsLeft / MS_PER_SECOND)),
   };
 }

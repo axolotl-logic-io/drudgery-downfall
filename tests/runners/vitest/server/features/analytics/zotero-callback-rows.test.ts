@@ -4,7 +4,7 @@ import {
   requestWithSession,
   signIn,
 } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
-import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { sampleGoalId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import {
@@ -34,7 +34,7 @@ async function answered(user: User, username: string, decision: "accept" | "deny
   const started = await beginZoteroConnection(user.id, {
     siteName: MARK,
     origin: SITE,
-    grimoireId: sampleGrimoireId(),
+    goalId: sampleGoalId(),
     section: "zotero",
   });
   requireTestCondition(started.kind === "authorize", started.kind);
@@ -86,7 +86,7 @@ describe("the return from Zotero", () => {
         rowOf(user.id, async () => {
           await expect(returnedTo(back.toString())).resolves.toBe(outcome);
         }),
-      ).resolves.toMatchObject({ ...expected, grimoireId: null });
+      ).resolves.toMatchObject({ ...expected, goalId: null });
     },
   );
 

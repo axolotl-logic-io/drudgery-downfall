@@ -1,12 +1,12 @@
 import { and, eq } from "drizzle-orm";
 import type { ZoteroConnection } from "@/domain/features/zotero/zotero-setup.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import type { ZoteroKey } from "@/server/features/zotero/api/zotero-request.ts";
 import { openZoteroSecret, ZoteroSecretError } from "@/server/features/zotero/api/zotero-secret.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import { grimoireOwnedBy, zoteroConnectionOwnedBy } from "@/server/shared/db/owner-scope.ts";
+import { goalOwnedBy, zoteroConnectionOwnedBy } from "@/server/shared/db/owner-scope.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
-import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
+import { goals } from "@/server/shared/db/tables/goals.ts";
 import { zoteroConnections } from "@/server/shared/db/tables/zotero.ts";
 import { logFailure } from "@/server/shared/errors/error-log.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
@@ -63,16 +63,16 @@ async function readZoteroKey(owner: UserId): Promise<OpenConnection | undefined>
 
 async function readImportConnection(
   owner: UserId,
-  grimoireId: GrimoireId,
+  goalId: GoalId,
 ): Promise<SealedConnection | undefined | "missing"> {
   const [row] = await withAppErrors(
     "readImportConnection",
     () =>
       getDb()
         .select({ connection: SEALED_CONNECTION_FIELDS })
-        .from(grimoires)
+        .from(goals)
         .leftJoin(zoteroConnections, zoteroConnectionOwnedBy(owner))
-        .where(and(eq(grimoires.id, grimoireId), grimoireOwnedBy(owner))),
+        .where(and(eq(goals.id, goalId), goalOwnedBy(owner))),
     owner,
   );
   if (row === undefined) {

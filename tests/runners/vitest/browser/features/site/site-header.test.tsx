@@ -16,7 +16,7 @@ import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import {
-  listQuickAddGrimoiresAction,
+  listQuickAddGoalsAction,
   saveQuickAddAction,
 } from "@/actions/features/quick-add/quick-add-actions.ts";
 import { QuickAdd } from "@/web/features/quick-add/quick-add.tsx";
@@ -32,7 +32,7 @@ function signedInPanel(): JSX.Element {
         <SiteLinks
           signedIn={true}
           quickAdd={
-            <QuickAdd loadAction={listQuickAddGrimoiresAction} saveAction={saveQuickAddAction} />
+            <QuickAdd loadAction={listQuickAddGoalsAction} saveAction={saveQuickAddAction} />
           }
         />
       }
@@ -44,9 +44,9 @@ function renderSignedIn(): ReturnType<typeof render> {
   return render(<PageHeader panel={signedInPanel()} />);
 }
 const HOME: Breadcrumb = { label: t("home.heading"), href: "/" };
-const GRIMOIRES: Breadcrumb = {
-  label: t("grimoiresPage.name"),
-  href: "/grimoires",
+const GOALS: Breadcrumb = {
+  label: t("goalsPage.name"),
+  href: "/goals",
 };
 
 function bandedHeader(items: readonly Breadcrumb[]): JSX.Element {
@@ -167,7 +167,7 @@ describe("site header", () => {
       });
 
       test("gives back the breadcrumbs' room when Tab reaches one", async () => {
-        await render(bandedHeader([GRIMOIRES, { label: "Our grimoire" }]));
+        await render(bandedHeader([GOALS, { label: "Our goal" }]));
         const breadcrumb = trailNavigation().getByRole("link");
         const { left } = boxOfNow(breadcrumb);
         await openFromKeyboard();
@@ -190,7 +190,7 @@ describe("site header", () => {
           followed = event.target;
           event.preventDefault();
         }
-        await render(bandedHeader([GRIMOIRES, { label: "Our grimoire" }]));
+        await render(bandedHeader([GOALS, { label: "Our goal" }]));
         const breadcrumb = trailNavigation().getByRole("link");
         await openFromKeyboard();
 
@@ -206,9 +206,9 @@ describe("site header", () => {
       });
 
       test("stays open behind Quick Add, which returns focus to it", async () => {
-        vi.mocked(listQuickAddGrimoiresAction).mockResolvedValueOnce({
+        vi.mocked(listQuickAddGoalsAction).mockResolvedValueOnce({
           kind: "saved",
-          grimoires: [],
+          goals: [],
         });
         await renderSignedIn();
         await openFromKeyboard();
@@ -236,11 +236,7 @@ describe("site header", () => {
   describe("the trail band", () => {
     test("leads the parent links into the page's one heading", async () => {
       await render(
-        bandedHeader([
-          GRIMOIRES,
-          { label: "Our grimoire", href: "/grimoires/grimoire" },
-          { label: "Members" },
-        ]),
+        bandedHeader([GOALS, { label: "Our goal", href: "/goals/goal" }, { label: "Members" }]),
       );
 
       expect(trailNavigation().getByRole("link").elements()).toHaveLength(2);
@@ -261,11 +257,11 @@ describe("site header", () => {
         await render(
           bandedHeader([
             HOME,
-            GRIMOIRES,
-            { label: "The history of the delta", href: "/grimoires/grimoire" },
+            GOALS,
+            { label: "The history of the delta", href: "/goals/goal" },
             {
               label: "Rivers Remembered",
-              href: "/grimoires/grimoire?section=1",
+              href: "/goals/goal/1",
             },
             { label: t("essay.paragraphHeading") },
           ]),

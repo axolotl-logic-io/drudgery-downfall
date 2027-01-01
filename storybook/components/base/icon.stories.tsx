@@ -25,6 +25,7 @@ const ICON_NAMES: { readonly [Name in IconName]: Name } = {
   plus: "plus",
   link: "link",
   screen: "screen",
+  "list-habit": "list-habit",
   "list-task": "list-task",
   "list-tally": "list-tally",
   section: "section",
@@ -39,8 +40,9 @@ const ICON_NAMES: { readonly [Name in IconName]: Name } = {
   "arrow-down": "arrow-down",
   "arrow-right": "arrow-right",
   "arrow-up": "arrow-up",
-  "book-open": "book-open",
+  goal: "goal",
   lock: "lock",
+  minus: "minus",
   bury: "bury",
   unbury: "unbury",
   pencil: "pencil",
@@ -55,7 +57,7 @@ const ICON_NAMES: { readonly [Name in IconName]: Name } = {
 
 const meta = preview.meta({
   component: Icon,
-  args: { name: "book-open" },
+  args: { name: "goal" },
 });
 
 export const Panel = meta.story({
@@ -82,7 +84,7 @@ export const Tones = meta.story({
       <Icon name="sparkle" tone="experience" />
       <Icon name="pin" tone="primary" />
       <Icon name="hourglass" tone="muted" />
-      <Icon name="book-open" tone="line" />
+      <Icon name="goal" tone="line" />
     </div>
   ),
 });

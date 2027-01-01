@@ -1,5 +1,6 @@
 @theme inline {
   --container-consistency: 52rem;
+  --container-weekday-names: 18.5rem;
   --grid-template-columns-consistency: minmax(0, 1fr) repeat(7, 3.25rem) 20.5rem;
   --grid-template-columns-consistency-compact: repeat(7, minmax(0, 3.25rem)) minmax(7rem, 1fr);
   --color-share-1: color-mix(in srgb, var(--primary) 38%, var(--surface));

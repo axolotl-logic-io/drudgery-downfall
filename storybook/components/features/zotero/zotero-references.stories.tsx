@@ -1,6 +1,6 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import { GRIMOIRE, POPULATED_ZOTERO } from "#storybook/shared/zotero.ts";
+import { GOAL, POPULATED_ZOTERO } from "#storybook/shared/zotero.ts";
 import { ZoteroReferences } from "@/web/features/zotero/zotero-references.tsx";
 
 const { passage, references }: typeof POPULATED_ZOTERO = POPULATED_ZOTERO;
@@ -8,9 +8,9 @@ const { passage, references }: typeof POPULATED_ZOTERO = POPULATED_ZOTERO;
 const meta = preview.meta({
   component: ZoteroReferences,
   args: {
-    grimoireId: GRIMOIRE,
+    goalId: GOAL,
     passageId: passage.id,
-    label: passage.name,
+    label: passage.name ?? "",
     references,
     showChange: fn(),
     checkable: true,

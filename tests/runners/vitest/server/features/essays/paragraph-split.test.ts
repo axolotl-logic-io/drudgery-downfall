@@ -4,10 +4,9 @@ import {
   addSection,
   countedWords,
   savedParagraph,
-  testEssay,
 } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import { testData } from "#tests/shared/test-database/data-test-kit.ts";
+import { testData, testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import {
   readEssayOutline,
   readParagraphEditor,
@@ -24,8 +23,8 @@ const SPLIT_WORDS = 6;
 describe("splitting and joining paragraphs", () => {
   test("splitting and joining move citation rows with their markers and keep the net word changes", async () => {
     const owner = await testUser();
-    const grimoire = await testData(owner).grimoire();
-    const address = await testEssay(owner.id, grimoire.id, "River records");
+    const goal = await testData(owner).goal();
+    const address = await testEssay(owner.id, goal.id, "River records");
     const { id, version: firstVersion } = savedParagraph(
       await saveParagraph(owner.id, address, {
         place: { kind: "end" },
@@ -115,8 +114,8 @@ describe("splitting and joining paragraphs", () => {
 
   test("splitting a paragraph keeps its parts in order, in its place", async () => {
     const owner = await testUser();
-    const grimoire = await testData(owner).grimoire();
-    const address = await testEssay(owner.id, grimoire.id, "Floods and memory");
+    const goal = await testData(owner).goal();
+    const address = await testEssay(owner.id, goal.id, "Floods and memory");
     async function outline(): Promise<string[]> {
       const { nodes } = await readEssayOutline(owner.id, address);
       return nodes.map((node) => {
@@ -188,8 +187,8 @@ describe("splitting and joining paragraphs", () => {
 
   test("a joined paragraph whose text also splits keeps every part in place", async () => {
     const owner = await testUser();
-    const grimoire = await testData(owner).grimoire();
-    const address = await testEssay(owner.id, grimoire.id, "Tides");
+    const goal = await testData(owner).goal();
+    const address = await testEssay(owner.id, goal.id, "Tides");
     const first = savedParagraph(
       await saveParagraph(owner.id, address, {
         place: { kind: "end" },

@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
-import { sampleGrimoireId, samplePassageId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { sampleGoalId, samplePassageId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import {
   reference,
   zoteroPassage,
@@ -18,7 +18,7 @@ import type { ZoteroPassage, ZoteroReference } from "@/domain/features/zotero/zo
 import { plainText } from "@/shared/features/zotero/entry-text.ts";
 import { ZoteroPassagePage } from "@/web/features/zotero/zotero-passage-page.tsx";
 
-const GRIMOIRE_ID = sampleGrimoireId();
+const GOAL_ID = sampleGoalId();
 const PASSAGE = samplePassageId();
 const AUSTEN_SECOND = /Brontë.*Austen.*Carroll/su;
 const AUSTEN_THEN_CARROLL = /Austen.*Carroll/su;
@@ -53,18 +53,12 @@ function reading(more: Partial<ZoteroPassage> = {}): ZoteroPassage {
 
 function listed(order: readonly ZoteroReference[]): JSX.Element {
   return (
-    <ZoteroPassagePage
-      grimoireId={GRIMOIRE_ID}
-      zotero={reading({ references: order })}
-      owner={false}
-    />
+    <ZoteroPassagePage goalId={GOAL_ID} zotero={reading({ references: order })} owner={false} />
   );
 }
 
 async function renderPage(zotero: ZoteroPassage, isOwner: boolean): Promise<void> {
-  await renderInSite(
-    <ZoteroPassagePage grimoireId={GRIMOIRE_ID} zotero={zotero} owner={isOwner} />,
-  );
+  await renderInSite(<ZoteroPassagePage goalId={GOAL_ID} zotero={zotero} owner={isOwner} />);
 }
 
 describe("the page of a Zotero List passage", () => {
@@ -94,7 +88,7 @@ describe("the page of a Zotero List passage", () => {
       await userEvent.click(page.getByRole(...named("button", t("zotero.list.sync"))));
 
       expect(syncZoteroPassageAction).toHaveBeenCalledWith({
-        grimoireId: GRIMOIRE_ID,
+        goalId: GOAL_ID,
         passageId: PASSAGE,
       });
     });
@@ -114,7 +108,7 @@ describe("the page of a Zotero List passage", () => {
 
       await expect(mark.called).resolves.toStrictEqual([
         {
-          grimoireId: GRIMOIRE_ID,
+          goalId: GOAL_ID,
           passageId: PASSAGE,
           change: { kind: "mark", id: AUSTEN.id, checked: false },
         },
@@ -141,7 +135,7 @@ describe("the page of a Zotero List passage", () => {
 
       await expect(move.called).resolves.toStrictEqual([
         {
-          grimoireId: GRIMOIRE_ID,
+          goalId: GOAL_ID,
           passageId: PASSAGE,
           change: { kind: "move", id: UNCHECKED_AUSTEN.id, before: CARROLL.id },
         },
@@ -179,7 +173,7 @@ describe("the page of a Zotero List passage", () => {
 
       await expect(bury.called).resolves.toStrictEqual([
         {
-          grimoireId: GRIMOIRE_ID,
+          goalId: GOAL_ID,
           passageId: PASSAGE,
           change: { kind: "bury", id: BRONTE.id, buried: true },
         },

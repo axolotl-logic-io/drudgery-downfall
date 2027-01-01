@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vitest";
-import { testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { readActivity } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import {
   fixedMorning,
@@ -11,6 +10,7 @@ import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-ca
 import { checkOffAt } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { GLUTTON, GNOME, sampleMonster } from "#tests/shared/fight-view-test-kit.ts";
+import { testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
@@ -53,14 +53,14 @@ describe("a fight in the Badlands", () => {
   });
 
   test("an uncheck leaves an earlier slaying as it was", async () => {
-    const morningGrimoire = await gluttonMorning();
-    const { owner, grimoire, floss } = morningGrimoire;
+    const morningGoal = await gluttonMorning();
+    const { owner, goal, floss } = morningGoal;
     const moments = Array.from({ length: Math.ceil(GLUTTON.hitPoints / 2) }, (_, index) => ({
       at: new Date(`${addDays("2026-03-08", index)}T12:00:00Z`),
       timeZone: "UTC",
       cadence: DAILY,
     }));
-    await checkOffAt(owner, grimoire, { id: floss.id, number: floss.taskNumber ?? 0 }, ...moments);
+    await checkOffAt(owner, goal, { id: floss.id, number: floss.taskNumber ?? 0 }, ...moments);
     const slain = await readActivityNow(owner.id);
 
     expect(slain.fightResult?.outcome).toBe("slaying");
@@ -72,7 +72,7 @@ describe("a fight in the Badlands", () => {
       }),
     ).resolves.toStrictEqual({ kind: "saved" });
 
-    await markFloss(morningGrimoire, "2026-03-08", false);
+    await markFloss(morningGoal, "2026-03-08", false);
     const { fight, experience, health } = await readActivityNow(owner.id);
 
     expect(fight?.monster.id).toBe(GNOME.id);
@@ -85,10 +85,10 @@ describe("a fight in the Badlands", () => {
 });
 
 describe("word damage in the Badlands", () => {
-  test("counts only words that raise the grimoire day's high", async () => {
-    const { owner, grimoire } = await fixedMorning();
+  test("counts only words that raise the goal day's high", async () => {
+    const { owner, goal } = await fixedMorning();
     const monster = sampleMonster("troglodyte");
-    const address = await testEssay(owner.id, grimoire.id, "Chapter 2");
+    const address = await testEssay(owner.id, goal.id, "Chapter 2");
     const midnight = startOfDate("2026-03-10", "UTC");
     const firstSaveHour = 9;
     const cutHour = 10;

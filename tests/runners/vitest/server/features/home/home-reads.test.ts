@@ -7,9 +7,9 @@ import { readHome } from "@/server/features/home/home-reads.ts";
 
 const NAMES = ["First", "Second", "Third"] as const;
 
-async function dailyGrimoire(owner: User, name: string): Promise<void> {
-  const grimoire = await testData(owner).grimoire(name);
-  await testData(owner).task(grimoire, "Water the fern", "daily");
+async function dailyGoal(owner: User, name: string): Promise<void> {
+  const goal = await testData(owner).goal(name);
+  await testData(owner).task(goal, "Water the fern", "daily");
 }
 
 describe("the read of what only Home shows", () => {
@@ -18,23 +18,23 @@ describe("the read of what only Home shows", () => {
 
     await expect(readHome(user.id)).resolves.toMatchObject({
       pins: [],
-      streaks: [],
-      oneOffs: [],
+      goals: [],
+      tasks: [],
+      parts: [],
+      records: [],
       snoozes: [],
       taskPassages: { choices: [], defaultId: undefined },
-      moveGrimoires: [],
+      moveGoals: [],
     });
 
-    await Promise.all(NAMES.map((name) => dailyGrimoire(user, name)));
+    await Promise.all(NAMES.map((name) => dailyGoal(user, name)));
     await changeHomePins(user.id, { kind: "pin", id: "vitals", pinned: true });
 
     const home = await readHome(user.id);
 
     expect(home.pins).toHaveLength(1);
-    expect(home.streaks).toHaveLength(NAMES.length);
-    expect(home.taskPassages.choices.filter(({ name }) => name === "Tasks")).toHaveLength(
-      NAMES.length,
-    );
-    expect(new Set(home.moveGrimoires.map(({ name }) => name))).toStrictEqual(new Set(NAMES));
+    expect(home.goals).toHaveLength(NAMES.length);
+    expect(home.taskPassages.choices).toHaveLength(NAMES.length);
+    expect(new Set(home.moveGoals.map(({ name }) => name))).toStrictEqual(new Set(NAMES));
   });
 });

@@ -1,13 +1,13 @@
 import type { PassageHistoryRequest, SavedPassageChange } from "@/domain/features/passages/task.ts";
 
 function savedPassageChange(
-  { grimoireId, passageId }: Pick<PassageHistoryRequest, "grimoireId" | "passageId">,
+  { goalId, passageId }: Pick<PassageHistoryRequest, "goalId" | "passageId">,
   version: number,
 ): SavedPassageChange {
   return {
     kind: "saved",
     historyRequest: {
-      grimoireId,
+      goalId,
       passageId,
       change: { kind: "undo", version },
     },

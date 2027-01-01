@@ -1,11 +1,11 @@
 import preview from "#.storybook/preview.tsx";
-import { GRIMOIRE, POPULATED_ZOTERO } from "#storybook/shared/zotero.ts";
+import { GOAL, POPULATED_ZOTERO } from "#storybook/shared/zotero.ts";
 import { ZoteroPassagePage } from "@/web/features/zotero/zotero-passage-page.tsx";
 
 const meta = preview.meta({
   component: ZoteroPassagePage,
   args: {
-    grimoireId: GRIMOIRE,
+    goalId: GOAL,
     owner: true,
   },
 });

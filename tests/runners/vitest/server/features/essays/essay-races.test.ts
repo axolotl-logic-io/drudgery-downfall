@@ -9,7 +9,7 @@ import {
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import {
   inTurn,
-  lockGrimoire,
+  lockGoal,
   writeOnceRemoved,
   writeWhileHeld,
 } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
@@ -87,7 +87,7 @@ describe("two saves of one essay", () => {
   });
 });
 
-describe("a write that waits while its writer leaves the grimoire", () => {
+describe("a write that waits while its writer leaves the goal", () => {
   test.for([
     {
       change: "a paragraph",
@@ -110,7 +110,7 @@ describe("a write that waits while its writer leaves the grimoire", () => {
     const { owner, member, address, first } = await sharedEssay(prose("river", FIRST_WORDS));
 
     await expect(
-      writeOnceRemoved(member.id, address.grimoireId, () => write(member, address)),
+      writeOnceRemoved(member.id, address.goalId, () => write(member, address)),
     ).resolves.toStrictEqual([{ status: "fulfilled", value: { kind: "missing" } }]);
 
     const { nodes } = await readEssayOutline(owner.id, address);
@@ -135,7 +135,7 @@ async function citingEssay(): Promise<{
         text: `Emma walks. ${citationMarker(id)}`,
         citations: [{ id, referenceId: austen.id, ownText: null }],
       }),
-    removePassage: () => removeZoteroPassage(owner.id, address.grimoireId, passageId),
+    removePassage: () => removeZoteroPassage(owner.id, address.goalId, passageId),
     citations: () =>
       getDb()
         .select({
@@ -153,7 +153,7 @@ describe("a picked reference whose passage is removed at the same time", () => {
     const { address, save, removePassage, citations } = await citingEssay();
 
     await expect(
-      inTurn((tx) => lockGrimoire(tx, address.grimoireId), removePassage, save),
+      inTurn((tx) => lockGoal(tx, address.goalId), removePassage, save),
     ).resolves.toStrictEqual([
       { status: "fulfilled", value: { kind: "saved" } },
       { status: "fulfilled", value: { kind: "reference-unavailable" } },
@@ -174,12 +174,12 @@ describe("a picked reference whose passage is removed at the same time", () => {
   });
 });
 
-describe("an essay's removal that waits while its writer leaves the grimoire", () => {
+describe("an essay's removal that waits while its writer leaves the goal", () => {
   test("keeps the essay", async () => {
     const { owner, member, address, first } = await sharedEssay(prose("river", FIRST_WORDS));
 
     await expect(
-      writeOnceRemoved(member.id, address.grimoireId, () => removeEssay(member.id, address)),
+      writeOnceRemoved(member.id, address.goalId, () => removeEssay(member.id, address)),
     ).resolves.toStrictEqual([{ status: "fulfilled", value: { kind: "missing" } }]);
     await expect(readEssayOutline(owner.id, address)).resolves.toMatchObject({
       nodes: [{ id: first.id }],

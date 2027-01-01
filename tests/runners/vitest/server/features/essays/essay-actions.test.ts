@@ -3,7 +3,7 @@ import { addSection, sharedEssay } from "#tests/runners/vitest/server/shared/ess
 import { expectRedirect } from "#tests/runners/vitest/server/shared/navigation-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
-import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { sampleGoalId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { sentRequest } from "#tests/shared/sent-request.ts";
 import { t } from "#tests/shared/site-text.ts";
 import {
@@ -19,7 +19,7 @@ import {
 } from "@/actions/features/essays/essay-actions.ts";
 import { NOTE_MAX } from "@/shared/constants/notes.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
-import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import { goalPath } from "@/shared/features/goals/goal-path.ts";
 
 describe("a write by a user who is signed out", () => {
   test("says so without leaving the page, and saves nothing", async () => {
@@ -105,7 +105,7 @@ describe("a request that can't be read", () => {
 });
 
 describe("an essay's removal", () => {
-  test("opens the grimoire, and says when the essay is gone already", async () => {
+  test("opens the goal, and says when the essay is gone already", async () => {
     const { owner, address } = await sharedEssay("The river rose.");
     await signIn(await testUser());
     const missing = { kind: "problem", text: t("essay.essayUnavailable") };
@@ -114,11 +114,11 @@ describe("an essay's removal", () => {
 
     await signIn(owner);
 
-    await expect(
-      removeEssayAction({ ...address, grimoireId: sampleGrimoireId() }),
-    ).resolves.toStrictEqual(missing);
+    await expect(removeEssayAction({ ...address, goalId: sampleGoalId() })).resolves.toStrictEqual(
+      missing,
+    );
 
-    await expectRedirect(() => removeEssayAction(address), grimoirePath(address.grimoireId));
+    await expectRedirect(() => removeEssayAction(address), goalPath(address.goalId));
 
     await expect(
       doesWriteExpireRead(

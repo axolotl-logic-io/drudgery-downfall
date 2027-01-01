@@ -1,9 +1,14 @@
-import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import { goalPath, zoteroSetupPath } from "@/shared/features/goals/goal-path.ts";
 import { essayExportPath, paragraphPath } from "@/web/shared/features/essays/essay-path.ts";
 import { sharedTimerPath } from "@/web/shared/features/timer/shared-timer-path.ts";
 import type { SeededSite } from "./seeded-site-test-kit.ts";
 
 const PAGE_LIMIT = 4;
+// The read is cached by itself, so most page loads don't send it.
+const REVIEWED = {
+  limit: PAGE_LIMIT + 1,
+  reason: "the page first reads whether the account's goals need a review",
+};
 const MISSING_ID = "00000000-0000-4000-8000-000000000000";
 const TOKEN_LENGTH = 43;
 const UNKNOWN_TOKEN = "a".repeat(TOKEN_LENGTH);
@@ -19,26 +24,28 @@ function fixedPath(path: string): PageRow["path"] {
   return () => path;
 }
 
-function essayAddress({ grimoire, essay }: SeededSite): {
-  readonly grimoireId: SeededSite["grimoire"];
+function essayAddress({ goal, essay }: SeededSite): {
+  readonly goalId: SeededSite["goal"];
   readonly essayId: SeededSite["essay"];
 } {
-  return { grimoireId: grimoire, essayId: essay };
+  return { goalId: goal, essayId: essay };
 }
 
 const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
   "@header/page.tsx": [],
   "@header/[...path]/page.tsx": [],
   "page.tsx": [
-    { name: "Home", path: fixedPath("/") },
+    { name: "Home", path: fixedPath("/"), exception: REVIEWED },
     { name: "Home, signed out", path: fixedPath("/"), isSignedOut: true },
   ],
-  "badlands/page.tsx": [{ name: "Badlands", path: fixedPath("/badlands") }],
+  "badlands/page.tsx": [{ name: "Badlands", path: fixedPath("/badlands"), exception: REVIEWED }],
   "cli/approve/page.tsx": [
     { name: "CLI approval, nothing waiting", path: fixedPath("/cli/approve") },
   ],
   "cli/device/page.tsx": [{ name: "CLI device code", path: fixedPath("/cli/device") }],
-  "priorities/page.tsx": [{ name: "Priorities", path: fixedPath("/priorities") }],
+  "priorities/page.tsx": [
+    { name: "Priorities", path: fixedPath("/priorities"), exception: REVIEWED },
+  ],
   "credits/page.tsx": [
     { name: "Credits", path: fixedPath("/credits") },
     {
@@ -47,66 +54,101 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
       isSignedOut: true,
     },
   ],
-  "grimoires/page.tsx": [
-    { name: "Grimoires", path: fixedPath("/grimoires") },
-    { name: "Grimoires search", path: fixedPath("/grimoires?q=fern") },
+  "goals/page.tsx": [
+    { name: "Goals", path: fixedPath("/goals"), exception: REVIEWED },
+    { name: "Goals search", path: fixedPath("/goals?q=fern"), exception: REVIEWED },
   ],
-  "grimoires/[grimoireId]/page.tsx": [
+  "goals/new/page.tsx": [{ name: "New goal", path: fixedPath("/goals/new") }],
+  "goals/[goalId]/page.tsx": [
     {
       name: "Overview",
-      path: ({ grimoire }: SeededSite) => grimoirePath(grimoire),
-    },
-    {
-      name: "Members",
-      path: ({ grimoire }: SeededSite) => grimoirePath(grimoire, "members"),
+      path: ({ goal }: SeededSite) => goalPath(goal),
+      exception: REVIEWED,
     },
     {
       name: "Zotero settings",
-      path: ({ grimoire }: SeededSite) => grimoirePath(grimoire, "zotero"),
+      path: ({ goal }: SeededSite) => zoteroSetupPath(goal),
       exception: {
-        limit: 5,
-        reason: "the page reads the Zotero key by itself, before it asks Zotero",
+        limit: 6,
+        reason:
+          "after the review read, the page reads the Zotero key by itself, before it asks Zotero",
       },
     },
     {
-      name: "Task passage",
-      path: ({ grimoire, tasks }: SeededSite) => grimoirePath(grimoire, tasks),
+      name: "Missing goal",
+      path: fixedPath(`/goals/${MISSING_ID}`),
+      exception: REVIEWED,
+    },
+  ],
+  "goals/[goalId]/[part]/page.tsx": [
+    {
+      name: "Members",
+      path: ({ goal }: SeededSite) => goalPath(goal, "members"),
+      exception: REVIEWED,
     },
     {
-      name: "Tally passage",
-      path: ({ grimoire, tally }: SeededSite) => grimoirePath(grimoire, tally),
+      name: "Task",
+      path: ({ goal, task }: SeededSite) => goalPath(goal, task),
+      exception: REVIEWED,
     },
     {
-      name: "Zotero List passage",
-      path: (site: SeededSite) => grimoirePath(site.zoteroGrimoire, site.zoteroPassage),
+      name: "Habit",
+      path: ({ goal, habit }: SeededSite) => goalPath(goal, habit),
+      exception: REVIEWED,
+    },
+    {
+      name: "Tally",
+      path: ({ goal, tally }: SeededSite) => goalPath(goal, tally),
+      exception: REVIEWED,
+    },
+    {
+      name: "Former address of an essay",
+      path: ({ goal, essay }: SeededSite) => `${goalPath(goal)}?section=${essay}`,
+      exception: REVIEWED,
+    },
+    {
+      name: "Tasks",
+      path: ({ goal, tasks }: SeededSite) => goalPath(goal, tasks),
+      exception: REVIEWED,
+    },
+    {
+      name: "Tallies",
+      path: ({ goal, tallies }: SeededSite) => goalPath(goal, tallies),
+      exception: REVIEWED,
+    },
+    {
+      name: "Zotero List",
+      path: (site: SeededSite) => goalPath(site.zoteroGoal, site.zoteroPassage),
+      exception: REVIEWED,
     },
     {
       name: "Essay",
-      path: ({ grimoire, essay }: SeededSite) => grimoirePath(grimoire, essay),
+      path: ({ goal, essay }: SeededSite) => goalPath(goal, essay),
+      exception: REVIEWED,
     },
     {
       name: "Essay export",
       path: (site: SeededSite) => essayExportPath(essayAddress(site)),
+      exception: REVIEWED,
     },
     {
       name: "Paragraph",
       path: (site: SeededSite) => paragraphPath(essayAddress(site), { id: site.paragraph }),
+      exception: REVIEWED,
     },
     {
       name: "New paragraph",
       path: (site: SeededSite) => paragraphPath(essayAddress(site), { place: { kind: "end" } }),
+      exception: REVIEWED,
     },
     {
       name: "Missing passage",
-      path: ({ grimoire }: SeededSite) => grimoirePath(grimoire, MISSING_ID),
+      path: ({ goal }: SeededSite) => goalPath(goal, MISSING_ID),
       exception: {
-        limit: 5,
-        reason: "the page reads the Overview once it finds that the passage is gone",
+        limit: 6,
+        reason:
+          "after the review read, the page reads the Overview once it finds that the passage is gone",
       },
-    },
-    {
-      name: "Missing grimoire",
-      path: fixedPath(`/grimoires/${MISSING_ID}`),
     },
   ],
   "login/page.tsx": [
@@ -124,6 +166,8 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
       isSignedOut: true,
     },
   ],
+  // With at most five goals that have a why, the page goes on to Home.
+  "review/page.tsx": [{ name: "Choose your goals, not needed", path: fixedPath("/review") }],
   "settings/page.tsx": [{ name: "Settings", path: fixedPath("/settings") }],
   "signup/page.tsx": [
     { name: "Sign up", path: fixedPath("/signup") },

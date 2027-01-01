@@ -7,11 +7,11 @@ import { pageMetadata } from "@/i18n/page-metadata.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { localPath, signInPath } from "@/server/features/accounts/local-path.ts";
 import { readSignInLink } from "@/server/features/accounts/sign-in-link-reads.ts";
-import { readInvitationLink } from "@/server/features/grimoires/membership-reads.ts";
+import { readInvitationLink } from "@/server/features/goals/membership-reads.ts";
 import { systemNow } from "@/shared/clock.ts";
 import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
-import { INVITATION_LINK_LIFETIME_DAYS } from "@/shared/constants/grimoires.ts";
-import { GRIMOIRES_PATH } from "@/shared/constants/routes.ts";
+import { INVITATION_LINK_LIFETIME_DAYS } from "@/shared/constants/goals.ts";
+import { GOALS_PATH } from "@/shared/constants/routes.ts";
 import { buttonAppearance } from "@/web/base/button-appearance.ts";
 import { Notice } from "@/web/base/form-message.tsx";
 import { ContinueForm } from "@/web/features/accounts/continue-form.tsx";
@@ -48,7 +48,7 @@ export default async function SignInLinkPage({
     const viewer = await currentUser();
     let intro = t("invitationLink.intro", {
       invitedBy: invitation.invitedBy,
-      grimoireName: invitation.grimoireName,
+      goalName: invitation.goalName,
     });
     if (invitation.needsName) {
       intro = `${intro} ${t("linkPage.signupIntro")}`;
@@ -86,8 +86,8 @@ export default async function SignInLinkPage({
           </Link>
         )}
         {viewer !== undefined && (
-          <Link href={GRIMOIRES_PATH} {...buttonAppearance({})}>
-            {t("linkPage.openGrimoires")}
+          <Link href={GOALS_PATH} {...buttonAppearance({})}>
+            {t("linkPage.openGoals")}
           </Link>
         )}
       </SignInPanel>

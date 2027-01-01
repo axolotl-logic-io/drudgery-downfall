@@ -6,10 +6,10 @@ import { NODE_ID, type OutlineNode } from "@/domain/features/essays/outline.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { ZOTERO_REFERENCE_ID } from "@/domain/features/zotero/zotero.ts";
-import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
+import { GOAL_ID } from "@/domain/shared/ids.ts";
 
 const ADDRESS: EssayAddress = {
-  grimoireId: GRIMOIRE_ID.parse("22222222-2222-4222-8222-222222222701"),
+  goalId: GOAL_ID.parse("22222222-2222-4222-8222-222222222701"),
   essayId: PASSAGE_ID.parse("22222222-2222-4222-8222-222222222702"),
 };
 

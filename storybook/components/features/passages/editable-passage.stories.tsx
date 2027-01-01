@@ -2,7 +2,9 @@ import type { Route } from "next";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import {
-  MOVE_GRIMOIRES,
+  HABITS,
+  MOVE_GOALS,
+  RECURRING_TASK,
   TASK_PASSAGE_TASKS,
   TASKS,
   THESIS_ID,
@@ -11,12 +13,12 @@ import {
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import { PASSAGE_ID, type Passage } from "@/domain/features/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
-import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
+import type { TallyGoal } from "@/domain/features/tallies/tally.ts";
 import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";
 
 const TALLIES_PASSAGE: Passage = samplePassage({
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000313"),
-  name: "Writing Counts",
+  name: null,
   type: "tally",
 });
 
@@ -25,12 +27,12 @@ const CONTENTS: readonly Task[] = [
   sampleTask({
     id: TASK_ID.parse("00000000-0000-4000-8000-000000000334"),
     text: "Verify citation page numbers for chapter one",
-    taskNumber: 4,
+    taskNumber: 5,
     checkedOff: true,
   }),
 ];
 
-const TALLIES: TallyGrimoire = {
+const TALLIES: TallyGoal = {
   today: TODAY,
   tallies: [
     {
@@ -70,7 +72,7 @@ const TALLY_TASKS: readonly Task[] = TALLIES.tallies.map(({ id, text }) =>
   sampleTask({ id, text }),
 );
 
-const PINNED_HREF: Route = `/grimoires/${THESIS_ID}/${TASKS.id}`;
+const PINNED_HREF: Route = `/goals/${THESIS_ID}/${TASKS.id}`;
 
 const meta = preview.meta({
   component: EditablePassage,
@@ -82,20 +84,30 @@ const meta = preview.meta({
 export const Tasks = meta.story({
   args: {
     view: "page",
-    grimoireId: THESIS_ID,
+    goalId: THESIS_ID,
     passage: TASKS,
     contents: CONTENTS,
-    moveGrimoires: MOVE_GRIMOIRES,
+    moveGoals: MOVE_GOALS,
+  },
+});
+
+export const Habits = meta.story({
+  args: {
+    view: "page",
+    goalId: THESIS_ID,
+    passage: HABITS,
+    contents: [RECURRING_TASK],
+    moveGoals: MOVE_GOALS,
   },
 });
 
 export const Tallies = meta.story({
   args: {
     view: "page",
-    grimoireId: THESIS_ID,
+    goalId: THESIS_ID,
     passage: TALLIES_PASSAGE,
     contents: TALLY_TASKS,
-    moveGrimoires: MOVE_GRIMOIRES,
+    moveGoals: MOVE_GOALS,
     tallies: TALLIES,
   },
 });
@@ -103,10 +115,10 @@ export const Tallies = meta.story({
 export const PinnedCard = meta.story({
   args: {
     view: "pinned",
-    grimoireId: THESIS_ID,
+    goalId: THESIS_ID,
     passage: TASKS,
     contents: CONTENTS,
-    moveGrimoires: MOVE_GRIMOIRES,
+    moveGoals: MOVE_GOALS,
     href: PINNED_HREF,
     onPin: fn(),
   },
@@ -115,9 +127,9 @@ export const PinnedCard = meta.story({
 export const Empty = meta.story({
   args: {
     view: "page",
-    grimoireId: THESIS_ID,
+    goalId: THESIS_ID,
     passage: TASKS,
     contents: [],
-    moveGrimoires: MOVE_GRIMOIRES,
+    moveGoals: MOVE_GOALS,
   },
 });

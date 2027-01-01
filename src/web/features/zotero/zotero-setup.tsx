@@ -9,7 +9,8 @@ import type {
   ZoteroOutcome,
   ZoteroSetup,
 } from "@/domain/features/zotero/zotero-setup.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
+import { FIRST_DAYS } from "@/shared/constants/schedules.ts";
 import { MOST_ZOTERO_OBJECTS } from "@/shared/constants/zotero.ts";
 import { Button } from "@/web/base/button.tsx";
 import { DialogCancel } from "@/web/base/dialog-actions.tsx";
@@ -17,6 +18,7 @@ import { DialogStepFoot } from "@/web/base/dialog-steps.tsx";
 import { FieldHint } from "@/web/base/field-hint.tsx";
 import { Alert, Notice } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
+import { DaysField } from "@/web/features/schedules/days-field.tsx";
 import { CheckableFields } from "@/web/features/zotero/checkable-fields.tsx";
 import { CollectionTree } from "@/web/features/zotero/collection-tree.tsx";
 import { ConnectProblem } from "@/web/features/zotero/connect-problem.tsx";
@@ -33,12 +35,12 @@ import { useFormAction } from "@/web/shared/use-form-action.ts";
 const IDLE: ZoteroFormState = { kind: "idle" };
 
 function CreateForm({
-  grimoireId,
+  goalId,
   username,
   collections,
   shared,
 }: {
-  readonly grimoireId: GrimoireId;
+  readonly goalId: GoalId;
   readonly username: string;
   readonly collections: readonly CollectionNode[];
   readonly shared: boolean;
@@ -49,7 +51,7 @@ function CreateForm({
     IDLE,
     ({ draft }) => ({
       kind: "problem",
-      text: t("grimoireOverview.newPassage.failed"),
+      text: t("goalOverview.newPassage.failed"),
       draft,
     }),
   );
@@ -59,7 +61,7 @@ function CreateForm({
   const createLabel: string = busy ? t("zotero.setup.creating") : t("zotero.setup.create");
   return (
     <Stack as="form" {...form} gap={3} aria-label={t("zotero.setup.title")}>
-      <input name="grimoireId" type="hidden" value={grimoireId} />
+      <input name="goalId" type="hidden" value={goalId} />
       <ol className="m-0 flex list-none flex-col p-0">
         <ConnectedStep username={username} />
         <SetupStep numeral="ii" state="now" title={t("zotero.setup.steps.collection")}>
@@ -74,11 +76,14 @@ function CreateForm({
         <SetupStep numeral="iii" state="later" title={<CheckmarksTitle />}>
           <CheckableFields defaultChecked={checkable === "on"} />
         </SetupStep>
+        <SetupStep numeral="iv" state="later" title={t("schedule.heading")}>
+          <DaysField kind="zotero-collection" days={FIRST_DAYS["zotero-collection"]} />
+        </SetupStep>
       </ol>
       {shared === true && <Notice>{t("zotero.setup.shared")}</Notice>}
       {formProblem !== undefined && <Alert>{formProblem}</Alert>}
       <DialogStepFoot>
-        <DialogCancel disabled={busy}>{t("grimoireOverview.newPassage.cancel")}</DialogCancel>
+        <DialogCancel disabled={busy}>{t("goalOverview.newPassage.cancel")}</DialogCancel>
         <Button type="submit" busy={busy}>
           {createLabel}
         </Button>
@@ -88,10 +93,10 @@ function CreateForm({
 }
 
 function WaitingSteps({
-  grimoireId,
+  goalId,
   setup,
 }: {
-  readonly grimoireId: GrimoireId;
+  readonly goalId: GoalId;
   readonly setup: ZoteroSetup;
 }): JSX.Element {
   const t = useTranslations();
@@ -116,11 +121,7 @@ function WaitingSteps({
         {setup.kind === "not-connected" && (
           <>
             <FieldHint>{t("zotero.setup.connectHint")}</FieldHint>
-            <ReconnectForm
-              grimoireId={grimoireId}
-              section="zotero"
-              label={t("zotero.setup.connect")}
-            />
+            <ReconnectForm goalId={goalId} section="zotero" label={t("zotero.setup.connect")} />
           </>
         )}
       </SetupStep>
@@ -136,21 +137,22 @@ function WaitingSteps({
           {collection}
         </SetupStep>
         <SetupStep numeral="iii" state="later" title={<CheckmarksTitle />} />
+        <SetupStep numeral="iv" state="later" title={t("schedule.heading")} />
       </ol>
       <DialogStepFoot>
-        <DialogCancel>{t("grimoireOverview.newPassage.cancel")}</DialogCancel>
+        <DialogCancel>{t("goalOverview.newPassage.cancel")}</DialogCancel>
       </DialogStepFoot>
     </>
   );
 }
 
 function ZoteroSetupPanel({
-  grimoireId,
+  goalId,
   setup,
   outcome,
   shared,
 }: {
-  readonly grimoireId: GrimoireId;
+  readonly goalId: GoalId;
   readonly setup: ZoteroSetup;
   readonly outcome: ZoteroOutcome | undefined;
   readonly shared: boolean;
@@ -162,13 +164,13 @@ function ZoteroSetupPanel({
     typeof setup.collections !== "string" &&
     setup.collections.length > 0 ? (
       <CreateForm
-        grimoireId={grimoireId}
+        goalId={goalId}
         username={setup.connection.username}
         collections={setup.collections}
         shared={shared}
       />
     ) : (
-      <WaitingSteps grimoireId={grimoireId} setup={setup} />
+      <WaitingSteps goalId={goalId} setup={setup} />
     );
   return (
     <Stack gap={4}>

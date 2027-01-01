@@ -18,7 +18,7 @@ const SECURITY_PATH = "/settings#security";
 test.describe("signing out", () => {
   test("signing out ends only this browser's session", async ({ account, newDevice, page }) => {
     await logIn(page, account, SECURITY_PATH);
-    const other = await anotherBrowser(newDevice, account, "/grimoires");
+    const other = await anotherBrowser(newDevice, account, "/goals");
 
     await test.step("signing out shows the sign-in page", async () => {
       await click(page.getByRole(...named("button", t("account.signOut"))));
@@ -35,7 +35,7 @@ test.describe("signing out", () => {
     await test.step("the other browser stays signed in", async () => {
       await revisit(other, "reload");
 
-      await expect(other).toHaveURL("/grimoires");
+      await expect(other).toHaveURL("/goals");
     });
   });
 
@@ -45,7 +45,7 @@ test.describe("signing out", () => {
     page,
   }) => {
     await logIn(page, account, SECURITY_PATH);
-    const other = await anotherBrowser(newDevice, account, "/grimoires");
+    const other = await anotherBrowser(newDevice, account, "/goals");
 
     await test.step("this browser shows the sign-in page", async () => {
       await click(page.getByRole(...named("button", t("account.signOutEverywhere"))));

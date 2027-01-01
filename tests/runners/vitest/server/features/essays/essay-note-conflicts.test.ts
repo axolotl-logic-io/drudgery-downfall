@@ -1,10 +1,9 @@
 import { describe, expect, test } from "vitest";
-import { testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { sharedGrimoire } from "#tests/shared/stored-members-test-kit.ts";
-import { testData } from "#tests/shared/test-database/data-test-kit.ts";
+import { sharedGoal } from "#tests/shared/stored-members-test-kit.ts";
+import { testData, testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { readEssayNotes } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
@@ -12,8 +11,8 @@ import { NOTE_MAX } from "@/shared/constants/notes.ts";
 
 describe("essay note conflicts", () => {
   test("an edit of a note that changed since it was opened stops with the newer text, until the user has seen it", async () => {
-    const { owner, member, grimoire } = await sharedGrimoire("History");
-    const address = await testEssay(owner.id, grimoire.id, "Enclosure");
+    const { owner, member, goal } = await sharedGoal("History");
+    const address = await testEssay(owner.id, goal.id, "Enclosure");
     await signIn(owner);
     await saveEssayNoteAction({ ...address, text: "Opened" });
     const [note] = await readEssayNotes(owner.id, address);
@@ -55,8 +54,8 @@ describe("essay note conflicts", () => {
 
   test("an edit saves when the note has the new text already, and can't empty a note", async () => {
     const owner = await testUser();
-    const { id: grimoireId } = await testData(owner).grimoire("Design");
-    const address = await testEssay(owner.id, grimoireId, "Chairs");
+    const { id: goalId } = await testData(owner).goal("Design");
+    const address = await testEssay(owner.id, goalId, "Chairs");
     await signIn(owner);
     await saveEssayNoteAction({ ...address, text: "Measure the stool" });
     const [note] = await readEssayNotes(owner.id, address);

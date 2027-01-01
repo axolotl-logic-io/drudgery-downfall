@@ -3,7 +3,6 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUp,
-  BookOpen,
   ChessKnight,
   LockKeyhole,
   Pencil,
@@ -29,6 +28,10 @@ const ICON_PATHS = {
   grip: {
     stroke: "M5.5 3h.01M10.5 3h.01M5.5 8h.01M10.5 8h.01M5.5 13h.01M10.5 13h.01",
   },
+  goal: {
+    stroke:
+      "M8 1.75a6.25 6.25 0 1 1 0 12.5 6.25 6.25 0 0 1 0-12.5zM8 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM8 8h.01",
+  },
   chart: { stroke: "M2 14h12M4 11.5V8M8 11.5V3M12 11.5V6" },
   check: { stroke: "M3 8l3 3 7-7" },
   filter: { stroke: "M2.5 3h11L9.25 8.25v4.25l-2.5 1.25v-5.5z" },
@@ -52,6 +55,7 @@ const ICON_PATHS = {
     stroke: "M4 2h8M4 14h8M5 2v2c0 2 3 3 3 4s-3 2-3 4v2m6-12v2c0 2-3 3-3 4s3 2 3 4v2",
   },
   plus: { stroke: "M8 3v10M3 8h10" },
+  minus: { stroke: "M3 8h10" },
   link: {
     stroke:
       "M6.75 9.25a2.5 2.5 0 0 0 3.5 0l2.5-2.5a2.5 2.5 0 0 0-3.5-3.5l-.75.75M9.25 6.75a2.5 2.5 0 0 0-3.5 0l-2.5 2.5a2.5 2.5 0 0 0 3.5 3.5l.75-.75",
@@ -98,10 +102,10 @@ const ICON_PATHS = {
 } as const;
 
 const LUCIDE_ICONS = {
+  "list-habit": Repeat,
   "arrow-down": ArrowDown,
   "arrow-right": ArrowRight,
   "arrow-up": ArrowUp,
-  "book-open": BookOpen,
   lock: LockKeyhole,
   bury: Shovel,
   unbury: ArchiveRestore,

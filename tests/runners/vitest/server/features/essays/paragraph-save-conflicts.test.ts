@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { savedParagraph, testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
+import { savedParagraph } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import { sharedGrimoire } from "#tests/shared/stored-members-test-kit.ts";
-import { testData } from "#tests/shared/test-database/data-test-kit.ts";
+import { sharedGoal } from "#tests/shared/stored-members-test-kit.ts";
+import { testData, testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import {
   readEssayOutline,
   readParagraphEditor,
@@ -21,9 +21,9 @@ const FINAL_WORDS = 6;
 
 describe("paragraph save conflicts", () => {
   test("saving over a newer version is a conflict that gives the newer text, and saving again replaces it", async () => {
-    const { owner, member, grimoire } = await sharedGrimoire();
+    const { owner, member, goal } = await sharedGoal();
     const outsider = await testUser();
-    const address = await testEssay(owner.id, grimoire.id, "Floods and memory");
+    const address = await testEssay(owner.id, goal.id, "Floods and memory");
 
     const { id, version } = savedParagraph(
       await saveParagraph(owner.id, address, {
@@ -103,8 +103,8 @@ describe("paragraph save conflicts", () => {
   test("a conflict shows the name of the writer who saved", async () => {
     const writer = await testUser();
     await getDb().update(users).set({ name: "River Writer" }).where(eq(users.id, writer.id));
-    const grimoire = await testData(writer).grimoire();
-    const address = await testEssay(writer.id, grimoire.id, "River records");
+    const goal = await testData(writer).goal();
+    const address = await testEssay(writer.id, goal.id, "River records");
     const { id, version } = savedParagraph(
       await saveParagraph(writer.id, address, {
         place: { kind: "end" },

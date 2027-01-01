@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
-import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { sampleGoalId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import {
   reference,
   zoteroPassage,
@@ -21,13 +21,13 @@ import {
   disconnectZoteroAction,
 } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import type { ZoteroSetup } from "@/domain/features/zotero/zotero-setup.ts";
-import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { plainText } from "@/shared/features/zotero/entry-text.ts";
-import { NewPassageDialog } from "@/web/features/grimoires/new-passage-dialog.tsx";
+import { NewPassageDialog } from "@/web/features/goals/new-passage-dialog.tsx";
 import { ZoteroPassagePage } from "@/web/features/zotero/zotero-passage-page.tsx";
 import { ZoteroSetupPanel } from "@/web/features/zotero/zotero-setup.tsx";
 
-const GRIMOIRE_ID = sampleGrimoireId();
+const GOAL_ID = sampleGoalId();
 const DROPPED = new TypeError("Failed to fetch");
 const EMMA = reference("Austen, Jane", "Emma");
 const CONNECTED: ZoteroSetup = {
@@ -40,28 +40,19 @@ const CONNECTED: ZoteroSetup = {
 };
 
 const PASSAGE = (
-  <ZoteroPassagePage
-    grimoireId={GRIMOIRE_ID}
-    zotero={zoteroPassage({ references: [EMMA] })}
-    owner={true}
-  />
+  <ZoteroPassagePage goalId={GOAL_ID} zotero={zoteroPassage({ references: [EMMA] })} owner={true} />
 );
 
 function setupPanel(setup?: ZoteroSetup): JSX.Element {
-  const href = grimoirePath(GRIMOIRE_ID);
+  const href = goalPath(GOAL_ID);
   return (
     <NewPassageDialog
-      grimoireId={GRIMOIRE_ID}
+      goalId={GOAL_ID}
       zotero={{
         href,
         back: href,
         setup: setup && (
-          <ZoteroSetupPanel
-            grimoireId={GRIMOIRE_ID}
-            setup={setup}
-            outcome={undefined}
-            shared={false}
-          />
+          <ZoteroSetupPanel goalId={GOAL_ID} setup={setup} outcome={undefined} shared={false} />
         ),
       }}
     />
@@ -126,7 +117,7 @@ describe("requests to Zotero that get no answer", () => {
     await page.getByRole(...named("button", t("zotero.setup.create"))).click();
 
     await expect
-      .element(page.getByRole("alert").filter({ hasText: t("grimoireOverview.newPassage.failed") }))
+      .element(page.getByRole("alert").filter({ hasText: t("goalOverview.newPassage.failed") }))
       .toBeVisible();
     await expect.element(gardens).toBeChecked();
     await expect.element(checkable).toBeChecked();
@@ -167,12 +158,12 @@ describe("the import of a collection", () => {
     const dialog = page.getByRole(
       ...named(
         "dialog",
-        t("grimoireOverview.newPassage.titleOf", {
+        t("goalOverview.newPassage.titleOf", {
           kind: t("passages.kinds.zotero-collection"),
         }),
       ),
     );
-    const cancel = dialog.getByRole(...named("button", t("grimoireOverview.newPassage.cancel")));
+    const cancel = dialog.getByRole(...named("button", t("goalOverview.newPassage.cancel")));
     await page.getByRole(...named("radio", "Gardens")).click();
     await page.getByRole(...named("button", t("zotero.setup.create"))).click();
     await create.called;
@@ -182,7 +173,7 @@ describe("the import of a collection", () => {
       .toBeDisabled();
     await expect.element(cancel).toBeDisabled();
     await expect
-      .element(dialog.getByRole(...named("button", t("grimoireOverview.newPassage.close"))))
+      .element(dialog.getByRole(...named("button", t("goalOverview.newPassage.close"))))
       .toBeDisabled();
 
     create.answer({
@@ -198,11 +189,11 @@ describe("the import of a collection", () => {
 
 describe("focus in the Zotero step", () => {
   const firstCollection = page.getByRole(...named("radio", "Botany"));
-  const next = page.getByRole(...named("button", t("grimoireOverview.newPassage.next")));
+  const next = page.getByRole(...named("button", t("goalOverview.newPassage.next")));
 
   test("goes to the first collection when the step opens", async () => {
     await renderInSite(setupPanel(CONNECTED));
-    await page.getByRole(...named("button", t("grimoireOverview.newPassage.back"))).click();
+    await page.getByRole(...named("button", t("goalOverview.newPassage.back"))).click();
     await next.click();
 
     await expect.element(firstCollection).toHaveFocus();
@@ -210,7 +201,7 @@ describe("focus in the Zotero step", () => {
 
   test("goes to the first collection when the collections load, and the loading text is announced", async () => {
     const view = await renderInSite(setupPanel());
-    await page.getByRole(...named("button", t("grimoireOverview.allPassages.newPassage"))).click();
+    await page.getByRole(...named("button", t("goalOverview.allPassages.newPassage"))).click();
     const status = page.getByRole("dialog").getByRole("status").element();
 
     expect(status).toHaveTextContent("");
@@ -218,9 +209,9 @@ describe("focus in the Zotero step", () => {
     await page.getByRole(...named("radio", newPassageKindName("zotero-collection"))).click();
     await next.click();
 
-    await expect.element(status).toHaveTextContent(t("grimoireOverview.newPassage.loadingZotero"));
+    await expect.element(status).toHaveTextContent(t("goalOverview.newPassage.loadingZotero"));
     await expect
-      .element(page.getByRole(...named("button", t("grimoireOverview.newPassage.back"))))
+      .element(page.getByRole(...named("button", t("goalOverview.newPassage.back"))))
       .toHaveFocus();
 
     await view.rerender(setupPanel(CONNECTED));

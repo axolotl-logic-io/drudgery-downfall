@@ -7,10 +7,10 @@ import {
   type SignInLink,
   signInLinkOf,
 } from "@/server/features/accounts/sign-in-link-reads.ts";
-import { invitationWithLink } from "@/server/features/grimoires/invitation-link.ts";
+import { invitationWithLink } from "@/server/features/goals/invitation-link.ts";
 import { unsavedFighters } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
-import { grimoireInvitations } from "@/server/shared/db/tables/grimoire-members.ts";
+import { goalInvitations } from "@/server/shared/db/tables/goal-members.ts";
 import { verifications } from "@/server/shared/db/tables/sessions.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
@@ -25,9 +25,9 @@ async function findEmailedLink(tx: Transaction, token: string, now: Date): Promi
     .$with("invitation")
     .as(
       tx
-        .select({ inviteeId: grimoireInvitations.inviteeId })
-        .from(grimoireInvitations)
-        .innerJoin(users, eq(users.id, grimoireInvitations.inviteeId))
+        .select({ inviteeId: goalInvitations.inviteeId })
+        .from(goalInvitations)
+        .innerJoin(users, eq(users.id, goalInvitations.inviteeId))
         .where(invitationWithLink(token, now))
         .for("no key update", { of: users }),
     );

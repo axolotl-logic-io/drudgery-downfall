@@ -40,7 +40,7 @@ export const SignUp = meta.story({
 
 export const Invitation = meta.story({
   args: {
-    intro: `${t("invitationLink.intro", { invitedBy: "Ada Lovelace", grimoireName: "Autumn Seminar" })} ${t("linkPage.signupIntro")}`,
+    intro: `${t("invitationLink.intro", { invitedBy: "Ada Lovelace", goalName: "Autumn Seminar" })} ${t("linkPage.signupIntro")}`,
     children: (
       <ContinueForm
         token="story-invitation-token"

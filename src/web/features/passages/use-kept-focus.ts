@@ -7,7 +7,7 @@ interface LeavingRow {
 }
 
 function firstControl(row: Element | undefined): HTMLElement | null {
-  return row?.querySelector<HTMLElement>("input, button") ?? null;
+  return row?.querySelector<HTMLElement>("input, a, button") ?? null;
 }
 
 function useKeptFocus(fallback: () => HTMLElement | null): (change: TaskChange) => void {

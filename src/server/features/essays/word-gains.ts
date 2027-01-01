@@ -1,5 +1,5 @@
 import { type SQL, sql } from "drizzle-orm";
-import { dateInTimeZone } from "@/server/shared/db/grimoire-today.ts";
+import { dateInTimeZone } from "@/server/shared/db/goal-today.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 
 const WORD_DELTA: SQL = sql`${essayWordChanges.wordsAfter} - ${essayWordChanges.wordsBefore}`;

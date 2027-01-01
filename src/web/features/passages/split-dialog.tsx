@@ -12,11 +12,11 @@ import { FormDialog } from "@/web/base/form-dialog.tsx";
 import { Alert } from "@/web/base/form-message.tsx";
 import { SectionLabel } from "@/web/base/section-label.tsx";
 import { Stack } from "@/web/base/stack.tsx";
+import { itemWords } from "@/web/features/passages/item-words.ts";
 import { OriginalText } from "@/web/features/passages/original-text.tsx";
 import { SplitPart } from "@/web/features/passages/split-part.tsx";
 import type { Refuse } from "@/web/features/passages/task-draft.ts";
 import { useSplitParts } from "@/web/features/passages/use-split-parts.ts";
-import { itemWords } from "@/web/shared/features/passages/item-words.ts";
 import { useSavingDialog } from "@/web/shared/use-form-dialog.ts";
 
 function SplitDialog({

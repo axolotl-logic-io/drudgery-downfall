@@ -83,7 +83,7 @@ function EssayPanel({
             pages={{
               essay: <EssayTools address={address} view={view} />,
               notes: <EssayNotes address={address} notes={notes} />,
-              timer: <PanelTimer grimoireId={address.grimoireId} />,
+              timer: <PanelTimer goalId={address.goalId} />,
             }}
           />
         </div>

@@ -5,7 +5,7 @@ const meta = preview.meta({
   component: TextField,
   args: {
     defaultValue: "Garden",
-    label: "Grimoire name",
+    label: "Goal name",
     name: "name",
   },
 });
@@ -19,7 +19,7 @@ export const WithHint = meta.story({
 export const WithError = meta.story({
   args: {
     defaultValue: "",
-    error: "Enter a name for this grimoire.",
+    error: "Enter a name for this goal.",
     required: true,
   },
 });

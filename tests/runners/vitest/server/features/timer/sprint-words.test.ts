@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { savedParagraph, testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
+import { savedParagraph } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
-import { testData } from "#tests/shared/test-database/data-test-kit.ts";
+import { testData, testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { readSprintWordsAction } from "@/actions/features/timer/sprint-action.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
@@ -43,14 +43,14 @@ function at(minutes: number): Date {
 }
 
 describe("sprint words", () => {
-  test("a sprint counts only the user's own words from its work period, in one grimoire or in all of them", async () => {
+  test("a sprint counts only the user's own words from its work period, in one goal or in all of them", async () => {
     const [owner, writer, outsider] = await Promise.all([testUser(), testUser(), testUser()]);
     await saveTimeZone(owner.id, "America/Los_Angeles");
     await saveTimeZone(writer.id, "UTC");
-    const grimoire = await testData(owner).grimoire("Rivers");
-    const other = await testData(writer).grimoire("Mountains");
-    await addMember(owner, grimoire.id, writer);
-    const address = await testEssay(owner.id, grimoire.id, "Rivers Remembered");
+    const goal = await testData(owner).goal("Rivers");
+    const other = await testData(writer).goal("Mountains");
+    await addMember(owner, goal.id, writer);
+    const address = await testEssay(owner.id, goal.id, "Rivers Remembered");
     const otherEssay = await testEssay(writer.id, other.id, "A Mountain");
     const { id, version } = savedParagraph(
       await saveParagraph(
@@ -63,24 +63,24 @@ describe("sprint words", () => {
     const before = changeFollowedTimer([], BEFORE_MIDNIGHT, BEFORE_MIDNIGHT.startMs);
     const replaced = changeFollowedTimer(before, GLOBAL, MIDNIGHT - 1);
     const rejoined = changeFollowedTimer(replaced, BEFORE_MIDNIGHT, MIDNIGHT);
-    const grimoireTimers = changeFollowedTimer(rejoined, AFTER_RESTART, AFTER_RESTART.startMs);
+    const goalTimers = changeFollowedTimer(rejoined, AFTER_RESTART, AFTER_RESTART.startMs);
     const global = changeFollowedTimer([], GLOBAL, MIDNIGHT);
-    function readGrimoire(): ReturnType<typeof readSprintWords> {
-      return readSprintWords(writer, grimoire.id, grimoireTimers, at(WORK_END));
+    function readGoal(): ReturnType<typeof readSprintWords> {
+      return readSprintWords(writer, goal.id, goalTimers, at(WORK_END));
     }
 
     await expect(
-      readSprintWords(outsider, grimoire.id, grimoireTimers, at(WORK_END)),
+      readSprintWords(outsider, goal.id, goalTimers, at(WORK_END)),
     ).resolves.toBeUndefined();
     await expect(
       readSprintWords(outsider, undefined, global, at(WORK_END)),
     ).resolves.toBeUndefined();
-    expect((await readGrimoire())?.sprints).toMatchObject([
+    expect((await readGoal())?.sprints).toMatchObject([
       { startMs: BEFORE_MIDNIGHT.startMs, words: 6, writtenToday: false },
     ]);
 
     await expect(
-      doesWriteExpireRead(readGrimoire, () =>
+      doesWriteExpireRead(readGoal, () =>
         saveParagraph(writer.id, address, { id, version, text: "one two" }, at(1)),
       ),
     ).resolves.toBe(true);
@@ -101,11 +101,11 @@ describe("sprint words", () => {
     await saveParagraph(
       writer.id,
       address,
-      { place: { kind: "end" }, text: "words during the grimoire break" },
+      { place: { kind: "end" }, text: "words during the goal break" },
       at(WORK_END),
     );
 
-    await expect(readGrimoire()).resolves.toMatchObject({
+    await expect(readGoal()).resolves.toMatchObject({
       timeZone: "America/Los_Angeles",
       sprints: [
         { startMs: BEFORE_MIDNIGHT.startMs, words: 2, writtenToday: true },
@@ -124,12 +124,12 @@ describe("sprint words", () => {
     ["Etc/GMT+12", "2026-11-14T12:00:00Z"],
     ["Asia/Kolkata", "2026-11-14T18:30:00Z"],
   ] as const)(
-    "a grimoire's sprints count from the start of the day in %s",
+    "a goal's sprints count from the start of the day in %s",
     async ([timeZone, midnight]) => {
       const owner = await testUser();
       await saveTimeZone(owner.id, timeZone);
-      const grimoire = await testData(owner).grimoire("Rivers");
-      const address = await testEssay(owner.id, grimoire.id, "Rivers");
+      const goal = await testData(owner).goal("Rivers");
+      const address = await testEssay(owner.id, goal.id, "Rivers");
       const dayStart = Date.parse(midnight);
       const now = new Date(dayStart + MS_PER_DAY - 1);
       const hourly = { startMs: 0, workMinutes: 25, breakMinutes: 5 };
@@ -147,7 +147,7 @@ describe("sprint words", () => {
         new Date(dayStart),
       );
 
-      await expect(readSprintWords(owner, grimoire.id, timers, now)).resolves.toStrictEqual({
+      await expect(readSprintWords(owner, goal.id, timers, now)).resolves.toStrictEqual({
         msUntilNextDay: 1,
         timeZone,
         sprints: [{ schedule: hourly, startMs: dayStart, words: 1, writtenToday: true }],
@@ -158,8 +158,8 @@ describe("sprint words", () => {
   test("a stopped timer's sprint keeps its words and counts no later ones", async () => {
     const user = await testUser();
     await saveTimeZone(user.id, "America/Los_Angeles");
-    const grimoire = await testData(user).grimoire("Rivers");
-    const address = await testEssay(user.id, grimoire.id, "Rivers");
+    const goal = await testData(user).goal("Rivers");
+    const address = await testEssay(user.id, goal.id, "Rivers");
     const stopped = stopFollowedTimer(
       changeFollowedTimer([], GLOBAL, MIDNIGHT),
       MIDNIGHT + 2 * MS_PER_MINUTE,
@@ -179,10 +179,10 @@ describe("sprint words", () => {
       at(RESTART),
     );
 
-    await expect(readSprintWords(user, grimoire.id, stopped, at(WORK_END))).resolves.toMatchObject({
+    await expect(readSprintWords(user, goal.id, stopped, at(WORK_END))).resolves.toMatchObject({
       sprints: [{ startMs: MIDNIGHT, words: 3, writtenToday: true }],
     });
-    await expect(readSprintWords(user, grimoire.id, again, at(WORK_END))).resolves.toMatchObject({
+    await expect(readSprintWords(user, goal.id, again, at(WORK_END))).resolves.toMatchObject({
       sprints: [
         { startMs: MIDNIGHT, words: 3 },
         { startMs: AFTER_STOP.startMs, words: 2 },
@@ -190,15 +190,15 @@ describe("sprint words", () => {
     });
   });
 
-  test("the timer's words come from every grimoire or from one, for the user's own account", async () => {
+  test("the timer's words come from every goal or from one, for the user's own account", async () => {
     const user = await testUser();
     const [first, second] = await Promise.all([
-      testData(user).grimoire("Rivers"),
-      testData(user).grimoire("Mountains"),
+      testData(user).goal("Rivers"),
+      testData(user).goal("Mountains"),
     ]);
     await signIn(user);
     const everywhere = { account: user.id };
-    const inGrimoire = { account: user.id, grimoireId: first.id };
+    const inGoal = { account: user.id, goalId: first.id };
 
     await expect(readSprintWordsAction(everywhere)).resolves.toBeUndefined();
 
@@ -220,6 +220,6 @@ describe("sprint words", () => {
     );
 
     await expect(readSprintWordsAction(everywhere)).resolves.toHaveProperty("sprints");
-    await expect(readSprintWordsAction(inGrimoire)).resolves.toHaveProperty("sprints");
+    await expect(readSprintWordsAction(inGoal)).resolves.toHaveProperty("sprints");
   });
 });

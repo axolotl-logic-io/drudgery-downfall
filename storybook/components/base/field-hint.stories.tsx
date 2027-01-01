@@ -3,7 +3,7 @@ import { FieldHint } from "@/web/base/field-hint.tsx";
 
 const meta = preview.meta({
   component: FieldHint,
-  args: { children: "Choose a name you will recognize in your grimoires." },
+  args: { children: "Choose a name you will recognize in your goals." },
 });
 
 export const Paragraph = meta.story({});

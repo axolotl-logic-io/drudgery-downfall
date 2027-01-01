@@ -1,9 +1,9 @@
 import { and, eq, sql } from "drizzle-orm";
 import { vi } from "vitest";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { getDb, inTransaction, type Transaction } from "@/server/shared/db/client.ts";
-import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
-import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
+import { goalMembers } from "@/server/shared/db/tables/goal-members.ts";
+import { goals } from "@/server/shared/db/tables/goals.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
 const LOCK_DEADLINE_MS = 10_000;
@@ -73,31 +73,22 @@ function lockAccount(tx: Transaction, user: UserId): Promise<unknown> {
   return tx.select().from(users).where(eq(users.id, user)).for("update").execute();
 }
 
-function lockGrimoire(
-  tx: Transaction,
-  grimoireId: GrimoireId,
-  options: LockOptions = {},
-): Promise<unknown> {
-  return tx
-    .select()
-    .from(grimoires)
-    .where(eq(grimoires.id, grimoireId))
-    .for("update", options)
-    .execute();
+function lockGoal(tx: Transaction, goalId: GoalId, options: LockOptions = {}): Promise<unknown> {
+  return tx.select().from(goals).where(eq(goals.id, goalId)).for("update", options).execute();
 }
 
 function writeOnceRemoved(
   member: UserId,
-  grimoireId: GrimoireId,
+  goalId: GoalId,
   write: () => Promise<unknown>,
 ): Promise<PromiseSettledResult<unknown>[]> {
   return writeWhileHeld(async (tx, startWrites) => {
-    await lockGrimoire(tx, grimoireId);
+    await lockGoal(tx, goalId);
     await startWrites();
     await tx
-      .delete(grimoireMembers)
-      .where(and(eq(grimoireMembers.grimoireId, grimoireId), eq(grimoireMembers.userId, member)));
+      .delete(goalMembers)
+      .where(and(eq(goalMembers.goalId, goalId), eq(goalMembers.userId, member)));
   }, write);
 }
 
-export { inTurn, lockAccount, lockGrimoire, writeOnceRemoved, writeWhileHeld };
+export { inTurn, lockAccount, lockGoal, writeOnceRemoved, writeWhileHeld };

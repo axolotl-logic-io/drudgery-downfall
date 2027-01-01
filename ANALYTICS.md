@@ -58,27 +58,28 @@ The site doesn't save a tracking cookie or a visitor ID in the browser.
 
 ### Actions
 
-Each row has the action's name, the account ID, the time, how long it took, and the result: saved, refused, failed, or abandoned. A refused action also has a short reason code. Where they apply, a row has the grimoire ID and passage ID.
+Each row has the action's name, the account ID, the time, how long it took, and the result: saved, refused, failed, or abandoned. A refused action also has a short reason code. Where they apply, a row has the goal ID and the ID of the part of the goal: the Habits, Tasks, or Tallies collection, an essay, or a Zotero list.
 
 Repeated essay autosaves and tally taps share one row with a count.
 
 - **Account:** request a sign-in link, send its email, finish signup, sign in, change name, change time zone, turn Prioritize on or off, sign out, sign out everywhere.
 - **Feedback:** send feedback. The row never holds the text. See [Feedback](#feedback).
 - **Command line:** allow or cancel a sign-in, allow a sign-in with a code. What the command reads afterward is not recorded.
-- **Grimoires:** create, rename, change status, invite someone, answer an invitation, remove a member, pin, unpin, move a pin, choose pinned passages.
-- **Passages:** create, change, move to another grimoire, pin, unpin, move a pin.
-- **Tasks:** add, quick add (one row, even when it also creates the passage), edit, split, check off, undo a check-off, move, reorder, remove, undo a change, snooze, end all snoozes, mark a streak period.
-- **Essays:** change the outline, save a paragraph, save a note, remove an essay.
+- **Goals:** create, change the name or why, change status, choose goals on the review page, invite someone, answer an invitation, remove a member, pin, unpin, move a pin, choose which collections its card shows.
+- **Collections, essays, and Zotero lists:** pin, unpin, move a pin on the goal's page.
+- **Labels:** rename, remove.
+- **Tasks:** add, quick add, edit, split, check off, undo a check-off, move, reorder, remove, undo a change, snooze, end all snoozes, mark a day of a habit. Snoozing an essay or a Zotero list is recorded under the same name as snoozing a task.
+- **Essays:** create, change the name, word target, or days, move to another goal, change the outline, save a paragraph, save a note, remove an essay.
 - **Tallies:** add to a tally, undo an addition, set a day's tally.
 - **Fights:** start, flee, undo fleeing.
 - **Timer:** start, stop.
 - **Home page:** pin, unpin, move a pin.
-- **Zotero:** connect, finish connecting, disconnect, add a list, change a list's settings, sync, mark a reference, bury a reference, move a reference, remove a list.
-- **Browser only:** quick add or another form closed, or its page left, with typed text that nobody saved. The text itself is not recorded. The grimoire ID is the one in the page's address.
+- **Zotero:** connect, finish connecting, disconnect, add a list, change a list's settings or days, move a list to another goal, sync, mark a reference, bury a reference, move a reference, remove a list.
+- **Browser only:** quick add or another form closed, or its page left, with typed text that nobody saved. The text itself is not recorded. The goal ID is the one in the page's address.
 
 ### Page views
 
-Each row has the account ID, the time, the page's route, the grimoire ID where there is one, the kind of device (phone, tablet, or desktop), and an ID for that page load. A route is a pattern, such as `/grimoires/[grimoireId]`.
+Each row has the account ID, the time, the page's route, the goal ID where there is one, the kind of device (phone, tablet, or desktop), and an ID for that page load. A route is a pattern, such as `/goals/[goalId]`.
 
 The site sends page views, page speed, and closed forms in small groups. Activity is lost when the browser is offline or a group fails to send.
 
@@ -102,7 +103,7 @@ Each row has the account ID, the route, the kind of device, and one of these mea
 
 ### Errors
 
-Each row has the account ID when someone is signed in, the time, the error's name, its cleaned message, where in the code it happened, the route where there is one, the browser, and the kind of device. Where they apply, it also has the grimoire ID, a random ID for that load of the site when someone is signed in, and the code that Next.js gives an error to match it with the server's.
+Each row has the account ID when someone is signed in, the time, the error's name, its cleaned message, where in the code it happened, the route where there is one, the browser, and the kind of device. Where they apply, it also has the goal ID, a random ID for that load of the site when someone is signed in, and the code that Next.js gives an error to match it with the server's.
 
 A browser error also has up to 20 steps that came before it: a page change, a request with its status, or a click. A click only says which kind of page it was on, not what was clicked.
 
@@ -123,7 +124,7 @@ Each action, page view, page speed row, and error records which release of the s
 
 ## What the site never records
 
-- Task, essay, note, tally, or feedback text, or the names of grimoires and passages.
+- Task, essay, note, tally, or feedback text, or the names of goals, labels, essays, and Zotero lists.
 - Names or email addresses.
 - Sign-in links, session tokens, or Zotero keys.
 - IP addresses or locations. The rate limits keep a coded form of the network address for a short time, apart from this data.
@@ -146,7 +147,7 @@ Error totals include errors from signed-out visitors and from accounts with anal
 
 Anyone who is signed in can select **Export** in the **Analytics** section of Settings. The site downloads one JSON file with the actions, page views, page speed rows, and errors that it recorded for that account in the last 90 days.
 
-The export holds everything that the analytics tables have about the person, including the technical details of errors. It leaves out two facts about each shared problem, because they can be about other people: the code that groups the same error, and when the error first and last happened to anyone. It doesn't include tasks, essays, grimoires, or account details.
+The export holds everything that the analytics tables have about the person, including the technical details of errors. It leaves out two facts about each shared problem, because they can be about other people: the code that groups the same error, and when the error first and last happened to anyone. It doesn't include tasks, essays, goals, or account details.
 
 An account can run one export at a time, and five in an hour. When too many people export at once, the site asks the next person to try again in a minute.
 
@@ -174,7 +175,7 @@ The `drudgery-dashboard` command shows the same reports on one screen, and reads
 
 Reports leave out test accounts unless the admin adds `--include-tests`. They count admins unless the admin adds `--exclude-admins`. The saved totals always count admins.
 
-Being an admin gives no access to anyone's grimoires, tasks, or essays.
+Being an admin gives no access to anyone's goals, tasks, or essays.
 
 ## Command line
 

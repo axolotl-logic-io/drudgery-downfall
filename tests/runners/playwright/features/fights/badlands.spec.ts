@@ -32,7 +32,7 @@ test.describe("the Badlands", () => {
     page,
     testData,
   }) => {
-    await testData.task(await testData.grimoire(), "Water the plants");
+    await testData.task(await testData.goal(), "Water the plants");
     await logIn(page, account, "/badlands");
     const gnome = monsterCard(page, GNOME.name);
     await click(choose(page, GNOME.name));

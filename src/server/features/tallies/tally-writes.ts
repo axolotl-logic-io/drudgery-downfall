@@ -1,9 +1,9 @@
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { SavedTallyDay, TallyChange } from "@/domain/features/tallies/tally.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
-import { GRIMOIRE_TODAY } from "@/server/shared/db/grimoire-today.ts";
-import { lockGrimoires } from "@/server/shared/db/grimoire-write-lock.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
+import { GOAL_TODAY } from "@/server/shared/db/goal-today.ts";
+import { lockGoals } from "@/server/shared/db/goal-write-lock.ts";
 import { passageOpenTo, taskOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { saveChange } from "@/server/shared/db/save-change.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
@@ -22,7 +22,7 @@ interface DayWrite {
 function dayWrite(change: TallyChange): DayWrite {
   if (change.kind === "increment") {
     return {
-      date: GRIMOIRE_TODAY,
+      date: GOAL_TODAY,
       amount: sql`${change.amount}::numeric`,
       total: sql`${tallyDays.total} + excluded.total`,
     };
@@ -43,13 +43,13 @@ function dayWrite(change: TallyChange): DayWrite {
 
 function writeTallyDay(
   user: UserId,
-  grimoireId: GrimoireId,
+  goalId: GoalId,
   change: TallyChange & { readonly id: TaskId },
 ): Promise<TallyResult> {
   const { date, amount, total } = dayWrite(change);
-  const changed = { accounts: [user], grimoires: [grimoireId] };
+  const changed = { accounts: [user], goals: [goalId] };
   return saveChange({ name: "writeTallyDay", user, changed }, async (tx): Promise<TallyResult> => {
-    if ((await lockGrimoires(tx, user, [grimoireId])) === undefined) {
+    if ((await lockGoals(tx, user, [goalId])) === undefined) {
       return { kind: "missing" };
     }
     const tally = tx.$with("tally").as(
@@ -57,7 +57,7 @@ function writeTallyDay(
         .select({
           date: date.as("date"),
           isInRange:
-            sql<boolean>`${date} between ${GRIMOIRE_TODAY} - ${TALLY_DAYS - 1}::int and ${GRIMOIRE_TODAY}`.as(
+            sql<boolean>`${date} between ${GOAL_TODAY} - ${TALLY_DAYS - 1}::int and ${GOAL_TODAY}`.as(
               "is_in_range",
             ),
         })
@@ -66,7 +66,7 @@ function writeTallyDay(
         .where(
           and(
             eq(tasks.id, change.id),
-            eq(tasks.grimoireId, grimoireId),
+            eq(tasks.goalId, goalId),
             taskOpenTo(user),
             passageOpenTo(user),
             eq(passages.type, "tally"),
@@ -79,7 +79,7 @@ function writeTallyDay(
         .select(
           tx
             .select({
-              grimoireId: sql`${grimoireId}::uuid`.as("grimoire_id"),
+              goalId: sql`${goalId}::uuid`.as("goal_id"),
               taskId: sql`${change.id}::uuid`.as("task_id"),
               localDate: tally.date,
               total: amount.as("total"),

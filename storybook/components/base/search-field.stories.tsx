@@ -20,7 +20,7 @@ const meta = preview.meta({
 export const Empty = meta.story({});
 
 export const Raised = meta.story({
-  args: { variant: "raised", label: "Search grimoires" },
+  args: { variant: "raised", label: "Search goals" },
 });
 
 export const Typing = meta.story({

@@ -3,9 +3,10 @@
 import { useTranslations } from "next-intl";
 import { type JSX, useRef } from "react";
 import { ratePairAction } from "@/actions/features/priorities/priority-actions.ts";
-import type { OneOffTask } from "@/domain/features/inbox/inbox-task.ts";
+import type { OneOffTask } from "@/domain/features/priorities/one-off-task.ts";
 import type { PriorityPair, RankedTask } from "@/domain/features/priorities/priority-pair.ts";
 import { PRIORITY_RESULTS } from "@/shared/constants/priorities.ts";
+import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { Button } from "@/web/base/button.tsx";
 import { Card, CardBody } from "@/web/base/card.tsx";
 import { EmptyText } from "@/web/base/form-message.tsx";
@@ -13,7 +14,8 @@ import { Icon } from "@/web/base/icon.tsx";
 import { Medallion } from "@/web/base/medallion.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { Heading } from "@/web/base/typography.tsx";
-import { EditableTask } from "@/web/features/priorities/editable-task.tsx";
+import { passageName } from "@/web/features/passages/item-words.ts";
+import { TaskTitle } from "@/web/features/passages/task-row-parts.tsx";
 import { TaskRanking } from "@/web/features/priorities/task-ranking.tsx";
 import { useAction } from "@/web/shared/use-action.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
@@ -47,12 +49,12 @@ function Contender({
           </Medallion>
           <div className="min-w-0">
             <Heading as="h3" size="subsection">
-              <EditableTask task={task} variant="title" />
+              <TaskTitle task={task} href={goalPath(task.goal.id, task.id)} variant="title" />
             </Heading>
             <p className="text-sm wrap-anywhere text-muted">
-              {t("home.passageName", {
-                grimoire: task.grimoire.name,
-                passage: task.passage.name,
+              {t("goalsPage.collectionIn", {
+                collection: passageName(t, task.passage),
+                goal: task.goal.name,
               })}
             </p>
           </div>

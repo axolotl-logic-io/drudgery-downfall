@@ -1,19 +1,18 @@
 import { describe, expect, test } from "vitest";
-import { testEssay } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { sentRequest } from "#tests/shared/sent-request.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { sharedGrimoire } from "#tests/shared/stored-members-test-kit.ts";
-import { testData } from "#tests/shared/test-database/data-test-kit.ts";
+import { sharedGoal } from "#tests/shared/stored-members-test-kit.ts";
+import { testData, testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { readEssayNotes } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { saveEssayNoteAction } from "@/actions/features/essays/essay-actions.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { EssayNote, RemovedNote } from "@/domain/features/essays/essay-note.ts";
-import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
+import { removeFromGoal } from "@/server/features/goals/membership-writes.ts";
 import { NOTE_MAX } from "@/shared/constants/notes.ts";
 
 async function removeNote(
@@ -37,8 +36,8 @@ async function removedNote(): Promise<{
     readonly undo: RemovedNote;
   };
 }> {
-  const { owner, member, grimoire } = await sharedGrimoire("History");
-  const address = await testEssay(owner.id, grimoire.id, "Enclosure");
+  const { owner, member, goal } = await sharedGoal("History");
+  const address = await testEssay(owner.id, goal.id, "Enclosure");
   await signIn(owner);
   await saveEssayNoteAction({ ...address, text: "First" });
   await saveEssayNoteAction({ ...address, text: "Second" });
@@ -49,9 +48,9 @@ async function removedNote(): Promise<{
 }
 
 describe("essay notes", () => {
-  test("members add, edit and delete notes that everyone in the grimoire sees", async () => {
-    const { owner, member, grimoire } = await sharedGrimoire("History");
-    const address = await testEssay(owner.id, grimoire.id, "Enclosure");
+  test("members add, edit and delete notes that everyone in the goal sees", async () => {
+    const { owner, member, goal } = await sharedGoal("History");
+    const address = await testEssay(owner.id, goal.id, "Enclosure");
 
     await signIn(member);
 
@@ -125,8 +124,8 @@ describe("essay notes", () => {
 
   test("outsiders can't read or change an essay's notes, and empty or long notes are refused", async () => {
     const [owner, outsider] = await Promise.all([testUser(), testUser()]);
-    const { id: grimoireId } = await testData(owner).grimoire("Design");
-    const address = await testEssay(owner.id, grimoireId, "Chairs");
+    const { id: goalId } = await testData(owner).goal("Design");
+    const address = await testEssay(owner.id, goalId, "Chairs");
     await signIn(owner);
     await saveEssayNoteAction({ ...address, text: "Measure the stool" });
     const [note] = await readEssayNotes(owner.id, address);
@@ -212,7 +211,7 @@ describe("essay notes", () => {
   test("undo refuses a note that the server did not remove, or not for this user and essay", async () => {
     const { owner, member, address, removed } = await removedNote();
     const { undo } = removed;
-    const other = await testEssay(owner.id, address.grimoireId, "Commons");
+    const other = await testEssay(owner.id, address.goalId, "Commons");
     const kept = await readEssayNotes(owner.id, address);
     const refused = {
       kind: "problem",
@@ -247,8 +246,8 @@ describe("essay notes", () => {
     const [note] = await readEssayNotes(member.id, address);
     await signIn(member);
     const { undo } = await removeNote(address, note?.id);
-    await removeFromGrimoire(owner.id, {
-      grimoireId: address.grimoireId,
+    await removeFromGoal(owner.id, {
+      goalId: address.goalId,
       person: member.id,
     });
 

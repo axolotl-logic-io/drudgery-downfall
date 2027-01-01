@@ -9,33 +9,47 @@ import {
 } from "#tests/runners/vitest/server/shared/shared-task-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import {
-  savedPassage,
   testData,
+  testEssay,
   writeAndReadPassage,
 } from "#tests/shared/test-database/data-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
-import { pinGrimoire } from "@/server/features/grimoires/grimoire-pin-writes.ts";
+import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
+import type { Label } from "@/domain/features/passages/label.ts";
+import {
+  addEssay,
+  changeEssay,
+  moveEssay,
+} from "@/server/features/essays/essay-settings-writes.ts";
+import { pinGoal } from "@/server/features/goals/goal-pin-writes.ts";
+import { renameLabel } from "@/server/features/passages/label-writes.ts";
 import { pinPassage } from "@/server/features/passages/passage-pin-writes.ts";
-import { savePassage } from "@/server/features/passages/passage-writes.ts";
 import { writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
-import { grimoirePins } from "@/server/shared/db/tables/grimoire-pins.ts";
+import { goalLabels } from "@/server/shared/db/tables/goal-labels.ts";
+import { goalPins } from "@/server/shared/db/tables/goal-pins.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 
-async function rowsIn({ grimoire }: SharedTask): Promise<unknown> {
+interface SharedParts extends SharedTask {
+  readonly essay: EssayAddress;
+  readonly label: Label;
+}
+
+async function rowsIn({ goal }: SharedTask): Promise<unknown> {
   const db = getDb();
   const tables: readonly (readonly unknown[])[] = await Promise.all([
-    db.select().from(tasks).where(eq(tasks.grimoireId, grimoire.id)),
-    db.select().from(passages).where(eq(passages.grimoireId, grimoire.id)),
-    db.select().from(events).where(eq(events.grimoireId, grimoire.id)),
-    db.select().from(grimoirePins).where(eq(grimoirePins.grimoireId, grimoire.id)),
+    db.select().from(tasks).where(eq(tasks.goalId, goal.id)),
+    db.select().from(passages).where(eq(passages.goalId, goal.id)),
+    db.select().from(events).where(eq(events.goalId, goal.id)),
+    db.select().from(goalLabels).where(eq(goalLabels.goalId, goal.id)),
+    db.select().from(goalPins).where(eq(goalPins.goalId, goal.id)),
   ]);
   return tables.map((rows) => rows.map((row) => JSON.stringify(row)).toSorted());
 }
 
-describe("a write that waits for the grimoire", () => {
+describe("a write that waits for the goal", () => {
   test.for([
     {
       write: "a check-off from its passage",
@@ -90,78 +104,77 @@ describe("a write that waits for the grimoire", () => {
       answer: { kind: "missing" },
     },
     {
-      write: "a new passage",
-      start: ({ member, grimoire }: SharedTask) =>
-        savePassage(member.id, grimoire.id, { name: "Runs", type: "task" }),
+      write: "a new essay",
+      start: ({ member, goal }: SharedTask) => addEssay(member.id, goal.id, { name: "Runs" }),
       answer: { kind: "missing" },
     },
     {
-      write: "a passage's new name",
-      start: ({ member, grimoire, passageId }: SharedTask) =>
-        savePassage(member.id, grimoire.id, { name: "Runs", type: "task" }, { passageId }),
+      write: "an essay's new name",
+      start: ({ member, essay }: SharedParts) => changeEssay(member.id, essay, { name: "Runs" }),
       answer: { kind: "missing" },
     },
     {
-      write: "a passage's new kind",
-      start: ({ member, grimoire, passageId }: SharedTask) =>
-        savePassage(member.id, grimoire.id, { name: "Runs", type: "tally" }, { passageId }),
-      answer: { kind: "missing" },
-    },
-    {
-      write: "a passage that moves to the member's own grimoire",
-      start: async ({ member, grimoire, passageId }: SharedTask) => {
-        const { id } = await testData(member).grimoire();
-        return await savePassage(
-          member.id,
-          grimoire.id,
-          { name: "Runs", type: "task" },
-          { passageId, destination: id },
-        );
+      write: "an essay that moves to the member's own goal",
+      start: async ({ member, essay }: SharedParts) => {
+        const { id } = await testData(member).goal();
+        return await moveEssay(member.id, essay, id);
       },
       answer: { kind: "missing" },
     },
     {
-      write: "a task that moves to the member's own grimoire",
+      write: "a label's new name",
+      start: ({ member, goal, label }: SharedParts) =>
+        renameLabel(member.id, { goalId: goal.id, labelId: label.id }, "Runs"),
+      answer: { kind: "missing" },
+    },
+    {
+      write: "a task that moves to the member's own goal",
       start: async (shared: SharedTask) => {
-        const { id } = await testData(shared.member).grimoire();
+        const { id } = await testData(shared.member).goal();
         const own = await startingPassages(shared.member.id, id);
         return await changeAsMember(shared, {
           kind: "move",
           id: shared.stretch.id,
-          destination: own.tasks.id,
-          destinationGrimoire: id,
+          destination: own.habits.id,
+          destinationGoal: id,
         });
       },
       answer: { kind: "missing" },
     },
     {
       write: "a passage's pin",
-      start: ({ member, grimoire, passageId }: SharedTask) =>
-        pinPassage(member.id, grimoire.id, passageId, true),
+      start: ({ member, goal, passageId }: SharedTask) =>
+        pinPassage(member.id, goal.id, passageId, true),
       answer: { kind: "missing" },
     },
     {
-      write: "a grimoire's pin",
-      start: ({ member, grimoire }: SharedTask) => pinGrimoire(member.id, grimoire.id, true),
+      write: "a goal's pin",
+      start: ({ member, goal }: SharedTask) => pinGoal(member.id, goal.id, true),
       answer: { kind: "missing" },
     },
   ])("saves nothing once its member is removed: $write", async ({ start, answer }) => {
-    const shared = await sharedTask();
+    const task = await sharedTask();
+    const essay = await testEssay(task.owner.id, task.goal.id, "Race notes");
+    const { passage } = await writeAndReadPassage(task.owner.id, task.goal.id, task.tasksId, {
+      kind: "add",
+      text: "Buy shoes",
+      label: "Races",
+    });
+    const label = passage?.tasks[0]?.label ?? undefined;
+    requireTestCondition(label !== undefined, "Missing label");
+    const shared = { ...task, essay, label };
     const before = await rowsIn(shared);
 
     await expect(
-      writeOnceRemoved(shared.member.id, shared.grimoire.id, () => start(shared)),
+      writeOnceRemoved(shared.member.id, shared.goal.id, () => start(shared)),
     ).resolves.toStrictEqual([{ status: "fulfilled", value: answer }]);
     await expect(rowsIn(shared)).resolves.toStrictEqual(before);
   });
 
   test("saves no tally's total once its member is removed", async () => {
-    const { owner, member, grimoire } = await sharedTask();
-    const counts = await savedPassage(owner.id, grimoire.id, {
-      name: "Counts",
-      type: "tally",
-    });
-    const { passage } = await writeAndReadPassage(owner.id, grimoire.id, counts.id, {
+    const { owner, member, goal } = await sharedTask();
+    const { tallies: counts } = await startingPassages(owner.id, goal.id);
+    const { passage } = await writeAndReadPassage(owner.id, goal.id, counts.id, {
       kind: "add",
       text: "Pages read",
     });
@@ -169,8 +182,8 @@ describe("a write that waits for the grimoire", () => {
     requireTestCondition(tally !== undefined, "Missing tally");
 
     await expect(
-      writeOnceRemoved(member.id, grimoire.id, () =>
-        writeTallyDay(member.id, grimoire.id, {
+      writeOnceRemoved(member.id, goal.id, () =>
+        writeTallyDay(member.id, goal.id, {
           kind: "increment",
           id: tally.id,
           amount: "1",

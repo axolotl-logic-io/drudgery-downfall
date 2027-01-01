@@ -54,17 +54,21 @@ beforeEach(async () => {
   await setViewport(server.config.browser.viewport);
 });
 
-vi.mock(import("@/server/features/grimoires/membership-reads.ts"), () => ({
+vi.mock(import("@/server/features/goals/membership-reads.ts"), () => ({
   readInvitationLink: vi.fn(() => Promise.resolve(undefined)),
 }));
 
-vi.mock(import("@/server/features/grimoires/grimoire-index-reads.ts"), () => ({
-  readGrimoireIndex: vi.fn(() =>
+vi.mock(import("@/server/features/goals/goal-index-reads.ts"), () => ({
+  readGoalIndex: vi.fn(() =>
     Promise.resolve({ entries: [], timeZone: "UTC", pinned: [], pending: [] }),
   ),
 }));
-vi.mock(import("@/server/features/grimoires/grimoire-search-reads.ts"), () => ({
-  searchGrimoires: vi.fn(() => Promise.resolve({ grimoires: [], passages: [], pending: [] })),
+vi.mock(import("@/server/features/goals/goal-review-reads.ts"), () => ({
+  readGoalStanding: vi.fn(() => Promise.resolve({ active: 1, needsReview: false })),
+  readGoalsToReview: vi.fn(() => Promise.resolve([])),
+}));
+vi.mock(import("@/server/features/goals/goal-search-reads.ts"), () => ({
+  searchGoals: vi.fn(() => Promise.resolve({ goals: [], passages: [], pending: [] })),
 }));
 
 vi.mock(import("@/server/features/home/home-reads.ts"), async () => {
@@ -73,20 +77,21 @@ vi.mock(import("@/server/features/home/home-reads.ts"), async () => {
     readHome: vi.fn(() =>
       Promise.resolve({
         pins: EVERY_HOME_PIN,
-        streaks: [],
-        taskYears: [],
-        oneOffs: [],
+        goals: [],
+        tasks: [],
+        parts: [],
+        records: [],
         snoozes: [],
         usualPlaces: [],
         taskPassages: { choices: [], defaultId: undefined },
-        moveGrimoires: [],
+        moveGoals: [],
       }),
     ),
   };
 });
 
-vi.mock(import("@/server/features/grimoires/grimoire-page-reads.ts"), () => ({
-  readGrimoirePage: vi.fn(() => Promise.resolve(undefined)),
+vi.mock(import("@/server/features/goals/goal-page-reads.ts"), () => ({
+  readGoalPage: vi.fn(() => Promise.resolve(undefined)),
 }));
 
 vi.mock(import("@/server/features/zotero/zotero-connection-reads.ts"), () => ({

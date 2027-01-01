@@ -12,10 +12,10 @@ type UnsignedNote = Omit<RemovedNote, "signature">;
 
 function noteSignature(
   user: UserId,
-  { grimoireId, essayId }: EssayAddress,
+  { goalId, essayId }: EssayAddress,
   { id, createdAt, text }: UnsignedNote,
 ): string {
-  const signed = JSON.stringify([user, grimoireId, essayId, id, createdAt, text]);
+  const signed = JSON.stringify([user, goalId, essayId, id, createdAt, text]);
   return hexHmacSha256(readSessionSecret(), LABEL + signed);
 }
 

@@ -2,20 +2,23 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
 import { pageMetadata } from "@/i18n/page-metadata.ts";
-import { inboxTasks } from "@/rules/features/inbox/inbox.ts";
-import { tasksConsistency } from "@/rules/features/streaks/consistency.ts";
-import { requireUser } from "@/server/features/accounts/current-user.ts";
+import { goalSummaries } from "@/rules/features/home/goal-summaries.ts";
+import { habitGoals } from "@/rules/features/home/home-items.ts";
+import { inboxItems } from "@/rules/features/inbox/inbox.ts";
+import { goalsConsistency } from "@/rules/features/streaks/consistency.ts";
+import { requireReviewedUser } from "@/server/features/goals/reviewed-user.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { readHome } from "@/server/features/home/home-reads.ts";
 import { fightView } from "@/shared/features/fights/fight-view.ts";
 import { PageWorkspace } from "@/web/base/page-workspace.tsx";
 import { FightCard } from "@/web/features/fights/fight-card.tsx";
+import { GoalsWidget } from "@/web/features/goals/goals-widget.tsx";
 import { Vitals } from "@/web/features/health/vitals.tsx";
 import { HomePins } from "@/web/features/home/home-pins.tsx";
 import { HomeInbox } from "@/web/features/inbox/home-inbox.tsx";
-import { InboxTasks, UnsnoozeTasks } from "@/web/features/inbox/inbox-tasks.tsx";
+import { InboxCount, InboxItems } from "@/web/features/inbox/inbox-items.tsx";
 import { ConsistencyMonitor } from "@/web/features/streaks/consistency-monitor.tsx";
-import { RecurringTasks } from "@/web/features/streaks/recurring-tasks.tsx";
+import { HabitsWidget } from "@/web/features/streaks/habits-widget.tsx";
 
 export function generateMetadata(): Promise<Metadata> {
   return pageMetadata((t) => t("home.heading"));
@@ -23,16 +26,14 @@ export function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage(): Promise<JSX.Element> {
   const t = await getTranslations();
-  const user = await requireUser();
-  const [
-    activity,
-    { pins, streaks, taskYears, oneOffs, snoozes, usualPlaces, taskPassages, moveGrimoires },
-  ] = await Promise.all([readActivityNow(user.id), readHome(user.id)]);
+  const user = await requireReviewedUser();
+  const [activity, home] = await Promise.all([readActivityNow(user.id), readHome(user.id)]);
+  const { pins, taskPassages, moveGoals } = home;
   const fight = fightView(activity);
-  const inbox = inboxTasks({ streaks, oneOffs, snoozes, usualPlaces });
+  const habits = habitGoals(home);
   return (
     <PageWorkspace>
-      <InboxTasks tasks={inbox}>
+      <InboxItems items={inboxItems(home)}>
         <HomePins
           savedPins={pins}
           widgets={{
@@ -46,23 +47,27 @@ export default async function HomePage(): Promise<JSX.Element> {
               body: <FightCard view={fight} />,
               detail: fight.fight?.monster.name ?? t("home.noFight"),
             },
+            goals: {
+              body: <GoalsWidget goals={goalSummaries(home)} />,
+              detail: undefined,
+            },
             recurring: {
-              body: <RecurringTasks grimoires={streaks} taskPassages={taskPassages} />,
-              detail: t("taskWords.taskCount", {
-                count: streaks.flatMap(({ tasks }) => tasks).length,
+              body: <HabitsWidget goals={habits} taskPassages={taskPassages} />,
+              detail: t("habitWords.taskCount", {
+                count: habits.flatMap((goal) => goal.habits).length,
               }),
             },
             consistency: {
-              body: <ConsistencyMonitor tasks={tasksConsistency(streaks, taskYears)} />,
+              body: <ConsistencyMonitor goals={goalsConsistency(home)} />,
               detail: undefined,
             },
             inbox: {
-              body: <HomeInbox moveGrimoires={moveGrimoires} />,
-              detail: <UnsnoozeTasks />,
+              body: <HomeInbox moveGoals={moveGoals} />,
+              detail: <InboxCount />,
             },
           }}
         />
-      </InboxTasks>
+      </InboxItems>
     </PageWorkspace>
   );
 }

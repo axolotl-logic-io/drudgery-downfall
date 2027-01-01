@@ -6,17 +6,16 @@ import type {
   StreakTaskPassages,
 } from "@/domain/features/streaks/streak-task-passages.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { inActiveGrimoire, OPEN_GRIMOIRES } from "@/server/shared/db/open-grimoires.ts";
+import { inActiveGoal, OPEN_GOALS } from "@/server/shared/db/open-goals.ts";
 import { eventOwnedBy, taskOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { readRows } from "@/server/shared/db/read-rows.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 
 const TASK_PASSAGE_FIELDS = {
-  grimoireId: OPEN_GRIMOIRES.columns.id,
-  grimoireName: OPEN_GRIMOIRES.columns.name,
+  goalId: OPEN_GOALS.columns.id,
+  goalName: OPEN_GOALS.columns.name,
   id: passages.id,
-  name: passages.name,
 } as const;
 
 const TASK_PASSAGES_COLUMN: SQL<readonly StreakTaskPassage[]> = readRows(
@@ -24,9 +23,9 @@ const TASK_PASSAGES_COLUMN: SQL<readonly StreakTaskPassage[]> = readRows(
   (select) =>
     select
       .from(passages)
-      .innerJoin(OPEN_GRIMOIRES.table, eq(passages.grimoireId, OPEN_GRIMOIRES.columns.id))
-      .where(and(inActiveGrimoire(passages.grimoireId), eq(passages.type, "task")))
-      .orderBy(OPEN_GRIMOIRES.columns.createdAt, OPEN_GRIMOIRES.columns.id, passages.position),
+      .innerJoin(OPEN_GOALS.table, eq(passages.goalId, OPEN_GOALS.columns.id))
+      .where(and(inActiveGoal(passages.goalId), eq(passages.type, "habit")))
+      .orderBy(OPEN_GOALS.columns.createdAt, OPEN_GOALS.columns.id),
 );
 
 function lastAddedColumn(user: UserId): SQL<PassageId | null> {
@@ -37,7 +36,7 @@ function lastAddedColumn(user: UserId): SQL<PassageId | null> {
       events,
       and(
         eq(events.source, sql`${tasks.id}::text`),
-        eq(events.grimoireId, tasks.grimoireId),
+        eq(events.goalId, tasks.goalId),
         eq(events.event, "adding"),
         eventOwnedBy(user),
       ),

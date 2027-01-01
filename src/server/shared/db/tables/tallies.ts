@@ -1,18 +1,18 @@
 import { date, index, numeric, pgTable, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type { TaskId } from "@/domain/features/passages/task.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
 import { AMOUNT_DECIMAL_PLACES, AMOUNT_WHOLE_DIGITS } from "@/shared/constants/tallies.ts";
-import { grimoires } from "./grimoires.ts";
+import { goals } from "./goals.ts";
 
 // task_id has no foreign key, so undoing a tally's removal brings its days
 // back.
 const tallyDays = pgTable(
   "tally_days",
   {
-    grimoireId: uuid("grimoire_id")
-      .$type<GrimoireId>()
+    goalId: uuid("goal_id")
+      .$type<GoalId>()
       .notNull()
-      .references(() => grimoires.id, { onDelete: "cascade" }),
+      .references(() => goals.id, { onDelete: "cascade" }),
     taskId: uuid("task_id").$type<TaskId>().notNull(),
     localDate: date("local_date", { mode: "string" }).notNull(),
     total: numeric("total", {
@@ -22,7 +22,7 @@ const tallyDays = pgTable(
   },
   (table) => [
     uniqueIndex("tally_days_task_id_local_date_idx").on(table.taskId, table.localDate),
-    index("tally_days_grimoire_id_idx").on(table.grimoireId),
+    index("tally_days_goal_id_idx").on(table.goalId),
   ],
 );
 

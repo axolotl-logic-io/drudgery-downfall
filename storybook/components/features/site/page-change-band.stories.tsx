@@ -1,13 +1,14 @@
 import type { JSX } from "react";
 import preview from "#.storybook/preview.tsx";
-import { TASKS } from "#storybook/shared/passages.ts";
 import type { PlayContext } from "#storybook/shared/play-open.ts";
 import { THESIS_TRAIL } from "#storybook/shared/trails.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { PageChangeBand } from "@/web/features/site/page-change-band.tsx";
 import { TrailBand } from "@/web/features/site/trail-band.tsx";
 
-const TRAIL: JSX.Element = <TrailBand items={[...THESIS_TRAIL, { label: TASKS.name }]} />;
+const TRAIL: JSX.Element = (
+  <TrailBand items={[...THESIS_TRAIL, { label: t("passages.kinds.task") }]} />
+);
 
 const OTHER_BUSY_LABEL = "Saving draft";
 

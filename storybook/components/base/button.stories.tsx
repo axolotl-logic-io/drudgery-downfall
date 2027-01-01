@@ -16,7 +16,7 @@ export const Secondary = meta.story({
 });
 
 export const Danger = meta.story({
-  args: { children: "Delete grimoire", tone: "danger" },
+  args: { children: "Delete goal", tone: "danger" },
 });
 
 export const SecondaryDanger = meta.story({

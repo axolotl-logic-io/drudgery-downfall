@@ -9,11 +9,11 @@ import {
   type StoredNode,
 } from "@/server/features/essays/essay-nodes.ts";
 import { type EssayWrite, essayScope } from "@/server/features/essays/essay-scope.ts";
-import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
+import { goalOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { type Row, readRowsSql, readStatement } from "@/server/shared/db/read-rows.ts";
 import { essayCitations, outlineNodes } from "@/server/shared/db/tables/essays.ts";
-import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
-import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
+import { goalMembers } from "@/server/shared/db/tables/goal-members.ts";
+import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { zoteroPassages, zoteroReferences } from "@/server/shared/db/tables/zotero.ts";
@@ -89,7 +89,7 @@ function citationsColumn(
   );
 }
 
-function citedPassages({ grimoireId }: EssayAddress, { references }: ParagraphReads): SQL {
+function citedPassages({ goalId }: EssayAddress, { references }: ParagraphReads): SQL {
   if (references.length === 0) {
     return sql``;
   }
@@ -97,7 +97,7 @@ function citedPassages({ grimoireId }: EssayAddress, { references }: ParagraphRe
     with cited_passages as (
       select ${zoteroPassages.passageId}, ${zoteroPassages.zoteroUserId}
       from ${zoteroPassages}
-      where ${eq(zoteroPassages.grimoireId, grimoireId)}
+      where ${eq(zoteroPassages.goalId, goalId)}
         and ${zoteroPassages.passageId} in (
           select ${zoteroReferences.passageId} from ${zoteroReferences}
           where ${inArray(zoteroReferences.id, [...references])}
@@ -108,7 +108,7 @@ function citedPassages({ grimoireId }: EssayAddress, { references }: ParagraphRe
 }
 
 function referencesColumn(
-  { grimoireId }: EssayAddress,
+  { goalId }: EssayAddress,
   { references }: ParagraphReads,
 ): SQL<readonly Row<typeof CITATION_SOURCE_FIELDS>[]> {
   if (references.length === 0) {
@@ -121,7 +121,7 @@ function referencesColumn(
       from ${zoteroReferences}
       join cited_passages on cited_passages.passage_id = ${zoteroReferences.passageId}
       where ${zoteroReferences.passageId} = any(array(select passage_id from cited_passages))
-        and ${eq(zoteroReferences.grimoireId, grimoireId)}
+        and ${eq(zoteroReferences.goalId, goalId)}
         and ${inArray(zoteroReferences.id, [...references])}
         and ${zoteroReferences.defaultCitationText} is not null
       order by ${zoteroReferences.id}
@@ -153,26 +153,26 @@ const OUTLINE_ONLY: ParagraphReads = {
 
 async function lockRows({ tx, user, address }: EssayWrite): Promise<"locked" | "missing"> {
   const { rows } = await tx.execute(sql`
-    with grimoire as (
-      select ${grimoires.id}, ${grimoires.userId} from ${grimoires}
-      where ${and(eq(grimoires.id, address.grimoireId), grimoireOpenTo(user))}
+    with goal as (
+      select ${goals.id}, ${goals.userId} from ${goals}
+      where ${and(eq(goals.id, address.goalId), goalOpenTo(user))}
       for key share
     ),
     essay as (
-      select ${passages.id}, ${passages.grimoireId}
+      select ${passages.id}, ${passages.goalId}
       from ${passages}
-      where ${and(essayScope(user, address), exists(sql`(select from grimoire)`))}
+      where ${and(essayScope(user, address), exists(sql`(select from goal)`))}
       for update
     ),
     member as (
-      select ${grimoireMembers.userId} from ${grimoireMembers}
-      where ${grimoireMembers.grimoireId} = any(array(select grimoire_id from essay))
-        and ${eq(grimoireMembers.userId, user)}
+      select ${goalMembers.userId} from ${goalMembers}
+      where ${goalMembers.goalId} = any(array(select goal_id from essay))
+        and ${eq(goalMembers.userId, user)}
       for key share
     )
     select essay.id
     from essay
-    where exists (select from grimoire where user_id = ${user})
+    where exists (select from goal where user_id = ${user})
       or exists (select from member)
   `);
   return rows.length > 0 ? "locked" : "missing";

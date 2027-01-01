@@ -22,7 +22,7 @@ import type { Activity } from "@/domain/features/health/health.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import { grimoireMembers } from "@/server/shared/db/tables/grimoire-members.ts";
+import { goalMembers } from "@/server/shared/db/tables/goal-members.ts";
 import { MS_PER_HOUR } from "@/shared/constants/time.ts";
 
 const OWNER_FIGHT_DAYS = 5;
@@ -68,21 +68,21 @@ function withCheckOffs(
 
 async function finishedFights(): Promise<FinishedFights> {
   const setup = await missedMorning();
-  const { owner, grimoire, stretch, floss } = setup;
+  const { owner, goal, stretch, floss } = setup;
   const member = await testUser();
-  await addMember(owner, grimoire.id, member);
+  await addMember(owner, goal.id, member);
   const memberSince = daysFromNow(-MEMBER_FIGHT_DAYS);
   await getDb()
-    .update(grimoireMembers)
+    .update(goalMembers)
     .set({ joinedAt: memberSince })
-    .where(eq(grimoireMembers.userId, member.id));
-  await addedAt(grimoire, memberSince);
+    .where(eq(goalMembers.userId, member.id));
+  await addedAt(goal, memberSince);
   await seedFight(member, GLUTTON.id, memberSince);
   const fight = await seedFight(owner, GLUTTON.id, daysFromNow(-OWNER_FIGHT_DAYS));
   const hitsBeforeTheLast = Math.floor(GLUTTON.hitPoints / 2);
   await checkOffAt(
     owner,
-    grimoire,
+    goal,
     taskIdentity(stretch),
     ...Array.from({ length: hitsBeforeTheLast }, (_, index) => ({
       at: new Date(Date.now() - (index + 1) * MS_PER_HOUR),
@@ -104,10 +104,10 @@ async function finishedFights(): Promise<FinishedFights> {
 }
 
 function changeTasks(
-  { owner, grimoire, passageId }: MissedMorning,
+  { owner, goal, passageId }: MissedMorning,
   change: Parameters<typeof writePassageContents>[3],
 ): ReturnType<typeof writePassageContents> {
-  return writePassageContents(owner.id, grimoire.id, passageId, change);
+  return writePassageContents(owner.id, goal.id, passageId, change);
 }
 
 export type { CheckOffs, FinishedFights };

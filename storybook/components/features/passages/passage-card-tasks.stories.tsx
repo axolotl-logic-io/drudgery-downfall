@@ -2,7 +2,7 @@ import { createRef, type JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
 import { TASK_PASSAGE_TASKS, TASKS, THESIS_ID } from "#storybook/shared/passages.ts";
-import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { PassageCardTasks } from "@/web/features/passages/passage-card-tasks.tsx";
 
 const ROWS: JSX.Element = (
@@ -19,7 +19,7 @@ const meta = preview.meta({
   component: PassageCardTasks,
   args: {
     passage: TASKS,
-    href: grimoirePath(THESIS_ID, TASKS.id),
+    href: goalPath(THESIS_ID, TASKS.id),
     onPin: fn(),
     count: TASK_PASSAGE_TASKS.length,
     sectionRef: createRef<HTMLElement>(),

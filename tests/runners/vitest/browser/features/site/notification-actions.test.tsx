@@ -10,7 +10,7 @@ import {
 } from "#tests/runners/vitest/browser/shared/inbox-test-kit.tsx";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { settled } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import { FERN, SKETCH } from "#tests/runners/vitest/browser/shared/streak-grimoire-samples.ts";
+import { FERN, SKETCH } from "#tests/runners/vitest/browser/shared/streak-goal-samples.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
@@ -35,7 +35,7 @@ function snoozeFern(): Locator {
 }
 
 function unsnoozeLink(): Locator {
-  return button(t("inbox.unsnoozeTasks", { count: 1 }));
+  return button(t("inbox.unsnoozeItems", { count: 1 }));
 }
 
 function undo(): Locator {

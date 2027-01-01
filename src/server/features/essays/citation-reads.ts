@@ -5,7 +5,7 @@ import type { UserId } from "@/domain/shared/ids.ts";
 import { passageOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { readRows } from "@/server/shared/db/read-rows.ts";
 import type { essayCitations } from "@/server/shared/db/tables/essays.ts";
-import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
+import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { zoteroPassages, zoteroReferences } from "@/server/shared/db/tables/zotero.ts";
 import { citationText } from "@/shared/features/essays/paragraph.ts";
@@ -48,7 +48,7 @@ function citationCollectionsColumn(user: UserId): SQL<readonly CitationCollectio
     select
       .from(passages)
       .innerJoin(zoteroPassages, eq(zoteroPassages.passageId, passages.id))
-      .where(and(eq(passages.grimoireId, grimoires.id), passageOpenTo(user)))
+      .where(and(eq(passages.goalId, goals.id), passageOpenTo(user)))
       .orderBy(passages.name, passages.id),
   );
 }

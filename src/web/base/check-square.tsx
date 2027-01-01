@@ -6,10 +6,12 @@ const MARK_STYLE = {
   unchecked: "border-line bg-field",
   pending: "border-primary bg-field",
   unadded: "border-dashed border-line bg-transparent",
-  untracked: "border-line bg-transparent opacity-40",
+  unscheduled: "border-transparent bg-transparent",
 };
 
-const TASK_HOVER = "group-has-[:enabled:not([aria-disabled]):hover]/task:border-primary";
+/** The control is either inside the group, such as a checkbox, or the group itself. */
+const TASK_HOVER =
+  "group-has-[:enabled:not([aria-disabled]):hover]/task:border-primary group-[:enabled:not([aria-disabled]):hover]/task:border-primary";
 
 function CheckSquare({
   mark,

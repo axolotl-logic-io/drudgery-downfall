@@ -1,5 +1,5 @@
 import { and, eq, lte, or, type SQL, sql } from "drizzle-orm";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import type { ZoteroAccess } from "@/server/features/zotero/api/zotero-oauth.ts";
 import {
   openZoteroSecret,
@@ -159,7 +159,7 @@ async function saveZoteroConnection(
 
 interface EndedConnection {
   readonly sealedKey: string;
-  readonly grimoires: readonly GrimoireId[];
+  readonly goals: readonly GoalId[];
 }
 
 async function endConnection(
@@ -185,29 +185,29 @@ async function endConnection(
         eq(zoteroPassages.zoteroUserId, sql`(select zotero_user_id from ended)`),
       ),
     )
-    .returning({ grimoireId: zoteroPassages.grimoireId });
+    .returning({ goalId: zoteroPassages.goalId });
   const { rows } = await tx.execute<{
     sealedKey: string;
-    grimoires: readonly GrimoireId[];
+    goals: readonly GoalId[];
   }>(sql`
     with ended as ${ended}, closed as ${closed}
     select api_key as "sealedKey",
-      array(select distinct grimoire_id::text from closed) as grimoires
+      array(select distinct goal_id::text from closed) as goals
     from ended
   `);
   return rows[0];
 }
 
 function endZoteroConnection(owner: UserId, sealedKey: string): Promise<WriteResult> {
-  const grimoires: GrimoireId[] = [];
+  const goals: GoalId[] = [];
   return saveChange(
-    { name: "endZoteroConnection", user: owner, changed: { accounts: [owner], grimoires } },
+    { name: "endZoteroConnection", user: owner, changed: { accounts: [owner], goals } },
     async (tx): Promise<WriteResult> => {
       const ended = await endConnection(tx, owner, sealedKey);
       if (ended === undefined) {
         return { kind: "missing" };
       }
-      grimoires.push(...ended.grimoires);
+      goals.push(...ended.goals);
       return { kind: "saved" };
     },
   );
@@ -230,7 +230,7 @@ async function takeZoteroConnection(owner: UserId): Promise<string | undefined> 
     owner,
   );
   if (ended !== undefined) {
-    expireReads({ accounts: [owner], grimoires: ended.grimoires });
+    expireReads({ accounts: [owner], goals: ended.goals });
   }
   return apiKey;
 }

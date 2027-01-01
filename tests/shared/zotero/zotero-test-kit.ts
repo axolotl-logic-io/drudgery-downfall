@@ -1,11 +1,11 @@
-import { createGrimoire } from "#tests/shared/create-grimoire-test-kit.ts";
+import { createGoal } from "#tests/shared/create-goal-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { readZoteroPassage } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import { GRIMOIRE_NAME } from "@/domain/features/grimoires/grimoire-name.ts";
+import { GOAL_NAME } from "@/domain/features/goals/goal-name.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
-import { GRIMOIRE_ID, type GrimoireId } from "@/domain/shared/ids.ts";
+import { GOAL_ID, type GoalId } from "@/domain/shared/ids.ts";
 import {
   beginZoteroConnection,
   finishZoteroConnection,
@@ -25,7 +25,7 @@ async function returnFromZotero(user: User, username: string): Promise<string> {
   const started = await beginZoteroConnection(user.id, {
     siteName: t("site.name"),
     origin: SITE,
-    grimoireId: GRIMOIRE_ID.parse(crypto.randomUUID()),
+    goalId: GOAL_ID.parse(crypto.randomUUID()),
     section: "zotero",
   });
   if (started.kind !== "authorize") {
@@ -65,16 +65,16 @@ async function importPassage(
   return imported.id;
 }
 
-interface ZoteroGrimoire {
+interface ZoteroGoal {
   readonly owner: User;
   readonly username: string;
-  readonly grimoireId: GrimoireId;
+  readonly goalId: GoalId;
   readonly collectionKey: string;
   readonly passageId: PassageId;
   readonly itemKeys: readonly string[];
 }
 
-async function zoteroGrimoire(
+async function zoteroGoal(
   owner: User,
   {
     items,
@@ -87,10 +87,10 @@ async function zoteroGrimoire(
     readonly collection?: string;
     readonly now?: () => Date;
   },
-): Promise<ZoteroGrimoire> {
+): Promise<ZoteroGoal> {
   const username = zoteroUsername();
   await connectZotero(owner, username);
-  const { id: grimoireId } = await createGrimoire(owner.id, GRIMOIRE_NAME.parse("Thesis"));
+  const { id: goalId } = await createGoal(owner.id, GOAL_NAME.parse("Thesis"));
   const collectionKey = await steerZotero(username, {
     kind: "add-collection",
     name: collection,
@@ -103,28 +103,28 @@ async function zoteroGrimoire(
       }),
     ),
   );
-  const passageId = await importPassage(owner.id, grimoireId, { collectionKey, checkable }, now);
-  return { owner, username, grimoireId, collectionKey, passageId, itemKeys };
+  const passageId = await importPassage(owner.id, goalId, { collectionKey, checkable }, now);
+  return { owner, username, goalId, collectionKey, passageId, itemKeys };
 }
 
 async function zoteroPassageOf(
   user: User,
-  { grimoireId, passageId }: { readonly grimoireId: GrimoireId; readonly passageId: PassageId },
+  { goalId, passageId }: { readonly goalId: GoalId; readonly passageId: PassageId },
 ): Promise<ZoteroPassage> {
-  const zotero = await readZoteroPassage(user.id, grimoireId, passageId);
+  const zotero = await readZoteroPassage(user.id, goalId, passageId);
   if (zotero === undefined) {
     throw new Error("The Zotero List passage is not open to the user");
   }
   return zotero;
 }
 
-export type { ZoteroGrimoire };
+export type { ZoteroGoal };
 export {
   bookBib,
   connectZotero,
   importPassage,
   returnFromZotero,
-  zoteroGrimoire,
+  zoteroGoal,
   zoteroPassageOf,
   zoteroUsername,
 };

@@ -5,46 +5,43 @@ import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
 import type { EssayOutline } from "@/domain/features/essays/essay-outline.ts";
 import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
 import type { ParagraphEditorView, ParagraphTarget } from "@/domain/features/essays/paragraph.ts";
-import type { GrimoireView } from "@/domain/features/grimoires/grimoire-view.ts";
-import type { GrimoirePeople } from "@/domain/features/grimoires/membership.ts";
-import type { MoveGrimoire } from "@/domain/features/passages/move-choices.ts";
-import type { Passage, PassageId } from "@/domain/features/passages/passage.ts";
+import type { GoalView } from "@/domain/features/goals/goal-view.ts";
+import type { GoalPeople } from "@/domain/features/goals/membership.ts";
+import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
+import type { ListPassageKind, Passage, PassageId } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import type { TallyGrimoire } from "@/domain/features/tallies/tally.ts";
+import type { TallyGoal } from "@/domain/features/tallies/tally.ts";
 import type {
   ZoteroPassage,
   ZoteroReferenceSummary,
 } from "@/domain/features/zotero/zotero-passage.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import {
   essayExport,
   essayOutline,
   essayTools,
   paragraphEditor,
 } from "@/server/features/essays/essay-view-reads.ts";
-import {
-  type GrimoireSection,
-  readGrimoirePage,
-} from "@/server/features/grimoires/grimoire-page-reads.ts";
+import { type GoalSection, readGoalPage } from "@/server/features/goals/goal-page-reads.ts";
 import type { outlineSummary } from "@/shared/features/essays/outline.ts";
 
-type SectionOf<Kind extends GrimoireSection["kind"]> = Extract<GrimoireSection, { kind: Kind }>;
+type SectionOf<Kind extends GoalSection["kind"]> = Extract<GoalSection, { kind: Kind }>;
 
 async function sectionAt(
   user: UserId,
-  grimoireId: GrimoireId,
-  section: GrimoireView["section"],
+  goalId: GoalId,
+  section: GoalView["section"],
   isCiting = false,
-): Promise<GrimoireSection | undefined> {
+): Promise<GoalSection | undefined> {
   const view = { section, citing: isCiting };
-  return (await readGrimoirePage(user, grimoireId, view))?.section;
+  return (await readGoalPage(user, goalId, view))?.section;
 }
 
 async function overviewOf(
   user: UserId,
-  grimoireId: GrimoireId,
+  goalId: GoalId,
 ): Promise<SectionOf<"overview"> | undefined> {
-  const section = await sectionAt(user, grimoireId, "overview");
+  const section = await sectionAt(user, goalId, "overview");
   if (section?.kind !== "overview") {
     return undefined;
   }
@@ -53,10 +50,10 @@ async function overviewOf(
 
 async function essayAt(
   user: UserId,
-  { grimoireId, essayId }: EssayAddress,
+  { goalId, essayId }: EssayAddress,
   isCiting?: boolean,
 ): Promise<SectionOf<"essay"> | undefined> {
-  const section = await sectionAt(user, grimoireId, essayId, isCiting);
+  const section = await sectionAt(user, goalId, essayId, isCiting);
   if (section?.kind !== "essay") {
     return undefined;
   }
@@ -65,41 +62,44 @@ async function essayAt(
 
 async function readPassageSummaries(
   user: UserId,
-  grimoireId: GrimoireId,
+  goalId: GoalId,
 ): Promise<SectionOf<"overview">["folio"] | undefined> {
-  return (await overviewOf(user, grimoireId))?.folio;
+  return (await overviewOf(user, goalId))?.folio;
 }
 
-async function readGrimoireTallies(
-  user: UserId,
-  grimoireId: GrimoireId,
-): Promise<TallyGrimoire | undefined> {
-  return (await readPassageSummaries(user, grimoireId))?.tallies;
+async function readGoalTallies(user: UserId, goalId: GoalId): Promise<TallyGoal | undefined> {
+  return (await readPassageSummaries(user, goalId))?.tallies;
 }
 
-async function readPassages(user: UserId, grimoireId: GrimoireId): Promise<Passage[]> {
-  const overview = await overviewOf(user, grimoireId);
+async function readPassages(user: UserId, goalId: GoalId): Promise<Passage[]> {
+  const overview = await overviewOf(user, goalId);
   return overview?.folio.passages.map(({ passage }) => passage) ?? [];
 }
 
+/** The collections that every goal has. */
 async function startingPassages(
   user: UserId,
-  grimoireId: GrimoireId,
-): Promise<{ readonly tasks: Passage; readonly ideas: Passage }> {
-  const [tasks, ideas] = await readPassages(user, grimoireId);
-  requireTestCondition(
-    tasks !== undefined && ideas !== undefined,
-    "The grimoire has no Tasks and Ideas passages",
-  );
-  return { tasks, ideas };
+  goalId: GoalId,
+): Promise<{ readonly habits: Passage; readonly tasks: Passage; readonly tallies: Passage }> {
+  const passages = await readPassages(user, goalId);
+  function collection(kind: ListPassageKind): Passage {
+    const found = passages.find(({ type }) => type === kind);
+    requireTestCondition(found !== undefined, `The goal has no ${kind} collection`);
+    return found;
+  }
+  return {
+    habits: collection("habit"),
+    tasks: collection("task"),
+    tallies: collection("tally"),
+  };
 }
 
-async function readGrimoirePassage(
+async function readGoalPassage(
   user: UserId,
-  grimoireId: GrimoireId,
+  goalId: GoalId,
   passageId: PassageId,
 ): Promise<Passage | undefined> {
-  const section = await sectionAt(user, grimoireId, passageId);
+  const section = await sectionAt(user, goalId, passageId);
   if (section === undefined || !("passage" in section)) {
     return undefined;
   }
@@ -108,21 +108,21 @@ async function readGrimoirePassage(
 
 async function readTasksNow(
   user: UserId,
-  grimoireId: GrimoireId,
+  goalId: GoalId,
   passageId: PassageId,
 ): Promise<readonly Task[]> {
-  const section = await sectionAt(user, grimoireId, passageId);
+  const section = await sectionAt(user, goalId, passageId);
   if (section?.kind !== "list") {
     return [];
   }
   return section.contents;
 }
 
-async function readGrimoireTasks(
+async function readGoalTasks(
   user: UserId,
-  grimoireId: GrimoireId,
+  goalId: GoalId,
 ): Promise<ReadonlyMap<PassageId, readonly Task[]>> {
-  const overview = await overviewOf(user, grimoireId);
+  const overview = await overviewOf(user, goalId);
   return new Map(
     overview?.folio.passages.flatMap(({ passage, content }) => {
       if (content.kind !== "list" || content.contents.length === 0) {
@@ -133,18 +133,12 @@ async function readGrimoireTasks(
   );
 }
 
-async function readMoveGrimoires(
-  user: UserId,
-  grimoireId: GrimoireId,
-): Promise<readonly MoveGrimoire[]> {
-  return (await overviewOf(user, grimoireId))?.moveGrimoires ?? [];
+async function readMoveGoals(user: UserId, goalId: GoalId): Promise<readonly MoveGoal[]> {
+  return (await overviewOf(user, goalId))?.moveGoals ?? [];
 }
 
-async function listGrimoirePeople(
-  user: UserId,
-  grimoireId: GrimoireId,
-): Promise<GrimoirePeople | undefined> {
-  const section = await sectionAt(user, grimoireId, "members");
+async function listGoalPeople(user: UserId, goalId: GoalId): Promise<GoalPeople | undefined> {
+  const section = await sectionAt(user, goalId, "members");
   if (section?.kind !== "members") {
     return undefined;
   }
@@ -153,21 +147,21 @@ async function listGrimoirePeople(
 
 async function readZoteroPassage(
   user: UserId,
-  grimoireId: GrimoireId,
+  goalId: GoalId,
   passageId: PassageId,
 ): Promise<ZoteroPassage | undefined> {
-  const section = await sectionAt(user, grimoireId, passageId);
+  const section = await sectionAt(user, goalId, passageId);
   if (section?.kind !== "zotero") {
     return undefined;
   }
   return section.zotero;
 }
 
-async function readGrimoireZoteroReferences(
+async function readGoalZoteroReferences(
   user: UserId,
-  grimoireId: GrimoireId,
+  goalId: GoalId,
 ): Promise<ReadonlyMap<PassageId, readonly ZoteroReferenceSummary[]>> {
-  const overview = await overviewOf(user, grimoireId);
+  const overview = await overviewOf(user, goalId);
   return new Map(
     overview?.folio.passages.flatMap(({ passage, content }) => {
       if (content.kind !== "zotero" || content.references.length === 0) {
@@ -194,7 +188,7 @@ async function readEssayExport(
   if (section === undefined) {
     return undefined;
   }
-  return essayExport(section.passage.name, section.essay);
+  return essayExport(section.passage.name ?? "", section.essay);
 }
 
 async function readParagraphEditor(
@@ -226,9 +220,9 @@ async function readEssayNotes(user: UserId, address: EssayAddress): Promise<read
 
 async function readEssaySummaries(
   user: UserId,
-  grimoireId: GrimoireId,
+  goalId: GoalId,
 ): Promise<ReadonlyMap<PassageId, ReturnType<typeof outlineSummary>>> {
-  const overview = await overviewOf(user, grimoireId);
+  const overview = await overviewOf(user, goalId);
   return new Map(
     overview?.folio.passages.flatMap(({ passage, content }) => {
       if (content.kind !== "essay") {
@@ -240,17 +234,17 @@ async function readEssaySummaries(
 }
 
 export {
-  listGrimoirePeople,
+  listGoalPeople,
   readEssayExport,
   readEssayNotes,
   readEssayOutline,
   readEssaySummaries,
   readEssayTools,
-  readGrimoirePassage,
-  readGrimoireTallies,
-  readGrimoireTasks,
-  readGrimoireZoteroReferences,
-  readMoveGrimoires,
+  readGoalPassage,
+  readGoalTallies,
+  readGoalTasks,
+  readGoalZoteroReferences,
+  readMoveGoals,
   readParagraphEditor,
   readPassageSummaries,
   readPassages,

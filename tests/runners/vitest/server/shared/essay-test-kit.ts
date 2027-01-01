@@ -1,31 +1,19 @@
 import { eq } from "drizzle-orm";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import { sharedGrimoire } from "#tests/shared/stored-members-test-kit.ts";
-import { savedPassage } from "#tests/shared/test-database/data-test-kit.ts";
+import { sharedGoal } from "#tests/shared/stored-members-test-kit.ts";
+import { testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { readEssayOutline } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
 import type { ParagraphResult, ParagraphView } from "@/domain/features/essays/paragraph.ts";
-import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { getDb, type Transaction } from "@/server/shared/db/client.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { inTurn } from "./lock-test-kit.ts";
-
-async function testEssay(
-  ownerId: UserId,
-  grimoireId: GrimoireId,
-  name: string,
-): Promise<EssayAddress> {
-  const essay = await savedPassage(ownerId, grimoireId, {
-    type: "essay",
-    name,
-  });
-  return { grimoireId, essayId: essay.id };
-}
 
 async function addSection(user: UserId, address: EssayAddress, name: string): Promise<NodeId> {
   await changeOutline(user, address, {
@@ -56,8 +44,8 @@ async function sharedEssay(
   readonly address: EssayAddress;
   readonly first: ParagraphView;
 }> {
-  const { owner, member, grimoire } = await sharedGrimoire();
-  const address = await testEssay(owner.id, grimoire.id, "River records");
+  const { owner, member, goal } = await sharedGoal();
+  const address = await testEssay(owner.id, goal.id, "River records");
   const first = savedParagraph(
     await saveParagraph(owner.id, address, { place: { kind: "end" }, text }, at),
   );
@@ -89,4 +77,4 @@ async function writeInTurn(
   });
 }
 
-export { addSection, countedWords, lockEssay, savedParagraph, sharedEssay, testEssay, writeInTurn };
+export { addSection, countedWords, lockEssay, savedParagraph, sharedEssay, writeInTurn };

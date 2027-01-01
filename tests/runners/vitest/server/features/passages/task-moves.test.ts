@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { readActivity } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import { expiredReads } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { checkOffAt } from "#tests/runners/vitest/server/shared/stored-check-off-test-kit.ts";
-import { historyOf } from "#tests/runners/vitest/server/shared/streak-test-kit.ts";
+import { checkOffDays } from "#tests/runners/vitest/server/shared/streak-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { addInvitee, addMember } from "#tests/shared/stored-members-test-kit.ts";
@@ -11,17 +11,17 @@ import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { readTasksNow } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
+import { changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@/shared/constants/time.ts";
 import { checkedNumbers, counts, tasksOf } from "./relocation-test-kit.ts";
-import { twoGrimoires } from "./two-grimoires-test-kit.ts";
+import { twoGoals } from "./two-goals-test-kit.ts";
 
-describe("moving a task to another grimoire", () => {
-  test("both grimoires must be open and the destination must be Active", async () => {
-    const { owner, origin, destination, tasks, incoming, task } = await twoGrimoires();
+describe("moving a task to another goal", () => {
+  test("both goals must be open and the destination must be Active", async () => {
+    const { owner, origin, destination, tasks, incoming, task } = await twoGoals();
     const member = await testUser();
     await addMember(owner, origin.id, member);
     await addInvitee(owner, destination.id, member);
@@ -29,14 +29,14 @@ describe("moving a task to another grimoire", () => {
       kind: "move",
       id: task.id,
       destination: incoming.id,
-      destinationGrimoire: destination.id,
+      destinationGoal: destination.id,
     } as const;
 
     await expect(
       writePassageContents(member.id, origin.id, tasks.id, change),
     ).resolves.toMatchObject({ kind: "missing" });
 
-    await changeGrimoireStatus(owner.id, destination.id, "deleted");
+    await changeGoalStatus(owner.id, destination.id, "deleted");
 
     await expect(
       writePassageContents(owner.id, origin.id, tasks.id, change),
@@ -47,7 +47,7 @@ describe("moving a task to another grimoire", () => {
   });
 
   test("is refused when the destination has a task with its text", async () => {
-    const { owner, origin, destination, tasks, incoming, task } = await twoGrimoires();
+    const { owner, origin, destination, tasks, incoming, task } = await twoGoals();
     const taken = await testData(owner).task(destination, task.text);
 
     await expect(
@@ -55,7 +55,7 @@ describe("moving a task to another grimoire", () => {
         kind: "move",
         id: task.id,
         destination: incoming.id,
-        destinationGrimoire: destination.id,
+        destinationGoal: destination.id,
       }),
     ).resolves.toStrictEqual({
       kind: "duplicate",
@@ -71,7 +71,7 @@ describe("moving a task to another grimoire", () => {
   });
 
   test("changes who sees the task and expires both passages", async () => {
-    const { owner, origin, destination, tasks, incoming, task } = await twoGrimoires();
+    const { owner, origin, destination, tasks, incoming, task } = await twoGoals();
     const [mover, oldMember, newMember] = await Promise.all([testUser(), testUser(), testUser()]);
     await addMember(owner, origin.id, mover);
     await addMember(owner, destination.id, mover);
@@ -95,7 +95,7 @@ describe("moving a task to another grimoire", () => {
               kind: "move",
               id: task.id,
               destination: incoming.id,
-              destinationGrimoire: destination.id,
+              destinationGoal: destination.id,
             }),
           ).resolves.toMatchObject({ kind: "saved" });
         },
@@ -115,11 +115,11 @@ describe("moving a task to another grimoire", () => {
   });
 
   test("keeps a recurring check-off's streak and experience, and counts only in the original fight", async () => {
-    const { owner, origin, destination, tasks, incoming, task } = await twoGrimoires("weekly");
+    const { owner, origin, destination, tasks, incoming, task } = await twoGoals("weekly");
     const fightStart = new Date(Date.now() - MS_PER_MINUTE);
     const member = await testUser();
     await addMember(owner, destination.id, member);
-    await testData(owner).task(destination, "Review flashcards");
+    await testData(owner).task(destination, "Review flashcards", "daily");
     await seedFight(owner, GNOME.id, fightStart);
     await seedFight(member, GNOME.id, fightStart);
 
@@ -130,10 +130,9 @@ describe("moving a task to another grimoire", () => {
     });
     const afterCheck = new Date(Date.now() + MS_PER_MINUTE);
     const original = await readActivity(owner.id, afterCheck);
-    const oldHistory = await historyOf(owner, origin, afterCheck);
-    const checkOff = oldHistory?.checkOffs[0];
+    const checkOffs = await checkOffDays(owner, origin, task.taskNumber ?? 0, afterCheck);
     requireTestCondition(
-      checkOff !== undefined && original.fight !== undefined,
+      checkOffs !== undefined && original.fight !== undefined,
       "The fight and check-off are present",
     );
 
@@ -143,7 +142,7 @@ describe("moving a task to another grimoire", () => {
       kind: "move",
       id: task.id,
       destination: incoming.id,
-      destinationGrimoire: destination.id,
+      destinationGoal: destination.id,
     });
 
     requireTestCondition(moved.kind === "saved", "The task was moved");
@@ -161,9 +160,8 @@ describe("moving a task to another grimoire", () => {
     expect(oldFight.fight?.hitPointsLeft).toBe(original.fight.hitPointsLeft);
     expect(newFight.fight?.hitPointsLeft).toBe(GNOME.hitPoints);
 
-    await expect(historyOf(member, destination, afterMove)).resolves.toMatchObject({
-      checkOffs: [{ number: 2, dates: checkOff.dates }],
-    });
+    expect(checkOffs).toHaveLength(1);
+    await expect(checkOffDays(member, destination, 2, afterMove)).resolves.toStrictEqual(checkOffs);
     await expect(readTasksNow(member.id, destination.id, incoming.id)).resolves.toMatchObject([
       { text: "Review flashcards" },
       {
@@ -177,14 +175,7 @@ describe("moving a task to another grimoire", () => {
   });
 
   test("makes it a tally there, and a task again with the next number", async () => {
-    const {
-      owner,
-      origin,
-      destination,
-      tasks: passage,
-      incoming,
-      task,
-    } = await twoGrimoires("daily");
+    const { owner, origin, destination, tasks: passage, incoming, task } = await twoGoals("daily");
     const { passage: tallies, tally } = await counts(owner.id, destination.id);
     await testData(owner).task(destination, "Review flashcards");
     const now = new Date();
@@ -201,7 +192,7 @@ describe("moving a task to another grimoire", () => {
         kind: "move",
         id: task.id,
         destination: tallies.id,
-        destinationGrimoire: destination.id,
+        destinationGoal: destination.id,
       }),
     ).resolves.toMatchObject({ kind: "saved" });
 
@@ -210,7 +201,7 @@ describe("moving a task to another grimoire", () => {
 
     expect(arrived).toMatchObject({
       id: task.id,
-      grimoireId: destination.id,
+      goalId: destination.id,
       taskNumber: null,
       checkedOff: false,
       checkedOffOn: null,
@@ -223,11 +214,11 @@ describe("moving a task to another grimoire", () => {
         kind: "move",
         id: task.id,
         destination: passage.id,
-        destinationGrimoire: origin.id,
+        destinationGoal: origin.id,
       }),
     ).resolves.toMatchObject({ kind: "saved" });
     await expect(tasksOf(passage)).resolves.toMatchObject([
-      { id: task.id, grimoireId: origin.id, taskNumber: 2, checkedOff: false },
+      { id: task.id, goalId: origin.id, taskNumber: 2, checkedOff: false },
     ]);
 
     await expect(tasksOf(tallies)).resolves.toMatchObject([{ id: tally }]);
@@ -242,7 +233,7 @@ describe("moving a task to another grimoire", () => {
   });
 
   test("ends the open Undo of the task's edit", async () => {
-    const { owner, origin, destination, tasks, incoming, task } = await twoGrimoires();
+    const { owner, origin, destination, tasks, incoming, task } = await twoGoals();
     const edited = await writePassageContents(owner.id, origin.id, tasks.id, {
       kind: "edit",
       id: task.id,
@@ -254,7 +245,7 @@ describe("moving a task to another grimoire", () => {
       kind: "move",
       id: task.id,
       destination: incoming.id,
-      destinationGrimoire: destination.id,
+      destinationGoal: destination.id,
     });
 
     await expect(

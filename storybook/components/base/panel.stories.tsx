@@ -7,7 +7,7 @@ const meta = preview.meta({
   args: {
     children: (
       <>
-        <Heading>Garden grimoire</Heading>
+        <Heading>Garden goal</Heading>
         <p>Keep tasks, ideas, and notes together.</p>
       </>
     ),

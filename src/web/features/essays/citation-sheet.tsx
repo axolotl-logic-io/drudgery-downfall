@@ -110,7 +110,7 @@ function CitationPicker({
       <Notice>
         {t("essay.noCitationCollections", {
           kind: t("passages.kinds.zotero-collection"),
-          button: t("grimoireOverview.allPassages.newPassage"),
+          button: t("goalOverview.allPassages.newPassage"),
         })}
       </Notice>
     );

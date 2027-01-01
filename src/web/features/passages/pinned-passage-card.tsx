@@ -1,10 +1,12 @@
 "use client";
 
 import type { Route } from "next";
+import { useTranslations } from "next-intl";
 import type { JSX, ReactNode, Ref } from "react";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import { CardBody } from "@/web/base/card.tsx";
 import { Icon } from "@/web/base/icon.tsx";
+import { passageName } from "@/web/features/passages/item-words.ts";
 import type { PinChanger } from "@/web/features/passages/passage-summary.ts";
 import { PinnedCard } from "@/web/features/pins/pinned-card.tsx";
 
@@ -25,11 +27,12 @@ function PinnedPassageCard({
   readonly ref?: Ref<HTMLElement>;
   readonly children: ReactNode;
 }): JSX.Element {
+  const t = useTranslations();
   const tone: "plain" | "target" = dropTarget === true ? "target" : "plain";
   return (
     <PinnedCard
       id={passage.id}
-      name={passage.name}
+      name={passageName(t, passage)}
       place="pinned"
       onPin={onPin}
       href={href}

@@ -1,14 +1,14 @@
 import { vi } from "vitest";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { addInvitee, addMember, addRemovedMember } from "#tests/shared/stored-members-test-kit.ts";
-import { savedPassage } from "#tests/shared/test-database/data-test-kit.ts";
+import { testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { readParagraphEditor } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { steerZotero } from "#tests/shared/zotero/fake-zotero-test-kit.ts";
 import {
   bookBib,
-  type ZoteroGrimoire,
-  zoteroGrimoire,
+  type ZoteroGoal,
+  zoteroGoal,
   zoteroPassageOf,
 } from "#tests/shared/zotero/zotero-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
@@ -34,8 +34,8 @@ const THREE_BOOKS = [
   { bib: bookBib("Morrison, Toni", "Beloved") },
 ];
 
-async function sharedZoteroGrimoire(options: Parameters<typeof zoteroGrimoire>[1]): Promise<{
-  readonly grimoire: ZoteroGrimoire;
+async function sharedZoteroGoal(options: Parameters<typeof zoteroGoal>[1]): Promise<{
+  readonly goal: ZoteroGoal;
   readonly member: User;
   readonly outsiders: readonly User[];
 }> {
@@ -46,11 +46,11 @@ async function sharedZoteroGrimoire(options: Parameters<typeof zoteroGrimoire>[1
     testUser(),
     testUser(),
   ]);
-  const grimoire = await zoteroGrimoire(owner, options);
-  await addMember(owner, grimoire.grimoireId, member);
-  await addInvitee(owner, grimoire.grimoireId, invitee);
-  await addRemovedMember(owner, grimoire.grimoireId, removed);
-  return { grimoire, member, outsiders: [invitee, removed, stranger] };
+  const goal = await zoteroGoal(owner, options);
+  await addMember(owner, goal.goalId, member);
+  await addInvitee(owner, goal.goalId, invitee);
+  await addRemovedMember(owner, goal.goalId, removed);
+  return { goal, member, outsiders: [invitee, removed, stranger] };
 }
 
 function entriesOf({ references }: Pick<ZoteroPassage, "references">): string[] {
@@ -64,12 +64,12 @@ function authorsOf(references: readonly Pick<ZoteroReference, "entry">[]): strin
   });
 }
 
-async function authorsIn(grimoire: ZoteroGrimoire): Promise<string[]> {
-  return authorsOf((await zoteroPassageOf(grimoire.owner, grimoire)).references);
+async function authorsIn(goal: ZoteroGoal): Promise<string[]> {
+  return authorsOf((await zoteroPassageOf(goal.owner, goal)).references);
 }
 
-async function referenceBy(grimoire: ZoteroGrimoire, author: string): Promise<ZoteroReference> {
-  const { references } = await zoteroPassageOf(grimoire.owner, grimoire);
+async function referenceBy(goal: ZoteroGoal, author: string): Promise<ZoteroReference> {
+  const { references } = await zoteroPassageOf(goal.owner, goal);
   const reference = references.find(({ entry }) => plainText(entry).startsWith(author));
   requireTestCondition(reference !== undefined, `No reference by ${author}`);
   return reference;
@@ -90,45 +90,45 @@ function answerWithTooManyItems(): void {
 
 function move(
   user: User,
-  { grimoireId, passageId }: ZoteroGrimoire,
+  { goalId, passageId }: ZoteroGoal,
   { id: referenceId }: ZoteroReference,
   before?: ZoteroReference,
 ): ReturnType<typeof moveZoteroReference> {
-  return moveZoteroReference(user.id, { grimoireId, passageId, referenceId }, before?.id);
+  return moveZoteroReference(user.id, { goalId, passageId, referenceId }, before?.id);
 }
 
 function editReference(
   user: User,
-  { grimoireId, passageId }: ZoteroGrimoire,
+  { goalId, passageId }: ZoteroGoal,
   { id: referenceId }: ZoteroReference,
   change: Parameters<typeof editZoteroReference>[2],
 ): ReturnType<typeof editZoteroReference> {
-  return editZoteroReference(user.id, { grimoireId, passageId, referenceId }, change);
+  return editZoteroReference(user.id, { goalId, passageId, referenceId }, change);
 }
 
 function sync(
-  { owner, grimoireId, passageId }: ZoteroGrimoire,
+  { owner, goalId, passageId }: ZoteroGoal,
   now?: () => Date,
 ): ReturnType<typeof syncZoteroPassage> {
-  return syncZoteroPassage(owner.id, grimoireId, passageId, now);
+  return syncZoteroPassage(owner.id, goalId, passageId, now);
 }
 
 async function heldSync(
-  grimoire: ZoteroGrimoire,
+  goal: ZoteroGoal,
   pagesRead = 0,
 ): Promise<{
   readonly running: ReturnType<typeof sync>;
   readonly release: () => Promise<unknown>;
 }> {
-  await steerZotero(grimoire.username, {
+  await steerZotero(goal.username, {
     kind: "hold",
     passing: pagesRead,
   });
-  const running = sync(grimoire);
-  await steerZotero(grimoire.username, { kind: "held" });
+  const running = sync(goal);
+  await steerZotero(goal.username, { kind: "held" });
   return {
     running,
-    release: () => steerZotero(grimoire.username, { kind: "release" }),
+    release: () => steerZotero(goal.username, { kind: "release" }),
   };
 }
 
@@ -137,17 +137,13 @@ function saved(value: unknown): PromiseSettledResult<unknown> {
 }
 
 async function citedParagraph(
-  { owner, grimoireId }: ZoteroGrimoire,
+  { owner, goalId }: ZoteroGoal,
   references: readonly {
     readonly id: ZoteroReferenceId;
     readonly ownText: string | null;
   }[],
 ): Promise<() => ReturnType<typeof readParagraphEditor>> {
-  const essay = await savedPassage(owner.id, grimoireId, {
-    type: "essay",
-    name: "Floods and memory",
-  });
-  const address = { grimoireId, essayId: essay.id };
+  const address = await testEssay(owner.id, goalId, "Floods and memory");
   const citations = references.map(({ id, ownText }) => ({
     id: crypto.randomUUID(),
     referenceId: id,
@@ -177,7 +173,7 @@ export {
   move,
   referenceBy,
   saved,
-  sharedZoteroGrimoire,
+  sharedZoteroGoal,
   sync,
   THREE_BOOKS,
   TWO_BOOKS,

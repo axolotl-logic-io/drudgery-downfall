@@ -1,38 +1,41 @@
-import { pinnedPassage } from "#tests/runners/playwright/shared/stored-passages-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import {
   type TestData,
   testData,
+  testEssay,
   writeAndReadPassage,
 } from "#tests/shared/test-database/data-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { bookBib, zoteroGrimoire } from "#tests/shared/zotero/zotero-test-kit.ts";
+import { bookBib, zoteroGoal } from "#tests/shared/zotero/zotero-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
-import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
+import type { Goal } from "@/domain/features/goals/goal.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { TaskId } from "@/domain/features/passages/task.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
 import { saveUserName } from "@/server/features/accounts/user-writes.ts";
 import { addEssayNote } from "@/server/features/essays/essay-note-writes.ts";
 import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
+import { pinPassage } from "@/server/features/passages/passage-pin-writes.ts";
 import { writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
 import { startCurrentTimer } from "@/server/features/timer/current-timer-writes.ts";
-import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
+import type { PassageAddress } from "@/server/shared/db/goal-write-lock.ts";
 import { USER_NAME_MAX } from "@/shared/constants/accounts.ts";
-import { GRIMOIRE_NAME_MAX } from "@/shared/constants/grimoires.ts";
+import { GOAL_NAME_MAX } from "@/shared/constants/goals.ts";
 import { PASSAGE_WORD_MAX, TASK_LINE_MAX } from "@/shared/constants/passages.ts";
 
 interface SiteSize {
-  readonly grimoires: number;
+  readonly goals: number;
   readonly members: number;
-  readonly passagesOfEachKind: number;
-  readonly tasksInEachPassage: number;
+  readonly essays: number;
+  /** How many items each collection, essay and Zotero List has. */
+  readonly items: number;
   readonly named: (words: string, max: number) => string;
 }
 
@@ -44,31 +47,35 @@ function longestWord(words: string, max: number): string {
   return words.replaceAll(" ", "").padEnd(max, "Unbroken");
 }
 
-type ItemSize = Pick<SiteSize, "named" | "tasksInEachPassage">;
+type ItemSize = Pick<SiteSize, "named" | "items">;
 
 interface SeededSite {
   readonly account: User;
-  readonly grimoire: GrimoireId;
+  readonly goal: GoalId;
+  readonly habits: PassageId;
+  readonly habit: TaskId;
   readonly tasks: PassageId;
-  readonly tally: PassageId;
+  readonly task: TaskId;
+  readonly tallies: PassageId;
+  readonly tally: TaskId;
   readonly essay: PassageId;
   readonly paragraph: ParagraphView["id"];
-  readonly zoteroGrimoire: GrimoireId;
+  readonly zoteroGoal: GoalId;
   readonly zoteroPassage: PassageId;
 }
 
 const SMALL: SiteSize = {
-  grimoires: 1,
+  goals: 1,
   members: 0,
-  passagesOfEachKind: 1,
-  tasksInEachPassage: 1,
+  essays: 1,
+  items: 1,
   named: asWritten,
 };
 const LARGE: SiteSize = {
-  grimoires: 4,
+  goals: 4,
   members: 3,
-  passagesOfEachKind: 3,
-  tasksInEachPassage: 4,
+  essays: 3,
+  items: 12,
   named: asWritten,
 };
 const LONGEST_NAMES: SiteSize = {
@@ -91,37 +98,35 @@ async function makeInTurn<Made>(
 
 async function seedTallies(
   account: User,
-  grimoire: GrimoireId,
-  size: SiteSize,
-): Promise<PassageId> {
-  return await makeInTurn(size.passagesOfEachKind, async (index) => {
-    const { id: passageId } = await pinnedPassage(account, grimoire, {
-      type: "tally",
-      name: size.named(`Counts ${index}`, PASSAGE_WORD_MAX),
+  { goalId, passageId }: PassageAddress,
+  { items, named }: ItemSize,
+): Promise<TaskId> {
+  const first = await makeInTurn(items, async (number) => {
+    const { passage } = await writeAndReadPassage(account.id, goalId, passageId, {
+      kind: "add",
+      text: named(`Words ${number}`, TASK_LINE_MAX),
+      label: named("Counts", PASSAGE_WORD_MAX),
     });
-    await makeInTurn(size.tasksInEachPassage, async (number) => {
-      const { passage } = await writeAndReadPassage(account.id, grimoire, passageId, {
-        kind: "add",
-        text: size.named(`Words ${number}`, TASK_LINE_MAX),
-      });
-      const tally = passage?.tasks.at(-1);
-      requireTestCondition(tally !== undefined, "The tally was not saved");
-      await writeTallyDay(account.id, grimoire, {
-        kind: "increment",
-        id: tally.id,
-        amount: "5",
-      });
+    const tally = passage?.tasks.at(-1);
+    requireTestCondition(tally !== undefined, "The tally was not saved");
+    await writeTallyDay(account.id, goalId, {
+      kind: "increment",
+      id: tally.id,
+      amount: "5",
     });
-    return passageId;
+    return tally.id;
   });
+  const pinned = await pinPassage(account.id, goalId, passageId, true);
+  requireTestCondition(pinned.kind === "saved", "The tallies were not pinned");
+  return first;
 }
 
 async function fillEssay(
   account: User,
   address: EssayAddress,
-  { tasksInEachPassage, named }: ItemSize,
+  { items, named }: ItemSize,
 ): Promise<ParagraphView["id"]> {
-  return await makeInTurn(tasksInEachPassage, async (number) => {
+  return await makeInTurn(items, async (number) => {
     await changeOutline(account.id, address, {
       place: { kind: "end" },
       kind: "add",
@@ -145,53 +150,64 @@ async function fillEssay(
 
 async function seedEssays(
   account: User,
-  grimoire: GrimoireId,
+  goal: GoalId,
   size: SiteSize,
 ): Promise<Pick<SeededSite, "essay" | "paragraph">> {
-  return await makeInTurn(size.passagesOfEachKind, async (index) => {
-    const { id: essay } = await pinnedPassage(account, grimoire, {
-      type: "essay",
-      name: size.named(`Floods ${index}`, PASSAGE_WORD_MAX),
-    });
-    const paragraph = await fillEssay(account, { grimoireId: grimoire, essayId: essay }, size);
-    return { essay, paragraph };
+  return await makeInTurn(size.essays, async (index) => {
+    const address = await testEssay(
+      account.id,
+      goal,
+      size.named(`Floods ${index}`, PASSAGE_WORD_MAX),
+    );
+    const pinned = await pinPassage(account.id, goal, address.essayId, true);
+    requireTestCondition(pinned.kind === "saved", "The essay was not pinned");
+    return { essay: address.essayId, paragraph: await fillEssay(account, address, size) };
   });
 }
 
 async function fillTasks(
   account: User,
   address: PassageAddress,
-  { tasksInEachPassage, named }: ItemSize,
-): Promise<void> {
-  const { grimoireId, passageId } = address;
-  await makeInTurn(tasksInEachPassage, async (number) => {
-    await writeAndReadPassage(account.id, grimoireId, passageId, {
+  { items, named }: ItemSize,
+): Promise<TaskId> {
+  const { goalId, passageId } = address;
+  return await makeInTurn(items, async (number) => {
+    const { passage } = await writeAndReadPassage(account.id, goalId, passageId, {
       kind: "add",
       text: named(`Water the ferns ${number}`, TASK_LINE_MAX),
-      cadence: "daily",
+      ...(number % 2 === 1 && { label: named("Greenhouse", PASSAGE_WORD_MAX) }),
     });
+    const added = passage?.tasks.at(-1);
+    requireTestCondition(added !== undefined, "The task was not saved");
+    return added.id;
   });
 }
 
-async function fillGrimoire(
+async function fillGoal(
   account: User,
-  grimoire: GrimoireId,
+  goal: GoalId,
   size: SiteSize,
-): Promise<Pick<SeededSite, "grimoire" | "tasks" | "tally" | "essay" | "paragraph">> {
+): Promise<Omit<SeededSite, "account" | "zoteroGoal" | "zoteroPassage">> {
   await Promise.all(
     Array.from({ length: size.members }, async () => {
       const member = await testUser();
       await saveUserName(member.id, size.named("Mabel", USER_NAME_MAX));
-      await addMember(account, grimoire, member);
+      await addMember(account, goal, member);
     }),
   );
-  const { tasks } = await startingPassages(account.id, grimoire);
-  await fillTasks(account, { grimoireId: grimoire, passageId: tasks.id }, size);
+  const { habits, tasks, tallies } = await startingPassages(account.id, goal);
+  const habit = await fillTasks(account, { goalId: goal, passageId: habits.id }, size);
+  const task = await fillTasks(account, { goalId: goal, passageId: tasks.id }, size);
+  const tally = await seedTallies(account, { goalId: goal, passageId: tallies.id }, size);
   return {
-    grimoire,
+    goal,
+    habits: habits.id,
+    habit,
     tasks: tasks.id,
-    tally: await seedTallies(account, grimoire, size),
-    ...(await seedEssays(account, grimoire, size)),
+    task,
+    tallies: tallies.id,
+    tally,
+    ...(await seedEssays(account, goal, size)),
   };
 }
 
@@ -199,23 +215,21 @@ function largeTestData(account: User): TestData {
   const data = testData(account);
   return {
     ...data,
-    grimoire: async (...details): Promise<Grimoire> => {
-      const grimoire = await data.grimoire(...details);
-      await fillGrimoire(account, grimoire.id, LARGE);
-      return grimoire;
+    goal: async (...details): Promise<Goal> => {
+      const goal = await data.goal(...details);
+      await fillGoal(account, goal.id, LARGE);
+      return goal;
     },
   };
 }
 
 async function seedSite(account: User, size: SiteSize): Promise<SeededSite> {
-  const first = await makeInTurn(size.grimoires, async (index) => {
-    const { id } = await testData(account).grimoire(
-      size.named(`Fern garden ${index}`, GRIMOIRE_NAME_MAX),
-    );
-    return await fillGrimoire(account, id, size);
+  const first = await makeInTurn(size.goals, async (index) => {
+    const { id } = await testData(account).goal(size.named(`Fern garden ${index}`, GOAL_NAME_MAX));
+    return await fillGoal(account, id, size);
   });
-  const zotero = await zoteroGrimoire(account, {
-    items: Array.from({ length: size.tasksInEachPassage }, (_, index) => ({
+  const zotero = await zoteroGoal(account, {
+    items: Array.from({ length: size.items }, (_, index) => ({
       bib: bookBib("Roe", size.named(`Ferns ${index}`, TASK_LINE_MAX)),
     })),
     checkable: true,
@@ -226,10 +240,10 @@ async function seedSite(account: User, size: SiteSize): Promise<SeededSite> {
   return {
     account,
     ...first,
-    zoteroGrimoire: zotero.grimoireId,
+    zoteroGoal: zotero.goalId,
     zoteroPassage: zotero.passageId,
   };
 }
 
 export type { SeededSite };
-export { fillEssay, fillTasks, LARGE, LONGEST_NAMES, largeTestData, SMALL, seedSite };
+export { fillEssay, LARGE, LONGEST_NAMES, largeTestData, SMALL, seedSite };

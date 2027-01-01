@@ -4,7 +4,14 @@ const mergeClasses = extendTailwindMerge({
   extend: {
     theme: {
       animate: ["experience-arrival", "pop-in", "pop-out", "trail-loading"],
-      container: ["consistency", "fight-progress", "fight-stats", "folio", "streak-table"],
+      container: [
+        "consistency",
+        "fight-progress",
+        "fight-stats",
+        "folio",
+        "streak-table",
+        "weekday-names",
+      ],
       font: [
         "action",
         "body",
@@ -74,7 +81,7 @@ const mergeClasses = extendTailwindMerge({
         "export-word",
         "finder-name",
         "folio-initial",
-        "grimoire-title",
+        "goal-title",
         "header-title",
         "page-heading",
         "page-heading-phone",
@@ -101,7 +108,6 @@ const mergeClasses = extendTailwindMerge({
       "grid-cols": [
         {
           "grid-cols": [
-            "add-box-cadence",
             "badlands-monsters",
             "consistency",
             "consistency-compact",

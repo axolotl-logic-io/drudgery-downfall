@@ -1,5 +1,6 @@
 "use client";
 
+import type { Route } from "next";
 import { useTranslations } from "next-intl";
 import { type JSX, type ReactNode, useRef } from "react";
 import type { Passage } from "@/domain/features/passages/passage.ts";
@@ -9,12 +10,14 @@ import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { ReorderHandle } from "@/web/base/reorder-handle.tsx";
 import { ReorderableItem } from "@/web/base/reorderable-item.tsx";
+import { itemWords } from "@/web/features/passages/item-words.ts";
+import { isDone } from "@/web/features/passages/passage-filters.ts";
 import type { TaskDialogChoice } from "@/web/features/passages/passage-view.ts";
-import { RepeatBadge, TaskTitle, TaskToggle } from "@/web/features/passages/task-row-parts.tsx";
+import { TaskTitle, TaskToggle } from "@/web/features/passages/task-row-parts.tsx";
 import type { TaskRuns } from "@/web/features/passages/use-task-runs.ts";
+import { ScheduleBadge } from "@/web/features/schedules/schedule-badge.tsx";
 import { TallyCard } from "@/web/features/tallies/tally-card.tsx";
 import type { TallyOf } from "@/web/features/tallies/use-tally-cards.ts";
-import { itemWords } from "@/web/shared/features/passages/item-words.ts";
 import { useFocusReturn } from "@/web/shared/use-focus-return.ts";
 
 /** Extends the title's click area and its hover tint over the line below. */
@@ -31,7 +34,7 @@ interface TaskActionsProps {
 
 function TaskActions({ task, passage, onSave, busy, onOpen }: TaskActionsProps): JSX.Element {
   const t = useTranslations();
-  const { id, text, checkedOff, taskNumber } = task;
+  const { id, text, taskNumber } = task;
   const words = itemWords(passage.type);
   const moreRef = useRef<HTMLButtonElement>(null);
   const focusTakenRef = useRef(false);
@@ -52,7 +55,9 @@ function TaskActions({ task, passage, onSave, busy, onOpen }: TaskActionsProps):
     reportAsyncEventFailure(onSave({ kind: "remove", id }));
   }
   const heading: string | undefined =
-    taskNumber === null ? undefined : t("passages.taskNumber", { number: taskNumber });
+    taskNumber === null
+      ? undefined
+      : t("passages.taskNumber", { kind: passage.type, number: taskNumber });
   return (
     <ActionsMenu
       label={t("passages.actions", { text })}
@@ -69,7 +74,7 @@ function TaskActions({ task, passage, onSave, busy, onOpen }: TaskActionsProps):
       >
         {t(`${words}.editTask`)}
       </MenuAction>
-      {!checkedOff && (
+      {!isDone(task) && (
         <MenuAction
           icon="split"
           onSelect={(): void => {
@@ -94,9 +99,48 @@ function TaskActions({ task, passage, onSave, busy, onOpen }: TaskActionsProps):
   );
 }
 
+function TaskDetail({
+  task,
+  children,
+}: {
+  readonly task: Task;
+  readonly children: ReactNode;
+}): JSX.Element {
+  return (
+    <span className="pointer-events-none relative col-start-2 flex min-w-0 flex-wrap items-center gap-x-3 border-transparent border-x-(length:--action-line-width) px-2 pb-1 text-xs wrap-anywhere text-muted">
+      {children}
+      <ScheduleBadge task={task} inline={true} />
+    </span>
+  );
+}
+
+function BelowTask({
+  card,
+  isCard,
+  below,
+}: {
+  readonly card: TallyOf | undefined;
+  readonly isCard: boolean;
+  readonly below: ReactNode;
+}): JSX.Element {
+  return (
+    <>
+      {card !== undefined && (
+        <span
+          className={mergeClasses("col-start-1 -col-end-1 min-w-0", !isCard && "-mt-1.5 pb-2.5")}
+        >
+          <TallyCard {...card} />
+        </span>
+      )}
+      {below !== undefined && <span className="col-start-2 -col-end-1 px-2 pb-3">{below}</span>}
+    </>
+  );
+}
+
 function TaskRow({
   task,
   passage,
+  href,
   onSave,
   busy,
   onOpen,
@@ -105,18 +149,22 @@ function TaskRow({
   layout,
   detail,
   action,
+  lead,
+  below,
 }: TaskActionsProps & {
+  /** The item's own page. */
+  readonly href: Route;
   readonly card?: TallyOf | undefined;
   readonly match: string;
   readonly layout: "rows" | "cards";
   readonly detail?: ReactNode;
   readonly action?: ReactNode;
+  /** Stands where a checkbox would, for an item without one. */
+  readonly lead?: ReactNode;
+  readonly below?: ReactNode;
 }): JSX.Element {
-  const { id, text, checkedOff } = task;
-  function openChange(opener: HTMLElement): void {
-    onOpen({ kind: "edit", task, opener });
-  }
-  const hasCheckbox = passage.type === "task";
+  const { id, text } = task;
+  const hasStart = lead !== undefined || passage.type !== "tally";
   const isCard = layout === "cards";
   const hasDetail = detail !== undefined;
   return (
@@ -127,44 +175,31 @@ function TaskRow({
         isCard && "rounded-control border border-line-soft bg-surface px-3 pb-3",
         hasDetail && "items-center",
       )}
-      data-completed={hasCheckbox && checkedOff}
+      data-completed={isDone(task)}
     >
-      {hasCheckbox && (
+      {hasStart && (
         <span className={mergeClasses(hasDetail && "row-span-2")}>
-          <TaskToggle task={task} busy={busy} onSave={onSave} />
+          {lead ?? <TaskToggle task={task} busy={busy} onSave={onSave} />}
         </span>
       )}
       <TaskTitle
         task={task}
-        passage={passage}
-        busy={busy}
+        href={href}
         match={match}
         className={mergeClasses(
-          !hasCheckbox && "col-span-2",
+          !hasStart && "col-span-2",
           isCard && "font-semibold",
           hasDetail && TITLE_OVER_DETAIL,
         )}
-        onEdit={openChange}
       />
       <span className={mergeClasses("flex items-center", hasDetail && "row-span-2")}>
-        {!hasDetail && <RepeatBadge task={task} />}
+        {!hasDetail && <ScheduleBadge task={task} />}
         <ReorderHandle id={id} text={text} disabled={busy} />
         {action}
         <TaskActions task={task} passage={passage} onSave={onSave} busy={busy} onOpen={onOpen} />
       </span>
-      {hasDetail && (
-        <span className="pointer-events-none relative col-start-2 flex min-w-0 flex-wrap items-center gap-x-3 border-transparent border-x-(length:--action-line-width) px-2 pb-1 text-xs text-muted">
-          {detail}
-          <RepeatBadge task={task} inline={true} />
-        </span>
-      )}
-      {card !== undefined && (
-        <span
-          className={mergeClasses("col-start-1 -col-end-1 min-w-0", !isCard && "-mt-1.5 pb-2.5")}
-        >
-          <TallyCard {...card} />
-        </span>
-      )}
+      {hasDetail && <TaskDetail task={task}>{detail}</TaskDetail>}
+      <BelowTask card={card} isCard={isCard} below={below} />
     </ReorderableItem>
   );
 }

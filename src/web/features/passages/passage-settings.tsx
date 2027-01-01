@@ -3,74 +3,78 @@
 import { useTranslations } from "next-intl";
 import { type JSX, type ReactNode, type RefObject, type SubmitEvent, useRef } from "react";
 import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
-import { savePassageAction } from "@/actions/features/passages/passage-actions.ts";
-import { removeZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
+import {
+  moveEssayAction,
+  saveEssayAction,
+} from "@/actions/features/essays/essay-settings-actions.ts";
+import {
+  moveZoteroPassageAction,
+  removeZoteroPassageAction,
+} from "@/actions/features/zotero/zotero-actions.ts";
 import { saveZoteroPassageSettingsAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
-import { LIST_PASSAGE_KIND, type PassageId } from "@/domain/features/passages/passage.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { ActionResult, ShownProblem } from "@/domain/shared/action-result.ts";
-import { GRIMOIRE_ID, type GrimoireId } from "@/domain/shared/ids.ts";
-import type { Translate } from "@/i18n/translate.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
-import { grimoirePath } from "@/shared/features/grimoires/grimoire-path.ts";
+import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { Button } from "@/web/base/button.tsx";
 import { DialogActions, DialogCancel } from "@/web/base/dialog-actions.tsx";
-import { NativeSelectField, TextField } from "@/web/base/field.tsx";
+import { TextField } from "@/web/base/field.tsx";
 import { FieldHint } from "@/web/base/field-hint.tsx";
 import { FormDialog } from "@/web/base/form-dialog.tsx";
 import { Alert } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { announceOn } from "@/web/features/passages/arrival-note.ts";
 import { EssayWordGoalField } from "@/web/features/passages/essay-word-goal-field.tsx";
-import { PassageMoveField } from "@/web/features/passages/passage-move-field.tsx";
+import { LabelsDialog } from "@/web/features/passages/labels-dialog.tsx";
+import { PartMoveDialog } from "@/web/features/passages/part-move-dialog.tsx";
 import type {
   EssaySettings,
-  ListPassageSettings,
+  MoveSettings,
   Settings,
   ZoteroSettings,
 } from "@/web/features/passages/passage-settings-contract.ts";
 import { PassageSettingsRemove } from "@/web/features/passages/passage-settings-remove.tsx";
+import { DaysField } from "@/web/features/schedules/days-field.tsx";
 import { CheckableFields } from "@/web/features/zotero/checkable-fields.tsx";
 import { useAction } from "@/web/shared/use-action.ts";
 import { useFormDialog } from "@/web/shared/use-form-dialog.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
 
-function savePassageSettings(t: Translate, sent: FormData): Promise<ActionResult> {
-  function send(): Promise<ActionResult> {
-    return savePassageAction(sent);
-  }
-  const destination = GRIMOIRE_ID.safeParse(sent.get("destination")).data;
-  if (destination === undefined || destination === sent.get("grimoireId")) {
-    return send();
-  }
-  const path = grimoirePath(destination, String(sent.get("passageId")));
-  return announceOn(path, t("passages.moved"), send);
-}
-
 function SettingsDialog({
-  grimoireId,
-  passageId,
+  title,
+  goalId,
+  partField,
+  partId,
   name,
   nameLabel,
   nameHint,
   closeLabel,
   focusRef,
   action,
+  move,
+  goalName,
+  destinations,
   removal,
   children,
 }: {
-  readonly grimoireId: GrimoireId;
-  readonly passageId: PassageId;
+  readonly title: string;
+  readonly goalId: GoalId;
+  /** The form field that holds the essay's or the Zotero List's ID. */
+  readonly partField: "essayId" | "passageId";
+  readonly partId: PassageId;
   readonly name: string;
   readonly nameLabel: string;
   readonly nameHint?: string;
   readonly closeLabel?: string;
   readonly focusRef?: RefObject<HTMLInputElement | null>;
   readonly action: (sent: FormData) => Promise<ActionResult>;
-  readonly removal?: Pick<Parameters<typeof PassageSettingsRemove>[0], "label" | "copy"> & {
+  readonly move: (destination: GoalId) => Promise<ActionResult>;
+  readonly removal: Pick<Parameters<typeof PassageSettingsRemove>[0], "label" | "copy"> & {
     readonly remove: () => Promise<ActionResult>;
   };
   readonly children: ReactNode;
-}): JSX.Element {
+} & MoveSettings): JSX.Element {
   const t = useTranslations();
   const nameRef = useRef<HTMLInputElement>(null);
   const focusNext = useNextFocus();
@@ -97,19 +101,19 @@ function SettingsDialog({
   }
   return (
     <FormDialog
-      title={t("passages.settings")}
+      title={title}
       closeLabel={closeLabel ?? t("passages.closeSettings")}
       {...frame}
       initialFocus={(): boolean => {
         focusRef?.current?.focus();
         return focusRef === undefined;
       }}
-      trigger={<Button variant="icon" icon="settings" label={t("passages.settings")} />}
+      trigger={<Button variant="icon" icon="settings" label={title} />}
     >
       <Stack gap={3}>
-        <form className="grid gap-3" aria-label={t("passages.settings")} onSubmit={save}>
-          <input name="grimoireId" type="hidden" value={grimoireId} />
-          <input name="passageId" type="hidden" value={passageId} />
+        <form className="grid gap-3" aria-label={title} onSubmit={save}>
+          <input name="goalId" type="hidden" value={goalId} />
+          <input name={partField} type="hidden" value={partId} />
           <TextField
             ref={nameRef}
             label={nameLabel}
@@ -128,37 +132,50 @@ function SettingsDialog({
             </Button>
           </DialogActions>
         </form>
-        {removal !== undefined && (
-          <PassageSettingsRemove
-            label={removal.label}
-            copy={removal.copy}
-            onConfirm={(): void => {
-              startRemoving(removal.remove);
-            }}
-            busy={removing}
-          />
-        )}
+        <PartMoveDialog
+          id={partId}
+          name={name}
+          goalName={goalName}
+          destinations={destinations}
+          move={move}
+          disabled={busy}
+        />
+        <PassageSettingsRemove
+          label={removal.label}
+          copy={removal.copy}
+          onConfirm={(): void => {
+            startRemoving(removal.remove);
+          }}
+          busy={removing}
+        />
       </Stack>
     </FormDialog>
   );
 }
 
-function EssaySettingsDialog({ essay, title, wordGoal }: EssaySettings): JSX.Element {
+function EssaySettingsDialog({
+  essay,
+  title,
+  wordGoal,
+  workDays,
+  ...places
+}: EssaySettings): JSX.Element {
   const t = useTranslations();
-  const { grimoireId, essayId } = essay;
+  const { goalId, essayId } = essay;
   const goalRef = useRef<HTMLInputElement>(null);
-  function save(sent: FormData): Promise<ActionResult> {
-    return savePassageSettings(t, sent);
-  }
   return (
     <SettingsDialog
-      grimoireId={grimoireId}
-      passageId={essayId}
+      {...places}
+      title={t("essay.settings")}
+      goalId={goalId}
+      partField="essayId"
+      partId={essayId}
       name={title}
       nameLabel={t("essay.title")}
       closeLabel={t("essay.close")}
       focusRef={goalRef}
-      action={save}
+      action={saveEssayAction}
+      move={(destination): Promise<ActionResult> => moveEssayAction({ ...essay, destination })}
       removal={{
         label: t("essay.removeEssay"),
         copy: {
@@ -168,33 +185,38 @@ function EssaySettingsDialog({ essay, title, wordGoal }: EssaySettings): JSX.Ele
           cancel: t("essay.cancel"),
         },
         remove: (): Promise<ActionResult> =>
-          announceOn(grimoirePath(grimoireId), t("passages.removed"), () =>
-            removeEssayAction(essay),
-          ),
+          announceOn(goalPath(goalId), t("passages.removed"), () => removeEssayAction(essay)),
       }}
     >
-      <input type="hidden" name="type" value="essay" />
       <EssayWordGoalField
         goalRef={goalRef}
         initialValue={wordGoal === null ? "" : String(wordGoal)}
       />
+      <DaysField kind="essay" days={workDays} />
     </SettingsDialog>
   );
 }
 
 function ZoteroSettingsDialog({
-  grimoireId,
-  zotero: { passage, collectionName, checkable },
+  goalId,
+  zotero: { passage, collectionName, checkable, workDays },
+  ...places
 }: ZoteroSettings): JSX.Element {
   const t = useTranslations();
   return (
     <SettingsDialog
-      grimoireId={grimoireId}
-      passageId={passage.id}
-      name={passage.name}
+      {...places}
+      title={t("zotero.settings.title")}
+      goalId={goalId}
+      partField="passageId"
+      partId={passage.id}
+      name={passage.name ?? ""}
       nameLabel={t("zotero.settings.name")}
       nameHint={`${t("zotero.settings.nameHint")} ${t("forms.characterLimit", { max: PASSAGE_WORD_MAX })}`}
       action={saveZoteroPassageSettingsAction}
+      move={(destination): Promise<ActionResult> =>
+        moveZoteroPassageAction({ goalId, passageId: passage.id, destination })
+      }
       removal={{
         label: t("zotero.settings.remove"),
         copy: {
@@ -204,41 +226,14 @@ function ZoteroSettingsDialog({
           cancel: t("zotero.settings.removeConfirm.cancel"),
         },
         remove: (): Promise<ActionResult> =>
-          announceOn(grimoirePath(grimoireId), t("zotero.settings.removed"), () =>
-            removeZoteroPassageAction({ grimoireId, passageId: passage.id }),
+          announceOn(goalPath(goalId), t("zotero.settings.removed"), () =>
+            removeZoteroPassageAction({ goalId, passageId: passage.id }),
           ),
       }}
     >
       <FieldHint>{t("zotero.settings.collection", { name: collectionName })}</FieldHint>
       <CheckableFields defaultChecked={checkable} />
-    </SettingsDialog>
-  );
-}
-
-function ListSettingsDialog(settings: ListPassageSettings): JSX.Element {
-  const t = useTranslations();
-  const { grimoireId, passage } = settings;
-  function save(sent: FormData): Promise<ActionResult> {
-    return savePassageSettings(t, sent);
-  }
-  return (
-    <SettingsDialog
-      grimoireId={grimoireId}
-      passageId={passage.id}
-      name={passage.name}
-      nameLabel={t("passages.fields.name")}
-      action={save}
-    >
-      <NativeSelectField
-        label={t("passages.fields.kind")}
-        name="type"
-        defaultValue={passage.type}
-        options={LIST_PASSAGE_KIND.options.map((type) => ({
-          value: type,
-          label: t(`passages.kinds.${type}`),
-        }))}
-      />
-      <PassageMoveField {...settings} />
+      <DaysField kind="zotero-collection" days={workDays} />
     </SettingsDialog>
   );
 }
@@ -250,7 +245,7 @@ function PassageSettings(settings: Settings): JSX.Element {
   if ("zotero" in settings) {
     return <ZoteroSettingsDialog {...settings} />;
   }
-  return <ListSettingsDialog {...settings} />;
+  return <LabelsDialog {...settings} />;
 }
 
 export { PassageSettings };

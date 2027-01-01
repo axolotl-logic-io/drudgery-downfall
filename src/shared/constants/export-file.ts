@@ -12,7 +12,7 @@ const FIELD_MEANINGS: Readonly<Record<string, string>> = {
   id: "The ID of the record.",
   at: "When it happened. For a record that counts repeats, the first time.",
   lastAt: "The last time, for a record that counts repeats.",
-  grimoireId: "The ID of the grimoire, if there was one and it still exists.",
+  goalId: "The ID of the goal, if there was one and it still exists.",
   passageId: "The ID of the passage, if there was one and it still exists.",
   source: "Whether the site’s server or your browser recorded it: server or browser.",
   action: "What you did, such as task.check-off.",

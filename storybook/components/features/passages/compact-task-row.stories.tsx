@@ -1,8 +1,16 @@
 import type { ComponentType, JSX } from "react";
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import { OPEN_TASK, RECURRING_TASK, TALLIES, TASKS } from "#storybook/shared/passages.ts";
+import {
+  HABITS,
+  OPEN_TASK,
+  RECURRING_TASK,
+  TALLIES,
+  TASKS,
+  THESIS_ID,
+} from "#storybook/shared/passages.ts";
 import { SEVEN_DAY_TALLY, TALLY_TODAY } from "#storybook/shared/tallies.ts";
+import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { CompactTaskRow } from "@/web/features/passages/compact-task-row.tsx";
 
 const meta = preview.meta({
@@ -10,11 +18,11 @@ const meta = preview.meta({
   args: {
     task: OPEN_TASK,
     passage: TASKS,
+    href: goalPath(THESIS_ID, OPEN_TASK.id),
     showNumber: false,
     busy: false,
     card: undefined,
     onSave: fn((): Promise<boolean> => Promise.resolve(true)),
-    onEdit: fn(),
   },
   decorators: [
     (Story: ComponentType): JSX.Element => (
@@ -27,8 +35,8 @@ const meta = preview.meta({
 
 export const Compact = meta.story({});
 
-export const Recurring = meta.story({
-  args: { task: RECURRING_TASK, showNumber: true },
+export const Habit = meta.story({
+  args: { task: RECURRING_TASK, passage: HABITS, showNumber: true },
 });
 
 export const InTallyPassage = meta.story({

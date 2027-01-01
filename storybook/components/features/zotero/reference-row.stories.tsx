@@ -25,7 +25,7 @@ function listFrame(Story: ComponentType): JSX.Element {
   return (
     <ReorderableList
       className={REFERENCE_LIST}
-      label={POPULATED_ZOTERO.passage.name}
+      label={POPULATED_ZOTERO.passage.name ?? ""}
       onMove={onMove}
     >
       <Story />

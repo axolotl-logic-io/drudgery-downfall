@@ -16,7 +16,7 @@
 @import "../web/features/essays/essay-layout.css";
 
 @import "../web/base/field.css";
-@import "../web/features/grimoires/grimoire-layout.css" layer(theme);
+@import "../web/features/goals/goal-layout.css" layer(theme);
 @import "../web/features/streaks/consistency-table.css" layer(theme);
 @import "../web/features/streaks/streak-table.css" layer(theme);
 @import "../web/features/zotero/zotero-layout.css" layer(theme);
@@ -61,7 +61,6 @@
   }
 
   --container-folio: 30rem;
-  --grid-template-columns-add-box-cadence: auto minmax(0, 1fr) auto auto;
   --inset-shadow-add-box:
     0 0 0 3px var(--field), 0 0 0 4px color-mix(in oklab, var(--line) 40%, transparent);
   --spacing-dialog-viewport-height: calc(100dvh - 2rem);

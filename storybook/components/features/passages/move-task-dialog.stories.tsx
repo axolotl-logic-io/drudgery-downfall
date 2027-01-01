@@ -1,7 +1,7 @@
 import type { StoryContext } from "@storybook/nextjs-vite";
 import { expect, fn, screen } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
-import { MOVE_GRIMOIRES, OPEN_TASK, TASKS, THESIS_ID } from "#storybook/shared/passages.ts";
+import { MOVE_GOALS, OPEN_TASK, TASKS, THESIS_ID } from "#storybook/shared/passages.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { TaskMoveDialog } from "@/web/features/passages/move-task-dialog.tsx";
 import type { PassageChanges } from "@/web/features/passages/use-passage-changes.ts";
@@ -18,8 +18,8 @@ const meta = preview.meta({
   args: {
     task: OPEN_TASK,
     passage: TASKS,
-    grimoires: MOVE_GRIMOIRES,
-    grimoireId: THESIS_ID,
+    goals: MOVE_GOALS,
+    goalId: THESIS_ID,
     changes: { busy: false, runOn: fn(() => Promise.resolve(true)) },
     finalFocus: fn((): boolean => true),
     onClosed: fn(),
@@ -30,9 +30,9 @@ export const Move = meta.story({});
 
 export const NoDestination = meta.story({
   args: {
-    grimoires: MOVE_GRIMOIRES.map((grimoire) => ({
-      ...grimoire,
-      passages: grimoire.passages.filter(({ id }) => id === TASKS.id),
+    goals: MOVE_GOALS.map((goal) => ({
+      ...goal,
+      passages: goal.passages.filter(({ id }) => id === TASKS.id),
     })),
   },
 });

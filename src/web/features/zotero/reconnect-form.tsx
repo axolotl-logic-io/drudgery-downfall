@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import type { JSX } from "react";
 import { connectZoteroAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
 import type { FormState } from "@/domain/shared/form-state.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
 import { Button } from "@/web/base/button.tsx";
 import { Alert } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
@@ -15,11 +15,11 @@ import { useFormAction } from "@/web/shared/use-form-action.ts";
 const IDLE: FormState = { kind: "idle" };
 
 function ReconnectForm({
-  grimoireId,
+  goalId,
   section,
   label,
 }: {
-  readonly grimoireId: GrimoireId;
+  readonly goalId: GoalId;
   readonly section: string;
   readonly label: string;
 }): JSX.Element {
@@ -32,7 +32,7 @@ function ReconnectForm({
   const { formProblem } = formProblems(state);
   return (
     <Stack as="form" {...form} gap={3} align="start">
-      <input name="grimoireId" type="hidden" value={grimoireId} />
+      <input name="goalId" type="hidden" value={goalId} />
       <input name="section" type="hidden" value={section} />
       <Button type="submit" busy={busy}>
         {label}

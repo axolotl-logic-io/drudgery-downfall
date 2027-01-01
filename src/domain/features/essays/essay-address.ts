@@ -1,8 +1,8 @@
 import type { PassageId } from "@/domain/features/passages/passage.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
 
 interface EssayAddress {
-  readonly grimoireId: GrimoireId;
+  readonly goalId: GoalId;
   readonly essayId: PassageId;
 }
 

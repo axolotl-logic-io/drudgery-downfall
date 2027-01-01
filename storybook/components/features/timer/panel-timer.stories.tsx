@@ -2,10 +2,10 @@ import type { ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
 import { stopClock, WORKING } from "#storybook/shared/timer.ts";
 import { withTimer } from "#storybook/shared/with-timer.tsx";
-import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
+import { GOAL_ID } from "@/domain/shared/ids.ts";
 import { PanelTimer } from "@/web/features/timer/panel-timer.tsx";
 
-const GRIMOIRE = GRIMOIRE_ID.parse("00000000-0000-4000-8000-000000000812");
+const GOAL = GOAL_ID.parse("00000000-0000-4000-8000-000000000812");
 
 const meta = preview.meta({
   component: PanelTimer,
@@ -13,7 +13,7 @@ const meta = preview.meta({
     layout: "centered",
   },
   args: {
-    grimoireId: GRIMOIRE,
+    goalId: GOAL,
   },
   beforeEach: stopClock,
   decorators: [

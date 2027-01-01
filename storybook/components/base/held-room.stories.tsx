@@ -5,7 +5,7 @@ import { HeldRoom } from "@/web/base/held-room.tsx";
 const meta = preview.meta({
   component: HeldRoom,
   args: {
-    children: <Notice>Saved. Your grimoire is up to date.</Notice>,
+    children: <Notice>Saved. Your goal is up to date.</Notice>,
   },
 });
 

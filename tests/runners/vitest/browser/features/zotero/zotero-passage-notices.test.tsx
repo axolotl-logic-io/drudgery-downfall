@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
-import { sampleGrimoireId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { sampleGoalId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import {
   reference,
   zoteroPassage,
@@ -12,7 +12,7 @@ import { containing } from "#tests/shared/stable/named.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
 import { ZoteroPassagePage } from "@/web/features/zotero/zotero-passage-page.tsx";
 
-const GRIMOIRE_ID = sampleGrimoireId();
+const GOAL_ID = sampleGoalId();
 const OUT_OF_DATE = new RegExp(
   [
     t("zotero.unavailable.access-ended"),
@@ -32,7 +32,7 @@ const NO_ACCESS_FOR_MEMBERS = `${t("zotero.unavailable.access-ended")} ${t("zote
 function passagePage(more: Partial<ZoteroPassage>, isOwner: boolean): JSX.Element {
   return (
     <ZoteroPassagePage
-      grimoireId={GRIMOIRE_ID}
+      goalId={GOAL_ID}
       zotero={zoteroPassage({
         references: [reference("Austen, Jane", "Emma")],
         ...more,

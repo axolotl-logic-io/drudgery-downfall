@@ -3,8 +3,11 @@ const PAGE_ADDRESS_HEADER = "x-pb-page-address";
 const SIGN_IN_PATH = "/login";
 
 const HOME_PATH = "/";
-const GRIMOIRES_PATH = "/grimoires";
-const GRIMOIRES_SEGMENT = "grimoires";
+const GOALS_PATH = "/goals";
+const GOALS_SEGMENT = "goals";
+const NEW_GOAL_SEGMENT = "new";
+const NEW_GOAL_PATH = "/goals/new";
+const REVIEW_PATH = "/review";
 const BADLANDS_PATH = "/badlands";
 const PRIORITIES_PATH = "/priorities";
 const SETTINGS_PATH = "/settings";
@@ -18,11 +21,14 @@ const SIGN_IN_DESTINATION_PARAMETER = "next";
 export {
   BADLANDS_PATH,
   CREDITS_PATH,
-  GRIMOIRES_PATH,
-  GRIMOIRES_SEGMENT,
+  GOALS_PATH,
+  GOALS_SEGMENT,
   HOME_PATH,
+  NEW_GOAL_PATH,
+  NEW_GOAL_SEGMENT,
   PAGE_ADDRESS_HEADER,
   PRIORITIES_PATH,
+  REVIEW_PATH,
   SETTINGS_PATH,
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_LINK_PATH,

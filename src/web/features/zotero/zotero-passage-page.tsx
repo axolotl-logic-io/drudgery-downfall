@@ -5,7 +5,7 @@ import { type ComponentProps, type JSX, useOptimistic, useState } from "react";
 import { syncZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
 import type { ZoteroOutcome } from "@/domain/features/zotero/zotero-setup.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { MOST_ZOTERO_OBJECTS } from "@/shared/constants/zotero.ts";
 import { Button } from "@/web/base/button.tsx";
@@ -14,6 +14,7 @@ import { Notice } from "@/web/base/form-message.tsx";
 import { LocalTime } from "@/web/base/local-time.tsx";
 import { PageWorkspace } from "@/web/base/page-workspace.tsx";
 import { SearchField } from "@/web/base/search-field.tsx";
+import { passageName } from "@/web/features/passages/item-words.ts";
 import { PassageEmpty } from "@/web/features/passages/passage-heading.tsx";
 import { ConnectProblem } from "@/web/features/zotero/connect-problem.tsx";
 import { ReconnectForm } from "@/web/features/zotero/reconnect-form.tsx";
@@ -22,11 +23,11 @@ import { ZoteroReferences } from "@/web/features/zotero/zotero-references.tsx";
 import { useAction } from "@/web/shared/use-action.ts";
 
 function SyncBar({
-  grimoireId,
+  goalId,
   zotero,
   owner,
 }: {
-  readonly grimoireId: GrimoireId;
+  readonly goalId: GoalId;
   readonly zotero: ZoteroPassage;
   readonly owner: boolean;
 }): JSX.Element {
@@ -34,7 +35,7 @@ function SyncBar({
   const { busy: syncing, start } = useAction(t("zotero.list.syncFailed"));
   const { passage } = zotero;
   function sync(): void {
-    start(() => syncZoteroPassageAction({ grimoireId, passageId: passage.id }));
+    start(() => syncZoteroPassageAction({ goalId, passageId: passage.id }));
   }
   const label: string = syncing ? t("zotero.list.syncing") : t("zotero.list.sync");
   return (
@@ -78,7 +79,7 @@ function syncProblem(
 }
 
 function PassageNotices({
-  grimoireId,
+  goalId,
   zotero,
   owner,
   outcome,
@@ -92,23 +93,19 @@ function PassageNotices({
       {problem !== undefined && <Notice>{problem}</Notice>}
       {owner === true && <ConnectProblem outcome={outcome} />}
       {reconnect === true && (
-        <ReconnectForm
-          grimoireId={grimoireId}
-          section={passage.id}
-          label={t("zotero.setup.connect")}
-        />
+        <ReconnectForm goalId={goalId} section={passage.id} label={t("zotero.setup.connect")} />
       )}
     </>
   );
 }
 
 function ZoteroPassagePage({
-  grimoireId,
+  goalId,
   zotero,
   owner,
   outcome,
 }: {
-  readonly grimoireId: GrimoireId;
+  readonly goalId: GoalId;
   readonly zotero: ZoteroPassage;
   readonly owner: boolean;
   readonly outcome?: ZoteroOutcome | undefined;
@@ -131,8 +128,8 @@ function ZoteroPassagePage({
     : t("zotero.list.emptyShared");
   return (
     <PageWorkspace inset="padded" gap={4}>
-      <SyncBar grimoireId={grimoireId} zotero={zotero} owner={owner} />
-      <PassageNotices grimoireId={grimoireId} zotero={zotero} owner={owner} outcome={outcome} />
+      <SyncBar goalId={goalId} zotero={zotero} owner={owner} />
+      <PassageNotices goalId={goalId} zotero={zotero} owner={owner} outcome={outcome} />
       <div className="flex items-center gap-2">
         <SearchField label={t("zotero.list.search")} value={search} onValueChange={setSearch} />
         {checkable === true && (
@@ -149,9 +146,9 @@ function ZoteroPassagePage({
       </div>
       {zotero.references.length === 0 && <PassageEmpty>{empty}</PassageEmpty>}
       <ZoteroReferences
-        grimoireId={grimoireId}
+        goalId={goalId}
         passageId={passage.id}
-        label={passage.name}
+        label={passageName(t, passage)}
         references={references}
         showChange={showChange}
         checkable={checkable}

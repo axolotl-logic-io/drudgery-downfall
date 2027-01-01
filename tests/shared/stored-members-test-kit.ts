@@ -2,19 +2,16 @@ import { t } from "#tests/shared/site-text.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { findUserByEmail, testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import type { Grimoire } from "@/domain/features/grimoires/grimoire.ts";
-import type { GrimoireId } from "@/domain/shared/ids.ts";
-import { answerInvitation } from "@/server/features/grimoires/invitation-answer-writes.ts";
-import {
-  type InviteResult,
-  inviteToGrimoire,
-} from "@/server/features/grimoires/invitation-writes.ts";
-import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
+import type { Goal } from "@/domain/features/goals/goal.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
+import { answerInvitation } from "@/server/features/goals/invitation-answer-writes.ts";
+import { type InviteResult, inviteToGoal } from "@/server/features/goals/invitation-writes.ts";
+import { removeFromGoal } from "@/server/features/goals/membership-writes.ts";
 
 const SITE = "http://localhost:3494";
 
-function invite(inviter: User, grimoireId: GrimoireId, email: string): Promise<InviteResult> {
-  return inviteToGrimoire(t, inviter.id, { grimoireId, email, origin: SITE }, new Date());
+function invite(inviter: User, goalId: GoalId, email: string): Promise<InviteResult> {
+  return inviteToGoal(t, inviter.id, { goalId, email, origin: SITE }, new Date());
 }
 
 async function accountOf(email: string): Promise<User> {
@@ -25,24 +22,24 @@ async function accountOf(email: string): Promise<User> {
   return user;
 }
 
-async function addInvitee(owner: User, grimoireId: GrimoireId, user: User): Promise<void> {
-  const invited = await invite(owner, grimoireId, user.email);
+async function addInvitee(owner: User, goalId: GoalId, user: User): Promise<void> {
+  const invited = await invite(owner, goalId, user.email);
   if (invited.kind !== "invited") {
     throw new Error(`Inviting answered ${invited.kind}`);
   }
 }
 
-async function addMember(owner: User, grimoireId: GrimoireId, user: User): Promise<void> {
-  await addInvitee(owner, grimoireId, user);
-  if ((await answerInvitation(user.id, grimoireId, "accept")).kind !== "saved") {
+async function addMember(owner: User, goalId: GoalId, user: User): Promise<void> {
+  await addInvitee(owner, goalId, user);
+  if ((await answerInvitation(user.id, goalId, "accept")).kind !== "saved") {
     throw new Error("The member's invitation wasn't accepted");
   }
 }
 
-async function addRemovedMember(owner: User, grimoireId: GrimoireId, user: User): Promise<void> {
-  await addMember(owner, grimoireId, user);
-  const outcome = await removeFromGrimoire(owner.id, {
-    grimoireId,
+async function addRemovedMember(owner: User, goalId: GoalId, user: User): Promise<void> {
+  await addMember(owner, goalId, user);
+  const outcome = await removeFromGoal(owner.id, {
+    goalId,
     person: user.id,
   });
   if (outcome.kind !== "saved") {
@@ -50,26 +47,26 @@ async function addRemovedMember(owner: User, grimoireId: GrimoireId, user: User)
   }
 }
 
-async function ownerWithTwoGrimoires(): Promise<{
+async function ownerWithTwoGoals(): Promise<{
   readonly owner: User;
-  readonly first: Grimoire;
-  readonly second: Grimoire;
+  readonly first: Goal;
+  readonly second: Goal;
 }> {
   const owner = await testUser();
   const data = testData(owner);
-  const [first, second] = await Promise.all([data.grimoire(), data.grimoire()]);
+  const [first, second] = await Promise.all([data.goal(), data.goal()]);
   return { owner, first, second };
 }
 
-async function sharedGrimoire(name?: string): Promise<{
+async function sharedGoal(name?: string): Promise<{
   readonly owner: User;
   readonly member: User;
-  readonly grimoire: Grimoire;
+  readonly goal: Goal;
 }> {
   const [owner, member] = await Promise.all([testUser(), testUser()]);
-  const grimoire = await testData(owner).grimoire(name);
-  await addMember(owner, grimoire.id, member);
-  return { owner, member, grimoire };
+  const goal = await testData(owner).goal(name);
+  await addMember(owner, goal.id, member);
+  return { owner, member, goal };
 }
 
 export {
@@ -78,6 +75,6 @@ export {
   addMember,
   addRemovedMember,
   invite,
-  ownerWithTwoGrimoires,
-  sharedGrimoire,
+  ownerWithTwoGoals,
+  sharedGoal,
 };

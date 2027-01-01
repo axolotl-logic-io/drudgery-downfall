@@ -30,7 +30,7 @@ function VitalLabel({
   return (
     <span
       className={mergeClasses(
-        "flex items-center gap-2 font-heading text-grimoire-title whitespace-nowrap",
+        "flex items-center gap-2 font-heading text-goal-title whitespace-nowrap",
         compact && "@max-fight-progress:gap-1 @max-fight-progress:text-sm",
       )}
     >

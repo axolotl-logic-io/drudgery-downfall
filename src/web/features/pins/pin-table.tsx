@@ -20,6 +20,7 @@ interface PinTableRow<Id extends string> {
   readonly href?: Route | undefined;
   readonly dialog?: ReactNode;
   readonly marks?: ReactNode;
+  readonly note?: string | undefined;
   readonly shows?: string | undefined;
   readonly pinnable?: boolean | undefined;
 }
@@ -51,7 +52,7 @@ function PinTable<Id extends string>({
         </tr>
       </thead>
       <tbody>
-        {rows.map(({ id, name, glyph, type, href, dialog, marks, shows, pinnable }) => {
+        {rows.map(({ id, name, glyph, type, href, dialog, marks, note, shows, pinnable }) => {
           const isPinned = pinned.has(id);
           let title = <span className={mergeClasses(NAME, "wrap-anywhere")}>{name}</span>;
           if (href !== undefined) {
@@ -83,6 +84,9 @@ function PinTable<Id extends string>({
                         {title}
                         {marks}
                       </span>
+                    )}
+                    {note !== undefined && (
+                      <span className="line-clamp-2 text-sm wrap-anywhere">{note}</span>
                     )}
                     {shows !== undefined && (
                       <span className="block pb-1.5 text-sm text-muted">{shows}</span>

@@ -1,11 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import {
-  addInvitee,
-  addRemovedMember,
-  sharedGrimoire,
-} from "#tests/shared/stored-members-test-kit.ts";
+import { addInvitee, addRemovedMember, sharedGoal } from "#tests/shared/stored-members-test-kit.ts";
 import { testData, writeAndReadPassage } from "#tests/shared/test-database/data-test-kit.ts";
 import { readTasksNow, startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
@@ -15,16 +11,16 @@ import { savedChange, threeTasks } from "./task-changes-test-kit.ts";
 
 describe("splitting a task", () => {
   test("puts its parts in its place, for the people who can change its passage", async () => {
-    const { owner, member, grimoire } = await sharedGrimoire();
+    const { owner, member, goal } = await sharedGoal();
     const [pending, removed] = await Promise.all([testUser(), testUser()]);
-    await addInvitee(owner, grimoire.id, pending);
-    await addRemovedMember(owner, grimoire.id, removed);
-    const { tasks } = await startingPassages(owner.id, grimoire.id);
-    const passageId = tasks.id;
+    await addInvitee(owner, goal.id, pending);
+    await addRemovedMember(owner, goal.id, removed);
+    const { habits } = await startingPassages(owner.id, goal.id);
+    const passageId = habits.id;
     const data = testData(owner);
-    const mix = await data.task(grimoire, "Mix");
-    const shop = await data.task(grimoire, "Shop for flour and yeast", "weekly");
-    const bake = await data.task(grimoire, "Bake");
+    const mix = await data.task(goal, "Mix", "daily");
+    const shop = await data.task(goal, "Shop for flour and yeast", "weekly");
+    const bake = await data.task(goal, "Bake", "daily");
     const split = {
       kind: "split" as const,
       id: shop.id,
@@ -32,13 +28,13 @@ describe("splitting a task", () => {
     };
     const outsiders = await Promise.all(
       [pending, removed].map((outsider) =>
-        writeAndReadPassage(outsider.id, grimoire.id, passageId, split),
+        writeAndReadPassage(outsider.id, goal.id, passageId, split),
       ),
     );
 
     expect(outsiders.map(({ kind }) => kind)).toStrictEqual(["missing", "missing"]);
 
-    const saved = await writeAndReadPassage(member.id, grimoire.id, passageId, split);
+    const saved = await writeAndReadPassage(member.id, goal.id, passageId, split);
 
     expect(saved.passage?.tasks).toMatchObject([
       { id: mix.id, text: "Mix" },
@@ -48,11 +44,11 @@ describe("splitting a task", () => {
       { id: bake.id, text: "Bake" },
     ]);
     await expect(tasksOf({ id: passageId })).resolves.toMatchObject([
-      { recurringSince: null },
+      { cadence: "daily" },
       { recurringSince: expect.any(Date) },
       { recurringSince: expect.any(Date) },
       { recurringSince: expect.any(Date) },
-      { recurringSince: null },
+      { cadence: "daily" },
     ]);
     expect((await readExperience(member.id)).counts.adding).toBe(2);
   });
@@ -70,7 +66,7 @@ describe("splitting into a text that is taken", () => {
       text: "Bake",
       checkedOff: false,
     });
-    await expect(readTasksNow(owner.id, kit.grimoire.id, kit.passageId)).resolves.toStrictEqual([
+    await expect(readTasksNow(owner.id, kit.goal.id, kit.passageId)).resolves.toStrictEqual([
       mix,
       proof,
       bake,
@@ -101,7 +97,7 @@ describe("undoing a split", () => {
   test("gives the task its text back and removes the other parts", async () => {
     const kit = await threeTasks();
     const { owner, mix } = kit;
-    const before = await readTasksNow(owner.id, kit.grimoire.id, kit.passageId);
+    const before = await readTasksNow(owner.id, kit.goal.id, kit.passageId);
     const split = await savedChange(kit, {
       kind: "split",
       id: mix.id,
@@ -141,7 +137,7 @@ describe("undoing a split", () => {
       text: "mix",
       checkedOff: false,
     });
-    await expect(readTasksNow(kit.owner.id, kit.grimoire.id, kit.passageId)).resolves.toStrictEqual(
+    await expect(readTasksNow(kit.owner.id, kit.goal.id, kit.passageId)).resolves.toStrictEqual(
       tasks,
     );
   });
@@ -186,7 +182,7 @@ describe("undoing a split", () => {
     await expect(kit.change({ kind: "undo", version: split.version })).resolves.toStrictEqual({
       kind: "unchanged",
     });
-    await expect(readTasksNow(kit.owner.id, kit.grimoire.id, kit.passageId)).resolves.toStrictEqual(
+    await expect(readTasksNow(kit.owner.id, kit.goal.id, kit.passageId)).resolves.toStrictEqual(
       tasks,
     );
   });

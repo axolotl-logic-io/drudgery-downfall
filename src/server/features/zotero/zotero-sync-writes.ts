@@ -12,7 +12,7 @@ import { passageNameOf } from "@/server/features/zotero/zotero-values.ts";
 import { lockOwnedZoteroPassage } from "@/server/features/zotero/zotero-write-locks.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
-import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
+import type { PassageAddress } from "@/server/shared/db/goal-write-lock.ts";
 import {
   passageOwnedBy,
   zoteroConnectionOwnedBy,
@@ -54,14 +54,14 @@ interface FoundCollection {
 
 function beginZoteroSync(
   owner: UserId,
-  { grimoireId, passageId }: PassageAddress,
+  { goalId, passageId }: PassageAddress,
 ): Promise<HeldPassage | "missing" | "already-syncing"> {
   return writeTransaction(
     "beginZoteroSync",
     async (tx) => {
       const its = and(
         eq(zoteroPassages.passageId, passageId),
-        eq(zoteroPassages.grimoireId, grimoireId),
+        eq(zoteroPassages.goalId, goalId),
         zoteroPassageOwnedBy(owner),
       );
       const [held] = await tx
@@ -88,7 +88,7 @@ function beginZoteroSync(
         .select(SEALED_CONNECTION_FIELDS)
         .from(zoteroConnections)
         .where(zoteroConnectionOwnedBy(owner));
-      return { grimoireId, passageId, ...held, connection };
+      return { goalId, passageId, ...held, connection };
     },
     owner,
   );
@@ -96,7 +96,7 @@ function beginZoteroSync(
 
 async function failZoteroSync(
   owner: UserId,
-  { grimoireId, passageId, heldSince }: HeldPassage,
+  { goalId, passageId, heldSince }: HeldPassage,
   problem: SyncProblem,
 ): Promise<void> {
   await writeTransaction(
@@ -118,7 +118,7 @@ async function failZoteroSync(
         ),
     owner,
   );
-  expireReads({ grimoires: [grimoireId] });
+  expireReads({ goals: [goalId] });
 }
 
 function savedReferences(
@@ -131,7 +131,7 @@ function savedReferences(
   const passage = tx
     .select({
       id: sql`${zoteroPassages.passageId}`.as("id"),
-      grimoireId: zoteroPassages.grimoireId,
+      goalId: zoteroPassages.goalId,
       reordered: zoteroPassages.reordered,
     })
     .from(zoteroPassages)
@@ -168,11 +168,11 @@ function savedReferences(
 function renamed(
   tx: Transaction,
   owner: UserId,
-  { grimoireId, passageId }: HeldPassage,
+  { goalId, passageId }: HeldPassage,
   collectionName: string,
 ): SQL {
   const name = passageNameOf(collectionName);
-  const conflict = nameConflict(tx, grimoireId, name, passageId);
+  const conflict = nameConflict(tx, goalId, name, passageId);
   const update = tx
     .update(passages)
     .set({ name })
@@ -185,7 +185,7 @@ function finishZoteroSync(
   held: HeldPassage,
   { collectionName, items, itemsVersion, syncedAt }: FoundCollection,
 ): Promise<WriteResult<"missing" | "already-syncing">> {
-  const changed = { grimoires: [held.grimoireId] };
+  const changed = { goals: [held.goalId] };
   return saveChange(
     { name: "finishZoteroSync", user: owner, changed },
     async (tx): Promise<WriteResult<"missing" | "already-syncing">> => {

@@ -11,7 +11,7 @@ import { GLUTTON } from "#tests/shared/fight-view-test-kit.ts";
 import { MAX_HEALTH } from "@/data/features/health/health.ts";
 
 describe("activity replay", () => {
-  test("applies damage when each grimoire reaches midnight in its time zone", () => {
+  test("applies damage when each goal reaches midnight in its time zone", () => {
     const tasks = [daily("Floss"), daily("Conjugate", { timeZone: "Asia/Tokyo" })];
     const fights = [sampleFight(SINCE)];
     const before = sampleActivity({

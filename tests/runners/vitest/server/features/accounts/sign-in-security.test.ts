@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { afterTasksDone } from "#tests/runners/vitest/server/shared/after-test-kit.ts";
 import { testClientAddress } from "#tests/runners/vitest/server/shared/client-address-test-kit.ts";
-import { emailedInvitationToken } from "#tests/runners/vitest/server/shared/grimoire-members-test-kit.ts";
+import { emailedInvitationToken } from "#tests/runners/vitest/server/shared/goal-members-test-kit.ts";
 import { expectRedirect } from "#tests/runners/vitest/server/shared/navigation-test-kit.ts";
 import { sessionCookies, signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import {
@@ -11,7 +11,7 @@ import {
 } from "#tests/runners/vitest/server/shared/sign-in-link-test-kit.ts";
 import { statementsOf } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import { ownerWithTwoGrimoires } from "#tests/shared/stored-members-test-kit.ts";
+import { ownerWithTwoGoals } from "#tests/shared/stored-members-test-kit.ts";
 import {
   findUserByEmail,
   testAddress,
@@ -25,13 +25,10 @@ import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { SESSION_COOKIE_NAME } from "@/server/features/accounts/session-cookie.ts";
 import { requestSignInLink } from "@/server/features/accounts/sign-in-links.ts";
 import { checkUserName } from "@/server/features/accounts/user-name.ts";
-import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
+import { getGoal } from "@/server/features/goals/goal-reads.ts";
 import { hexSha256 } from "@/server/shared/crypto.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import {
-  grimoireInvitations,
-  grimoireMembers,
-} from "@/server/shared/db/tables/grimoire-members.ts";
+import { goalInvitations, goalMembers } from "@/server/shared/db/tables/goal-members.ts";
 import { sessions, verifications } from "@/server/shared/db/tables/sessions.ts";
 import { HOME_PATH, SIGN_IN_LINK_PATH } from "@/shared/constants/routes.ts";
 
@@ -130,28 +127,28 @@ describe("a sign-in link", () => {
 
 describe("an invitation's link", () => {
   test("that has expired neither signs in nor joins, and the invitation stays pending", async () => {
-    const { owner, first } = await ownerWithTwoGrimoires();
+    const { owner, first } = await ownerWithTwoGoals();
     const user = await testUser();
     const token = await emailedInvitationToken(owner, first.id, user.email);
     await getDb()
-      .update(grimoireInvitations)
+      .update(goalInvitations)
       .set({ linkExpiresAt: LONG_AGO })
-      .where(eq(grimoireInvitations.tokenHash, hexSha256(token)));
+      .where(eq(goalInvitations.tokenHash, hexSha256(token)));
 
     await expectRefused(token);
 
     await expect(currentUser()).resolves.toBeUndefined();
-    await expect(getGrimoire(user.id, first.id)).resolves.toBeUndefined();
+    await expect(getGoal(user.id, first.id)).resolves.toBeUndefined();
     await expect(
       getDb()
-        .select({ grimoireId: grimoireInvitations.grimoireId })
-        .from(grimoireInvitations)
-        .where(eq(grimoireInvitations.inviteeId, user.id)),
-    ).resolves.toStrictEqual([{ grimoireId: first.id }]);
+        .select({ goalId: goalInvitations.goalId })
+        .from(goalInvitations)
+        .where(eq(goalInvitations.inviteeId, user.id)),
+    ).resolves.toStrictEqual([{ goalId: first.id }]);
   });
 
   test("used twice at once joins and signs in once", async () => {
-    const { owner, first } = await ownerWithTwoGrimoires();
+    const { owner, first } = await ownerWithTwoGoals();
     const user = await testUser();
     const token = await emailedInvitationToken(owner, first.id, user.email);
 
@@ -159,14 +156,14 @@ describe("an invitation's link", () => {
     await expect(sessionsOf(user)).resolves.toHaveLength(1);
     await expect(
       getDb()
-        .select({ userId: grimoireMembers.userId })
-        .from(grimoireMembers)
-        .where(eq(grimoireMembers.grimoireId, first.id)),
+        .select({ userId: goalMembers.userId })
+        .from(goalMembers)
+        .where(eq(goalMembers.goalId, first.id)),
     ).resolves.toStrictEqual([{ userId: user.id }]);
   });
 
   test("continued without a name stays unused, and nothing of the sign-up is saved", async () => {
-    const { owner, first } = await ownerWithTwoGrimoires();
+    const { owner, first } = await ownerWithTwoGoals();
     const email = testAddress();
     const token = await emailedInvitationToken(owner, first.id, email);
     const invited = await findUserByEmail(email);
@@ -178,7 +175,7 @@ describe("an invitation's link", () => {
     await expect(currentUser()).resolves.toBeUndefined();
     await expect(authenticateEmailedLink(token, DETAILS, new Date())).resolves.toMatchObject({
       kind: "authenticated",
-      grimoireId: first.id,
+      goalId: first.id,
     });
   });
 });

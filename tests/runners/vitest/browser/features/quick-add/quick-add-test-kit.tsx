@@ -1,26 +1,28 @@
 import type { ComponentProps, JSX } from "react";
-import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
+import { FOX_GOAL } from "#tests/runners/vitest/browser/shared/goal-samples.ts";
 import { quickAdd } from "#tests/runners/vitest/browser/shared/parts/quick-add/browser.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
-import type { QuickAddGrimoire } from "@/domain/features/quick-add/quick-add.ts";
-import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
+import type { QuickAddGoal } from "@/domain/features/quick-add/quick-add.ts";
+import { GOAL_ID } from "@/domain/shared/ids.ts";
 import { QuickAdd } from "@/web/features/quick-add/quick-add.tsx";
 import { PageHeader, SiteLinks } from "@/web/features/site/page-header.tsx";
 import { SitePanel } from "@/web/features/site/site-panel.tsx";
 
-const PLANS_ID = PASSAGE_ID.parse("6b778253-0b8a-4c2f-9072-3768bccb3e56");
-const SKETCHES_ID = PASSAGE_ID.parse("ddd24b82-23a2-4b82-80c5-886b70093227");
-const STUDIO_ID = PASSAGE_ID.parse("0b1f6f0e-5d0c-4b7e-9a53-2f1f6f3f7a11");
-const PASSAGES: QuickAddGrimoire["passages"] = [
-  { id: PLANS_ID, name: "Plans", type: "task" },
-  { id: SKETCHES_ID, name: "Sketches", type: "tally" },
+const TASKS_ID = PASSAGE_ID.parse("6b778253-0b8a-4c2f-9072-3768bccb3e56");
+const TALLIES_ID = PASSAGE_ID.parse("ddd24b82-23a2-4b82-80c5-886b70093227");
+const HABITS_ID = PASSAGE_ID.parse("0b1f6f0e-5d0c-4b7e-9a53-2f1f6f3f7a11");
+const PASSAGES: QuickAddGoal["passages"] = [
+  { id: HABITS_ID, name: null, type: "habit" },
+  { id: TASKS_ID, name: null, type: "task" },
+  { id: TALLIES_ID, name: null, type: "tally" },
 ];
 
-const OTHER_GRIMOIRE: QuickAddGrimoire = {
-  id: GRIMOIRE_ID.parse("22222222-2222-4222-8222-222222222222"),
+const OTHER_GOAL: QuickAddGoal = {
+  id: GOAL_ID.parse("22222222-2222-4222-8222-222222222222"),
   name: "Kiln",
   passages: PASSAGES,
+  labels: [],
   sharing: { kind: "private" },
 };
 
@@ -31,26 +33,27 @@ type QuickAddResult = Awaited<ReturnType<QuickAddInputs["saveAction"]>>;
 const UNDOABLE = {
   kind: "saved",
   historyRequest: {
-    grimoireId: FOX_GRIMOIRE.id,
-    passageId: PLANS_ID,
+    goalId: FOX_GOAL.id,
+    passageId: TASKS_ID,
     change: { kind: "undo", version: 3 },
   },
 } as const;
 
-const OFFERED: readonly QuickAddGrimoire[] = [
-  OTHER_GRIMOIRE,
+const OFFERED: readonly QuickAddGoal[] = [
+  OTHER_GOAL,
   {
-    id: FOX_GRIMOIRE.id,
-    name: FOX_GRIMOIRE.name,
-    sharing: FOX_GRIMOIRE.sharing,
+    id: FOX_GOAL.id,
+    name: FOX_GOAL.name,
+    sharing: FOX_GOAL.sharing,
     passages: PASSAGES,
+    labels: [],
   },
 ];
 
 function quickAddHeader({
   loadAction = async (): Promise<QuickAddOffer> => ({
     kind: "saved",
-    grimoires: OFFERED,
+    goals: OFFERED,
   }),
   saveAction = (): never => {
     throw new Error("Give this test a saveAction");
@@ -66,4 +69,4 @@ async function openQuickAdd(inputs: Partial<QuickAddInputs> = {}): Promise<void>
 }
 
 export type { QuickAddInputs, QuickAddResult };
-export { OTHER_GRIMOIRE, openQuickAdd, PLANS_ID, SKETCHES_ID, STUDIO_ID, UNDOABLE };
+export { HABITS_ID, OTHER_GOAL, openQuickAdd, TALLIES_ID, TASKS_ID, UNDOABLE };

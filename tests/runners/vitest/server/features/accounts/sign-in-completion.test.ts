@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
-import { emailedInvitationToken } from "#tests/runners/vitest/server/shared/grimoire-members-test-kit.ts";
+import { emailedInvitationToken } from "#tests/runners/vitest/server/shared/goal-members-test-kit.ts";
 import {
   tagsExpiredBy,
   tagsKeptBy,
@@ -11,12 +11,12 @@ import {
 } from "#tests/runners/vitest/server/shared/sign-in-link-test-kit.ts";
 import { failStatements } from "#tests/runners/vitest/server/shared/statement-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { accountOf, invite, ownerWithTwoGrimoires } from "#tests/shared/stored-members-test-kit.ts";
+import { accountOf, invite, ownerWithTwoGoals } from "#tests/shared/stored-members-test-kit.ts";
 import { testAddress } from "#tests/shared/test-database/user-test-kit.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { authenticateEmailedLink } from "@/server/features/accounts/authenticate-emailed-link.ts";
 import { checkUserName } from "@/server/features/accounts/user-name.ts";
-import { getGrimoire } from "@/server/features/grimoires/grimoire-reads.ts";
+import { getGoal } from "@/server/features/goals/goal-reads.ts";
 import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts";
 
 const SAVE_SESSION = /^insert into "sessions"/u;
@@ -24,7 +24,7 @@ const NAME = "Mabel";
 const DETAILS = { name: checkUserName(NAME), timeZone: "America/Chicago" };
 
 test("continuing from an invitation's link saves the new user's name and time zone", async () => {
-  const { owner, first } = await ownerWithTwoGrimoires();
+  const { owner, first } = await ownerWithTwoGoals();
   const address = testAddress();
   const token = await emailedInvitationToken(owner, first.id, address);
 
@@ -39,14 +39,14 @@ test("continuing from an invitation's link saves the new user's name and time zo
 });
 
 describe("continuing from a sign-in link", () => {
-  test("expires the account and the grimoires that show the user only at sign-up", async () => {
-    const { owner, first, second } = await ownerWithTwoGrimoires();
+  test("expires the account and the goals that show the user only at sign-up", async () => {
+    const { owner, first, second } = await ownerWithTwoGoals();
     const address = testAddress();
     await invite(owner, first.id, address);
     const invited = await accountOf(address);
     const account = await tagsKeptBy(() => readCurrentTimer(invited.id));
-    const shown = await tagsKeptBy(() => getGrimoire(owner.id, first.id));
-    const other = await tagsKeptBy(() => getGrimoire(owner.id, second.id));
+    const shown = await tagsKeptBy(() => getGoal(owner.id, first.id));
+    const other = await tagsKeptBy(() => getGoal(owner.id, second.id));
     const signUp = await tagsExpiredBy(async () =>
       authenticateEmailedLink(await emailedLoginToken(address), DETAILS, new Date()),
     );
@@ -63,7 +63,7 @@ describe("continuing from a sign-in link", () => {
   });
 
   test("completes the sign-up even when the session can't be saved, and says so", async () => {
-    const { owner, first } = await ownerWithTwoGrimoires();
+    const { owner, first } = await ownerWithTwoGoals();
     const address = testAddress();
     await invite(owner, first.id, address);
     const token = await emailedLoginToken(address);

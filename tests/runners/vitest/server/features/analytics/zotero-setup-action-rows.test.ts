@@ -7,15 +7,11 @@ import {
   forgetSessionCookie,
   signIn,
 } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
-import { savedPassage } from "#tests/shared/test-database/data-test-kit.ts";
+import { testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { readPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { steerZotero } from "#tests/shared/zotero/fake-zotero-test-kit.ts";
-import {
-  bookBib,
-  type ZoteroGrimoire,
-  zoteroGrimoire,
-} from "#tests/shared/zotero/zotero-test-kit.ts";
+import { bookBib, type ZoteroGoal, zoteroGoal } from "#tests/shared/zotero/zotero-test-kit.ts";
 import {
   connectZoteroAction,
   createZoteroPassageAction,
@@ -40,18 +36,15 @@ import {
 
 type Fields = Readonly<Record<string, string>>;
 
-async function list(): Promise<ZoteroGrimoire> {
-  const grimoire = await zoteroGrimoire(await testUser(), {
+async function list(): Promise<ZoteroGoal> {
+  const goal = await zoteroGoal(await testUser(), {
     items: [{ bib: bookBib("Austen, Jane", `${MARK} One`) }],
     collection: MARK,
   });
-  await savedPassage(grimoire.owner.id, grimoire.grimoireId, {
-    type: "task",
-    name: `${MARK} taken`,
-  });
-  await signIn(grimoire.owner);
+  await testEssay(goal.owner.id, goal.goalId, `${MARK} taken`);
+  await signIn(goal.owner);
   spyOnErrorLog();
-  return grimoire;
+  return goal;
 }
 
 const FORMS = {
@@ -64,14 +57,11 @@ const FORMS = {
 
 type FormAction = keyof typeof FORMS & ActionName;
 
-function fieldsOf(
-  action: FormAction,
-  { grimoireId, passageId, collectionKey }: ZoteroGrimoire,
-): Fields {
+function fieldsOf(action: FormAction, { goalId, passageId, collectionKey }: ZoteroGoal): Fields {
   return {
-    "zotero.connect": { grimoireId, section: "zotero" },
-    "zotero.add-list": { grimoireId, collectionKey },
-    "zotero.change-list": { grimoireId, passageId, name: `${MARK} new` },
+    "zotero.connect": { goalId, section: "zotero" },
+    "zotero.add-list": { goalId, collectionKey },
+    "zotero.change-list": { goalId, passageId, name: `${MARK} new` },
   }[action];
 }
 
@@ -89,7 +79,7 @@ const NO_CHANGE: Fields = {};
 const CASES: readonly (readonly [
   action: FormAction,
   expected: Pick<Expected, "outcome" | "reason">,
-  change: (list: ZoteroGrimoire) => Fields | Promise<Fields>,
+  change: (list: ZoteroGoal) => Fields | Promise<Fields>,
 ])[] = [
   ["zotero.connect", saved("zotero.connect"), (): Fields => NO_CHANGE],
   [
@@ -188,14 +178,14 @@ const CASES: readonly (readonly [
 describe("a Zotero form", () => {
   test.for(CASES)("%s records $1.outcome $1.reason", async ([action, expected, change]) => {
     const here = await list();
-    const { owner, grimoireId } = here;
+    const { owner, goalId } = here;
     const form = formOf({
       ...fieldsOf(action, here),
       ...(await change(here)),
     });
     const row = await rowOf(owner.id, () => FORMS[action](form));
 
-    expect(row).toMatchObject({ ...expected, action, grimoireId });
+    expect(row).toMatchObject({ ...expected, action, goalId });
   });
 
   test("records that the site has no Zotero client", async () => {
@@ -215,16 +205,16 @@ describe("a Zotero form", () => {
 
   test("records which passage an added list became, and which one changed", async () => {
     const here = await list();
-    const { owner, grimoireId, passageId, username } = here;
+    const { owner, goalId, passageId, username } = here;
     const collectionKey = await steerZotero(username, {
       kind: "add-collection",
       name: `${MARK} later`,
     });
     await settled(() =>
-      createZoteroPassageAction({ kind: "idle" }, formOf({ grimoireId, collectionKey })),
+      createZoteroPassageAction({ kind: "idle" }, formOf({ goalId, collectionKey })),
     );
     await saveZoteroPassageSettingsAction(formOf(fieldsOf("zotero.change-list", here)));
-    const passages = await readPassages(owner.id, grimoireId);
+    const passages = await readPassages(owner.id, goalId);
     const added = passages.find(({ name }) => name === `${MARK} later`);
 
     expect(added).toBeDefined();
@@ -238,7 +228,7 @@ describe("a Zotero form", () => {
     "%s records a failure and a stranger's try, and no row for someone who is signed out",
     async (action) => {
       const here = await list();
-      const { owner, grimoireId } = here;
+      const { owner, goalId } = here;
       const form = formOf(fieldsOf(action, here));
       await failNextWrite();
       await settled(() => FORMS[action](form));
@@ -251,12 +241,10 @@ describe("a Zotero form", () => {
 
       await expect(rowOf(stranger.id, () => FORMS[action](form))).resolves.toMatchObject({
         ...refused(action, "missing"),
-        grimoireId: null,
+        goalId: null,
         passageId: null,
       });
-      await expect(actionRows(owner.id)).resolves.toMatchObject([
-        { ...failed(action), grimoireId },
-      ]);
+      await expect(actionRows(owner.id)).resolves.toMatchObject([{ ...failed(action), goalId }]);
       expect(signedOut).toBeGreaterThan(before);
     },
   );
@@ -271,7 +259,7 @@ describe(disconnectZoteroAction, () => {
 
     await expect(actionRows(owner.id)).resolves.toMatchObject([
       failed("zotero.disconnect"),
-      { ...saved("zotero.disconnect"), grimoireId: null, passageId: null },
+      { ...saved("zotero.disconnect"), goalId: null, passageId: null },
     ]);
   });
 

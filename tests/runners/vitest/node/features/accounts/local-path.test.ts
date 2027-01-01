@@ -6,14 +6,14 @@ import {
 } from "@/server/features/accounts/local-path.ts";
 import { PAGE_ADDRESS_HEADER, SIGN_IN_LINK_PATH, SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 
-const GRIMOIRE_PATH = "/grimoires/7b0e1a52-3c5d-4f0e-9a63-1d2f8f6c9b10";
+const GOAL_PATH = "/goals/7b0e1a52-3c5d-4f0e-9a63-1d2f8f6c9b10";
 
 function destinationOf(address: string): string | undefined {
   return requestedDestination(new Headers({ [PAGE_ADDRESS_HEADER]: address }));
 }
 
 describe("a destination after signing in", () => {
-  test.for(["/grimoires", GRIMOIRE_PATH, "/settings", "/no-such-page", "/logins", "/apiary"])(
+  test.for(["/goals", GOAL_PATH, "/settings", "/no-such-page", "/logins", "/apiary"])(
     "can be the page %s",
     (path) => {
       expect(localPath(path)).toBe(path);
@@ -23,24 +23,24 @@ describe("a destination after signing in", () => {
 
   test.for([
     { kind: "protocol-relative", value: "//evil.example" },
-    { kind: "protocol-relative after a page", value: "/grimoires//evil" },
+    { kind: "protocol-relative after a page", value: "/goals//evil" },
     { kind: "backslash", value: String.raw`/\evil.example` },
-    { kind: "backslash after a page", value: String.raw`/grimoires\evil` },
+    { kind: "backslash after a page", value: String.raw`/goals\evil` },
     { kind: "encoded slash", value: "/%2Fevil.example" },
     { kind: "encoded backslash", value: "/%5Cevil.example" },
     { kind: "encoded dot segment", value: "/%2e%2e/login" },
     {
       kind: "encoded dot segment and slash",
-      value: "/grimoires/%2e%2e%2Fevil",
+      value: "/goals/%2e%2e%2Fevil",
     },
     { kind: "encoded scheme", value: "/%68ttps:evil.example" },
-    { kind: "dot segment", value: "/grimoires/../login" },
-    { kind: "absolute", value: "https://evil.example/grimoires" },
+    { kind: "dot segment", value: "/goals/../login" },
+    { kind: "absolute", value: "https://evil.example/goals" },
     { kind: "script", value: "javascript:alert(1)" },
-    { kind: "relative", value: "grimoires" },
-    { kind: "line break", value: "/grimoires\n" },
+    { kind: "relative", value: "goals" },
+    { kind: "line break", value: "/goals\n" },
     { kind: "tab", value: "/\t/evil.example" },
-    { kind: "fragment", value: "/grimoires#top" },
+    { kind: "fragment", value: "/goals#top" },
     { kind: "sign-in", value: "/login" },
     { kind: "sign-in link", value: "/login/link" },
     { kind: "sign-up", value: "/signup" },
@@ -54,15 +54,12 @@ describe("a destination after signing in", () => {
     ).toBeUndefined();
   });
 
-  test.for([undefined, null, ["/grimoires"], new File([], "/grimoires")])(
-    "can't be %o",
-    (value) => {
-      expect(localPath(value)).toBeUndefined();
-    },
-  );
+  test.for([undefined, null, ["/goals"], new File([], "/goals")])("can't be %o", (value) => {
+    expect(localPath(value)).toBeUndefined();
+  });
 
   test("is the page alone, without its query", () => {
-    expect(destinationOf(`${GRIMOIRE_PATH}?token=secret`)).toBe(GRIMOIRE_PATH);
+    expect(destinationOf(`${GOAL_PATH}?token=secret`)).toBe(GOAL_PATH);
   });
 
   test("is the one that the sign-in page already carries", () => {
@@ -71,7 +68,7 @@ describe("a destination after signing in", () => {
 
   test.for([
     "/login",
-    `${SIGN_IN_PATH}?next=%2Fsettings&next=%2Fgrimoires`,
+    `${SIGN_IN_PATH}?next=%2Fsettings&next=%2Fgoals`,
     "/login/link?token=secret",
     `${SIGN_IN_LINK_PATH}?token=secret&next=%2Fsettings`,
     "/signup?next=%2Fsettings",
@@ -86,7 +83,7 @@ describe("a destination after signing in", () => {
 
 describe("the sign-in page's address", () => {
   test("carries the destination", () => {
-    expect(signInPath(GRIMOIRE_PATH)).toBe(`/login?next=${encodeURIComponent(GRIMOIRE_PATH)}`);
+    expect(signInPath(GOAL_PATH)).toBe(`/login?next=${encodeURIComponent(GOAL_PATH)}`);
   });
 
   test("is bare without one", () => {

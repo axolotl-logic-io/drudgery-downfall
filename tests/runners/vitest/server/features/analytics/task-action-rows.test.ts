@@ -2,11 +2,12 @@ import { describe, expect, test } from "vitest";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { sentRequest } from "#tests/shared/sent-request.ts";
+import { onceA } from "#tests/shared/test-database/data-test-kit.ts";
 import { aMinuteAgo } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
-import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
+import { changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import {
   actionRows,
@@ -96,19 +97,19 @@ const CHANGES: readonly (readonly [
   [
     "move, at the place that it left",
     saved("task.move"),
-    ({ first, ideas }): object => ({
+    ({ first, habits }): object => ({
       kind: "move",
       id: first.id,
-      destination: ideas,
+      destination: habits,
     }),
   ],
   [
     "move of a task that is gone",
     refused("task.move", "missing"),
-    ({ ideas }): object => ({
+    ({ habits }): object => ({
       kind: "move",
       id: crypto.randomUUID(),
-      destination: ideas,
+      destination: habits,
     }),
   ],
   [
@@ -137,20 +138,20 @@ const CHANGES: readonly (readonly [
 describe(changeTaskAction, () => {
   test.for(CHANGES)("records the %s", async ([, expected, change]) => {
     const here = await page();
-    const { owner, grimoireId, passageId } = here;
+    const { owner, goalId, passageId } = here;
     await signIn(owner);
 
     await expect(
       rowOf(owner.id, () =>
-        changeTaskAction(sentRequest({ grimoireId, passageId, change: change(here) })),
+        changeTaskAction(sentRequest({ goalId, passageId, change: change(here) })),
       ),
-    ).resolves.toMatchObject({ ...expected, grimoireId, passageId, count: 1 });
+    ).resolves.toMatchObject({ ...expected, goalId, passageId, count: 1 });
   });
 
   test("records the undo of a check-off", async () => {
-    const { owner, grimoireId, passageId, first } = await page();
+    const { owner, goalId, passageId, first } = await page();
     const { id } = first;
-    await writePassageContents(owner.id, grimoireId, passageId, {
+    await writePassageContents(owner.id, goalId, passageId, {
       kind: "check",
       id,
       checkedOff: true,
@@ -160,7 +161,7 @@ describe(changeTaskAction, () => {
     await expect(
       rowOf(owner.id, () =>
         changeTaskAction({
-          grimoireId,
+          goalId,
           passageId,
           change: { kind: "check", id, checkedOff: false },
         }),
@@ -168,69 +169,69 @@ describe(changeTaskAction, () => {
     ).resolves.toMatchObject(saved("task.undo-check-off"));
   });
 
-  test("records a cadence that a tally can't have, and an inactive grimoire", async () => {
-    const { owner, grimoireId, passageId, counts } = await page();
+  test("records an aim that a tally can't have, and an inactive goal", async () => {
+    const { owner, goalId, habits, counts } = await page();
     await signIn(owner);
-    const change = { kind: "add", text: `${MARK} walk`, cadence: "daily" };
-    await changeTaskAction(sentRequest({ grimoireId, passageId: counts, change }));
-    await changeGrimoireStatus(owner.id, grimoireId, "deleted");
-    await changeTaskAction(sentRequest({ grimoireId, passageId, change }));
+    const change = { kind: "add", text: `${MARK} walk`, schedule: onceA("daily") } as const;
+    await changeTaskAction({ goalId, passageId: counts, change });
+    await changeGoalStatus(owner.id, goalId, "deleted");
+    await changeTaskAction({ goalId, passageId: habits, change });
 
     await expect(actionRows(owner.id)).resolves.toMatchObject([
       { ...refused("task.add", "invalid-input"), passageId: counts },
-      { ...refused("task.add", "inactive"), passageId },
+      { ...refused("task.add", "inactive"), passageId: habits },
     ]);
   });
 
   test("records a stranger's try on the stranger's account, without the place", async () => {
-    const { owner, grimoireId, passageId, first } = await page();
+    const { owner, goalId, passageId, first } = await page();
     const stranger = await testUser();
     await signIn(stranger);
 
     await expect(
       rowOf(stranger.id, () =>
         changeTaskAction({
-          grimoireId,
+          goalId,
           passageId,
           change: { kind: "remove", id: first.id },
         }),
       ),
     ).resolves.toMatchObject({
       ...refused("task.remove", "missing"),
-      grimoireId: null,
+      goalId: null,
       passageId: null,
     });
     await expect(actionRows(owner.id)).resolves.toStrictEqual([]);
   });
 
   test("records a failure", async () => {
-    const { owner, grimoireId, passageId, first } = await page();
+    const { owner, goalId, passageId, first } = await page();
     await signIn(owner);
     await failNextWrite();
 
     await expect(
       rowOf(owner.id, () =>
         changeTaskAction({
-          grimoireId,
+          goalId,
           passageId,
           change: { kind: "check", id: first.id, checkedOff: true },
         }),
       ),
     ).resolves.toMatchObject({
       ...failed("task.check-off"),
-      grimoireId,
+      goalId,
       passageId,
     });
   });
 
   test("records the fight as a check-off left it", async () => {
-    const { owner, grimoireId, passageId, first } = await page();
+    const { owner, goalId, passageId, first } = await page();
     const fightId = await seedFight(owner, GNOME.id, aMinuteAgo());
     await signIn(owner);
 
     const row = await rowOf(owner.id, () =>
       changeTaskAction({
-        grimoireId,
+        goalId,
         passageId,
         change: { kind: "check", id: first.id, checkedOff: true },
       }),
@@ -246,7 +247,7 @@ describe(changeTaskAction, () => {
   });
 
   test("saves no row for someone who is signed out", async () => {
-    const { owner, grimoireId, passageId, first } = await page();
+    const { owner, goalId, passageId, first } = await page();
     const before = await signedOutCount("task.split");
     const change = {
       kind: "split",
@@ -254,7 +255,7 @@ describe(changeTaskAction, () => {
       texts: [`${MARK} one`, `${MARK} two`],
     };
 
-    await expect(changeTaskAction(sentRequest({ grimoireId, passageId, change }))).rejects.toThrow(
+    await expect(changeTaskAction(sentRequest({ goalId, passageId, change }))).rejects.toThrow(
       "NEXT_REDIRECT",
     );
     await expect(actionRows(owner.id)).resolves.toStrictEqual([]);

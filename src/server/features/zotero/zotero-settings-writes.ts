@@ -4,7 +4,7 @@ import type { UserId } from "@/domain/shared/ids.ts";
 import { type NameConflict, nameConflict } from "@/server/features/passages/passage-names.ts";
 import { passageNameOf } from "@/server/features/zotero/zotero-values.ts";
 import { lockOwnedZoteroPassage } from "@/server/features/zotero/zotero-write-locks.ts";
-import type { PassageAddress } from "@/server/shared/db/grimoire-write-lock.ts";
+import type { PassageAddress } from "@/server/shared/db/goal-write-lock.ts";
 import { passageOwnedBy, zoteroPassageOwnedBy } from "@/server/shared/db/owner-scope.ts";
 import { saveChange, type WriteResult } from "@/server/shared/db/save-change.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
@@ -13,10 +13,18 @@ import { zoteroPassages } from "@/server/shared/db/tables/zotero.ts";
 function saveZoteroPassageSettings(
   owner: UserId,
   address: PassageAddress,
-  { name, checkable }: { readonly name: string; readonly checkable: boolean },
+  {
+    name,
+    checkable,
+    days,
+  }: {
+    readonly name: string;
+    readonly checkable: boolean;
+    readonly days?: readonly number[] | undefined;
+  },
 ): Promise<WriteResult | PassageNameConflict> {
-  const { grimoireId, passageId } = address;
-  const changed = { grimoires: [grimoireId] };
+  const { goalId, passageId } = address;
+  const changed = { goals: [goalId] };
   return saveChange(
     { name: "saveZoteroPassageSettings", user: owner, changed },
     async (tx): Promise<WriteResult | PassageNameConflict> => {
@@ -36,10 +44,10 @@ function saveZoteroPassageSettings(
         );
       const passage = tx
         .update(passages)
-        .set({ name })
+        .set({ name, ...(days !== undefined && { days: [...days] }) })
         .where(and(eq(passages.id, passageId), passageOwnedBy(owner), isNameFree));
       const { rows } = await tx.execute<{ conflict: NameConflict }>(sql`
-        with conflict as ${nameConflict(tx, grimoireId, name, passageId)},
+        with conflict as ${nameConflict(tx, goalId, name, passageId)},
         zotero as ${zotero},
         passage as ${passage}
         select to_json(conflict) as conflict from conflict

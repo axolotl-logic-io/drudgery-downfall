@@ -11,6 +11,7 @@ import type {
 } from "@/domain/features/health/health.ts";
 import { replayActivity } from "@/rules/features/health/health.ts";
 import { NO_EVENTS } from "@/shared/constants/experience.ts";
+import { EVERY_DAY } from "@/shared/constants/schedules.ts";
 import { samplePassageId } from "./id-test-kit.ts";
 
 const NOW = new Date("2026-11-28T15:00:00Z");
@@ -51,7 +52,10 @@ function daily(key: string, rest: Partial<WatchedTask> = {}): WatchedTask {
   return {
     key,
     cadence: "daily",
+    days: EVERY_DAY,
+    aimTimes: 1,
     recurringSince: undefined,
+    scheduledSince: undefined,
     createdAt: new Date("2026-11-01T09:00:00Z"),
     timeZone: "UTC",
     watchedFrom: SINCE,

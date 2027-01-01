@@ -4,7 +4,7 @@ import type { UserId } from "@/domain/shared/ids.ts";
 import { ratingAfter } from "@/rules/features/priorities/priority-rating.ts";
 import { setPrioritize } from "@/server/features/priorities/prioritize-flag-writes.ts";
 import { ratedItems } from "@/server/features/priorities/priority-reads.ts";
-import { clock, openGrimoires } from "@/server/shared/db/open-grimoires.ts";
+import { clock, openGoals } from "@/server/shared/db/open-goals.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { saveChange, type WriteResult } from "@/server/shared/db/save-change.ts";
 import { priorityMatches } from "@/server/shared/db/tables/priority-matches.ts";
@@ -19,7 +19,7 @@ function ratePair(user: UserId, { first, second, result }: RatedPair): Promise<W
     async (tx): Promise<WriteResult> => {
       await tx.select({ id: users.id }).from(users).where(eq(users.id, user)).for("no key update");
       const [one, other] = await tx
-        .with(clock(), openGrimoires(user))
+        .with(clock(), openGoals(user))
         .select({
           rating: sql<number>`item.rating`,
           deviation: sql<number>`item.deviation`,

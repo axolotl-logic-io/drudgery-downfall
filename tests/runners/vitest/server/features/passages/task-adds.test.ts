@@ -1,13 +1,13 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { inTurn, lockGrimoire } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
+import { inTurn, lockGoal } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import {
   changeAsMember,
   sharedTask,
 } from "#tests/runners/vitest/server/shared/shared-task-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import { savedPassage } from "#tests/shared/test-database/data-test-kit.ts";
-import { readTasksNow } from "#tests/shared/test-database/page-reads-test-kit.ts";
+import { onceA } from "#tests/shared/test-database/data-test-kit.ts";
+import { readTasksNow, startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
@@ -16,17 +16,17 @@ import { savedChange, taskChanges, threeTasks } from "./task-changes-test-kit.ts
 describe("two adds to one passage", () => {
   test("take different places and task numbers", async () => {
     const shared = await sharedTask();
-    const { grimoire, passageId } = shared;
+    const { goal, passageId } = shared;
 
     await expect(
       inTurn(
-        (tx) => lockGrimoire(tx, grimoire.id),
+        (tx) => lockGoal(tx, goal.id),
         () => changeAsMember(shared, { kind: "add", text: "Run" }),
         () =>
           changeAsMember(shared, {
             kind: "add",
             text: "Swim",
-            cadence: "daily",
+            schedule: onceA("daily"),
           }),
       ),
     ).resolves.toMatchObject([
@@ -56,7 +56,7 @@ describe("two adds to one passage", () => {
 
     await expect(
       inTurn(
-        (tx) => lockGrimoire(tx, shared.grimoire.id),
+        (tx) => lockGoal(tx, shared.goal.id),
         () => changeAsMember(shared, { kind: "add", text: "Run" }),
         () => changeAsMember(shared, { kind: "add", text: "run" }),
       ),
@@ -88,7 +88,7 @@ describe("adding a text that the passage has", () => {
       text: "Mix",
       checkedOff: true,
     });
-    await expect(readTasksNow(owner.id, kit.grimoire.id, kit.passageId)).resolves.toStrictEqual([
+    await expect(readTasksNow(owner.id, kit.goal.id, kit.passageId)).resolves.toStrictEqual([
       { ...mix, checkedOff: true },
       proof,
       bake,
@@ -96,17 +96,12 @@ describe("adding a text that the passage has", () => {
   });
 
   test("is refused in a Tallies passage", async () => {
-    const { owner, grimoire } = await taskChanges();
-    const counts = await savedPassage(owner.id, grimoire.id, {
-      name: "Counts",
-      type: "tally",
-    });
+    const { owner, goal } = await taskChanges();
+    const { tallies: counts } = await startingPassages(owner.id, goal.id);
     const add = { kind: "add", text: "Pages read" } as const;
-    await writePassageContents(owner.id, grimoire.id, counts.id, add);
+    await writePassageContents(owner.id, goal.id, counts.id, add);
 
-    await expect(
-      writePassageContents(owner.id, grimoire.id, counts.id, add),
-    ).resolves.toStrictEqual({
+    await expect(writePassageContents(owner.id, goal.id, counts.id, add)).resolves.toStrictEqual({
       kind: "duplicate",
       text: "Pages read",
       checkedOff: false,
@@ -133,7 +128,6 @@ describe("undoing an add", () => {
     const added = await savedChange(kit, {
       kind: "add",
       text: "Cool",
-      cadence: "daily",
     });
 
     const undone = await savedChange(kit, {

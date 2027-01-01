@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ROUTE_PATTERN } from "@/domain/features/analytics/route-pattern.ts";
-import { GRIMOIRE_ID } from "@/domain/shared/ids.ts";
+import { GOAL_ID } from "@/domain/shared/ids.ts";
 import {
   BREADCRUMB_KINDS,
   BREADCRUMBS_MAX,
@@ -29,7 +29,7 @@ const BROWSER_ERROR = z.object({
   stack: z.string().max(ERROR_STACK_MAX).optional(),
   route: ROUTE_PATTERN,
   pageLoadId: z.guid(),
-  grimoireId: GRIMOIRE_ID.optional(),
+  goalId: GOAL_ID.optional(),
   digest: z.string().max(DIGEST_MAX).optional(),
   breadcrumbs: BREADCRUMB.array().max(BREADCRUMBS_MAX),
 });

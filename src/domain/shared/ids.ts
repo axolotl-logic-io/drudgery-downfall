@@ -1,11 +1,11 @@
 import { z } from "zod";
 
 const USER_ID = z.guid().toLowerCase().brand<"UserId">();
-const GRIMOIRE_ID = z.guid().toLowerCase().brand<"GrimoireId">();
+const GOAL_ID = z.guid().toLowerCase().brand<"GoalId">();
 
 type UserId = z.infer<typeof USER_ID>;
 
-type GrimoireId = z.infer<typeof GRIMOIRE_ID>;
+type GoalId = z.infer<typeof GOAL_ID>;
 
-export type { GrimoireId, UserId };
-export { GRIMOIRE_ID, USER_ID };
+export type { GoalId, UserId };
+export { GOAL_ID, USER_ID };

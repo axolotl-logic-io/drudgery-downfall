@@ -9,7 +9,7 @@ import {
   sentReports,
   serverAnswers,
 } from "#tests/runners/vitest/browser/features/analytics/usage-test-kit.ts";
-import { FOX_GRIMOIRE } from "#tests/runners/vitest/browser/shared/grimoire-samples.ts";
+import { FOX_GOAL } from "#tests/runners/vitest/browser/shared/goal-samples.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { isUsageOn, startUsage } from "@/web/features/analytics/usage-queue.ts";
 import { UsageTracking } from "@/web/features/analytics/usage-tracking.tsx";
@@ -40,7 +40,7 @@ describe("page views", () => {
     atPath("/");
     const screen = await render(strictTracking());
     await screen.rerender(strictTracking());
-    atPath(`/grimoires/${FOX_GRIMOIRE.id}`);
+    atPath(`/goals/${FOX_GOAL.id}`);
     await screen.rerender(strictTracking());
     atPath("/settings");
     await screen.rerender(strictTracking());
@@ -54,8 +54,8 @@ describe("page views", () => {
         HOME,
         {
           kind: "view",
-          route: "/grimoires/[grimoireId]",
-          grimoireId: FOX_GRIMOIRE.id,
+          route: "/goals/[goalId]",
+          goalId: FOX_GOAL.id,
         },
         SETTINGS,
         HOME,

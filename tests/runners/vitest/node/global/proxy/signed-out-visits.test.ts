@@ -6,7 +6,7 @@ import { PAGE_ADDRESS_HEADER, SIGN_IN_PATH } from "@/shared/constants/routes.ts"
 
 const ORIGIN = "http://localhost";
 const TEMPORARY_REDIRECT = 307;
-const GRIMOIRE_PATH = "/grimoires/7b0e1a52-3c5d-4f0e-9a63-1d2f8f6c9b10";
+const GOAL_PATH = "/goals/7b0e1a52-3c5d-4f0e-9a63-1d2f8f6c9b10";
 
 function visit(address: string, init?: ConstructorParameters<typeof NextRequest>[1]): Response {
   return proxy(new NextRequest(`${ORIGIN}${address}`, init));
@@ -21,7 +21,7 @@ describe("signed-out visits", () => {
     expect(visit("/").headers.get("location")).toBe(`${ORIGIN}/login`);
   });
 
-  test.for(["/grimoires", GRIMOIRE_PATH, "/settings", "/badlands", "/timers"])(
+  test.for(["/goals", GOAL_PATH, "/settings", "/badlands", "/timers"])(
     "to %s need sign-in, which leads back there",
     (path) => {
       expect(visit(path).headers.get("location")).toBe(signInAddress(path));
@@ -29,9 +29,7 @@ describe("signed-out visits", () => {
   );
 
   test("leave a page's query out of the sign-in address", () => {
-    expect(visit("/grimoires?token=secret").headers.get("location")).toBe(
-      signInAddress("/grimoires"),
-    );
+    expect(visit("/goals?token=secret").headers.get("location")).toBe(signInAddress("/goals"));
   });
 
   test("to an unsafe address keep no destination", () => {
@@ -39,7 +37,7 @@ describe("signed-out visits", () => {
   });
 
   test.for([
-    `${SIGN_IN_PATH}?next=%2Fgrimoires`,
+    `${SIGN_IN_PATH}?next=%2Fgoals`,
     "/login/link?token=secret",
     "/signup",
     "/credits",
@@ -65,7 +63,7 @@ describe("signed-out visits", () => {
   });
 
   test("answer the prefetch of a page's part with nothing", () => {
-    const response = visit("/grimoires", {
+    const response = visit("/goals", {
       headers: { "next-router-segment-prefetch": "/_tree" },
     });
 
@@ -74,12 +72,12 @@ describe("signed-out visits", () => {
   });
 
   test("send a Server Action's post to the sign-in page as a post", () => {
-    const response = visit("/grimoires", {
+    const response = visit("/goals", {
       method: "POST",
       headers: { "next-action": "0" },
     });
 
     expect(response.status).toBe(TEMPORARY_REDIRECT);
-    expect(response.headers.get("location")).toBe(signInAddress("/grimoires"));
+    expect(response.headers.get("location")).toBe(signInAddress("/goals"));
   });
 });
