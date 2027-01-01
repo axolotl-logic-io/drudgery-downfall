@@ -17,6 +17,13 @@ import { dayName } from "@/web/shared/utils/calendar-days.ts";
 
 const STREAM_LINES = 4;
 
+/** The stream view says these endings in full above its log. A death stays, because it says whose. */
+const ENDINGS_ABOVE_STREAM: ReadonlySet<BattleLogLine["kind"]> = new Set([
+  "defeated",
+  "idle",
+  "host-fled",
+]);
+
 type LoggedSkirmish = Pick<SkirmishView, "log" | "monster" | "readAt">;
 
 function logDay(moment: number, timeZone: TimeZone): LocalDate {
@@ -138,7 +145,7 @@ function StreamLog({ view }: { readonly view: LoggedSkirmish }): JSX.Element {
     ? Intl.DateTimeFormat().resolvedOptions().timeZone
     : DEFAULT_TIME_ZONE;
   const { log, monster } = view;
-  const shown = log.slice(-STREAM_LINES);
+  const shown = log.filter(({ kind }) => !ENDINGS_ABOVE_STREAM.has(kind)).slice(-STREAM_LINES);
   const isDated = isPastLog({ ...view, log: shown }, timeZone);
   // react-doctor-disable-next-line react-doctor/js-hoist-intl -- React Compiler keeps it while the time zone stays the same
   const clock = new Intl.DateTimeFormat("en", {

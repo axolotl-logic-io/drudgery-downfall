@@ -144,6 +144,49 @@ const WON_VIEW: SkirmishView = {
   outcome: "slaying",
 };
 
+/** A correspondence fight, because only those can be lost. The host fell as its last fighter. */
+const LOST_VIEW: SkirmishView = {
+  ...CORRESPONDENCE_VIEW,
+  fighters: [{ ...MARLOW, health: 0 }],
+  log: [
+    { kind: "began", at: Date.parse("2026-12-17T18:12:00Z") },
+    { kind: "joined", fighter: JUNIPER, at: Date.parse("2026-12-17T19:40:00Z") },
+    { kind: "damage", fighters: [JUNIPER], damage: 4, at: Date.parse("2026-12-17T21:26:00Z") },
+    { kind: "midnight", fighter: JUNIPER, damage: MINOTAUR.bite, died: false, at: SECOND_DAY },
+    { kind: "midnight", fighter: MARLOW, damage: MINOTAUR.bite, died: false, at: SECOND_DAY },
+    { kind: "damage", fighters: [MARLOW], damage: 8, at: Date.parse("2026-12-18T10:33:00Z") },
+    { kind: "left", fighter: JUNIPER, at: Date.parse("2026-12-18T17:02:00Z") },
+    { kind: "midnight", fighter: MARLOW, damage: MINOTAUR.bite, died: true, at: THIRD_DAY },
+    { kind: "defeated", at: THIRD_DAY },
+  ],
+  outcome: "defeated",
+};
+
+const ROUND_MS = (WORKING.workMinutes + WORKING.breakMinutes) * MS_PER_MINUTE;
+const IDLE_START = IN_ROUND_THREE.startMs - 2 * ROUND_MS;
+const IDLE_SCHEDULE: TimerSchedule = { ...IN_ROUND_THREE, startMs: IDLE_START };
+
+/** Nobody hurt the monster in the third round or the fourth. */
+const ABANDONED_VIEW: SkirmishView = {
+  ...SKIRMISH_VIEW,
+  schedule: IDLE_SCHEDULE,
+  round: 4,
+  hitPointsLeft: 21,
+  log: [
+    ...liveLog(IDLE_SCHEDULE).slice(0, -1),
+    { kind: "attack", round: 3, died: [], at: IDLE_START + 3 * ROUND_MS },
+    { kind: "attack", round: 4, died: [], at: IDLE_START + 4 * ROUND_MS },
+    { kind: "idle", at: IDLE_START + 4 * ROUND_MS },
+  ],
+  outcome: "idle",
+};
+
+const FLED_VIEW: SkirmishView = {
+  ...SKIRMISH_VIEW,
+  log: [...SKIRMISH_VIEW.log, { kind: "host-fled", at: NOW }],
+  outcome: "fled",
+};
+
 /** What the guest's check-offs earned, when the monster gave no prize. */
 const WORK_GAINS: SkirmishGains = {
   skirmishId: SKIRMISH,
@@ -188,11 +231,14 @@ const SKIRMISH_IN_PROGRESS: SkirmishInProgress = {
 const SKIRMISH_PINS = SKIRMISH_WIDGET.options.map((id, row) => ({ id, row }));
 
 export {
+  ABANDONED_VIEW,
   CODE,
   CORRESPONDENCE_VIEW,
+  FLED_VIEW,
   GUEST,
   HOST,
   JUNIPER,
+  LOST_VIEW,
   MARLOW,
   MINOTAUR,
   ON_BREAK_VIEW,
