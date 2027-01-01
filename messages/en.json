@@ -534,6 +534,36 @@
       "saved": "Your why is saved."
     }
   },
+  "goalContents": {
+    "writing": "Essays and Zotero Lists",
+    "empty": "Nothing is waiting here. To add something, select a button above."
+  },
+  "goalHistory": {
+    "title": "History",
+    "open": "History",
+    "intro": "To correct a habit or a tally, select the day. To correct a finished task, use the buttons next to it.",
+    "thisWeek": "This week",
+    "week": "{first} to {last}",
+    "weekOf": "What you did, {week}",
+    "item": "Item",
+    "finished": "Finished tasks",
+    "finishedOn": "Finished {day}",
+    "changeDay": "Change day",
+    "changeDayOf": "Change day for {text}",
+    "dayOf": "Day you finished {text}",
+    "putBack": "Put back",
+    "putBackNamed": "Put back {text}",
+    "addTime": "Add one time",
+    "takeTime": "Take back one time",
+    "square": "{habit}, {day}, {count, plural, =0 {not done} one {done once} other {done # times}}",
+    "amount": "{item}, {day}: {total}",
+    "changeAmount": "Change {item} on {day}, now {total}",
+    "totalOn": "Total for {tally} on {day}",
+    "save": "Save",
+    "cancel": "Cancel",
+    "earlier": "Show earlier weeks",
+    "empty": "Your finished tasks, habits and counts show here, week by week."
+  },
   "goalSharing": {
     "marks": {
       "shared": "Shared",

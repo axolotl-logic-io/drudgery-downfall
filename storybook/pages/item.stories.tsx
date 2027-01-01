@@ -46,10 +46,10 @@ const meta = preview.meta({
   },
 });
 
-export const Task = meta.story({ decorators: [itemPage(TASKS, TASK)] });
+export const Task = meta.story({ decorators: [itemPage(TASK)] });
 
 export const Habit = meta.story({
-  decorators: [itemPage(HABITS, HABIT)],
+  decorators: [itemPage(HABIT)],
   args: {
     section: itemSection(HABITS, HABIT, {
       checkOffs: [
@@ -66,6 +66,6 @@ export const Habit = meta.story({
 });
 
 export const Tally = meta.story({
-  decorators: [itemPage(TALLIES, TALLY_TASK)],
+  decorators: [itemPage(TALLY_TASK)],
   args: { section: itemSection(TALLIES, TALLY_TASK, { totals: TALLY.days }) },
 });

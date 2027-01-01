@@ -22,6 +22,7 @@ function TaskDialogs({
   onSave,
   fallback,
   onClosed,
+  hasLabelField = true,
 }: Omit<PassageData, "tallies"> & {
   readonly dialog: PassageDialog;
   readonly passageHref?: ComponentProps<typeof TaskDialog>["passageHref"];
@@ -29,6 +30,7 @@ function TaskDialogs({
   readonly onSave: TaskRuns["run"];
   readonly fallback: RefObject<HTMLElement | null>;
   readonly onClosed: () => void;
+  readonly hasLabelField?: boolean;
 }): JSX.Element {
   const closing = {
     finalFocus: (): false => {
@@ -69,7 +71,7 @@ function TaskDialogs({
       passage={passage}
       passageHref={passageHref}
       contents={contents}
-      labels={goalLabels(moveGoals, goalId)}
+      labels={hasLabelField ? goalLabels(moveGoals, goalId) : undefined}
       label={dialog.kind === "add" ? dialog.label : undefined}
       onSave={changes.runOn}
     />

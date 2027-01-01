@@ -8,9 +8,14 @@ function goalPath(id: GoalId, part?: string): Route {
   return part === undefined ? path : `${path}/${part}`;
 }
 
+/** What was done for the goal, week by week. */
+function goalHistoryPath(id: GoalId): Route {
+  return goalPath(id, "history");
+}
+
 /** The goal's own page, with Zotero setup open over it. */
 function zoteroSetupPath(id: GoalId): Route {
   return `${goalPath(id)}?section=zotero`;
 }
 
-export { goalPath, zoteroSetupPath };
+export { goalHistoryPath, goalPath, zoteroSetupPath };

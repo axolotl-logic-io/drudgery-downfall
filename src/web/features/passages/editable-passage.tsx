@@ -1,13 +1,15 @@
 "use client";
 import { useTranslations } from "next-intl";
-import { type JSX, type RefObject, useRef, useState } from "react";
+import { type JSX, type RefObject, useId, useRef, useState } from "react";
 import type { Task } from "@/domain/features/passages/task.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { FolioDivider } from "@/web/base/folio-divider.tsx";
+import { FolioSection } from "@/web/base/folio-section.tsx";
 import { HeldRoom } from "@/web/base/held-room.tsx";
 import { PageWorkspace } from "@/web/base/page-workspace.tsx";
 import { SearchHighlight } from "@/web/base/search-highlight.tsx";
-import { passageName } from "@/web/features/passages/item-words.ts";
+import { SectionHead } from "@/web/base/section-head.tsx";
+import { itemWords, passageName } from "@/web/features/passages/item-words.ts";
 import { PassageAdd } from "@/web/features/passages/passage-add.tsx";
 import { PassageCardTasks } from "@/web/features/passages/passage-card-tasks.tsx";
 import { isDone, shownTasks } from "@/web/features/passages/passage-filters.ts";
@@ -25,7 +27,8 @@ function PassageTasks(props: PassageProps): JSX.Element {
   const t = useTranslations();
   const name = passageName(t, passage);
   const query = props.view === "matches" ? props.query : "";
-  const isCard = view === "pinned";
+  const isCard = view === "pinned" || view === "section";
+  const headingId = useId();
   const sectionRef = useRef<HTMLElement>(null);
   const fieldRef = useRef<HTMLInputElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
@@ -89,6 +92,23 @@ function PassageTasks(props: PassageProps): JSX.Element {
         </HeldRoom>
       </PassageCardTasks>
     );
+  } else if (props.view === "section") {
+    const shown = shownTasks(passage, tasks);
+    body = (
+      <FolioSection
+        ref={sectionRef}
+        tabIndex={-1}
+        aria-labelledby={headingId}
+        hidden={shown.length === 0}
+      >
+        <SectionHead
+          id={headingId}
+          title={name}
+          detail={t(`${itemWords(type)}.passageSize`, { count: shown.length })}
+        />
+        <TaskGroup tasks={shown} row={row} label={name} layout={layout} onMove={place} />
+      </FolioSection>
+    );
   } else if (props.view === "matches") {
     const matchingIds = new Set(props.matches);
     body = (
@@ -130,7 +150,10 @@ function PassageTasks(props: PassageProps): JSX.Element {
         <TaskDialogs
           dialog={dialog}
           passage={passage}
-          passageHref={view === "page" ? undefined : goalPath(goalId, passage.id)}
+          passageHref={
+            view === "page" || view === "section" ? undefined : goalPath(goalId, passage.id)
+          }
+          hasLabelField={view !== "section"}
           contents={contents}
           goalId={goalId}
           moveGoals={moveGoals}

@@ -135,6 +135,7 @@ const mergeClasses = extendTailwindMerge({
             "store",
             "streak",
             "streak-compact",
+            "week",
             "stream",
             "timer-face",
           ],

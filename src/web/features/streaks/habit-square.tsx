@@ -18,6 +18,25 @@ const SQUARES: Record<DayMark, ComponentProps<typeof CheckSquare>["mark"]> = {
   unscheduled: "unscheduled",
 };
 
+/** What one day of a habit looks like: a check, or how many times if more than one. */
+function SquareMark({
+  mark,
+  times,
+}: {
+  readonly mark: DayMark;
+  readonly times: number;
+}): JSX.Element {
+  let content: JSX.Element | string | undefined;
+  if (mark === "unscheduled") {
+    content = <span className="size-1.5 rounded-full bg-muted" />;
+  } else if (times === 1) {
+    content = <Icon name="check" />;
+  } else if (times > 1) {
+    content = formatCount(times);
+  }
+  return <CheckSquare mark={SQUARES[mark]}>{content}</CheckSquare>;
+}
+
 /** One day of a habit. Selecting it adds a time, on any day. */
 function HabitSquare({
   text,
@@ -33,14 +52,6 @@ function HabitSquare({
   readonly onAdd: (date: LocalDate) => void;
 }): JSX.Element {
   const t = useTranslations();
-  let content: JSX.Element | string | undefined;
-  if (mark === "unscheduled") {
-    content = <span className="size-1.5 rounded-full bg-muted" />;
-  } else if (times === 1) {
-    content = <Icon name="check" />;
-  } else if (times > 1) {
-    content = formatCount(times);
-  }
   return (
     <Button
       aria-label={t("home.square", { habit: text, day: dayName(date), count: times })}
@@ -50,9 +61,9 @@ function HabitSquare({
         onAdd(date);
       }}
     >
-      <CheckSquare mark={SQUARES[mark]}>{content}</CheckSquare>
+      <SquareMark mark={mark} times={times} />
     </Button>
   );
 }
 
-export { HabitSquare };
+export { HabitSquare, SquareMark };

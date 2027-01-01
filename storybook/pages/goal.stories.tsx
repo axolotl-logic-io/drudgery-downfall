@@ -1,6 +1,7 @@
 import preview from "#.storybook/preview.tsx";
 import { GOALS, goalPartPage } from "#storybook/shared/goal-page.ts";
 import { THESIS_GOAL, THESIS_PASSAGES, THESIS_TALLIES } from "#storybook/shared/goals.ts";
+import { THESIS_HABITS } from "#storybook/shared/habits.ts";
 import { LIFE, THESIS } from "#storybook/shared/passages.ts";
 import { MEMBER_ID, OWNER_ID, SHARED_PEOPLE } from "#storybook/shared/people.ts";
 import { sitePage } from "#storybook/shared/site-page.tsx";
@@ -15,13 +16,13 @@ const JOINED_GOAL: Goal = {
   sharing: { kind: "joined", owner: SHARED_PEOPLE.owner.displayName },
 };
 
-const OVERVIEW: Extract<GoalPageSection, { kind: "overview" }> = {
-  kind: "overview",
+const CONTENTS: Extract<GoalPageSection, { kind: "contents" }> = {
+  kind: "contents",
   folio: {
     passages: [...THESIS_PASSAGES],
-    pins: THESIS_PASSAGES.map(({ passage: { id } }, row) => ({ id, row })),
     tallies: THESIS_TALLIES,
   },
+  habits: THESIS_HABITS,
   moveGoals: [THESIS, LIFE],
   zoteroSetup: undefined,
 };
@@ -38,16 +39,30 @@ const meta = preview.meta({
   args: {
     viewer: OWNER_ID,
     goal: THESIS_GOAL,
-    section: OVERVIEW,
+    section: CONTENTS,
     zoteroOutcome: undefined,
   },
 });
 
 export const Overview = meta.story({ decorators: [overviewPage(THESIS_GOAL)] });
 
-export const NothingPinned = meta.story({
+/** A new goal, which has its lists but nothing in them. */
+export const Empty = meta.story({
   decorators: [overviewPage(THESIS_GOAL)],
-  args: { section: { ...OVERVIEW, folio: { ...OVERVIEW.folio, pins: [] } } },
+  args: {
+    section: {
+      ...CONTENTS,
+      folio: {
+        passages: THESIS_PASSAGES.flatMap((summary) =>
+          summary.content.kind === "list"
+            ? [{ ...summary, content: { kind: "list", contents: [] } }]
+            : [],
+        ),
+        tallies: undefined,
+      },
+      habits: { ...THESIS_HABITS, habits: [] },
+    },
+  },
 });
 
 export const Joined = meta.story({
@@ -57,7 +72,7 @@ export const Joined = meta.story({
 
 export const ZoteroSetup = meta.story({
   decorators: [overviewPage(THESIS_GOAL)],
-  args: { section: { ...OVERVIEW, zoteroSetup: SETUP }, zoteroOutcome: "connected" },
+  args: { section: { ...CONTENTS, zoteroSetup: SETUP }, zoteroOutcome: "connected" },
 });
 
 export const Members = meta.story({
