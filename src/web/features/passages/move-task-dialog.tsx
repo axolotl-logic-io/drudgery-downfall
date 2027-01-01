@@ -1,12 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { JSX, SubmitEvent } from "react";
-import type { MoveGoal, MovePassage } from "@/domain/features/passages/move-choices.ts";
+import { type JSX, type SubmitEvent, useState } from "react";
+import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
-import type { Translate } from "@/i18n/translate.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
 import { DialogActions, DialogCancel } from "@/web/base/dialog-actions.tsx";
@@ -19,50 +18,30 @@ import { goalOption } from "@/web/features/goals/goal-option.ts";
 import { itemWords } from "@/web/features/passages/item-words.ts";
 import { OriginalText } from "@/web/features/passages/original-text.tsx";
 import type { PassageChanges } from "@/web/features/passages/use-passage-changes.ts";
-import { usePassageDestination } from "@/web/features/passages/use-passage-destination.ts";
 import { useSavingDialog } from "@/web/shared/use-form-dialog.ts";
+
+interface Destination {
+  readonly goal: MoveGoal;
+  readonly passage: Passage;
+}
+
+/** The other active goals, each with its collection of the same kind. */
+function destinationsFor(
+  goals: readonly MoveGoal[],
+  current: GoalId,
+  { type: kind }: Passage,
+): readonly Destination[] {
+  return goals.flatMap((goal) => {
+    const passage = goal.passages.find(({ type }) => type === kind);
+    return goal.active && goal.id !== current && passage !== undefined ? [{ goal, passage }] : [];
+  });
+}
 
 function carriedOver(task: Task): "plain" | "recurring" | "checkedOff" {
   if (task.recurring) {
     return "recurring";
   }
   return task.checkedOff ? "checkedOff" : "plain";
-}
-
-function taskHint(
-  t: Translate,
-  { task, from }: { readonly task: Task; readonly from: Passage },
-  destination: MovePassage,
-  current: GoalId,
-): string {
-  const { passage, goal } = destination;
-  const becomesTask = t("passages.newTaskNumber.plain", {
-    name: goal.name,
-    number: goal.nextTaskNumber,
-  });
-  if (passage.type === "tally") {
-    return task.taskNumber === null ? "" : t(`passages.leavesTasks.${carriedOver(task)}`);
-  }
-  if (passage.type === "habit" && from.type !== "habit") {
-    return t("passages.turnsInto.habit");
-  }
-  if (task.taskNumber === null) {
-    return becomesTask;
-  }
-  if (from.type === "habit" && passage.type !== "habit") {
-    const turns = t("passages.turnsInto.task");
-    return goal.id === current ? turns : `${turns} ${becomesTask}`;
-  }
-  if (goal.id === current) {
-    return t("passages.sameTaskNumber", {
-      name: goal.name,
-      number: task.taskNumber,
-    });
-  }
-  return t(`passages.newTaskNumber.${carriedOver(task)}`, {
-    name: goal.name,
-    number: goal.nextTaskNumber,
-  });
 }
 
 function TaskMoveDialog({
@@ -77,8 +56,8 @@ function TaskMoveDialog({
 }: {
   readonly task: Task;
   readonly passage: Passage;
-  /** Can leave out the item's own goal, to offer only a move to another. */
   readonly goals: readonly MoveGoal[];
+  /** The goal that the item is in, which the dialog doesn't offer. */
   readonly goalId: GoalId;
   readonly changes: PassageChanges;
   readonly onMoved?: (goal: MoveGoal) => void;
@@ -86,23 +65,14 @@ function TaskMoveDialog({
   readonly onClosed: () => void;
 }): JSX.Element {
   const t = useTranslations();
+  const [chosen, setChosen] = useState<string | undefined>();
   const { frame, busy, problem, refuse, submitted, save } = useSavingDialog({
     initiallyOpen: true,
     blocked,
   });
-  const start = goals.find(({ id }) => id === goalId) ?? goals.find(({ active }) => active);
-  const {
-    goalId: destinationGoal,
-    goal,
-    passage: chosen,
-    chooseGoal,
-    passageField,
-  } = usePassageDestination<Passage, MoveGoal>(goals, start?.id ?? goalId, passage);
-  let destination: MovePassage | undefined;
-  if (goal?.active === true && chosen !== undefined) {
-    destination = { goal, passage: chosen };
-  }
-  function didMove(target: MovePassage): Promise<boolean> {
+  const destinations = destinationsFor(goals, goalId, passage);
+  const destination = destinations.find(({ goal }) => goal.id === chosen) ?? destinations[0];
+  function didMove(target: Destination): Promise<boolean> {
     return runOn(
       passage.id,
       {
@@ -121,15 +91,10 @@ function TaskMoveDialog({
   }
   function submit(event: SubmitEvent<HTMLFormElement>): void {
     if (submitted(event) !== undefined && destination !== undefined) {
-      const target = destination;
-      reportAsyncEventFailure(save(() => didMove(target)));
+      reportAsyncEventFailure(save(() => didMove(destination)));
     }
   }
   const words = itemWords(passage.type);
-  let hint = "";
-  if (destination !== undefined) {
-    hint = taskHint(t, { task, from: passage }, destination, goalId);
-  }
   return (
     <FormDialog
       title={t(`${words}.move.title`)}
@@ -141,33 +106,26 @@ function TaskMoveDialog({
     >
       <OriginalText label={t(`${words}.move.original`)} text={task.text} />
       <Stack as="form" gap={3} onSubmit={submit}>
-        {start === undefined ? (
+        {destination === undefined ? (
           <EmptyText>{t("partMove.noGoals")}</EmptyText>
         ) : (
-          <>
-            <SelectField
-              label={t("passages.fields.goal")}
-              name="goal"
-              value={destinationGoal}
-              onValueChange={chooseGoal}
-              disabled={busy}
-              options={goals.map((each) => {
-                let { name } = each;
-                if (each.id === goalId) {
-                  name = t("passages.thisGoal", { name });
-                }
-                return goalOption(t, { ...each, name }, !each.active);
-              })}
-            />
-            <SelectField
-              label={t("passages.fields.collection")}
-              name="passage"
-              {...passageField}
-              disabled={busy || destination === undefined}
-            />
-          </>
+          <SelectField
+            label={t("passages.fields.goal")}
+            name="goal"
+            value={destination.goal.id}
+            onValueChange={setChosen}
+            disabled={busy}
+            options={destinations.map(({ goal }) => goalOption(t, goal))}
+          />
         )}
-        {hint !== "" && <FieldHint aria-live="polite">{hint}</FieldHint>}
+        {destination !== undefined && task.taskNumber !== null && (
+          <FieldHint aria-live="polite">
+            {t(`passages.newTaskNumber.${carriedOver(task)}`, {
+              name: destination.goal.name,
+              number: destination.goal.nextTaskNumber,
+            })}
+          </FieldHint>
+        )}
         {problem !== undefined && <Alert>{problem.text}</Alert>}
         <DialogActions>
           <DialogCancel disabled={busy}>{t("passages.cancel")}</DialogCancel>

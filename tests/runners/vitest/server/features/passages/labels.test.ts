@@ -17,7 +17,7 @@ import type { GoalId } from "@/domain/shared/ids.ts";
 import { removeLabel } from "@/server/features/passages/label-writes.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
-import { goalPage } from "@/web/features/goals/goal-page.tsx";
+import { goalRoute } from "@/web/features/goals/goal-route.tsx";
 
 interface LabelledHabits {
   readonly owner: User;
@@ -59,6 +59,14 @@ async function habitLabels(
   const tasks = await readTasksNow(user.id, goalId, habits);
   return Object.fromEntries(tasks.map(({ text, label }) => [text, label?.name]));
 }
+
+describe("adding a label", () => {
+  test("it is made once, whatever its capitals", async () => {
+    const { owner, studio, ...place } = await labelledHabits();
+
+    await expect(addHabit(owner, place, "Sweep", "studio")).resolves.toStrictEqual(studio);
+  });
+});
 
 describe("changing a label", () => {
   test("a new name shows on its items, for a member too, and the case of a name can change", async () => {
@@ -157,7 +165,7 @@ describe("changing a label", () => {
 
 describe("the address that a label had as a list of its own", () => {
   function openPage(goalId: GoalId, section: string): Promise<unknown> {
-    return goalPage({ goalId, part: section, query: {} });
+    return goalRoute({ goalId, part: section, query: {} });
   }
 
   test("opens the collection that its items are in", async () => {

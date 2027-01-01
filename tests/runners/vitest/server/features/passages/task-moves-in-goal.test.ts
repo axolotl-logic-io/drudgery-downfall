@@ -6,6 +6,7 @@ import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { EVERY_DAY } from "@/shared/constants/schedules.ts";
 import { checkedNumbers, counts, tasksOf } from "./relocation-test-kit.ts";
 import { twoGoals } from "./two-goals-test-kit.ts";
 
@@ -135,6 +136,29 @@ describe("moving a task to another collection of its goal", () => {
     await expect(tasksOf(passage)).resolves.toMatchObject([
       { id: task.id, taskNumber: 2, checkedOff: false },
     ]);
+  });
+
+  test.for([
+    { type: "tasks", days: [] },
+    { type: "habits", days: EVERY_DAY },
+  ] as const)("gives a tally without days $days in $type", async ({ type, days }) => {
+    const { owner, origin } = await twoGoals();
+    const { passage: tallies } = await counts(owner.id, origin.id);
+    const destination = (await startingPassages(owner.id, origin.id))[type];
+    const [tally] = await tasksOf(tallies);
+    requireTestCondition(tally !== undefined, "Tallies has a tally");
+
+    expect(tally.days).toStrictEqual([]);
+
+    await writePassageContents(owner.id, origin.id, tallies.id, {
+      kind: "move",
+      id: tally.id,
+      destination: destination.id,
+    });
+
+    expect((await tasksOf(destination)).find(({ id }) => id === tally.id)?.days).toStrictEqual(
+      days,
+    );
   });
 
   test("is refused for its own passage and for an essay", async () => {

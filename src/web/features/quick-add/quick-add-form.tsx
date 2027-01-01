@@ -17,7 +17,7 @@ import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { DialogStepForm } from "@/web/base/dialog-steps.tsx";
 import { Alert } from "@/web/base/form-message.tsx";
-import { type ValidateText, validateLabel } from "@/web/features/passages/task-editor.ts";
+import type { ValidateText } from "@/web/features/passages/task-editor.ts";
 import { usePassageChangeAction } from "@/web/features/passages/use-passage-changes.ts";
 import { useTaskText } from "@/web/features/passages/use-task-text.ts";
 import { CollectionStep } from "@/web/features/quick-add/collection-step.tsx";
@@ -64,8 +64,6 @@ function QuickAddForm({
   const [chosenGoal, setChosenGoal] = useState(initialGoalId);
   const [chosenKind, setChosenKind] = useState<ListPassageKind>("task");
   const [schedule, setSchedule] = useState(() => firstSchedule(chosenKind));
-  const [label, setLabel] = useState("");
-  const [labelProblem, setLabelProblem] = useState<string | undefined>();
   const [checkedOff, setCheckedOff] = useState<boolean>(false);
   const [problem, setProblem] = useState<string | undefined>();
   const { text, invalid, inputRef, write, check, reset } = useTaskText((entered) =>
@@ -84,18 +82,13 @@ function QuickAddForm({
     setSchedule(firstSchedule(kind));
     setProblem(undefined);
   }
-  function writeLabel(written: string): void {
-    setLabel(written);
-    setLabelProblem(undefined);
-    setProblem(undefined);
-  }
   function changeCheckedOff(event: ChangeEvent<HTMLInputElement>): void {
     setCheckedOff(event.target.checked);
   }
   async function add(
     { id, name: goalName }: QuickAddGoal,
     { id: passageId, type }: ListPassage,
-    added: Pick<QuickAddRequest, "text" | "label">,
+    added: QuickAddRequest["text"],
   ): Promise<void> {
     setProblem(undefined);
     const place = { goal: goalName, collection: t(`passages.kinds.${type}`) };
@@ -104,7 +97,7 @@ function QuickAddForm({
       {
         goalId: id,
         passageId,
-        ...added,
+        text: added,
         schedule,
         ...(isCheckedOff && { checkedOff: true }),
       },
@@ -122,7 +115,6 @@ function QuickAddForm({
     if (wasSaved) {
       reset();
       setSchedule(firstSchedule(type));
-      setLabel("");
       setCheckedOff(false);
       onStep("text");
     }
@@ -150,14 +142,7 @@ function QuickAddForm({
       setProblem(t("quickAdd.chooseCollection"));
       return;
     }
-    const checkedLabel = validateLabel(t, label);
-    if ("problem" in checkedLabel) {
-      setLabelProblem(checkedLabel.problem);
-      return;
-    }
-    reportAsyncEventFailure(
-      add(goal, passage, { text: checkedText, label: checkedLabel.label ?? undefined }),
-    );
+    reportAsyncEventFailure(add(goal, passage, checkedText));
   }
   return (
     <DialogStepForm
@@ -179,9 +164,6 @@ function QuickAddForm({
           onChoose={chooseKind}
           schedule={schedule}
           onSchedule={setSchedule}
-          label={label}
-          labelProblem={labelProblem}
-          onLabel={writeLabel}
           checkedOff={checkedOff}
           onCheckedOff={changeCheckedOff}
           busy={busy}

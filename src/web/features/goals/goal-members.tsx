@@ -69,13 +69,7 @@ function GoalMembers({
       <InviteForm goalId={goal.id} />
       <FolioDivider />
       <FolioSection aria-labelledby={peopleId}>
-        <SectionHead
-          as="h3"
-          id={peopleId}
-          ref={headingRef}
-          tabIndex={-1}
-          title={t("goalMembers.people")}
-        />
+        <SectionHead id={peopleId} ref={headingRef} tabIndex={-1} title={t("goalMembers.people")} />
         <ul aria-label={t("goalMembers.peopleLabel")}>
           {rows.map(({ person, role }) => (
             <PersonRow

@@ -153,7 +153,7 @@ function ItemActions({
           {...closing}
           task={item}
           passage={passage}
-          goals={moveGoals.filter(({ id }) => id !== goalId)}
+          goals={moveGoals}
           goalId={goalId}
           changes={changes}
           onMoved={openMoved}

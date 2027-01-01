@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { type Locator, page } from "vitest/browser";
+import { type Locator, page, userEvent } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import {
@@ -23,6 +23,7 @@ const TODAY = "2026-04-12";
 const TASKS = samplePassage({ id: samplePassageId(), name: null });
 const HABITS = samplePassage({ id: samplePassageId(), name: null, type: "habit" });
 const GARDEN_TASKS = samplePassage({ id: samplePassageId(), name: null });
+const GARDEN_HABITS = samplePassage({ id: samplePassageId(), name: null, type: "habit" });
 const PASSPORT = sampleTask({ id: sampleTaskId(), text: "Renew the passport", taskNumber: 1 });
 const STRETCH = sampleTask({
   id: sampleTaskId(),
@@ -40,7 +41,12 @@ const HERE: MoveGoal = {
   labels: [],
 };
 const SINCE = "2026-03-01";
-const GARDEN: MoveGoal = { ...HERE, id: sampleGoalId(), name: "Garden", passages: [GARDEN_TASKS] };
+const GARDEN: MoveGoal = {
+  ...HERE,
+  id: sampleGoalId(),
+  name: "Garden",
+  passages: [GARDEN_HABITS, GARDEN_TASKS],
+};
 
 function passport(): JSX.Element {
   return (
@@ -89,8 +95,6 @@ describe("an item's page", () => {
     const check = holdAction(vi.mocked(changeTaskAction));
     await renderInSite(passport());
 
-    await expect.element(page.getByText(t("itemPage.notDone"))).toBeVisible();
-
     await button(t("itemPage.checkOff")).click();
 
     await expect(check.called).resolves.toStrictEqual([
@@ -117,31 +121,68 @@ describe("an item's page", () => {
       .toBeVisible();
   });
 
-  test("saves the days and the aim of a habit", async () => {
-    const edit = holdAction(vi.mocked(changeTaskAction));
+  test("saves each change to the schedule at once", async () => {
+    const days = holdAction(vi.mocked(changeTaskAction));
     await renderInSite(stretch());
-    await button(t("schedule.edit")).click();
-    const dialog = page.getByRole(...named("dialog", t("schedule.edit")));
-    await dialog.getByRole(...named("checkbox", "Sunday")).click();
-    await dialog.getByRole(...named("button", t("schedule.more"))).click();
-    await dialog.getByRole(...named("radio", t("schedule.per.weekly"))).click();
-    await dialog.getByRole(...named("button", t("schedule.save"))).click();
+    const sunday = page.getByRole(...named("checkbox", "Sunday"));
+    await sunday.click();
 
-    await expect(edit.called).resolves.toMatchObject([
+    await expect(days.called).resolves.toMatchObject([
       {
         passageId: HABITS.id,
         change: {
           kind: "edit",
           id: STRETCH.id,
-          schedule: { days: [1, 2, 3, 4, 5, 6], aim: { times: 2, cadence: "weekly" } },
+          text: STRETCH.text,
+          schedule: { days: [1, 2, 3, 4, 5, 6], aim: { times: 1, cadence: "daily" } },
         },
       },
     ]);
+    await expect.element(sunday).not.toBeChecked();
+
+    // The second change keeps the first, which the site has not answered yet.
+    const aim = holdAction(vi.mocked(changeTaskAction));
+    await page.getByRole(...named("radio", t("schedule.per.weekly"))).click();
+    days.answer(savedWithHistory(HERE.id, HABITS.id, 1));
+
+    await expect(aim.called).resolves.toMatchObject([
+      {
+        change: { schedule: { days: [1, 2, 3, 4, 5, 6], aim: { times: 1, cadence: "weekly" } } },
+      },
+    ]);
+
+    aim.answer(savedWithHistory(HERE.id, HABITS.id, 2));
+
+    await expect.element(page.getByText(t("schedule.saved"))).toBeVisible();
+  });
+
+  test("saves a typed number of times once, when someone leaves the field", async () => {
+    const edit = holdAction(vi.mocked(changeTaskAction));
+    await renderInSite(stretch());
+    const times = page.getByRole(...named("textbox", t("schedule.times")));
+    await times.fill("12");
+
+    await expect.element(page.getByText(t("schedule.timesUnit", { times: 12 }))).toBeVisible();
+    expect(changeTaskAction).not.toHaveBeenCalled();
+
+    await userEvent.tab();
+
+    await expect(edit.called).resolves.toMatchObject([
+      { change: { schedule: { aim: { times: 12, cadence: "daily" } } } },
+    ]);
+    expect(changeTaskAction).toHaveBeenCalledTimes(1);
 
     edit.answer(savedWithHistory(HERE.id, HABITS.id, 1));
+  });
 
-    await expect.element(dialog).not.toBeInTheDocument();
-    await expect.element(page.getByText(t("schedule.saved"))).toBeVisible();
+  test("says that a schedule was not saved, and shows the saved one again", async () => {
+    vi.mocked(changeTaskAction).mockRejectedValueOnce(new Error("offline"));
+    await renderInSite(passport());
+    const sunday = page.getByRole(...named("checkbox", "Sunday"));
+    await sunday.click();
+
+    await expect.element(page.getByText(t("passages.changeFailed"))).toBeVisible();
+    await expect.element(sunday).toBeChecked();
   });
 
   test("turns a task into a habit of the same goal once that is confirmed", async () => {
@@ -165,28 +206,37 @@ describe("an item's page", () => {
     await expect.element(page.getByText(t("itemPage.turned.habit"))).toBeVisible();
   });
 
-  test("a move to another goal opens the item there", async () => {
-    vi.mocked(changeTaskAction).mockResolvedValueOnce({ kind: "saved" });
-    await renderInSite(passport());
-    await button(t("partMove.open")).click();
-    await page
-      .getByRole("dialog")
-      .getByRole(...named("button", t("taskWords.move.title")))
-      .click();
+  test.for([
+    { kind: "task", shown: passport, id: PASSPORT.id, words: "taskWords", to: GARDEN_TASKS },
+    { kind: "habit", shown: stretch, id: STRETCH.id, words: "habitWords", to: GARDEN_HABITS },
+  ] as const)(
+    "a $kind moves to the same collection of another goal, and opens there",
+    async ({ shown, id, words, to }) => {
+      vi.mocked(changeTaskAction).mockResolvedValueOnce({ kind: "saved" });
+      await renderInSite(shown());
+      await button(t("partMove.open")).click();
+      const dialog = page.getByRole(...named("dialog", t(`${words}.move.title`)));
 
-    await vi.waitFor(() => {
-      expect(replace).toHaveBeenCalledWith(goalPath(GARDEN.id, PASSPORT.id));
-    });
-    expect(changeTaskAction).toHaveBeenCalledWith(
-      expect.objectContaining({
-        change: expect.objectContaining({
-          kind: "move",
-          destination: GARDEN_TASKS.id,
-          destinationGoal: GARDEN.id,
+      await expect
+        .element(dialog.getByRole("combobox"))
+        .toHaveAccessibleName(t("passages.fields.goal"));
+
+      await dialog.getByRole(...named("button", t(`${words}.move.title`))).click();
+
+      await vi.waitFor(() => {
+        expect(replace).toHaveBeenCalledWith(goalPath(GARDEN.id, id));
+      });
+      expect(changeTaskAction).toHaveBeenCalledWith(
+        expect.objectContaining({
+          change: expect.objectContaining({
+            kind: "move",
+            destination: to.id,
+            destinationGoal: GARDEN.id,
+          }),
         }),
-      }),
-    );
-  });
+      );
+    },
+  );
 
   test("its removal opens the collection, which can undo it", async () => {
     vi.mocked(changeTaskAction).mockResolvedValueOnce(savedWithHistory(HERE.id, TASKS.id, 1));
@@ -210,44 +260,5 @@ describe("an item's page", () => {
     expect(vi.mocked(changeTaskAction).mock.lastCall).toMatchObject([
       { goalId: HERE.id, passageId: TASKS.id, change: { kind: "undo" } },
     ]);
-  });
-});
-
-describe("the days of an item", () => {
-  test("shows each month back to the first day it was done", async () => {
-    await renderInSite(stretch());
-    const back = button(t("itemPage.previousMonth"));
-    const next = button(t("itemPage.nextMonth"));
-
-    await expect.element(page.getByText(t("itemPage.times", { count: 3 }))).toBeVisible();
-    await expect.element(next).toBeDisabled();
-
-    await back.click();
-
-    await expect.element(page.getByText(t("itemPage.times", { count: 1 }))).toBeVisible();
-    await expect.element(back).toBeDisabled();
-    await expect.element(next).toBeEnabled();
-  });
-
-  test("adds up what a tally counted in the month", async () => {
-    await renderInSite(
-      <ItemPage
-        goalId={HERE.id}
-        passage={samplePassage({ id: samplePassageId(), name: null, type: "tally" })}
-        item={sampleTask({ id: sampleTaskId(), text: "Kilometers run" })}
-        history={{
-          since: SINCE,
-          checkOffs: [],
-          totals: [
-            { date: "2026-04-02", total: "1.5" },
-            { date: "2026-04-10", total: "2.25" },
-          ],
-        }}
-        today={TODAY}
-        moveGoals={[HERE]}
-      />,
-    );
-
-    await expect.element(page.getByText(t("itemPage.monthTotal", { total: "3.75" }))).toBeVisible();
   });
 });

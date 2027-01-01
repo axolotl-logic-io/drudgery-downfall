@@ -120,7 +120,7 @@ scripts/            the servers that the tests use
 lint/               checks that npm has no package for
 tools/              the commands that npx runs, mostly links to src/cli/
 drizzle/            database migrations
-storybook/          stories, for design review
+storybook/          stories of each whole page, for design review
 
 tests/
   runners/

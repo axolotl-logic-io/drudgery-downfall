@@ -47,12 +47,11 @@ async function readGoalsBrowse(user: UserId): Promise<{
     browsing: {
       entries: entries.map((entry) => goalListEntry(t, entry, now, timeZone)),
       pins: pinned.map(({ pin }) => pin),
-      folios: pinned.map(({ pin, folio: { passages, pins, tallies, labels } }) => ({
+      folios: pinned.map(({ pin, folio: { passages, pins, tallies } }) => ({
         id: pin.id,
         passages,
         defaultPassages: pins.map(({ id }) => id),
         tallies,
-        labels,
       })),
     },
     pending,

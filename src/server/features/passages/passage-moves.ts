@@ -160,9 +160,9 @@ function relocatedTasks({
           when is_finishing then ${GOAL_TODAY}
           else checked_off_on
         end,
-        -- A tally can have no days, but a task without any would be hidden.
+        -- A tally can have no days, but a habit has at least one.
         days = case
-          when is_restarting and is_numbered and days = '{}'
+          when is_restarting and is_habit and days = '{}'
             then ${weekdayList(EVERY_DAY)}
           else days
         end,

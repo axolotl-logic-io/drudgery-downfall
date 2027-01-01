@@ -792,14 +792,12 @@
     "undo": "Undo",
     "toggle": "{checkedOff, select, true {Uncheck {text}} other {Check off {text}}}",
     "undoneChange": "Change undone.",
-    "thisGoal": "{name} (this goal)",
-    "sameTaskNumber": "It keeps the number #{number, number} in {name}.",
     "cancel": "Cancel",
     "close": "Close",
     "done": "Checked off",
     "saveEdit": "Save",
     "actions": "Actions for {text}",
-    "taskNumber": "{kind, select, habit {Habit} other {Task}} #{number, number}",
+    "taskNumber": "{kind, select, habit {Habit} tally {Tally} other {Task}} #{number, number}",
     "fields": {
       "goal": "Goal",
       "collection": "Collection"
@@ -816,11 +814,6 @@
       "plain": "In {name} it becomes task #{number, number}.",
       "recurring": "In {name} it gets the number #{number, number}. Its checkmarks and streak come with it.",
       "checkedOff": "In {name} it becomes task #{number, number}. Its checkmark comes with it."
-    },
-    "leavesTasks": {
-      "plain": "A tally has no task number, so it loses its number.",
-      "recurring": "A tally has no checkmarks, so it loses its number, checkmarks and streak.",
-      "checkedOff": "A tally has no checkmark, so it loses its number and checkmark."
     },
     "turnsInto": {
       "habit": "It becomes a habit, which you can check off again and again.",
@@ -1266,7 +1259,7 @@
     "move": {
       "title": "Move tally",
       "menu": "Move tally…",
-      "description": "Choose a goal, and the collection in it. The tally goes to the end.",
+      "description": "Choose a goal. The tally goes to the end of Tallies there.",
       "original": "This tally"
     }
   },
@@ -1305,7 +1298,7 @@
     "move": {
       "title": "Move task",
       "menu": "Move task…",
-      "description": "Choose a goal, and the collection in it. The task goes to the end.",
+      "description": "Choose a goal. The task goes to the end of Tasks there.",
       "original": "This task"
     }
   },
@@ -1497,7 +1490,7 @@
     "move": {
       "title": "Move habit",
       "menu": "Move habit…",
-      "description": "Choose a goal, and the collection in it. The habit goes to the end.",
+      "description": "Choose a goal. The habit goes to the end of Habits there.",
       "original": "This habit"
     }
   },
@@ -1536,7 +1529,6 @@
     "didIt": "I did it",
     "checkOff": "Check off",
     "takeBack": "Take it back",
-    "notDone": "Not done yet",
     "streak": "{count, plural, =0 {No streak at the moment} other {# {unit} in a row at your aim}}",
     "label": "Label: {name}",
     "turnInto": {
@@ -1547,13 +1539,6 @@
       "habit": "This is a habit now.",
       "task": "This is a task now."
     },
-    "previousMonth": "Previous month",
-    "nextMonth": "Next month",
-    "times": "{count, plural, one {# time} other {# times}}",
-    "timesMark": "×{count, number}",
-    "monthTotal": "{total} in total",
-    "dayTimes": "{day}: {count, plural, =0 {not done} one {done once} other {done # times}}",
-    "dayTotal": "{day}: {total}",
     "aimMet": {
       "daily": "You’ve reached your aim for today. You can still add another time.",
       "weekly": "You’ve reached your aim for this week. You can still add another time.",
@@ -1563,15 +1548,9 @@
     "doneToday": "You’ve done it today. It comes back to your Inbox on its next day.",
     "stillDue": "{weekday} is one of its days, and you haven’t reached your aim yet.",
     "everyTime": "Every time earns experience, deals damage and can drop gold, even past your aim.",
-    "consistency": "Consistency",
-    "selectDay": "Select one of the last seven days to add a time or take one away.",
-    "addTime": "Add a time",
-    "takeTime": "Take one away"
+    "consistency": "Consistency"
   },
   "schedule": {
-    "edit": "Edit schedule",
-    "save": "Save schedule",
-    "close": "Close schedule",
     "heading": "Schedule",
     "possibleDays": "Possible days",
     "workDays": "Days to work on it",
@@ -1590,7 +1569,6 @@
     "anyDay": "Any day",
     "noDays": "No days chosen",
     "range": "{first} to {last}",
-    "aim": "{times, plural, one {Once} other {# times}} {period}",
     "extra": "+{count, number}",
     "count": {
       "daily": "{times, number} of {aim, number} today",
@@ -1604,8 +1582,6 @@
     },
     "never": "It never shows in your Inbox. You can still open it from its goal.",
     "everyDay": "any day",
-    "stays": "Comes into your Inbox on {days}, and stays until you check it off.",
-    "staysNow": "Stays in your Inbox until you check it off.",
     "shows": "Shows in your Inbox on {days}, until {until}.",
     "untilAim": {
       "daily": "you’ve done it {times, plural, one {once} other {# times}} that day",

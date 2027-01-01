@@ -29,8 +29,9 @@ function TaskDialog({
   /** Left out on the passage's own page. */
   readonly passageHref?: ComponentProps<typeof TaskFormDialog>["passageHref"];
   readonly contents: readonly Task[];
-  readonly labels: readonly Label[];
-  /** The label that a new item starts with. */
+  /** The labels to choose from for an item that exists. A new one has no label field. */
+  readonly labels?: readonly Label[] | undefined;
+  /** The label that a new item gets. */
   readonly label?: string | null | undefined;
   readonly onSave: PassageChanges["runOn"];
   readonly finalFocus: () => boolean;
@@ -103,7 +104,7 @@ function TaskDialog({
       }}
       kind={type}
       defaultSchedule={initialSchedule}
-      labels={labels}
+      labels={task === undefined ? undefined : labels}
       defaultLabel={initialLabel ?? ""}
       cancelLabel={t("passages.cancel")}
       submitLabel={submitLabel}

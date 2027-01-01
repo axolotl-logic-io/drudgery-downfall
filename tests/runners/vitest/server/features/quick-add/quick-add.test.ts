@@ -15,6 +15,7 @@ import type { QuickAddGoals } from "@/domain/features/quick-add/quick-add.ts";
 import { changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
+import { EVERY_DAY } from "@/shared/constants/schedules.ts";
 import { ownerWithGoal } from "./quick-add-test-kit.ts";
 
 async function offeredGoals(): Promise<QuickAddGoals["goals"]> {
@@ -24,19 +25,17 @@ async function offeredGoals(): Promise<QuickAddGoals["goals"]> {
 }
 
 describe("what Quick Add offers and saves", () => {
-  test("a goal's collections and labels are offered, and text on two lines is refused", async () => {
+  test("a goal's collections are offered, and text on two lines is refused", async () => {
     const { owner, goal, passageId } = await ownerWithGoal("Pottery");
     await writePassageContents(owner.id, goal.id, passageId, {
       kind: "add",
       text: "Buy glaze",
-      label: "Studio",
     });
     const [offered] = await offeredGoals();
 
     expect(offered).toMatchObject({
       id: goal.id,
       passages: [{ type: "habit" }, { type: "task" }, { type: "tally" }],
-      labels: [{ name: "Studio" }],
     });
 
     await expect(
@@ -48,12 +47,12 @@ describe("what Quick Add offers and saves", () => {
     await expect(readTasksNow(owner.id, goal.id, passageId)).resolves.toHaveLength(1);
   });
 
-  test("an item can get a label, which is made once whatever its capitals", async () => {
+  test("a task starts with no days, even checked off, and a habit with every day", async () => {
     const { owner, goal, passageId } = await ownerWithGoal("Pottery");
     const { habits } = await startingPassages(owner.id, goal.id);
     const request = { goalId: goal.id, passageId, text: "Mix the slip", checkedOff: true };
 
-    await expect(saveQuickAddAction({ ...request, label: " Studio " })).resolves.toStrictEqual(
+    await expect(saveQuickAddAction(request)).resolves.toStrictEqual(
       savedWithHistory(goal.id, passageId, 2),
     );
     await expect(
@@ -61,20 +60,14 @@ describe("what Quick Add offers and saves", () => {
         goalId: goal.id,
         passageId: habits.id,
         text: "Sweep the studio",
-        label: "studio",
       }),
     ).resolves.toStrictEqual(savedWithHistory(goal.id, habits.id, 1));
 
-    const [task] = await readTasksNow(owner.id, goal.id, passageId);
-
-    expect(task).toMatchObject({
-      text: "Mix the slip",
-      taskNumber: 1,
-      checkedOff: true,
-      label: { name: "Studio" },
-    });
+    await expect(readTasksNow(owner.id, goal.id, passageId)).resolves.toMatchObject([
+      { text: "Mix the slip", taskNumber: 1, checkedOff: true, days: [] },
+    ]);
     await expect(readTasksNow(owner.id, goal.id, habits.id)).resolves.toMatchObject([
-      { text: "Sweep the studio", recurring: true, cadence: "daily", label: task?.label },
+      { text: "Sweep the studio", recurring: true, cadence: "daily", days: EVERY_DAY },
     ]);
   });
 

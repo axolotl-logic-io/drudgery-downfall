@@ -1,29 +1,14 @@
-import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
-import type { ParagraphTarget } from "@/domain/features/essays/paragraph.ts";
+import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
+import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
+import type { EssayOutline } from "@/domain/features/essays/essay-outline.ts";
+import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
+import type { ParagraphEditorView, ParagraphTarget } from "@/domain/features/essays/paragraph.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
-import type { GoalView } from "@/domain/features/goals/goal-view.ts";
-import type { PassageId } from "@/domain/features/passages/passage.ts";
-import { ZOTERO_OUTCOME, type ZoteroOutcome } from "@/domain/features/zotero/zotero-setup.ts";
-import type { GoalId, UserId } from "@/domain/shared/ids.ts";
-import { pageMetadata } from "@/i18n/page-metadata.ts";
-import type { Translate } from "@/i18n/translate.ts";
-import { requireUser } from "@/server/features/accounts/current-user.ts";
-import {
-  essayExport,
-  essayOutline,
-  essayTools,
-  paragraphEditor,
-} from "@/server/features/essays/essay-view-reads.ts";
-import {
-  type GoalPage as GoalPageRead,
-  type GoalSection,
-  readGoalPage,
-} from "@/server/features/goals/goal-page-reads.ts";
-import { requireReviewedUser } from "@/server/features/goals/reviewed-user.ts";
-import { readZoteroSetup } from "@/server/features/zotero/zotero-connection-reads.ts";
+import type { Passage, PassageId } from "@/domain/features/passages/passage.ts";
+import type { ZoteroOutcome, ZoteroSetup } from "@/domain/features/zotero/zotero-setup.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
+import type { GoalSection } from "@/server/features/goals/goal-page-reads.ts";
 import { PASSAGE_KINDS } from "@/shared/constants/passages.ts";
 import { goalPath, zoteroSetupPath } from "@/shared/features/goals/goal-path.ts";
 import { PageWorkspace } from "@/web/base/page-workspace.tsx";
@@ -32,34 +17,62 @@ import { EssayPage } from "@/web/features/essays/essay-page.tsx";
 import { EssayPanel } from "@/web/features/essays/essay-panel.tsx";
 import { ExportPage } from "@/web/features/essays/export-page.tsx";
 import { ParagraphPage } from "@/web/features/essays/paragraph-page.tsx";
-import {
-  type GoalDestination,
-  goalDestination,
-  movedAddress,
-  type SearchParameters,
-} from "@/web/features/goals/goal-destination.ts";
 import { GoalOverview } from "@/web/features/goals/goal-folio.tsx";
 import { GoalMembers } from "@/web/features/goals/goal-members.tsx";
 import { GoalWhy } from "@/web/features/goals/goal-why.tsx";
 import type { NewPassageZotero } from "@/web/features/goals/new-passage-zotero.ts";
 import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";
 import { ItemPage } from "@/web/features/passages/item-page.tsx";
-import { passageName } from "@/web/features/passages/item-words.ts";
 import { PassageArrival } from "@/web/features/passages/passage-arrival.tsx";
-import { PageNotFound } from "@/web/features/site/page-not-found.tsx";
 import { ZoteroPassagePage } from "@/web/features/zotero/zotero-passage-page.tsx";
 import { ZoteroSetupPanel } from "@/web/features/zotero/zotero-setup.tsx";
 
-const OVERVIEW: GoalView = { section: "overview", citing: false };
+type SectionOf<Kind extends GoalSection["kind"]> = Extract<GoalSection, { kind: Kind }>;
 
-interface GoalAddress {
-  readonly goalId: string;
-  /** What the address opens inside the goal: a part, an item, or the members. */
-  readonly part?: string;
-  readonly query: SearchParameters;
+type OverviewSection = SectionOf<"overview"> & {
+  /** The steps to add a Zotero List, while someone takes them. */
+  readonly zoteroSetup: ZoteroSetup | undefined;
+};
+
+/** What an essay's address shows: its outline, one of its paragraphs, or the whole text. */
+type EssayShown =
+  | { readonly kind: "outline"; readonly outline: EssayOutline }
+  | {
+      readonly kind: "paragraph";
+      readonly target: ParagraphTarget;
+      readonly view: ParagraphEditorView;
+    }
+  | {
+      /** The outline shows instead of a paragraph that isn't there. */
+      readonly kind: "missing-paragraph";
+      readonly target: ParagraphTarget;
+      readonly outline: EssayOutline;
+    }
+  | { readonly kind: "export"; readonly essay: EssayExport };
+
+interface EssaySection {
+  readonly kind: "essay";
+  readonly passage: Passage;
+  readonly tools: EssayToolsView;
+  readonly notes: readonly EssayNote[];
+  readonly shown: EssayShown;
 }
 
-type SectionOf<Kind extends GoalSection["kind"]> = Extract<GoalSection, { kind: Kind }>;
+type GoalPageSection =
+  | EssaySection
+  | OverviewSection
+  | SectionOf<"item">
+  | SectionOf<"list">
+  | SectionOf<"members">
+  | SectionOf<"zotero">;
+
+interface GoalPageProps {
+  readonly viewer: UserId;
+  readonly goal: Goal;
+  readonly section: GoalPageSection;
+  /** How a visit to Zotero ended, just after it. */
+  readonly zoteroOutcome: ZoteroOutcome | undefined;
+}
 
 function paragraphKey(essayId: PassageId, target: ParagraphTarget): string {
   if ("id" in target) {
@@ -68,42 +81,35 @@ function paragraphKey(essayId: PassageId, target: ParagraphTarget): string {
   return ["new", essayId, ...Object.values(target.place)].join(":");
 }
 
-async function newPassageSetup(
-  user: UserId,
+function newPassageZotero(
   goal: Goal,
-  isSettingUpZotero: boolean,
+  setup: ZoteroSetup | undefined,
   outcome: ZoteroOutcome | undefined,
-): Promise<NewPassageZotero | undefined> {
+): NewPassageZotero | undefined {
   if (goal.sharing.kind === "joined") {
     return undefined;
-  }
-  let setup: JSX.Element | undefined;
-  if (isSettingUpZotero) {
-    setup = (
-      <ZoteroSetupPanel
-        goalId={goal.id}
-        setup={await readZoteroSetup(user)}
-        outcome={outcome}
-        shared={goal.sharing.kind === "shared"}
-      />
-    );
   }
   return {
     href: zoteroSetupPath(goal.id),
     back: goalPath(goal.id),
-    setup,
+    setup: setup && (
+      <ZoteroSetupPanel
+        goalId={goal.id}
+        setup={setup}
+        outcome={outcome}
+        shared={goal.sharing.kind === "shared"}
+      />
+    ),
   };
 }
 
-async function overviewOf(
-  user: UserId,
-  goal: Goal,
-  { folio, moveGoals }: SectionOf<"overview">,
-  zotero: {
-    readonly isSettingUp: boolean;
-    readonly outcome: ZoteroOutcome | undefined;
-  },
-): Promise<JSX.Element> {
+function Overview({
+  goal,
+  section: { folio, moveGoals, zoteroSetup },
+  zoteroOutcome,
+}: Omit<GoalPageProps, "section" | "viewer"> & {
+  readonly section: OverviewSection;
+}): JSX.Element {
   return (
     <PageWorkspace inset="padded">
       <GoalWhy goal={goal} />
@@ -116,90 +122,50 @@ async function overviewOf(
             PASSAGE_KINDS.indexOf(left.passage.type) - PASSAGE_KINDS.indexOf(right.passage.type),
         )}
         tallies={folio.tallies}
-        newPassageZotero={await newPassageSetup(user, goal, zotero.isSettingUp, zotero.outcome)}
+        newPassageZotero={newPassageZotero(goal, zoteroSetup, zoteroOutcome)}
       />
     </PageWorkspace>
   );
 }
 
-function essayPage(
-  user: UserId,
-  goalId: GoalId,
-  { passage, essay }: SectionOf<"essay">,
-  { target, exporting }: GoalDestination,
-): JSX.Element {
+function Essay({
+  viewer,
+  goal,
+  section: { passage, shown },
+}: Pick<GoalPageProps, "goal" | "viewer"> & { readonly section: EssaySection }): JSX.Element {
   const { id: essayId } = passage;
-  const title = passage.name ?? "";
-  const address = { goalId, essayId };
-  if (exporting) {
-    return <ExportPage key={essayId} essay={essayExport(title, essay)} />;
+  const address = { goalId: goal.id, essayId };
+  if (shown.kind === "export") {
+    return <ExportPage key={essayId} essay={shown.essay} />;
   }
-  const view: ReturnType<typeof paragraphEditor> =
-    target === undefined ? undefined : paragraphEditor(essay, target);
-  const outline = view === undefined && (
-    <EssayPage key={essayId} address={address} viewer={user} outline={essayOutline(essay)} />
+  const outline = "outline" in shown && (
+    <EssayPage key={essayId} address={address} viewer={viewer} outline={shown.outline} />
   );
-  if (target === undefined) {
+  if (shown.kind === "outline") {
     return <>{outline}</>;
   }
   return (
     <ParagraphPage
-      key={paragraphKey(essayId, target)}
+      key={paragraphKey(essayId, shown.target)}
       address={address}
-      title={title}
-      target={target}
-      view={view}
+      title={passage.name ?? ""}
+      target={shown.target}
+      view={shown.kind === "paragraph" ? shown.view : undefined}
     >
       {outline}
     </ParagraphPage>
   );
 }
 
-/** The page at the address, unless what it shows has another address now. */
-async function readAddress(
-  user: UserId,
-  { goalId, part, query }: GoalAddress,
-): Promise<{ readonly page: GoalPageRead; readonly destination: GoalDestination } | undefined> {
-  const moved = part === undefined ? movedAddress(goalId, query) : undefined;
-  if (moved !== undefined) {
-    return redirect(moved);
-  }
-  const destination = goalDestination(part, query);
-  if (destination === undefined) {
-    return undefined;
-  }
-  const { view } = destination;
-  let page = await readGoalPage(user, goalId, view);
-  if (page?.section.kind === "missing") {
-    const { labelCollection, movedTo } = page.section;
-    if (labelCollection !== null) {
-      return redirect(goalPath(page.goal.id, labelCollection));
-    }
-    if (movedTo !== null) {
-      return redirect(goalPath(movedTo, view.section));
-    }
-    page = await readGoalPage(user, goalId, OVERVIEW);
-  }
-  return page && { page, destination };
-}
-
-async function sectionContent(
-  user: UserId,
-  { goal, section }: GoalPageRead,
-  destination: GoalDestination,
-  zoteroOutcome: ZoteroOutcome | undefined,
-): Promise<JSX.Element | undefined> {
+function Section({ viewer, goal, section, zoteroOutcome }: GoalPageProps): JSX.Element {
   const { id: goalId } = goal;
   switch (section.kind) {
     case "overview":
-      return await overviewOf(user, goal, section, {
-        isSettingUp: destination.settingUpZotero,
-        outcome: zoteroOutcome,
-      });
+      return <Overview goal={goal} section={section} zoteroOutcome={zoteroOutcome} />;
     case "members":
-      return <GoalMembers viewer={user} people={section.people} goal={goal} />;
+      return <GoalMembers viewer={viewer} people={section.people} goal={goal} />;
     case "essay":
-      return essayPage(user, goalId, section, destination);
+      return <Essay viewer={viewer} goal={goal} section={section} />;
     case "zotero":
       return (
         <ZoteroPassagePage
@@ -235,64 +201,33 @@ async function sectionContent(
           tallies={section.tallies}
         />
       );
-    case "missing":
-      return undefined;
     default:
       return section satisfies never;
   }
 }
 
-function titleOf(t: Translate, page: GoalPageRead | undefined): string {
-  if (page === undefined) {
-    return t("problems.notFoundHeading");
-  }
+/** A goal, or one of its parts or items. */
+function GoalPage(page: GoalPageProps): JSX.Element {
   const { goal, section } = page;
-  if (section.kind === "members") {
-    return t("goalMembers.heading");
-  }
-  if (section.kind === "item") {
-    return section.item.text;
-  }
-  return "passage" in section ? passageName(t, section.passage) : goal.name;
-}
-
-async function goalMetadata(address: GoalAddress): Promise<Metadata> {
-  const { id: user } = await requireUser();
-  const found = await readAddress(user, address);
-  return pageMetadata((t) => titleOf(t, found?.page));
-}
-
-/** A goal, or one of its parts or items: whatever the address names. */
-async function goalPage(address: GoalAddress): Promise<JSX.Element> {
-  const { id: user } = await requireReviewedUser();
-  const found = await readAddress(user, address);
-  if (found === undefined) {
-    const t = await getTranslations();
-    return <PageNotFound message={t("problems.cases.not-found")} />;
-  }
-  const { page, destination } = found;
-  const { goal, section } = page;
-  const { zotero } = address.query;
-  const zoteroOutcome = ZOTERO_OUTCOME.safeParse(zotero).data;
   const content = (
     <Stack gap={4} className="flex-1">
       <PassageArrival />
-      {await sectionContent(user, page, destination, zoteroOutcome)}
+      <Section {...page} />
     </Stack>
   );
   if (section.kind !== "essay") {
     return content;
   }
-  const { passage, essay } = section;
   return (
     <EssayPanel
-      address={{ goalId: goal.id, essayId: passage.id }}
-      view={essayTools(essay)}
-      notes={essay.notes}
+      address={{ goalId: goal.id, essayId: section.passage.id }}
+      view={section.tools}
+      notes={section.notes}
     >
       {content}
     </EssayPanel>
   );
 }
 
-export { goalMetadata, goalPage };
+export type { EssayShown, GoalPageSection };
+export { GoalPage };

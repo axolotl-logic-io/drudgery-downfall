@@ -31,7 +31,6 @@ interface QuickAdd {
   readonly kind: "quick-add";
   readonly text: string;
   readonly schedule?: Schedule | undefined;
-  readonly label?: string | null | undefined;
   readonly checkedOff?: boolean | undefined;
 }
 
@@ -182,7 +181,7 @@ async function addTask(
   if ((isHabit || isQuickAdd) && passage.status !== "active") {
     return "inactive";
   }
-  const labelId = await labelNamed(tx, target.goalId, change.label ?? null);
+  const labelId = await labelNamed(tx, target.goalId, isQuickAdd ? null : (change.label ?? null));
   const hasText = hasTextIn({ ...target, labelId }, [text]);
   const task = {
     text,

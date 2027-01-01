@@ -24,7 +24,7 @@ function onceA(cadence: Cadence): Schedule {
 
 interface TestData {
   readonly goal: (name?: string, createdAt?: Date) => Promise<Goal>;
-  /** Adds a task, or a habit if there is a cadence. */
+  /** Adds a task for any day, or a habit if there is a cadence. */
   readonly task: (goal: Goal, text: string, cadence?: Cadence) => Promise<Task>;
 }
 
@@ -75,7 +75,7 @@ async function testTask(owner: UserId, goal: Goal, text: string, cadence?: Caden
   const { passage } = await writeAndReadPassage(owner, goal.id, id, {
     kind: "add",
     text,
-    ...(cadence !== undefined && { schedule: onceA(cadence) }),
+    schedule: cadence === undefined ? { days: EVERY_DAY } : onceA(cadence),
   });
   const task = passage?.tasks.at(-1);
   if (task === undefined) {

@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
 import { quickAdd } from "#tests/runners/playwright/shared/parts/quick-add/playwright.ts";
-import { fill, revisit } from "#tests/runners/playwright/shared/stable/playwright.ts";
+import { revisit } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 
@@ -29,28 +29,5 @@ test.describe("adding an item with Quick Add", () => {
     await expect(habits.getByText(note, { exact: true })).toHaveCount(1);
     const tasks = page.getByRole(...named("list", TASKS));
     await expect(tasks.getByText(note, { exact: true })).toHaveCount(0);
-  });
-
-  test("groups tasks under a new label on the page of the collection", async ({
-    account,
-    page,
-    testData,
-  }) => {
-    const goal = await testData.goal("Pottery");
-    await logIn(page, account, `/goals/${goal.id}`);
-    const dialog = await quickAdd.open(page);
-    await quickAdd.prepare(dialog, "Mix the slip", "task");
-    await fill(dialog.getByRole(...named("combobox", t("labels.field"))), "Studio");
-    await quickAdd.submitButton(dialog).click();
-    await expect(dialog.getByRole("status")).toHaveText(
-      t("quickAdd.saved", { collection: TASKS, goal: goal.name }),
-    );
-    await revisit(page, "reload");
-    await page
-      .getByRole(...named("region", TASKS))
-      .getByRole(...named("link", TASKS))
-      .click();
-    const studio = page.getByRole(...named("list", "Studio"));
-    await expect(studio.getByText("Mix the slip", { exact: true })).toBeVisible();
   });
 });

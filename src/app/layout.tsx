@@ -6,11 +6,9 @@ import { readCurrentTimer } from "@/server/features/timer/current-timer-reads.ts
 import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { UsageTracking } from "@/web/features/analytics/usage-tracking.tsx";
 import { THEME_FONT_VARIABLES } from "@/web/features/appearance/theme-fonts.ts";
-import { ExperienceFeedback } from "@/web/features/experience/experience-feedback.tsx";
-import { HeaderPanelProvider } from "@/web/features/site/header-panel-control.tsx";
 import { HydrationMark } from "@/web/features/site/hydration-mark.tsx";
 import { NotificationProvider } from "@/web/features/site/notification.tsx";
-import { PageFrame } from "@/web/features/site/page-frame.tsx";
+import { PageShell } from "@/web/features/site/page-shell.tsx";
 import { siteMetadata } from "@/web/features/site/site-metadata.ts";
 import { CurrentTimerProvider } from "@/web/features/timer/current-timer-provider.tsx";
 import "./globals.css";
@@ -29,14 +27,7 @@ export default async function RootLayout({
   readonly header: ReactNode;
 }): Promise<JSX.Element> {
   const user = await currentUser();
-  let workspace = (
-    <HeaderPanelProvider>
-      <ExperienceFeedback>{header}</ExperienceFeedback>
-      <main className="flex flex-1 flex-col" tabIndex={-1}>
-        <PageFrame>{children}</PageFrame>
-      </main>
-    </HeaderPanelProvider>
-  );
+  let workspace = <PageShell header={header}>{children}</PageShell>;
   if (user !== undefined) {
     workspace = (
       <CurrentTimerProvider
