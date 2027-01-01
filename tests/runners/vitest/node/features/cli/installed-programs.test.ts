@@ -10,7 +10,7 @@ describe("an installed program", () => {
   test.for([
     ["drudgery", "drudgery login"],
     ["drudgery-dashboard", "--include-tests"],
-    ["drudgery-db", "drudgery-db setup"],
+    ["drudgery-db", "drudgery-db migrate"],
     ["drudgery-ops", "drudgery-ops accounts"],
     ["drudgery-simulation", "drudgery-simulation prioritize"],
   ] as const)("%s starts from another folder", async ([program, help], { signal }) => {

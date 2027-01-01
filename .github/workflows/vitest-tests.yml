@@ -48,7 +48,7 @@ jobs:
 
       - uses: ./.github/actions/setup-node-tools # zizmor: ignore[self-repository]
 
-      - run: docker compose --file compose.test-db.yml up --detach --wait
+      - run: docker compose up --detach --wait
 
       - id: server
         run: npx vitest run --project server --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/server.json"
