@@ -27,10 +27,6 @@ function collection(kind: ListPassageKind): Locator {
   return dialog().getByRole(...named("radio", quickAddCollectionName(kind)));
 }
 
-function label(): Locator {
-  return dialog().getByRole(...named("combobox", t("labels.field")));
-}
-
 function goal(name: string): Locator {
   return dialog().getByRole(...named("radio", name));
 }
@@ -85,7 +81,6 @@ const quickAdd = {
   dialog,
   goal,
   howOften,
-  label,
   open,
   savedTo,
   submitButton,

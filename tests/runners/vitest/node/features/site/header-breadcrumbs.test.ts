@@ -35,7 +35,7 @@ const RIVERS: Passage = { ...CHORES, name: "Rivers", type: "essay" };
 
 const OVERVIEW: GoalSection = {
   kind: "overview",
-  folio: { passages: [], pins: [], tallies: undefined, labels: [] },
+  folio: { passages: [], pins: [], tallies: undefined },
   moveGoals: [],
 };
 const WORD_GOAL = 2000;

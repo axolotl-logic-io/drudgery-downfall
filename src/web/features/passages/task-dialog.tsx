@@ -3,11 +3,12 @@
 import { useTranslations } from "next-intl";
 import type { ComponentProps, JSX } from "react";
 import type { Label } from "@/domain/features/passages/label.ts";
-import type { Passage } from "@/domain/features/passages/passage.ts";
+import type { Passage, PassageKind } from "@/domain/features/passages/passage.ts";
 import type { Task, TaskChange } from "@/domain/features/passages/task.ts";
 import { firstSchedule, isSameSchedule, scheduleOf } from "@/rules/features/schedules/schedule.ts";
 import { changeStatus } from "@/web/features/passages/change-status.ts";
 import { itemWords } from "@/web/features/passages/item-words.ts";
+import { otherTaskKind } from "@/web/features/passages/other-task-list.ts";
 import type { Refuse, TaskDraft } from "@/web/features/passages/task-draft.ts";
 import { type ValidateText, validateNewText } from "@/web/features/passages/task-editor.ts";
 import { TaskFormDialog } from "@/web/features/passages/task-form-dialog.tsx";
@@ -16,6 +17,7 @@ import type { PassageChanges } from "@/web/features/passages/use-passage-changes
 function TaskDialog({
   task,
   passage,
+  other,
   passageHref,
   contents,
   labels,
@@ -26,11 +28,16 @@ function TaskDialog({
 }: {
   readonly task?: Task | undefined;
   readonly passage: Passage;
+  /** The goal's list for the other kind of task. With it, the form has a choice of kind. */
+  readonly other?:
+    | { readonly passage: Passage; readonly contents?: readonly Task[] | undefined }
+    | undefined;
   /** Left out on the passage's own page. */
   readonly passageHref?: ComponentProps<typeof TaskFormDialog>["passageHref"];
   readonly contents: readonly Task[];
-  readonly labels: readonly Label[];
-  /** The label that a new item starts with. */
+  /** The labels to choose from for an item that exists. A new one has no label field. */
+  readonly labels?: readonly Label[] | undefined;
+  /** The label that a new item gets. */
   readonly label?: string | null | undefined;
   readonly onSave: PassageChanges["runOn"];
   readonly finalFocus: () => boolean;
@@ -54,11 +61,34 @@ function TaskDialog({
     initialSchedule = scheduleOf(task);
   }
 
-  const others = contents.filter((each) => each.id !== task?.id);
-  function validate(text: string, chosen: string | null): ReturnType<ValidateText> {
-    return validateNewText(t, others, text, chosen);
+  const otherKind = other === undefined ? undefined : otherTaskKind(type);
+  function validate(
+    text: string,
+    chosen: string | null,
+    kind: PassageKind,
+  ): ReturnType<ValidateText> {
+    const list = kind === type ? contents : (other?.contents ?? []);
+    return validateNewText(
+      t,
+      list.filter((each) => each.id !== task?.id),
+      text,
+      chosen,
+    );
   }
-  function changeOf({ text, schedule, label: chosen }: TaskDraft): TaskChange | undefined {
+  /** What the form says once someone chooses the other kind for a saved task. */
+  function turnText(kind: "habit" | "task"): { hint?: string; submitLabel?: string } {
+    if (task === undefined) {
+      return {};
+    }
+    if (kind === "habit") {
+      return { hint: t("passages.turnsInto.habit") };
+    }
+    return {
+      hint: t("passages.turnsInto.task", { finished: String(task.checkedOff) }),
+      submitLabel: t("passages.endStreak"),
+    };
+  }
+  function changeOf({ text, kind, schedule, label: chosen }: TaskDraft): TaskChange | undefined {
     if (task === undefined) {
       return {
         kind: "add",
@@ -69,7 +99,9 @@ function TaskDialog({
     }
     const hasScheduleChanged = !isSameSchedule(schedule, initialSchedule);
     const hasLabelChanged = chosen !== initialLabel;
-    if (text === task.text && !hasScheduleChanged && !hasLabelChanged) {
+    const destination = kind === type ? undefined : other?.passage.id;
+    const isSame = text === task.text && !hasScheduleChanged && !hasLabelChanged;
+    if (isSame && destination === undefined) {
       return undefined;
     }
     return {
@@ -78,6 +110,7 @@ function TaskDialog({
       text,
       ...(hasScheduleChanged && { schedule }),
       ...(hasLabelChanged && { label: chosen }),
+      ...(destination !== undefined && { destination }),
     };
   }
   return (
@@ -96,14 +129,17 @@ function TaskDialog({
         if (change === undefined) {
           return Promise.resolve(true);
         }
-        return onSave(id, change, {
+        // A new task goes straight to the list of its kind. A saved one starts from its own list.
+        const list = task === undefined && draft.kind !== type ? other?.passage.id : id;
+        return onSave(list ?? id, change, {
           status: changeStatus(t, change, type),
           formProblem: refuse,
         });
       }}
       kind={type}
+      kindChange={otherKind && { kind: otherKind, ...turnText(otherKind) }}
       defaultSchedule={initialSchedule}
-      labels={labels}
+      labels={task === undefined ? undefined : labels}
       defaultLabel={initialLabel ?? ""}
       cancelLabel={t("passages.cancel")}
       submitLabel={submitLabel}

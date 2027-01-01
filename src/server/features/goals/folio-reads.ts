@@ -1,4 +1,3 @@
-import type { Label } from "@/domain/features/passages/label.ts";
 import { CONTENT_OF, type Passage, type PassageId } from "@/domain/features/passages/passage.ts";
 import type { PassagePin } from "@/domain/features/passages/passage-pin-layout.ts";
 import type { TallyGoal } from "@/domain/features/tallies/tally.ts";
@@ -17,7 +16,6 @@ interface Folio {
   readonly passages: PassageSummary[];
   readonly pins: readonly PassagePin[];
   readonly tallies: TallyGoal | undefined;
-  readonly labels: readonly Label[];
 }
 
 function byPassage<T extends { readonly passageId: PassageId }>(
@@ -81,7 +79,7 @@ function toFolio(goalId: GoalId, row: FolioRow): Folio {
         tallies: row.tallies,
       }
     : undefined;
-  return { passages: summaries, pins, tallies, labels: row.labels };
+  return { passages: summaries, pins, tallies };
 }
 
 export type { Folio };

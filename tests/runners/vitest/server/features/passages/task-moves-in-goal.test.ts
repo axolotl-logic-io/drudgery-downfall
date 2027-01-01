@@ -6,6 +6,7 @@ import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { EVERY_DAY } from "@/shared/constants/schedules.ts";
 import { checkedNumbers, counts, tasksOf } from "./relocation-test-kit.ts";
 import { twoGoals } from "./two-goals-test-kit.ts";
 
@@ -137,6 +138,29 @@ describe("moving a task to another collection of its goal", () => {
     ]);
   });
 
+  test.for([
+    { type: "tasks", days: [] },
+    { type: "habits", days: EVERY_DAY },
+  ] as const)("gives a tally without days $days in $type", async ({ type, days }) => {
+    const { owner, origin } = await twoGoals();
+    const { passage: tallies } = await counts(owner.id, origin.id);
+    const destination = (await startingPassages(owner.id, origin.id))[type];
+    const [tally] = await tasksOf(tallies);
+    requireTestCondition(tally !== undefined, "Tallies has a tally");
+
+    expect(tally.days).toStrictEqual([]);
+
+    await writePassageContents(owner.id, origin.id, tallies.id, {
+      kind: "move",
+      id: tally.id,
+      destination: destination.id,
+    });
+
+    expect((await tasksOf(destination)).find(({ id }) => id === tally.id)?.days).toStrictEqual(
+      days,
+    );
+  });
+
   test("is refused for its own passage and for an essay", async () => {
     const { owner, origin, tasks: passage, task } = await twoGoals();
     const { essayId } = await testEssay(owner.id, origin.id, "Draft");
@@ -156,5 +180,70 @@ describe("moving a task to another collection of its goal", () => {
       }),
     ).resolves.toStrictEqual({ kind: "missing" });
     await expect(tasksOf(passage)).resolves.toMatchObject([{ id: task.id }]);
+  });
+});
+
+describe("an edit that changes a task's kind", () => {
+  const WEEKLY = { days: [1, 3], aim: { times: 2, cadence: "weekly" } } as const;
+
+  test("saves the kind, the text and the schedule together", async () => {
+    const { change, tasks, habits, task } = await tasksAndHabits();
+
+    await expect(
+      change(tasks.id, {
+        kind: "edit",
+        id: task.id,
+        text: "Check the train times",
+        schedule: { days: [...WEEKLY.days], aim: WEEKLY.aim },
+        destination: habits.id,
+      }),
+    ).resolves.toMatchObject({ kind: "saved" });
+    await expect(tasksOf(tasks)).resolves.toStrictEqual([]);
+    expect((await tasksOf(habits)).find(({ id }) => id === task.id)).toMatchObject({
+      text: "Check the train times",
+      recurring: true,
+      days: WEEKLY.days,
+      aimTimes: 2,
+      cadence: "weekly",
+    });
+  });
+
+  test("makes a repeatable task one-off when nothing else changes", async () => {
+    const { change, tasks, habits, speak, save } = await tasksAndHabits();
+
+    await expect(
+      change(habits.id, { kind: "edit", id: speak.id, text: speak.text, destination: tasks.id }),
+    ).resolves.toMatchObject({ kind: "saved" });
+    await expect(tasksOf(habits)).resolves.toMatchObject([{ id: save.id }]);
+    expect((await tasksOf(tasks)).find(({ id }) => id === speak.id)).toMatchObject({
+      recurring: false,
+      recurringSince: null,
+    });
+  });
+
+  test("changes nothing when the other list already has the new text", async () => {
+    const { change, tasks, habits, task, save } = await tasksAndHabits();
+
+    await expect(
+      change(tasks.id, { kind: "edit", id: task.id, text: save.text, destination: habits.id }),
+    ).resolves.toMatchObject({ kind: "duplicate", text: save.text });
+    await expect(tasksOf(tasks)).resolves.toMatchObject([{ id: task.id, text: task.text }]);
+  });
+
+  test("takes the move back when the rest of the edit is refused", async () => {
+    const { change, tasks, habits, speak } = await tasksAndHabits();
+
+    await expect(
+      change(habits.id, {
+        kind: "edit",
+        id: speak.id,
+        text: speak.text,
+        schedule: { days: [...WEEKLY.days], aim: WEEKLY.aim },
+        destination: tasks.id,
+      }),
+    ).rejects.toThrow();
+    expect((await tasksOf(habits)).find(({ id }) => id === speak.id)).toMatchObject({
+      recurring: true,
+    });
   });
 });

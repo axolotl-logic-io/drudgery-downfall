@@ -9,11 +9,6 @@ const MONTH = new Intl.DateTimeFormat("en", {
   month: "short",
   timeZone: "UTC",
 });
-const MONTH_AND_YEAR = new Intl.DateTimeFormat("en", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
 const LONG_WEEKDAY = new Intl.DateTimeFormat("en", {
   weekday: "long",
   timeZone: "UTC",
@@ -46,22 +41,8 @@ function dayName(date: LocalDate): string {
   return `${weekdayOf(date)}, ${monthOf(date)} ${dayOfMonth(date)}`;
 }
 
-/** Such as "December 2026". */
-function monthAndYear(date: LocalDate): string {
-  return MONTH_AND_YEAR.format(dateMoment(date));
-}
-
 function longWeekdayOf(date: LocalDate): string {
   return LONG_WEEKDAY.format(dateMoment(date));
 }
 
-export {
-  dayName,
-  dayOfMonth,
-  longWeekdayName,
-  longWeekdayOf,
-  monthAndYear,
-  monthOf,
-  weekdayName,
-  weekdayOf,
-};
+export { dayName, dayOfMonth, longWeekdayName, longWeekdayOf, monthOf, weekdayName, weekdayOf };

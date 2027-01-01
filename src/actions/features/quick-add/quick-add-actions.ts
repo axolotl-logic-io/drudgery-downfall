@@ -33,12 +33,11 @@ async function listQuickAddGoalsAction(): Promise<ActionResult<QuickAddGoals>> {
       const goals = await readActiveGoals(user.id);
       return {
         kind: "saved",
-        goals: goals.map(({ id, name, sharing, passages, labels }) => ({
+        goals: goals.map(({ id, name, sharing, passages }) => ({
           id,
           name,
           sharing,
           passages,
-          labels,
         })),
       };
     },

@@ -1,11 +1,9 @@
 import { and, eq, isNull, type SQL, sql } from "drizzle-orm";
-import type { Label } from "@/domain/features/passages/label.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { Tally } from "@/domain/features/tallies/tally.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { NODE_FIELDS } from "@/server/features/essays/essay-nodes.ts";
-import { GOAL_LABELS } from "@/server/features/passages/label-reads.ts";
 import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import { TASK_FIELDS } from "@/server/features/passages/task-reads.ts";
 import { tallyColumn } from "@/server/features/tallies/tally-reads.ts";
@@ -47,7 +45,6 @@ interface FolioRow {
   readonly nodes: readonly Row<typeof FOLIO_NODE_FIELDS>[];
   readonly references: readonly Row<typeof FOLIO_REFERENCE_FIELDS>[];
   readonly tallies: readonly Tally[];
-  readonly labels: readonly Label[];
 }
 
 function passagesColumn(user: UserId): SQL<FolioRow["passages"]> {
@@ -109,7 +106,6 @@ function folioColumn(user: UserId): SQL<FolioRow> {
     nodes: nodesColumn(user),
     references: referencesColumn(user),
     tallies: tallyColumn(user, today),
-    labels: GOAL_LABELS,
   });
 }
 

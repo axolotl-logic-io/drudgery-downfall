@@ -20,7 +20,7 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import { EVERY_DAY } from "@/shared/constants/schedules.ts";
+import { NO_DAYS } from "@/shared/constants/schedules.ts";
 import { openGoalPage, setUpGoalPage } from "./render-goal-page-test-kit.tsx";
 
 describe("goal Overview", () => {
@@ -69,7 +69,7 @@ describe("goal Overview", () => {
       expect(changeTaskAction).toHaveBeenLastCalledWith({
         goalId: FOX_GOAL.id,
         passageId: TASKS_PASSAGE.id,
-        change: { kind: "add", text: "Read a chapter aloud", schedule: { days: EVERY_DAY } },
+        change: { kind: "add", text: "Read a chapter aloud", schedule: { days: NO_DAYS } },
       });
       await expect.element(dialog()).not.toBeInTheDocument();
       await expect.element(opener()).toHaveFocus();

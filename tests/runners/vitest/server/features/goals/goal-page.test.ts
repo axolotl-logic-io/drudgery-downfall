@@ -18,7 +18,7 @@ import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { readGoalPage } from "@/server/features/goals/goal-page-reads.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
-import { goalMetadata, goalPage } from "@/web/features/goals/goal-page.tsx";
+import { goalMetadata, goalRoute } from "@/web/features/goals/goal-route.tsx";
 import { headerBreadcrumbs } from "@/web/features/site/header-breadcrumbs.ts";
 
 vi.mock(import("next/navigation"), async (importOriginal) => {
@@ -77,7 +77,7 @@ async function openGoal(): Promise<OpenGoal> {
 }
 
 async function pageHtml(goalId: string, part?: string, query: Query = {}): Promise<string> {
-  return siteHtml(await goalPage({ goalId, ...(part !== undefined && { part }), query }));
+  return siteHtml(await goalRoute({ goalId, ...(part !== undefined && { part }), query }));
 }
 
 async function readsOf(work: () => Promise<unknown>): Promise<unknown[][]> {

@@ -44,6 +44,32 @@ async function changeTask(
   }
 }
 
+/**
+ * Makes a one-off task repeatable, or the reverse, and saves the rest of the
+ * edit. The move has already checked the new text and label, so a refusal after
+ * it is a fault, and the error takes the move back too.
+ */
+async function turnTask(
+  tx: Transaction,
+  user: UserId,
+  target: PassageAddress,
+  { destination, ...edit }: ChangeOf<"edit"> & { readonly destination: PassageId },
+): Promise<Written> {
+  const { id, text, label } = edit;
+  const moved = await moveTask(tx, user, target, { kind: "move", id, destination, text, label });
+  if (typeof moved === "string" || "kind" in moved) {
+    return moved;
+  }
+  const edited = await changeTask(tx, user, { ...target, passageId: destination }, edit);
+  if (edited === "unchanged") {
+    return moved;
+  }
+  if (typeof edited === "string" || "kind" in edited) {
+    throw new Error("The task changed lists, but the rest of its edit was refused");
+  }
+  return edited;
+}
+
 function changeWithin(
   tx: Transaction,
   user: UserId,
@@ -61,6 +87,9 @@ function changeWithin(
   }
   if (change.kind === "move") {
     return moveTask(tx, user, target, change);
+  }
+  if (change.kind === "edit" && change.destination !== undefined) {
+    return turnTask(tx, user, target, { ...change, destination: change.destination });
   }
   return changeTask(tx, user, target, change);
 }

@@ -16,6 +16,8 @@ interface PassageData {
 
 type PassageView =
   | { readonly view: "page" }
+  /** A part of the goal's page, which has everything that isn't done. */
+  | { readonly view: "section" }
   | {
       readonly view: "matches";
       readonly query: string;

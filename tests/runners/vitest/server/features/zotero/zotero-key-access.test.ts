@@ -14,7 +14,7 @@ import {
 import { disconnectZotero } from "@/server/features/zotero/zotero-connection.ts";
 import { readZoteroKey } from "@/server/features/zotero/zotero-sealed-keys.ts";
 import { HTTP_STATUS } from "@/shared/constants/http-status.ts";
-import { goalPage } from "@/web/features/goals/goal-page.tsx";
+import { goalRoute } from "@/web/features/goals/goal-route.tsx";
 import { TWO_BOOKS } from "./zotero-sync-test-kit.ts";
 
 vi.mock(import("next/navigation"), async (importOriginal) => {
@@ -30,7 +30,7 @@ describe("a Zotero key's access", () => {
     });
     await signIn(owner);
     async function pageAfter(zotero: string): Promise<string> {
-      return siteHtml(await goalPage({ goalId, part: passageId, query: { zotero } }));
+      return siteHtml(await goalRoute({ goalId, part: passageId, query: { zotero } }));
     }
 
     await expect(pageAfter("no-library")).resolves.toContain(t("zotero.setup.noLibrary"));

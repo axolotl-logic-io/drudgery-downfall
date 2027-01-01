@@ -1,19 +1,12 @@
-import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
+import { SOURCES } from "#storybook/shared/passages.ts";
 import { ZOTERO_REFERENCE_ID } from "@/domain/features/zotero/zotero.ts";
 import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
-import type { CollectionNode } from "@/domain/features/zotero/zotero-setup.ts";
-import { GOAL_ID } from "@/domain/shared/ids.ts";
+import type { ZoteroSetup } from "@/domain/features/zotero/zotero-setup.ts";
 
-const GOAL = GOAL_ID.parse("33333333-3333-4333-8333-333333333301");
-const PASSAGE = PASSAGE_ID.parse("33333333-3333-4333-8333-333333333302");
 const SYNCED_AT = new Date("2026-12-19T14:20:00.000Z");
 
-const POPULATED_ZOTERO: ZoteroPassage = {
-  passage: {
-    id: PASSAGE,
-    name: "Botanical Sources",
-    type: "zotero-collection",
-  },
+const ZOTERO_LIST: ZoteroPassage = {
+  passage: { id: SOURCES.id, name: SOURCES.name ?? "", type: SOURCES.type },
   collectionName: "Nineteenth-Century Botany",
   checkable: true,
   workDays: [2, 6],
@@ -60,32 +53,36 @@ const POPULATED_ZOTERO: ZoteroPassage = {
   ],
 };
 
-const LIBRARY_COLLECTIONS: readonly CollectionNode[] = [
-  {
-    key: "BOTANY01",
-    name: "Nineteenth-Century Botany",
-    count: 14,
-    children: [
-      {
-        key: "HERBAR02",
-        name: "Herbarium Catalogs",
-        count: 6,
-        children: [],
-      },
-      {
-        key: "LETTERS3",
-        name: "Correspondence Networks",
-        count: 8,
-        children: [],
-      },
-    ],
-  },
-  {
-    key: "GARDEN04",
-    name: "Conservatory Flora",
-    count: 9,
-    children: [],
-  },
-];
+const SETUP: ZoteroSetup = {
+  kind: "connected",
+  connection: { username: "marlow" },
+  collections: [
+    {
+      key: "BOTANY01",
+      name: "Nineteenth-Century Botany",
+      count: 14,
+      children: [
+        {
+          key: "HERBAR02",
+          name: "Herbarium Catalogs",
+          count: 6,
+          children: [],
+        },
+        {
+          key: "LETTERS3",
+          name: "Correspondence Networks",
+          count: 8,
+          children: [],
+        },
+      ],
+    },
+    {
+      key: "GARDEN04",
+      name: "Conservatory Flora",
+      count: 9,
+      children: [],
+    },
+  ],
+};
 
-export { GOAL, LIBRARY_COLLECTIONS, POPULATED_ZOTERO };
+export { SETUP, ZOTERO_LIST };

@@ -73,7 +73,6 @@ function mockGoalOverview(
         ),
         pins: pinned.map(({ id }) => ({ id, row: null })),
         tallies: undefined,
-        labels: [],
       },
       moveGoals: [],
     },

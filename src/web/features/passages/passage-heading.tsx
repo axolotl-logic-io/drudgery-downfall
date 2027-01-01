@@ -31,7 +31,7 @@ function PassageSection({
       <FolioDivider />
       <section aria-labelledby={id} className="flex min-w-0 flex-col">
         <div className="flex flex-wrap items-center justify-between gap-x-3 px-2.5 pb-1">
-          <Heading as="h3" size="subsection" id={id}>
+          <Heading size="subsection" id={id}>
             <span className="flex items-baseline gap-2">
               {title}
               <span className="shrink-0 font-body font-normal text-muted">

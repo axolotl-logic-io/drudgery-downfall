@@ -29,6 +29,8 @@ const TASK_CHANGE = z.discriminatedUnion("kind", [
     text: TASK_TEXT,
     schedule: SCHEDULE.optional(),
     label: LABEL_NAME.optional(),
+    /** The goal's other list of tasks, for a one-off task that becomes repeatable, or the reverse. */
+    destination: PASSAGE_ID.optional(),
   }),
   z.object({
     kind: z.literal("split"),

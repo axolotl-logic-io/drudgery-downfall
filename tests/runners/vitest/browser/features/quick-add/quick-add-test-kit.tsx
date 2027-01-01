@@ -22,7 +22,6 @@ const OTHER_GOAL: QuickAddGoal = {
   id: GOAL_ID.parse("22222222-2222-4222-8222-222222222222"),
   name: "Kiln",
   passages: PASSAGES,
-  labels: [],
   sharing: { kind: "private" },
 };
 
@@ -46,7 +45,6 @@ const OFFERED: readonly QuickAddGoal[] = [
     name: FOX_GOAL.name,
     sharing: FOX_GOAL.sharing,
     passages: PASSAGES,
-    labels: [],
   },
 ];
 

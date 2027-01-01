@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
 import { SKIRMISH_CODE, type SkirmishCode } from "@/domain/features/skirmishes/skirmish.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
@@ -8,6 +7,8 @@ import { pageMetadata } from "@/i18n/page-metadata.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { signInPath } from "@/server/features/accounts/local-path.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
+import { readHome } from "@/server/features/home/home-reads.ts";
+import { readSkirmishPins } from "@/server/features/pins/widget-pin-reads.ts";
 import {
   isInFight,
   readSkirmish,
@@ -16,21 +17,14 @@ import {
 import { TIMER_MODE_PARAM } from "@/shared/constants/timer.ts";
 import { skirmishPath } from "@/shared/features/skirmishes/skirmish-path.ts";
 import { isTimerFocus } from "@/shared/features/timer/timer-path.ts";
-import { ProblemPanel } from "@/web/base/problem-panel.tsx";
 import { JoinSkirmish } from "@/web/features/skirmishes/join-skirmish.tsx";
+import { MissingSkirmish } from "@/web/features/skirmishes/missing-skirmish.tsx";
 import { OwnFight } from "@/web/features/skirmishes/own-fight.tsx";
 import { SkirmishEnd } from "@/web/features/skirmishes/skirmish-end.tsx";
 import { SkirmishStream } from "@/web/features/skirmishes/skirmish-stream.tsx";
 
 export function generateMetadata(): Promise<Metadata> {
   return pageMetadata((t) => t("fights.heading"));
-}
-
-async function MissingSkirmish(): Promise<JSX.Element> {
-  const t = await getTranslations();
-  return (
-    <ProblemPanel as="h2" heading={t("skirmish.missingHeading")} message={t("skirmish.missing")} />
-  );
 }
 
 async function VisitorSkirmish({
@@ -73,7 +67,8 @@ async function UserSkirmish({
     return <MissingSkirmish />;
   }
   if (isInFight(skirmish)) {
-    return <OwnFight activity={activity} skirmish={skirmish} user={user} />;
+    const [home, pins] = await Promise.all([readHome(user), readSkirmishPins(user)]);
+    return <OwnFight activity={activity} home={home} pins={pins} skirmish={skirmish} />;
   }
   const { view, viewer } = skirmish;
   if (view.outcome === undefined && viewer.standing === "stranger") {
@@ -87,7 +82,7 @@ async function UserSkirmish({
   return <SkirmishEnd own={{ viewer, health: activity.health }} view={view} />;
 }
 
-export default async function SkirmishPage({
+export default async function Page({
   params,
   searchParams,
 }: PageProps<"/s/[code]">): Promise<JSX.Element> {

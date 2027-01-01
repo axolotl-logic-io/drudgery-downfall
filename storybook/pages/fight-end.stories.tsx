@@ -1,0 +1,35 @@
+import preview from "#.storybook/preview.tsx";
+import { signedOutPage, sitePage } from "#storybook/shared/site-page.tsx";
+import {
+  CORRESPONDENCE_VIEW,
+  GUEST,
+  SKIRMISH_VIEW,
+  WON_VIEW,
+} from "#storybook/shared/skirmishes.ts";
+import { t } from "#tests/shared/site-text.ts";
+import { SkirmishEnd } from "@/web/features/skirmishes/skirmish-end.tsx";
+
+const FIGHT = { label: t("fights.heading") };
+
+const meta = preview.meta({
+  component: SkirmishEnd,
+  parameters: { layout: "fullscreen" },
+  args: { view: WON_VIEW, own: { viewer: GUEST, health: 15 } },
+});
+
+export const Won = meta.story({ decorators: [sitePage(FIGHT)] });
+
+export const Defeated = meta.story({
+  decorators: [sitePage(FIGHT)],
+  args: { view: { ...CORRESPONDENCE_VIEW, outcome: "defeated" } },
+});
+
+export const Idle = meta.story({
+  decorators: [sitePage(FIGHT)],
+  args: { view: { ...SKIRMISH_VIEW, outcome: "idle" } },
+});
+
+export const SignedOut = meta.story({
+  decorators: [signedOutPage(FIGHT)],
+  args: { own: undefined },
+});

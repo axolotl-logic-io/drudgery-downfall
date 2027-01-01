@@ -10,7 +10,7 @@ import {
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { SIGNED_IN_USER, signInAs } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
 import { PASSAGE_ID, type Passage } from "@/domain/features/passages/passage.ts";
-import { goalPage } from "@/web/features/goals/goal-page.tsx";
+import { goalRoute } from "@/web/features/goals/goal-route.tsx";
 
 const PASSAGE: Passage = {
   id: PASSAGE_ID.parse("a0c7c952-9f82-4640-9584-45e01b0c2513"),
@@ -28,7 +28,7 @@ async function setUpGoalPage(): Promise<void> {
 }
 
 async function openGoalPage(section?: string, header?: JSX.Element): Promise<void> {
-  const content = await goalPage({
+  const content = await goalRoute({
     goalId: FOX_GOAL.id,
     ...(section !== undefined && { part: section }),
     query: {},

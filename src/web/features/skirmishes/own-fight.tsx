@@ -1,29 +1,29 @@
 import type { JSX } from "react";
 import type { Activity } from "@/domain/features/health/health.ts";
-import type { UserId } from "@/domain/shared/ids.ts";
+import type { SkirmishPin } from "@/domain/features/skirmishes/skirmish-pins.ts";
 import { inboxItems } from "@/rules/features/inbox/inbox.ts";
-import { readHome } from "@/server/features/home/home-reads.ts";
-import { readSkirmishPins } from "@/server/features/pins/widget-pin-reads.ts";
-import type { OwnSkirmish } from "@/server/features/skirmishes/skirmish-reads.ts";
+import type { Home } from "@/server/features/home/home-reads.ts";
+import type { SkirmishView, SkirmishViewer } from "@/shared/features/skirmishes/skirmish-view.ts";
 import { HomeInbox } from "@/web/features/inbox/home-inbox.tsx";
 import { InboxCount, InboxItems } from "@/web/features/inbox/inbox-items.tsx";
 import { LiveSkirmish } from "@/web/features/skirmishes/live-skirmish.tsx";
 
 /** The fight that the user is in, with their tasks. */
-async function OwnFight({
-  user,
+function OwnFight({
   skirmish: { view, viewer },
-  activity,
+  activity: { health, potions },
+  home,
+  pins,
 }: {
-  readonly user: UserId;
-  readonly skirmish: OwnSkirmish;
-  readonly activity: Activity;
-}): Promise<JSX.Element> {
-  const [home, pins] = await Promise.all([readHome(user), readSkirmishPins(user)]);
+  readonly skirmish: { readonly view: SkirmishView; readonly viewer: SkirmishViewer };
+  readonly activity: Pick<Activity, "health" | "potions">;
+  readonly home: Home;
+  readonly pins: readonly SkirmishPin[];
+}): JSX.Element {
   return (
     <InboxItems items={inboxItems(home)}>
       <LiveSkirmish
-        activity={{ health: activity.health, potions: activity.potions }}
+        activity={{ health, potions }}
         initial={view}
         savedPins={pins}
         tasks={{

@@ -1,25 +1,15 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
 import { pageMetadata } from "@/i18n/page-metadata.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { readCliPermissions } from "@/server/features/cli/cli-approval-reads.ts";
-import { CliAccess } from "@/web/features/accounts/cli-access.tsx";
-import { CliDeviceForm } from "@/web/features/accounts/cli-device-form.tsx";
-import { SignInPanel } from "@/web/features/accounts/sign-in-panel.tsx";
+import { CliDevicePage } from "@/web/features/accounts/cli-device-page.tsx";
 
 export function generateMetadata(): Promise<Metadata> {
   return pageMetadata((t) => t("cli.deviceTitle"));
 }
 
-export default async function CliDevicePage(): Promise<JSX.Element> {
-  const t = await getTranslations();
+export default async function Page(): Promise<JSX.Element> {
   const user = await requireUser();
-  const permissions = await readCliPermissions(user.id);
-  return (
-    <SignInPanel intro={t("cli.deviceIntro")}>
-      <CliAccess email={user.email} permissions={permissions} />
-      <CliDeviceForm />
-    </SignInPanel>
-  );
+  return <CliDevicePage email={user.email} permissions={await readCliPermissions(user.id)} />;
 }

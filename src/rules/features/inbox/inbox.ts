@@ -14,13 +14,7 @@ import type {
   UsualPlace,
 } from "@/domain/features/inbox/inbox-item.ts";
 import { habitOf, shownTask } from "@/rules/features/home/home-items.ts";
-import {
-  isHabitDue,
-  isPossibleDay,
-  isTaskDue,
-  withTime,
-} from "@/rules/features/schedules/schedule.ts";
-import { latestDate } from "@/rules/features/streaks/streaks.ts";
+import { isHabitDue, isPossibleDay, withTime } from "@/rules/features/schedules/schedule.ts";
 
 // Below the lowest place, so these habits come last, in the order they had.
 const NO_USUAL_PLACE = -1;
@@ -46,8 +40,7 @@ function dueTask(
     const isDue = isPossibleDay(row.days, goal.today) && !hasActivityToday(record);
     return isDue ? { kind: "tally", id, passage, task } : undefined;
   }
-  const since = latestDate([row.createdAt, row.scheduledSince], goal.timeZone);
-  const isDue = !row.checkedOff && isTaskDue(row.days, since, goal.today);
+  const isDue = isPossibleDay(row.days, goal.today) && !row.checkedOff;
   return isDue ? { kind: "task", id, passage, task } : undefined;
 }
 
