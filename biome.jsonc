@@ -109,11 +109,6 @@
       "includes": ["tests/runners/playwright/**"],
       "plugins": ["./lint/playwright-await.grit"]
     },
-    // TypeScript asks for the brackets in process.env["NEXT_RUNTIME"].
-    {
-      "includes": ["src/instrumentation.ts"],
-      "linter": { "rules": { "complexity": { "useLiteralKeys": "off" } } }
-    },
     {
       "includes": ["src/cli/drudgery-db/features/sign-in/create-sign-in-link.ts"],
       "linter": { "rules": { "nursery": { "noUnsafeMemberAccess": "off" } } }

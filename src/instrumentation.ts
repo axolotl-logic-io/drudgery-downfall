@@ -6,7 +6,7 @@ import type { Instrumentation } from "next";
 export async function onRequestError(
   ...args: Parameters<Instrumentation.onRequestError>
 ): Promise<void> {
-  if (process.env["NEXT_RUNTIME"] !== "edge") {
+  if (process.env.NEXT_RUNTIME !== "edge") {
     const { saveRequestError } = await import("@/server/features/analytics/request-errors.ts");
     saveRequestError(...args);
   }
