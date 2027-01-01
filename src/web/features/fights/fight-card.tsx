@@ -18,6 +18,7 @@ import { FIGHT_HEADING_CLASSES, FIGHT_LABEL_CLASSES } from "@/web/features/fight
 import { FightPortrait } from "@/web/features/fights/fight-portrait.tsx";
 import { FightHitPoints, FightStatSheet } from "@/web/features/fights/fight-stats.tsx";
 import { HealthChange } from "@/web/features/fights/health-change.tsx";
+import { WidgetHeading } from "@/web/features/pins/widget-heading.tsx";
 import { FleeButton } from "@/web/features/skirmishes/flee-button.tsx";
 import { useSkirmishFlee } from "@/web/features/skirmishes/use-skirmish-flee.ts";
 
@@ -194,9 +195,9 @@ function FightCardContents({
     <FightCardLayout headingId={headingId} figure={figure}>
       {monster === undefined ? (
         <>
-          <h4 className="sr-only" id={headingId} ref={headingRef} tabIndex={-1}>
+          <WidgetHeading className="sr-only" id={headingId} ref={headingRef} tabIndex={-1}>
             {t("home.widgets.fight.name")}
-          </h4>
+          </WidgetHeading>
           {!needsHealing && (
             <p className="mt-1 text-sm text-muted">
               {t("fights.noMonster", { button: t("fights.choose") })}
@@ -206,9 +207,14 @@ function FightCardContents({
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-x-2">
-            <h4 className={FIGHT_HEADING_CLASSES} id={headingId} ref={headingRef} tabIndex={-1}>
+            <WidgetHeading
+              className={FIGHT_HEADING_CLASSES}
+              id={headingId}
+              ref={headingRef}
+              tabIndex={-1}
+            >
               {monster.name}
-            </h4>
+            </WidgetHeading>
             {shown !== undefined && <OutcomeBadge outcome={shown.result.outcome} />}
           </div>
           <p className={FIGHT_LABEL_CLASSES}>

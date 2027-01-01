@@ -15,6 +15,7 @@ import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts
 import { HOME_WIDGET, type HomePin, type HomeWidget } from "@/domain/features/home/home-pins.ts";
 import { GOALS_PATH, NEW_GOAL_PATH } from "@/shared/constants/routes.ts";
 import { HomePins } from "@/web/features/home/home-pins.tsx";
+import { WidgetHeading } from "@/web/features/pins/widget-heading.tsx";
 import type { Widget } from "@/web/features/pins/widget-pins.tsx";
 
 const VITALS = t("home.widgets.vitals.name");
@@ -43,8 +44,12 @@ const WIDGETS: Readonly<Record<HomeWidget, Widget>> = {
 };
 const TABLE_ROWS = HOME_WIDGET.options.length + 1;
 
-async function renderPins(pins: readonly HomePin[], hasGoals = true): Promise<void> {
-  await render(inPageFrame(<HomePins savedPins={pins} hasGoals={hasGoals} widgets={WIDGETS} />));
+async function renderPins(
+  pins: readonly HomePin[],
+  hasGoals = true,
+  widgets = WIDGETS,
+): Promise<void> {
+  await render(inPageFrame(<HomePins savedPins={pins} hasGoals={hasGoals} widgets={widgets} />));
 }
 
 function lineCount(element: Element): number {
@@ -213,5 +218,26 @@ describe("the pinned widgets on Home", () => {
 
     expect(lineCount(name)).toBeLessThanOrEqual(wordCount(CONSISTENCY));
     expect(lineCount(detail)).toBeLessThanOrEqual(wordCount(DETAIL));
+  });
+});
+
+describe("a heading in a widget", () => {
+  test("is one level below the widget's own, on the page and in the dialog", async () => {
+    const body = <WidgetHeading>Gnome</WidgetHeading>;
+    await renderPins([{ id: "fight", row: null }], true, {
+      ...WIDGETS,
+      fight: { ...WIDGETS.fight, body },
+    });
+
+    await expect.element(pinned().getByRole("heading", { name: FIGHT, level: 3 })).toBeVisible();
+    await expect.element(pinned().getByRole("heading", { name: "Gnome", level: 4 })).toBeVisible();
+
+    await allWidgets()
+      .getByRole(...named("button", FIGHT))
+      .click();
+    const dialog = page.getByRole(...named("dialog", FIGHT));
+
+    await expect.element(dialog.getByRole("heading", { name: FIGHT, level: 2 })).toBeVisible();
+    await expect.element(dialog.getByRole("heading", { name: "Gnome", level: 3 })).toBeVisible();
   });
 });
