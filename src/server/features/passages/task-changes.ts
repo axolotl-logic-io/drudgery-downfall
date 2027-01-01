@@ -4,7 +4,6 @@ import type { LabelId } from "@/domain/features/passages/label.ts";
 import type { TaskChange, TaskId } from "@/domain/features/passages/task.ts";
 import type { Schedule } from "@/domain/features/schedules/schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { labelNamed } from "@/server/features/passages/label-writes.ts";
 import {
   SAVED_ROW,
@@ -12,6 +11,7 @@ import {
   saveTaskChange,
 } from "@/server/features/passages/passage-inverse.ts";
 import { makeRoomAfter, NEXT_TASK } from "@/server/features/passages/task-places.ts";
+import { saveEndedFights } from "@/server/features/skirmishes/ended-stays.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { CHECKED_OFF_NOW } from "@/server/shared/db/goal-today.ts";
 import type { LockedTask, PassageAddress } from "@/server/shared/db/goal-write-lock.ts";

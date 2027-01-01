@@ -2,36 +2,39 @@ import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { missedMorning } from "#tests/runners/vitest/server/shared/health-morning-test-kit.ts";
 import { inTurn, writeWhileHeld } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
-import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
-import type { FightId } from "@/domain/features/fights/fight.ts";
+import { startedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
+import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { changeFight } from "@/server/features/fights/fight-writes.ts";
 import { changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
+import { changeSkirmish } from "@/server/features/skirmishes/skirmish-writes.ts";
 import { getDb, type Transaction } from "@/server/shared/db/client.ts";
-import { fightRecords } from "@/server/shared/db/tables/fights.ts";
+import { skirmishes, skirmishFighters } from "@/server/shared/db/tables/skirmishes.ts";
 import { bothOutcomes, changeTasks, finishedFights } from "./finished-fights-test-kit.ts";
 
-async function storedResult(id: FightId): Promise<unknown> {
+async function storedResult(id: SkirmishId): Promise<unknown> {
   const [row] = await getDb()
-    .select({ result: fightRecords.result })
-    .from(fightRecords)
-    .where(eq(fightRecords.id, id));
+    .select({ result: skirmishFighters.result })
+    .from(skirmishFighters)
+    .where(eq(skirmishFighters.skirmishId, id));
   return row?.result;
 }
 
-function lockFight(tx: Transaction, id: FightId): Promise<unknown> {
-  return tx.select().from(fightRecords).where(eq(fightRecords.id, id)).for("update").execute();
+function lockFight(tx: Transaction, id: SkirmishId): Promise<unknown> {
+  return tx
+    .select()
+    .from(skirmishFighters)
+    .where(eq(skirmishFighters.skirmishId, id))
+    .for("update")
+    .execute();
 }
 
-async function fledGnome(user: UserId): Promise<FightId> {
-  await changeFight(user, { kind: "start", monster: GNOME.id });
-  const { fight } = await readActivityNow(user);
-  requireTestCondition(fight !== undefined, "The fight did not start");
-  await changeFight(user, { kind: "flee", fight: fight.id });
-  return fight.id;
+async function fledGnome(user: UserId): Promise<SkirmishId> {
+  const fight = await startedFight(user, GNOME.id);
+  await changeSkirmish(user, { kind: "flee", skirmish: fight });
+  return fight;
 }
 
 describe("saving a finished fight", () => {
@@ -65,12 +68,14 @@ describe("the Undo of a Flee", () => {
     await expect(storedResult(fight)).resolves.toMatchObject({
       outcome: "fled",
     });
-    await expect(changeFight(owner.id, { kind: "undo-flee", fight })).resolves.toStrictEqual({
+    await expect(
+      changeSkirmish(owner.id, { kind: "undo-flee", skirmish: fight }),
+    ).resolves.toStrictEqual({
       kind: "saved",
     });
 
     await expect(storedResult(fight)).resolves.toBeNull();
-    expect((await readActivityNow(owner.id)).fight?.id).toBe(fight);
+    expect((await readActivityNow(owner.id)).skirmish?.id).toBe(fight);
   });
 
   test("makes the fight run again when a save comes just before it", async () => {
@@ -81,7 +86,7 @@ describe("the Undo of a Flee", () => {
     const settled = await inTurn(
       (tx) => lockFight(tx, fight),
       () => changeTasks(setup, { kind: "remove", id: stretch.id }),
-      () => changeFight(owner.id, { kind: "undo-flee", fight }),
+      () => changeSkirmish(owner.id, { kind: "undo-flee", skirmish: fight }),
     );
 
     expect(settled).toMatchObject([
@@ -89,7 +94,7 @@ describe("the Undo of a Flee", () => {
       { status: "fulfilled", value: { kind: "saved" } },
     ]);
     await expect(storedResult(fight)).resolves.toBeNull();
-    expect((await readActivityNow(owner.id)).fight?.id).toBe(fight);
+    expect((await readActivityNow(owner.id)).skirmish?.id).toBe(fight);
   });
 
   test("keeps the fight running when a save waits for it", async () => {
@@ -102,9 +107,13 @@ describe("the Undo of a Flee", () => {
         await lockFight(tx, fight);
         await startWrites();
         await tx
-          .update(fightRecords)
-          .set({ fledAt: null, result: null })
-          .where(eq(fightRecords.id, fight));
+          .update(skirmishFighters)
+          .set({ result: null })
+          .where(eq(skirmishFighters.skirmishId, fight));
+        await tx
+          .update(skirmishes)
+          .set({ endedAt: null, outcome: null })
+          .where(eq(skirmishes.id, fight));
       },
       () => changeTasks(setup, { kind: "remove", id: stretch.id }),
     );
@@ -114,6 +123,6 @@ describe("the Undo of a Flee", () => {
       value: { kind: "saved" },
     });
     await expect(storedResult(fight)).resolves.toBeNull();
-    expect((await readActivityNow(owner.id)).fight?.id).toBe(fight);
+    expect((await readActivityNow(owner.id)).skirmish?.id).toBe(fight);
   });
 });

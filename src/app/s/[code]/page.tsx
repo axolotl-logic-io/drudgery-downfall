@@ -73,7 +73,6 @@ async function FighterSkirmish({
   readonly skirmish: OwnSkirmish;
   readonly activity: Activity;
 }): Promise<JSX.Element> {
-  const t = await getTranslations();
   const [home, pins] = await Promise.all([readHome(user), readSkirmishPins(user)]);
   return (
     <InboxItems items={inboxItems(home)}>
@@ -82,16 +81,7 @@ async function FighterSkirmish({
         initial={view}
         savedPins={pins}
         tasks={{
-          body: (
-            <>
-              <HomeInbox moveGoals={home.moveGoals} />
-              {activity.fight !== undefined && (
-                <p className="pt-2.5 text-sm text-muted">
-                  {t("skirmish.alsoHits", { monster: activity.fight.monster.name })}
-                </p>
-              )}
-            </>
-          ),
+          body: <HomeInbox moveGoals={home.moveGoals} />,
           detail: <InboxCount />,
         }}
         viewer={viewer}

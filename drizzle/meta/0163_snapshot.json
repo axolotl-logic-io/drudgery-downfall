@@ -1,6 +1,6 @@
 {
-  "id": "187db70e-14b2-42d6-890f-6dee1db31354",
-  "prevId": "7441cd2b-a01a-4700-b121-d45f273d32b7",
+  "id": "7441cd2b-a01a-4700-b121-d45f273d32b7",
+  "prevId": "a77da036-c4c0-467a-83eb-422c7b269666",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1001,114 +1001,6 @@
       },
       "isRLSEnabled": false
     },
-    "public.fights": {
-      "name": "fights",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "monster": {
-          "name": "monster",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "started_at": {
-          "name": "started_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "fled_at": {
-          "name": "fled_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "closed_at": {
-          "name": "closed_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "result": {
-          "name": "result",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "fights_user_id_started_at_idx": {
-          "name": "fights_user_id_started_at_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "started_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "fights_one_open_home_idx": {
-          "name": "fights_one_open_home_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"fights\".\"closed_at\" is null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "fights_user_id_users_id_fk": {
-          "name": "fights_user_id_users_id_fk",
-          "tableFrom": "fights",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.goal_invitations": {
       "name": "goal_invitations",
       "schema": "",
@@ -1447,127 +1339,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.goal_postponements": {
-      "name": "goal_postponements",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "goal_id": {
-          "name": "goal_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "started_at": {
-          "name": "started_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "clock_timestamp()"
-        },
-        "ended_at": {
-          "name": "ended_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "goal_postponements_open_idx": {
-          "name": "goal_postponements_open_idx",
-          "columns": [
-            {
-              "expression": "goal_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"goal_postponements\".\"ended_at\" is null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "goal_postponements_user_id_goal_id_idx": {
-          "name": "goal_postponements_user_id_goal_id_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "goal_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "goal_postponements_goal_id_goals_id_fk": {
-          "name": "goal_postponements_goal_id_goals_id_fk",
-          "tableFrom": "goal_postponements",
-          "tableTo": "goals",
-          "columnsFrom": [
-            "goal_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "goal_postponements_user_id_users_id_fk": {
-          "name": "goal_postponements_user_id_users_id_fk",
-          "tableFrom": "goal_postponements",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "goal_postponements_ends_after_start": {
-          "name": "goal_postponements_ends_after_start",
-          "value": "\"goal_postponements\".\"ended_at\" is null or \"goal_postponements\".\"ended_at\" >= \"goal_postponements\".\"started_at\""
-        }
-      },
-      "isRLSEnabled": false
-    },
     "public.goal_status_changes": {
       "name": "goal_status_changes",
       "schema": "",
@@ -1643,7 +1414,7 @@
       "checkConstraints": {
         "goal_status_changes_status_valid": {
           "name": "goal_status_changes_status_valid",
-          "value": "\"goal_status_changes\".\"status\" in ('active', 'completed', 'deleted')"
+          "value": "\"goal_status_changes\".\"status\" in ('active', 'deleted')"
         }
       },
       "isRLSEnabled": false
@@ -1745,7 +1516,7 @@
         },
         "goals_status_valid": {
           "name": "goals_status_valid",
-          "value": "\"goals\".\"status\" in ('active', 'completed', 'deleted')"
+          "value": "\"goals\".\"status\" in ('active', 'deleted')"
         }
       },
       "isRLSEnabled": false
@@ -4634,10 +4405,10 @@
           "onDelete": "set null",
           "onUpdate": "no action"
         },
-        "action_events_fight_id_fights_id_fk": {
-          "name": "action_events_fight_id_fights_id_fk",
+        "action_events_fight_id_skirmishes_id_fk": {
+          "name": "action_events_fight_id_skirmishes_id_fk",
           "tableFrom": "action_events",
-          "tableTo": "fights",
+          "tableTo": "skirmishes",
           "columnsFrom": [
             "fight_id"
           ],
@@ -4978,10 +4749,10 @@
           "onDelete": "set null",
           "onUpdate": "no action"
         },
-        "page_views_fight_id_fights_id_fk": {
-          "name": "page_views_fight_id_fights_id_fk",
+        "page_views_fight_id_skirmishes_id_fk": {
+          "name": "page_views_fight_id_skirmishes_id_fk",
           "tableFrom": "page_views",
-          "tableTo": "fights",
+          "tableTo": "skirmishes",
           "columnsFrom": [
             "fight_id"
           ],
@@ -5821,6 +5592,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
+        },
+        "result": {
+          "name": "result",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -5940,13 +5717,13 @@
           "name": "work_minutes",
           "type": "integer",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "break_minutes": {
           "name": "break_minutes",
           "type": "integer",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "is_open": {
           "name": "is_open",
@@ -6001,7 +5778,119 @@
         }
       },
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "skirmishes_timer_valid": {
+          "name": "skirmishes_timer_valid",
+          "value": "(\"skirmishes\".\"work_minutes\" is null) = (\"skirmishes\".\"break_minutes\" is null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.skirmish_words": {
+      "name": "skirmish_words",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "skirmish_id": {
+          "name": "skirmish_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "at": {
+          "name": "at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "words": {
+          "name": "words",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "skirmish_words_skirmish_id_idx": {
+          "name": "skirmish_words_skirmish_id_idx",
+          "columns": [
+            {
+              "expression": "skirmish_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "skirmish_words_user_id_idx": {
+          "name": "skirmish_words_user_id_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "skirmish_words_skirmish_id_skirmishes_id_fk": {
+          "name": "skirmish_words_skirmish_id_skirmishes_id_fk",
+          "tableFrom": "skirmish_words",
+          "tableTo": "skirmishes",
+          "columnsFrom": [
+            "skirmish_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "skirmish_words_user_id_users_id_fk": {
+          "name": "skirmish_words_user_id_users_id_fk",
+          "tableFrom": "skirmish_words",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "skirmish_words_valid": {
+          "name": "skirmish_words_valid",
+          "value": "\"skirmish_words\".\"words\" > 0"
+        }
+      },
       "isRLSEnabled": false
     }
   },

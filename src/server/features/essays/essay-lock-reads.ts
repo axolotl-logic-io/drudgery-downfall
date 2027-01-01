@@ -9,6 +9,7 @@ import {
   type StoredNode,
 } from "@/server/features/essays/essay-nodes.ts";
 import { type EssayWrite, essayScope } from "@/server/features/essays/essay-scope.ts";
+import { isInFight } from "@/server/shared/db/account-write-lock.ts";
 import { goalOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { type Row, readRowsSql, readStatement } from "@/server/shared/db/read-rows.ts";
 import { essayCitations, outlineNodes } from "@/server/shared/db/tables/essays.ts";
@@ -32,6 +33,7 @@ interface LockedEssay {
   readonly citations: ReadonlyMap<string, StoredCitation>;
   readonly references: ReadonlyMap<string, CitationSource>;
   readonly savedBy: string | null;
+  readonly isInFight: boolean;
 }
 
 const CITATION_SOURCE_FIELDS = {
@@ -185,12 +187,13 @@ async function lockEssay(
   if ((await lockRows(write)) === "missing") {
     return undefined;
   }
-  const { tx, address } = write;
+  const { tx, user, address } = write;
   const fields = {
     nodes: nodesColumn(address),
     citations: citationsColumn(address, reads),
     references: referencesColumn(address, reads),
     savedBy: authorColumn(address, reads),
+    isInFight: isInFight(user),
   } as const;
   const [row] = await readStatement(
     tx,
@@ -200,12 +203,12 @@ async function lockEssay(
   if (row === undefined) {
     return undefined;
   }
-  const { nodes, citations, references, savedBy } = row;
+  const { nodes, citations, references, ...rest } = row;
   return {
     rows: nodes.map((node) => outlineNode(node)),
     citations: new Map(citations.map((each) => [each.id, each])),
     references: new Map(references.map((each) => [each.referenceId, each])),
-    savedBy,
+    ...rest,
   };
 }
 

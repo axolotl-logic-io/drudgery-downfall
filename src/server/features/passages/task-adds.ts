@@ -3,6 +3,7 @@ import type { LabelId } from "@/domain/features/passages/label.ts";
 import { LIST_PASSAGE_KIND } from "@/domain/features/passages/passage.ts";
 import type { Aim, Schedule } from "@/domain/features/schedules/schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import { checkOffDamage } from "@/rules/features/fights/monsters.ts";
 import { newCheckOff, openGoal } from "@/server/features/experience/check-off-parts.ts";
 import { labelNamed } from "@/server/features/passages/label-writes.ts";
 import {
@@ -109,7 +110,9 @@ async function insertCheckedOff(
   task: NewTask,
 ): Promise<SavedChange | "missing"> {
   const { goalId, passageId } = target;
-  const skirmish = await skirmishToHit(tx, user);
+  const skirmish = await skirmishToHit(tx, user, {
+    damageTo: (monster) => checkOffDamage(monster, task.aim?.cadence),
+  });
   const [row] = await readStatement(
     tx,
     { version: sql`version`.mapWith(passages.version) },

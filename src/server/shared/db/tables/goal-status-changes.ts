@@ -6,7 +6,7 @@ import { STORED_GOAL_STATUSES } from "@/shared/constants/goals.ts";
 import { goals } from "./goals.ts";
 
 // A goal starts active when it is created, so its first row is its first
-// change. Changes from before 0161 have no row.
+// change. Changes from before 0162 have no row.
 const goalStatusChanges = pgTable(
   "goal_status_changes",
   {

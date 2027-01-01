@@ -1,19 +1,26 @@
 import { type SQL, sql } from "drizzle-orm";
 import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
+import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
+import { checkOffDamage } from "@/rules/features/fights/monsters.ts";
 import { newCheckOff, takenBackCheckOff } from "@/server/features/experience/check-off-parts.ts";
-import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import {
   type InverseOf,
   SAVED_ROW,
   type SavedChange,
   saveTaskChange,
 } from "@/server/features/passages/passage-inverse.ts";
-import { settleSkirmish, skirmishToHit } from "@/server/features/skirmishes/skirmish-hits.ts";
+import { saveEndedFights } from "@/server/features/skirmishes/ended-stays.ts";
+import {
+  settleSkirmish,
+  skirmishToHit,
+  type Work,
+} from "@/server/features/skirmishes/skirmish-hits.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import type { LockedTask } from "@/server/shared/db/goal-write-lock.ts";
+import { addDays, startOfDate } from "@/shared/local-date.ts";
 
 interface CheckOffChange {
   readonly checkedOff: boolean;
@@ -22,14 +29,27 @@ interface CheckOffChange {
   readonly now?: Date | undefined;
 }
 
+function cadenceOf({ task }: LockedTask): Cadence | undefined {
+  return task.recurring ? task.cadence : undefined;
+}
+
+function checkOffWork(locked: LockedTask, { pastDay, now }: CheckOffChange): Work {
+  return {
+    damageTo: (monster) => checkOffDamage(monster, cadenceOf(locked)),
+    now,
+    due: pastDay === undefined ? undefined : startOfDate(addDays(pastDay, 1), locked.timeZone),
+  };
+}
+
 function checkOffAdded(
   user: UserId,
-  { task, timeZone }: LockedTask,
+  locked: LockedTask,
   { pastDay, now, skirmish }: CheckOffChange & { readonly skirmish: SkirmishId | undefined },
 ): SQL {
+  const { task, timeZone } = locked;
   return newCheckOff(user, {
     source: String(task.taskNumber),
-    cadence: task.recurring ? task.cadence : undefined,
+    cadence: cadenceOf(locked),
     gainedAt:
       pastDay === undefined
         ? databaseInstant(now)
@@ -58,7 +78,7 @@ async function checkOff(
   locked: LockedTask,
   change: CheckOffChange,
 ): Promise<SavedChange | "missing" | "unchanged"> {
-  const { task, today, timeZone, fighters } = locked;
+  const { task, today, timeZone, fighters, isInFight } = locked;
   const { checkedOff, pastDay } = change;
   if (task.taskNumber === null || (!task.recurring && task.checkedOff === checkedOff)) {
     return "unchanged";
@@ -66,8 +86,10 @@ async function checkOff(
   if (!checkedOff || pastDay !== undefined) {
     await saveEndedFights(tx, fighters);
   }
-  // A monster in a skirmish is hit only by what happens now.
-  const skirmish = checkedOff && pastDay === undefined ? await skirmishToHit(tx, user) : undefined;
+  const skirmish =
+    checkedOff && isInFight
+      ? await skirmishToHit(tx, user, checkOffWork(locked, change))
+      : undefined;
   const event = checkedOff
     ? checkOffAdded(user, locked, { ...change, skirmish })
     : takenBackCheckOff(

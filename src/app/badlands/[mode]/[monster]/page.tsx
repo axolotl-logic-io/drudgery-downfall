@@ -1,0 +1,23 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import type { JSX } from "react";
+import { FIGHT_MODE } from "@/domain/features/fights/fight-mode.ts";
+import { pageMetadata } from "@/i18n/page-metadata.ts";
+import { enterBadlands } from "@/server/features/fights/badlands-reads.ts";
+import { StartSkirmish } from "@/web/features/skirmishes/start-skirmish.tsx";
+
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata((t) => t("skirmish.startHeading"));
+}
+
+export default async function StartFightPage({
+  params,
+}: PageProps<"/badlands/[mode]/[monster]">): Promise<JSX.Element> {
+  const [{ mode: written, monster: id }, view] = await Promise.all([params, enterBadlands()]);
+  const mode = FIGHT_MODE.safeParse(written).data;
+  const row = view.monsters.find(({ monster }) => monster.id === id);
+  if (mode === undefined || row === undefined) {
+    notFound();
+  }
+  return <StartSkirmish mode={mode} monster={row.monster} view={view} />;
+}

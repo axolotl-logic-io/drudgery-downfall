@@ -46,7 +46,7 @@ describe("a user's health", () => {
     const activity = await readActivity(owner.id, NOW);
 
     expect(activity.health).toBe(MAX_HEALTH - (2 * 2 - 1) * GLUTTON.missedRecurring);
-    expect(activity.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints - 2 * CHECK_OFF_DAMAGE);
+    expect(activity.skirmish?.hitPointsLeft).toBe(GLUTTON.hitPoints - 2 * CHECK_OFF_DAMAGE);
   });
 
   test("a check-off for an earlier day earns, hits and takes back that day's damage, until it is unchecked", async () => {
@@ -61,7 +61,7 @@ describe("a user's health", () => {
     let activity = await readActivity(owner.id, NOW);
 
     expect(activity.health).toBe(damaged + 2 * GLUTTON.missedRecurring);
-    expect(activity.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints - 2 * CHECK_OFF_DAMAGE);
+    expect(activity.skirmish?.hitPointsLeft).toBe(GLUTTON.hitPoints - 2 * CHECK_OFF_DAMAGE);
     expect((await readExperience(owner.id)).experience).toBe(
       experience + 2 * EVENT_KIND_WEIGHTS["checking-off"],
     );
@@ -104,8 +104,8 @@ describe("a user's health", () => {
 
     expect(activity.health).toBe(ownerBefore.health + GLUTTON.missedRecurring);
     expect(theirs.health).toBe(memberBefore.health + GLUTTON.missedRecurring);
-    expect(activity.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints);
-    expect(theirs.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints - 2);
+    expect(activity.skirmish?.hitPointsLeft).toBe(GLUTTON.hitPoints);
+    expect(theirs.skirmish?.hitPointsLeft).toBe(GLUTTON.hitPoints - 2);
 
     await markFloss(morningGoal, "2026-03-09", false);
 
@@ -142,9 +142,9 @@ describe("a user's health", () => {
 
     await changeGoalStatus(owner.id, goal.id, "deleted");
 
-    const { health, fight } = await readActivity(owner.id, NOW);
+    const { health, skirmish } = await readActivity(owner.id, NOW);
 
     expect(health).toBe(MAX_HEALTH);
-    expect(fight?.monster.id).toBe(GLUTTON.id);
+    expect(skirmish?.monster.id).toBe(GLUTTON.id);
   });
 });

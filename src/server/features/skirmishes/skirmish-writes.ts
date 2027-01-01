@@ -3,14 +3,16 @@ import type { MonsterId } from "@/domain/features/fights/monsters.ts";
 import {
   type FighterId,
   SKIRMISH_CODE,
+  SKIRMISH_ID,
   type SkirmishCode,
   type SkirmishId,
 } from "@/domain/features/skirmishes/skirmish.ts";
 import type { TimerDurations } from "@/domain/features/timer/schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { skirmishMonsterById } from "@/rules/features/fights/monsters.ts";
-import { canReturn, isPresent } from "@/rules/features/skirmishes/skirmish-state.ts";
+import { canHit, monsterById } from "@/rules/features/fights/monsters.ts";
+import { canReturn, isPresent, skirmishState } from "@/rules/features/skirmishes/skirmish-state.ts";
 import { type ReplayRead, replayFrom } from "@/server/features/health/activity-replay.ts";
+import { saveStays } from "@/server/features/skirmishes/ended-stays.ts";
 import { settleSkirmish } from "@/server/features/skirmishes/skirmish-hits.ts";
 import {
   isSkirmish,
@@ -30,9 +32,11 @@ import {
 } from "@/server/shared/errors/database-errors.ts";
 import { SKIRMISH_CODE_CHARACTERS, SKIRMISH_CODE_LENGTH } from "@/shared/constants/skirmishes.ts";
 
-interface NewSkirmish extends TimerDurations {
+interface NewSkirmish {
   readonly monster: MonsterId;
   readonly nickname: string;
+  /** The timer of a live fight. A correspondence fight has none. */
+  readonly timer: TimerDurations | undefined;
 }
 
 /** Why someone can't fight in a skirmish now. */
@@ -105,38 +109,43 @@ function fighterRefusal({ skirmish, health }: ReplayRead["activity"]): FighterRe
 
 function startSkirmish(
   user: UserId,
-  { monster: monsterId, nickname, workMinutes, breakMinutes }: NewSkirmish,
+  { monster: monsterId, nickname, timer }: NewSkirmish,
 ): Promise<StartResult> {
   return saveSkirmish("startSkirmish", user, async (tx, accounts): Promise<StartResult> => {
     await lockAccounts(tx, [user]);
-    const { now, activity } = await replayNow(tx, user);
-    const monster = skirmishMonsterById(monsterId);
-    if (monster === undefined || monster.circle > activity.experience.circle) {
+    const { now, activity, unsavedResults } = await replayNow(tx, user);
+    const monster = monsterById(monsterId);
+    if (
+      monster === undefined ||
+      monster.circle > activity.experience.circle ||
+      !canHit(monster, activity.badlandsFightWork)
+    ) {
       return { kind: "unavailable" };
     }
     const refusal = fighterRefusal(activity);
     if (refusal !== undefined) {
       return { kind: refusal };
     }
+    await saveStays(tx, [user], unsavedResults);
     accounts.push(...(await settleSkirmish(tx, activity.skirmish?.id)));
-    const [skirmish] = await tx
-      .insert(skirmishes)
-      .values({
-        code: SKIRMISH_CODE.parse(randomCode(SKIRMISH_CODE_CHARACTERS, SKIRMISH_CODE_LENGTH)),
+    const id = SKIRMISH_ID.parse(crypto.randomUUID());
+    const code = SKIRMISH_CODE.parse(randomCode(SKIRMISH_CODE_CHARACTERS, SKIRMISH_CODE_LENGTH));
+    const skirmish = tx.$with("skirmish").as(
+      tx.insert(skirmishes).values({
+        id,
+        code,
         hostId: user,
         monster: monster.id,
-        workMinutes,
-        breakMinutes,
+        workMinutes: timer?.workMinutes ?? null,
+        breakMinutes: timer?.breakMinutes ?? null,
         startedAt: now,
-      })
-      .returning({ id: skirmishes.id, code: skirmishes.code });
-    if (skirmish === undefined) {
-      throw new Error("A new skirmish came back empty");
-    }
+      }),
+    );
     await tx
+      .with(skirmish)
       .insert(skirmishFighters)
-      .values({ skirmishId: skirmish.id, userId: user, nickname, joinedAt: now });
-    return { kind: "saved", code: skirmish.code };
+      .values({ skirmishId: id, userId: user, nickname, joinedAt: now });
+    return { kind: "saved", code };
   });
 }
 
@@ -148,7 +157,7 @@ function joinSkirmish(
     "joinSkirmish",
     user,
     async (tx, accounts): Promise<WriteResult<JoinRefusal>> => {
-      const { now, activity, record } = await lockedFor(tx, user, { code });
+      const { now, activity, unsavedResults, record } = await lockedFor(tx, user, { code });
       if (record === undefined) {
         return { kind: "missing" };
       }
@@ -169,6 +178,7 @@ function joinSkirmish(
       if (refusal !== undefined) {
         return { kind: refusal };
       }
+      await saveStays(tx, [user], unsavedResults);
       if (activity.skirmish?.id !== record.id) {
         accounts.push(...(await settleSkirmish(tx, activity.skirmish?.id)));
       }
@@ -217,21 +227,56 @@ async function flee(
   return { kind: "saved" };
 }
 
+/**
+ * Lets a host who fled alone take it back. Once a host has ended the fight for
+ * other people, it stays over.
+ */
+async function reopen(
+  tx: Transaction,
+  user: UserId,
+  { id, facts, fighters, now }: SkirmishRecord,
+): Promise<Change> {
+  const { result } = facts;
+  const stay = result && fighters.findLast(({ userId }) => userId === user);
+  if (result?.outcome !== "fled" || stay === undefined) {
+    return { kind: "unavailable" };
+  }
+  const { endedAt } = result;
+  const wasAlone = fighters.every((each) => each.userId === user || !isPresent([each], endedAt));
+  const state = skirmishState({ ...facts, result: undefined }, now);
+  if (!wasAlone || state.result !== undefined || !canReturn({ ...stay, leftAt: endedAt }, state)) {
+    return { kind: "unavailable" };
+  }
+  await tx.update(skirmishes).set({ endedAt: null, outcome: null }).where(eq(skirmishes.id, id));
+  await tx.update(skirmishFighters).set({ result: null }).where(eq(skirmishFighters.id, stay.id));
+  return { kind: "saved" };
+}
+
 async function undoFlee(tx: Transaction, user: UserId, skirmishId: SkirmishId): Promise<Change> {
   const { activity, record } = await lockedFor(tx, user, { id: skirmishId });
-  const stay = record?.fighters.findLast(({ userId }) => userId === user);
   if (
     record === undefined ||
-    record.state.result !== undefined ||
-    stay === undefined ||
-    stay.isRemoved ||
-    !canReturn(stay, record.state) ||
     activity.skirmish?.id !== skirmishId ||
     activity.skirmish.isFighting
   ) {
     return { kind: "unavailable" };
   }
-  await tx.update(skirmishFighters).set({ leftAt: null }).where(eq(skirmishFighters.id, stay.id));
+  if (record.hostId === user) {
+    return activity.health === 0 ? { kind: "unavailable" } : await reopen(tx, user, record);
+  }
+  const stay = record.fighters.findLast(({ userId }) => userId === user);
+  if (
+    record.state.result !== undefined ||
+    stay === undefined ||
+    stay.isRemoved ||
+    !canReturn(stay, record.state)
+  ) {
+    return { kind: "unavailable" };
+  }
+  await tx
+    .update(skirmishFighters)
+    .set({ leftAt: null, result: null })
+    .where(eq(skirmishFighters.id, stay.id));
   return { kind: "saved" };
 }
 

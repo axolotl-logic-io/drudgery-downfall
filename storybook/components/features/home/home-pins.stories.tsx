@@ -8,10 +8,10 @@ import {
   PARTLY_SNOOZED_ITEMS,
 } from "#storybook/shared/home.ts";
 import { MOVE_GOALS, STREAK_PASSAGES } from "#storybook/shared/passages.ts";
+import { SKIRMISH_IN_PROGRESS } from "#storybook/shared/skirmishes.ts";
 import { TROGLODYTE } from "#tests/shared/fight-view-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { MAX_HEALTH } from "@/data/features/health/health.ts";
-import { FIGHT_ID } from "@/domain/features/fights/fight.ts";
 import type { HomePin, HomeWidget } from "@/domain/features/home/home-pins.ts";
 import { experienceOf } from "@/rules/features/experience/experience.ts";
 import { NO_EVENTS } from "@/shared/constants/experience.ts";
@@ -39,11 +39,13 @@ const WIDGETS: Readonly<Record<HomeWidget, WidgetView>> = {
       <FightCard
         view={{
           fight: {
-            id: FIGHT_ID.parse("11111111-1111-4111-8111-111111111112"),
+            ...SKIRMISH_IN_PROGRESS,
+            mode: "correspondence",
             monster: TROGLODYTE,
             hitPointsLeft: 9.5,
+            fighterCount: 1,
           },
-          result: undefined,
+          finished: undefined,
           needsHealing: false,
         }}
       />

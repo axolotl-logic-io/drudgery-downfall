@@ -91,7 +91,7 @@ const zoteroReferences = pgTable(
     defaultCitationText: text("default_citation_text"),
     href: text("href"),
     checked: boolean("checked").notNull().default(false),
-    // Empty for a reference that was marked before 0161.
+    // Empty for a reference that was marked before 0162.
     checkedAt: timestamp("checked_at", { withTimezone: true }),
     buried: boolean("buried").notNull().default(false),
   },

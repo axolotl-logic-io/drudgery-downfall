@@ -5,7 +5,11 @@ import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { TaskId } from "@/domain/features/passages/task.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
-import { type AccountLock, unsavedFighters } from "@/server/shared/db/account-write-lock.ts";
+import {
+  type AccountLock,
+  isInFight,
+  unsavedFighters,
+} from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { goalStatusFor } from "@/server/shared/db/goal-status-for.ts";
@@ -135,6 +139,8 @@ interface LockedTask {
   readonly timeZone: string;
   readonly today: LocalDate;
   readonly fighters: readonly UserId[];
+  /** Whether the user who changes the task is in a fight. */
+  readonly isInFight: boolean;
 }
 
 function isAt(address: TaskAddress): SQL | undefined {
@@ -160,6 +166,7 @@ async function lockTask(
       timeZone: users.timeZone,
       today: sql<string>`${today}::text`,
       fighters: unsavedFighters(peopleOf([address.goalId], sql`select ${tasks.taskNumber}::text`)),
+      isInFight: isInFight(user),
     })
     .from(goal)
     .innerJoin(tasks, eq(tasks.goalId, goal.id))

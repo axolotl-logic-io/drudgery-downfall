@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview.tsx";
 import { pageFrame } from "#storybook/shared/page-frame.tsx";
-import { SKIRMISH_VIEW } from "#storybook/shared/skirmishes.ts";
+import { CORRESPONDENCE_VIEW, SKIRMISH_VIEW } from "#storybook/shared/skirmishes.ts";
 import { stopClock } from "#storybook/shared/timer.ts";
 import { JoinSkirmish } from "@/web/features/skirmishes/join-skirmish.tsx";
 
@@ -13,6 +13,8 @@ const meta = preview.meta({
 });
 
 export const SignedIn = meta.story({});
+
+export const Correspondence = meta.story({ args: { initial: CORRESPONDENCE_VIEW } });
 
 export const SignedOut = meta.story({
   args: { entry: { kind: "signed-out", signIn: "/login" } },

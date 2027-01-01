@@ -4,57 +4,53 @@ import { missedMorning } from "#tests/runners/vitest/server/shared/health-mornin
 import { inTurn, lockAccount } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
-import { FIGHT_ID, type FightId } from "@/domain/features/fights/fight.ts";
+import { startedFight, startFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
+import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { changeFight } from "@/server/features/fights/fight-writes.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
+import { changeSkirmish } from "@/server/features/skirmishes/skirmish-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import { fightRecords } from "@/server/shared/db/tables/fights.ts";
+import { skirmishes, skirmishFighters } from "@/server/shared/db/tables/skirmishes.ts";
 
-const START = { kind: "start", monster: GNOME.id } as const;
+type Stay = Pick<typeof skirmishFighters.$inferSelect, "joinedAt"> &
+  Pick<typeof skirmishes.$inferSelect, "id" | "monster" | "endedAt" | "outcome">;
 
-function fightsOf(user: UserId): Promise<readonly (typeof fightRecords.$inferSelect)[]> {
+function fightsOf(user: UserId): Promise<readonly Stay[]> {
   return getDb()
-    .select()
-    .from(fightRecords)
-    .where(eq(fightRecords.userId, user))
-    .orderBy(asc(fightRecords.startedAt));
-}
-
-async function lastFightId(user: UserId): Promise<FightId> {
-  return FIGHT_ID.parse((await fightsOf(user)).at(-1)?.id);
+    .select({
+      id: skirmishes.id,
+      monster: skirmishes.monster,
+      joinedAt: skirmishFighters.joinedAt,
+      endedAt: skirmishes.endedAt,
+      outcome: skirmishes.outcome,
+    })
+    .from(skirmishFighters)
+    .innerJoin(skirmishes, eq(skirmishes.id, skirmishFighters.skirmishId))
+    .where(eq(skirmishFighters.userId, user))
+    .orderBy(asc(skirmishFighters.joinedAt));
 }
 
 async function noFight(): Promise<void> {
   // The user starts with none.
 }
 
-async function fledFight(user: UserId): Promise<FightId> {
-  await changeFight(user, START);
-  const id = await lastFightId(user);
-  await changeFight(user, { kind: "flee", fight: id });
+async function fledFight(user: UserId): Promise<SkirmishId> {
+  const id = await startedFight(user, GNOME.id);
+  await changeSkirmish(user, { kind: "flee", skirmish: id });
   return id;
 }
 
 describe("saving a fight change", () => {
-  test("a start closes the fled fight just after its end", async () => {
+  test("a start keeps the fled fight as it ended", async () => {
     const { owner: user } = await missedMorning();
     const id = await fledFight(user.id);
+    const started = await startedFight(user.id, GNOME.id);
 
-    await expect(changeFight(user.id, START)).resolves.toStrictEqual({ kind: "saved" });
-
-    const [fled, started, ...others] = await fightsOf(user.id);
-
-    expect(others).toStrictEqual([]);
-    expect(fled?.id).toBe(id);
-    expect(fled?.closedAt?.getTime()).toBe((fled?.fledAt?.getTime() ?? 0) + 1);
-    expect(started).toMatchObject({
-      userId: user.id,
-      monster: GNOME.id,
-      fledAt: null,
-      closedAt: null,
-    });
-    expect((await readActivityNow(user.id)).fight?.id).toBe(started?.id);
+    await expect(fightsOf(user.id)).resolves.toMatchObject([
+      { id, outcome: "fled" },
+      { id: started, monster: GNOME.id, endedAt: null, outcome: null },
+    ]);
+    expect((await readActivityNow(user.id)).skirmish?.id).toBe(started);
   });
 
   test.for([
@@ -66,14 +62,14 @@ describe("saving a fight change", () => {
 
     const settled = await inTurn(
       (tx) => lockAccount(tx, user.id),
-      () => changeFight(user.id, START),
-      () => changeFight(user.id, START),
+      () => startFight(user.id, GNOME.id),
+      () => startFight(user.id, GNOME.id),
     );
 
     expect(settled).toStrictEqual(
       expect.arrayContaining([
-        { status: "fulfilled", value: { kind: "saved" } },
-        { status: "fulfilled", value: { kind: "unavailable" } },
+        { status: "fulfilled", value: { kind: "saved", code: expect.any(String) } },
+        { status: "fulfilled", value: { kind: "busy" } },
       ]),
     );
     await expect(fightsOf(user.id)).resolves.toHaveLength(fights);
@@ -81,13 +77,13 @@ describe("saving a fight change", () => {
 
   test("a refused change expires the reads that offered it", async () => {
     const { owner: user } = await missedMorning();
-    await changeFight(user.id, START);
+    await startedFight(user.id, GNOME.id);
 
     await expect(
       doesWriteExpireRead(
         () => readActivityNow(user.id),
         async () => {
-          await expect(changeFight(user.id, START)).resolves.toStrictEqual({ kind: "unavailable" });
+          await expect(startFight(user.id, GNOME.id)).resolves.toStrictEqual({ kind: "busy" });
         },
       ),
     ).resolves.toBe(true);

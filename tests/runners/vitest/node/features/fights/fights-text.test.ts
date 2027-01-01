@@ -19,6 +19,6 @@ describe("fight text", () => {
       }),
     ],
   ] as const)("attackRules of a monster with %j", ([attack, text]) => {
-    expect(attackRules(t, { ...HARMLESS, ...attack })).toStrictEqual([text]);
+    expect(attackRules(t, { ...HARMLESS, ...attack }, "correspondence")).toStrictEqual([text]);
   });
 });

@@ -47,6 +47,7 @@ const ACTION_NAMES = [
   "tally.add",
   "tally.undo-add",
   "tally.set-day",
+  // Rows from before every fight was a skirmish hold these three.
   "fight.start",
   "fight.flee",
   "fight.undo-flee",

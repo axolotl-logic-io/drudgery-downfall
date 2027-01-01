@@ -1,8 +1,8 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { RemovedPerson } from "@/domain/features/goals/membership.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
-import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { endPostponement } from "@/server/features/goals/goal-limit.ts";
+import { saveEndedFights } from "@/server/features/skirmishes/ended-stays.ts";
 import { lockGoals } from "@/server/shared/db/goal-write-lock.ts";
 import { goalInvitationOpenTo, goalMemberOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { saveChange } from "@/server/shared/db/save-change.ts";

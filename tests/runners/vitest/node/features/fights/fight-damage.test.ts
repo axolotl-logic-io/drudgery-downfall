@@ -1,135 +1,113 @@
 import { describe, expect, test } from "vitest";
 import {
-  checkOffEvent,
   daily,
   event,
-  NOW,
   NOW_START,
+  ownHit,
   SINCE,
   sampleActivity,
   sampleFight,
   sampleReplay,
   savedWords,
 } from "#tests/runners/vitest/shared/health-test-kit.ts";
-import { GLUTTON, GNOME, sampleMonster } from "#tests/shared/fight-view-test-kit.ts";
+import { GLUTTON, GNOME, sampleMonster, TROGLODYTE } from "#tests/shared/fight-view-test-kit.ts";
 import { MAX_HEALTH } from "@/data/features/health/health.ts";
-import { fightView } from "@/shared/features/fights/fight-view.ts";
+import { checkOffDamage, wordDamage } from "@/rules/features/fights/monsters.ts";
 
 const BANK = "Call the bank";
 const SAMPLE_WORDS = 120;
 const HEALTH_AFTER_ALL_ATTACKS = 88;
-const HEALTH_AFTER_ONE_ATTACK = 93;
-const WORDS_TO_SLAY = 750;
+const STARTED_AT = new Date("2026-11-27T14:00:00Z");
+/** Another fighter who is in the fight from its start. */
+const COMPANION = { joinedAt: SINCE, leftAt: null };
 
-describe("check-off damage replay", () => {
-  test("a one-off check-off does no damage to an immune monster", () => {
-    const missed = 3;
-    const damage = 4;
-    const monster = sampleMonster("glutton");
-    const activity = sampleActivity({
-      fights: [{ ...sampleFight(SINCE), monster }],
-      tasks: [
-        daily("Floss", { checkOffDays: ["2026-11-26"] }),
-        daily("Stretch"),
-        daily(BANK, { cadence: undefined, done: true }),
-      ],
-      events: [
-        checkOffEvent("Floss", "2026-11-26T10:00:00Z"),
-        checkOffEvent("Stretch", "2026-11-28T07:42:00Z"),
-        event("checking-off", "2026-11-28T09:00:00Z", { taskKey: BANK }),
-      ],
-    });
-
-    expect(activity.health).toBe(MAX_HEALTH - missed * monster.missedRecurring);
-    expect(activity.fight?.hitPointsLeft).toBe(monster.hitPoints - damage);
+describe("damage to a monster", () => {
+  test.for([
+    { monster: GNOME, oneOff: 2, recurring: 2, words: 0 },
+    { monster: GLUTTON, oneOff: 0, recurring: 2, words: 0 },
+    { monster: TROGLODYTE, oneOff: 0, recurring: 0, words: 2.4 },
+  ])("depends on what hurts $monster.name", ({ monster, oneOff, recurring, words }) => {
+    expect(checkOffDamage(monster, undefined)).toBe(oneOff);
+    expect(checkOffDamage(monster, "daily")).toBe(recurring);
+    expect(wordDamage(monster, SAMPLE_WORDS)).toBeCloseTo(words);
   });
 
-  test("unchecking a recurring task takes back its hit", () => {
-    const tasks = [daily("Stretch")];
-    const fights = [sampleFight(SINCE)];
-    const checked = sampleActivity({
-      fights,
-      tasks,
-      events: [checkOffEvent("Stretch", "2026-11-28T09:00:00Z")],
-    });
-    const unchecked = sampleActivity({ fights, tasks });
-
-    expect(checked.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints - 2);
-    expect(unchecked.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints);
-    expect(unchecked.health).toBe(checked.health);
-  });
-
-  test("a fight goes on without the check-off that would slay the monster", () => {
-    const subjects = Array.from(
-      { length: GNOME.hitPoints / 2 },
-      (_, index) => `Errand ${index + 1}`,
-    );
-    const tasks = subjects.map((text) => daily(text, { cadence: undefined }));
-    const checkOffs = subjects.map((subject, index) =>
-      event("checking-off", new Date(NOW.getTime() - subjects.length + index).toISOString(), {
-        taskKey: subject,
-      }),
+  test("slays it once the hits add up to its hit points", () => {
+    const hits = Array.from({ length: GNOME.hitPoints / 2 }, (_, index) =>
+      ownHit(new Date(NOW_START.getTime() + index).toISOString(), 2),
     );
     const slain = sampleActivity({
-      tasks,
-      events: checkOffs,
-      fights: [{ ...sampleFight(NOW_START), monster: GNOME }],
+      skirmishes: [sampleFight(NOW_START, { monster: GNOME, hits })],
     });
-    const { activity: restored, entries } = sampleReplay({
-      tasks,
-      events: checkOffs.slice(0, -1),
-      fights: [{ ...sampleFight(NOW_START), monster: GNOME }],
+    const spared = sampleActivity({
+      skirmishes: [sampleFight(NOW_START, { monster: GNOME, hits: hits.slice(0, -1) })],
     });
 
-    expect(slain.fightResult).toMatchObject({
+    expect(slain.skirmish).toMatchObject({
       monster: GNOME,
-      outcome: "slaying",
-      experience: GNOME.prize.experience,
-      health: 0,
+      isFighting: false,
+      hitPointsLeft: 0,
+      result: { outcome: "slaying", experience: GNOME.prize.experience, health: 0 },
     });
-    expect(slain.fight).toBeUndefined();
-    expect(restored.fightResult).toBeUndefined();
-    expect(restored.fight?.hitPointsLeft).toBe(2);
-    expect(entries).not.toContainEqual(expect.objectContaining({ kind: "slaying" }));
-
-    const card = fightView(restored);
-
-    expect(card.result).toBeUndefined();
-    expect(restored.experience.counts.slaying).toBe(0);
+    expect(slain.experience.experience).toBe(GNOME.prize.experience);
+    expect(spared.skirmish).toMatchObject({
+      isFighting: true,
+      hitPointsLeft: 2,
+      result: undefined,
+    });
+    expect(spared.experience.counts.slaying).toBe(0);
   });
 
-  test("a one-off check-off before the fight cannot hit", () => {
-    const { activity, entries } = sampleReplay({
-      tasks: [daily(BANK, { cadence: undefined, done: true })],
-      fights: [sampleFight(new Date("2026-11-28T10:00:00Z"))],
-      events: [event("checking-off", "2026-11-28T09:00:00Z", { taskKey: BANK })],
+  test("leaves hits after its death out of the saved result", () => {
+    const hits = Array.from({ length: GNOME.hitPoints / 2 + 1 }, (_, index) =>
+      ownHit(new Date(NOW_START.getTime() + index).toISOString(), 2),
+    );
+    const { results } = sampleReplay({
+      skirmishes: [sampleFight(NOW_START, { monster: GNOME, hits })],
     });
 
-    expect(activity.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints);
-    expect(entries).toContainEqual(expect.objectContaining({ kind: "checking-off", hits: [] }));
+    expect([...results.values()]).toStrictEqual([
+      expect.objectContaining({ outcome: "slaying", damage: GNOME.hitPoints }),
+    ]);
   });
 
-  test("an open one-off task costs no health through midnight", () => {
-    const activity = sampleActivity({
-      fights: [sampleFight(SINCE)],
-      tasks: [daily(BANK, { cadence: undefined })],
+  test("counts the hits of every fighter", () => {
+    const { skirmish } = sampleActivity({
+      skirmishes: [
+        sampleFight(SINCE, {
+          companions: [COMPANION],
+          hits: [
+            ownHit("2026-11-26T09:00:00Z", 2),
+            { ...ownHit("2026-11-26T10:00:00Z", 2), isOwn: false },
+          ],
+        }),
+      ],
     });
 
-    expect(activity.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints);
-    expect(activity.health).toBe(MAX_HEALTH);
+    expect(skirmish?.hitPointsLeft).toBe(GLUTTON.hitPoints - 2 * 2);
   });
 });
 
-describe("stat sheet replay", () => {
+describe("a correspondence monster's midnight attacks", () => {
+  test("cost no health for an open one-off task", () => {
+    const activity = sampleActivity({
+      skirmishes: [sampleFight(SINCE)],
+      tasks: [daily(BANK, { cadence: undefined })],
+    });
+
+    expect(activity.health).toBe(MAX_HEALTH);
+  });
+
   test.for([
-    { monster: sampleMonster("troglodyte"), written: 0, lost: 7 },
-    { monster: sampleMonster("troglodyte"), written: 299, lost: 2 },
-    { monster: sampleMonster("troglodyte"), written: 300, lost: 1 },
-    { monster: sampleMonster("troglodyte"), written: 350, lost: 0 },
+    { monster: TROGLODYTE, written: 0, lost: 7 },
+    { monster: TROGLODYTE, written: 299, lost: 2 },
+    { monster: TROGLODYTE, written: 300, lost: 1 },
+    { monster: TROGLODYTE, written: 350, lost: 0 },
     { monster: sampleMonster("daemon"), written: 0, lost: 14 },
+    { monster: GNOME, written: 0, lost: GNOME.bite },
   ])("$monster.name takes $lost health after $written words", ({ monster, written, lost }) => {
     const activity = sampleActivity({
-      fights: [{ ...sampleFight(new Date("2026-11-27T14:00:00Z")), monster }],
+      skirmishes: [sampleFight(STARTED_AT, { monster })],
       words: [savedWords(written, "2026-11-27T15:00:00Z")],
     });
 
@@ -137,76 +115,75 @@ describe("stat sheet replay", () => {
   });
 
   test.for([
-    { monster: sampleMonster("troglodyte"), damage: 2.4 },
-    { monster: sampleMonster("gnome"), damage: 0 },
-    { monster: GLUTTON, damage: 0 },
-  ])("$monster.name takes $damage hit points from 120 words", ({ monster, damage }) => {
-    const activity = sampleActivity({
-      fights: [{ ...sampleFight(NOW_START), monster }],
-      words: [savedWords(SAMPLE_WORDS, "2026-11-28T10:00:00Z")],
-    });
-
-    expect(activity.fight?.hitPointsLeft).toBe(monster.hitPoints - damage);
-  });
-
-  test.for([
     { bite: 4, health: HEALTH_AFTER_ALL_ATTACKS, outcome: undefined },
     { bite: MAX_HEALTH, health: 0, outcome: "defeated" },
-  ])(
-    "applies simultaneous midnight attacks when the bite costs $bite health",
-    ({ bite, health, outcome }) => {
-      const monster = {
-        ...sampleMonster("troglodyte"),
-        bite,
-        missedRecurring: 3,
-      };
-      const startedAt = new Date("2026-11-27T14:00:00Z");
-      const activity = sampleActivity({
-        tasks: [daily("Stretch")],
-        fights: [{ ...sampleFight(startedAt), monster }],
-        words: [savedWords(SAMPLE_WORDS, "2026-11-27T15:00:00Z")],
-      });
-
-      expect(activity.health).toBe(health);
-      expect(activity.fightResult?.outcome).toBe(outcome);
-    },
-  );
-
-  test("a one-off check-off hits a biting monster", () => {
-    const monster = GNOME;
-    const startedAt = new Date("2026-11-27T14:00:00Z");
-    const activity = sampleActivity({
-      tasks: [daily(BANK, { cadence: undefined })],
-      events: [event("checking-off", "2026-11-28T08:00:00Z", { taskKey: BANK })],
-      fights: [{ ...sampleFight(startedAt), monster }],
-    });
-
-    expect(activity.health).toBe(MAX_HEALTH - monster.bite);
-    expect(activity.fight?.hitPointsLeft).toBe(monster.hitPoints - 2);
-  });
-
-  test("a recurring check-off does no damage to an immune monster", () => {
-    const monster = sampleMonster("troglodyte");
-    const startedAt = new Date("2026-11-27T14:00:00Z");
+  ])("land together when the bite costs $bite health", ({ bite, health, outcome }) => {
     const activity = sampleActivity({
       tasks: [daily("Stretch")],
-      events: [checkOffEvent("Stretch", "2026-11-28T08:00:00Z")],
-      fights: [{ ...sampleFight(startedAt), monster }],
+      skirmishes: [
+        sampleFight(STARTED_AT, { monster: { ...TROGLODYTE, bite, missedRecurring: 3 } }),
+      ],
+      words: [savedWords(SAMPLE_WORDS, "2026-11-27T15:00:00Z")],
     });
 
-    expect(activity.health).toBe(HEALTH_AFTER_ONE_ATTACK);
-    expect(activity.fight?.hitPointsLeft).toBe(monster.hitPoints);
+    expect(activity.health).toBe(health);
+    expect(activity.skirmish?.result?.outcome).toBe(outcome);
   });
 
-  test("a word save that reaches the monster's hit points replays its slaying after closure", () => {
-    const monster = sampleMonster("troglodyte");
-    const closedAt = new Date("2026-11-28T13:00:00Z");
-    const activity = sampleActivity({
-      fights: [{ ...sampleFight(NOW_START), monster, closedAt }],
-      words: [savedWords(WORDS_TO_SLAY, "2026-11-28T10:00:00Z")],
+  test("don't end a fight that someone else is still in", () => {
+    const { health, skirmish } = sampleActivity({
+      skirmishes: [
+        sampleFight(STARTED_AT, {
+          monster: { ...GNOME, bite: MAX_HEALTH },
+          companions: [COMPANION],
+        }),
+      ],
     });
 
-    expect(activity.fight).toBeUndefined();
-    expect(activity.experience.experience).toBe(monster.prize.experience);
+    expect(health).toBe(0);
+    expect(skirmish?.isFighting).toBe(true);
   });
+
+  test("stop once the user leaves the fight", () => {
+    const [stay] = sampleFight(STARTED_AT).stays;
+    const leftAt = new Date("2026-11-27T20:00:00Z");
+    const { health, skirmish } = sampleActivity({
+      skirmishes: [
+        sampleFight(STARTED_AT, {
+          monster: GNOME,
+          companions: [COMPANION],
+          stays: stay === undefined ? [] : [{ ...stay, leftAt }],
+        }),
+      ],
+    });
+
+    expect(health).toBe(MAX_HEALTH);
+    expect(skirmish?.result).toMatchObject({ outcome: "fled", endedAt: leftAt });
+  });
+});
+
+describe("a live monster", () => {
+  const timer = { workMinutes: 50, breakMinutes: 10 };
+
+  test("attacks after each break, and never at midnight", () => {
+    const startedAt = new Date("2026-11-27T22:30:00Z");
+    const breaks = 2;
+    const { activity, entries } = sampleReplay({
+      now: new Date(startedAt.getTime() + breaks * 60 * 60_000),
+      tasks: [daily("Stretch")],
+      skirmishes: [sampleFight(startedAt, { timer, hits: [ownHit("2026-11-27T22:45:00Z", 2)] })],
+    });
+
+    expect(activity.health).toBe(MAX_HEALTH - breaks * GLUTTON.attack);
+    expect(new Set(entries.map(({ kind }) => kind))).toStrictEqual(new Set(["skirmish-attack"]));
+  });
+});
+
+test("a one-off check-off adds experience with no fight to hit in", () => {
+  const { entries } = sampleReplay({
+    tasks: [daily(BANK, { cadence: undefined, done: true })],
+    events: [event("checking-off", "2026-11-28T09:00:00Z", { taskKey: BANK })],
+  });
+
+  expect(entries).toContainEqual(expect.objectContaining({ kind: "checking-off", health: 0 }));
 });

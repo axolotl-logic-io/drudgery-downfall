@@ -2,6 +2,7 @@ import type { Route } from "next";
 import { getTranslations } from "next-intl/server";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { ParagraphTarget } from "@/domain/features/essays/paragraph.ts";
+import { FIGHT_MODE } from "@/domain/features/fights/fight-mode.ts";
 import { MONSTER_ID } from "@/domain/features/fights/monsters.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
@@ -22,6 +23,7 @@ import {
   NEW_GOAL_SEGMENT,
 } from "@/shared/constants/routes.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
+import { fightModePath } from "@/shared/features/skirmishes/skirmish-path.ts";
 import {
   type GoalDestination,
   goalDestination,
@@ -132,9 +134,18 @@ async function headerBreadcrumbs(
     return await goalTrail(user.id, id, part, query);
   }
   const t = await getTranslations();
-  if (section === "badlands" && MONSTER_ID.safeParse(id).success && path.length === 2) {
+  const [, , monster] = path;
+  const mode = FIGHT_MODE.safeParse(id).data;
+  if (section === "badlands" && mode !== undefined && path.length <= 3) {
     const { home, badlands } = siteBreadcrumbs(t);
-    return { breadcrumbs: [home, badlands, { label: t("skirmish.startHeading") }] };
+    const label = t(`fights.modes.${mode}.name`);
+    if (monster === undefined) {
+      return { breadcrumbs: [home, badlands, { label }] };
+    }
+    if (MONSTER_ID.safeParse(monster).success) {
+      const start = { label: t("skirmish.startHeading") };
+      return { breadcrumbs: [home, badlands, { label, href: fightModePath(mode) }, start] };
+    }
   }
   // Elsewhere, an unknown page has no trail.
   if (id !== undefined && !SHARED_TRAIL_SECTIONS.has(section)) {

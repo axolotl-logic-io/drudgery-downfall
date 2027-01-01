@@ -38,6 +38,7 @@ interface Combatant {
   readonly fighter: SkirmishFighter;
   readonly isFighting: boolean;
   readonly deaths: readonly Date[];
+  readonly wounds: readonly { readonly at: Date; readonly damage: number }[];
 }
 
 async function readCombatants(
@@ -46,7 +47,7 @@ async function readCombatants(
 ): Promise<readonly Combatant[]> {
   const activities = await readActivitiesNow([...people.keys()]);
   const combatants = [...activities].flatMap(
-    ([user, { health, skirmishDeaths }]): readonly Combatant[] => {
+    ([user, { health, skirmishDeaths, skirmishWounds }]): readonly Combatant[] => {
       const person = people.get(user);
       return person === undefined
         ? []
@@ -57,6 +58,7 @@ async function readCombatants(
               deaths: skirmishDeaths.flatMap(({ skirmishId, at }) =>
                 skirmishId === record.id ? [at] : [],
               ),
+              wounds: skirmishWounds.filter(({ skirmishId }) => skirmishId === record.id),
             },
           ];
     },
@@ -77,7 +79,7 @@ function logOf(
     ...hit,
     by: people.get(hit.userId),
   });
-  const { attack } = facts.monster.skirmish;
+  const { attack } = facts.monster;
   return battleLog({
     skirmish: { ...facts, hits: facts.hits.map(byPerson) },
     state: { ...state, lastHit: state.lastHit && byPerson(state.lastHit) },
@@ -100,18 +102,21 @@ function logOf(
       combatants
         .filter(({ deaths }) => deaths.some((death) => death.getTime() === at.getTime()))
         .map(({ fighter }) => named(fighter)),
+    wounds: combatants.flatMap(({ fighter, wounds }) =>
+      wounds.map(({ at, damage }) => ({ at, damage, fighter: named(fighter) })),
+    ),
   });
 }
 
 async function viewOf(record: SkirmishRecord): Promise<SkirmishView> {
   const { code, hostId, isOpen, now, facts, state } = record;
-  const { monster, workMinutes, breakMinutes, startedAt } = facts;
+  const { monster, timer, startedAt } = facts;
   const people = peopleOf(record);
   const combatants = await readCombatants(record, people);
   return {
     code,
     monster,
-    schedule: { workMinutes, breakMinutes, startMs: startedAt.getTime() },
+    schedule: timer && { ...timer, startMs: startedAt.getTime() },
     host: hostId === null ? undefined : people.get(hostId),
     isOpen,
     round: state.round,
@@ -142,10 +147,7 @@ function viewerOf(record: SkirmishRecord, user: UserId): SkirmishViewer {
     standing: standingOf(record, user),
     fighter: peopleOf(record).get(user)?.id,
     isHost: hostId === user,
-    damage: damageOf(
-      facts.monster,
-      facts.hits.filter(({ userId }) => userId === user),
-    ),
+    damage: damageOf(facts.hits.filter(({ userId }) => userId === user)),
   };
 }
 
@@ -181,6 +183,7 @@ function hasSkirmish(code: SkirmishCode): Promise<boolean> {
   });
 }
 
+/** Reads the fight that the user's activity says they are in. */
 function readSkirmishInProgress(
   user: UserId,
   id: SkirmishId,
@@ -188,7 +191,7 @@ function readSkirmishInProgress(
   return withAppErrors(
     "readSkirmishInProgress",
     async () => {
-      const record = await readSkirmishRecord(getDb(), { id });
+      const record = await readSkirmishRecord(getDb(), { id }, { canBeLost: false });
       if (record === undefined || record.state.result !== undefined) {
         return undefined;
       }
@@ -197,6 +200,7 @@ function readSkirmishInProgress(
         id,
         code,
         monster: facts.monster,
+        mode: facts.timer === undefined ? "correspondence" : "live",
         hitPointsLeft: state.hitPointsLeft,
         isHost: hostId === user,
         fighterCount: [...peopleOf(record).keys()].filter((each) => isFighter(record, each)).length,

@@ -1,4 +1,4 @@
-import type { SkirmishMonster } from "@/domain/features/fights/monsters.ts";
+import type { Monster } from "@/domain/features/fights/monsters.ts";
 import type { FighterId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { IDLE_ROUNDS } from "@/shared/constants/skirmishes.ts";
@@ -9,7 +9,7 @@ type LineOf<Kind extends BattleLogLine["kind"]> = Extract<BattleLogLine, { reado
 
 interface Reading {
   readonly t: Translate;
-  readonly monster: SkirmishMonster;
+  readonly monster: Monster;
   /** The reader, if they fight. */
   readonly own: FighterId | undefined;
 }
@@ -55,11 +55,23 @@ function battleLogText(reading: Reading, line: BattleLogLine): string {
         : `${began} ${t("skirmish.log.doomed", { fighters: fighterNames(t, line.doomed, own) })}`;
     }
     case "attack": {
-      const { attack } = monster.skirmish;
+      const { attack } = monster;
       const attacked = t("skirmish.log.attack", { round: line.round, monster: name, attack });
       return line.died.length === 0
         ? attacked
         : `${attacked} ${t("skirmish.log.died", { fighters: fighterNames(t, line.died, own) })}`;
+    }
+    case "midnight": {
+      const { fighter, damage, died } = line;
+      const attacked = t("skirmish.log.midnight", {
+        monster: name,
+        target: fighter.id === own ? "you" : "other",
+        name: fighter.nickname,
+        damage,
+      });
+      return died
+        ? `${attacked} ${t("skirmish.log.died", { fighters: fighterName(t, fighter, own) })}`
+        : attacked;
     }
     case "slain":
       return line.by === undefined
@@ -67,6 +79,8 @@ function battleLogText(reading: Reading, line: BattleLogLine): string {
         : t("skirmish.log.slain", { fighter: fighterName(t, line.by, own), monster: name });
     case "idle":
       return t("skirmish.log.idle", { monster: name, rounds: IDLE_ROUNDS });
+    case "defeated":
+      return t("skirmish.log.defeated", { monster: name });
     case "host-fled":
       return t("skirmish.log.hostFled");
     default:

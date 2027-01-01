@@ -1,7 +1,6 @@
 import { ON_BREAK, WORKING } from "#storybook/shared/timer.ts";
-import type { SkirmishMonster } from "@/domain/features/fights/monsters.ts";
+import { sampleMonster } from "#tests/shared/fight-view-test-kit.ts";
 import { FIGHTER_ID, SKIRMISH_CODE, SKIRMISH_ID } from "@/domain/features/skirmishes/skirmish.ts";
-import { skirmishMonsterById } from "@/rules/features/fights/monsters.ts";
 import type {
   SkirmishFighter,
   SkirmishInProgress,
@@ -9,15 +8,7 @@ import type {
   SkirmishViewer,
 } from "@/shared/features/skirmishes/skirmish-view.ts";
 
-function sampleSkirmishMonster(id: string): SkirmishMonster {
-  const monster = skirmishMonsterById(id);
-  if (monster === undefined) {
-    throw new Error(`Missing skirmish monster ${id}`);
-  }
-  return monster;
-}
-
-const MINOTAUR = sampleSkirmishMonster("minotaur");
+const MINOTAUR = sampleMonster("minotaur");
 
 const SKIRMISH = SKIRMISH_ID.parse("22222222-2222-4222-8222-222222222221");
 const CODE = SKIRMISH_CODE.parse("7KQ4MX");
@@ -75,6 +66,22 @@ const SKIRMISH_VIEW: SkirmishView = {
 
 const ON_BREAK_VIEW: SkirmishView = { ...SKIRMISH_VIEW, schedule: ON_BREAK };
 
+const CORRESPONDENCE_VIEW: SkirmishView = {
+  ...SKIRMISH_VIEW,
+  schedule: undefined,
+  round: undefined,
+  log: [
+    ...SKIRMISH_VIEW.log,
+    {
+      kind: "midnight",
+      fighter: JUNIPER,
+      damage: MINOTAUR.bite,
+      died: false,
+      at: minutesIn(9),
+    },
+  ],
+};
+
 const WON_VIEW: SkirmishView = {
   ...SKIRMISH_VIEW,
   isOpen: false,
@@ -98,6 +105,7 @@ const SKIRMISH_IN_PROGRESS: SkirmishInProgress = {
   id: SKIRMISH,
   code: CODE,
   monster: MINOTAUR,
+  mode: "live",
   hitPointsLeft: SKIRMISH_VIEW.hitPointsLeft,
   isHost: true,
   fighterCount: SKIRMISH_VIEW.fighters.length,
@@ -105,10 +113,12 @@ const SKIRMISH_IN_PROGRESS: SkirmishInProgress = {
 
 export {
   CODE,
+  CORRESPONDENCE_VIEW,
   GUEST,
   HOST,
   MINOTAUR,
   ON_BREAK_VIEW,
+  SKIRMISH,
   SKIRMISH_IN_PROGRESS,
   SKIRMISH_VIEW,
   WON_VIEW,

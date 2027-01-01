@@ -20,6 +20,12 @@ interface UsedPotion
   readonly at: Date;
 }
 
+interface FightersWound {
+  readonly at: Date;
+  readonly fighter: NamedFighter;
+  readonly damage: number;
+}
+
 interface BattleLogFacts {
   readonly skirmish: SkirmishFacts<FightersHit>;
   readonly state: SkirmishState<FightersHit>;
@@ -28,19 +34,25 @@ interface BattleLogFacts {
   readonly potions: readonly UsedPotion[];
   /** Who won't live through the coming attack. */
   readonly doomed: readonly NamedFighter[];
-  readonly diedAt: (attack: SkirmishAttack) => readonly NamedFighter[];
+  readonly diedAt: (attack: Pick<SkirmishAttack, "at">) => readonly NamedFighter[];
+  /** What the monster of a correspondence fight did to each fighter at midnight. */
+  readonly wounds: readonly FightersWound[];
 }
 
 /** Puts hits within one minute on one line, so a big group doesn't fill the log. */
-function damageLines({ skirmish: { monster, hits } }: BattleLogFacts): readonly BattleLogLine[] {
-  const minutes = Map.groupBy(hits, ({ at }) => Math.floor(at.getTime() / MS_PER_MINUTE));
+function damageLines({
+  skirmish: { hits },
+  state: { result },
+}: BattleLogFacts): readonly BattleLogLine[] {
+  const landed = hits.filter(({ at }) => result === undefined || at <= result.endedAt);
+  const minutes = Map.groupBy(landed, ({ at }) => Math.floor(at.getTime() / MS_PER_MINUTE));
   return [...minutes.values()].map((together) => ({
     kind: "damage",
     at: Math.max(...together.map(({ at }) => at.getTime())),
     fighters: [
       ...new Map(together.flatMap(({ by }) => (by === undefined ? [] : [[by.id, by]]))).values(),
     ],
-    damage: damageOf(monster, together),
+    damage: damageOf(together),
   }));
 }
 
@@ -65,10 +77,20 @@ function breakLines({ state, now, doomed, diedAt }: BattleLogFacts): readonly Ba
     died: diedAt(attack),
   }));
   const { result, nextAttack } = state;
-  if (result === undefined && nextAttack.breakStartedAt <= now) {
+  if (result === undefined && nextAttack !== undefined && nextAttack.breakStartedAt <= now) {
     lines.push({ kind: "break", at: nextAttack.breakStartedAt.getTime(), doomed });
   }
   return lines;
+}
+
+function midnightLines({ wounds, diedAt }: BattleLogFacts): readonly BattleLogLine[] {
+  return wounds.map(({ at, fighter, damage }) => ({
+    kind: "midnight",
+    at: at.getTime(),
+    fighter,
+    damage,
+    died: diedAt({ at }).some(({ id }) => id === fighter.id),
+  }));
 }
 
 function endLines({ state: { result, lastHit } }: BattleLogFacts): readonly BattleLogLine[] {
@@ -79,6 +101,8 @@ function endLines({ state: { result, lastHit } }: BattleLogFacts): readonly Batt
   switch (result.outcome) {
     case "slaying":
       return [{ kind: "slain", at, by: lastHit?.by }];
+    case "defeated":
+      return [{ kind: "defeated", at }];
     case "idle":
       return [{ kind: "idle", at }];
     case "fled":
@@ -98,6 +122,7 @@ function battleLog(facts: BattleLogFacts): readonly BattleLogLine[] {
       ({ at, ...potion }): BattleLogLine => ({ kind: "potion", at: at.getTime(), ...potion }),
     ),
     ...breakLines(facts),
+    ...midnightLines(facts),
     ...endLines(facts),
   ];
   return lines.toSorted((a, b) => a.at - b.at).slice(-LOG_LINES);

@@ -132,11 +132,11 @@ describe("moving a task to another goal", () => {
     const original = await readActivity(owner.id, afterCheck);
     const checkOffs = await checkOffDays(owner, origin, task.taskNumber ?? 0, afterCheck);
     requireTestCondition(
-      checkOffs !== undefined && original.fight !== undefined,
+      checkOffs !== undefined && original.skirmish !== undefined,
       "The fight and check-off are present",
     );
 
-    expect(original.fight.hitPointsLeft).toBeLessThan(original.fight.monster.hitPoints);
+    expect(original.skirmish.hitPointsLeft).toBeLessThan(original.skirmish.monster.hitPoints);
 
     const moved = await writePassageContents(owner.id, origin.id, tasks.id, {
       kind: "move",
@@ -157,8 +157,8 @@ describe("moving a task to another goal", () => {
 
     expect(oldFight.experience).toStrictEqual(original.experience);
     expect(oldFight.health).toBe(original.health);
-    expect(oldFight.fight?.hitPointsLeft).toBe(original.fight.hitPointsLeft);
-    expect(newFight.fight?.hitPointsLeft).toBe(GNOME.hitPoints);
+    expect(oldFight.skirmish?.hitPointsLeft).toBe(original.skirmish.hitPointsLeft);
+    expect(newFight.skirmish?.hitPointsLeft).toBe(GNOME.hitPoints);
 
     expect(checkOffs).toHaveLength(1);
     await expect(checkOffDays(member, destination, 2, afterMove)).resolves.toStrictEqual(checkOffs);

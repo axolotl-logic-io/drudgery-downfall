@@ -2,7 +2,7 @@ import { and, eq, type SQL, sql } from "drizzle-orm";
 import type { LabelId } from "@/domain/features/passages/label.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { openGoal } from "@/server/features/experience/check-off-parts.ts";
-import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
+import { saveEndedFights } from "@/server/features/skirmishes/ended-stays.ts";
 import { unsavedFighters } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { CHECKED_OFF_NOW, checkOffDay, GOAL_TODAY } from "@/server/shared/db/goal-today.ts";

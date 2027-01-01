@@ -5,19 +5,15 @@ import type {
 } from "@/domain/features/experience/experience.ts";
 import type { FeedbackTotals } from "@/domain/features/experience/feedback-totals.ts";
 import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
-import type {
-  Fight,
-  FightId,
-  FightInProgress,
-  FightOutcome,
-  SavedResult,
-} from "@/domain/features/fights/fight.ts";
 import type { DamageKinds, Monster } from "@/domain/features/fights/monsters.ts";
 import type { PotionCounts } from "@/domain/features/potions/potions.ts";
 import type {
+  FighterId,
   JoinedSkirmish,
   SkirmishCode,
   SkirmishId,
+  SkirmishResult,
+  StayResult,
 } from "@/domain/features/skirmishes/skirmish.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
@@ -70,7 +66,6 @@ interface ActivityFacts {
   readonly tasks: readonly WatchedTask[];
   readonly words: readonly EssayWords[];
   readonly activeEssays: number;
-  readonly fights: readonly Fight[];
   readonly skirmishes: readonly JoinedSkirmish[];
 }
 
@@ -90,18 +85,9 @@ interface EntryChange {
 
 type ActivityEntry = EntryChange &
   (
-    | {
-        readonly kind: "checking-off" | "word-save";
-        readonly hits: readonly Hit[];
-      }
-    | { readonly kind: "healing" }
+    | { readonly kind: "checking-off" | "word-save" | "healing" }
     | NightlyAttack
     | MissedDamage
-    | {
-        readonly kind: "fight-started" | FightOutcome;
-        readonly fightId: FightId;
-        readonly monster: Monster;
-      }
     | {
         readonly kind: "skirmish-attack" | "skirmish-won";
         readonly skirmishId: SkirmishId;
@@ -109,18 +95,13 @@ type ActivityEntry = EntryChange &
       }
   );
 
-interface Hit {
-  readonly damage: number;
-  readonly monster: Monster;
-}
-
 type MissedDamage = EntryChange & {
   readonly kind: "missing";
-  readonly fightId: FightId;
+  readonly skirmishId: SkirmishId;
 };
 
 type NightlyAttack = EntryChange & {
-  readonly fightId: FightId;
+  readonly skirmishId: SkirmishId;
   readonly monster: Monster;
 } & (
     | { readonly kind: "bite" }
@@ -131,22 +112,30 @@ type NightlyAttack = EntryChange & {
       }
   );
 
-interface FightResult {
-  readonly fightId: FightId;
-  readonly monster: Monster;
-  readonly outcome: FightOutcome;
-  readonly endedAt: Date;
-  readonly experience: number;
-  readonly health: number;
-}
-
 /** The skirmish that the user joined last. */
 interface SkirmishPart {
   readonly id: SkirmishId;
   readonly code: SkirmishCode;
   readonly monster: Monster;
   readonly isFighting: boolean;
-  readonly nextAttackAt: Date;
+  readonly hitPointsLeft: number;
+  /** When the monster of a live fight attacks next. */
+  readonly nextAttackAt: Date | undefined;
+  /** How the fight went for the user, once it's over for them. */
+  readonly result: SkirmishEnding | undefined;
+}
+
+interface SkirmishEnding extends SkirmishResult {
+  readonly experience: number;
+  /** The health that the monster's attacks changed. */
+  readonly health: number;
+}
+
+/** What the monster of a correspondence fight did to the user at midnight. */
+interface SkirmishWound {
+  readonly skirmishId: SkirmishId;
+  readonly at: Date;
+  readonly damage: number;
 }
 
 /** An attack that brought the user to zero health. */
@@ -158,10 +147,9 @@ interface SkirmishDeath {
 interface Activity {
   readonly experience: Experience;
   readonly bestiary: readonly BestiaryRow[];
-  readonly fight: FightInProgress | undefined;
-  readonly fightResult: FightResult | undefined;
   readonly skirmish: SkirmishPart | undefined;
   readonly skirmishDeaths: readonly SkirmishDeath[];
+  readonly skirmishWounds: readonly SkirmishWound[];
   readonly badlandsFightWork: DamageKinds;
   readonly health: number;
   readonly gold: number;
@@ -172,7 +160,8 @@ interface Activity {
 interface ActivityReplay {
   readonly activity: Activity;
   readonly entries: readonly ActivityEntry[];
-  readonly results: ReadonlyMap<FightId, SavedResult>;
+  /** How each finished stay in a correspondence fight went. */
+  readonly results: ReadonlyMap<FighterId, StayResult>;
 }
 
 export type {
@@ -182,13 +171,13 @@ export type {
   ActivityReplay,
   Belongings,
   EssayWords,
-  FightResult,
   Healing,
-  Hit,
   MissedDamage,
   NightlyAttack,
   RecordedEvent,
   SkirmishDeath,
+  SkirmishEnding,
   SkirmishPart,
+  SkirmishWound,
   WatchedTask,
 };

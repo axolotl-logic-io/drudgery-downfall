@@ -9,7 +9,7 @@ import { goalsConsistency } from "@/rules/features/streaks/consistency.ts";
 import { requireReviewedUser } from "@/server/features/goals/reviewed-user.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { readHome } from "@/server/features/home/home-reads.ts";
-import { fightView } from "@/shared/features/fights/fight-view.ts";
+import { readSkirmishInProgress } from "@/server/features/skirmishes/skirmish-reads.ts";
 import { PageWorkspace } from "@/web/base/page-workspace.tsx";
 import { FightCard } from "@/web/features/fights/fight-card.tsx";
 import { GoalsWidget } from "@/web/features/goals/goals-widget.tsx";
@@ -29,7 +29,11 @@ export default async function HomePage(): Promise<JSX.Element> {
   const user = await requireReviewedUser();
   const [activity, home] = await Promise.all([readActivityNow(user.id), readHome(user.id)]);
   const { pins, taskPassages, moveGoals } = home;
-  const fight = fightView(activity);
+  const { skirmish } = activity;
+  const fight =
+    skirmish?.isFighting === true ? await readSkirmishInProgress(user.id, skirmish.id) : undefined;
+  const finished =
+    skirmish?.result === undefined ? undefined : { ...skirmish, result: skirmish.result };
   const habits = habitGoals(home);
   return (
     <PageWorkspace>
@@ -44,8 +48,16 @@ export default async function HomePage(): Promise<JSX.Element> {
               }),
             },
             fight: {
-              body: <FightCard view={fight} />,
-              detail: fight.fight?.monster.name ?? t("home.noFight"),
+              body: (
+                <FightCard
+                  view={{
+                    fight,
+                    finished,
+                    needsHealing: fight === undefined && activity.health === 0,
+                  }}
+                />
+              ),
+              detail: fight?.monster.name ?? t("home.noFight"),
             },
             goals: {
               body: <GoalsWidget goals={goalSummaries(home)} />,

@@ -21,12 +21,16 @@ import {
 interface Visitor {
   readonly site: SeededSite;
   readonly signedIn: APIRequestContext;
+  readonly resting: APIRequestContext;
   readonly signedOut: APIRequestContext;
 }
 
 function requestsOf(visitor: Visitor, row: PageRow): APIRequestContext {
   if (row.isSignedOut === true) {
     return visitor.signedOut;
+  }
+  if (row.isResting === true) {
+    return visitor.resting;
   }
   return visitor.signedIn;
 }
@@ -61,9 +65,11 @@ test.describe("the statement budget", () => {
     otherAccount,
     page,
   }) => {
-    const [smallSite, largeSite, phone, visitor] = await Promise.all([
+    const [smallSite, largeSite, phone, visitor, smallRest, largeRest] = await Promise.all([
       seedSite(account, SMALL),
       seedSite(otherAccount, LARGE),
+      newDevice(),
+      newDevice(),
       newDevice(),
       newDevice(),
     ]);
@@ -71,9 +77,21 @@ test.describe("the statement budget", () => {
     await setPrioritize(otherAccount.id, true);
     await addSession(page, account);
     await addSession(await phone.newPage(), otherAccount);
+    await addSession(await smallRest.newPage(), smallSite.resting);
+    await addSession(await largeRest.newPage(), largeSite.resting);
     const signedOut = visitor.request;
-    const small = { site: smallSite, signedIn: page.request, signedOut };
-    const large = { site: largeSite, signedIn: phone.request, signedOut };
+    const small = {
+      site: smallSite,
+      signedIn: page.request,
+      resting: smallRest.request,
+      signedOut,
+    };
+    const large = {
+      site: largeSite,
+      signedIn: phone.request,
+      resting: largeRest.request,
+      signedOut,
+    };
     // Next shares a read between requests that ask for it together.
     const loads = await Array.fromAsync(Object.values(PAGES).flat(), (row) =>
       loadForBoth(row, small, large),

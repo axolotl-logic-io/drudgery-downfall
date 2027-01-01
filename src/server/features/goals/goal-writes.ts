@@ -2,7 +2,6 @@ import { and, eq, sql } from "drizzle-orm";
 import type { GoalName } from "@/domain/features/goals/goal-name.ts";
 import type { GoalStatus, StoredGoalStatus } from "@/domain/features/goals/goal-status.ts";
 import { GOAL_ID, type GoalId, type UserId } from "@/domain/shared/ids.ts";
-import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import {
   endPostponement,
   hasRoomForGoals,
@@ -11,6 +10,7 @@ import {
   postponeGoal,
 } from "@/server/features/goals/goal-limit.ts";
 import { fillNewGoal } from "@/server/features/goals/new-goal-parts.ts";
+import { saveEndedFights } from "@/server/features/skirmishes/ended-stays.ts";
 import { hexSha256 } from "@/server/shared/crypto.ts";
 import { lockAccountForWrite } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";

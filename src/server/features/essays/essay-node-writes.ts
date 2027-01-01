@@ -1,6 +1,7 @@
 import { and, eq, gte, notInArray, type SQLWrapper, sql } from "drizzle-orm";
 import { NODE_ID, type NodeContent, type NodeId } from "@/domain/features/essays/outline.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import { wordDamage } from "@/rules/features/fights/monsters.ts";
 import {
   type LockedEssay,
   lockEssay,
@@ -8,6 +9,8 @@ import {
 } from "@/server/features/essays/essay-lock-reads.ts";
 import type { StoredNode } from "@/server/features/essays/essay-nodes.ts";
 import type { EssayWrite } from "@/server/features/essays/essay-scope.ts";
+import { wordHit } from "@/server/features/essays/essay-word-writes.ts";
+import { settleSkirmish, skirmishToHit } from "@/server/features/skirmishes/skirmish-hits.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
 import { outlineNodes } from "@/server/shared/db/tables/essays.ts";
@@ -16,6 +19,7 @@ import { writeTransaction } from "@/server/shared/db/write-transaction.ts";
 interface EssaySave {
   readonly updates: readonly SQLWrapper[];
   readonly queries: readonly SQLWrapper[];
+  readonly newWords?: number;
 }
 
 // These run as parts of one statement: none sees what another writes.
@@ -32,6 +36,26 @@ async function saveEssay(tx: Transaction, { updates, queries }: EssaySave): Prom
   }
 }
 
+/** Saves the essay, and lets its new words hurt the monster that the writer fights. */
+async function saveWithWords(
+  write: EssayWrite,
+  { isInFight }: LockedEssay,
+  save: EssaySave,
+): Promise<readonly UserId[]> {
+  const { tx, user } = write;
+  const { newWords = 0 } = save;
+  const skirmish =
+    isInFight && newWords > 0
+      ? await skirmishToHit(tx, user, { damageTo: (monster) => wordDamage(monster, newWords) })
+      : undefined;
+  if (skirmish === undefined) {
+    await saveEssay(tx, save);
+    return [];
+  }
+  await saveEssay(tx, { ...save, queries: [...save.queries, wordHit(write, newWords, skirmish)] });
+  return await settleSkirmish(tx, skirmish);
+}
+
 interface EssayOutcome<T> {
   readonly result: T;
   readonly save?: EssaySave;
@@ -43,27 +67,27 @@ async function writeOutline<T extends { readonly kind: string }>(
   work: (write: EssayWrite, essay: LockedEssay) => EssayOutcome<T>,
   reads?: ParagraphReads,
 ): Promise<T | { readonly kind: "missing" }> {
-  const { result, isChanged } = await writeTransaction(
+  const { result, isChanged, affected } = await writeTransaction(
     name,
     async (tx) => {
       const write = { tx, user, address, at };
       const essay = await lockEssay(write, reads);
       if (essay === undefined) {
-        return { result: { kind: "missing" } as const, isChanged: false };
+        return { result: { kind: "missing" } as const, isChanged: false, affected: [] };
       }
       const outcome = work(write, essay);
       const { save } = outcome;
       if (save === undefined || save.updates.length + save.queries.length === 0) {
-        return { result: outcome.result, isChanged: false };
+        return { result: outcome.result, isChanged: false, affected: [] };
       }
-      await saveEssay(tx, save);
-      return { result: outcome.result, isChanged: true };
+      const others = await saveWithWords(write, essay, save);
+      return { result: outcome.result, isChanged: true, affected: others };
     },
     user,
   );
   if (result.kind === "saved") {
     expireReads({
-      accounts: [user],
+      accounts: [user, ...affected],
       goals: isChanged ? [address.goalId] : [],
     });
   }

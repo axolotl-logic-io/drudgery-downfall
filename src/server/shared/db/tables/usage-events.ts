@@ -8,12 +8,12 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { FightId } from "@/domain/features/fights/fight.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
-import { fightRecords } from "./fights.ts";
 import { goals } from "./goals.ts";
 import { passages } from "./passages.ts";
+import { skirmishes } from "./skirmishes.ts";
 import { users } from "./users.ts";
 
 // The database doesn't check names, such as an action or a monster, so an old
@@ -43,8 +43,8 @@ const actionEvents = pgTable(
     release: text("release"),
     combineKey: text("combine_key").unique(),
     fightId: uuid("fight_id")
-      .$type<FightId>()
-      .references(() => fightRecords.id, { onDelete: "set null" }),
+      .$type<SkirmishId>()
+      .references(() => skirmishes.id, { onDelete: "set null" }),
     monster: text("monster"),
     monsterHealth: doublePrecision("monster_health"),
     playerHealth: doublePrecision("player_health"),
@@ -77,8 +77,8 @@ const pageViews = pgTable(
     device: text("device").notNull(),
     release: text("release"),
     fightId: uuid("fight_id")
-      .$type<FightId>()
-      .references(() => fightRecords.id, { onDelete: "set null" }),
+      .$type<SkirmishId>()
+      .references(() => skirmishes.id, { onDelete: "set null" }),
     monster: text("monster"),
     monsterHealth: doublePrecision("monster_health"),
     playerHealth: doublePrecision("player_health"),

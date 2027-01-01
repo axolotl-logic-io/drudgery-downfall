@@ -1,14 +1,39 @@
 import { eq, sql } from "drizzle-orm";
+import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import { FIGHT_ID, type FightId } from "@/domain/features/fights/fight.ts";
 import type { MonsterId } from "@/domain/features/fights/monsters.ts";
+import { SKIRMISH_CODE, type SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { monsterById } from "@/rules/features/fights/monsters.ts";
+import { startSkirmish } from "@/server/features/skirmishes/skirmish-writes.ts";
+import { randomCode } from "@/server/shared/crypto.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
-import { fightRecords } from "@/server/shared/db/tables/fights.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
+import { skirmishes, skirmishFighters } from "@/server/shared/db/tables/skirmishes.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
+import { SKIRMISH_CODE_CHARACTERS, SKIRMISH_CODE_LENGTH } from "@/shared/constants/skirmishes.ts";
 
+const NICKNAME = "Dipper";
+
+/** Starts a correspondence fight as the site does. */
+function startFight(user: UserId, monster: MonsterId): ReturnType<typeof startSkirmish> {
+  return startSkirmish(user, { monster, nickname: NICKNAME, timer: undefined });
+}
+
+/** Starts a correspondence fight, and answers with its id. */
+async function startedFight(user: UserId, monster: MonsterId): Promise<SkirmishId> {
+  const started = await startFight(user, monster);
+  requireTestCondition(started.kind === "saved", "The fight did not start");
+  const [fight] = await getDb()
+    .select({ id: skirmishes.id })
+    .from(skirmishes)
+    .where(eq(skirmishes.code, started.code));
+  requireTestCondition(fight !== undefined, "The fight was not stored");
+  return fight.id;
+}
+
+/** Stores a correspondence fight that started in the past. */
 async function seedFight(
   user: User,
   monster: MonsterId,
@@ -20,7 +45,7 @@ async function seedFight(
     readonly fledAt?: Date;
     readonly slainAt?: Date;
   } = {},
-): Promise<FightId> {
+): Promise<SkirmishId> {
   return await getDb().transaction(async (tx) => {
     await tx
       .update(users)
@@ -29,21 +54,26 @@ async function seedFight(
       })
       .where(eq(users.id, user.id));
     const sheet = monsterById(monster);
-    if (sheet === undefined) {
-      throw new Error("The fight has no stat sheet");
-    }
-    const closedAt = fledAt ?? (slainAt && new Date(slainAt.getTime() + 1));
+    requireTestCondition(sheet !== undefined, "The fight has no stat sheet");
     const [record] = await tx
-      .insert(fightRecords)
+      .insert(skirmishes)
       .values({
-        userId: user.id,
+        code: SKIRMISH_CODE.parse(randomCode(SKIRMISH_CODE_CHARACTERS, SKIRMISH_CODE_LENGTH)),
+        hostId: user.id,
         monster,
         startedAt,
-        closedAt,
-        fledAt,
+        endedAt: fledAt ?? null,
+        outcome: fledAt === undefined ? null : "fled",
       })
-      .returning({ id: fightRecords.id });
-    const id = FIGHT_ID.parse(record?.id);
+      .returning({ id: skirmishes.id });
+    requireTestCondition(record !== undefined, "The fight was not stored");
+    const { id } = record;
+    await tx.insert(skirmishFighters).values({
+      skirmishId: id,
+      userId: user.id,
+      nickname: NICKNAME,
+      joinedAt: startedAt,
+    });
     if (slainAt !== undefined) {
       const [goal] = await tx
         .insert(goals)
@@ -58,6 +88,7 @@ async function seedFight(
           gainedAt: slainAt,
           recordedAt: slainAt,
           checkOffCadence: "daily",
+          skirmishId: id,
         })),
       );
     }
@@ -65,4 +96,4 @@ async function seedFight(
   });
 }
 
-export { seedFight };
+export { seedFight, startedFight, startFight };

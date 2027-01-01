@@ -13,7 +13,7 @@ import {
 import { activeOutline, insertion, type StoredNode } from "@/server/features/essays/essay-nodes.ts";
 import { type EssayWrite, essayScope } from "@/server/features/essays/essay-scope.ts";
 import { wordWrites } from "@/server/features/essays/essay-word-writes.ts";
-import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
+import { saveEndedFights } from "@/server/features/skirmishes/ended-stays.ts";
 import { lockPassage } from "@/server/shared/db/goal-write-lock.ts";
 import { integersById } from "@/server/shared/db/integers-by-id.ts";
 import { expireReads } from "@/server/shared/db/read-cache.ts";
@@ -92,7 +92,7 @@ function removeOrRestore(
   });
   const save = {
     updates,
-    queries: [...queries, ...wordWrites(write, kind, words)],
+    queries: [...queries, ...wordWrites(write, kind, words).queries],
   };
   if (removal === null) {
     return { result: { kind: "saved" }, save };

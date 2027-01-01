@@ -1,14 +1,14 @@
-import type { FightId, FightOutcome } from "@/domain/features/fights/fight.ts";
 import type { Activity } from "@/domain/features/health/health.ts";
+import type { SkirmishId, SkirmishOutcome } from "@/domain/features/skirmishes/skirmish.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 
 interface FightSnapshot {
-  readonly fightId: FightId | null;
+  readonly fightId: SkirmishId | null;
   readonly monster: string | null;
   readonly monsterHealth: number | null;
   readonly playerHealth: number | null;
-  readonly fightState: "fighting" | FightOutcome | null;
+  readonly fightState: "fighting" | SkirmishOutcome | null;
   readonly fightEndedAt: Date | null;
 }
 
@@ -21,28 +21,25 @@ const NO_SNAPSHOT: FightSnapshot = {
   fightEndedAt: null,
 };
 
-function snapshotOf({ fight, fightResult, health }: Activity): FightSnapshot {
-  if (fight !== undefined) {
+function snapshotOf({ skirmish, health }: Activity): FightSnapshot {
+  if (skirmish === undefined) {
+    return { ...NO_SNAPSHOT, playerHealth: health };
+  }
+  const { id, monster, hitPointsLeft, result } = skirmish;
+  const snapshot = { fightId: id, monster: monster.id, playerHealth: health };
+  if (result === undefined) {
     return {
-      fightId: fight.id,
-      monster: fight.monster.id,
-      monsterHealth: fight.hitPointsLeft,
-      playerHealth: health,
+      ...snapshot,
+      monsterHealth: hitPointsLeft,
       fightState: "fighting",
       fightEndedAt: null,
     };
   }
-  if (fightResult === undefined) {
-    return { ...NO_SNAPSHOT, playerHealth: health };
-  }
-  const { fightId, monster, outcome, endedAt } = fightResult;
   return {
-    fightId,
-    monster: monster.id,
-    monsterHealth: outcome === "slaying" ? 0 : null,
-    playerHealth: health,
-    fightState: outcome,
-    fightEndedAt: endedAt,
+    ...snapshot,
+    monsterHealth: result.outcome === "slaying" ? 0 : null,
+    fightState: result.outcome,
+    fightEndedAt: result.endedAt,
   };
 }
 

@@ -1,7 +1,13 @@
 import preview from "#.storybook/preview.tsx";
 import { HABIT_GOALS } from "#storybook/shared/home.ts";
 import { STREAK_PASSAGES } from "#storybook/shared/passages.ts";
-import { GUEST, HOST, ON_BREAK_VIEW, SKIRMISH_VIEW } from "#storybook/shared/skirmishes.ts";
+import {
+  CORRESPONDENCE_VIEW,
+  GUEST,
+  HOST,
+  ON_BREAK_VIEW,
+  SKIRMISH_VIEW,
+} from "#storybook/shared/skirmishes.ts";
 import { stopClock } from "#storybook/shared/timer.ts";
 import { SKIRMISH_WIDGET } from "@/domain/features/skirmishes/skirmish-pins.ts";
 import { LiveSkirmish } from "@/web/features/skirmishes/live-skirmish.tsx";
@@ -22,6 +28,8 @@ const meta = preview.meta({
 export const Working = meta.story({});
 
 export const OnBreak = meta.story({ args: { initial: ON_BREAK_VIEW } });
+
+export const Correspondence = meta.story({ args: { initial: CORRESPONDENCE_VIEW } });
 
 export const AsGuest = meta.story({ args: { viewer: GUEST } });
 

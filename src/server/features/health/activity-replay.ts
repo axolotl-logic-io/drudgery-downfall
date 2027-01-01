@@ -1,10 +1,9 @@
 import { inArray, type SQL, sql, type WithSubquery } from "drizzle-orm";
 import { alias, QueryBuilder } from "drizzle-orm/pg-core";
-import type { Fight } from "@/domain/features/fights/fight.ts";
 import type { ActivityReplay } from "@/domain/features/health/health.ts";
+import type { FighterId, StayResult } from "@/domain/features/skirmishes/skirmish.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { replayActivity } from "@/rules/features/health/health.ts";
-import { fightsColumn, fightsOf } from "@/server/features/fights/fight-reads.ts";
 import {
   ACTIVE_ESSAYS_COLUMN,
   accountFactsOf,
@@ -38,8 +37,8 @@ import { addDays, localDate, startOfDate } from "@/shared/local-date.ts";
 
 interface ReplayRead extends ActivityReplay {
   readonly now: Date;
-  readonly fights: readonly Fight[];
-  readonly openFight: Fight | undefined;
+  /** Finished stays in correspondence fights whose result isn't stored yet. */
+  readonly unsavedResults: readonly { readonly id: FighterId; readonly result: StayResult }[];
   readonly goalIds: readonly GoalId[];
   readonly secondsLeft: number;
 }
@@ -50,7 +49,6 @@ function factFields(user: UserRef) {
     counts: countsColumn(user),
     open: OPEN_COLUMN,
     activeEssays: ACTIVE_ESSAYS_COLUMN,
-    fights: fightsColumn(user),
     skirmishes: skirmishesColumn(user),
     goldFound: goldFoundColumn(user),
     bought: boughtPotionsColumn(user),
@@ -70,7 +68,7 @@ function factParts(user: UserRef, moment: ReplayMoment): readonly WithSubquery[]
 function replayOf(user: UserId, row: Facts): ReplayRead {
   const account = accountFactsOf(row.account, row.counts, row.open, row.activeEssays);
   const { now, open } = account;
-  const fights = fightsOf(row.fights, now);
+  const skirmishes = joinedSkirmishes(row.skirmishes, user, now);
   const { goalIds, healing, ...recorded } = eventFactsOf(row.events, account);
   const midnights = [account.timeZone, ...open.values()].map((zone) =>
     startOfDate(addDays(localDate(now, zone), 1), zone).getTime(),
@@ -80,21 +78,24 @@ function replayOf(user: UserId, row: Facts): ReplayRead {
       ...account,
       ...recorded,
       healing: [...healing, ...row.restored],
-      fights,
-      skirmishes: joinedSkirmishes(row.skirmishes, user),
+      skirmishes,
       tasks: watchedTasksOf(row.tasks),
       words: row.words,
     },
     { counts: account.counts, goldFound: row.goldFound, ...potionsBought(row.bought) },
   );
   const { skirmish } = replay.activity;
-  const attack = skirmish?.isFighting === true ? skirmish.nextAttackAt.getTime() : Infinity;
-  const millisecondsLeft = Math.min(attack, ...midnights) - now.getTime();
+  const attack = skirmish?.isFighting === true ? skirmish.nextAttackAt?.getTime() : undefined;
+  const millisecondsLeft = Math.min(attack ?? Infinity, ...midnights) - now.getTime();
   return {
     ...replay,
     now,
-    fights,
-    openFight: fights.find(({ closedAt }) => closedAt === null),
+    unsavedResults: skirmishes.flatMap(({ stays }) =>
+      stays.flatMap(({ id, result: saved }) => {
+        const result = replay.results.get(id);
+        return saved === null && result !== undefined ? [{ id, result }] : [];
+      }),
+    ),
     goalIds: [...new Set([...open.keys(), ...goalIds])],
     secondsLeft: Math.max(1, Math.floor(millisecondsLeft / MS_PER_SECOND)),
   };

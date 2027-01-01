@@ -1,6 +1,7 @@
 import type { Route } from "next";
 import type { MonsterId } from "@/domain/features/fights/monsters.ts";
 import type { SkirmishCode } from "@/domain/features/skirmishes/skirmish.ts";
+import type { FightMode } from "@/shared/constants/fights.ts";
 import { BADLANDS_PATH, SKIRMISHES_PATH } from "@/shared/constants/routes.ts";
 import { TIMER_MODE_PARAM } from "@/shared/constants/timer.ts";
 import { TIMER_ONLY_VALUE } from "@/shared/features/timer/timer-path.ts";
@@ -19,8 +20,13 @@ function skirmishDataPath(code: SkirmishCode): string {
   return `/api/skirmishes/${code}`;
 }
 
-function startSkirmishPath(monster: MonsterId): Route {
-  return `${BADLANDS_PATH}/${monster}`;
+/** Where someone picks a monster to fight. */
+function fightModePath(mode: FightMode): Route {
+  return `${BADLANDS_PATH}/${mode}`;
 }
 
-export { skirmishDataPath, skirmishPath, skirmishStreamPath, startSkirmishPath };
+function startFightPath(mode: FightMode, monster: MonsterId): Route {
+  return `${BADLANDS_PATH}/${mode}/${monster}`;
+}
+
+export { fightModePath, skirmishDataPath, skirmishPath, skirmishStreamPath, startFightPath };

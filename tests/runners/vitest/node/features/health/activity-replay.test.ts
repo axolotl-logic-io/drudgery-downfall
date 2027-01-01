@@ -13,15 +13,15 @@ import { MAX_HEALTH } from "@/data/features/health/health.ts";
 describe("activity replay", () => {
   test("applies damage when each goal reaches midnight in its time zone", () => {
     const tasks = [daily("Floss"), daily("Conjugate", { timeZone: "Asia/Tokyo" })];
-    const fights = [sampleFight(SINCE)];
+    const skirmishes = [sampleFight(SINCE)];
     const before = sampleActivity({
       now: new Date("2026-11-28T14:59:59Z"),
-      fights,
+      skirmishes,
       tasks,
     });
     const after = sampleActivity({
       now: new Date("2026-11-28T15:00:00Z"),
-      fights,
+      skirmishes,
       tasks,
     });
 
@@ -30,7 +30,7 @@ describe("activity replay", () => {
 
   test("damages each missed period at the midnight that ends it", () => {
     const activity = sampleActivity({
-      fights: [sampleFight(SINCE)],
+      skirmishes: [sampleFight(SINCE)],
       tasks: [daily("Floss"), daily("Stretch")],
     });
 
@@ -39,7 +39,7 @@ describe("activity replay", () => {
 
   test("does no damage for periods that ended before the user watched the task", () => {
     const activity = sampleActivity({
-      fights: [sampleFight(SINCE)],
+      skirmishes: [sampleFight(SINCE)],
       tasks: [daily("Floss", { watchedFrom: new Date("2026-11-27T10:00:00Z") })],
     });
 
@@ -48,7 +48,7 @@ describe("activity replay", () => {
 
   test("does no damage for periods that ended before the task first repeated", () => {
     const activity = sampleActivity({
-      fights: [sampleFight(SINCE)],
+      skirmishes: [sampleFight(SINCE)],
       tasks: [daily("Floss", { recurringSince: new Date("2026-11-27T10:00:00Z") })],
     });
 

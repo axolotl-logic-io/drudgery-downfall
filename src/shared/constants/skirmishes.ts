@@ -1,6 +1,6 @@
 import type { TimerDurations } from "@/domain/features/timer/schedule.ts";
 
-const SKIRMISH_OUTCOMES = ["slaying", "idle", "fled"] as const;
+const SKIRMISH_OUTCOMES = ["slaying", "defeated", "idle", "fled"] as const;
 
 const SKIRMISH_CODE_LENGTH = 6;
 // Leaves out the letters and digits that look alike.
@@ -12,7 +12,7 @@ const SHORTEST_SKIRMISH_WORK_MINUTES = 15;
 const LONGEST_SKIRMISH_MINUTES = 120;
 const SKIRMISH_DURATIONS: TimerDurations = { workMinutes: 25, breakMinutes: 5 };
 
-/** A skirmish ends after this many rounds in a row without damage. */
+/** A live fight ends after this many rounds in a row without damage. */
 const IDLE_ROUNDS = 2;
 
 export {

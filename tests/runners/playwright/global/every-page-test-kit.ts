@@ -1,8 +1,9 @@
 import { goalPath, zoteroSetupPath } from "@/shared/features/goals/goal-path.ts";
 import {
+  fightModePath,
   skirmishPath,
   skirmishStreamPath,
-  startSkirmishPath,
+  startFightPath,
 } from "@/shared/features/skirmishes/skirmish-path.ts";
 import { essayExportPath, paragraphPath } from "@/web/shared/features/essays/essay-path.ts";
 import { sharedTimerPath } from "@/web/shared/features/timer/shared-timer-path.ts";
@@ -22,6 +23,8 @@ interface PageRow {
   readonly name: string;
   readonly path: (site: SeededSite) => string;
   readonly isSignedOut?: boolean;
+  /** Opens for the site's resting account, because a fight would lead elsewhere. */
+  readonly isResting?: boolean;
   readonly exception?: { readonly limit: number; readonly reason: string };
 }
 
@@ -40,14 +43,45 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
   "@header/page.tsx": [],
   "@header/[...path]/page.tsx": [],
   "page.tsx": [
-    { name: "Home", path: fixedPath("/"), exception: REVIEWED },
+    {
+      name: "Home",
+      path: fixedPath("/"),
+      exception: {
+        limit: 6,
+        reason:
+          "after the review read, Home reads the fight anew once it finds one, because everyone's hits change it",
+      },
+    },
     { name: "Home, signed out", path: fixedPath("/"), isSignedOut: true },
   ],
-  "badlands/page.tsx": [{ name: "Badlands", path: fixedPath("/badlands"), exception: REVIEWED }],
-  "badlands/[monster]/page.tsx": [
+  "badlands/page.tsx": [
+    { name: "Badlands", path: fixedPath("/badlands"), isResting: true, exception: REVIEWED },
+  ],
+  "badlands/[mode]/page.tsx": [
     {
-      name: "New skirmish",
-      path: fixedPath(startSkirmishPath("minotaur")),
+      name: "Monsters for a live fight",
+      path: fixedPath(fightModePath("live")),
+      isResting: true,
+      exception: REVIEWED,
+    },
+    {
+      name: "Monsters for a correspondence fight",
+      path: fixedPath(fightModePath("correspondence")),
+      isResting: true,
+      exception: REVIEWED,
+    },
+  ],
+  "badlands/[mode]/[monster]/page.tsx": [
+    {
+      name: "New live fight",
+      path: fixedPath(startFightPath("live", "gnome")),
+      isResting: true,
+      exception: REVIEWED,
+    },
+    {
+      name: "New correspondence fight",
+      path: fixedPath(startFightPath("correspondence", "gnome")),
+      isResting: true,
       exception: REVIEWED,
     },
   ],

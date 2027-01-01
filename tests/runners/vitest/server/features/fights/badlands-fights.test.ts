@@ -11,43 +11,46 @@ import { checkOffAt } from "#tests/runners/vitest/server/shared/stored-check-off
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { GLUTTON, GNOME, sampleMonster } from "#tests/shared/fight-view-test-kit.ts";
 import { testEssay } from "#tests/shared/test-database/data-test-kit.ts";
-import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
+import {
+  seedFight,
+  startedFight,
+  startFight,
+} from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
+import type { Activity } from "@/domain/features/health/health.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { readBadlands } from "@/server/features/fights/badlands-reads.ts";
-import { changeFight } from "@/server/features/fights/fight-writes.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
+import { changeSkirmish } from "@/server/features/skirmishes/skirmish-writes.ts";
 import { MS_PER_HOUR } from "@/shared/constants/time.ts";
-import type { BadlandsView } from "@/shared/features/fights/badlands-view.ts";
 import { addDays, startOfDate } from "@/shared/local-date.ts";
 
 const DAILY: Cadence = "daily";
 
 describe("a fight in the Badlands", () => {
-  test("starting, fleeing and undoing a fight expire the Badlands fight read", async () => {
+  test("starting, fleeing and undoing a fight expire the activity read", async () => {
     const { owner } = await missedMorning();
-    function read(): Promise<BadlandsView> {
-      return readBadlands(owner.id);
+    function read(): Promise<Activity> {
+      return readActivityNow(owner.id);
     }
 
-    await expect(
-      changeFight(owner.id, { kind: "start", monster: GLUTTON.id }),
-    ).resolves.toStrictEqual({ kind: "unavailable" });
+    await expect(startFight(owner.id, GLUTTON.id)).resolves.toStrictEqual({ kind: "unavailable" });
+
+    await expect(doesWriteExpireRead(read, () => startFight(owner.id, GNOME.id))).resolves.toBe(
+      true,
+    );
+
+    const { skirmish } = await read();
+    requireTestCondition(skirmish !== undefined, "The fight did not start");
 
     await expect(
-      doesWriteExpireRead(read, () => changeFight(owner.id, { kind: "start", monster: GNOME.id })),
-    ).resolves.toBe(true);
-
-    const { fight } = await read();
-    requireTestCondition(fight !== undefined, "The fight did not start");
-
-    await expect(
-      doesWriteExpireRead(read, () => changeFight(owner.id, { kind: "flee", fight: fight.id })),
+      doesWriteExpireRead(read, () =>
+        changeSkirmish(owner.id, { kind: "flee", skirmish: skirmish.id }),
+      ),
     ).resolves.toBe(true);
     await expect(
       doesWriteExpireRead(read, () =>
-        changeFight(owner.id, { kind: "undo-flee", fight: fight.id }),
+        changeSkirmish(owner.id, { kind: "undo-flee", skirmish: skirmish.id }),
       ),
     ).resolves.toBe(true);
   });
@@ -63,19 +66,14 @@ describe("a fight in the Badlands", () => {
     await checkOffAt(owner, goal, { id: floss.id, number: floss.taskNumber ?? 0 }, ...moments);
     const slain = await readActivityNow(owner.id);
 
-    expect(slain.fightResult?.outcome).toBe("slaying");
+    expect(slain.skirmish?.result?.outcome).toBe("slaying");
     expect(slain.experience.counts.slaying).toBe(1);
-    await expect(
-      changeFight(owner.id, {
-        kind: "start",
-        monster: GNOME.id,
-      }),
-    ).resolves.toStrictEqual({ kind: "saved" });
+    await startedFight(owner.id, GNOME.id);
 
     await markFloss(morningGoal, "2026-03-08", false);
-    const { fight, experience, health } = await readActivityNow(owner.id);
+    const { skirmish, experience, health } = await readActivityNow(owner.id);
 
-    expect(fight?.monster.id).toBe(GNOME.id);
+    expect(skirmish?.monster.id).toBe(GNOME.id);
     expect(experience.counts.slaying).toBe(1);
     expect(experience.experience).toBe(
       slain.experience.experience - EVENT_KIND_WEIGHTS["checking-off"],
@@ -125,12 +123,12 @@ describe("word damage in the Badlands", () => {
 
     expect(rewrite.kind).toBe("saved");
 
-    const { fight } = await readActivity(
+    const { skirmish } = await readActivity(
       owner.id,
       new Date(midnight.getTime() + readHour * MS_PER_HOUR),
     );
     const remainingHitPoints = 11;
 
-    expect(fight?.hitPointsLeft).toBe(remainingHitPoints);
+    expect(skirmish?.hitPointsLeft).toBe(remainingHitPoints);
   });
 });

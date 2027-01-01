@@ -46,7 +46,15 @@ test.describe("on a phone 320 px wide", () => {
     await addInvitee(account, site.goal, await testUser());
     await addSession(page, account);
 
-    const rows = ROWS.filter((row) => row.isSignedOut !== true);
+    const rows = ROWS.filter((row) => row.isSignedOut !== true && row.isResting !== true);
+    expect(await phoneFaultsAt(page, site, rows)).toStrictEqual([]);
+  });
+
+  test("every page that leads to a fight fits", async ({ account, page }) => {
+    const site = await seedSite(account, LONGEST_NAMES);
+    await addSession(page, site.resting);
+    const rows = ROWS.filter((row) => row.isResting === true);
+
     expect(await phoneFaultsAt(page, site, rows)).toStrictEqual([]);
   });
 

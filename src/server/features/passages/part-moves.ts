@@ -1,8 +1,8 @@
 import { and, eq, inArray, type SQL, sql } from "drizzle-orm";
 import type { PassageId, PassageNameConflict } from "@/domain/features/passages/passage.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
-import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { nameConflict } from "@/server/features/passages/passage-names.ts";
+import { saveEndedFights } from "@/server/features/skirmishes/ended-stays.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { lockGoals, lockPassage } from "@/server/shared/db/goal-write-lock.ts";
 import { goalOpenTo, goalOwnedBy, passageOpenTo } from "@/server/shared/db/owner-scope.ts";

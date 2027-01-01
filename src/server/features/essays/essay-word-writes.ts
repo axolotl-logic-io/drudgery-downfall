@@ -1,6 +1,7 @@
 import { eq, type SQL, type SQLWrapper, sql } from "drizzle-orm";
 import { WORDS_PER_EXPERIENCE } from "@/data/features/experience/experience.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
+import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { EssayWrite } from "@/server/features/essays/essay-scope.ts";
 import {
   changeDay,
@@ -61,13 +62,40 @@ function writingEvents({ address: { essayId, goalId }, user, at }: EssayWrite, d
   )`;
 }
 
+/** Records the words that this save adds to the day's highest count as a hit. */
+function wordHit(
+  { address: { essayId, goalId }, user, at }: EssayWrite,
+  newWords: number,
+  skirmish: SkirmishId,
+): SQL {
+  const instant = databaseInstant(at);
+  const day = dateInTimeZone(instant, sql`${users.timeZone}`);
+  return sql`(
+    insert into skirmish_words (skirmish_id, user_id, at, words)
+    select
+      ${skirmish}::uuid, ${user}::uuid, ${instant},
+      progress.total + ${newWords}::int - progress.high
+    from ${goals}
+    inner join ${users} on ${eq(users.id, goals.userId)}
+    cross join lateral (${dayProgress(sql`${essayId}::uuid`, day)}) as progress
+    where ${eq(goals.id, goalId)}
+      and progress.total + ${newWords}::int > progress.high
+  )`;
+}
+
+interface WordWrites {
+  readonly queries: readonly SQLWrapper[];
+  /** How many more words the essay has after a save. */
+  readonly newWords: number;
+}
+
 function wordWrites(
   write: EssayWrite,
   kind: ChangeKind,
   changes: readonly WordChange[],
-): SQLWrapper[] {
+): WordWrites {
   if (changes.length === 0) {
-    return [];
+    return { queries: [], newWords: 0 };
   }
   const { tx, address, user, at } = write;
   const queries: SQLWrapper[] = [
@@ -86,11 +114,12 @@ function wordWrites(
     (sum, { wordsBefore, wordsAfter }) => sum + wordsAfter - wordsBefore,
     0,
   );
-  if (kind === "save" && delta > 0) {
-    queries.push(writingEvents(write, delta));
+  const newWords = kind === "save" ? Math.max(0, delta) : 0;
+  if (newWords > 0) {
+    queries.push(writingEvents(write, newWords));
   }
-  return queries;
+  return { queries, newWords };
 }
 
 export type { ChangeKind, WordChange };
-export { wordWrites };
+export { wordHit, wordWrites };

@@ -1,8 +1,8 @@
 import type { GoalChoice } from "@/domain/features/goals/goal-review.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { hasRoomForGoals } from "@/server/features/goals/goal-limit.ts";
 import { setGoalStatus, updateLockedGoal } from "@/server/features/goals/goal-writes.ts";
+import { saveEndedFights } from "@/server/features/skirmishes/ended-stays.ts";
 import { lockGoals } from "@/server/shared/db/goal-write-lock.ts";
 import { saveChange, type WriteResult } from "@/server/shared/db/save-change.ts";
 
