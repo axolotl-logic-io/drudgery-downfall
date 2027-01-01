@@ -159,16 +159,17 @@ describe("joining a goal from an emailed link", () => {
     const signedIn = await linkPageHtml(token);
 
     expect(signedIn).toContain(t("linkPage.expired"));
-    expect(signedIn.replaceAll(/<\/?a\b[^>]*>/gu, "")).toContain(
-      siteHtml(
-        t.markup("linkPage.expiredNext", {
-          minutes: SIGN_IN_LINK_MINUTES,
-          days: INVITATION_LINK_LIFETIME_DAYS,
-          goals: (chunks) => chunks,
-        }),
-      ),
-    );
-    expect(signedIn).toContain('href="/goals">Goals page</a>');
+    let goalsLink = "";
+    const next = t.markup("linkPage.expiredNext", {
+      minutes: SIGN_IN_LINK_MINUTES,
+      days: INVITATION_LINK_LIFETIME_DAYS,
+      goals: (chunks) => {
+        goalsLink = chunks;
+        return chunks;
+      },
+    });
+    expect(signedIn.replaceAll(/<\/?a\b[^>]*>/gu, "")).toContain(siteHtml(next));
+    expect(signedIn).toContain(`href="/goals">${siteHtml(goalsLink)}</a>`);
     expect(signedIn).toContain(`href="/">${t("linkPage.openHome")}</a>`);
     expect(signedIn).not.toContain(first.name);
     expect(signedIn).not.toContain('href="/login"');

@@ -74,7 +74,7 @@ async function seedFight(
     if (slainAt !== undefined) {
       const [goal] = await tx
         .insert(goals)
-        .values({ userId: user.id, name: "Garden" })
+        .values({ userId: user.id, name: "Garden", motivation: "Fresh food" })
         .returning({ id: goals.id });
       await tx.insert(events).values(
         Array.from({ length: sheet.hitPoints }, (): typeof events.$inferInsert => ({
