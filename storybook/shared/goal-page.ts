@@ -16,7 +16,7 @@ const GOALS: Breadcrumb = { label: t("goalsPage.name"), href: GOALS_PATH };
 const GOAL: Breadcrumb = { label: THESIS.name, href: goalPath(THESIS.id) };
 
 function overviewPage(goal: Goal): Decorator {
-  return sitePage(GOALS, goalOverviewBreadcrumb(t, goal));
+  return sitePage(GOALS, goalOverviewBreadcrumb(goal));
 }
 
 /** The page of a part of the goal, such as an essay or its members. */

@@ -1,87 +1,28 @@
-"use client";
-
+import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { type JSX, type SubmitEvent, useId } from "react";
-import { changeGoalAction } from "@/actions/features/goals/change-goal-action.ts";
+import { type JSX, useId } from "react";
 import type { Goal } from "@/domain/features/goals/goal.ts";
-import { Button } from "@/web/base/button.tsx";
-import { DialogActions, DialogCancel } from "@/web/base/dialog-actions.tsx";
-import { FormDialog } from "@/web/base/form-dialog.tsx";
+import { goalPath } from "@/shared/features/goals/goal-path.ts";
+import { buttonAppearance } from "@/web/base/button-appearance.ts";
 import { EmptyText } from "@/web/base/form-message.tsx";
-import { refuseGoalDetails } from "@/web/features/goals/goal-details-input.ts";
-import { GoalWhyField } from "@/web/features/goals/goal-why-field.tsx";
-import { useFormDialog } from "@/web/shared/use-form-dialog.ts";
+import { Icon } from "@/web/base/icon.tsx";
+import { GoalSettings } from "@/web/features/goals/goal-settings.tsx";
 
-type WhyGoal = Pick<Goal, "id" | "name" | "motivation">;
-
-const WHY_FIELD = ["motivation"];
-
-function whyInput(popup: HTMLElement): boolean {
-  const field = popup.querySelector<HTMLTextAreaElement>("[name=motivation]");
-  field?.focus();
-  return field === null;
-}
-
-function GoalWhyDialog({
-  goal: { id, name, motivation = "" },
+/** Why the goal matters, beside the ways to its members and its settings. */
+function GoalWhy({
+  goal,
 }: {
-  readonly goal: WhyGoal;
+  readonly goal: Pick<Goal, "id" | "name" | "motivation" | "status">;
 }): JSX.Element {
   const t = useTranslations();
-  const { frame, busy, sending, problem, refuse, submitted, start } = useFormDialog(
-    t("goal.saveFailed"),
-    { fields: WHY_FIELD },
-  );
-  function save(event: SubmitEvent<HTMLFormElement>): void {
-    const form = submitted(event);
-    if (form === undefined) {
-      return;
-    }
-    const refused = refuseGoalDetails(t, form);
-    if (refused !== undefined) {
-      refuse(refused.text, refused.field);
-      return;
-    }
-    const sent = new FormData(form);
-    start(() => changeGoalAction(sent), { notice: t("goalOverview.why.saved") });
-  }
-  return (
-    <FormDialog
-      title={t("goalOverview.why.dialog")}
-      closeLabel={t("goalOverview.why.close")}
-      {...frame}
-      initialFocus={whyInput}
-      trigger={
-        <Button variant="secondary" size="sm" icon="pencil">
-          {motivation === "" ? t("goalOverview.why.add") : t("goalOverview.why.edit")}
-        </Button>
-      }
-    >
-      <form className="grid gap-3" noValidate={true} onSubmit={save}>
-        <input type="hidden" name="goalId" value={id} />
-        <input type="hidden" name="name" value={name} />
-        <GoalWhyField defaultValue={motivation} error={problem?.text} readOnly={busy} />
-        <DialogActions>
-          <DialogCancel disabled={busy}>{t("goalOverview.why.cancel")}</DialogCancel>
-          <Button type="submit" busy={sending}>
-            {t("goalOverview.why.save")}
-          </Button>
-        </DialogActions>
-      </form>
-    </FormDialog>
-  );
-}
-
-function GoalWhy({ goal }: { readonly goal: WhyGoal }): JSX.Element {
-  const t = useTranslations();
   const headingId = useId();
-  const { motivation = "" } = goal;
+  const { id, motivation = "" } = goal;
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-wrap items-center gap-4 rounded-sm border border-line bg-card px-5 py-4"
+      className="flex items-center gap-4 rounded-sm border border-line bg-card px-5 py-4"
     >
-      <div className="min-w-0 flex-1 basis-80">
+      <div className="min-w-0 flex-1">
         <h2 id={headingId} className="text-sm text-muted">
           {t("goalOverview.why.title")}
         </h2>
@@ -91,7 +32,19 @@ function GoalWhy({ goal }: { readonly goal: WhyGoal }): JSX.Element {
           <p className="wrap-anywhere whitespace-pre-line">{motivation}</p>
         )}
       </div>
-      <GoalWhyDialog goal={goal} />
+      <div className="flex shrink-0 items-center">
+        <Link
+          href={goalPath(id, "members")}
+          {...buttonAppearance({
+            variant: "icon",
+            size: "sm",
+            label: t("goalMembers.heading"),
+          })}
+        >
+          <Icon name="people" />
+        </Link>
+        <GoalSettings key={id} goal={goal} />
+      </div>
     </section>
   );
 }

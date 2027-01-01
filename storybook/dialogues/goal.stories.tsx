@@ -23,15 +23,6 @@ export const Settings = meta.story({
   play: opensDialog(t("goal.settings"), click("button", t("goal.settings"))),
 });
 
-export const AddWhy = meta.story({
-  args: { goal: { ...THESIS_GOAL, motivation: undefined } },
-  play: opensDialog(t("goalOverview.why.dialog"), click("button", t("goalOverview.why.add"))),
-});
-
-export const EditWhy = meta.story({
-  play: opensDialog(t("goalOverview.why.dialog"), click("button", t("goalOverview.why.edit"))),
-});
-
 export const AddSubgoal = meta.story({ play: opensDialog(t("taskWords.addTask"), ADD_TASK) });
 
 /** A repeatable subgoal also has an aim. */

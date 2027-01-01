@@ -16,8 +16,7 @@ test.describe("a goal invitation", () => {
   }) => {
     const goal = await testData.goal("Shared garden");
     await logIn(page, account, `/goals/${goal.id}`);
-    const header = page.getByRole("banner");
-    const members = header.getByRole(...named("link", t("goalMembers.heading")));
+    const members = page.getByRole("main").getByRole(...named("link", t("goalMembers.heading")));
     await click(members);
     await fill(
       page.getByRole(...named("textbox", t("goalMembers.emailLabel"))),
