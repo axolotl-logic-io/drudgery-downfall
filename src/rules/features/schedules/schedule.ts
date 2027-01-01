@@ -14,6 +14,14 @@ function firstSchedule(kind: PassageKind): Schedule {
   return { days: FIRST_DAYS[kind], ...(kind === "habit" && { aim: FIRST_AIM }) };
 }
 
+/** The schedule of an item that changes kind. A repeatable task needs a day and an aim. */
+function scheduleAs(kind: PassageKind, { days, aim = FIRST_AIM }: Schedule): Schedule {
+  if (kind !== "habit") {
+    return { days };
+  }
+  return { days: days.length === 0 ? FIRST_DAYS.habit : days, aim };
+}
+
 function scheduleOf({
   recurring,
   days,
@@ -105,6 +113,7 @@ export {
   isPossibleDay,
   isSameSchedule,
   possibleDays,
+  scheduleAs,
   scheduleOf,
   timesFrom,
   weekdayNumber,

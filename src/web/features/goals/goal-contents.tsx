@@ -73,13 +73,16 @@ function Habits({ goal: saved }: { readonly goal: HabitGoal }): JSX.Element {
   );
 }
 
-/** Adds a habit, a task or a tally. */
+/** Adds a tally, or a task of either kind. */
 function AddItem({
   goalId,
   summary: { passage, content },
+  other,
 }: {
   readonly goalId: GoalId;
   readonly summary: ListSummary;
+  /** The list for the other kind of task, which the form then offers too. */
+  readonly other?: ListSummary | undefined;
 }): JSX.Element {
   const t = useTranslations();
   const addRef = useRef<HTMLButtonElement>(null);
@@ -104,6 +107,7 @@ function AddItem({
         <TaskDialog
           passage={passage}
           contents={content.contents}
+          other={other && { passage: other.passage, contents: other.content.contents }}
           onSave={runOn}
           finalFocus={(): false => {
             addRef.current?.focus();
@@ -181,9 +185,20 @@ function GoalContents({
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        {lists.map((summary) => (
-          <AddItem key={summary.passage.id} goalId={goalId} summary={summary} />
-        ))}
+        {lists
+          .filter(({ passage }) => passage.type !== "habit")
+          .map((summary) => (
+            <AddItem
+              key={summary.passage.id}
+              goalId={goalId}
+              summary={summary}
+              other={
+                summary.passage.type === "task"
+                  ? lists.find(({ passage }) => passage.type === "habit")
+                  : undefined
+              }
+            />
+          ))}
         <NewPassageDialog goalId={goalId} zotero={newPassageZotero} />
         <TextLink
           href={goalHistoryPath(goalId)}

@@ -185,25 +185,58 @@ describe("an item's page", () => {
     await expect.element(sunday).toBeChecked();
   });
 
-  test("turns a task into a habit of the same goal once that is confirmed", async () => {
-    const move = holdAction(vi.mocked(changeTaskAction));
+  test("its edit makes a one-off task repeatable, on any day unless someone chooses others", async () => {
+    const edit = holdAction(vi.mocked(changeTaskAction));
     await renderInSite(passport());
-    await button(t("itemPage.turnInto.habit")).click();
+    await button(t("taskWords.editTask")).click();
+    const dialog = page.getByRole(...named("dialog", t("taskWords.editTask")));
+    await dialog.getByRole(...named("radio", t("passages.kinds.habit"))).click();
 
-    expect(changeTaskAction).not.toHaveBeenCalled();
+    await expect.element(dialog.getByText(t("passages.turnsInto.habit"))).toBeVisible();
 
-    await page
-      .getByRole("alertdialog")
-      .getByRole(...named("button", t("itemPage.turnInto.habit")))
-      .click();
+    await dialog.getByRole(...named("radio", t("schedule.per.weekly"))).click();
+    await dialog.getByRole(...named("button", t("passages.saveEdit"))).click();
 
-    await expect(move.called).resolves.toMatchObject([
-      { change: { kind: "move", id: PASSPORT.id, destination: HABITS.id } },
+    await expect(edit.called).resolves.toMatchObject([
+      {
+        passageId: TASKS.id,
+        change: {
+          kind: "edit",
+          id: PASSPORT.id,
+          destination: HABITS.id,
+          schedule: { aim: { times: 1, cadence: "weekly" } },
+        },
+      },
     ]);
 
-    move.answer({ kind: "saved" });
+    edit.answer({ kind: "saved" });
 
-    await expect.element(page.getByText(t("itemPage.turned.habit"))).toBeVisible();
+    await expect.element(page.getByText(t("passages.turned.habit"))).toBeVisible();
+  });
+
+  test("its edit says that a repeatable task loses its streak as a one-off task", async () => {
+    const edit = holdAction(vi.mocked(changeTaskAction));
+    await renderInSite(stretch());
+    await button(t("habitWords.editTask")).click();
+    const dialog = page.getByRole(...named("dialog", t("habitWords.editTask")));
+    await dialog.getByRole(...named("radio", t("passages.kinds.task"))).click();
+
+    await expect
+      .element(dialog.getByText(t("passages.turnsInto.task", { finished: "false" })))
+      .toBeVisible();
+    await expect
+      .element(dialog.getByRole(...named("textbox", t("schedule.times"))))
+      .not.toBeInTheDocument();
+
+    await dialog.getByRole(...named("button", t("passages.endStreak"))).click();
+
+    await expect(edit.called).resolves.toMatchObject([
+      { passageId: HABITS.id, change: { kind: "edit", destination: TASKS.id } },
+    ]);
+
+    edit.answer({ kind: "saved" });
+
+    await expect.element(page.getByText(t("passages.turned.task"))).toBeVisible();
   });
 
   test.for([
