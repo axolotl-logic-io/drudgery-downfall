@@ -74,7 +74,6 @@
     "noChange": "No change",
     "never": "Never",
     "everyTime": "Every time",
-    "unscheduledKey": "Not one of its days",
     "note": "Circles show the last year. Averages and amounts cover the last 30 days, or the last three months for an aim by the month. Finished subgoals stay for {days} days.",
     "noItems": "This widget shows how often you work on each item in your active goals."
   },
@@ -583,7 +582,7 @@
   },
   "inbox": {
     "empty": "Your Menu is empty.",
-    "habitsKey": "A number shows how many times that day. A dot is a day you didn’t choose. Select a day to add 1 or remove 1.",
+    "habitsKey": "A number shows how many times that day. Select a day to add 1 or remove 1.",
     "snooze": "Snooze until tomorrow",
     "snoozeTask": "Snooze “{text}” until tomorrow",
     "snoozed": "Snoozed “{text}” until tomorrow.",
