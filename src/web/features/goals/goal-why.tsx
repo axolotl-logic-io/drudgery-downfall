@@ -90,7 +90,7 @@ function GoalWhy({ goal }: { readonly goal: WhyGoal }): JSX.Element {
         {motivation === "" ? (
           <EmptyText>{t("goalOverview.why.none")}</EmptyText>
         ) : (
-          <p className="font-heading text-2xl wrap-anywhere whitespace-pre-line">{motivation}</p>
+          <p className="wrap-anywhere whitespace-pre-line">{motivation}</p>
         )}
       </div>
       <GoalWhyDialog goal={goal} />
