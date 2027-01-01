@@ -5,8 +5,7 @@ import type { SkirmishView, SkirmishViewer } from "@/shared/features/skirmishes/
 
 interface Ending {
   readonly heading: string;
-  /** Left out when the heading already says why the fight ended. */
-  readonly text?: string;
+  readonly text: string;
 }
 
 function outcomeEnding(
@@ -18,19 +17,22 @@ function outcomeEnding(
   const { name } = monster;
   switch (outcome) {
     case "slaying":
-      return { heading: t("skirmish.ended.won", { monster: name }) };
+      return {
+        heading: t("skirmish.ended.won"),
+        text: t("skirmish.ended.wonText", { monster: name }),
+      };
     case "defeated":
       return {
-        heading: t("skirmish.ended.over"),
+        heading: t("skirmish.ended.lost"),
         text: t("skirmish.ended.defeated", { monster: name }),
       };
     case "idle":
       return {
-        heading: t("skirmish.ended.over"),
+        heading: t("skirmish.ended.abandoned"),
         text: t("skirmish.ended.idle", { monster: name, rounds: IDLE_ROUNDS }),
       };
     case "fled": {
-      const heading = t("skirmish.ended.over");
+      const heading = t("skirmish.ended.fledByHost");
       if (viewer?.isHost === true) {
         return { heading, text: t("skirmish.ended.youFled", { monster: name }) };
       }

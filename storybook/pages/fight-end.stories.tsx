@@ -30,6 +30,11 @@ export const Idle = meta.story({
   args: { view: { ...SKIRMISH_VIEW, outcome: "idle" }, viewer: GUEST },
 });
 
+export const Fled = meta.story({
+  decorators: [sitePage(FIGHT)],
+  args: { view: { ...SKIRMISH_VIEW, outcome: "fled" }, viewer: GUEST },
+});
+
 export const SignedOut = meta.story({
   decorators: [signedOutPage(FIGHT)],
   args: { viewer: undefined },
