@@ -65,7 +65,7 @@ Repeated essay autosaves share one row with a count.
 - **Account:** request a sign-in link, send its email, finish signup, sign in, change name, change time zone, sign out, sign out everywhere.
 - **Feedback:** send feedback. The row never holds the text. See [Feedback](#feedback).
 - **Command line:** allow or cancel a sign-in, allow a sign-in with a code. What the command reads afterward is not recorded.
-- **Goals:** create, change the name or why, change status, invite someone, answer an invitation, remove a member, pin, unpin, move a pin, choose which collections its card shows.
+- **Goals:** create, change the name or why, change status, invite someone, answer an invitation, remove a member, pin, unpin, move a pin, choose which collections its card shows. Saving a goal's settings with a new status is recorded only as a status change, even if the name or why changed too.
 - **Tasks:** add, quick add, edit, split, check off, undo a check-off, move, reorder, remove, undo a change, snooze, end all snoozes, mark a day of a repeatable task, change the day a one-off task was finished. An edit can also make a one-off task repeatable, or the reverse. Snoozing an essay is recorded under the same name as snoozing a task.
 - **Essays:** create, change the name, word target, or days, move to another goal, change the outline, save a paragraph, save a note, remove an essay.
 - **Fights:** start, flee, undo fleeing.

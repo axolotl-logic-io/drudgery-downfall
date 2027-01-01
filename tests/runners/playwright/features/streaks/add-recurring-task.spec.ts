@@ -38,10 +38,9 @@ test.describe("adding a habit on Home", () => {
     await fill(field(row), CLEAN);
     await click(row.getByRole(...named("button", t("home.add"))));
 
-    const habits = card(page).getByRole(...named("table", t("inbox.habits")));
+    const habits = card(page).getByRole(...named("table", t("home.habitsOf", { goal: HOUSE })));
     const added = habits.getByRole("row").filter({ hasText: CLEAN });
-    const count = t("schedule.count.weekly", { times: 0, aim: 1 });
-    await expect(added.getByText(count)).toBeVisible();
+    await expect(added).toBeVisible();
     const taskAdded = t("home.taskAdded", {
       text: CLEAN,
       goal: HOUSE,
@@ -55,6 +54,7 @@ test.describe("adding a habit on Home", () => {
       .getByRole(...named("region", t("passages.kinds.habit")))
       .getByRole("row")
       .filter({ hasText: CLEAN });
+    const count = t("schedule.count.weekly", { times: 0, aim: 1 });
     await expect(task.getByText(count)).toBeVisible();
   });
 });

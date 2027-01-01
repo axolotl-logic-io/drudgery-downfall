@@ -11,8 +11,13 @@ import { AverageCell } from "@/web/features/streaks/average-cell.tsx";
 import { ShareCircle } from "@/web/features/streaks/share-circle.tsx";
 import { shareCircles, taskCircles } from "@/web/features/streaks/weekday-circles.ts";
 
+// On a narrow monitor, an item has two lines: its name with its average, and then its seven days.
 const MONITOR_ROW =
-  "grid grid-cols-consistency items-center @max-consistency:grid-cols-consistency-compact";
+  "grid grid-cols-consistency items-center @max-consistency:grid-cols-streak-compact";
+const MONITOR_NAME = "text-start font-normal @max-consistency:col-span-4";
+const MONITOR_DAY = "@max-consistency:row-start-2";
+const MONITOR_AVERAGE =
+  "ps-4 text-start @max-consistency:col-span-3 @max-consistency:col-start-5 @max-consistency:row-start-1 @max-consistency:ps-2 @max-consistency:text-end";
 
 function MonitorItemRow({
   item,
@@ -25,11 +30,8 @@ function MonitorItemRow({
   const { id, kind, name, days } = item;
   const circles = item.kind === "task" ? taskCircles(t, item) : shareCircles(t, item);
   return (
-    <tr className={mergeClasses(MONITOR_ROW, "border-t border-line-row @max-consistency:py-2")}>
-      <th
-        className="flex gap-2 py-2 text-start font-normal wrap-anywhere @max-consistency:col-span-7 @max-consistency:pt-0"
-        scope="row"
-      >
+    <tr className={mergeClasses(MONITOR_ROW, "border-t border-line-row")}>
+      <th className={mergeClasses(MONITOR_NAME, "flex gap-2 py-2 wrap-anywhere")} scope="row">
         <Icon className="mt-1 shrink-0" name={`list-${kind}`} tone="primary" />
         <span className="min-w-0">
           <TextLink
@@ -49,13 +51,13 @@ function MonitorItemRow({
       </th>
       {circles.map(({ share, label }) => (
         <td
-          className="grid place-items-center @max-consistency:row-start-2 @max-consistency:px-0.5"
+          className={mergeClasses(MONITOR_DAY, "grid place-items-center @max-consistency:pb-2")}
           key={label}
         >
           <ShareCircle label={label} share={share} />
         </td>
       ))}
-      <td className="ps-6 @max-consistency:col-start-8 @max-consistency:row-span-2 @max-consistency:row-start-1 @max-consistency:ps-2 @max-consistency:text-end">
+      <td className={mergeClasses(MONITOR_AVERAGE, "py-2")}>
         {item.kind === "task" ? (
           <span className="text-sm">
             {item.doneOn === null
@@ -73,4 +75,4 @@ function MonitorItemRow({
   );
 }
 
-export { MONITOR_ROW, MonitorItemRow };
+export { MONITOR_AVERAGE, MONITOR_DAY, MONITOR_NAME, MONITOR_ROW, MonitorItemRow };

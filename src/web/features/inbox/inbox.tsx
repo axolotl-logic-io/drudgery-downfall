@@ -6,7 +6,7 @@ import type { InboxHabit, InboxItem, InboxTask } from "@/domain/features/inbox/i
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import type { Task, TaskChange } from "@/domain/features/passages/task.ts";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
-import { awakeItems, habitsByToday } from "@/rules/features/inbox/inbox.ts";
+import { awakeItems, habitsByGoal } from "@/rules/features/inbox/inbox.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { Button } from "@/web/base/button.tsx";
 import { EmptyText } from "@/web/base/form-message.tsx";
@@ -24,7 +24,6 @@ import { TaskDialogs } from "@/web/features/passages/task-dialogs.tsx";
 import { useKeptFocus } from "@/web/features/passages/use-kept-focus.ts";
 import { type PassageChangeAction, runIn } from "@/web/features/passages/use-passage-changes.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
-import { dayName } from "@/web/shared/utils/calendar-days.ts";
 
 const NO_CONTENTS: readonly Task[] = [];
 
@@ -89,9 +88,10 @@ function Inbox({
   }): JSX.Element {
   const t = useTranslations();
   const settling = useSettling();
-  const awake = awakeItems(items);
-  const tables = habitsByToday(awake);
-  const others = awake.filter((item) => item.kind !== "habit");
+  const tables = habitsByGoal(awakeItems(items));
+  const others = awakeItems(items).filter((item) => item.kind !== "habit");
+  // In the order that people see them, so the focus moves to a neighbor.
+  const awake = [...tables.flatMap(({ habits }) => habits), ...others];
   const rootRef = useRef<HTMLDivElement>(null);
   const [dialog, setDialog] = useState<InboxDialog | undefined>();
   const focusNext = useNextFocus();
@@ -145,14 +145,12 @@ function Inbox({
           onUnsnoozeAll={unsnoozeAll}
         />
       )}
-      {tables.map(({ today, habits }) => (
+      {tables.map(({ goal, today, habits }) => (
         <HabitTable
-          key={today}
+          key={goal.id}
+          goal={goal}
           habits={habits}
           today={today}
-          label={
-            tables.length === 1 ? t("inbox.habits") : t("inbox.habitsOn", { day: dayName(today) })
-          }
           busy={busy}
           onMark={onMark}
           onSave={didSave}

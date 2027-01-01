@@ -9,11 +9,12 @@ import { Card, CardBody, CardHeader } from "@/web/base/card.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { Heading } from "@/web/base/typography.tsx";
 import { AverageCell } from "@/web/features/streaks/average-cell.tsx";
+import { AverageTrend } from "@/web/features/streaks/average-trend.tsx";
 import { ShareCircle } from "@/web/features/streaks/share-circle.tsx";
 import { shareCircles } from "@/web/features/streaks/weekday-circles.ts";
 import { weekdayName } from "@/web/shared/utils/calendar-days.ts";
 
-/** What the Consistency Monitor shows for this habit, with its streak. */
+/** How often and on which days someone does this habit, with its streak. */
 function ItemConsistency({
   item,
   history,
@@ -46,7 +47,12 @@ function ItemConsistency({
               </li>
             ))}
           </ul>
-          <AverageCell item={consistency} />
+          <div className="flex items-center gap-3">
+            <div className="w-28">
+              <AverageCell item={consistency} />
+            </div>
+            <AverageTrend average={consistency.average} />
+          </div>
           <p className="text-sm">
             {t("itemPage.streak", {
               count: streak,

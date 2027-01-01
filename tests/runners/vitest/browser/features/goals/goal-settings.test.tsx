@@ -11,6 +11,7 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeGoalAction } from "@/actions/features/goals/change-goal-action.ts";
 import { changeGoalStatusAction } from "@/actions/features/goals/goal-actions.ts";
+import type { GoalStatus } from "@/domain/features/goals/goal-status.ts";
 import { GOAL_NAME_MAX } from "@/shared/constants/goals.ts";
 import { GoalSettings } from "@/web/features/goals/goal-settings.tsx";
 
@@ -112,58 +113,39 @@ describe("changing a goal's name and why", () => {
   });
 });
 
-describe("changing a goal's status", () => {
+describe("going on with a goal", () => {
   describe.for([
     {
-      status: "active",
-      open: (): Promise<void> => settings().click(),
-      button: t("goalStatus.delete"),
-      saved: t("goalStatus.deleted"),
-    },
-    {
-      status: "active",
-      open: (): Promise<void> => settings().click(),
-      button: t("goalStatus.postpone"),
-      saved: t("goalStatus.postponed"),
-    },
-    {
-      status: "active",
-      open: (): Promise<void> => settings().click(),
-      button: t("goalStatus.complete"),
-      saved: t("goalStatus.completed"),
-    },
-    {
       status: "postponed",
-      open: (): Promise<void> => Promise.resolve(),
       button: t("goalStatus.resume"),
       saved: t("goalStatus.resumed"),
     },
     {
       status: "completed",
-      open: (): Promise<void> => Promise.resolve(),
       button: t("goalStatus.reopen"),
       saved: t("goalStatus.reopened"),
     },
     {
       status: "deleted",
-      open: (): Promise<void> => Promise.resolve(),
       button: t("goalStatus.restore"),
       saved: t("goalStatus.restored"),
     },
-  ] as const)("$button", ({ status, open, button, saved }) => {
+  ] as const)("$button", ({ status, button, saved }) => {
     async function change(): Promise<void> {
       await renderInSite(<GoalSettings goal={{ ...FOX_GOAL, status }} />);
-      await open();
       await page.getByRole(...named("button", button)).click();
     }
 
-    test("announces that it is done", async () => {
-      vi.mocked(changeGoalStatusAction).mockResolvedValueOnce({
-        kind: "saved",
-      });
+    test("is saved at once and announced", async () => {
+      vi.mocked(changeGoalStatusAction).mockResolvedValueOnce({ kind: "saved" });
       await change();
 
       await expect.element(page.getByRole("status").filter({ hasText: saved })).toBeVisible();
+      await expect.element(settings()).toHaveFocus();
+      expect(changeGoalStatusAction).toHaveBeenCalledExactlyOnceWith({
+        goalId: FOX_GOAL.id,
+        status: "active",
+      });
     });
 
     test("says so when it gets no answer", async () => {
@@ -173,36 +155,164 @@ describe("changing a goal's status", () => {
       await expect.element(page.getByRole("alert")).toHaveTextContent(t("goalStatus.failed"));
     });
   });
+});
 
-  test("the dialog can't be closed while the goal is deleted", async () => {
-    const deleting = holdAction(vi.mocked(changeGoalStatusAction));
-    await renderInSite(<GoalSettings goal={FOX_GOAL} />);
+describe("choosing a goal's new status", () => {
+  const postpone = named("button", t("goalStatus.postpone"));
+  const complete = named("button", t("goalStatus.complete"));
+  const retire = named("button", t("goalStatus.delete"));
+
+  function choices(): Locator {
+    return page.getByRole(...named("group", t("goalStatus.change")));
+  }
+  function save(): Locator {
+    return page.getByRole(...named("button", t("goal.save")));
+  }
+  async function openSettings(status: GoalStatus = "active"): Promise<void> {
+    await renderInSite(<GoalSettings goal={{ ...FOX_GOAL, status }} />);
     await settings().click();
-    await page.getByRole(...named("button", t("goalStatus.delete"))).click();
-    await deleting.called;
+  }
+  function pressed(): (string | null)[] {
+    return choices()
+      .getByRole("button", { pressed: true })
+      .elements()
+      .map(({ textContent }) => textContent);
+  }
 
+  test.for([
+    {
+      status: "active",
+      offered: [t("goalStatus.postpone"), t("goalStatus.complete"), t("goalStatus.delete")],
+    },
+    { status: "postponed", offered: [t("goalStatus.complete"), t("goalStatus.delete")] },
+    { status: "completed", offered: [t("goalStatus.delete")] },
+    { status: "deleted", offered: [] },
+  ] as const)("a goal that is $status offers $offered", async ({ status, offered }) => {
+    await openSettings(status);
+
+    await expect.element(save()).toBeVisible();
+    expect(
+      choices()
+        .getByRole("button")
+        .elements()
+        .map(({ textContent }) => textContent),
+    ).toStrictEqual(offered);
+  });
+
+  test("selects at most one, unselects it again, and sends nothing", async () => {
+    await openSettings();
+
+    expect(pressed()).toStrictEqual([]);
+
+    await choices()
+      .getByRole(...postpone)
+      .click();
+
+    await expect.poll(pressed).toStrictEqual([t("goalStatus.postpone")]);
+
+    await choices()
+      .getByRole(...retire)
+      .click();
+
+    await expect.poll(pressed).toStrictEqual([t("goalStatus.delete")]);
+
+    await choices()
+      .getByRole(...retire)
+      .click();
+
+    await expect.poll(pressed).toStrictEqual([]);
+    expect(changeGoalAction).not.toHaveBeenCalled();
+    expect(changeGoalStatusAction).not.toHaveBeenCalled();
+  });
+
+  test.for([
+    { choice: postpone, status: "postponed", saved: t("goalStatus.postponed") },
+    { choice: complete, status: "completed", saved: t("goalStatus.completed") },
+    { choice: retire, status: "deleted", saved: t("goalStatus.deleted") },
+  ])("Save stores $status together with the name", async ({ choice, status, saved }) => {
+    vi.mocked(changeGoalAction).mockResolvedValueOnce({ kind: "saved" });
+    await openSettings();
+    await field().fill("Fox den");
+    await choices()
+      .getByRole(...choice)
+      .click();
+    await save().click();
+
+    await expect.element(page.getByRole("status").filter({ hasText: saved })).toBeVisible();
+    await expect.element(settings()).toHaveFocus();
+    expect(changeGoalAction).toHaveBeenCalledOnce();
+
+    const [sent] = vi.mocked(changeGoalAction).mock.lastCall ?? [];
+
+    expect(sent?.get("name")).toBe("Fox den");
+    expect(sent?.get("status")).toBe(status);
+    expect(changeGoalStatusAction).not.toHaveBeenCalled();
+  });
+
+  test("a choice taken back isn't saved", async () => {
+    vi.mocked(changeGoalAction).mockResolvedValueOnce({ kind: "saved" });
+    await openSettings();
+    await choices()
+      .getByRole(...retire)
+      .click();
+    await choices()
+      .getByRole(...retire)
+      .click();
+    await save().click();
+
+    await expect.element(page.getByRole("status")).toHaveTextContent(t("goal.saved"));
+    expect(vi.mocked(changeGoalAction).mock.lastCall?.[0].has("status")).toBe(false);
+  });
+
+  test("Cancel forgets the choice", async () => {
+    await openSettings();
+    await choices()
+      .getByRole(...retire)
+      .click();
+    await page.getByRole(...named("button", t("goal.cancel"))).click();
+
+    await expect.element(field()).not.toBeInTheDocument();
+
+    await settings().click();
+
+    await expect.element(choices()).toBeVisible();
+    expect(pressed()).toStrictEqual([]);
+    expect(changeGoalAction).not.toHaveBeenCalled();
+  });
+
+  test("nothing can be changed or closed while it saves, and a refusal keeps the choice", async () => {
+    const saving = holdAction(vi.mocked(changeGoalAction));
+    await openSettings();
+    await field().fill("Fox den");
+    await choices()
+      .getByRole(...retire)
+      .click();
+    await save().click();
+    await saving.called;
+
+    await expect.element(choices().getByRole(...postpone)).toBeDisabled();
+    await expect.element(choices().getByRole(...retire)).toBeDisabled();
     await expect
       .element(page.getByRole(...named("button", t("goal.closeSettings"))))
       .toBeDisabled();
 
-    deleting.answer({ kind: "saved" });
+    saving.answer({ kind: "problem", text: t("goal.unavailable") });
 
-    await expect.element(field()).not.toBeInTheDocument();
+    await expect.element(page.getByRole("alert")).toHaveTextContent(t("goal.unavailable"));
+    await expect.element(field()).toHaveValue("Fox den");
+    await expect.element(choices().getByRole(...retire)).toBeEnabled();
+    expect(pressed()).toStrictEqual([t("goalStatus.delete")]);
   });
 
-  test("a refused deletion keeps focus on its button", async () => {
-    const deleting = holdAction(vi.mocked(changeGoalStatusAction));
-    await renderInSite(<GoalSettings goal={FOX_GOAL} />);
-    await settings().click();
-    const button = page.getByRole(...named("button", t("goalStatus.delete")));
-    await button.click();
-    await deleting.called;
+  test("no answer keeps the choice", async () => {
+    vi.mocked(changeGoalAction).mockRejectedValueOnce(DROPPED);
+    await openSettings();
+    await choices()
+      .getByRole(...complete)
+      .click();
+    await save().click();
 
-    await expect.element(button).toHaveAttribute("aria-busy", "true");
-
-    deleting.answer({ kind: "problem", text: t("goalStatus.failed") });
-
-    await expect.element(page.getByRole("alert")).toHaveTextContent(t("goalStatus.failed"));
-    await expect.element(button).toHaveFocus();
+    await expect.element(page.getByText(t("goal.saveFailed"))).toBeVisible();
+    expect(pressed()).toStrictEqual([t("goalStatus.complete")]);
   });
 });

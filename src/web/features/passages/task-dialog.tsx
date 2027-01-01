@@ -62,17 +62,13 @@ function TaskDialog({
     );
   }
   /** What the form says once someone chooses the other kind for a saved task. */
-  function turnText(kind: "habit" | "task"): { hint?: string; submitLabel?: string } {
+  function turnHint(kind: "habit" | "task"): string | undefined {
     if (task === undefined) {
-      return {};
+      return undefined;
     }
-    if (kind === "habit") {
-      return { hint: t("passages.turnsInto.habit") };
-    }
-    return {
-      hint: t("passages.turnsInto.task", { finished: String(task.checkedOff) }),
-      submitLabel: t("passages.endStreak"),
-    };
+    return kind === "habit"
+      ? t("passages.turnsInto.habit")
+      : t("passages.turnsInto.task", { finished: String(task.checkedOff) });
   }
   function changeOf({ text, kind, schedule }: TaskDraft): TaskChange | undefined {
     if (task === undefined) {
@@ -113,7 +109,7 @@ function TaskDialog({
         return onSave(list ?? id, change, { status: changeStatus(t, change, type) });
       }}
       kind={type}
-      kindChange={otherKind && { kind: otherKind, ...turnText(otherKind) }}
+      kindChange={otherKind && { kind: otherKind, hint: turnHint(otherKind) }}
       defaultSchedule={initialSchedule}
       cancelLabel={t("passages.cancel")}
       submitLabel={submitLabel}

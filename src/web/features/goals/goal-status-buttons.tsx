@@ -2,98 +2,52 @@
 
 import { useTranslations } from "next-intl";
 import { type JSX, useState } from "react";
-import { changeGoalStatusAction } from "@/actions/features/goals/goal-actions.ts";
 import type { GoalStatus } from "@/domain/features/goals/goal-status.ts";
-import type { GoalId } from "@/domain/shared/ids.ts";
 import { Button } from "@/web/base/button.tsx";
-import { useAction } from "@/web/shared/use-action.ts";
+import { STATUS_CHANGES, type StatusChange } from "@/web/features/goals/goal-status-changes.ts";
 
-const POSTPONE = {
-  next: "postponed",
-  label: "goalStatus.postpone",
-  saved: "goalStatus.postponed",
-} as const;
-const COMPLETE = {
-  next: "completed",
-  label: "goalStatus.complete",
-  saved: "goalStatus.completed",
-} as const;
-const DELETE = {
-  next: "deleted",
-  label: "goalStatus.delete",
-  saved: "goalStatus.deleted",
-} as const;
-
-/** What a goal's settings offer, besides the way back to being active. */
-const STATUS_CHANGES = {
-  active: [POSTPONE, COMPLETE, DELETE],
-  postponed: [COMPLETE, DELETE],
-  completed: [DELETE],
-  deleted: [],
-} as const;
-
-const REACTIVATE = {
-  postponed: { next: "active", label: "goalStatus.resume", saved: "goalStatus.resumed" },
-  completed: { next: "active", label: "goalStatus.reopen", saved: "goalStatus.reopened" },
-  deleted: { next: "active", label: "goalStatus.restore", saved: "goalStatus.restored" },
-} as const;
-
-type StatusChange =
-  (typeof REACTIVATE)[keyof typeof REACTIVATE] | (typeof STATUS_CHANGES)[GoalStatus][number];
-
-interface GoalStatusChanger {
-  readonly busy: boolean;
-  readonly changing: GoalStatus | undefined;
-  readonly clearNotice: () => void;
-  readonly change: (change: StatusChange, outcome: { readonly onSaved: () => void }) => void;
-}
-
-function useGoalStatus(goalId: GoalId): GoalStatusChanger {
-  const t = useTranslations();
-  const [changing, setChanging] = useState<GoalStatus | undefined>();
-  const { busy, start, clearNotice } = useAction(t("goalStatus.failed"));
-  return {
-    busy,
-    changing: busy ? changing : undefined,
-    clearNotice,
-    change: ({ next, saved }, outcome): void => {
-      setChanging(next);
-      start(() => changeGoalStatusAction({ goalId, status: next }), {
-        ...outcome,
-        notice: t(saved),
-      });
-    },
-  };
-}
-
-function GoalStatusButton({
-  change,
-  changing,
+/**
+ * The statuses that the goal can get when the form is saved. Selecting the
+ * chosen one again takes the choice back.
+ */
+function GoalStatusField({
+  status,
   disabled,
-  onChange,
 }: {
-  readonly change: StatusChange;
-  readonly changing: GoalStatus | undefined;
+  readonly status: GoalStatus;
   readonly disabled: boolean;
-  readonly onChange: (change: StatusChange) => void;
-}): JSX.Element {
+}): JSX.Element | undefined {
   const t = useTranslations();
-  const { next, label } = change;
-  const isBusy = changing === next;
-  function select(): void {
-    onChange(change);
+  const [selected, setSelected] = useState<GoalStatus | undefined>();
+  const changes: readonly StatusChange[] = STATUS_CHANGES[status];
+  if (changes.length === 0) {
+    return undefined;
   }
+  const chosen = changes.find(({ next }) => next === selected);
   return (
-    <Button
-      variant="secondary"
-      busy={isBusy}
-      disabled={disabled || (changing !== undefined && !isBusy)}
-      onClick={select}
-    >
-      {t(label)}
-    </Button>
+    <fieldset className="m-0 min-w-0 border-0 p-0">
+      <legend className="mb-2 p-0 text-sm font-medium">{t("goalStatus.change")}</legend>
+      <div className="flex flex-wrap gap-2">
+        {changes.map(({ next, label }) => {
+          const isSelected = next === selected;
+          return (
+            <Button
+              key={next}
+              variant="secondary"
+              pressed={isSelected}
+              disabled={disabled}
+              onClick={(): void => {
+                setSelected(isSelected ? undefined : next);
+              }}
+            >
+              {t(label)}
+            </Button>
+          );
+        })}
+      </div>
+      {chosen && <input type="hidden" name="status" value={chosen.next} />}
+    </fieldset>
   );
 }
 
-export type { StatusChange };
-export { GoalStatusButton, REACTIVATE, STATUS_CHANGES, useGoalStatus };
+export { GoalStatusField };

@@ -85,7 +85,9 @@ test("shows each goal's items apart, with how often and on which days they're do
     )
     .toBeVisible();
   await expect.element(habits.getByText("4.4×")).toBeVisible();
-  await expect.element(habits.getByText(t("consistency.up", { amount: "1.4" }))).toBeVisible();
+  await expect
+    .element(habits.getByText(t("consistency.up", { amount: "1.4" })))
+    .not.toBeInTheDocument();
   await expect.element(habits.getByText(FERN.text)).not.toBeInTheDocument();
   await expect
     .element(habits.getByRole(...named("link", STRETCH)))

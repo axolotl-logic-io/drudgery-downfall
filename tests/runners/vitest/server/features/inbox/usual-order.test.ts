@@ -166,14 +166,19 @@ describe("the Inbox's usual order", () => {
     await expect(inbox(member)).resolves.toStrictEqual(NOT_LEARNED);
   });
 
-  test("mixes the habits of different goals and aims", async () => {
+  test("mixes the habits of different aims, and keeps them with their goal", async () => {
     const home = await house();
     const { user, goal, brush } = home;
     const work = await testData(user).goal("Work");
-    const report = await testData(user).task(work, "Report", "weekly");
+    const email = await testData(user).task(work, "Email", "daily");
+    const report = await testData(user).task(goal, "Report", "weekly");
     for (const daysAgo of [7, 14, 21]) {
       const at = new Date(TODAY.getTime() - daysAgo * MS_PER_DAY);
-      await checkOffAt(user, work, taskIdentity(report), {
+      await checkOffAt(user, work, taskIdentity(email), {
+        ...DAILY,
+        at: new Date(at.getTime() - MS_PER_MINUTE),
+      });
+      await checkOffAt(user, goal, taskIdentity(report), {
         timeZone: "UTC",
         cadence: "weekly",
         at,
@@ -189,6 +194,7 @@ describe("the Inbox's usual order", () => {
       "Brush",
       "Floss",
       "Walk",
+      "Email",
       "Renew passport",
     ]);
   });

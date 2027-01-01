@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { type JSX, type ReactNode, type SubmitEvent, useCallback, useRef } from "react";
 import { changeGoalAction } from "@/actions/features/goals/change-goal-action.ts";
+import { changeGoalStatusAction } from "@/actions/features/goals/goal-actions.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
@@ -11,14 +12,10 @@ import { FormDialog } from "@/web/base/form-dialog.tsx";
 import { GOAL_DETAIL_FIELDS, refuseGoalDetails } from "@/web/features/goals/goal-details-input.ts";
 import { GoalNameField } from "@/web/features/goals/goal-name-field.tsx";
 import { goalNameInput } from "@/web/features/goals/goal-name-input.ts";
-import {
-  GoalStatusButton,
-  REACTIVATE,
-  STATUS_CHANGES,
-  type StatusChange,
-  useGoalStatus,
-} from "@/web/features/goals/goal-status-buttons.tsx";
+import { GoalStatusField } from "@/web/features/goals/goal-status-buttons.tsx";
+import { chosenChange, REACTIVATE } from "@/web/features/goals/goal-status-changes.ts";
 import { GoalWhyField } from "@/web/features/goals/goal-why-field.tsx";
+import { useAction } from "@/web/shared/use-action.ts";
 import { useFormDialog } from "@/web/shared/use-form-dialog.ts";
 
 function GoalSettings({
@@ -30,17 +27,19 @@ function GoalSettings({
 }): JSX.Element {
   const t = useTranslations();
   const settingsRef = useRef<HTMLButtonElement>(null);
-  const statusChanger = useGoalStatus(id);
+  const reactivation = useAction(t("goalStatus.failed"));
   const { frame, busy, sending, close, problem, refuse, submitted, run } = useFormDialog(
     t("goal.saveFailed"),
     {
       fields: GOAL_DETAIL_FIELDS,
-      blocked: statusChanger.busy,
-      onOpen: statusChanger.clearNotice,
+      blocked: reactivation.busy,
+      onOpen: reactivation.clearNotice,
     },
   );
   async function save(form: FormData, field: HTMLInputElement | null): Promise<void> {
-    const isSaved = await run(() => changeGoalAction(form), { notice: t("goal.saved") });
+    const isSaved = await run(() => changeGoalAction(form), {
+      notice: t(chosenChange(status, form)?.saved ?? "goal.saved"),
+    });
     if (!isSaved) {
       field?.focus();
     }
@@ -63,27 +62,28 @@ function GoalSettings({
     field?.select();
     return field === null;
   }, []);
-  function changeStatus(change: StatusChange): void {
-    statusChanger.change(change, { onSaved: close });
-  }
-  function reactivate(change: StatusChange): void {
-    statusChanger.change(change, {
+  function reactivate({ next, saved }: (typeof REACTIVATE)[keyof typeof REACTIVATE]): void {
+    reactivation.start(() => changeGoalStatusAction({ goalId: id, status: next }), {
+      notice: t(saved),
       onSaved: () => {
         close();
         settingsRef.current?.focus({ preventScroll: true });
       },
     });
   }
-  const changes: readonly StatusChange[] = STATUS_CHANGES[status];
   return (
     <div className="flex min-w-0 items-start gap-2">
       {status !== "active" && (
-        <GoalStatusButton
-          change={REACTIVATE[status]}
-          changing={statusChanger.changing}
+        <Button
+          variant="secondary"
+          busy={reactivation.busy}
           disabled={sending}
-          onChange={reactivate}
-        />
+          onClick={(): void => {
+            reactivate(REACTIVATE[status]);
+          }}
+        >
+          {t(REACTIVATE[status].label)}
+        </Button>
       )}
       {membersLink}
       <FormDialog
@@ -108,26 +108,14 @@ function GoalSettings({
             error={problem?.field === "motivation" ? problem.text : undefined}
             readOnly={busy}
           />
+          <GoalStatusField status={status} disabled={busy} />
           <DialogActions>
             <DialogCancel disabled={busy}>{t("goal.cancel")}</DialogCancel>
-            <Button type="submit" busy={sending} disabled={statusChanger.busy}>
+            <Button type="submit" busy={sending} disabled={reactivation.busy}>
               {t("goal.save")}
             </Button>
           </DialogActions>
         </form>
-        {changes.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            {changes.map((change) => (
-              <GoalStatusButton
-                key={change.next}
-                change={change}
-                changing={statusChanger.changing}
-                disabled={sending}
-                onChange={changeStatus}
-              />
-            ))}
-          </div>
-        )}
       </FormDialog>
     </div>
   );

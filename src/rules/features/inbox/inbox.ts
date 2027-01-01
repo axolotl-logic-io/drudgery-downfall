@@ -14,7 +14,6 @@ import type {
   InboxTask,
   UsualPlace,
 } from "@/domain/features/inbox/inbox-item.ts";
-import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { habitOf, shownTask } from "@/rules/features/home/home-items.ts";
 import { isHabitDue, isPossibleDay } from "@/rules/features/schedules/schedule.ts";
 import { withMark } from "@/rules/features/streaks/streaks.ts";
@@ -24,8 +23,7 @@ const NO_USUAL_PLACE = -1;
 
 const KIND_ORDER = ["habit", "task", "essay"] as const;
 
-interface HabitsOfDay {
-  readonly today: LocalDate;
+interface GoalHabits extends Pick<InboxHabit, "goal" | "today"> {
   readonly habits: readonly InboxHabit[];
 }
 
@@ -66,7 +64,8 @@ function isDue(item: InboxItem): boolean {
 
 /**
  * Every habit, and the other items that are for today and aren't done. The habits
- * that are due come first, and each group is in someone's usual order.
+ * stay with their goal, where the ones that are due come first. Everything else
+ * is in someone's usual order.
  */
 function inboxItems({
   goals,
@@ -84,6 +83,10 @@ function inboxItems({
   const earliness = new Map<ItemId, number>(
     usualPlaces.map((place) => [place.id, place.earliness]),
   );
+  const goalOrder = new Map(goals.map(({ id }, place) => [id, place]));
+  function habitPlace({ kind, goal }: InboxItem): number {
+    return kind === "habit" ? (goalOrder.get(goal.id) ?? goals.length) : 0;
+  }
   const items = goals.flatMap((goal): readonly InboxItem[] => {
     const place = { goal: { id: goal.id, name: goal.name }, today: goal.today };
     return [
@@ -98,6 +101,7 @@ function inboxItems({
   return items.toSorted(
     (one, other) =>
       KIND_ORDER.indexOf(one.kind) - KIND_ORDER.indexOf(other.kind) ||
+      habitPlace(one) - habitPlace(other) ||
       Number(isDue(other)) - Number(isDue(one)) ||
       (earliness.get(other.id) ?? NO_USUAL_PLACE) - (earliness.get(one.id) ?? NO_USUAL_PLACE),
   );
@@ -107,18 +111,12 @@ function awakeItems(items: readonly InboxItem[]): readonly InboxItem[] {
   return items.filter(({ snoozed }) => !snoozed);
 }
 
-/** The items that are for today, without the snoozed ones. */
-function dueItems(items: readonly InboxItem[]): readonly InboxItem[] {
-  return awakeItems(items).filter(isDue);
-}
-
-/** The habits of goals that share today's date, which can differ between time zones. */
-function habitsByToday(items: readonly InboxItem[]): readonly HabitsOfDay[] {
+/** The habits of each goal that has some, with the goals in the order they're given. */
+function habitsByGoal(items: readonly InboxItem[]): readonly GoalHabits[] {
   const habits = items.filter((item) => item.kind === "habit");
-  return [...Map.groupBy(habits, ({ today }) => today)].map(([today, each]) => ({
-    today,
-    habits: each,
-  }));
+  return [...Map.groupBy(habits, ({ goal }) => goal.id).values()].flatMap((each) =>
+    each.slice(0, 1).map(({ goal, today }) => ({ goal, today, habits: each })),
+  );
 }
 
 /** The same items, with the habits in the order of some IDs and the new ones last. */
@@ -154,4 +152,4 @@ function withInboxChange(items: readonly InboxItem[], change: InboxChange): read
     : items.flatMap((item) => (item.id === change.id ? changedItem(item, change) : [item]));
 }
 
-export { awakeItems, dueItems, habitsByToday, inboxItems, inKeptOrder, withInboxChange };
+export { awakeItems, habitsByGoal, inboxItems, inKeptOrder, withInboxChange };

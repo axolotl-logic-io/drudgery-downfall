@@ -145,7 +145,7 @@ function ScheduleFields({
     <>
       <fieldset className="m-0 min-w-0 border-0 p-0">
         <legend className="mb-2 p-0 text-sm font-medium">
-          {t(kind === "habit" ? "schedule.possibleDays" : "schedule.workDays")}
+          {t(kind === "habit" ? "schedule.possibleDays" : "schedule.menuDays")}
         </legend>
         <div className="grid grid-cols-7 gap-1">
           {EVERY_DAY.map((day) => (

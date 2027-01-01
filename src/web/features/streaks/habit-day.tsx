@@ -75,16 +75,21 @@ function useSwappedFocus(): SwappedFocus {
   };
 }
 
-/** A day of a habit. An empty one takes a time at once, and a done one asks which way to go. */
+/**
+ * A day of a habit. A done one asks which way to go. An empty one takes a time
+ * at once, unless it asks first too.
+ */
 function HabitDay({
   record,
   date,
   today,
+  asksFirst = false,
   onMark,
 }: {
   readonly record: HabitRecord;
   readonly date: LocalDate;
   readonly today: LocalDate;
+  readonly asksFirst?: boolean;
   /** Adds a time to the day, or takes one back. */
   readonly onMark: (done: boolean) => void;
 }): JSX.Element {
@@ -107,7 +112,8 @@ function HabitDay({
     keep();
     onMark(done);
   }
-  if (times === 0) {
+  const isEmpty = times === 0;
+  if (isEmpty && !asksFirst) {
     return (
       <Button
         {...button}
@@ -131,6 +137,7 @@ function HabitDay({
       </MenuAction>
       <MenuAction
         icon="minus"
+        disabled={isEmpty}
         onSelect={(): void => {
           change(false);
         }}
