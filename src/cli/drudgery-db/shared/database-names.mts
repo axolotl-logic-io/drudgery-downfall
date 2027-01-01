@@ -16,8 +16,7 @@ interface LocalDatabase {
 }
 
 const SERVER_USER = "postgres";
-const DEVELOPMENT_SERVER = "127.0.0.1:5434";
-const TEST_SERVER = "127.0.0.1:5433";
+const SERVER = "127.0.0.1:5434";
 const SERVER_VERSION = "17.11";
 const MAX_NAME_LENGTH = 63;
 const PATH_HASH_LENGTH = 12;
@@ -27,8 +26,8 @@ const NAME_SEPARATORS = /[^\da-z]+/gu;
 // The only names a reset may drop.
 const DATABASE_NAME = new RegExp(`^pb_(?:${DATABASE_ROLES.join("|")})(?:_[\\da-z_]+)?$`, "u");
 
-function databaseOn(server: string, name: string): LocalDatabase {
-  const url = new URL(`postgres://${server}/${name}`);
+function databaseNamed(name: string): LocalDatabase {
+  const url = new URL(`postgres://${SERVER}/${name}`);
   url.username = SERVER_USER;
   url.password = SERVER_USER;
   return { name, url: url.href };
@@ -42,24 +41,24 @@ function worktreeDatabaseName(path: string, role: DatabaseRole = "dev"): string 
   return `${readable}_${hash}`;
 }
 
-function checkoutDatabase(server: string, role: DatabaseRole, root: string): LocalDatabase {
+function checkoutDatabase(role: DatabaseRole, root: string): LocalDatabase {
   const git = statSync(join(root, ".git"), { throwIfNoEntry: false });
   if (git?.isDirectory() === true) {
-    return databaseOn(server, `pb_${role}`);
+    return databaseNamed(`pb_${role}`);
   }
   const checkout = realpathSync.native(root);
   return {
-    ...databaseOn(server, worktreeDatabaseName(checkout, role)),
+    ...databaseNamed(worktreeDatabaseName(checkout, role)),
     checkout,
   };
 }
 
 function developmentDatabase(root: string): LocalDatabase {
-  return checkoutDatabase(DEVELOPMENT_SERVER, "dev", root);
+  return checkoutDatabase("dev", root);
 }
 
 function localDatabase(role: TestRole, root: string): LocalDatabase {
-  return checkoutDatabase(TEST_SERVER, role, root);
+  return checkoutDatabase(role, root);
 }
 
 function isWorktreeDatabaseName(name: string, checkout: string): boolean {

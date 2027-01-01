@@ -55,7 +55,7 @@ const NAMES_COLUMN: SQL<readonly PersonsName[]> = readRows(NAME_FIELDS, (select)
 
 const POTION_FIELDS = {
   at: sql`${potions.usedAt}`.mapWith(potions.boughtAt),
-  kind: sql`${potions.kind}`.mapWith((kind: string) => POTION_KIND.safeParse(kind).data),
+  kind: sql<string>`${potions.kind}`.mapWith((kind: string) => POTION_KIND.safeParse(kind).data),
   by: potions.ownerId,
   on: potions.usedOn,
   restored: potions.restored,

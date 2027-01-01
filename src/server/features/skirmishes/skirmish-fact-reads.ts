@@ -108,7 +108,7 @@ function fightersColumn(which?: SQL): SQL<readonly FighterRow[]> {
 const SKIRMISH_FIELDS = {
   id: skirmishes.id,
   code: skirmishes.code,
-  monster: sql`${skirmishes.monster}`.mapWith(monsterById),
+  monster: sql<string>`${skirmishes.monster}`.mapWith(monsterById),
   workMinutes: skirmishes.workMinutes,
   breakMinutes: skirmishes.breakMinutes,
   startedAt: skirmishes.startedAt,

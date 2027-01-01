@@ -17,6 +17,6 @@ cd "$WORKTREE_PATH"
 git pull origin main
 
 npm install
-npx drudgery-db setup
+docker compose up --detach --wait --no-recreate
 
 claude

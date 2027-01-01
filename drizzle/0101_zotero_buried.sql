@@ -1,1 +1,0 @@
-ALTER TABLE "zotero_references" ADD COLUMN "buried" boolean DEFAULT false NOT NULL;

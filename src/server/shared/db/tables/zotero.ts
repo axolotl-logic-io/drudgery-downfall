@@ -5,7 +5,7 @@ import {
   index,
   integer,
   jsonb,
-  pgTable,
+  snakeCase,
   text,
   timestamp,
   uniqueIndex,
@@ -19,48 +19,48 @@ import { SYNC_PROBLEMS, UNAVAILABLE_REASONS } from "@/shared/constants/zotero.ts
 import { passages } from "./passages.ts";
 import { users } from "./users.ts";
 
-const zoteroConnections = pgTable("zotero_connections", {
-  userId: uuid("user_id")
+const zoteroConnections = snakeCase.table("zotero_connections", {
+  userId: uuid()
     .$type<UserId>()
     .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
-  zoteroUserId: text("zotero_user_id").notNull(),
-  username: text("username").notNull(),
-  apiKey: text("api_key").notNull(),
-  connectedAt: timestamp("connected_at", { withTimezone: true }).notNull().defaultNow(),
+  zoteroUserId: text().notNull(),
+  username: text().notNull(),
+  apiKey: text().notNull(),
+  connectedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
 
-const zoteroAuthorizations = pgTable(
+const zoteroAuthorizations = snakeCase.table(
   "zotero_authorizations",
   {
-    token: text("token").primaryKey(),
-    secret: text("secret").notNull(),
-    userId: uuid("user_id")
+    token: text().primaryKey(),
+    secret: text().notNull(),
+    userId: uuid()
       .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    returnTo: text("return_to").notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    returnTo: text().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index("zotero_authorizations_user_id_idx").on(table.userId)],
 );
 
-const zoteroPassages = pgTable(
+const zoteroPassages = snakeCase.table(
   "zotero_passages",
   {
-    passageId: uuid("passage_id").$type<PassageId>().primaryKey(),
-    goalId: uuid("goal_id").$type<GoalId>().notNull(),
-    zoteroUserId: text("zotero_user_id").notNull(),
-    collectionKey: text("collection_key").notNull(),
-    collectionName: text("collection_name").notNull(),
-    customName: boolean("custom_name").notNull().default(false),
-    checkable: boolean("checkable").notNull().default(false),
-    syncedAt: timestamp("synced_at", { withTimezone: true }).notNull().defaultNow(),
-    syncStartedAt: timestamp("sync_started_at", { withTimezone: true }),
-    unavailable: text("unavailable", { enum: UNAVAILABLE_REASONS }),
-    lastSyncProblem: text("last_sync_problem", { enum: SYNC_PROBLEMS }),
-    itemsVersion: text("items_version"),
-    reordered: boolean("reordered").notNull().default(false),
+    passageId: uuid().$type<PassageId>().primaryKey(),
+    goalId: uuid().$type<GoalId>().notNull(),
+    zoteroUserId: text().notNull(),
+    collectionKey: text().notNull(),
+    collectionName: text().notNull(),
+    customName: boolean().notNull().default(false),
+    checkable: boolean().notNull().default(false),
+    syncedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    syncStartedAt: timestamp({ withTimezone: true }),
+    unavailable: text({ enum: UNAVAILABLE_REASONS }),
+    lastSyncProblem: text({ enum: SYNC_PROBLEMS }),
+    itemsVersion: text(),
+    reordered: boolean().notNull().default(false),
   },
   (table) => [
     // Postgres cuts names after 63 characters, and the generated one is longer.
@@ -76,24 +76,24 @@ const zoteroPassages = pgTable(
   ],
 );
 
-const zoteroReferences = pgTable(
+const zoteroReferences = snakeCase.table(
   "zotero_references",
   {
-    id: uuid("id").$type<ZoteroReferenceId>().primaryKey().defaultRandom(),
-    goalId: uuid("goal_id").$type<GoalId>().notNull(),
-    passageId: uuid("passage_id")
+    id: uuid().$type<ZoteroReferenceId>().primaryKey().defaultRandom(),
+    goalId: uuid().$type<GoalId>().notNull(),
+    passageId: uuid()
       .$type<PassageId>()
       .notNull()
       .references(() => zoteroPassages.passageId, { onDelete: "cascade" }),
-    itemKey: text("item_key").notNull(),
-    position: integer("position").notNull(),
-    entry: jsonb("entry").$type<WorksCitedEntry>().notNull(),
-    defaultCitationText: text("default_citation_text"),
-    href: text("href"),
-    checked: boolean("checked").notNull().default(false),
+    itemKey: text().notNull(),
+    position: integer().notNull(),
+    entry: jsonb().$type<WorksCitedEntry>().notNull(),
+    defaultCitationText: text(),
+    href: text(),
+    checked: boolean().notNull().default(false),
     // Empty for a reference that was marked before 0163.
-    checkedAt: timestamp("checked_at", { withTimezone: true }),
-    buried: boolean("buried").notNull().default(false),
+    checkedAt: timestamp({ withTimezone: true }),
+    buried: boolean().notNull().default(false),
   },
   (table) => [
     // Postgres cuts names after 63 characters, and the generated one is longer.

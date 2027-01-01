@@ -4,9 +4,9 @@ import { join } from "node:path";
 import { startFakeZotero } from "#tests/shared/zotero/fake-zotero.ts";
 import { fakeZoteroClientEnvironment } from "#tests/shared/zotero/fake-zotero-client.mts";
 import { ROOT } from "@/cli/base/repository-root.mts";
-import { localSettings } from "@/cli/drudgery-db/features/setup/environment.ts";
 import { inheritedEnvironment, updateProcessEnvironment } from "@/cli/shared/node-environment.mts";
 import { closeDb } from "@/server/shared/db/client.ts";
+import { localSettings } from "./local-settings.ts";
 import { seedNewAccount } from "./seed-account.ts";
 import { DEVELOPER_EMAIL } from "./sign-in-link-token.ts";
 
@@ -16,7 +16,7 @@ const SEALING_SECRETS = ["SESSION_SECRET", "ZOTERO_KEY_SECRET"];
 // The site must be able to open the Zotero key that the seed seals.
 function sealingSecrets(): Record<string, string> {
   const settings = {
-    ...localSettings(ROOT, inheritedEnvironment()),
+    ...localSettings(ROOT),
     ...inheritedEnvironment(),
   };
   return Object.fromEntries(

@@ -1,1 +1,0 @@
-ALTER TABLE "fights" ADD COLUMN "result" jsonb;

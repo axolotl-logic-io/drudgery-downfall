@@ -3,7 +3,6 @@ import { ROOT } from "@/cli/base/repository-root.mts";
 import {
   developmentDatabase,
   type LocalDatabase,
-  localDatabase,
 } from "@/cli/drudgery-db/shared/database-names.mts";
 import {
   abandonedDatabases,
@@ -12,10 +11,7 @@ import {
 } from "@/cli/drudgery-db/shared/local-databases.ts";
 
 async function cleanUpDatabases(shouldDrop: boolean): Promise<LocalDatabase[]> {
-  const abandoned = [
-    ...(await abandonedDatabases(developmentDatabase(ROOT))),
-    ...(await abandonedDatabases(localDatabase("server", ROOT))),
-  ];
+  const abandoned = await abandonedDatabases(developmentDatabase(ROOT));
   if (shouldDrop) {
     for await (const each of abandoned) {
       await dropDatabase(each);
@@ -40,7 +36,7 @@ function cleanupText(abandoned: readonly LocalDatabase[], wereDropped: boolean):
 
 async function cleanUp(shouldDrop: boolean): Promise<CommandAnswer> {
   const abandoned = await withAdvice(
-    "A database server is unavailable: check that Docker is running, then run npx drudgery-db up.",
+    "The databases weren't checked. The error is above.",
     "cleanup",
     () => cleanUpDatabases(shouldDrop),
   );

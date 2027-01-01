@@ -1,15 +1,4 @@
-import {
-  and,
-  asc,
-  desc,
-  eq,
-  getTableColumns,
-  isNotNull,
-  isNull,
-  max,
-  type SQL,
-  sql,
-} from "drizzle-orm";
+import { and, asc, desc, eq, getColumns, isNotNull, isNull, max, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { CitationCollection } from "@/domain/features/essays/citation.ts";
 import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
@@ -68,14 +57,12 @@ const NODES: SQL<EssayContentRow["nodes"]> = readRows(SHOWN_NODE_FIELDS, (select
     .orderBy(asc(outlineNodes.position), asc(outlineNodes.id)),
 );
 
-const CITATIONS: SQL<readonly StoredCitation[]> = readRows(
-  getTableColumns(essayCitations),
-  (select) =>
-    select
-      .from(outlineNodes)
-      .innerJoin(essayCitations, eq(essayCitations.nodeId, outlineNodes.id))
-      .where(and(eq(outlineNodes.essayId, passages.id), isNull(outlineNodes.removal)))
-      .orderBy(asc(essayCitations.id)),
+const CITATIONS: SQL<readonly StoredCitation[]> = readRows(getColumns(essayCitations), (select) =>
+  select
+    .from(outlineNodes)
+    .innerJoin(essayCitations, eq(essayCitations.nodeId, outlineNodes.id))
+    .where(and(eq(outlineNodes.essayId, passages.id), isNull(outlineNodes.removal)))
+    .orderBy(asc(essayCitations.id)),
 );
 
 const NOTES: SQL<readonly EssayNote[]> = readRows(ESSAY_NOTE_FIELDS, (select) =>

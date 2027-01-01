@@ -1,23 +1,23 @@
-import { index, integer, pgTable, unique, uuid } from "drizzle-orm/pg-core";
+import { index, integer, snakeCase, unique, uuid } from "drizzle-orm/pg-core";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { goals } from "./goals.ts";
 import { users } from "./users.ts";
 
-const goalPins = pgTable(
+const goalPins = snakeCase.table(
   "goal_pins",
   {
-    userId: uuid("user_id")
+    userId: uuid()
       .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    goalId: uuid("goal_id")
+    goalId: uuid()
       .$type<GoalId>()
       .notNull()
       .references(() => goals.id, { onDelete: "cascade" }),
-    position: integer("position").notNull(),
-    row: integer("row"),
-    shownPassageIds: uuid("shown_passage_ids").array().$type<PassageId[]>(),
+    position: integer().notNull(),
+    row: integer(),
+    shownPassageIds: uuid().$type<PassageId>().array(),
   },
   (table) => [
     unique("goal_pins_user_id_goal_id_unique").on(table.userId, table.goalId),

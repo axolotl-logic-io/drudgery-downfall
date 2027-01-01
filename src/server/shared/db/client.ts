@@ -1,24 +1,16 @@
 import { attachDatabasePool } from "@vercel/functions";
 import { sql } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/node-postgres";
-import type { PgDatabase, PgQueryResultHKT, PgTransactionConfig } from "drizzle-orm/pg-core";
+import { drizzle, type NodePgQueryResultHKT } from "drizzle-orm/node-postgres";
+import { nodePgRawTextTypes } from "drizzle-orm/node-postgres/session";
+import type { PgAsyncDatabase, PgTransactionConfig } from "drizzle-orm/pg-core";
 import { Pool } from "pg";
 import { readDatabaseUrl } from "@/server/shared/env.ts";
 import { printFailure } from "@/server/shared/errors/print-failure.ts";
 
-interface QueryRows<Row> {
-  rows: Row[];
-}
-
-interface QueryResult extends PgQueryResultHKT {
-  type: QueryRows<this["row"]>;
-}
-type Database = PgDatabase<QueryResult>;
+type Database = PgAsyncDatabase<NodePgQueryResultHKT>;
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
-interface TransactionOptions extends PgTransactionConfig {
-  readonly limitMs?: number;
-}
+type TransactionOptions = PgTransactionConfig & { readonly limitMs?: number };
 
 // A request can wait this long twice within Vercel's 60 seconds (vercel.json).
 const WAIT_LIMIT_MS = 20_000;
@@ -32,6 +24,8 @@ function getPool(): Pool {
       connectionString: readDatabaseUrl(),
       allowExitOnIdle: true,
       connectionTimeoutMillis: WAIT_LIMIT_MS,
+      // Gives a raw statement the same values as a query that Drizzle decodes.
+      types: nodePgRawTextTypes,
     });
     appPool.on("error", logIdleConnectionError);
     attachDatabasePool(appPool);
@@ -39,27 +33,8 @@ function getPool(): Pool {
   return appPool;
 }
 
-// Drizzle keeps a pool's connection forever when "begin" fails, so this takes
-// and gives back the connection itself.
-function openDatabase(pool: Pool): Database {
-  const opened: Database = drizzle({ client: pool });
-  opened.transaction = async <T>(
-    work: (tx: Transaction) => Promise<T>,
-    config?: PgTransactionConfig,
-  ): Promise<T> => {
-    const client = await pool.connect();
-    try {
-      const connection: Database = drizzle({ client });
-      return await connection.transaction(work, config);
-    } finally {
-      client.release();
-    }
-  };
-  return opened;
-}
-
 function getDb(): Database {
-  database ??= openDatabase(getPool());
+  database ??= drizzle({ client: getPool() });
   return database;
 }
 

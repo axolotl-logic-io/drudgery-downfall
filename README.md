@@ -8,22 +8,16 @@ A web app that turns doing tasks and brainstorming into an adventure.
 - Docker with Compose, running
 - _Optional:_ [scc](https://github.com/boyter/scc), for `npx code-report`
 
-## Set up
+## Start
 
 From the repository root, run:
 
 ```sh
 npm install
-npx drudgery-db setup
-```
-
-The second command makes the checkout's settings, starts the database servers, migrates the checkout's database, and installs the browser for the tests. It is safe to run again.
-
-## Start
-
-```sh
 npm run dev
 ```
+
+`npm run dev` starts the database server, migrates the checkout's database, and serves the site. The settings in `.env.development` are enough for local work. To override one, set it in `.env.local`.
 
 The site runs at <http://localhost:3000>. To sign in, run `npx drudgery-db sign-in-link` in a second terminal and open the link it prints.
 
@@ -31,23 +25,25 @@ The first link for the developer account makes the account and fills it with sam
 
 ## Local databases
 
+`compose.yaml` defines one database server, which every checkout shares. `npm run dev` and the tests that need it start it, and it keeps running afterwards. To start it yourself, run `docker compose up -d`. To stop it for every checkout, run `docker compose down`, which keeps the data.
+
 Each checkout has its own development database. The main checkout uses `pb_dev`. Every other git worktree starts with an empty one.
 
-`npx drudgery-db setup`, `npm run dev` and `npx drudgery-db sign-in-link` migrate the checkout's database first. The database can have a migration that the checkout lacks or has changed, for example after you switch branches. In a worktree, the command then erases the database and migrates it afresh. In the main checkout, the command stops and keeps the data. To erase the data yourself, run `npx drudgery-db reset`.
+`npm run dev` and `npx drudgery-db sign-in-link` migrate the checkout's database first. The database can have a migration that the checkout lacks or has changed, for example after you switch branches. In a worktree, the command then erases the database and migrates it afresh. In the main checkout, the command stops and keeps the data. To erase the data yourself, run `npx drudgery-db reset`.
 
-Each checkout also has its own test databases, so different worktrees can run the same tests at the same time. One test server holds them all. The server and Playwright tests make their database when they start, and drop it when they end. Within a checkout, only one run of each can go at a time.
+Each checkout also has its own test databases, so different worktrees can run the same tests at the same time. The server and Playwright tests make their database when they start, and drop it when they end. Within a checkout, only one run of each can go at a time.
 
 To list the databases of worktrees that no longer exist, run `npx drudgery-db cleanup`. To drop them, run `npx drudgery-db cleanup --drop`.
 
-To see every database command, such as those that start the servers or write a migration, run `npx drudgery-db help`.
+To see every database command, such as the one that writes a migration, run `npx drudgery-db help`.
 
 ## Check your work
 
 - `npm run lint` runs every static check. It uses Docker to check the shell scripts and workflows.
-- `npm test` runs every test except the Playwright tests.
-- `npx playwright test` runs the Playwright tests, which build the site.
+- `npm test` runs every test except the Playwright tests. To run only some, add a path: `npm test -- tests/runners/vitest/node/features/cli`.
+- `npx playwright test` runs the Playwright tests, which build the site. To install their browser first, run `npx playwright install chromium`.
 
-To run one group of tests, name its Vitest project: `node`, `server`, `browser*`, or `storybook`. For example, run `npx vitest run --project server`.
+To run one group of tests, name its Vitest project: `node`, `shell`, `server`, `browser*`, or `storybook`. For example, run `npx vitest run --project server`.
 
 ## Run other commands
 
@@ -84,7 +80,7 @@ src/
       base/         charts and lists that know nothing about the app
       features/
       main.ts
-    drudgery-db/    setup and the local databases
+    drudgery-db/    the local databases
       features/     each feature's commands
       shared/       code that no feature owns
       main.ts
@@ -129,6 +125,7 @@ tests/
       global/       tests that no feature owns
       shared/       helpers for these tests
 
+    shell/          shell scripts
     vitest/node/    plain functions
     vitest/server/  server code, with a real database
     vitest/browser/ interaction with components

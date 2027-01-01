@@ -32,7 +32,7 @@ async function insertGoalWithinLimit(
   },
 ): Promise<boolean> {
   const { id, userId, name, motivation, nextTaskNumber } = goal;
-  const { rows } = await tx.execute(sql`
+  const { rows } = await tx.execute<Record<string, unknown>>(sql`
     insert into ${goals} (id, user_id, name, starting_context, next_task_number)
     select ${id}::uuid, ${userId}::uuid, ${name}, ${motivation}, ${nextTaskNumber}::integer
     where ${activeGoalsBesides(tx, userId, [id])} < ${ACTIVE_GOALS_MAX}

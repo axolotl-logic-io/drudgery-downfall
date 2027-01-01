@@ -1,9 +1,9 @@
-import { integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { integer, snakeCase, text, timestamp } from "drizzle-orm/pg-core";
 
-const rateLimits = pgTable("rate_limits", {
-  key: text("key").primaryKey(),
-  count: integer("count").notNull(),
-  windowStartedAt: timestamp("window_started_at", {
+const rateLimits = snakeCase.table("rate_limits", {
+  key: text().primaryKey(),
+  count: integer().notNull(),
+  windowStartedAt: timestamp({
     withTimezone: true,
   }).notNull(),
 });

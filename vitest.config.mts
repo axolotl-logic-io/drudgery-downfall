@@ -6,7 +6,11 @@ import type { BrowserCommandContext, BrowserInstanceOption } from "vitest/node";
 import { browserServerGate } from "#scripts/test-env/browser-server-gate.mts";
 import { suiteEnvironment } from "#scripts/test-env/suite-environment.mts";
 import { testRequestHeaders } from "#scripts/test-env/test-http.mts";
-import { NODE_TEST_BUDGET, SERVER_TEST_BUDGET } from "#tests/shared/test-timeouts.mts";
+import {
+  NODE_TEST_BUDGET,
+  SERVER_TEST_BUDGET,
+  SHELL_TEST_BUDGET,
+} from "#tests/shared/test-timeouts.mts";
 import { compiledReactPlugin } from "./.storybook/compiled-react-plugin.mts";
 import { NEXT_INTL_SERVER } from "./.storybook/next-intl-server-alias.mts";
 import { mockServerActionsPlugin } from "./.storybook/server-actions-plugin.mts";
@@ -17,6 +21,7 @@ const PHONE_WIDTH_SETUP = "./vitest.phone-width-setup.ts";
 
 const SRC_CSS = { include: [/\/src\/.+\.css/u] };
 const NODE_TESTS = "tests/runners/vitest/node/**/*.test.{ts,mts}";
+const SHELL_TESTS = "tests/runners/shell/shell.test.ts";
 const SERVER_TESTS = "tests/runners/vitest/server/**/*.test.ts";
 const BROWSER_TESTS = "tests/runners/vitest/browser/**/*.test.tsx";
 const ZONED_BROWSER_TESTS = "tests/runners/vitest/browser/**/*.zoned.test.tsx";
@@ -203,6 +208,14 @@ export default defineConfig({
           environment: "node",
           include: [NODE_TESTS],
           css: SRC_CSS,
+        },
+      },
+      {
+        test: {
+          name: "shell",
+          testTimeout: SHELL_TEST_BUDGET.timeout,
+          environment: "node",
+          include: [SHELL_TESTS],
         },
       },
       ...browserProjects,

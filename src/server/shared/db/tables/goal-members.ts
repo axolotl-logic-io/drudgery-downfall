@@ -1,21 +1,21 @@
 import { sql } from "drizzle-orm";
-import { check, index, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { check, index, snakeCase, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { goals } from "./goals.ts";
 import { users } from "./users.ts";
 
-const goalMembers = pgTable(
+const goalMembers = snakeCase.table(
   "goal_members",
   {
-    goalId: uuid("goal_id")
+    goalId: uuid()
       .$type<GoalId>()
       .notNull()
       .references(() => goals.id, { onDelete: "cascade" }),
-    userId: uuid("user_id")
+    userId: uuid()
       .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+    joinedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     uniqueIndex("goal_members_goal_id_user_id_idx").on(table.goalId, table.userId),
@@ -23,24 +23,24 @@ const goalMembers = pgTable(
   ],
 );
 
-const goalInvitations = pgTable(
+const goalInvitations = snakeCase.table(
   "goal_invitations",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    goalId: uuid("goal_id")
+    id: uuid().primaryKey().defaultRandom(),
+    goalId: uuid()
       .$type<GoalId>()
       .notNull()
       .references(() => goals.id, { onDelete: "cascade" }),
-    inviteeId: uuid("invitee_id")
+    inviteeId: uuid()
       .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    inviterId: uuid("inviter_id")
+    inviterId: uuid()
       .$type<UserId>()
       .references(() => users.id, { onDelete: "set null" }),
-    tokenHash: text("token_hash").unique(),
-    linkExpiresAt: timestamp("link_expires_at", { withTimezone: true }),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    tokenHash: text().unique(),
+    linkExpiresAt: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     uniqueIndex("goal_invitations_goal_id_invitee_id_idx").on(table.goalId, table.inviteeId),

@@ -2,10 +2,12 @@
   "name": "drudgery-downfall",
   "private": true,
   "scripts": {
-    "dev": "drudgery-db migrate && DATABASE_URL=\"$(drudgery-db url)\" && export DATABASE_URL && exec next dev",
+    "postinstall": "next typegen",
+    "dev": "docker compose up --detach --wait --no-recreate && drudgery-db migrate && DATABASE_URL=\"$(drudgery-db url)\" && export DATABASE_URL && exec next dev",
     "build": "next build",
     "lint": "drudgery-db check && react-doctor --yes --no-score --no-supply-chain --blocking warning && bash lint/licenses.sh && bash lint/shell.sh && bash lint/workflows.sh && biome check --error-on-warnings && next typegen && tsc --noEmit && depcruise --config .dependency-cruiser.mjs src",
-    "test": "bash tests/runners/shell/run-all.sh && playwright install chromium && vitest run --project node --reporter=default && vitest run --project server --reporter=default && vitest run --project 'browser*' --reporter=default && vitest run --project storybook --reporter=default"
+    "pretest": "playwright install chromium",
+    "test": "vitest run --reporter=default"
   },
   "workspaces": [
     "tools"
@@ -16,13 +18,14 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@better-auth/drizzle-adapter": "1.7.32",
     "@better-auth/oauth-provider": "1.7.32",
     "@sentry/browser": "11.29.0",
     "@vercel/functions": "^3.11.3",
     "analytics": "0.8.19",
     "better-auth": "1.7.32",
     "docx": "9.16.2",
-    "drizzle-orm": "^0.45.4",
+    "drizzle-orm": "1.0.0-rc.6",
     "ink": "8.0.0",
     "lucide-react": "1.70.0",
     "next": "16.5.3",
@@ -57,7 +60,7 @@
     "@vitest/browser-playwright": "5.1.0",
     "culori": "^4.0.2",
     "dependency-cruiser": "18.9.1",
-    "drizzle-kit": "^0.31.11",
+    "drizzle-kit": "1.0.0-rc.6",
     "memfs": "^4.80.0",
     "oxc-transform-react": "^0.152.0",
     "react-doctor": "0.9.23",
@@ -71,9 +74,6 @@
     "yaml": "2.9.1"
   },
   "overrides": {
-    "@esbuild-kit/core-utils": {
-      "esbuild": "^0.25.12"
-    },
     "semver@>=7.0.0 <7.8.6": "7.8.6",
     "vercel": {
       "@vercel/cli-support": {

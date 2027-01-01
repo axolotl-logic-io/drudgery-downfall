@@ -208,7 +208,7 @@ describe("a shared goal's kept reads", () => {
   ] as const)("from %s, midnight in New York is %s away", async ([now, left]) => {
     const timeZone = sql`'America/New_York'`;
     const seconds = secondsToMidnight(databaseInstant(new Date(now)), timeZone);
-    const result = await getDb().execute(
+    const result = await getDb().execute<Record<string, unknown>>(
       sql`select make_interval(secs => ${seconds})::text as "left"`,
     );
 

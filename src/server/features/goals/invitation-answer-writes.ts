@@ -78,7 +78,7 @@ function answerInvitation(
       }
       await lockInvitingGoal(tx, invitation);
       await saveEndedFights(tx, fighters);
-      const { rows } = await tx.execute(sql`
+      const { rows } = await tx.execute<Record<string, unknown>>(sql`
         with accepted as (
           delete from ${goalInvitations} where ${invitation}
           returning goal_id, invitee_id

@@ -11,7 +11,7 @@ import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
 
 const TALLY_DAY_FIELDS = {
   date: tallyDays.localDate,
-  total: sql`${tallyDays.total}::text`.mapWith(tallyDays.total),
+  total: tallyDays.total,
 } as const;
 
 const TALLY_FIELDS = {

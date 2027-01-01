@@ -5,7 +5,7 @@ import {
   index,
   integer,
   jsonb,
-  pgTable,
+  snakeCase,
   text,
   timestamp,
   uniqueIndex,
@@ -20,21 +20,21 @@ import { users } from "./users.ts";
 // The database doesn't check monster or outcome, so an older build can run
 // beside a newer one. A skirmish outlives its host's account, so the other
 // fighters keep their prizes. Only a live fight has work and break minutes.
-const skirmishes = pgTable(
+const skirmishes = snakeCase.table(
   "skirmishes",
   {
-    id: uuid("id").$type<SkirmishId>().primaryKey().defaultRandom(),
-    code: text("code").$type<SkirmishCode>().notNull().unique(),
-    hostId: uuid("host_id")
+    id: uuid().$type<SkirmishId>().primaryKey().defaultRandom(),
+    code: text().$type<SkirmishCode>().notNull().unique(),
+    hostId: uuid()
       .$type<UserId>()
       .references(() => users.id, { onDelete: "set null" }),
-    monster: text("monster").notNull(),
-    workMinutes: integer("work_minutes"),
-    breakMinutes: integer("break_minutes"),
-    isOpen: boolean("is_open").notNull().default(true),
-    startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
-    endedAt: timestamp("ended_at", { withTimezone: true }),
-    outcome: text("outcome", { enum: SKIRMISH_OUTCOMES }),
+    monster: text().notNull(),
+    workMinutes: integer(),
+    breakMinutes: integer(),
+    isOpen: boolean().notNull().default(true),
+    startedAt: timestamp({ withTimezone: true }).notNull(),
+    endedAt: timestamp({ withTimezone: true }),
+    outcome: text({ enum: SKIRMISH_OUTCOMES }),
   },
   (table) => [
     check(
@@ -49,23 +49,23 @@ const skirmishes = pgTable(
 const NICKNAME_MAX = 24;
 
 // Someone who leaves and joins again gets a second row.
-const skirmishFighters = pgTable(
+const skirmishFighters = snakeCase.table(
   "skirmish_fighters",
   {
-    id: uuid("id").$type<FighterId>().primaryKey().defaultRandom(),
-    skirmishId: uuid("skirmish_id")
+    id: uuid().$type<FighterId>().primaryKey().defaultRandom(),
+    skirmishId: uuid()
       .$type<SkirmishId>()
       .notNull()
       .references(() => skirmishes.id, { onDelete: "cascade" }),
-    userId: uuid("user_id")
+    userId: uuid()
       .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    nickname: text("nickname").notNull().default("Fighter"),
-    joinedAt: timestamp("joined_at", { withTimezone: true }).notNull(),
-    leftAt: timestamp("left_at", { withTimezone: true }),
-    isRemoved: boolean("is_removed").notNull().default(false),
-    result: jsonb("result"),
+    nickname: text().notNull().default("Fighter"),
+    joinedAt: timestamp({ withTimezone: true }).notNull(),
+    leftAt: timestamp({ withTimezone: true }),
+    isRemoved: boolean().notNull().default(false),
+    result: jsonb(),
   },
   (table) => [
     index("skirmish_fighters_user_id_joined_at_idx").on(table.userId, table.joinedAt),
@@ -77,20 +77,20 @@ const skirmishFighters = pgTable(
 );
 
 // The new words that hurt a monster. Tasks that do are events.
-const skirmishWords = pgTable(
+const skirmishWords = snakeCase.table(
   "skirmish_words",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    skirmishId: uuid("skirmish_id")
+    id: uuid().primaryKey().defaultRandom(),
+    skirmishId: uuid()
       .$type<SkirmishId>()
       .notNull()
       .references(() => skirmishes.id, { onDelete: "cascade" }),
-    userId: uuid("user_id")
+    userId: uuid()
       .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    at: timestamp("at", { withTimezone: true }).notNull(),
-    words: integer("words").notNull(),
+    at: timestamp({ withTimezone: true }).notNull(),
+    words: integer().notNull(),
   },
   (table) => [
     index("skirmish_words_skirmish_id_idx").on(table.skirmishId),

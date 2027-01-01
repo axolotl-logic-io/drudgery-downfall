@@ -43,7 +43,7 @@ async function migrateDevelopmentDatabase(): Promise<CommandAnswer> {
   const database = developmentDatabase(ROOT);
   const { name } = database;
   const outcome = await withAdvice(
-    "The development database is unavailable or its migrations failed: check that Docker is running, then run npx drudgery-db setup.",
+    "The development database wasn't migrated. The error is above.",
     "migrate",
     () => prepareDatabase(database),
   );

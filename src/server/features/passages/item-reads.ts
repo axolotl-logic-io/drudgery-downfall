@@ -80,7 +80,7 @@ function currentGoal(user: UserId, id: PassageId | Task["id"]): SQL<GoalId | nul
     .select({ goalId: tasks.goalId })
     .from(tasks)
     .where(and(eq(tasks.id, sql`${id}::uuid`), taskOpenTo(user)));
-  return sql`coalesce((${part}), (${item}))`.mapWith((goalId: GoalId | null) => goalId);
+  return sql<GoalId | null>`coalesce((${part}), (${item}))`;
 }
 
 export { CHECK_OFF_DAY_FIELDS, currentGoal, itemCollection, itemColumn };

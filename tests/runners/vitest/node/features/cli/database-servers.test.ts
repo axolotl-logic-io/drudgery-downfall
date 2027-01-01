@@ -1,11 +1,6 @@
 import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import process from "node:process";
 import { describe, expect, onTestFinished, it as test } from "vitest";
-import {
-  type SubprocessResult,
-  subprocesses,
-} from "#tests/runners/vitest/shared/subprocess-test-kit.mts";
 import { ensureScratchDirectory, scratchDirectory } from "#tests/shared/scratch-directory.mts";
 import { ROOT } from "@/cli/base/repository-root.mts";
 import {
@@ -15,13 +10,13 @@ import {
   SERVER_VERSION,
   worktreeDatabaseName,
 } from "@/cli/drudgery-db/shared/database-names.mts";
-import { pinnedVersionProblem } from "@/cli/drudgery-db/shared/local-databases.ts";
-
-const PROGRAM = join(ROOT, "src/cli/drudgery-db/main.ts");
+import {
+  doesDatabaseExist,
+  pinnedVersionProblem,
+} from "@/cli/drudgery-db/shared/local-databases.ts";
 
 const STAND_IN_VERSION = "17.12";
-const DEVELOPMENT_SERVER = "127.0.0.1:5434";
-const TEST_SERVER = "127.0.0.1:5433";
+const SERVER = "127.0.0.1:5434";
 const LONGEST_SUFFIX = 23;
 const READABLE_NAME = /^pb_dev_noel_recheer_[\da-f]{12}$/u;
 
@@ -54,7 +49,7 @@ describe("a checkout's development database", () => {
     expect(database.name).toBe("pb_dev");
     expect(database.checkout).toBeUndefined();
     expect(new URL(database.url)).toMatchObject({
-      host: DEVELOPMENT_SERVER,
+      host: SERVER,
       pathname: "/pb_dev",
     });
   });
@@ -68,7 +63,7 @@ describe("a checkout's development database", () => {
     expect(database.name).toBe(name);
     expect(database.checkout).toBe(folder);
     expect(new URL(database.url)).toMatchObject({
-      host: DEVELOPMENT_SERVER,
+      host: SERVER,
       pathname: `/${name}`,
     });
   });
@@ -96,17 +91,17 @@ describe.for(["server", "playwright"] as const)("a checkout's %s test database",
 
     expect(database.name).toBe(`pb_${role}`);
     expect(database.checkout).toBeUndefined();
-    expect(new URL(database.url).host).toBe(TEST_SERVER);
+    expect(new URL(database.url).host).toBe(SERVER);
   });
 
-  test("is a worktree's own, on the one test server", () => {
+  test("is a worktree's own, on the same server", () => {
     const folder = checkoutFolder();
     writeFileSync(join(folder, ".git"), "gitdir: elsewhere\n");
     const database = localDatabase(role, folder);
 
     expect(database.name).toBe(worktreeDatabaseName(folder, role));
     expect(database.checkout).toBe(folder);
-    expect(new URL(database.url).host).toBe(TEST_SERVER);
+    expect(new URL(database.url).host).toBe(SERVER);
   });
 
   test("leaves room in its name for a scratch database's suffix", () => {
@@ -116,34 +111,10 @@ describe.for(["server", "playwright"] as const)("a checkout's %s test database",
   });
 });
 
-describe("a checkout without Docker", () => {
-  function runWithoutDocker(command: string): Promise<SubprocessResult> {
-    return subprocesses().run(
-      "env",
-      [
-        `PATH=${join(ROOT, "no-such-folder")}`,
-        process.execPath,
-        "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON",
-        PROGRAM,
-        command,
-      ],
-      { allowFailure: true },
-    );
-  }
+test("a command says how to start a server that isn't running", async () => {
+  const url = "postgres://postgres:postgres@127.0.0.1:1/pb_dev";
 
-  test("up says what to check when a server doesn't start", async () => {
-    const run = await runWithoutDocker("up");
-
-    expect(run.stderr).toContain("The server in compose.dev-db.yml didn't start.");
-    expect(run.stderr).toContain("no other program holds the server's port");
-    expect(run.status).toBe(1);
-  });
-
-  test("setup says to start Docker, and stops", async () => {
-    await expect(runWithoutDocker("setup")).resolves.toMatchObject({
-      status: 1,
-      stdout: "",
-      stderr: "Docker isn't running. Install Docker and start its engine.\n",
-    });
-  });
+  await expect(doesDatabaseExist({ name: "pb_dev", url })).rejects.toThrow(
+    "No database server is running on 127.0.0.1:1. Start Docker, then run docker compose up -d.",
+  );
 });

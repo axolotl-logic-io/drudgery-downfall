@@ -6,7 +6,7 @@ import {
   foreignKey,
   index,
   integer,
-  pgTable,
+  snakeCase,
   text,
   timestamp,
   unique,
@@ -32,27 +32,27 @@ import { CADENCES } from "@/shared/constants/streaks.ts";
 import { goalLabels } from "./goal-labels.ts";
 import { goals } from "./goals.ts";
 
-const passages = pgTable(
+const passages = snakeCase.table(
   "passages",
   {
-    id: uuid("id").$type<PassageId>().primaryKey().defaultRandom(),
-    goalId: uuid("goal_id")
+    id: uuid().$type<PassageId>().primaryKey().defaultRandom(),
+    goalId: uuid()
       .$type<GoalId>()
       .notNull()
       .references(() => goals.id, { onDelete: "cascade" }),
-    position: integer("position").notNull(),
+    position: integer().notNull(),
     // Empty for a goal's habits, tasks and tallies, which the site names.
-    name: text("name"),
-    type: text("type", { enum: PASSAGE_KINDS }).notNull(),
-    essayWordGoal: integer("essay_word_goal"),
-    version: integer("version").notNull().default(0),
+    name: text(),
+    type: text({ enum: PASSAGE_KINDS }).notNull(),
+    essayWordGoal: integer(),
+    version: integer().notNull().default(0),
     // The weekdays of an essay or a Zotero list. Items in a list have their own.
-    days: integer("days")
+    days: integer()
       .array()
       .notNull()
       .default([...NO_DAYS]),
-    pinnedPosition: integer("pinned_position"),
-    pinnedRow: integer("pinned_row"),
+    pinnedPosition: integer(),
+    pinnedRow: integer(),
   },
   (table) => [
     unique("passages_goal_id_id_unique").on(table.goalId, table.id),
@@ -75,33 +75,33 @@ const passages = pgTable(
   ],
 );
 
-const tasks = pgTable(
+const tasks = snakeCase.table(
   "tasks",
   {
-    id: uuid("id").$type<TaskId>().primaryKey().defaultRandom(),
-    goalId: uuid("goal_id").$type<GoalId>().notNull(),
-    passageId: uuid("passage_id").$type<PassageId>().notNull(),
-    labelId: uuid("label_id")
+    id: uuid().$type<TaskId>().primaryKey().defaultRandom(),
+    goalId: uuid().$type<GoalId>().notNull(),
+    passageId: uuid().$type<PassageId>().notNull(),
+    labelId: uuid()
       .$type<LabelId>()
       .references(() => goalLabels.id, { onDelete: "set null" }),
-    position: integer("position").notNull(),
-    text: text("text").notNull(),
-    taskNumber: integer("task_number"),
-    checkedOff: boolean("checked_off").notNull().default(false),
-    checkedOffOn: date("checked_off_on", { mode: "string" }),
-    recurring: boolean("recurring").notNull().default(false),
-    recurringSince: timestamp("recurring_since", { withTimezone: true }),
-    days: integer("days")
+    position: integer().notNull(),
+    text: text().notNull(),
+    taskNumber: integer(),
+    checkedOff: boolean().notNull().default(false),
+    checkedOffOn: date({ mode: "string" }),
+    recurring: boolean().notNull().default(false),
+    recurringSince: timestamp({ withTimezone: true }),
+    days: integer()
       .array()
       .notNull()
       .default([...EVERY_DAY]),
-    aimTimes: integer("aim_times").notNull().default(1),
+    aimTimes: integer().notNull().default(1),
     // When the days or the aim last changed. Empty if they never did.
-    scheduledSince: timestamp("scheduled_since", { withTimezone: true }),
+    scheduledSince: timestamp({ withTimezone: true }),
     // The period that a habit's aim covers: a day, a week or a month.
-    cadence: text("cadence", { enum: CADENCES }).notNull().default("daily"),
-    movedAt: timestamp("moved_at", { withTimezone: true }),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    cadence: text({ enum: CADENCES }).notNull().default("daily"),
+    movedAt: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     foreignKey({

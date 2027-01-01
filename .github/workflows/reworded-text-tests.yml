@@ -38,7 +38,7 @@ jobs:
         uses: ./.github/actions/setup-playwright # zizmor: ignore[self-repository]
 
       - if: matrix.suite == 'vitest:server'
-        run: docker compose --file compose.test-db.yml up --detach --wait
+        run: docker compose up --detach --wait
 
       - run: npx reword-messages
 
@@ -63,7 +63,7 @@ jobs:
 
       - uses: ./.github/actions/setup-playwright # zizmor: ignore[self-repository]
 
-      - run: docker compose --file compose.test-db.yml up --detach --wait
+      - run: docker compose up --detach --wait
 
       - run: npx reword-messages
 
