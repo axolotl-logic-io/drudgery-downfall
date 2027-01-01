@@ -48,12 +48,12 @@ async function listed(user: User, at?: Date): Promise<readonly string[]> {
 }
 
 describe("snoozing a task", () => {
-  test("hides it until midnight in its goal and leaves its streak alone", async () => {
+  test("hides it until midnight in its goal and leaves its history alone", async () => {
     const morning = await morningTasks("weekly");
     const { owner, goal } = morning;
     await saveTimeZone(owner.id, TOKYO);
     await addedAt(goal, STREAKS_ADDED);
-    const streaks = await habitGoalOf(owner, goal, NOW);
+    const history = await habitGoalOf(owner, goal, NOW);
 
     await expect(listed(owner, NOW)).resolves.toStrictEqual([STRETCH, WATER]);
     await expect(changeSnoozes(owner.id, snoozeOf(morning), NOW)).resolves.toStrictEqual({
@@ -61,7 +61,7 @@ describe("snoozing a task", () => {
     });
 
     await expect(listed(owner, BEFORE_MIDNIGHT)).resolves.toStrictEqual([WATER]);
-    await expect(habitGoalOf(owner, goal, NOW)).resolves.toStrictEqual(streaks);
+    await expect(habitGoalOf(owner, goal, NOW)).resolves.toStrictEqual(history);
     await expect(listed(owner, TOKYO_MIDNIGHT)).resolves.toStrictEqual([STRETCH, WATER]);
 
     await changeSnoozes(owner.id, snoozeOf(morning), TOKYO_MIDNIGHT);

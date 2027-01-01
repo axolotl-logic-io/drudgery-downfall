@@ -44,7 +44,7 @@ function habitOf(
   return {
     habit,
     since: latestDate([task.createdAt, task.recurringSince], timeZone),
-    ...recentCheckOffs(habit, checkOffs, today, STREAK_TABLE_DAYS),
+    days: recentCheckOffs(task.cadence, checkOffs, today, STREAK_TABLE_DAYS),
   };
 }
 

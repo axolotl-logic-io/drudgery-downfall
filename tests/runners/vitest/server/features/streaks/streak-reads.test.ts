@@ -28,7 +28,7 @@ const KIRITIMATI_MIDNIGHT = new Date("2026-03-10T10:00:00Z");
 const NEW_YORK = "America/New_York";
 const NEW_YORK_MONDAY = new Date("2026-03-09T04:00:00Z");
 
-describe("a goal's streak history", () => {
+describe("a goal's habit history", () => {
   test("each habit has its check-offs, and today's date, in the owner's time zone", async () => {
     const { owner, goal, stretch } = await morningTasks();
     const yesterday = new Date(NOW.getTime() - MS_PER_DAY);
@@ -63,7 +63,6 @@ describe("a goal's streak history", () => {
             { date: "2026-03-09", times: 1 },
             { date: "2026-03-10", times: 1 },
           ],
-          earlier: { before: "2026-03-04", length: 0 },
         },
       ],
     });
@@ -170,7 +169,7 @@ describe("a goal's streak history", () => {
   });
 });
 
-describe("the streaks Home reads", () => {
+describe("the habits Home reads", () => {
   test("reads each Active goal open to the user with a habit for Home", async () => {
     const { owner, goal, stretch } = await morningTasks();
     const [member, stranger] = [await testUser(), await testUser()];

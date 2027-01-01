@@ -544,7 +544,6 @@
   },
   "home": {
     "heading": "Home",
-    "streakColumn": "Streak",
     "today": "Today",
     "addTask": "Add task",
     "pinned": "Pinned widgets",
@@ -564,7 +563,7 @@
       },
       "consistency": {
         "name": "Goal Monitor",
-        "type": "Streaks",
+        "type": "Consistency",
         "shows": "How often you work on each item, and on which days"
       },
       "inbox": {
@@ -719,12 +718,12 @@
     "nameTaken": "{goal} already has an essay named {passage}.",
     "newTaskNumber": {
       "plain": "In {name} it becomes task #{number, number}.",
-      "recurring": "In {name} it gets the number #{number, number}. Its checkmarks and streak come with it.",
+      "recurring": "In {name} it gets the number #{number, number}. Its checkmarks come with it.",
       "checkedOff": "In {name} it becomes task #{number, number}. Its checkmark comes with it."
     },
     "turnsInto": {
       "habit": "It becomes repeatable, so you can do it again and again.",
-      "task": "It becomes one-off, so you check it off once. Its streak ends, and you can’t undo this.{finished, select, true { You’ve met its aim, so it counts as finished.} other {}}"
+      "task": "It becomes one-off, so you check it off once. You can’t undo this.{finished, select, true { You’ve met its aim, so it counts as finished.} other {}}"
     },
     "turned": {
       "habit": "This is a repeatable task now.",
@@ -1207,7 +1206,6 @@
     "edit": "Edit",
     "move": "Move",
     "remove": "Remove",
-    "streak": "{count, plural, =0 {No streak at the moment} other {# {unit} in a row at your aim}}",
     "aimMet": {
       "daily": "You’ve reached your aim for today. You can still add another time.",
       "weekly": "You’ve reached your aim for this week. You can still add another time.",
@@ -1270,11 +1268,6 @@
     "today": "today",
     "timesToday": "{count, plural, =0 {Not done today} one {Done once today} other {Done # times today}}",
     "timeAddedOn": "Added one time on {day}.",
-    "streakUnit": {
-      "daily": "{count, plural, one {day} other {days}}",
-      "weekly": "{count, plural, one {week} other {weeks}}",
-      "monthly": "{count, plural, one {month} other {months}}"
-    },
     "timeTakenOn": "Took back one time on {day}.",
     "saved": "Schedule saved."
   }

@@ -192,18 +192,6 @@ describe("an item's page", () => {
     await expect.element(page.getByText(t("schedule.timeTaken"))).toBeVisible();
   });
 
-  test("says how many days in a row a habit was done", async () => {
-    await renderInSite(stretch());
-
-    await expect
-      .element(
-        page.getByText(
-          t("itemPage.streak", { count: 2, unit: t("schedule.streakUnit.daily", { count: 2 }) }),
-        ),
-      )
-      .toBeVisible();
-  });
-
   test("saves each change to the schedule at once", async () => {
     const days = holdAction(vi.mocked(changeTaskAction));
     await renderInSite(stretch());
@@ -297,7 +285,7 @@ describe("an item's page", () => {
     await expect.element(page.getByText(t("passages.turned.habit"))).toBeVisible();
   });
 
-  test("its edit says that a repeatable task loses its streak as a one-off task", async () => {
+  test("its edit says that a repeatable task can't be a one-off task and then go back", async () => {
     const edit = holdAction(vi.mocked(changeTaskAction));
     await renderInSite(stretch());
     await button(t("itemPage.edit")).click();

@@ -39,8 +39,7 @@ function withDay(
   { date, done, today }: { date: LocalDate; done: boolean; today: LocalDate },
 ): ShownItem {
   const { since, checkOffs: days } = history;
-  const earlier = { before: since, length: 0 };
-  const marked = withMark({ habit: item, since, days, earlier }, { date, done }, today);
+  const marked = withMark({ habit: item, since, days }, { date, done }, today);
   return { item: marked.habit, history: { ...history, checkOffs: marked.days } };
 }
 

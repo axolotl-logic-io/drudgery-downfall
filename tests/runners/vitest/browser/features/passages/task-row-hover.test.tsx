@@ -21,7 +21,6 @@ const RECORD: HabitRecord = {
   habit: TASK,
   since: "2026-04-01",
   days: [],
-  earlier: { before: "2026-04-01", length: 0 },
 };
 const DETAIL = "Travel";
 const SHARED = {
