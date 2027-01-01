@@ -5,12 +5,13 @@ import type {
 } from "@/domain/features/passages/passage-pin-layout.ts";
 import { movedOrder } from "@/shared/moved-order.ts";
 
+/** Each pin has a row of its own, unless someone dragged it beside another. */
 function pinRows<Id extends string>(pins: readonly PassagePin<Id>[]): Id[][] {
   const rows: Id[][] = [];
   let previousRow: number | null = null;
   for (const { id, row } of pins) {
     const last = rows.at(-1);
-    if (last?.length === 1 && row === previousRow) {
+    if (last?.length === 1 && row !== null && row === previousRow) {
       last.push(id);
     } else {
       rows.push([id]);

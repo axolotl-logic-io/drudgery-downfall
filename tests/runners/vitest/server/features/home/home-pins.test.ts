@@ -100,7 +100,7 @@ describe("the pins on Home", () => {
 
     await changeWidgetPins(her.id, HOME_PAGE, { kind: "pin", id: "fight", pinned: true });
 
-    expect(pinRows(await readHomePins(her.id))).toStrictEqual([["vitals", "fight"]]);
+    expect(pinRows(await readHomePins(her.id))).toStrictEqual([["vitals"], ["fight"]]);
   });
 
   test("a change that names no section of Home is refused", async () => {

@@ -68,10 +68,32 @@ describe("the order of pinned passages before the server replies", () => {
   });
 });
 
+describe("the rows of pinned passages", () => {
+  test("gives each passage its own row until someone places it beside another", () => {
+    const stacked = pins(TASKS, IDEAS);
+
+    expect(pinRows(stacked)).toStrictEqual([[TASKS], [IDEAS]]);
+
+    const paired = withPinChange(stacked, {
+      kind: "move",
+      id: IDEAS,
+      target: TASKS,
+      edge: "right",
+    });
+    const added = withPinChange(withPinChange(paired, { kind: "pin", id: QUOTES, pinned: true }), {
+      kind: "pin",
+      id: DATES,
+      pinned: true,
+    });
+
+    expect(pinRows(added)).toStrictEqual([[TASKS, IDEAS], [QUOTES], [DATES]]);
+  });
+});
+
 describe("a pinned passage dropped on an edge of another", () => {
   test.for([
-    { edge: "above", rows: [[QUOTES], [TASKS, IDEAS], [DATES]] },
-    { edge: "below", rows: [[TASKS, IDEAS], [QUOTES], [DATES]] },
+    { edge: "above", rows: [[QUOTES], [TASKS], [IDEAS], [DATES]] },
+    { edge: "below", rows: [[TASKS], [QUOTES], [IDEAS], [DATES]] },
     { edge: "left", rows: [[QUOTES, TASKS], [IDEAS], [DATES]] },
     { edge: "right", rows: [[TASKS, QUOTES], [IDEAS], [DATES]] },
   ] satisfies readonly {
