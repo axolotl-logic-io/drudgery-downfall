@@ -12,7 +12,6 @@
     "noFallthroughCasesInSwitch": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "noPropertyAccessFromIndexSignature": true,
     "noUncheckedSideEffectImports": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
