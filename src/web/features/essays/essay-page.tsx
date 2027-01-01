@@ -109,7 +109,6 @@ function EssayPage({
       <OutlineDock
         address={address}
         nodes={nodes}
-        after={after}
         sectionRef={sectionRef}
         busy={busy}
         onAddSection={addSection}

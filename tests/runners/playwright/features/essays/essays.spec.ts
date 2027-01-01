@@ -101,7 +101,7 @@ test.describe("essays", () => {
     await expect(rows.getByText(t("essay.paragraphs", { count: 2 }))).toBeVisible();
     await essayPanel.open(page);
     await expect(panel.getByText(t("essay.words", { count: 11 }))).toBeVisible();
-    await click(page.getByRole(...named("link", t("essay.write"))));
+    await click(page.getByRole(...named("link", "The levees held overnight.")));
     await expect(field).toHaveText("The levees held overnight.");
 
     await fillEditable(field, "A draft I will discard.");

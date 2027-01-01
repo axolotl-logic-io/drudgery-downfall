@@ -89,6 +89,12 @@ function outlineRows(
   return rows;
 }
 
+/** The paragraph at a chance from 0 up to 1. Each paragraph has an equal share. */
+function paragraphAt(nodes: readonly OutlineNode[], chance: number): NodeId | undefined {
+  const paragraphs = nodes.filter(({ kind }) => kind === "paragraph");
+  return paragraphs[Math.floor(chance * paragraphs.length)]?.id;
+}
+
 function movePreview(
   nodes: readonly OutlineNode[],
   id: NodeId,
@@ -118,4 +124,4 @@ function foldsShowing(
 }
 
 export type { OutlineDialogMode, OutlineRow };
-export { foldsShowing, movePreview, outlineRows };
+export { foldsShowing, movePreview, outlineRows, paragraphAt };
