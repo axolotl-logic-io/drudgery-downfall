@@ -14,6 +14,7 @@ import { SectionHead } from "@/web/base/section-head.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { FinishedTasks } from "@/web/features/goals/finished-tasks.tsx";
 import { HistoryWeekTable } from "@/web/features/goals/history-week-table.tsx";
+import { useFinishedFocus } from "@/web/features/goals/use-finished-focus.ts";
 import { dayOfMonth, monthOf } from "@/web/shared/utils/calendar-days.ts";
 
 const WEEKS_AT_FIRST = 4;
@@ -111,28 +112,42 @@ function GoalHistoryPage({
   const [weekCount, setWeekCount] = useState(WEEKS_AT_FIRST);
   const first = firstDate(history);
   const starts = first === undefined ? [] : weekStarts(first, history.today);
+  const { pageRef, follow } = useFinishedFocus();
+  const followed: HistoryChanges = {
+    ...changes,
+    finishOn: (id, date): void => {
+      follow(id);
+      changes.finishOn(id, date);
+    },
+    putBack: (id): void => {
+      follow(id);
+      changes.putBack(id);
+    },
+  };
   return (
-    <PageWorkspace inset="padded">
-      {starts.length === 0 ? (
-        <EmptyText>{t("goalHistory.empty")}</EmptyText>
-      ) : (
-        <p className="text-sm text-muted">{t("goalHistory.intro")}</p>
-      )}
-      {starts.slice(0, weekCount).map((start) => (
-        <HistoryWeek key={start} history={history} start={start} changes={changes} />
-      ))}
-      {starts.length > weekCount && (
-        <Button
-          variant="secondary"
-          className="self-center"
-          onClick={(): void => {
-            setWeekCount((count) => count + WEEKS_AT_FIRST);
-          }}
-        >
-          {t("goalHistory.earlier")}
-        </Button>
-      )}
-    </PageWorkspace>
+    <div ref={pageRef} tabIndex={-1}>
+      <PageWorkspace inset="padded">
+        {starts.length === 0 ? (
+          <EmptyText>{t("goalHistory.empty")}</EmptyText>
+        ) : (
+          <p className="text-sm text-muted">{t("goalHistory.intro")}</p>
+        )}
+        {starts.slice(0, weekCount).map((start) => (
+          <HistoryWeek key={start} history={history} start={start} changes={followed} />
+        ))}
+        {starts.length > weekCount && (
+          <Button
+            variant="secondary"
+            className="self-center"
+            onClick={(): void => {
+              setWeekCount((count) => count + WEEKS_AT_FIRST);
+            }}
+          >
+            {t("goalHistory.earlier")}
+          </Button>
+        )}
+      </PageWorkspace>
+    </div>
   );
 }
 

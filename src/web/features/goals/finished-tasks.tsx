@@ -12,6 +12,9 @@ import { Icon } from "@/web/base/icon.tsx";
 import { Heading, TextLink } from "@/web/base/typography.tsx";
 import { dayName } from "@/web/shared/utils/calendar-days.ts";
 
+// A date field takes two digits as the year 26, which puts the task out of sight.
+const EARLIEST_DAY = "2000-01-01";
+
 function FinishedDayForm({
   task: { text, finishedOn },
   today,
@@ -38,6 +41,7 @@ function FinishedDayForm({
         label={t("goalHistory.dayOf", { text })}
         name="finishedOn"
         type="date"
+        min={EARLIEST_DAY}
         max={today}
         defaultValue={finishedOn}
         required={true}
@@ -68,7 +72,7 @@ function FinishedRow({
   const [isChanging, setIsChanging] = useState(false);
   const { id, text, finishedOn } = task;
   return (
-    <li>
+    <li data-finished={id}>
       <div className="flex flex-wrap items-center gap-x-3">
         <span className="flex min-w-0 flex-1 basis-60 items-start gap-2 py-2">
           <Icon name="check" tone="primary" />
