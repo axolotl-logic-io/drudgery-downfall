@@ -4,10 +4,10 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
-import { readReviewList, writeReviewList } from "../../.storybook/review-list.mts";
+import { reviewListFolder, writeReviewEntry } from "../../.storybook/review-list.mts";
 import { ROOT } from "../../src/cli/base/repository-root.mts";
 
-const USAGE = `Marks stories as needing review in this checkout's Storybook.
+const USAGE = `Marks stories as needing review, in the Storybook of every worktree that has them.
 
 Usage: npx needs-review NOTE STORY_ID...
 
@@ -41,9 +41,10 @@ function markForReview(note: string, storyIds: readonly string[]): void {
     process.exitCode = 1;
     return;
   }
-  const kept = Object.entries(readReviewList()).filter(([id]) => known.has(id));
-  const marked = storyIds.map((id) => [id, { note, reviewed: false }] as const);
-  writeReviewList(Object.fromEntries([...kept, ...marked]));
+  const folder = reviewListFolder();
+  for (const id of storyIds) {
+    writeReviewEntry(folder, id, { note, reviewed: false });
+  }
   console.log(`Marked for review: ${storyIds.join(", ")}`);
 }
 
