@@ -1,14 +1,15 @@
 import { sql } from "drizzle-orm";
 import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import { checkOffDamage } from "@/rules/features/fights/monsters.ts";
 import { newCheckOff, takenBackCheckOff } from "@/server/features/experience/check-off-parts.ts";
-import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import {
   type InverseOf,
   SAVED_ROW,
   type SavedChange,
   saveTaskChange,
 } from "@/server/features/passages/passage-inverse.ts";
+import { saveEndedFights } from "@/server/features/skirmishes/ended-stays.ts";
 import { settleSkirmish, skirmishToHit } from "@/server/features/skirmishes/skirmish-hits.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
@@ -17,7 +18,7 @@ import type { LockedTask } from "@/server/shared/db/grimoire-write-lock.ts";
 async function checkOff(
   tx: Transaction,
   user: UserId,
-  { task, today, fighters }: LockedTask,
+  { task, today, fighters, isInFight }: LockedTask,
   { checkedOff, now }: { readonly checkedOff: boolean; readonly now?: Date | undefined },
 ): Promise<SavedChange | "missing" | "unchanged"> {
   if (task.taskNumber === null || task.checkedOff === checkedOff) {
@@ -32,7 +33,12 @@ async function checkOff(
     if (task.recurring) {
       ({ cadence } = task);
     }
-    skirmish = await skirmishToHit(tx, user);
+    if (isInFight) {
+      skirmish = await skirmishToHit(tx, user, {
+        damageTo: (monster) => checkOffDamage(monster, cadence),
+        now,
+      });
+    }
     event = newCheckOff(user, {
       source,
       cadence,

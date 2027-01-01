@@ -7,7 +7,7 @@ import { tasksConsistency } from "@/rules/features/streaks/consistency.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { readHome } from "@/server/features/home/home-reads.ts";
-import { fightView } from "@/shared/features/fights/fight-view.ts";
+import { readSkirmishInProgress } from "@/server/features/skirmishes/skirmish-reads.ts";
 import { PageWorkspace } from "@/web/base/page-workspace.tsx";
 import { FightCard } from "@/web/features/fights/fight-card.tsx";
 import { Vitals } from "@/web/features/health/vitals.tsx";
@@ -28,7 +28,11 @@ export default async function HomePage(): Promise<JSX.Element> {
     activity,
     { pins, streaks, taskYears, oneOffs, snoozes, usualPlaces, taskPassages, moveGrimoires },
   ] = await Promise.all([readActivityNow(user.id), readHome(user.id)]);
-  const fight = fightView(activity);
+  const { skirmish } = activity;
+  const fight =
+    skirmish?.isFighting === true ? await readSkirmishInProgress(user.id, skirmish.id) : undefined;
+  const finished =
+    skirmish?.result === undefined ? undefined : { ...skirmish, result: skirmish.result };
   const inbox = inboxTasks({ streaks, oneOffs, snoozes, usualPlaces });
   return (
     <PageWorkspace>
@@ -43,8 +47,16 @@ export default async function HomePage(): Promise<JSX.Element> {
               }),
             },
             fight: {
-              body: <FightCard view={fight} />,
-              detail: fight.fight?.monster.name ?? t("home.noFight"),
+              body: (
+                <FightCard
+                  view={{
+                    fight,
+                    finished,
+                    needsHealing: fight === undefined && activity.health === 0,
+                  }}
+                />
+              ),
+              detail: fight?.monster.name ?? t("home.noFight"),
             },
             recurring: {
               body: <RecurringTasks grimoires={streaks} taskPassages={taskPassages} />,

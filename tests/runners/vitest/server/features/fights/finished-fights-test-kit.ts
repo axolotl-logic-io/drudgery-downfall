@@ -17,8 +17,8 @@ import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts"
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import type { FightId } from "@/domain/features/fights/fight.ts";
 import type { Activity } from "@/domain/features/health/health.ts";
+import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
@@ -30,19 +30,19 @@ const MEMBER_FIGHT_DAYS = 30;
 
 interface FinishedFights extends MissedMorning {
   readonly member: User;
-  readonly fight: FightId;
+  readonly fight: SkirmishId;
   readonly version: number;
 }
 
-interface Outcome extends Pick<Activity, "fightResult" | "health"> {
+interface Outcome extends Pick<Activity, "skirmish" | "health"> {
   readonly feedback: Omit<Activity["feedback"], "goldEarned">;
 }
 
 async function outcomeFor({ id }: User): Promise<Outcome> {
-  const { fightResult, health, feedback } = await readActivityNow(id);
+  const { skirmish, health, feedback } = await readActivityNow(id);
   // Check-offs find gold at random, so the outcome leaves it out.
   const { goldEarned: _, ...lasting } = feedback;
-  return { fightResult, health, feedback: lasting };
+  return { skirmish, health, feedback: lasting };
 }
 
 function bothOutcomes({ owner, member }: FinishedFights): Promise<readonly [Outcome, Outcome]> {
@@ -106,7 +106,8 @@ async function finishedFights(): Promise<FinishedFights> {
   const [owners, members] = await bothOutcomes(finished);
 
   requireTestCondition(
-    owners.fightResult?.outcome === "slaying" && members.fightResult?.outcome === "defeated",
+    owners.skirmish?.result?.outcome === "slaying" &&
+      members.skirmish?.result?.outcome === "defeated",
     "The fights have not ended",
   );
 

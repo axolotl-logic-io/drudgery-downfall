@@ -6,12 +6,14 @@ import {
   withOwnDatabase,
 } from "#tests/runners/vitest/server/features/analytics/usage-rows-test-kit.ts";
 import { makeAdmin } from "#tests/runners/vitest/server/shared/analytics-export-test-kit.ts";
-import type { FightId } from "@/domain/features/fights/fight.ts";
+import { SKIRMISH_CODE, type SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { setTestAccount } from "@/server/features/analytics/test-account-writes.ts";
 import { readUsageReport } from "@/server/features/analytics/usage-report-reads.ts";
+import { randomCode } from "@/server/shared/crypto.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import { fightRecords } from "@/server/shared/db/tables/fights.ts";
+import { skirmishes } from "@/server/shared/db/tables/skirmishes.ts";
+import { SKIRMISH_CODE_CHARACTERS, SKIRMISH_CODE_LENGTH } from "@/shared/constants/skirmishes.ts";
 
 withOwnDatabase("usage_report");
 
@@ -23,12 +25,17 @@ const OPTIONS = {
   now: NOW,
 };
 
-async function startFight(userId: UserId): Promise<FightId> {
+async function startFight(hostId: UserId): Promise<SkirmishId> {
   const startedAt = new Date("2026-06-01T10:00:00Z");
   const [fight] = await getDb()
-    .insert(fightRecords)
-    .values({ userId, monster: "spider", startedAt, closedAt: startedAt })
-    .returning({ id: fightRecords.id });
+    .insert(skirmishes)
+    .values({
+      code: SKIRMISH_CODE.parse(randomCode(SKIRMISH_CODE_CHARACTERS, SKIRMISH_CODE_LENGTH)),
+      hostId,
+      monster: "spider",
+      startedAt,
+    })
+    .returning({ id: skirmishes.id });
   if (fight === undefined) {
     throw new Error("The fight was not saved");
   }

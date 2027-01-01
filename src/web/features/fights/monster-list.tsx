@@ -1,0 +1,86 @@
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { type JSX, useId } from "react";
+import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
+import { canHit } from "@/rules/features/fights/monsters.ts";
+import type { FightMode } from "@/shared/constants/fights.ts";
+import type { BadlandsView } from "@/shared/features/fights/badlands-view.ts";
+import { startFightPath } from "@/shared/features/skirmishes/skirmish-path.ts";
+import { buttonAppearance } from "@/web/base/button-appearance.ts";
+import { PageWorkspace } from "@/web/base/page-workspace.tsx";
+import { Stack } from "@/web/base/stack.tsx";
+import { Heading } from "@/web/base/typography.tsx";
+import { MonsterArtCredit } from "@/web/features/fights/monster-art-credit.tsx";
+import { LockedCard, MonsterCard } from "@/web/features/fights/monster-card.tsx";
+import { NoHealthNotice } from "@/web/features/fights/no-health-notice.tsx";
+
+interface MonsterListProps {
+  readonly mode: FightMode;
+  readonly view: BadlandsView;
+}
+
+function ChoiceCard({
+  row,
+  mode,
+  view: { needsHealing, work },
+}: MonsterListProps & { readonly row: BestiaryRow }): JSX.Element {
+  const t = useTranslations();
+  const { monster } = row;
+  const isHurtByWork = canHit(monster, work);
+  return (
+    <MonsterCard
+      row={row}
+      mode={mode}
+      note={
+        isHurtByWork
+          ? undefined
+          : t(`fights.requiredWork.${monster.weakness}`, { monster: monster.name })
+      }
+      action={
+        isHurtByWork &&
+        !needsHealing && (
+          <Link
+            href={startFightPath(mode, monster.id)}
+            {...buttonAppearance({
+              attached: true,
+              variant: "secondary",
+              label: t("fights.fightMonster", { monster: monster.name }),
+            })}
+          >
+            {t("fights.fight")}
+          </Link>
+        )
+      }
+    />
+  );
+}
+
+/** Every monster, with those that are still out of reach at the end. */
+function MonsterList({ mode, view }: MonsterListProps): JSX.Element {
+  const t = useTranslations();
+  const headingId = useId();
+  return (
+    <PageWorkspace>
+      {view.needsHealing && <NoHealthNotice />}
+      <Stack aria-labelledby={headingId} as="section" className="@container" gap={3}>
+        <div>
+          <Heading className="text-primary" id={headingId}>
+            {t("fights.monstersLabel")}
+          </Heading>
+          <p className="text-muted">{t(`fights.modes.${mode}.pitch`)}</p>
+        </div>
+        <ul aria-labelledby={headingId} className="grid grid-cols-badlands-monsters gap-4">
+          {view.monsters.map((row) => (
+            <ChoiceCard key={row.monster.id} mode={mode} row={row} view={view} />
+          ))}
+          {view.lockedCircles.map((circle) => (
+            <LockedCard circle={circle} key={circle} />
+          ))}
+        </ul>
+      </Stack>
+      <MonsterArtCredit />
+    </PageWorkspace>
+  );
+}
+
+export { MonsterList };

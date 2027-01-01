@@ -12,7 +12,7 @@ import { Button } from "@/web/base/button.tsx";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { HealthMeter } from "@/web/features/health/health-meter.tsx";
 import { fighterName } from "@/web/features/skirmishes/fighter-names.ts";
-import { isDoomed } from "@/web/features/skirmishes/fighters-in-need.ts";
+import { isDoomed, sharedAttack } from "@/web/features/skirmishes/fighters-in-need.ts";
 import { useAction } from "@/web/shared/use-action.ts";
 
 const FIGHTERS_AT_FIRST = 5;
@@ -22,7 +22,7 @@ function FighterHealth({
   attack,
 }: {
   readonly fighter: SkirmishFighter;
-  readonly attack: number;
+  readonly attack: number | undefined;
 }): JSX.Element {
   const t = useTranslations();
   if (health === 0) {
@@ -46,7 +46,7 @@ function FighterRow({
 }: {
   readonly fighter: SkirmishFighter;
   readonly name: string;
-  readonly attack: number;
+  readonly attack: number | undefined;
   readonly potions: PotionCounts;
   readonly busy: boolean;
   readonly onGive: (potion: PotionKind) => void;
@@ -87,7 +87,7 @@ function FighterRow({
 }
 
 function Fighters({
-  view: { fighters, monster },
+  view,
   own,
   potions,
 }: {
@@ -97,6 +97,7 @@ function Fighters({
 }): JSX.Element {
   const t = useTranslations();
   const { start, busy } = useAction(t("potions.useFailed"));
+  const { fighters } = view;
   const [showsAll, setShowsAll] = useState(false);
   const shown = showsAll ? fighters : fighters.slice(0, FIGHTERS_AT_FIRST);
   return (
@@ -104,7 +105,7 @@ function Fighters({
       <ul className="-mt-2">
         {shown.map((fighter) => (
           <FighterRow
-            attack={monster.skirmish.attack}
+            attack={sharedAttack(view)}
             busy={busy}
             fighter={fighter}
             key={fighter.id}

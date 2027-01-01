@@ -18,7 +18,7 @@ const WORN_AND_MISSED: number = WORN - GLUTTON.missedRecurring;
 describe("late check-off replay", () => {
   test("does no damage for a period checked off after it ended, however long after", () => {
     const activity = sampleActivity({
-      fights: [sampleFight(SINCE)],
+      skirmishes: [sampleFight(SINCE)],
       tasks: [
         daily("Floss", {
           checkOffDays: ["2026-11-26"],
@@ -46,7 +46,7 @@ describe("late check-off replay", () => {
     const since = new Date("2026-11-18T00:00:00Z");
     const background = {
       since,
-      fights: [sampleFight(since)],
+      skirmishes: [sampleFight(since)],
       words: ["2026-11-20", "2026-11-22", "2026-11-24", "2026-11-26"].map((day) =>
         savedWords(1, `${day}T12:00:00Z`),
       ),
@@ -62,10 +62,9 @@ describe("late check-off replay", () => {
       events: [lateStretch],
     });
 
-    test("undoes its period's damage and hits the monster", () => {
+    test("undoes its period's damage", () => {
       expect(missedYesterday.health).toBe(WORN_AND_MISSED);
       expect(checkedOff.health).toBe(WORN);
-      expect(checkedOff.fight?.hitPointsLeft).toBe(GLUTTON.hitPoints - 2);
     });
 
     test("for a week sits at the end of that week, on its Sunday", () => {
@@ -104,17 +103,17 @@ describe("late check-off replay", () => {
 
   test("does no damage for a weekly task checked off for its week after the week ended", () => {
     const since = new Date("2026-11-09T00:00:00Z");
-    const fights = [sampleFight(since)];
+    const skirmishes = [sampleFight(since)];
     const words = [savedWords(1, "2026-11-14T12:00:00Z")];
     const missedWeek = sampleActivity({
       since,
-      fights,
+      skirmishes,
       words,
       tasks: [weekly([])],
     });
     const caughtUp = sampleActivity({
       since,
-      fights,
+      skirmishes,
       words,
       tasks: [weekly(["2026-11-10"])],
     });

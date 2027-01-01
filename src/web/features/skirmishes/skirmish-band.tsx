@@ -1,8 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { JSX } from "react";
-import type { SkirmishView, SkirmishViewer } from "@/shared/features/skirmishes/skirmish-view.ts";
+import type { JSX, Ref } from "react";
+import {
+  fightMode,
+  type SkirmishView,
+  type SkirmishViewer,
+} from "@/shared/features/skirmishes/skirmish-view.ts";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { Heading } from "@/web/base/typography.tsx";
 import { FleeButton } from "@/web/features/skirmishes/flee-button.tsx";
@@ -12,7 +16,51 @@ import { useSkirmishFlee } from "@/web/features/skirmishes/use-skirmish-flee.ts"
 import { formatRemaining } from "@/web/features/timer/countdown.ts";
 import { PhaseAnnouncement } from "@/web/features/timer/timer-display.tsx";
 
-/** The skirmish's timer and its way out, which stay in view above the widgets. */
+/** What happens next: the phase of a live fight, or the next midnight. */
+function BandStatus({
+  view,
+  headingRef,
+}: {
+  readonly view: SkirmishView;
+  readonly headingRef: Ref<HTMLHeadingElement>;
+}): JSX.Element {
+  const t = useTranslations();
+  const time = useSkirmishRound(view);
+  const { monster, round } = view;
+  const isLive = fightMode(view) === "live";
+  const phase = time?.kind ?? "work";
+  return (
+    <>
+      {isLive && (
+        <p
+          aria-label={t("timer.remainingLabel")}
+          className={mergeClasses(
+            "min-w-28 font-display text-skirmish-countdown-phone tabular-nums lg:min-w-36 lg:text-skirmish-countdown",
+            phase === "break" ? "text-health" : "text-experience",
+          )}
+          role="timer"
+        >
+          {time && formatRemaining(time.remainingMs)}
+        </p>
+      )}
+      <div className="min-w-0 flex-1 basis-48">
+        <Heading className="text-primary" id="skirmish-phase" ref={headingRef} tabIndex={-1}>
+          {isLive
+            ? t("skirmish.phaseRound", { phase, round: time?.round ?? round ?? 1 })
+            : t("fights.modes.correspondence.name")}
+        </Heading>
+        <p>
+          {isLive
+            ? t("skirmish.phaseGoal", { phase, monster: monster.name, attack: monster.attack })
+            : t("skirmish.midnightGoal", { monster: monster.name })}
+        </p>
+      </div>
+      {time !== undefined && <PhaseAnnouncement phase={time} />}
+    </>
+  );
+}
+
+/** How the fight goes and the way out of it, which stay in view above the widgets. */
 function SkirmishBand({
   view,
   viewer: { skirmish: id, isHost },
@@ -21,12 +69,12 @@ function SkirmishBand({
   readonly viewer: SkirmishViewer;
 }): JSX.Element {
   const t = useTranslations();
-  const time = useSkirmishRound(view);
   const { code, monster, host, fighters, hitPointsLeft } = view;
-  const skirmish = { id, code, monster, hitPointsLeft, isHost, fighterCount: fighters.length };
+  const mode = fightMode(view);
+  const fighterCount = fighters.length;
+  const skirmish = { id, code, monster, mode, hitPointsLeft, isHost, fighterCount };
   const { busy, flee, headingRef } = useSkirmishFlee(skirmish);
-  const phase = time?.kind ?? "work";
-  const isBreak = phase === "break";
+  const isBreak = useSkirmishRound(view)?.kind === "break";
   return (
     <section
       aria-labelledby="skirmish-phase"
@@ -35,28 +83,7 @@ function SkirmishBand({
         isBreak ? "skirmish-band-monster-surface" : "skirmish-band-sidebar-surface",
       )}
     >
-      <p
-        aria-label={t("timer.remainingLabel")}
-        className={mergeClasses(
-          "min-w-28 font-display text-skirmish-countdown-phone tabular-nums lg:min-w-36 lg:text-skirmish-countdown",
-          isBreak ? "text-health" : "text-experience",
-        )}
-        role="timer"
-      >
-        {time && formatRemaining(time.remainingMs)}
-      </p>
-      <div className="min-w-0 flex-1 basis-48">
-        <Heading className="text-primary" id="skirmish-phase" ref={headingRef} tabIndex={-1}>
-          {t("skirmish.phaseRound", { phase, round: time?.round ?? view.round })}
-        </Heading>
-        <p>
-          {t("skirmish.phaseGoal", {
-            phase,
-            monster: monster.name,
-            attack: monster.skirmish.attack,
-          })}
-        </p>
-      </div>
+      <BandStatus headingRef={headingRef} view={view} />
       <p className="text-muted max-lg:hidden">
         {isHost && t("skirmish.youHost")}
         {!isHost && host !== undefined && t("skirmish.hostedBy", { host: host.nickname })}
@@ -65,7 +92,6 @@ function SkirmishBand({
         <InviteDialog code={code} />
         <FleeButton busy={busy} onFlee={flee} skirmish={skirmish} />
       </div>
-      {time !== undefined && <PhaseAnnouncement phase={time} />}
     </section>
   );
 }

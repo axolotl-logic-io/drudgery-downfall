@@ -9,10 +9,14 @@ interface TimerNow {
   readonly phase: TimerPhase;
 }
 
-function useTimerNow(schedule: TimerSchedule): TimerNow | undefined {
+/** Follows a timer. Without a schedule, nothing runs. */
+function useTimerNow(schedule: TimerSchedule | undefined): TimerNow | undefined {
   const [now, setNow] = useState<number | undefined>();
-  const { workMinutes, breakMinutes, startMs } = schedule;
+  const { workMinutes, breakMinutes, startMs } = schedule ?? {};
   useEffect(() => {
+    if (workMinutes === undefined || breakMinutes === undefined || startMs === undefined) {
+      return undefined;
+    }
     const periods = { workMinutes, breakMinutes, startMs };
     let timeout: ReturnType<typeof setTimeout> | undefined;
     function tick(): void {
@@ -28,7 +32,7 @@ function useTimerNow(schedule: TimerSchedule): TimerNow | undefined {
       stopListening();
     };
   }, [workMinutes, breakMinutes, startMs]);
-  if (now === undefined) {
+  if (now === undefined || schedule === undefined) {
     return undefined;
   }
   return { now, phase: timerPhaseAt(schedule, now) };

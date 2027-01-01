@@ -1,17 +1,18 @@
 import { useTranslations } from "next-intl";
 import type { JSX } from "react";
-import type { SkirmishView } from "@/shared/features/skirmishes/skirmish-view.ts";
+import { fightMode, type SkirmishView } from "@/shared/features/skirmishes/skirmish-view.ts";
 import { CardBody } from "@/web/base/card.tsx";
 import { FIGHT_HEADING_CLASSES, FIGHT_LABEL_CLASSES } from "@/web/features/fights/fight-classes.ts";
 import { FightPortrait } from "@/web/features/fights/fight-portrait.tsx";
 import { FightHitPoints, FightStatSheet } from "@/web/features/fights/fight-stats.tsx";
 
 function SkirmishMonster({
-  view: { monster, hitPointsLeft },
+  view,
 }: {
-  readonly view: Pick<SkirmishView, "monster" | "hitPointsLeft">;
+  readonly view: Pick<SkirmishView, "monster" | "schedule" | "hitPointsLeft">;
 }): JSX.Element {
   const t = useTranslations();
+  const { monster, hitPointsLeft } = view;
   return (
     <div className="@container min-w-0 flex-1">
       <div className="grid h-full grid-cols-row-leading overflow-hidden rounded-b-box">
@@ -22,7 +23,7 @@ function SkirmishMonster({
           <div className="mt-2">
             <FightHitPoints hitPointsLeft={hitPointsLeft} monster={monster} />
           </div>
-          <FightStatSheet monster={monster} />
+          <FightStatSheet mode={fightMode(view)} monster={monster} />
         </CardBody>
       </div>
     </div>

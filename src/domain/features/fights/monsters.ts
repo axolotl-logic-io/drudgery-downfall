@@ -29,12 +29,6 @@ interface Prize {
   readonly gold: number;
 }
 
-/** What makes a monster one that people fight together. */
-interface SkirmishTraits {
-  readonly attack: number;
-  readonly suggestedFighters: number;
-}
-
 type Weakness = "any-check-off" | "recurring-check-off" | "essay-words";
 
 interface Monster {
@@ -42,15 +36,17 @@ interface Monster {
   readonly id: MonsterId;
   readonly name: string;
   readonly circle: number;
+  /** The damage after each break of a live fight. */
+  readonly attack: number;
+  /** The damage in a correspondence fight for each recurring task that someone misses. */
   readonly missedRecurring: number;
+  /** The damage at each midnight of a correspondence fight. */
   readonly bite: number;
+  /** The words that someone must write each day of a correspondence fight. */
   readonly wordShortfall?: WordShortfall;
   readonly hitPoints: number;
   readonly prize: Prize;
-  readonly skirmish?: SkirmishTraits;
 }
 
-type SkirmishMonster = Monster & Required<Pick<Monster, "skirmish">>;
-
-export type { DamageKinds, Monster, MonsterId, Prize, SkirmishMonster, Weakness, WordShortfall };
+export type { DamageKinds, Monster, MonsterId, Prize, Weakness, WordShortfall };
 export { MONSTER_ID };

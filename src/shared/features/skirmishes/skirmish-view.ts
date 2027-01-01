@@ -1,4 +1,4 @@
-import type { SkirmishMonster } from "@/domain/features/fights/monsters.ts";
+import type { Monster } from "@/domain/features/fights/monsters.ts";
 import type { PotionKind } from "@/domain/features/potions/potions.ts";
 import type {
   FighterId,
@@ -7,6 +7,7 @@ import type {
   SkirmishOutcome,
 } from "@/domain/features/skirmishes/skirmish.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import type { FightMode } from "@/shared/constants/fights.ts";
 
 interface NamedFighter {
   readonly id: FighterId;
@@ -19,7 +20,7 @@ interface SkirmishFighter extends NamedFighter {
 }
 
 type BattleLogLine = { readonly at: number } & (
-  | { readonly kind: "began" | "idle" }
+  | { readonly kind: "began" | "idle" | "defeated" }
   | { readonly kind: "joined" | "left"; readonly fighter: NamedFighter }
   | {
       readonly kind: "damage";
@@ -35,6 +36,12 @@ type BattleLogLine = { readonly at: number } & (
     }
   | { readonly kind: "break"; readonly doomed: readonly NamedFighter[] }
   | { readonly kind: "attack"; readonly round: number; readonly died: readonly NamedFighter[] }
+  | {
+      readonly kind: "midnight";
+      readonly fighter: NamedFighter;
+      readonly damage: number;
+      readonly died: boolean;
+    }
   | { readonly kind: "slain"; readonly by: NamedFighter | undefined }
   | { readonly kind: "host-fled" }
 );
@@ -42,11 +49,12 @@ type BattleLogLine = { readonly at: number } & (
 /** What anyone with the code can see. It goes to signed-out viewers as JSON. */
 interface SkirmishView {
   readonly code: SkirmishCode;
-  readonly monster: SkirmishMonster;
-  readonly schedule: TimerSchedule;
+  readonly monster: Monster;
+  /** The timer of a live fight. A correspondence fight has none. */
+  readonly schedule: TimerSchedule | undefined;
   readonly host: NamedFighter | undefined;
   readonly isOpen: boolean;
-  readonly round: number;
+  readonly round: number | undefined;
   readonly hitPointsLeft: number;
   /** Lowest health first. */
   readonly fighters: readonly SkirmishFighter[];
@@ -70,10 +78,15 @@ interface SkirmishViewer {
 interface SkirmishInProgress {
   readonly id: SkirmishId;
   readonly code: SkirmishCode;
-  readonly monster: SkirmishMonster;
+  readonly monster: Monster;
+  readonly mode: FightMode;
   readonly hitPointsLeft: number;
   readonly isHost: boolean;
   readonly fighterCount: number;
+}
+
+function fightMode({ schedule }: Pick<SkirmishView, "schedule">): FightMode {
+  return schedule === undefined ? "correspondence" : "live";
 }
 
 export type {
@@ -84,3 +97,4 @@ export type {
   SkirmishView,
   SkirmishViewer,
 };
+export { fightMode };

@@ -4,6 +4,7 @@ import {
   check,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -18,21 +19,30 @@ import { users } from "./users.ts";
 
 // The database doesn't check monster or outcome, so an older build can run
 // beside a newer one. A skirmish outlives its host's account, so the other
-// fighters keep their prizes.
-const skirmishes = pgTable("skirmishes", {
-  id: uuid("id").$type<SkirmishId>().primaryKey().defaultRandom(),
-  code: text("code").$type<SkirmishCode>().notNull().unique(),
-  hostId: uuid("host_id")
-    .$type<UserId>()
-    .references(() => users.id, { onDelete: "set null" }),
-  monster: text("monster").notNull(),
-  workMinutes: integer("work_minutes").notNull(),
-  breakMinutes: integer("break_minutes").notNull(),
-  isOpen: boolean("is_open").notNull().default(true),
-  startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
-  endedAt: timestamp("ended_at", { withTimezone: true }),
-  outcome: text("outcome", { enum: SKIRMISH_OUTCOMES }),
-});
+// fighters keep their prizes. Only a live fight has work and break minutes.
+const skirmishes = pgTable(
+  "skirmishes",
+  {
+    id: uuid("id").$type<SkirmishId>().primaryKey().defaultRandom(),
+    code: text("code").$type<SkirmishCode>().notNull().unique(),
+    hostId: uuid("host_id")
+      .$type<UserId>()
+      .references(() => users.id, { onDelete: "set null" }),
+    monster: text("monster").notNull(),
+    workMinutes: integer("work_minutes"),
+    breakMinutes: integer("break_minutes"),
+    isOpen: boolean("is_open").notNull().default(true),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    outcome: text("outcome", { enum: SKIRMISH_OUTCOMES }),
+  },
+  (table) => [
+    check(
+      "skirmishes_timer_valid",
+      sql`(${table.workMinutes} is null) = (${table.breakMinutes} is null)`,
+    ),
+  ],
+);
 
 // Someone who leaves and joins again gets a second row.
 const skirmishFighters = pgTable(
@@ -51,6 +61,7 @@ const skirmishFighters = pgTable(
     joinedAt: timestamp("joined_at", { withTimezone: true }).notNull(),
     leftAt: timestamp("left_at", { withTimezone: true }),
     isRemoved: boolean("is_removed").notNull().default(false),
+    result: jsonb("result"),
   },
   (table) => [
     index("skirmish_fighters_user_id_joined_at_idx").on(table.userId, table.joinedAt),
@@ -61,4 +72,27 @@ const skirmishFighters = pgTable(
   ],
 );
 
-export { skirmishes, skirmishFighters };
+// The new words that hurt a monster. Tasks that do are events.
+const skirmishWords = pgTable(
+  "skirmish_words",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    skirmishId: uuid("skirmish_id")
+      .$type<SkirmishId>()
+      .notNull()
+      .references(() => skirmishes.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .$type<UserId>()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    at: timestamp("at", { withTimezone: true }).notNull(),
+    words: integer("words").notNull(),
+  },
+  (table) => [
+    index("skirmish_words_skirmish_id_idx").on(table.skirmishId),
+    index("skirmish_words_user_id_idx").on(table.userId),
+    check("skirmish_words_valid", sql`${table.words} > 0`),
+  ],
+);
+
+export { skirmishes, skirmishFighters, skirmishWords };

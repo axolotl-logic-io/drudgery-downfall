@@ -11,8 +11,8 @@ import { usageWrite } from "@/server/shared/analytics/tracking-write.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { grimoireOpenTo } from "@/server/shared/db/owner-scope.ts";
-import { fightRecords } from "@/server/shared/db/tables/fights.ts";
 import { grimoires } from "@/server/shared/db/tables/grimoires.ts";
+import { skirmishes } from "@/server/shared/db/tables/skirmishes.ts";
 import { actionEvents, pageSpeeds, pageViews } from "@/server/shared/db/tables/usage-events.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { readReleaseIfSet } from "@/server/shared/env.ts";
@@ -84,8 +84,8 @@ const FIGHT_COLUMNS: SQL = sql`fight_id, monster, monster_health,
 function fightValues(fight: FightSnapshot): SQL {
   const endedAt = fight.fightEndedAt?.toISOString() ?? null;
   return sql`
-    (select ${fightRecords.id} from ${fightRecords}
-      where ${fightRecords.id} = ${fight.fightId}::uuid
+    (select ${skirmishes.id} from ${skirmishes}
+      where ${skirmishes.id} = ${fight.fightId}::uuid
       for key share),
     ${fight.monster}, ${fight.monsterHealth}::double precision,
     ${fight.playerHealth}::double precision, ${fight.fightState},

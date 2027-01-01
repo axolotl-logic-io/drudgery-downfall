@@ -1,5 +1,10 @@
 import preview from "#.storybook/preview.tsx";
-import { GUEST, SKIRMISH_VIEW, WON_VIEW } from "#storybook/shared/skirmishes.ts";
+import {
+  CORRESPONDENCE_VIEW,
+  GUEST,
+  SKIRMISH_VIEW,
+  WON_VIEW,
+} from "#storybook/shared/skirmishes.ts";
 import { SkirmishEnd } from "@/web/features/skirmishes/skirmish-end.tsx";
 
 const HEALTH = 15;
@@ -12,6 +17,10 @@ const meta = preview.meta({
 export const Won = meta.story({});
 
 export const Idle = meta.story({ args: { view: { ...SKIRMISH_VIEW, outcome: "idle" } } });
+
+export const Defeated = meta.story({
+  args: { view: { ...CORRESPONDENCE_VIEW, outcome: "defeated" } },
+});
 
 export const HostFled = meta.story({
   args: { view: { ...SKIRMISH_VIEW, outcome: "fled" } },

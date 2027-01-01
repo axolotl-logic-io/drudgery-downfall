@@ -1,7 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import {
   type Inverse,
   PASSAGE_INVERSE,
@@ -15,6 +14,7 @@ import {
   findDuplicate,
   type RefusedChange,
 } from "@/server/features/passages/task-changes.ts";
+import { saveEndedFights } from "@/server/features/skirmishes/ended-stays.ts";
 import { settleSkirmish } from "@/server/features/skirmishes/skirmish-hits.ts";
 import { unsavedFighters } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";

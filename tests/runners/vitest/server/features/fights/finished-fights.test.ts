@@ -11,16 +11,15 @@ import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
-import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
+import { seedFight, startedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { saveTimeZone } from "@/server/features/accounts/user-writes.ts";
 import { removeEssay } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { changeFight } from "@/server/features/fights/fight-writes.ts";
 import { changeGrimoireStatus } from "@/server/features/grimoires/grimoire-writes.ts";
 import { removeFromGrimoire } from "@/server/features/grimoires/membership-writes.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import { fightRecords } from "@/server/shared/db/tables/fights.ts";
+import { skirmishFighters } from "@/server/shared/db/tables/skirmishes.ts";
 import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
 import { localDate } from "@/shared/local-date.ts";
 import {
@@ -158,12 +157,12 @@ describe("a finished fight", () => {
     );
     const before = await outcomeFor(owner);
 
-    expect(before.fightResult?.outcome).toBe("slaying");
+    expect(before.skirmish?.result?.outcome).toBe("slaying");
     await expect(removeEssay(owner.id, address)).resolves.toStrictEqual({ kind: "saved" });
 
     const after = await outcomeFor(owner);
 
-    expect(after.fightResult).toStrictEqual(before.fightResult);
+    expect(after.skirmish).toStrictEqual(before.skirmish);
     expect(after.health).toBe(before.health);
     expect(after.feedback.damage).toStrictEqual(before.feedback.damage);
   });
@@ -172,16 +171,16 @@ describe("a finished fight", () => {
     const setup = await finishedFights();
     const { owner, floss } = setup;
     await fromPassage(owner, setup, false, floss);
-    await changeFight(owner.id, { kind: "start", monster: GNOME.id });
+    await startedFight(owner.id, GNOME.id);
     await fromPassage(owner, setup, true, floss);
     const hit = await readActivityNow(owner.id);
 
-    expect(hit.fight?.hitPointsLeft).toBe(GNOME.hitPoints - 2);
+    expect(hit.skirmish?.hitPointsLeft).toBe(GNOME.hitPoints - 2);
 
     await fromPassage(owner, setup, false, floss);
     const missed = await readActivityNow(owner.id);
 
-    expect(missed.fight?.hitPointsLeft).toBe(GNOME.hitPoints);
+    expect(missed.skirmish?.hitPointsLeft).toBe(GNOME.hitPoints);
     expect(missed.experience.counts.slaying).toBe(1);
     expect(missed.feedback.slain).toStrictEqual(hit.feedback.slain);
   });
@@ -190,9 +189,9 @@ describe("a finished fight", () => {
     const setup = await finishedFights();
     const before = await bothOutcomes(setup);
     await getDb()
-      .update(fightRecords)
+      .update(skirmishFighters)
       .set({ result: { outcome: "tied" } })
-      .where(eq(fightRecords.id, setup.fight));
+      .where(eq(skirmishFighters.skirmishId, setup.fight));
 
     await expect(bothOutcomes(setup)).resolves.toStrictEqual(before);
   });

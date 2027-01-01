@@ -3,27 +3,27 @@ import { POTION_KIND } from "@/domain/features/potions/potions.ts";
 import type {
   SkirmishCode,
   SkirmishFacts,
-  SkirmishHit,
   SkirmishId,
+  SkirmishResult,
   SkirmishState,
 } from "@/domain/features/skirmishes/skirmish.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { skirmishState } from "@/rules/features/skirmishes/skirmish-state.ts";
+import { isPresent, skirmishState } from "@/rules/features/skirmishes/skirmish-state.ts";
+import { replayFrom } from "@/server/features/health/activity-replay.ts";
 import {
   type FighterRow,
   fightersColumn,
   hitsColumn,
+  hitsOf,
+  type PersonsHit,
   SKIRMISH_FIELDS,
   skirmishFacts,
+  wordHitsColumn,
 } from "@/server/features/skirmishes/skirmish-fact-reads.ts";
 import type { Database } from "@/server/shared/db/client.ts";
 import { type Row, readRows } from "@/server/shared/db/read-rows.ts";
 import { potions } from "@/server/shared/db/tables/potions.ts";
 import { skirmishes } from "@/server/shared/db/tables/skirmishes.ts";
-
-interface PersonsHit extends SkirmishHit {
-  readonly userId: UserId;
-}
 
 /** Everything that happened in one skirmish, with the people it happened to. */
 interface SkirmishRecord {
@@ -62,10 +62,43 @@ function isSkirmish(which: WhichSkirmish): SQL {
   return "code" in which ? eq(skirmishes.code, which.code) : eq(skirmishes.id, which.id);
 }
 
-/** Reads the hits as they stand now, because every fighter adds to them. */
+/**
+ * A correspondence fight is lost when its only fighter has no health left,
+ * which their own activity decides.
+ */
+async function readDefeat(
+  db: Pick<Database, "with">,
+  facts: SkirmishFacts<PersonsHit>,
+  fighters: readonly FighterRow[],
+  now: Date,
+): Promise<SkirmishResult | undefined> {
+  const present = fighters.filter((stay) => isPresent([stay], now));
+  const [fighter] = present;
+  if (
+    facts.timer !== undefined ||
+    fighter === undefined ||
+    present.length > 1 ||
+    skirmishState(facts, now).result !== undefined
+  ) {
+    return undefined;
+  }
+  const { results } = await replayFrom(db, fighter.userId, {
+    clock: sql`statement_timestamp()`,
+  });
+  const result = results.get(fighter.id);
+  return result?.outcome === "defeated"
+    ? { outcome: result.outcome, endedAt: result.endedAt }
+    : undefined;
+}
+
+/**
+ * Reads the hits as they stand now, because every fighter adds to them. Someone
+ * who knows that the fight isn't lost can skip the replay that finds out.
+ */
 async function readSkirmishRecord(
-  db: Pick<Database, "select">,
+  db: Pick<Database, "select" | "with">,
   which: WhichSkirmish,
+  { canBeLost = true }: { readonly canBeLost?: boolean } = {},
 ): Promise<SkirmishRecord | undefined> {
   const [row] = await db
     .select({
@@ -74,6 +107,7 @@ async function readSkirmishRecord(
       isOpen: skirmishes.isOpen,
       now: sql`statement_timestamp()`.mapWith(skirmishes.startedAt),
       hits: hitsColumn(),
+      wordHits: wordHitsColumn(),
       fighters: fightersColumn(),
       potions: POTIONS_COLUMN,
     })
@@ -83,11 +117,10 @@ async function readSkirmishRecord(
     return undefined;
   }
   const { id, code, hostId, isOpen, now, fighters } = row;
-  const facts = skirmishFacts(
-    row,
-    row.monster,
-    row.hits.map((hit) => ({ ...hit, cadence: hit.cadence ?? undefined })),
-  );
+  const stored = skirmishFacts(row, row.monster, hitsOf(row.monster, row));
+  const defeat = canBeLost ? await readDefeat(db, stored, fighters, now) : undefined;
+  const result = stored.result ?? defeat;
+  const facts = { ...stored, result };
   return {
     id,
     code,

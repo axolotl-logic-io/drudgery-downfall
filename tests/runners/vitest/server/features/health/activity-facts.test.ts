@@ -89,7 +89,7 @@ describe("the facts of a user's activity", () => {
       })
       .where(eq(users.id, owner.id));
 
-    expect((await readActivity(owner.id, NOW)).fight?.monster.id).toBe(GLUTTON.id);
+    expect((await readActivity(owner.id, NOW)).skirmish?.monster.id).toBe(GLUTTON.id);
   });
 
   test("takes one statement, however much there is to read", async () => {

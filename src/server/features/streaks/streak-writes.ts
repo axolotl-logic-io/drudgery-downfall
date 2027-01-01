@@ -1,11 +1,14 @@
 import { and, eq, gte, lt, type SQL, sql } from "drizzle-orm";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
+import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { MarkChange } from "@/domain/features/streaks/streaks.ts";
 import type { GrimoireId, UserId } from "@/domain/shared/ids.ts";
+import { checkOffDamage } from "@/rules/features/fights/monsters.ts";
 import { addPeriods, periodOf } from "@/rules/features/streaks/streaks.ts";
 import { newCheckOff, openGrimoire } from "@/server/features/experience/check-off-parts.ts";
-import { saveEndedFights } from "@/server/features/fights/fight-results.ts";
 import { checkOff } from "@/server/features/passages/check-off-writes.ts";
+import { saveEndedFights } from "@/server/features/skirmishes/ended-stays.ts";
+import { settleSkirmish, skirmishToHit } from "@/server/features/skirmishes/skirmish-hits.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { checkOffDay } from "@/server/shared/db/grimoire-today.ts";
@@ -13,7 +16,7 @@ import { lockTask } from "@/server/shared/db/grimoire-write-lock.ts";
 import { saveChange } from "@/server/shared/db/save-change.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { STREAK_TABLE_PERIODS } from "@/shared/constants/streaks.ts";
-import { localDate } from "@/shared/local-date.ts";
+import { localDate, startOfDate } from "@/shared/local-date.ts";
 
 type MarkResult =
   | { readonly kind: "missing" | "out-of-range" }
@@ -42,7 +45,7 @@ async function markWithin(
   if (locked?.status !== "active" || !locked.task.recurring) {
     return { kind: "missing" };
   }
-  const { task, timeZone, today, fighters } = locked;
+  const { task, timeZone, today, fighters, isInFight } = locked;
   const { cadence } = task;
   const period = periodOf(date, cadence);
   const current = periodOf(today, cadence);
@@ -75,7 +78,15 @@ async function markWithin(
     lt(ownerDate, sql`${addPeriods(period, cadence, 1)}::date`),
   );
   let change: SQL;
+  let skirmish: SkirmishId | undefined;
   if (done) {
+    if (isInFight) {
+      skirmish = await skirmishToHit(tx, user, {
+        damageTo: (monster) => checkOffDamage(monster, cadence),
+        now,
+        due: startOfDate(addPeriods(period, cadence, 1), timeZone),
+      });
+    }
     const added = localDate(task.createdAt, timeZone);
     const day = periodOf(added, cadence) === period ? added : period;
     change = newCheckOff(user, {
@@ -84,6 +95,7 @@ async function markWithin(
       gainedAt: sql`(${day}::date + time '12:00') at time zone ${timeZone}`,
       recordedAt: databaseInstant(now),
       unless: inPeriod,
+      skirmish,
     });
   } else {
     change = sql`
@@ -101,6 +113,7 @@ async function markWithin(
   if (rows.length === 0) {
     return { kind: "missing" };
   }
+  accounts.push(...(await settleSkirmish(tx, skirmish)));
   return { kind: "saved" };
 }
 

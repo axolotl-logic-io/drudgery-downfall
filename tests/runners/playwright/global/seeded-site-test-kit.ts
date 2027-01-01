@@ -1,6 +1,5 @@
 import { pinnedPassage } from "#tests/runners/playwright/shared/stored-passages-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import {
   type TestData,
@@ -8,7 +7,6 @@ import {
   writeAndReadPassage,
 } from "#tests/shared/test-database/data-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
-import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { seedSkirmish } from "#tests/shared/test-database/stored-skirmish-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { bookBib, zoteroGrimoire } from "#tests/shared/zotero/zotero-test-kit.ts";
@@ -51,6 +49,8 @@ type ItemSize = Pick<SiteSize, "named" | "tasksInEachPassage">;
 
 interface SeededSite {
   readonly account: User;
+  /** Someone with a grimoire who isn't in a fight. */
+  readonly resting: User;
   readonly grimoire: GrimoireId;
   readonly tasks: PassageId;
   readonly tally: PassageId;
@@ -219,11 +219,20 @@ async function seedSkirmishes(
   { members, named }: SiteSize,
 ): Promise<Pick<SeededSite, "skirmish" | "otherSkirmish">> {
   const nickname = named("Dipper", NICKNAME_MAX);
+  const grimoire = named("Lakeside", GRIMOIRE_NAME_MAX);
   const guests = await Array.fromAsync({ length: members }, () => testUser());
   return {
-    skirmish: await seedSkirmish(account, { guests, nickname }),
+    skirmish: await seedSkirmish(account, { guests, nickname, grimoire }),
     otherSkirmish: await seedSkirmish(await testUser(), { nickname }),
   };
+}
+
+async function seedResting(size: SiteSize): Promise<User> {
+  const resting = await testUser();
+  await saveUserName(resting.id, size.named("Stan", USER_NAME_MAX));
+  const { id } = await testData(resting).grimoire(size.named("Hollow", GRIMOIRE_NAME_MAX));
+  await fillGrimoire(resting, id, size);
+  return resting;
 }
 
 async function seedSite(account: User, size: SiteSize): Promise<SeededSite> {
@@ -240,10 +249,10 @@ async function seedSite(account: User, size: SiteSize): Promise<SeededSite> {
     checkable: true,
   });
   await saveUserName(account.id, size.named("Dipper", USER_NAME_MAX));
-  await seedFight(account, GNOME.id, new Date());
   await startCurrentTimer(account.id, TIMER);
   return {
     account,
+    resting: await seedResting(size),
     ...first,
     zoteroGrimoire: zotero.grimoireId,
     zoteroPassage: zotero.passageId,

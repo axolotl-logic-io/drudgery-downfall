@@ -6,10 +6,12 @@ const HIT_POINTS_LEFT = 9.5;
 
 const meta = preview.meta({
   component: FightStatSheet,
-  args: { monster: TROGLODYTE },
+  args: { mode: "correspondence", monster: TROGLODYTE },
 });
 
 export const StatSheet = meta.story({});
+
+export const LiveStatSheet = meta.story({ args: { mode: "live" } });
 
 export const StatSheetWithHitPoints = meta.story({ args: { hitPoints: true } });
 
