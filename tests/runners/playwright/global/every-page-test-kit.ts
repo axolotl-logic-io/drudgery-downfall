@@ -241,6 +241,10 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
       path: ({ account }: SeededSite) => sharedTimerPath(account.id),
       isSignedOut: true,
     },
+    {
+      name: "Someone else's shared timer",
+      path: ({ resting }: SeededSite) => sharedTimerPath(resting.id),
+    },
   ],
 };
 

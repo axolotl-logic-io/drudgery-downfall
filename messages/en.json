@@ -1124,6 +1124,8 @@
     "nextWithMinutes": "{label} {minutes, number} min",
     "next": "Next · {phase}",
     "sharedTitle": "Shared timer",
+    "ownTitle": "Your Timer",
+    "titleOf": "{name}’s Timer",
     "idle": "To start a timer, select {panel}, then select {button}.",
     "sharedWaiting": "This timer hasn’t started yet.",
     "workLabel": "Work for",

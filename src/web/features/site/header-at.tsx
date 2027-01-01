@@ -28,9 +28,13 @@ async function HeaderAt({
     return SiteHeader({ trail: <HomePlaces /> });
   }
   const t = await getTranslations();
-  let resolved: HeaderTrail = { breadcrumbs: publicBreadcrumbs(t, path) };
-  if (user !== undefined) {
-    resolved = await headerBreadcrumbs(user, path, query);
+  let resolved: HeaderTrail = { breadcrumbs: [] };
+  // The Focus Timer hides the header, so its trail would be read for nothing.
+  if (!timerFocus) {
+    resolved =
+      user === undefined
+        ? { breadcrumbs: await publicBreadcrumbs(t, path) }
+        : await headerBreadcrumbs(user, path, query);
   }
   const breadcrumbs: readonly Breadcrumb[] = resolved.breadcrumbs.map(
     ({ passage, overview, ...item }) => {

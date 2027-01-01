@@ -81,6 +81,11 @@ vi.mock(import("@/server/features/home/home-reads.ts"), async () => {
   };
 });
 
+vi.mock(import("@/server/features/timer/current-timer-reads.ts"), () => ({
+  readSharedTimer: vi.fn(),
+  readTimerOwnerName: vi.fn(),
+}));
+
 vi.mock(import("@/server/features/goals/goal-page-reads.ts"), () => ({
   readGoalPage: vi.fn(() => Promise.resolve(undefined)),
 }));
