@@ -11,29 +11,28 @@ const GOAL = "0b7ad8a4-6f0c-4c53-8d5e-52f0f4c0a9b1";
 const PASSAGE = PASSAGE_ID.parse("4c1c0f2e-5f5a-4a49-9c51-3b0c8f6a2d10");
 const PARAGRAPH = "9f0e2c44-1d2b-4e8a-a7c3-6b5d4e3f2a19";
 const OVERVIEW: GoalDestination = {
-  view: { section: "overview", citing: false },
+  view: { section: "overview" },
   target: undefined,
   exporting: false,
-  settingUpZotero: false,
 };
 const PASSAGE_PAGE: GoalDestination = {
   ...OVERVIEW,
-  view: { section: PASSAGE, citing: false },
+  view: { section: PASSAGE },
 };
-const EDITOR: GoalDestination = {
-  ...PASSAGE_PAGE,
-  view: { section: PASSAGE, citing: true },
-};
-
 describe("the destination of an address inside a goal", () => {
   test.for<[string, string | undefined, SearchParameters, unknown]>([
     ["the goal itself", undefined, {}, OVERVIEW],
     ["an unknown part", "nowhere", {}, undefined],
-    ["Members", "members", {}, { ...OVERVIEW, view: { section: "members", citing: false } }],
-    ["History", "history", {}, { ...OVERVIEW, view: { section: "history", citing: false } }],
-    ["Zotero setup", undefined, { section: "zotero" }, { ...OVERVIEW, settingUpZotero: true }],
+    ["Members", "members", {}, { ...OVERVIEW, view: { section: "members" } }],
+    ["History", "history", {}, { ...OVERVIEW, view: { section: "history" } }],
+    ["the old Zotero setup", undefined, { section: "zotero" }, OVERVIEW],
     ["a part or an item", PASSAGE, {}, PASSAGE_PAGE],
-    ["a paragraph", PASSAGE, { paragraph: PARAGRAPH }, { ...EDITOR, target: { id: PARAGRAPH } }],
+    [
+      "a paragraph",
+      PASSAGE,
+      { paragraph: PARAGRAPH },
+      { ...PASSAGE_PAGE, target: { id: PARAGRAPH } },
+    ],
     [
       "a paragraph of an essay's export",
       PASSAGE,
@@ -48,7 +47,7 @@ describe("the destination of an address inside a goal", () => {
 describe("the new address of a part that was in the query", () => {
   test.for<[string, SearchParameters, string | undefined]>([
     ["no part", {}, undefined],
-    ["Zotero setup", { section: "zotero" }, undefined],
+    ["the old Zotero setup", { section: "zotero" }, undefined],
     ["an unknown part", { section: "nowhere" }, undefined],
     ["a repeated part", { section: [PASSAGE, PASSAGE] }, undefined],
     ["Members", { section: "members" }, `/goals/${GOAL}/members`],

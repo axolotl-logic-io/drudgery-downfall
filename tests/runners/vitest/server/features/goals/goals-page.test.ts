@@ -2,7 +2,6 @@ import { describe, expect, test, vi } from "vitest";
 import { siteHtml } from "#tests/runners/vitest/server/shared/page-html-test-kit.tsx";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { twoUsers } from "#tests/runners/vitest/server/shared/two-users-test-kit.ts";
-import { t } from "#tests/shared/site-text.ts";
 import GoalsPage from "@/app/goals/page.tsx";
 
 vi.mock(import("next/navigation"), async (importOriginal) => {
@@ -41,18 +40,5 @@ describe("the Goals page", () => {
     const theirPage = await pageHtml({ view: "all" });
     expect(theirPage).toContain(theirs.name);
     expect(theirPage).not.toContain(hers.name);
-  });
-
-  test("says that a Zotero request ended only when its address does", async () => {
-    await twoUsers();
-
-    await expect(pageHtml({ zotero: "failed" })).resolves.toContain(t("zotero.setup.requestEnded"));
-    await expect(pageHtml({ zotero: "site-fault" })).resolves.toContain(
-      siteHtml(t("zotero.setup.connectFault")),
-    );
-    await expect(pageHtml({ zotero: "other" })).resolves.not.toContain(
-      t("zotero.setup.requestEnded"),
-    );
-    await expect(pageHtml({})).resolves.not.toContain(t("zotero.setup.requestEnded"));
   });
 });

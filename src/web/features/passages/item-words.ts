@@ -13,7 +13,7 @@ function itemWords(kind: PassageKind): "habitWords" | "taskWords" | "tallyWords"
   }
 }
 
-/** An essay or a Zotero List has its own name. A collection has the name of its kind. */
+/** An essay has its own name. A collection has the name of its kind. */
 function passageName(t: Translate, { name, type }: Pick<Passage, "name" | "type">): string {
   return name ?? t(`passages.kinds.${type}`);
 }

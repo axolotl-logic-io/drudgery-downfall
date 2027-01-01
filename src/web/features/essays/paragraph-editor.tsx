@@ -14,11 +14,7 @@ import { Alert } from "@/web/base/form-message.tsx";
 import { PageWorkspace } from "@/web/base/page-workspace.tsx";
 import { Heading } from "@/web/base/typography.tsx";
 import { useIsHydrated } from "@/web/base/use-hydrated.ts";
-import {
-  CitationDetails,
-  CitationPicker,
-  CitationSheet,
-} from "@/web/features/essays/citation-sheet.tsx";
+import { CitationDetails, CitationSheet } from "@/web/features/essays/citation-sheet.tsx";
 import { OutlineDialog } from "@/web/features/essays/outline-dialog.tsx";
 import { ParagraphConflictPanel } from "@/web/features/essays/paragraph-conflict.tsx";
 import { SurroundingParagraphs } from "@/web/features/essays/paragraph-context.tsx";
@@ -63,36 +59,28 @@ function SectionHeading({
 
 function CitationDialog({
   editor,
-  collections,
 }: {
   readonly editor: ReturnType<typeof useParagraphDraft>["citationEditor"];
-  readonly collections: ParagraphEditorView["collections"];
 }): JSX.Element | undefined {
   const t = useTranslations();
-  const { citationSheet, activeCitation } = editor;
+  const { activeCitation } = editor;
   const fieldRef = useRef<HTMLInputElement>(null);
-  if (citationSheet === undefined) {
+  if (activeCitation === undefined) {
     return undefined;
   }
   return (
     <CitationSheet
-      title={citationSheet.kind === "picker" ? t("essay.citationPicker") : t("essay.citation")}
+      title={t("essay.citation")}
       fieldRef={fieldRef}
       onClose={editor.closeCitation}
       finalFocus={editor.restoreCitationFocus}
     >
-      {citationSheet.kind === "picker" && (
-        <CitationPicker collections={collections} onChoose={editor.selectReference} />
-      )}
-      {citationSheet.kind === "details" && activeCitation !== undefined && (
-        <CitationDetails
-          fieldRef={fieldRef}
-          citation={activeCitation}
-          onSave={editor.editCitation}
-          onRemove={editor.removeCitation}
-          onReplace={editor.replaceCitation}
-        />
-      )}
+      <CitationDetails
+        fieldRef={fieldRef}
+        citation={activeCitation}
+        onSave={editor.editCitation}
+        onRemove={editor.removeCitation}
+      />
     </CitationSheet>
   );
 }
@@ -193,7 +181,6 @@ function ParagraphEditor({
         >
           <ParagraphField
             fieldRef={citationEditor.fieldRef}
-            onCaret={citationEditor.rememberCaret}
             citations={citationEditor.citations}
             selectedMarker={citationEditor.activeMarker}
             draft={draft}
@@ -221,12 +208,7 @@ function ParagraphEditor({
           {title}
         </BackLink>
       </ParagraphProblem>
-      <ParagraphDock
-        view={view}
-        busy={busy}
-        onMove={goTo}
-        onOpenPicker={citationEditor.openPicker}
-      />
+      <ParagraphDock view={view} busy={busy} onMove={goTo} />
       {view.canJoin === true && (
         <Button
           className="-ms-1 self-start text-start"
@@ -237,7 +219,7 @@ function ParagraphEditor({
           {t("essay.join")}
         </Button>
       )}
-      <CitationDialog editor={citationEditor} collections={view.collections} />
+      <CitationDialog editor={citationEditor} />
       {moving && current !== undefined && (
         <OutlineDialog
           mode={{

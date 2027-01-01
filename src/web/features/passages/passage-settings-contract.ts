@@ -1,29 +1,17 @@
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
-import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import type { GoalChoice } from "@/web/features/goals/goal-option.ts";
 
-/** A goal that an essay or a Zotero List can move to. */
+/** A goal that an essay can move to. */
 type MoveDestination = GoalChoice & { readonly id: GoalId };
 
-/** What the dialog that moves something to another goal needs. */
-interface MoveSettings {
-  readonly goalName: string;
-  readonly destinations: readonly MoveDestination[];
-}
-
-interface EssaySettings extends MoveSettings {
+interface EssaySettings {
   readonly essay: EssayAddress;
   readonly title: string;
   readonly wordGoal: number | null;
   readonly workDays: readonly number[];
+  readonly goalName: string;
+  readonly destinations: readonly MoveDestination[];
 }
 
-interface ZoteroSettings extends MoveSettings {
-  readonly goalId: GoalId;
-  readonly zotero: Pick<ZoteroPassage, "passage" | "collectionName" | "checkable" | "workDays">;
-}
-
-type Settings = EssaySettings | ZoteroSettings;
-
-export type { EssaySettings, MoveDestination, MoveSettings, Settings, ZoteroSettings };
+export type { EssaySettings, MoveDestination };

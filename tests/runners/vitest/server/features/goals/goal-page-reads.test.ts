@@ -16,7 +16,6 @@ import { testData, testEssay } from "#tests/shared/test-database/data-test-kit.t
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { bookBib, zoteroGoal } from "#tests/shared/zotero/zotero-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { GoalView } from "@/domain/features/goals/goal-view.ts";
@@ -43,7 +42,6 @@ interface FullGoal {
   readonly goalId: GoalId;
   readonly tasks: PassageId;
   readonly essay: EssayAddress;
-  readonly zotero: PassageId;
 }
 
 function numbered(size: number): readonly string[] {
@@ -69,12 +67,7 @@ async function addTasks(
 async function fullGoal(size: number): Promise<FullGoal> {
   const owner = await testUser();
   const names = numbered(size);
-  const { goalId, passageId: zotero } = await zoteroGoal(owner, {
-    items: names.map((name) => ({
-      bib: bookBib(name, "Emma"),
-      citation: `(${name})`,
-    })),
-  });
+  const { id: goalId } = await testData(owner).goal();
   const { tasks, habits, tallies } = await startingPassages(owner.id, goalId);
   await addTasks({ owner, goalId }, tasks.id, names);
   await addTasks({ owner, goalId }, habits.id, names);
@@ -91,32 +84,17 @@ async function fullGoal(size: number): Promise<FullGoal> {
       await addMember(owner, goalId, await testUser());
     }),
   );
-  return { owner, goalId, tasks: tasks.id, essay, zotero };
+  return { owner, goalId, tasks: tasks.id, essay };
 }
 
 const VIEWS: [string, (full: FullGoal) => GoalView][] = [
-  ["its Contents", (): GoalView => ({ section: "overview", citing: false })],
-  ["its History", (): GoalView => ({ section: "history", citing: false })],
-  ["its Members", (): GoalView => ({ section: "members", citing: false })],
+  ["its Contents", (): GoalView => ({ section: "overview" })],
+  ["its History", (): GoalView => ({ section: "history" })],
+  ["its Members", (): GoalView => ({ section: "members" })],
   [
     "an essay",
     ({ essay }: FullGoal): GoalView => ({
       section: essay.essayId,
-      citing: false,
-    }),
-  ],
-  [
-    "a paragraph's editor",
-    ({ essay }: FullGoal): GoalView => ({
-      section: essay.essayId,
-      citing: true,
-    }),
-  ],
-  [
-    "a Zotero passage",
-    ({ zotero }: FullGoal): GoalView => ({
-      section: zotero,
-      citing: false,
     }),
   ],
 ];
@@ -140,8 +118,6 @@ function sizesOf(page: GoalPage | undefined): readonly number[] {
       return [section.people.members.length];
     case "essay":
       return [section.essay.notes.length];
-    case "zotero":
-      return [section.zotero.references.length];
     default:
       return [];
   }
@@ -178,8 +154,6 @@ describe("the read of a goal's page", () => {
       "its History": true,
       "its Members": false,
       "an essay": true,
-      "a paragraph's editor": true,
-      "a Zotero passage": false,
     });
   });
 
@@ -194,7 +168,7 @@ describe("the read of a goal's page", () => {
 
   test("says of a collection's old address only that it is one", async () => {
     const full = await fullGoal(1);
-    const view: GoalView = { section: full.tasks, citing: false };
+    const view: GoalView = { section: full.tasks };
     const outsider = await testUser();
 
     const page = await readGoalPage(full.owner.id, full.goalId, view);
@@ -217,7 +191,7 @@ describe("the read of a goal's page", () => {
       })),
     );
 
-    const page = await readGoalPage(owner.id, goal.id, { section: "overview", citing: false });
+    const page = await readGoalPage(owner.id, goal.id, { section: "overview" });
     requireTestCondition(page?.section.kind === "contents", "The goal's page has its contents");
     const { habits } = page.section;
 
@@ -240,7 +214,6 @@ describe("the read of a goal's page", () => {
 
     const page = await readGoalPage(full.owner.id, full.goalId, {
       section: other.tasks,
-      citing: false,
     });
 
     expect(page?.goal.id).toBe(full.goalId);
@@ -254,9 +227,7 @@ describe("the read of a goal's page", () => {
     const { id } = await testUser();
 
     const statements = await statementsOf(() =>
-      expect(
-        readGoalPage(id, "nowhere", { section: "overview", citing: false }),
-      ).resolves.toBeUndefined(),
+      expect(readGoalPage(id, "nowhere", { section: "overview" })).resolves.toBeUndefined(),
     );
 
     expect(statements).toStrictEqual([]);
@@ -278,7 +249,7 @@ describe("the read of an item's page", () => {
       })),
     );
 
-    const page = await readGoalPage(owner.id, goal.id, { section: id, citing: false });
+    const page = await readGoalPage(owner.id, goal.id, { section: id });
 
     expect(page?.section).toMatchObject({
       kind: "item",
@@ -302,7 +273,7 @@ describe("the read of an item's page", () => {
       .insert(tallyDays)
       .values({ goalId, taskId: tally, localDate: "2026-01-05", total: "2" });
 
-    const page = await readGoalPage(owner.id, goalId, { section: tally, citing: false });
+    const page = await readGoalPage(owner.id, goalId, { section: tally });
 
     expect(page?.section).toMatchObject({
       kind: "item",

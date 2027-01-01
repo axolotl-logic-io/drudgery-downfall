@@ -1,4 +1,4 @@
-import { goalHistoryPath, goalPath, zoteroSetupPath } from "@/shared/features/goals/goal-path.ts";
+import { goalHistoryPath, goalPath } from "@/shared/features/goals/goal-path.ts";
 import {
   fightModePath,
   skirmishPath,
@@ -155,13 +155,9 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
       exception: REVIEWED,
     },
     {
-      name: "Zotero settings",
-      path: ({ goal }: SeededSite) => zoteroSetupPath(goal),
-      exception: {
-        limit: 6,
-        reason:
-          "after the review read, the page reads the Zotero key by itself, before it asks Zotero",
-      },
+      name: "Former address of Zotero setup",
+      path: ({ goal }: SeededSite) => `${goalPath(goal)}?section=zotero`,
+      exception: REVIEWED,
     },
     {
       name: "Missing goal",
@@ -203,11 +199,6 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
     {
       name: "Former address of a collection",
       path: ({ goal, tasks }: SeededSite) => goalPath(goal, tasks),
-      exception: REVIEWED,
-    },
-    {
-      name: "Zotero List",
-      path: (site: SeededSite) => goalPath(site.zoteroGoal, site.zoteroPassage),
       exception: REVIEWED,
     },
     {

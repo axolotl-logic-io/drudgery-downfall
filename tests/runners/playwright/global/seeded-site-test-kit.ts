@@ -12,7 +12,6 @@ import { startingPassages } from "#tests/shared/test-database/page-reads-test-ki
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { seedSkirmish } from "#tests/shared/test-database/stored-skirmish-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { bookBib, zoteroGoal } from "#tests/shared/zotero/zotero-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { ParagraphView } from "@/domain/features/essays/paragraph.ts";
@@ -36,7 +35,7 @@ interface SiteSize {
   readonly goals: number;
   readonly members: number;
   readonly essays: number;
-  /** How many items each collection, essay and Zotero List has. */
+  /** How many items each collection and essay has. */
   readonly items: number;
   readonly named: (words: string, max: number) => string;
 }
@@ -62,8 +61,6 @@ interface SeededSite {
   readonly tally: TaskId;
   readonly essay: PassageId;
   readonly paragraph: ParagraphView["id"];
-  readonly zoteroGoal: GoalId;
-  readonly zoteroPassage: PassageId;
   /** The one that the account hosts. */
   readonly skirmish: SkirmishCode;
   /** One that the account has not joined. */
@@ -186,12 +183,7 @@ async function fillGoal(
   account: User,
   goal: GoalId,
   size: SiteSize,
-): Promise<
-  Omit<
-    SeededSite,
-    "account" | "otherSkirmish" | "resting" | "skirmish" | "zoteroGoal" | "zoteroPassage"
-  >
-> {
+): Promise<Omit<SeededSite, "account" | "otherSkirmish" | "resting" | "skirmish">> {
   await Promise.all(
     Array.from({ length: size.members }, async () => {
       const member = await testUser();
@@ -255,20 +247,12 @@ async function seedSite(account: User, size: SiteSize): Promise<SeededSite> {
     const { id } = await testData(account).goal(size.named(`Fern garden ${index}`, GOAL_NAME_MAX));
     return await fillGoal(account, id, size);
   });
-  const zotero = await zoteroGoal(account, {
-    items: Array.from({ length: size.items }, (_, index) => ({
-      bib: bookBib("Roe", size.named(`Ferns ${index}`, TASK_LINE_MAX)),
-    })),
-    checkable: true,
-  });
   await saveUserName(account.id, size.named("Dipper", USER_NAME_MAX));
   await startCurrentTimer(account.id, TIMER);
   return {
     account,
     resting: await seedResting(size),
     ...first,
-    zoteroGoal: zotero.goalId,
-    zoteroPassage: zotero.passageId,
     ...(await seedSkirmishes(account, size)),
   };
 }

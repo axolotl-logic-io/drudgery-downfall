@@ -16,10 +16,9 @@ const GOALS: readonly GoalToReview[] = NAMES.map((name, index) => ({
   name,
   motivation: name === "Fox den" ? "" : `Why ${name}`,
   tasks: 2,
-  habits: 0,
+  habits: 1,
   tallies: 0,
   essays: 0,
-  lists: 1,
 }));
 
 function goal(name: string): Locator {
@@ -58,7 +57,7 @@ describe("choosing goals", () => {
     await expect
       .element(
         goal("Thesis").getByText(
-          `${t("review.counts.tasks", { count: 2 })}, ${t("review.counts.lists", { count: 1 })}`,
+          `${t("review.counts.tasks", { count: 2 })}, ${t("review.counts.habits", { count: 1 })}`,
         ),
       )
       .toBeVisible();

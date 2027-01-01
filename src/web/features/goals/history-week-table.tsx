@@ -73,7 +73,7 @@ function ItemName({
   children,
 }: {
   readonly href: ReturnType<typeof goalPath>;
-  readonly icon: `list-${"habit" | "tally" | "task" | "essay" | "zotero-collection"}`;
+  readonly icon: `list-${"habit" | "tally" | "task" | "essay"}`;
   readonly children: string;
 }): JSX.Element {
   return (

@@ -17,8 +17,7 @@ import { EmptyText } from "@/web/base/form-message.tsx";
 import { Icon } from "@/web/base/icon.tsx";
 import { SectionHead } from "@/web/base/section-head.tsx";
 import { TextLink } from "@/web/base/typography.tsx";
-import { NewPassageDialog } from "@/web/features/goals/new-passage-dialog.tsx";
-import type { NewPassageZotero } from "@/web/features/goals/new-passage-zotero.ts";
+import { NewEssayDialog } from "@/web/features/goals/new-essay-dialog.tsx";
 import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";
 import { itemWords, passageName } from "@/web/features/passages/item-words.ts";
 import { shownTasks } from "@/web/features/passages/passage-filters.ts";
@@ -123,7 +122,7 @@ function AddItem({
   );
 }
 
-/** The goal's essays and Zotero Lists, which each have a page of their own. */
+/** The goal's essays, which each have a page of their own. */
 function Writing({ passages }: { readonly passages: readonly PassageSummary[] }): JSX.Element {
   const t = useTranslations();
   const headingId = useId();
@@ -167,7 +166,6 @@ function GoalContents({
   habits,
   moveGoals,
   tallies,
-  newPassageZotero,
 }: {
   readonly goalId: GoalId;
   /** In the order of their kinds: habits, tasks, tallies, then the rest. */
@@ -175,7 +173,6 @@ function GoalContents({
   readonly habits: HabitGoal;
   readonly moveGoals: readonly MoveGoal[];
   readonly tallies: TallyGoal | undefined;
-  readonly newPassageZotero: NewPassageZotero | undefined;
 }): JSX.Element {
   const t = useTranslations();
   const addTaskRef = useRef<HTMLButtonElement>(null);
@@ -203,7 +200,7 @@ function GoalContents({
               }
             />
           ))}
-        <NewPassageDialog goalId={goalId} zotero={newPassageZotero} />
+        <NewEssayDialog goalId={goalId} />
         <TextLink
           href={goalHistoryPath(goalId)}
           className="ms-auto inline-flex min-h-target items-center"

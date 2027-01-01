@@ -13,13 +13,11 @@ import { sharedGoal } from "#tests/shared/stored-members-test-kit.ts";
 import { testData, testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { bookBib, zoteroGoal } from "#tests/shared/zotero/zotero-test-kit.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { tasks as taskTable } from "@/server/shared/db/tables/passages.ts";
-import { zoteroReferences } from "@/server/shared/db/tables/zotero.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { goalRoute } from "@/web/features/goals/goal-route.tsx";
 
@@ -128,32 +126,6 @@ describe("a goal's history", () => {
         { id: checked.id, finishedOn: NOON_DAY },
         { id: unknown.id, finishedOn: "2026-01-05" },
       ],
-    });
-  });
-
-  test("counts the references of a Zotero List on the day that each was marked", async () => {
-    const owner = await testUser();
-    const { goalId, passageId } = await zoteroGoal(owner, {
-      items: [
-        { bib: bookBib("Austen, Jane", "Emma") },
-        { bib: bookBib("Zola, Émile", "Germinal") },
-        { bib: bookBib("Morrison, Toni", "Beloved") },
-      ],
-      checkable: true,
-    });
-    const references = await getDb()
-      .select({ id: zoteroReferences.id })
-      .from(zoteroReferences)
-      .where(eq(zoteroReferences.passageId, passageId));
-    for (const { id } of references.slice(1)) {
-      await getDb()
-        .update(zoteroReferences)
-        .set({ checked: true, checkedAt: NOON })
-        .where(eq(zoteroReferences.id, id));
-    }
-
-    await expect(historyOf(owner.id, goalId)).resolves.toMatchObject({
-      writing: [{ passage: { id: passageId }, days: [{ date: NOON_DAY, total: "2" }] }],
     });
   });
 });

@@ -13,7 +13,7 @@ import { Alert, EmptyText } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { goalOption } from "@/web/features/goals/goal-option.ts";
 import { announceOn } from "@/web/features/passages/arrival-note.ts";
-import type { MoveSettings } from "@/web/features/passages/passage-settings-contract.ts";
+import type { EssaySettings } from "@/web/features/passages/passage-settings-contract.ts";
 import { useFormDialog } from "@/web/shared/use-form-dialog.ts";
 
 /** Moves something that has its own page, such as an essay, to another goal. */
@@ -29,7 +29,7 @@ function PartMoveDialog({
   readonly name: string;
   readonly move: (destination: GoalId) => Promise<ActionResult>;
   readonly disabled: boolean;
-} & MoveSettings): JSX.Element {
+} & Pick<EssaySettings, "destinations" | "goalName">): JSX.Element {
   const t = useTranslations();
   const [chosen, setChosen] = useState<string | undefined>();
   const { frame, busy, sending, problem, submitted, start } = useFormDialog(t("partMove.failed"));

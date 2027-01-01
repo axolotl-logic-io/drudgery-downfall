@@ -106,7 +106,6 @@ describe("the review of goals", () => {
         habits: 1,
         tallies: 0,
         essays: 0,
-        lists: 0,
       },
     ]);
   });

@@ -12,7 +12,6 @@ const FIRST_DAYS: Readonly<Record<(typeof PASSAGE_KINDS)[number], readonly numbe
   task: NO_DAYS,
   tally: NO_DAYS,
   essay: NO_DAYS,
-  "zotero-collection": NO_DAYS,
 };
 
 const FIRST_AIM = { times: 1, cadence: "daily" } as const;

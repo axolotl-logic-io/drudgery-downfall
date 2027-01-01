@@ -129,7 +129,7 @@ function saveWithin(
   const edit = paragraphEdit(
     visible,
     existing,
-    withoutLostMarkers(essay, parts, change.citations),
+    withoutLostMarkers(essay, parts),
     "join" in change && change.join === true,
   );
   if (typeof edit === "string") {
@@ -148,9 +148,6 @@ function saveWithin(
     new Set([first?.id, removed?.id]),
     change.citations,
   );
-  if (arranged === undefined) {
-    return { result: { kind: "reference-unavailable" } };
-  }
 
   const { nodes, words } = editChanges(write, edit, arranged.drafts);
   const saved = nodeWrites(write, rows, {
@@ -195,7 +192,6 @@ async function saveParagraph(
     {
       paragraph: "id" in change ? change.id : undefined,
       citations: citationIds(change.text),
-      references: (change.citations ?? []).flatMap(({ referenceId }) => referenceId ?? []),
       join: "join" in change && change.join === true,
     },
   );

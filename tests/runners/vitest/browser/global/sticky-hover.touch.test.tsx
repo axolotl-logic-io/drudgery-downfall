@@ -60,9 +60,9 @@ const CONTROLS = [
   ["button", t("essay.remove")],
   ["button", t("essay.rename")],
   ["button", DRAFT_ITEM],
-  ["button", t("goalOverview.newPassage.details")],
-  ["button", t("zotero.settings.remove")],
-  ["link", t("goalOverview.newPassage.back")],
+  ["button", t("goalOverview.newPassage.create")],
+  ["button", t("essay.removeTitle")],
+  ["link", t("goalsPage.name")],
   ["tab", SEGMENTED_TAB],
   ["tab", FOLDER_TAB],
 ] as const;
@@ -82,11 +82,11 @@ describe("controls on touch", () => {
           <Button variant="row">{t("essay.rename")}</Button>
         </PanelRows>
         <Button variant="item">{DRAFT_ITEM}</Button>
-        <Button variant="link">{t("goalOverview.newPassage.details")}</Button>
+        <Button variant="link">{t("goalOverview.newPassage.create")}</Button>
         <Button variant="link" tone="danger">
-          {t("zotero.settings.remove")}
+          {t("essay.removeTitle")}
         </Button>
-        <BackLink href="#back">{t("goalOverview.newPassage.back")}</BackLink>
+        <BackLink href="#back">{t("goalsPage.name")}</BackLink>
         <Tabs.Root value={null}>
           <TabList variant="segmented">
             <Tab variant="segmented" value="sample">

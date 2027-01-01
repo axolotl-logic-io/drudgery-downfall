@@ -7,7 +7,6 @@ import {
   seedPageChange,
 } from "#tests/runners/playwright/shared/page-changes-test-kit.ts";
 import { essayPanel } from "#tests/runners/playwright/shared/parts/essay-panel/playwright.ts";
-import { syncZoteroPassage } from "#tests/runners/playwright/shared/parts/zotero/playwright.ts";
 import {
   formStatus,
   newSignInLink,
@@ -24,7 +23,6 @@ import { named } from "#tests/shared/stable/named.ts";
 import { type TestData, testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
-import { bookBib, zoteroGoal } from "#tests/shared/zotero/zotero-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
@@ -161,15 +159,6 @@ async function setName({ page, account }: Setup): Promise<Perform> {
   };
 }
 
-async function syncZotero({ page, account }: Setup): Promise<Perform> {
-  const { goalId, passageId } = await zoteroGoal(account, {
-    items: [{ bib: bookBib("Roe", "Ferns") }],
-    checkable: true,
-  });
-  await logIn(page, account, goalPath(goalId, passageId));
-  return (): Promise<void> => syncZoteroPassage(page);
-}
-
 async function requestSignInLink({ page, account }: Setup): Promise<Perform> {
   await open(page, "/login");
   await fill(page.getByRole(...named("textbox", t("login.emailLabel"))), account.email);
@@ -230,14 +219,6 @@ const CHANGE_ROWS: readonly ChangeRow[] = [
     },
   },
   { name: "change the account name", prepare: setName },
-  {
-    name: "sync a Zotero List passage",
-    prepare: syncZotero,
-    exception: {
-      limit: 5,
-      reason: "it reads before it asks Zotero, then locks and writes the answer",
-    },
-  },
   {
     name: "ask for a sign-in link",
     prepare: requestSignInLink,

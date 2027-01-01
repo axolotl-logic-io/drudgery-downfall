@@ -1,7 +1,7 @@
 import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
-import type { EntryRun } from "@/domain/features/zotero/zotero.ts";
+import type { EntryRun } from "@/domain/features/essays/works-cited.ts";
 import type { Translate } from "@/i18n/translate.ts";
-import { plainText } from "@/shared/features/zotero/entry-text.ts";
+import { plainText } from "@/shared/features/essays/entry-text.ts";
 
 type ExportFormat = "rich" | "plain" | "markdown" | "word";
 

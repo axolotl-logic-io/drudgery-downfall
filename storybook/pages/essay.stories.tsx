@@ -25,7 +25,6 @@ const meta = preview.meta({
     viewer: OWNER_ID,
     goal: THESIS_GOAL,
     section: essay({ kind: "outline", outline: OUTLINE }),
-    zoteroOutcome: undefined,
   },
 });
 

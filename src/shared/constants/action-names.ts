@@ -67,6 +67,17 @@ const ACTION_NAMES = [
   "feedback.send",
   "cli.approve",
   "cli.approve-device",
+  // Rows from before Prioritize was removed hold these two.
+  "account.change-prioritize",
+  "priority.rate-pair",
+  // Rows from before pins in a goal were removed hold these three.
+  "collection.pin",
+  "collection.unpin",
+  "collection.move-pin",
+  // Rows from before labels were removed hold these two.
+  "label.rename",
+  "label.remove",
+  // Rows from before Zotero Lists were removed hold these eleven.
   "zotero.connect",
   "zotero.finish-connecting",
   "zotero.disconnect",
@@ -78,16 +89,6 @@ const ACTION_NAMES = [
   "zotero.bury-reference",
   "zotero.move-reference",
   "zotero.remove-list",
-  // Rows from before Prioritize was removed hold these two.
-  "account.change-prioritize",
-  "priority.rate-pair",
-  // Rows from before pins in a goal were removed hold these three.
-  "collection.pin",
-  "collection.unpin",
-  "collection.move-pin",
-  // Rows from before labels were removed hold these two.
-  "label.rename",
-  "label.remove",
 ] as const;
 
 // Only the browser sees these, so it reports them itself.
@@ -96,35 +97,36 @@ const BROWSER_ACTION_NAMES = ["quick-add.abandon", "form.abandon"] as const;
 const ACTION_OUTCOMES = ["saved", "refused", "failed", "abandoned"] as const;
 
 const ACTION_REASONS = [
-  "access-ended",
-  "already-syncing",
   "closed",
-  "collection-missing",
-  "collection-too-large",
   "declined",
   "duplicate",
   "expired-link",
   "inactive",
   "invalid-input",
   "invalid-text",
-  "key-unreadable",
   "limited",
   "missing",
   "name-taken",
   "needs-name",
   "needs-why",
-  "no-library",
-  "not-configured",
   "other-account",
   "out-of-range",
   "outdated",
   "signed-out",
-  "site-fault",
   "too-large",
   "unavailable",
   "unchanged",
   "unsent",
   "unspecified",
+  // Rows from before Zotero Lists were removed hold these ten.
+  "access-ended",
+  "already-syncing",
+  "collection-missing",
+  "collection-too-large",
+  "key-unreadable",
+  "no-library",
+  "not-configured",
+  "site-fault",
   "zotero-busy",
   "zotero-unavailable",
 ] as const;

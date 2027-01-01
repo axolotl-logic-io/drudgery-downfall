@@ -161,7 +161,7 @@ const serverProject: TestProjectInlineConfiguration = {
     include: [SERVER_TESTS],
     env: serverEnvironment,
     setupFiles: ["./vitest.server-setup.ts"],
-    globalSetup: ["./vitest.server-reset.ts", "./tests/shared/zotero/fake-zotero-global-setup.ts"],
+    globalSetup: ["./vitest.server-reset.ts"],
     maxWorkers: SERVER_TEST_FILES_AT_ONCE,
     sequence: { groupOrder: GROUP_ORDERS.server },
     testTimeout: SERVER_TEST_BUDGET.timeout,

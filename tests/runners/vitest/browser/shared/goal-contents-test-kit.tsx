@@ -28,7 +28,6 @@ function shownCollection({
       habits={{ goal: { id: goalId, name: "Travel" }, today: "2026-11-24", habits: [] }}
       moveGoals={moveGoals}
       tallies={tallies}
-      newPassageZotero={undefined}
     />
   );
 }

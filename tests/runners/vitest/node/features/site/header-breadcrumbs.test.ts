@@ -6,7 +6,6 @@ import {
   samplePassageId,
   sampleTaskId,
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
-import { zoteroPassage } from "#tests/runners/vitest/shared/zotero/reference-test-kit.ts";
 import { sampleTask } from "#tests/shared/passage-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
@@ -76,7 +75,6 @@ function essaySection(passage: Passage): GoalSection {
       edited: [],
       days: [],
       notes: [],
-      collections: [],
     },
     moveGoals: MOVE_GOALS,
   };
@@ -173,7 +171,6 @@ describe("header breadcrumbs", () => {
     ]);
     expect(reads.readGoalPage).toHaveBeenCalledWith(MEMBER.id, MORNINGS_ID, {
       section: "overview",
-      citing: false,
     });
   });
 
@@ -223,50 +220,6 @@ describe("header breadcrumbs", () => {
         },
       },
     });
-  });
-
-  test("a Zotero list's crumb carries its settings, except for a member who joined", async () => {
-    const passage: Passage = {
-      ...CHORES,
-      name: "Reading",
-      type: "zotero-collection",
-    };
-    const zotero = { ...zoteroPassage(), passage };
-    const section: GoalSection = { kind: "zotero", passage, zotero, moveGoals: MOVE_GOALS };
-    async function lastCrumb(): Promise<unknown> {
-      const trail = await trailAt(["goals", MORNINGS_ID, passage.id]);
-      return trail.at(-1);
-    }
-
-    openMornings(section);
-
-    await expect(lastCrumb()).resolves.toStrictEqual({
-      label: "Reading",
-      passage: {
-        id: passage.id,
-        settings: {
-          goalId: MORNINGS_ID,
-          zotero: {
-            passage,
-            collectionName: zotero.collectionName,
-            checkable: zotero.checkable,
-            workDays: zotero.workDays,
-          },
-          goalName: "Mornings",
-          destinations: [GARDEN],
-        },
-      },
-    });
-
-    reads.readGoalPage.mockResolvedValue({
-      goal: {
-        ...MORNINGS,
-        sharing: { kind: "joined", owner: "Owner" },
-      },
-      section,
-    });
-
-    await expect(lastCrumb()).resolves.toStrictEqual({ label: "Reading" });
   });
 
   test("the Members page sits under its goal", async () => {
@@ -333,7 +286,6 @@ describe("header breadcrumbs", () => {
     expect(trails).toStrictEqual(trails.map(() => []));
     expect(reads.readGoalPage).toHaveBeenCalledWith(MEMBER.id, "foreign", {
       section: "overview",
-      citing: false,
     });
     await expect(trailAt(["missing"])).resolves.toStrictEqual([]);
   });

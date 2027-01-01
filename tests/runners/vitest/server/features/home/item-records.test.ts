@@ -10,7 +10,6 @@ import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { readGoalTallies } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { zoteroGoal } from "#tests/shared/zotero/zotero-test-kit.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
 import { writeTallyDay } from "@/server/features/tallies/tally-writes.ts";
@@ -18,7 +17,6 @@ import { HISTORY_DAYS } from "@/shared/constants/streaks.ts";
 import { MS_PER_DAY } from "@/shared/constants/time.ts";
 import { addDays } from "@/shared/local-date.ts";
 import { increment, writing } from "../tallies/tally-test-kit.ts";
-import { editReference, referenceBy, TWO_BOOKS } from "../zotero/zotero-sync-test-kit.ts";
 
 const LONG_AGO = new Date("2024-01-01T12:00:00Z");
 
@@ -102,21 +100,5 @@ describe("the days an item has activity", () => {
     await expect(readItemRecords(owner.id, NOW)).resolves.toStrictEqual([
       { id: essay.essayId, ages: [0, 3], times: [1, 1], total: "6" },
     ]);
-  });
-
-  test("a Zotero list has the days references were marked", async () => {
-    const owner = await testUser();
-    const goal = await zoteroGoal(owner, { items: TWO_BOOKS, checkable: true });
-    for (const author of ["Austen", "Zola"]) {
-      await editReference(owner, goal, await referenceBy(goal, author), { checked: true });
-    }
-
-    await expect(readItemRecords(owner.id)).resolves.toStrictEqual([
-      { id: goal.passageId, ages: [0], times: [1], total: "2" },
-    ]);
-
-    await editReference(owner, goal, await referenceBy(goal, "Zola"), { checked: false });
-
-    await expect(readItemRecords(owner.id)).resolves.toMatchObject([{ total: "1" }]);
   });
 });

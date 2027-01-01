@@ -39,7 +39,7 @@ interface InboxTask extends InboxPlace {
 }
 
 interface InboxPart extends InboxPlace {
-  readonly kind: "essay" | "zotero-collection";
+  readonly kind: "essay";
   readonly id: PassageId;
 }
 

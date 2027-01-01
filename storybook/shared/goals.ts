@@ -6,7 +6,6 @@ import {
   HABITS,
   LIFE,
   LIFE_TASKS,
-  SOURCES,
   TALLIES,
   TALLY,
   TALLY_TASK,
@@ -15,7 +14,6 @@ import {
   THESIS,
   TODAY,
 } from "#storybook/shared/passages.ts";
-import { ZOTERO_LIST } from "#storybook/shared/zotero.ts";
 import { sampleTask } from "#tests/shared/passage-test-kit.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
 import type { GoalListEntry } from "@/domain/features/goals/goal-list.ts";
@@ -135,11 +133,6 @@ const THESIS_PASSAGES: readonly PassageSummary[] = [
     passage: CHAPTER_TWO,
     content: { kind: "essay", essay: outlineSummary(NODES) },
     href: goalPath(THESIS.id, CHAPTER_TWO.id),
-  },
-  {
-    passage: SOURCES,
-    content: { kind: "zotero", references: ZOTERO_LIST.references },
-    href: goalPath(THESIS.id, SOURCES.id),
   },
 ];
 

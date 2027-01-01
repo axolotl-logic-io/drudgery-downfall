@@ -13,7 +13,6 @@ const meta = preview.meta({
     browsing: BROWSING,
     found: undefined,
     pending: [],
-    zoteroOutcome: undefined,
   },
 });
 

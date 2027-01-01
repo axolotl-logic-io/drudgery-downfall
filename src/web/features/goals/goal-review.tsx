@@ -40,7 +40,7 @@ function ReviewedGoal({
   readonly onChange: (id: GoalId, change: Partial<Choice>) => void;
 }): JSX.Element {
   const t = useTranslations();
-  const { id, name, tasks, habits, tallies, essays, lists } = goal;
+  const { id, name, tasks, habits, tallies, essays } = goal;
   function chooseStatus(status: GoalStatus): void {
     onChange(id, { status });
   }
@@ -52,7 +52,6 @@ function ReviewedGoal({
     { key: "habits", count: habits },
     { key: "tallies", count: tallies },
     { key: "essays", count: essays },
-    { key: "lists", count: lists },
   ] as const;
   const held = counts
     .filter(({ count }) => count > 0)

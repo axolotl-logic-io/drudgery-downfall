@@ -12,7 +12,6 @@
   --spacing-paragraph-bottom: calc(5rem + env(safe-area-inset-bottom) + var(--keyboard-inset));
   --grid-template-columns-paragraph-dock: 1fr 1fr 1.2fr 1fr;
   --inset-shadow-outline-marked: 3px 0 var(--primary);
-  --spacing-bibliography: 2em;
   --spacing-citation: max(24px, calc(var(--target-size) * 0.65));
 }
 

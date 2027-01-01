@@ -33,7 +33,7 @@ function matchCounts(t: Translate, passages: readonly PassageMatch[]): string {
     .join(t("goalsPage.separator"));
 }
 
-/** An essay or a Zotero List links to its page. The items of a collection are on the goal's page. */
+/** An essay links to its page. The items of a collection are on the goal's page. */
 function MatchName({
   goalId,
   passage,

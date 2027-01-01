@@ -29,7 +29,6 @@ function paragraphEditor(
         sectionId: null,
         sections: [],
         canJoin: false,
-        collections: [],
         ...view,
       }}
     />

@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { JSX } from "react";
 import type { GoalView } from "@/domain/features/goals/goal-view.ts";
-import { ZOTERO_OUTCOME } from "@/domain/features/zotero/zotero-setup.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { pageMetadata } from "@/i18n/page-metadata.ts";
 import type { Translate } from "@/i18n/translate.ts";
@@ -20,7 +19,6 @@ import {
   readGoalPage,
 } from "@/server/features/goals/goal-page-reads.ts";
 import { requireReviewedUser } from "@/server/features/goals/reviewed-user.ts";
-import { readZoteroSetup } from "@/server/features/zotero/zotero-connection-reads.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import {
   type GoalDestination,
@@ -36,7 +34,7 @@ import {
 import { passageName } from "@/web/features/passages/item-words.ts";
 import { PageNotFound } from "@/web/features/site/page-not-found.tsx";
 
-const OVERVIEW: GoalView = { section: "overview", citing: false };
+const OVERVIEW: GoalView = { section: "overview" };
 
 interface GoalAddress {
   readonly goalId: string;
@@ -90,17 +88,12 @@ function essayShown(
     : { kind: "paragraph", target, view };
 }
 
-async function loadSection(
-  user: UserId,
-  { goal, section }: GoalPageRead,
+function loadSection(
+  { section }: GoalPageRead,
   destination: GoalDestination,
-): Promise<GoalPageSection | undefined> {
+): GoalPageSection | undefined {
   if (section.kind === "missing" || section.kind === "collection") {
     return undefined;
-  }
-  if (section.kind === "contents") {
-    const isSettingUp = destination.settingUpZotero && goal.sharing.kind !== "joined";
-    return { ...section, zoteroSetup: isSettingUp ? await readZoteroSetup(user) : undefined };
   }
   if (section.kind === "essay") {
     const { kind, passage, essay } = section;
@@ -141,21 +134,13 @@ async function goalMetadata(address: GoalAddress): Promise<Metadata> {
 /** Loads the page of a goal, or of one of its parts or items: whatever the address names. */
 async function goalRoute(address: GoalAddress): Promise<JSX.Element> {
   const { id: user } = await requireReviewedUser();
-  const { zotero } = address.query;
   const found = await readAddress(user, address);
-  const section = found && (await loadSection(user, found.page, found.destination));
+  const section = found && loadSection(found.page, found.destination);
   if (found === undefined || section === undefined) {
     const t = await getTranslations();
     return <PageNotFound message={t("problems.cases.not-found")} />;
   }
-  return (
-    <GoalPage
-      viewer={user}
-      goal={found.page.goal}
-      section={section}
-      zoteroOutcome={ZOTERO_OUTCOME.safeParse(zotero).data}
-    />
-  );
+  return <GoalPage viewer={user} goal={found.page.goal} section={section} />;
 }
 
 export { goalMetadata, goalRoute };

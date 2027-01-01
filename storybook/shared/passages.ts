@@ -32,12 +32,6 @@ const CHAPTER_TWO: Passage = samplePassage({
   type: "essay",
 });
 
-const SOURCES: Passage = samplePassage({
-  id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000818"),
-  name: "Botanical Sources",
-  type: "zotero-collection",
-});
-
 const LIFE_HABITS: Passage = samplePassage({
   id: PASSAGE_ID.parse("00000000-0000-4000-8000-000000000813"),
   name: null,
@@ -131,7 +125,6 @@ export {
   LIFE,
   LIFE_HABITS,
   LIFE_TASKS,
-  SOURCES,
   TALLIES,
   TALLY,
   TALLY_TASK,

@@ -5,19 +5,11 @@ import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-ca
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { steerZotero } from "#tests/shared/zotero/fake-zotero-test-kit.ts";
-import { zoteroGoal } from "#tests/shared/zotero/zotero-test-kit.ts";
 import { saveEssayAction } from "@/actions/features/essays/essay-settings-actions.ts";
-import {
-  createZoteroPassageAction,
-  saveZoteroPassageSettingsAction,
-} from "@/actions/features/zotero/zotero-setup-actions.ts";
 import type { HomePart } from "@/domain/features/home/home-items.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { readHome } from "@/server/features/home/home-reads.ts";
 import { EVERY_DAY } from "@/shared/constants/schedules.ts";
-
-const WEEKEND = [6, 7];
 
 async function partsOf(user: UserId): Promise<readonly HomePart[]> {
   return (await readHome(user)).parts;
@@ -57,29 +49,5 @@ describe("the days of an essay", () => {
     await saveEssayAction(formOf({ ...fields, days: "" }));
 
     await expect(partsOf(owner.id)).resolves.toMatchObject([{ days: [] }]);
-  });
-});
-
-describe("the days of a Zotero list", () => {
-  test("are saved when it's created and with its settings", async () => {
-    const owner = await testUser();
-    const { goalId, passageId, username } = await zoteroGoal(owner, { items: [] });
-    const collectionKey = await steerZotero(username, { kind: "add-collection", name: "Later" });
-    await signIn(owner);
-
-    await expect(partsOf(owner.id)).resolves.toMatchObject([{ id: passageId, days: [] }]);
-
-    await saveZoteroPassageSettingsAction(
-      formOf({ goalId, passageId, name: "Reading", days: WEEKEND.join(",") }),
-    );
-    await createZoteroPassageAction(
-      { kind: "idle" },
-      formOf({ goalId, collectionKey, days: "1" }),
-    ).catch(() => undefined);
-
-    await expect(partsOf(owner.id)).resolves.toMatchObject([
-      { name: "Reading", days: WEEKEND },
-      { name: "Later", days: [1] },
-    ]);
   });
 });

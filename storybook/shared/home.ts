@@ -4,7 +4,6 @@ import {
   LIFE,
   LIFE_HABITS,
   LIFE_TASKS,
-  SOURCES,
   TALLIES,
   TASKS,
   THESIS,
@@ -76,7 +75,7 @@ const HOME: Home = {
     sampleHomeTask({
       goalId: THESIS.id,
       id: BACKUP_ID,
-      text: "Back up my Zotero library",
+      text: "Back up my sources",
       taskNumber: 3,
       passage: HABITS,
       cadence: "monthly",
@@ -139,13 +138,6 @@ const HOME: Home = {
       type: "essay",
       days: [1, 4, 6],
     }),
-    sampleHomePart({
-      goalId: THESIS.id,
-      id: SOURCES.id,
-      name: SOURCES.name ?? "",
-      type: "zotero-collection",
-      days: [5, 6],
-    }),
   ],
   records: [
     sampleRecord(DRAFT_ID, weeks("xx2x1..", "1xx3.2x")),
@@ -155,7 +147,6 @@ const HOME: Home = {
     sampleRecord(WALK_ID, weeks(".x.x.xx", ".x.2.x.")),
     sampleRecord(PIANO_ID, "xx."),
     sampleRecord(CHAPTER_TWO.id, weeks(".x..x..", ".x..x.."), "4210"),
-    sampleRecord(SOURCES.id, weeks(".....x.", ".....x."), "17"),
   ],
   snoozes: [],
   usualPlaces: [],

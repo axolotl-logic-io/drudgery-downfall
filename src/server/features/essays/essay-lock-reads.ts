@@ -1,8 +1,7 @@
 import { and, eq, exists, getColumns, inArray, or, type SQL, sql } from "drizzle-orm";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
-import type { ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
-import { type StoredCitation, workKey } from "@/server/features/essays/citation-reads.ts";
+import type { StoredCitation } from "@/server/features/essays/citation-reads.ts";
 import {
   outlineNode,
   STORED_NODE_FIELDS,
@@ -17,34 +16,19 @@ import { goalMembers } from "@/server/shared/db/tables/goal-members.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { zoteroPassages, zoteroReferences } from "@/server/shared/db/tables/zotero.ts";
-
-type CitationSource = Omit<StoredCitation, "id" | "nodeId" | "ownText">;
 
 interface ParagraphReads {
   readonly paragraph: NodeId | undefined;
   readonly citations: readonly string[];
-  readonly references: readonly ZoteroReferenceId[];
   readonly join: boolean;
 }
 
 interface LockedEssay {
   readonly rows: readonly StoredNode[];
   readonly citations: ReadonlyMap<string, StoredCitation>;
-  readonly references: ReadonlyMap<string, CitationSource>;
   readonly savedBy: string | null;
   readonly isInFight: boolean;
 }
-
-const CITATION_SOURCE_FIELDS = {
-  referenceId: zoteroReferences.id,
-  referenceHref: zoteroReferences.href,
-  workKey: workKey(sql`cited_passages.zotero_user_id`, zoteroReferences.itemKey),
-  worksCited: zoteroReferences.entry,
-  defaultText: sql`${zoteroReferences.defaultCitationText}`.mapWith(
-    zoteroReferences.defaultCitationText,
-  ),
-} as const;
 
 const NO_ROWS: SQL<readonly never[]> = sql<readonly never[]>`'[]'::json`;
 
@@ -91,47 +75,6 @@ function citationsColumn(
   );
 }
 
-function citedPassages({ goalId }: EssayAddress, { references }: ParagraphReads): SQL {
-  if (references.length === 0) {
-    return sql``;
-  }
-  return sql`
-    with cited_passages as (
-      select ${zoteroPassages.passageId}, ${zoteroPassages.zoteroUserId}
-      from ${zoteroPassages}
-      where ${eq(zoteroPassages.goalId, goalId)}
-        and ${zoteroPassages.passageId} in (
-          select ${zoteroReferences.passageId} from ${zoteroReferences}
-          where ${inArray(zoteroReferences.id, [...references])}
-        )
-      order by ${zoteroPassages.passageId}
-      for share
-    )`;
-}
-
-function referencesColumn(
-  { goalId }: EssayAddress,
-  { references }: ParagraphReads,
-): SQL<readonly Row<typeof CITATION_SOURCE_FIELDS>[]> {
-  if (references.length === 0) {
-    return NO_ROWS;
-  }
-  return readRowsSql(
-    CITATION_SOURCE_FIELDS,
-    (columns) => sql`
-      select ${columns}
-      from ${zoteroReferences}
-      join cited_passages on cited_passages.passage_id = ${zoteroReferences.passageId}
-      where ${zoteroReferences.passageId} = any(array(select passage_id from cited_passages))
-        and ${eq(zoteroReferences.goalId, goalId)}
-        and ${inArray(zoteroReferences.id, [...references])}
-        and ${zoteroReferences.defaultCitationText} is not null
-      order by ${zoteroReferences.id}
-      for share of ${sql.identifier("zotero_references")}
-    `,
-  );
-}
-
 function authorColumn(
   { essayId }: EssayAddress,
   { paragraph }: ParagraphReads,
@@ -149,7 +92,6 @@ function authorColumn(
 const OUTLINE_ONLY: ParagraphReads = {
   paragraph: undefined,
   citations: [],
-  references: [],
   join: false,
 };
 
@@ -191,26 +133,20 @@ async function lockEssay(
   const fields = {
     nodes: nodesColumn(address),
     citations: citationsColumn(address, reads),
-    references: referencesColumn(address, reads),
     savedBy: authorColumn(address, reads),
     isInFight: isInFight(user),
   } as const;
-  const [row] = await readStatement(
-    tx,
-    fields,
-    (columns) => sql`${citedPassages(address, reads)} select ${columns}`,
-  );
+  const [row] = await readStatement(tx, fields, (columns) => sql`select ${columns}`);
   if (row === undefined) {
     return undefined;
   }
-  const { nodes, citations, references, ...rest } = row;
+  const { nodes, citations, ...rest } = row;
   return {
     rows: nodes.map((node) => outlineNode(node)),
     citations: new Map(citations.map((each) => [each.id, each])),
-    references: new Map(references.map((each) => [each.referenceId, each])),
     ...rest,
   };
 }
 
-export type { CitationSource, LockedEssay, ParagraphReads };
+export type { LockedEssay, ParagraphReads };
 export { lockEssay };

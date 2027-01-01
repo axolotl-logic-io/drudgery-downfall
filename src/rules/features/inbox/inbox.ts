@@ -19,7 +19,7 @@ import { isHabitDue, isPossibleDay, withTime } from "@/rules/features/schedules/
 // Below the lowest place, so these habits come last, in the order they had.
 const NO_USUAL_PLACE = -1;
 
-const KIND_ORDER = ["habit", "task", "essay", "zotero-collection", "tally"] as const;
+const KIND_ORDER = ["habit", "task", "essay", "tally"] as const;
 
 function hasActivityToday(record: ItemRecord | undefined): boolean {
   return record?.ages[0] === 0;

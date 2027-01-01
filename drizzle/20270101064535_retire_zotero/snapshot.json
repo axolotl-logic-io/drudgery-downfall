@@ -1,0 +1,404 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e52e2265-b4c4-4fe6-b143-1bca211bc6a5",
+  "prevIds": [
+    "3bea6d6e-08d8-4412-b4bb-3245effb10c5"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "essay_citations"
+      ],
+      "writes": [
+        "s|fk|public.essay_citations.essay_citations_reference_id_zotero_references_id_fk",
+        "n|fk|public.essay_citations.essay_citations_reference_id_zotero_references_id_fk",
+        "e|fk|public.essay_citations.essay_citations_reference_id_zotero_references_id_fk",
+        "n|con|public.essay_citations.essay_citations_reference_id_zotero_references_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.essay_citations",
+        "n|sch|public",
+        "e|col|public.essay_citations.reference_id"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "zotero_references"
+      ],
+      "writes": [
+        "s|fk|public.zotero_references.zotero_references_passage_id_zotero_passages_passage_id_fk",
+        "n|fk|public.zotero_references.zotero_references_passage_id_zotero_passages_passage_id_fk",
+        "e|fk|public.zotero_references.zotero_references_passage_id_zotero_passages_passage_id_fk",
+        "n|con|public.zotero_references.zotero_references_passage_id_zotero_passages_passage_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.zotero_references",
+        "n|sch|public",
+        "e|col|public.zotero_references.passage_id"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "zotero_authorizations"
+      ],
+      "writes": [
+        "s|tbl|public.zotero_authorizations",
+        "n|tbl|public.zotero_authorizations",
+        "e|tbl|public.zotero_authorizations",
+        "n|rel|public.zotero_authorizations",
+        "n|type|public.zotero_authorizations"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "zotero_connections"
+      ],
+      "writes": [
+        "s|tbl|public.zotero_connections",
+        "n|tbl|public.zotero_connections",
+        "e|tbl|public.zotero_connections",
+        "n|rel|public.zotero_connections",
+        "n|type|public.zotero_connections"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "zotero_references"
+      ],
+      "writes": [
+        "s|tbl|public.zotero_references",
+        "n|tbl|public.zotero_references",
+        "e|tbl|public.zotero_references",
+        "n|rel|public.zotero_references",
+        "n|type|public.zotero_references"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "zotero_passages"
+      ],
+      "writes": [
+        "s|tbl|public.zotero_passages",
+        "n|tbl|public.zotero_passages",
+        "e|tbl|public.zotero_passages",
+        "n|rel|public.zotero_passages",
+        "n|type|public.zotero_passages"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "essay_citations",
+        "essay_citations_reference_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.essay_citations_reference_id_idx",
+        "n|idx|public.essay_citations_reference_id_idx",
+        "e|idx|public.essay_citations_reference_id_idx",
+        "n|rel|public.essay_citations_reference_id_idx"
+      ],
+      "reads": [
+        "e|tbl|public.essay_citations",
+        "n|sch|public",
+        "e|col|public.essay_citations.reference_id"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "essay_citations",
+        "reference_id"
+      ],
+      "writes": [
+        "s|col|public.essay_citations.reference_id",
+        "n|col|public.essay_citations.reference_id",
+        "e|col|public.essay_citations.reference_id"
+      ],
+      "reads": [
+        "n|tbl|public.essay_citations",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "essay_citations",
+        "reference_href"
+      ],
+      "writes": [
+        "s|col|public.essay_citations.reference_href",
+        "n|col|public.essay_citations.reference_href",
+        "e|col|public.essay_citations.reference_href"
+      ],
+      "reads": [
+        "n|tbl|public.essay_citations",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"zotero_authorizations\"]"
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"zotero_connections\"]"
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"zotero_references\"]"
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"zotero_passages\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_authorizations\",\"token\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_authorizations\",\"secret\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_authorizations\",\"user_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_authorizations\",\"return_to\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_authorizations\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_connections\",\"user_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_connections\",\"zotero_user_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_connections\",\"username\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_connections\",\"api_key\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_connections\",\"connected_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_references\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_references\",\"item_key\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_references\",\"position\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_references\",\"entry\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_references\",\"href\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_references\",\"checked\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_references\",\"buried\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"essay_citations\",\"reference_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"essay_citations\",\"reference_href\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_references\",\"default_citation_text\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_passages\",\"passage_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_passages\",\"zotero_user_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_passages\",\"collection_key\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_passages\",\"collection_name\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_passages\",\"custom_name\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_passages\",\"checkable\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_passages\",\"synced_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_passages\",\"sync_started_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_passages\",\"unavailable\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_passages\",\"reordered\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_references\",\"passage_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_passages\",\"last_sync_problem\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_passages\",\"items_version\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_references\",\"checked_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_passages\",\"goal_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"zotero_references\",\"goal_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"zotero_authorizations_user_id_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"zotero_references_passage_id_item_key_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"zotero_references_passage_id_position_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"essay_citations_reference_id_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"zotero_authorizations\",\"zotero_authorizations_user_id_users_id_fk\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"zotero_connections\",\"zotero_connections_user_id_users_id_fk\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"essay_citations\",\"essay_citations_reference_id_zotero_references_id_fk\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"zotero_passages\",\"zotero_passages_passage_fk\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"zotero_references\",\"zotero_references_passage_id_zotero_passages_passage_id_fk\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"zotero_references\",\"zotero_references_passage_fk\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"zotero_authorizations\",\"zotero_authorizations_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"zotero_connections\",\"zotero_connections_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"zotero_references\",\"zotero_references_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"zotero_passages\",\"zotero_passages_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"zotero_passages\",\"zotero_passages_unavailable_valid\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"zotero_passages\",\"zotero_passages_last_sync_problem_valid\"]"
+    }
+  ]
+}

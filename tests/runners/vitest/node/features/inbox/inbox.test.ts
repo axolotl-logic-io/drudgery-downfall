@@ -52,17 +52,11 @@ const RIVERS = sampleHomePart({
   name: "Rivers",
   type: "essay",
 });
-const READING = sampleHomePart({
-  goalId: THESIS.id,
-  id: samplePassageId(),
-  name: "Reading",
-  type: "zotero-collection",
-});
 const HOME: HomeSample = {
   ...EMPTY_HOME,
   goals: [THESIS, LIFE],
   tasks: [PAGES, PASSPORT, WRITE, WALK],
-  parts: [READING, RIVERS],
+  parts: [RIVERS],
 };
 
 function nameOf(item: InboxItem): string {
@@ -74,15 +68,8 @@ function names(home: Partial<HomeSample>): readonly string[] {
 }
 
 describe("what the Inbox lists", () => {
-  test("habits, then tasks, essays, Zotero lists and tallies, from every goal", () => {
-    expect(names(HOME)).toStrictEqual([
-      "Write",
-      "Walk",
-      "Renew passport",
-      "Rivers",
-      "Reading",
-      "Pages",
-    ]);
+  test("habits, then tasks, essays and tallies, from every goal", () => {
+    expect(names(HOME)).toStrictEqual(["Write", "Walk", "Renew passport", "Rivers", "Pages"]);
   });
 
   test("the habits that someone usually does first come first", () => {
@@ -168,25 +155,22 @@ describe("when another item is in the Inbox", () => {
     expect(names({ tasks: [item] })).toStrictEqual(isListed ? ["Renew passport"] : []);
   });
 
-  test("a tally, an essay and a list leave once they have activity today", () => {
-    const today = [PAGES.id, RIVERS.id, READING.id].map((id) => sampleRecord(id, "x"));
-    const yesterday = [PAGES.id, RIVERS.id, READING.id].map((id) => sampleRecord(id, "x."));
-    const items = { tasks: [PAGES], parts: [RIVERS, READING] };
+  test("a tally and an essay leave once they have activity today", () => {
+    const today = [PAGES.id, RIVERS.id].map((id) => sampleRecord(id, "x"));
+    const yesterday = [PAGES.id, RIVERS.id].map((id) => sampleRecord(id, "x."));
+    const items = { tasks: [PAGES], parts: [RIVERS] };
 
     expect(names({ ...items, records: today })).toStrictEqual([]);
-    expect(names({ ...items, records: yesterday })).toStrictEqual(["Rivers", "Reading", "Pages"]);
+    expect(names({ ...items, records: yesterday })).toStrictEqual(["Rivers", "Pages"]);
   });
 
-  test("a tally, an essay and a list are there only on their days", () => {
+  test("a tally and an essay are there only on their days", () => {
     const days = [TUESDAY];
 
     expect(
       names({
         tasks: [{ ...PAGES, days }],
-        parts: [
-          { ...RIVERS, days },
-          { ...READING, days: [] },
-        ],
+        parts: [{ ...RIVERS, days }],
       }),
     ).toStrictEqual([]);
   });
@@ -198,12 +182,7 @@ describe("changes in the Inbox", () => {
   test("a snooze hides only its item", () => {
     const snoozed = inboxItems({ ...HOME, snoozes: [{ id: WALK.id }, { id: RIVERS.id }] });
 
-    expect(awakeItems(snoozed).map(nameOf)).toStrictEqual([
-      "Write",
-      "Renew passport",
-      "Reading",
-      "Pages",
-    ]);
+    expect(awakeItems(snoozed).map(nameOf)).toStrictEqual(["Write", "Renew passport", "Pages"]);
   });
 
   test("a snooze lasts until it is ended, alone or with every other", () => {
@@ -227,7 +206,7 @@ describe("changes in the Inbox", () => {
       id: PASSPORT.id,
     });
 
-    expect(left.map(nameOf)).toStrictEqual(["Write", "Rivers", "Reading", "Pages"]);
+    expect(left.map(nameOf)).toStrictEqual(["Write", "Rivers", "Pages"]);
   });
 
   test("a habit that needs more times today stays, with its new count", () => {

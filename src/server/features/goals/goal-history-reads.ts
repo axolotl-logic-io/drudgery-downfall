@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNotNull, not, type SQL, sql } from "drizzle-orm";
+import { and, eq, not, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import type { FinishedTask, GoalHistory } from "@/domain/features/goals/goal-history.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
@@ -10,19 +10,13 @@ import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import { type HabitRow, habitsColumn, wholeHabits } from "@/server/features/streaks/habit-reads.ts";
 import { tallyColumn } from "@/server/features/tallies/tally-reads.ts";
 import { checkOffDay, dateInTimeZone } from "@/server/shared/db/goal-today.ts";
-import {
-  checkOffInGoalOpenTo,
-  passageOpenTo,
-  taskOpenTo,
-  zoteroReferenceOpenTo,
-} from "@/server/shared/db/owner-scope.ts";
+import { checkOffInGoalOpenTo, passageOpenTo, taskOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { readObject, readRows } from "@/server/shared/db/read-rows.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { zoteroReferences } from "@/server/shared/db/tables/zotero.ts";
 
 type WritingRow = Passage & { readonly days: readonly TallyDay[] };
 
@@ -53,40 +47,11 @@ function writtenDays(): SQL<readonly TallyDay[]> {
   );
 }
 
-/** How many references of the Zotero List that the query reads were marked each day. */
-function markedDays(user: UserId): SQL<readonly TallyDay[]> {
-  const day = dateInTimeZone(sql`${zoteroReferences.checkedAt}`, TIME_ZONE);
-  return readRows(
-    { date: sql<LocalDate>`${day}::text`, total: sql<string>`count(*)::text` },
-    (select) =>
-      select
-        .from(zoteroReferences)
-        .where(
-          and(
-            eq(zoteroReferences.passageId, passages.id),
-            zoteroReferenceOpenTo(user),
-            zoteroReferences.checked,
-            isNotNull(zoteroReferences.checkedAt),
-          ),
-        )
-        .groupBy(day)
-        .orderBy(day),
-  );
-}
-
 function writingColumn(user: UserId): SQL<readonly WritingRow[]> {
-  const written = writtenDays();
-  const days = sql`case when ${eq(passages.type, "essay")} then ${written} else ${markedDays(user)} end`;
-  return readRows({ ...PASSAGE_FIELDS, days: days.mapWith(written.decoder) }, (select) =>
+  return readRows({ ...PASSAGE_FIELDS, days: writtenDays() }, (select) =>
     select
       .from(passages)
-      .where(
-        and(
-          eq(passages.goalId, goals.id),
-          inArray(passages.type, ["essay", "zotero-collection"]),
-          passageOpenTo(user),
-        ),
-      )
+      .where(and(eq(passages.goalId, goals.id), eq(passages.type, "essay"), passageOpenTo(user)))
       .orderBy(passages.position),
   );
 }

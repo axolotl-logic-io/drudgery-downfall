@@ -6,7 +6,7 @@ import { FIGHT_MODE } from "@/domain/features/fights/fight-mode.ts";
 import { MONSTER_ID } from "@/domain/features/fights/monsters.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
-import type { Passage, PassageId } from "@/domain/features/passages/passage.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { paragraphEditor } from "@/server/features/essays/essay-view-reads.ts";
@@ -31,8 +31,8 @@ import {
 } from "@/web/features/goals/goal-destination.ts";
 import { passageName } from "@/web/features/passages/item-words.ts";
 import type {
+  EssaySettings,
   MoveDestination,
-  Settings,
 } from "@/web/features/passages/passage-settings-contract.ts";
 import type { Breadcrumb } from "@/web/features/site/breadcrumb.ts";
 
@@ -43,7 +43,7 @@ interface HeaderBreadcrumb extends Breadcrumb {
   readonly overview?: Goal;
   readonly passage?: {
     readonly id: PassageId;
-    readonly settings: Settings;
+    readonly settings: EssaySettings;
   };
 }
 
@@ -148,39 +148,18 @@ function moveDestinations(moveGoals: readonly MoveGoal[], goalId: GoalId): MoveD
   );
 }
 
-function passageSettings(
-  { id: goalId, name: goalName, sharing }: Goal,
-  section: Exclude<Extract<GoalSection, { readonly passage: Passage }>, { readonly kind: "item" }>,
-): Settings | undefined {
-  const { passage } = section;
-  switch (section.kind) {
-    case "essay":
-      return {
-        essay: { goalId, essayId: passage.id },
-        title: passage.name ?? "",
-        wordGoal: section.essay.wordGoal,
-        workDays: section.essay.workDays,
-        goalName,
-        destinations: moveDestinations(section.moveGoals, goalId),
-      };
-    case "zotero": {
-      if (sharing.kind === "joined") {
-        return undefined;
-      }
-      // Leaves out the references, which the header would send to the browser.
-      const { collectionName, checkable, workDays } = section.zotero;
-      const destinations = moveDestinations(section.moveGoals, goalId);
-      return {
-        goalId,
-        zotero: { passage, collectionName, checkable, workDays },
-        goalName,
-        // A person can only add their own Zotero library to a goal that they own.
-        destinations: destinations.filter((each) => each.sharing.kind !== "joined"),
-      };
-    }
-    default:
-      return section satisfies never;
-  }
+function essaySettings(
+  { id: goalId, name: goalName }: Goal,
+  { passage, essay, moveGoals }: Extract<GoalSection, { readonly kind: "essay" }>,
+): EssaySettings {
+  return {
+    essay: { goalId, essayId: passage.id },
+    title: passage.name ?? "",
+    wordGoal: essay.wordGoal,
+    workDays: essay.workDays,
+    goalName,
+    destinations: moveDestinations(moveGoals, goalId),
+  };
 }
 
 function essayPageHeading(
@@ -244,15 +223,11 @@ async function goalBreadcrumbs(
   }
   const { passage } = section;
   const label = passageName(t, passage);
-  const inside =
-    section.kind === "essay" ? essayPageHeading(t, section.essay, target, exporting) : undefined;
+  const inside = essayPageHeading(t, section.essay, target, exporting);
   if (inside !== undefined) {
     return [...trail, { label, href: goalPath(goal.id, passage.id) }, { label: inside }];
   }
-  const settings = passageSettings(goal, section);
-  if (settings === undefined) {
-    return [...trail, { label }];
-  }
+  const settings = essaySettings(goal, section);
   return [...trail, { label, passage: { id: passage.id, settings } }];
 }
 

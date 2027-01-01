@@ -38,7 +38,6 @@ const ROUTE_PATTERNS = [
   "/api/skirmishes/[code]",
   "/api/timer",
   "/api/timer/[account]",
-  "/api/zotero/callback",
 ] as const;
 
 export { OTHER_ROUTE, ROUTE_PATTERNS };

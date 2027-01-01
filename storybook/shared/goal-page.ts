@@ -13,7 +13,7 @@ type Decorator = ReturnType<typeof sitePage>;
 const GOALS: Breadcrumb = { label: t("goalsPage.name"), href: GOALS_PATH };
 const GOAL: Breadcrumb = { label: THESIS.name, href: goalPath(THESIS.id) };
 
-/** The page of a part of the goal, such as a Zotero List or its members. */
+/** The page of a part of the goal, such as an essay or its members. */
 function goalPartPage(label: string): Decorator {
   return sitePage(GOALS, GOAL, { label });
 }

@@ -8,12 +8,6 @@ import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passageChanges } from "@/server/shared/db/tables/passage-changes.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
-import {
-  zoteroAuthorizations,
-  zoteroConnections,
-  zoteroPassages,
-  zoteroReferences,
-} from "@/server/shared/db/tables/zotero.ts";
 import { LIST_PASSAGE_KINDS, PASSAGE_KINDS } from "@/shared/constants/passages.ts";
 
 /** One user, or the column that holds each user of a statement about several. */
@@ -60,30 +54,6 @@ function passageOpenTo(user: UserId): SQL {
 
 function passageOwnedBy(owner: UserId): SQL {
   return sql`(${inArray(passages.goalId, ownedGoalIds(owner))} and ${isShownKind()})`;
-}
-
-function zoteroPassageOpenTo(user: UserId): SQL {
-  return inArray(zoteroPassages.goalId, openGoalIds(user));
-}
-
-function zoteroPassageOwnedBy(owner: UserId): SQL {
-  return inArray(zoteroPassages.goalId, ownedGoalIds(owner));
-}
-
-function zoteroReferenceOpenTo(user: UserId): SQL {
-  return inArray(zoteroReferences.goalId, openGoalIds(user));
-}
-
-function zoteroReferenceOwnedBy(owner: UserId): SQL {
-  return inArray(zoteroReferences.goalId, ownedGoalIds(owner));
-}
-
-function zoteroConnectionOwnedBy(owner: UserId): SQL {
-  return eq(zoteroConnections.userId, owner);
-}
-
-function zoteroAuthorizationOwnedBy(owner: UserId): SQL {
-  return eq(zoteroAuthorizations.userId, owner);
 }
 
 /** Whether a task is in a list that the site shows. */
@@ -164,10 +134,4 @@ export {
   passageOwnedBy,
   tallyDayOpenTo,
   taskOpenTo,
-  zoteroAuthorizationOwnedBy,
-  zoteroConnectionOwnedBy,
-  zoteroPassageOpenTo,
-  zoteroPassageOwnedBy,
-  zoteroReferenceOpenTo,
-  zoteroReferenceOwnedBy,
 };

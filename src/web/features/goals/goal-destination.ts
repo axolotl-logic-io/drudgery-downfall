@@ -12,7 +12,6 @@ interface GoalDestination {
   readonly view: GoalView;
   readonly target: ParagraphTarget | undefined;
   readonly exporting: boolean;
-  readonly settingUpZotero: boolean;
 }
 
 const SECTION_PARAMETER = "section";
@@ -52,22 +51,16 @@ function parseParagraphTarget(
 /** What an address inside a goal shows, or undefined if a goal has no such part. */
 function goalDestination(
   part: string | undefined,
-  { section: opened, paragraph, after, inside, export: exported }: SearchParameters,
+  { paragraph, after, inside, export: exported }: SearchParameters,
 ): GoalDestination | undefined {
   const section = part === undefined ? "overview" : partOf(part);
   if (section === undefined) {
     return undefined;
   }
-  const isExporting = exported === "1";
-  const target = parseParagraphTarget(paragraph, after, inside);
   return {
-    view: {
-      section,
-      citing: target !== undefined && !isExporting,
-    },
-    target,
-    exporting: isExporting,
-    settingUpZotero: part === undefined && opened === "zotero",
+    view: { section },
+    target: parseParagraphTarget(paragraph, after, inside),
+    exporting: exported === "1",
   };
 }
 

@@ -1,7 +1,6 @@
-import type { SampleEssay, SampleReading } from "./sample-goal.ts";
+import type { SampleEssay } from "./sample-goal.ts";
 
 const WEEKDAYS = [1, 2, 3, 4, 5];
-const SATURDAY = [6];
 
 const FLOOD_CHAPTER: SampleEssay = {
   name: "Chapter 2: The flood on the Alder",
@@ -59,19 +58,4 @@ const MAP_CHAPTER: SampleEssay = {
   ],
 };
 
-const FLOOD_READING: SampleReading = {
-  collection: "Flood history",
-  days: SATURDAY,
-  books: [
-    { author: "Alvarez, Ines", title: "Rivers and the Towns beside Them", read: 75 },
-    { author: "Brandt, Karl", title: "A Short History of the Water Mill", read: 54 },
-    { author: "Chaudhry, Amina", title: "Who Gets Counted: Records after Disaster", read: 33 },
-    { author: "Dube, Thandi", title: "Reading High-Water Marks", read: 19 },
-    { author: "Eriksen, Nora", title: "Weirs, Mud and Money", read: 12 },
-    { author: "Fontaine, Luc", title: "Maps That Leave People Out" },
-    { author: "Grady, Siobhan", title: "Letters to a Flooded Town" },
-    { author: "Hosseini, Dara", title: "The Railway and the Rain" },
-  ],
-};
-
-export { FLOOD_CHAPTER, FLOOD_READING, MAP_CHAPTER };
+export { FLOOD_CHAPTER, MAP_CHAPTER };

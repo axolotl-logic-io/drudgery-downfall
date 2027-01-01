@@ -10,7 +10,7 @@ interface FinishedTask extends Pick<Task, "id" | "text"> {
   readonly finishedOn: LocalDate;
 }
 
-/** The words written in an essay each day, or the references marked in a Zotero List. */
+/** The words written in an essay each day. */
 interface WritingRecord {
   readonly passage: Passage;
   readonly days: readonly TallyDay[];
