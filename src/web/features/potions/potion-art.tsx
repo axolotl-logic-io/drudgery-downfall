@@ -11,7 +11,7 @@ function HealingBottle(): JSX.Element {
         strokeWidth="5"
       />
       <path
-        className="fill-heal"
+        className="fill-healing-potion"
         d="M27 82a33 33 0 0 0 66 1c-12-9-22 7-34 1-12-6-20-10-32-2ZM50 70a3 3 0 1 0 6 0 3 3 0 1 0-6 0ZM64.8 62a2.2 2.2 0 1 0 4.4 0 2.2 2.2 0 1 0-4.4 0Z"
       />
       <path className="fill-line" d="M51 6h18v11H51Z" />

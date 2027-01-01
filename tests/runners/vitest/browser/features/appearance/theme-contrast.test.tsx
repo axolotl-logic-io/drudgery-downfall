@@ -39,6 +39,7 @@ const PAIRS: readonly Pair[] = [
   ...pairs("accent", ["surface"], BOUNDARY_CONTRAST),
   ...pairs("line", TEXT_SURFACES, BOUNDARY_CONTRAST),
   ...pairs("focus", TEXT_SURFACES, BOUNDARY_CONTRAST),
+  ...pairs("healing-potion-ink", ["background"], BOUNDARY_CONTRAST),
   ...pairs("header-gold", ["header-ink"], TEXT_CONTRAST),
   ...pairs("monster-ink", ["monster-portrait-glow", "monster-portrait-surface"], BOUNDARY_CONTRAST),
 ];
