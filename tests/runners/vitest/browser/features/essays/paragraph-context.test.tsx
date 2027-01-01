@@ -30,8 +30,6 @@ const before: ParagraphView = {
       defaultText: "Barry",
       ownText: "Barry 112",
       entry: [],
-      href: null,
-      referenceId: null,
     },
   ],
 };

@@ -21,7 +21,6 @@ async function openAdd(): Promise<Locator> {
       passages={THESIS_PASSAGES}
       habits={THESIS_HABITS}
       moveGoals={[THESIS]}
-      newPassageZotero={undefined}
     />,
   );
   await page.getByRole(...named("button", t("taskWords.addTask"))).click();

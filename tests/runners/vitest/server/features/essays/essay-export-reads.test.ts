@@ -10,7 +10,6 @@ import {
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { entryFromBib } from "@/server/features/zotero/api/works-cited.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { essayCitations } from "@/server/shared/db/tables/essays.ts";
 import { citationMarker } from "@/shared/features/essays/citation-marker.ts";
@@ -31,7 +30,11 @@ describe("essay export", () => {
       }),
     );
 
-    const worksCited = entryFromBib("Barry, John M. <i>Rising Tide</i>, 1997.");
+    const worksCited = [
+      { text: "Barry, John M. ", italic: false },
+      { text: "Rising Tide", italic: true },
+      { text: ", 1997.", italic: false },
+    ];
     const citation = await storedCitation(id, {
       defaultText: "Barry",
       ownText: "Barry 112",
@@ -65,6 +68,6 @@ describe("essay export", () => {
     await expect(readParagraphEditor(owner.id, address, { id })).resolves.toStrictEqual(before);
     await expect(
       getDb().select().from(essayCitations).where(eq(essayCitations.id, citation)),
-    ).resolves.toMatchObject([{ referenceId: null, ownText: "Barry 112", defaultText: "Barry" }]);
+    ).resolves.toMatchObject([{ ownText: "Barry 112", defaultText: "Barry" }]);
   });
 });

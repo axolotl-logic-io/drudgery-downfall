@@ -30,7 +30,6 @@ const meta = preview.meta({
     viewer: OWNER_ID,
     goal: THESIS_GOAL,
     section: itemSection(TASKS, TASK),
-    zoteroOutcome: undefined,
   },
 });
 

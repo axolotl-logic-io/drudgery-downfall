@@ -7,7 +7,6 @@ import type { NodeId } from "@/domain/features/essays/outline.ts";
 import type {
   ParagraphConflict,
   ParagraphEditorView,
-  ParagraphResult,
   ParagraphTarget,
   ParagraphWrite,
 } from "@/domain/features/essays/paragraph.ts";
@@ -33,15 +32,6 @@ type Destination = LeaveTarget | { readonly kind: "previous" | "next"; readonly 
 interface SaveIntent {
   readonly join?: boolean;
   readonly destination?: Destination | undefined;
-}
-
-function saveProblem(
-  t: Translate,
-  kind: Exclude<ParagraphResult["kind"], "saved" | "conflict" | "missing">,
-): string {
-  return kind === "invalid"
-    ? t("essay.paragraphLength", { max: PARAGRAPH_MAX })
-    : t("essay.referenceUnavailable");
 }
 
 function paragraphGone(t: Translate, target: ParagraphTarget): string {
@@ -184,7 +174,7 @@ function useParagraphDraft(
         return;
       }
       if (result.kind !== "saved") {
-        refuse(saveProblem(t, result.kind));
+        refuse(t("essay.paragraphLength", { max: PARAGRAPH_MAX }));
         return;
       }
 

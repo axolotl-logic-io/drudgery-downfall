@@ -99,7 +99,7 @@ src/
       features/     small plain functions for one feature
       utils/
 
-  server/           database, email, and Zotero
+  server/           database and email
     features/
     shared/         code that no feature owns
 

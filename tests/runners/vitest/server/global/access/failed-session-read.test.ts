@@ -23,13 +23,6 @@ import {
   startCurrentTimerAction,
   stopCurrentTimerAction,
 } from "@/actions/features/timer/current-timer-actions.ts";
-import { syncZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
-import {
-  connectZoteroAction,
-  createZoteroPassageAction,
-  disconnectZoteroAction,
-  saveZoteroPassageSettingsAction,
-} from "@/actions/features/zotero/zotero-setup-actions.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 
 vi.mock(
@@ -119,12 +112,6 @@ describe("a session that can't be read", () => {
       (): Promise<ActionResult> =>
         stopCurrentTimerAction(sentRequest({ account: ID, revision: 1 })),
     ],
-    [
-      "a Zotero sync",
-      (): Promise<ActionResult> =>
-        syncZoteroPassageAction(sentRequest({ goalId: ID, passageId: ID })),
-    ],
-    ["Zotero's disconnection", (): Promise<ActionResult> => disconnectZoteroAction()],
   ] as const)("refuses %s with the failure's message", async ([, act]) => {
     await expect(act()).resolves.toStrictEqual({
       kind: "problem",
@@ -132,32 +119,14 @@ describe("a session that can't be read", () => {
     });
   });
 
-  test.for([
-    ["an essay", { goalId: ID, name: "Chores" }, saveEssayAction, {}],
-    [
-      "a Zotero import",
-      { goalId: ID, collectionKey: "ABCD2345" },
-      (form: FormData): Promise<unknown> => createZoteroPassageAction({ kind: "idle" }, form),
-      { draft: { goalId: ID, collectionKey: "ABCD2345" } },
-    ],
-    [
-      "a Zotero passage's settings",
-      { ...PASSAGE, name: "Sources" },
-      saveZoteroPassageSettingsAction,
-      {},
-    ],
-  ] as const)("keeps %s in its form, with the failure's message", async ([, fields, act, kept]) => {
-    await expect(act(formOf(fields))).resolves.toStrictEqual({
+  test("keeps an essay in its form, with the failure's message", async () => {
+    await expect(saveEssayAction(formOf({ goalId: ID, name: "Chores" }))).resolves.toStrictEqual({
       kind: "problem",
       text: UNREACHABLE,
-      ...kept,
     });
   });
 
-  test("refuses to connect Zotero or sign out everywhere, with the failure's message", async () => {
-    await expect(
-      connectZoteroAction({ kind: "idle" }, formOf({ goalId: ID, section: "zotero" })),
-    ).resolves.toStrictEqual({ kind: "problem", text: UNREACHABLE });
+  test("refuses to sign out everywhere, with the failure's message", async () => {
     await expect(signOutEverywhereAction()).resolves.toBe(UNREACHABLE);
   });
 });

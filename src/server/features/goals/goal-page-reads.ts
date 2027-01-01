@@ -8,7 +8,6 @@ import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import { CONTENT_OF, type Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { HabitGoal } from "@/domain/features/streaks/habit-goal.ts";
-import type { ZoteroPassage } from "@/domain/features/zotero/zotero-passage.ts";
 import { GOAL_ID, type GoalId, type UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import {
@@ -27,7 +26,6 @@ import { isOldAddress } from "@/server/features/passages/old-address-reads.ts";
 import { movesColumn, toMoveChoices } from "@/server/features/passages/passage-move-reads.ts";
 import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import { habitsColumn, recentHabits } from "@/server/features/streaks/habit-reads.ts";
-import { toZoteroPassage, zoteroColumn } from "@/server/features/zotero/zotero-passage-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { secondsToMidnight } from "@/server/shared/db/goal-read-cache.ts";
@@ -79,12 +77,6 @@ type GoalSection =
       readonly passage: Passage;
       readonly essay: EssayContent;
       readonly moveGoals: readonly MoveGoal[];
-    }
-  | {
-      readonly kind: "zotero";
-      readonly passage: Passage;
-      readonly zotero: ZoteroPassage;
-      readonly moveGoals: readonly MoveGoal[];
     };
 
 interface GoalPage {
@@ -110,7 +102,6 @@ interface Content {
     readonly today: LocalDate;
   } | null;
   readonly essay: ValueOf<typeof essayContentColumn> | null;
-  readonly zotero: ValueOf<typeof zoteroColumn> | null;
   readonly isOldAddress: boolean | null;
   readonly movedTo: GoalId | null;
 }
@@ -128,12 +119,11 @@ const NO_CONTENT: ContentColumns = {
   history: NONE,
   item: NONE,
   essay: NONE,
-  zotero: NONE,
   isOldAddress: NONE,
   movedTo: NONE,
 };
 
-function contentColumns(user: UserId, goal: GoalId, { section, citing }: GoalView): ContentColumns {
+function contentColumns(user: UserId, goal: GoalId, { section }: GoalView): ContentColumns {
   if (section === "members") {
     return { ...NO_CONTENT, people: peopleColumn(user) };
   }
@@ -156,8 +146,7 @@ function contentColumns(user: UserId, goal: GoalId, { section, citing }: GoalVie
     ...NO_CONTENT,
     moves,
     item: readWhen(sql`not ${isPart}`, item),
-    essay: readWhen(eq(type, "essay"), essayContentColumn(user, citing)),
-    zotero: readWhen(eq(type, "zotero-collection"), zoteroColumn(user)),
+    essay: readWhen(eq(type, "essay"), essayContentColumn(user)),
     isOldAddress: readWhen(isMissing, isOldAddress(user, section)),
     movedTo: readWhen(isMissing, currentGoal(user, section)),
   };
@@ -178,7 +167,7 @@ function toSection(
   readonly section: GoalSection;
   readonly open?: readonly GoalId[];
 } {
-  const { people, moves, folio, history, passage, essay, zotero } = row;
+  const { people, moves, folio, history, passage, essay } = row;
   if (people !== null) {
     return { section: { kind: "members", people: toGoalPeople(people) } };
   }
@@ -228,11 +217,6 @@ function toSection(
     case "essay":
       return {
         section: { kind, passage, essay: toEssayContent(contentRead(essay)), moveGoals },
-        open,
-      };
-    case "zotero":
-      return {
-        section: { kind, passage, zotero: toZoteroPassage(passage, zotero), moveGoals },
         open,
       };
     case "list":

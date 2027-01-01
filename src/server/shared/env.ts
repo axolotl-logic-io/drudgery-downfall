@@ -123,36 +123,6 @@ function isNextServer(): boolean {
   return process.env[RUNTIME_VARIABLE] !== undefined;
 }
 
-function readZoteroClientIfSet(): { readonly key: string; readonly secret: string } | undefined {
-  const key = readIfSet("ZOTERO_CLIENT_KEY");
-  const secret = readIfSet("ZOTERO_CLIENT_SECRET");
-  if (key === undefined || secret === undefined) {
-    return undefined;
-  }
-  return { key, secret };
-}
-
-function readZoteroKeySecretIfSet(): string | undefined {
-  return readIfSet("ZOTERO_KEY_SECRET");
-}
-
-function readZoteroOrigins(): {
-  readonly oauth: string;
-  readonly api: string;
-} {
-  const oauth = readIfSet("ZOTERO_OAUTH_ORIGIN");
-  const api = readIfSet("ZOTERO_API_ORIGIN");
-  if ((oauth !== undefined || api !== undefined) && readIfSet("VERCEL_ENV") === "production") {
-    throw new Error(
-      "ZOTERO_OAUTH_ORIGIN and ZOTERO_API_ORIGIN are set in production, where Zotero must be zotero.org.",
-    );
-  }
-  return {
-    oauth: oauth ?? "https://www.zotero.org",
-    api: api ?? "https://api.zotero.org",
-  };
-}
-
 export {
   emailFromAddressEnvironment,
   isContinuousIntegration,
@@ -170,9 +140,6 @@ export {
   readResendApiKey,
   readSessionSecret,
   readVercelBypassSecretIfSet,
-  readZoteroClientIfSet,
-  readZoteroKeySecretIfSet,
-  readZoteroOrigins,
   shouldTrustForwardedFor,
   withVerifiedSsl,
 };

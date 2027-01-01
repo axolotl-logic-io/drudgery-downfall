@@ -6,9 +6,6 @@ const meta = preview.meta({
   component: SignInPage,
   decorators: [signedOutPage()],
   parameters: { layout: "fullscreen" },
-  args: { zoteroOutcome: undefined },
 });
 
 export const Default = meta.story({});
-
-export const SignedOutDuringZoteroSetup = meta.story({ args: { zoteroOutcome: "signed-out" } });

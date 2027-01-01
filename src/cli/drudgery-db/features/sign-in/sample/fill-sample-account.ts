@@ -19,7 +19,7 @@ import { goalStatusChanges } from "@/server/shared/db/tables/goal-status-changes
 import { goals } from "@/server/shared/db/tables/goals.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { systemNow } from "@/shared/clock.ts";
-import { fillSampleEssay, fillSampleReading } from "./fill-sample-essay.ts";
+import { fillSampleEssay } from "./fill-sample-essay.ts";
 import {
   ADDED_HOUR,
   type FilledGoal,
@@ -102,9 +102,6 @@ async function fillSampleGoal(
   await Array.fromAsync(sample.essays ?? [], (essay) =>
     fillSampleEssay(clock, owner, goalId, essay),
   );
-  if (sample.reading !== undefined) {
-    await fillSampleReading(clock, owner, goalId, sample.reading);
-  }
   if (sample.isShared === true) {
     await shareGoal(filled, sample.started);
   }

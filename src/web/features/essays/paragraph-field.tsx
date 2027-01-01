@@ -40,15 +40,8 @@ function paintChips(
     const { marker } = chip.dataset;
     const citation = citations.get(marker ?? "");
     const text = citation?.text ?? "…";
-    const isMissing = citation === undefined || citation.referenceId === null;
-    let label = t("essay.citationName", { text });
-    let shown = `[${text}]`;
-    if (isMissing) {
-      label = t("essay.missingCitationName", { name: label });
-      shown = `${shown} · ${t("essay.noLongerInZotero")}`;
-    }
-    chip.setAttribute("aria-label", label);
-    chip.setAttribute("data-missing", String(isMissing));
+    const shown = `[${text}]`;
+    chip.setAttribute("aria-label", t("essay.citationName", { text }));
     chip.setAttribute("data-selected", String(marker === selectedMarker));
     chip.disabled = citation === undefined || busy;
     if (chip.textContent !== shown) {
@@ -58,7 +51,7 @@ function paintChips(
 }
 
 const CITATION_CHIP =
-  "inline-block min-h-citation max-w-full cursor-pointer wrap-anywhere rounded-control bg-primary/15 px-1.5 align-baseline font-semibold text-foreground data-[missing=true]:bg-field/70 data-[missing=true]:text-muted data-[selected=true]:outline-2 data-[selected=true]:outline-primary data-[selected=true]:outline-offset-1";
+  "inline-block min-h-citation max-w-full cursor-pointer wrap-anywhere rounded-control bg-primary/15 px-1.5 align-baseline font-semibold text-foreground data-[selected=true]:outline-2 data-[selected=true]:outline-primary data-[selected=true]:outline-offset-1";
 
 function proseContent(prose: string, citations: readonly Citation[]): DocumentFragment {
   const content = document.createDocumentFragment();
@@ -85,7 +78,6 @@ function ParagraphField({
   selectedMarker,
   busy,
   fieldRef,
-  onCaret,
   onText,
   onCitation,
 }: {
@@ -94,7 +86,6 @@ function ParagraphField({
   readonly selectedMarker: string | undefined;
   readonly busy: boolean;
   readonly fieldRef: RefObject<HTMLDivElement | null>;
-  readonly onCaret: (offset: number) => void;
   readonly onText: (text: string) => void;
   readonly onCitation: (marker: string, chip: HTMLButtonElement) => void;
 }): JSX.Element {
@@ -205,9 +196,7 @@ function ParagraphField({
     insertContent(range, proseContent(prose, citations));
   }
   function rememberCaret(event: SyntheticEvent<HTMLDivElement>): void {
-    const offset = paragraphCaret(event.currentTarget);
-    caretRef.current = offset;
-    onCaret(offset);
+    caretRef.current = paragraphCaret(event.currentTarget);
   }
   const activateCitation = useEffectEvent((event: MouseEvent): void => {
     if (event.target instanceof Element) {

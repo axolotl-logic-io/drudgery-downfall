@@ -83,7 +83,7 @@ function paragraphEditor(
     const { id, kind, parentId, name } = node;
     return [{ id, kind, parentId, name }];
   });
-  const common = { paragraphs, collections: content.collections, sections };
+  const common = { paragraphs, sections };
   if ("id" in target) {
     const node = byId.get(target.id);
     const index = paragraphs.findIndex(({ id }) => id === target.id);

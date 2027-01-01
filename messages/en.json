@@ -50,8 +50,7 @@
     "kinds": {
       "habit": "Repeatable",
       "task": "One-off",
-      "essay": "Essay",
-      "zotero-collection": "Zotero List"
+      "essay": "Essay"
     },
     "kindAndDays": "{kind} · {days}",
     "circle": "{item}: done on {done} of {of, plural, one {# {weekday}} other {# {weekday}s}}",
@@ -65,8 +64,7 @@
     },
     "aim": "Aim: {times, plural, one {once} other {#}} {period}",
     "total": {
-      "essay": "{count, plural, one {# word} other {# words}}",
-      "zotero-collection": "{count, plural, one {# reference} other {# references}}"
+      "essay": "{count, plural, one {# word} other {# words}}"
     },
     "tooNew": "Shown after {count} days",
     "doneOn": "Done on <day>{date}</day>",
@@ -190,29 +188,12 @@
       "both": "Both",
       "all": "All paragraphs"
     },
-    "cite": "Cite",
-    "citationPicker": "Find a citation",
-    "citationSearch": "Search author or title",
     "citation": "Citation",
     "citationName": "Citation: {text}",
-    "missingCitationName": "{name}, no longer in Zotero",
     "citationText": "Citation text",
-    "citationPreview": "({text})",
     "defaultCitationText": "Default: {text} · Clear to use the default",
     "citationLength": "Use one line of up to {max, number} characters.",
     "citationDone": "Done",
-    "openInZotero": "Open in Zotero",
-    "noLongerInZotero": "no longer in Zotero",
-    "replaceCitation": "Find a replacement",
-    "noCitationCollections": "To cite a work, first add a {kind}. On the goal’s page, select {button}, then select {kind}.",
-    "noMatchingReferences": "No references match.",
-    "noReferences": "To cite a work, add it to the collection in Zotero, then select {button} on its {kind}.",
-    "citationNeedsSync": "Sync the Zotero List for default citation text.",
-    "referenceUnavailable": "A reference changed while you were writing. Remove its citation, then save again.",
-    "buriedMatches": "{count, plural, one {1 buried reference matches} other {# buried references match}}",
-    "buriedReferences": "{count, plural, one {# buried reference} other {# buried references}}",
-    "showBuried": "Show",
-    "hideBuried": "Hide",
     "join": "Join with previous paragraph",
     "paragraphSaved": "Paragraph saved.",
     "paragraphLength": "Each paragraph can hold up to {max, number} characters.",
@@ -414,7 +395,7 @@
     },
     "invited": "Invited, not accepted yet",
     "you": "{name} (you)",
-    "intro": "Everyone here shares everything in this goal. Members can do everything the owner can, except create, sync or remove Zotero Lists, or change their settings. No one can remove the owner.",
+    "intro": "Everyone here shares everything in this goal. Members can do everything the owner can. No one can remove the owner.",
     "inviteLabel": "Invite someone",
     "emailLabel": "Invite by email",
     "emailHint": "They’ll get an email with a link to join. People without an account get one when you invite them.",
@@ -459,7 +440,6 @@
       "tasks": "{count, plural, one {# one-off task} other {# one-off tasks}}",
       "habits": "{count, plural, one {# repeatable task} other {# repeatable tasks}}",
       "essays": "{count, plural, one {# essay} other {# essays}}",
-      "lists": "{count, plural, one {# Zotero list} other {# Zotero lists}}",
       "none": "Nothing in it yet"
     },
     "whyMissing": "Write a why to keep this goal active.",
@@ -476,7 +456,7 @@
     "pin": "Pin {name}",
     "unpin": "Unpin {name}",
     "allPassages": {
-      "newPassage": "New essay or Zotero List",
+      "newPassage": "New essay",
       "made": "Created {passage}."
     },
     "adder": {
@@ -485,27 +465,13 @@
       "already": "{checkedOff, select, true {“{text}” is already checked off.} other {“{text}” is already here.}}"
     },
     "newPassage": {
-      "title": "New essay or Zotero List",
+      "title": "New essay",
       "close": "Close",
       "create": "Create",
       "creating": "Creating…",
-      "failed": "It couldn’t be created. Try again.",
-      "hints": {
-        "essay": "Outline sections and write paragraphs.",
-        "zotero-collection": "Works Cited entries from one of your Zotero collections."
-      },
-      "tiles": {
-        "essay": "An outline and prose",
-        "zotero-collection": "Works Cited from your library"
-      },
-      "titleOf": "New {kind}",
-      "steps": "Steps",
-      "details": "Details",
-      "kindLegend": "What to add",
-      "next": "Next",
-      "back": "Back",
+      "failed": "The essay couldn’t be created. Try again.",
       "cancel": "Cancel",
-      "loadingZotero": "Opening Zotero setup…"
+      "hint": "Outline sections and write paragraphs."
     },
     "why": {
       "title": "Why this goal",
@@ -520,7 +486,7 @@
     }
   },
   "goalContents": {
-    "writing": "Essays and Zotero Lists",
+    "writing": "Essays",
     "empty": "Nothing is waiting here. To add something, select a button above."
   },
   "goalHistory": {
@@ -693,12 +659,10 @@
     "unsnoozeItems": "Unsnooze {count, plural, one {# item} other {# items}}",
     "forToday": "{count, number} for today",
     "work": {
-      "essay": "Write",
-      "zotero-collection": "Read"
+      "essay": "Write"
     },
     "open": {
-      "essay": "Write in {name}",
-      "zotero-collection": "Read from {name}"
+      "essay": "Write in {name}"
     }
   },
   "invitationEmail": {
@@ -783,7 +747,6 @@
     }
   },
   "passages": {
-    "closeSettings": "Close settings",
     "save": "Save",
     "saved": "Settings saved.",
     "removed": "Removed.",
@@ -818,10 +781,9 @@
     "kinds": {
       "habit": "Repeatable",
       "task": "One-off",
-      "essay": "Essay",
-      "zotero-collection": "Zotero List"
+      "essay": "Essay"
     },
-    "nameTaken": "{goal} already has an essay or Zotero List named {passage}.",
+    "nameTaken": "{goal} already has an essay named {passage}.",
     "newTaskNumber": {
       "plain": "In {name} it becomes task #{number, number}.",
       "recurring": "In {name} it gets the number #{number, number}. Its checkmarks and streak come with it.",
@@ -1280,122 +1242,6 @@
     "minutes": "{minutes, plural, one {# minute} other {# minutes}}",
     "wholeHours": "{minutes, plural, one {# minute} other {# minutes}} ({hours, plural, one {# hour} other {# hours}})"
   },
-  "zotero": {
-    "setup": {
-      "title": "Create a Zotero List",
-      "steps": {
-        "connect": "Connect",
-        "connected": "Connected",
-        "connectedAs": "as {username}",
-        "disconnect": "Disconnect",
-        "collection": "Collection",
-        "count": "{count, plural, one {# work} other {# works}}",
-        "checkmarks": "Checkmarks",
-        "optional": "optional"
-      },
-      "connect": "Connect Zotero",
-      "notConfigured": "This site isn’t set up to connect to Zotero yet.",
-      "connectHint": "Zotero asks you to approve access to your personal library, then sends you back to this dialog.",
-      "disconnectConfirm": {
-        "title": "Disconnect Zotero?",
-        "description": "Drudgery's Downfall stops reaching your Zotero library. Your Zotero Lists stay, and show their last sync until you connect again.",
-        "confirm": "Disconnect",
-        "cancel": "Cancel"
-      },
-      "disconnectFailed": "Zotero couldn’t be disconnected. Try again.",
-      "reconnectFirst": "Zotero couldn’t be disconnected, because its saved access can’t be read any more. Connect Zotero again, then disconnect it.",
-      "connectUnsent": "Zotero couldn’t be connected. Try again.",
-      "connectedNow": "Zotero is connected.",
-      "connectUnavailable": "Zotero didn’t answer just now, so it couldn’t be connected. Try again in a few minutes.",
-      "connectFailed": "Zotero couldn’t be connected. If you declined, nothing changed. Try again.",
-      "noLibrary": "Zotero couldn’t be connected, because the access that you approved doesn’t include your personal library. Connect Zotero again, and leave library access on when Zotero asks.",
-      "keyKept": "Zotero is disconnected, but its key may still work, because Zotero didn’t confirm that it was revoked.",
-      "earlierKeyKept": "Your earlier Zotero key may still work, because Zotero didn’t confirm that it was revoked.",
-      "checkKeys": "Check your keys on Zotero’s site",
-      "requestEnded": "Your request to connect Zotero expired or was already used. Open your goal, then connect Zotero again.",
-      "connectFault": "Zotero couldn’t be connected, because something went wrong in Drudgery's Downfall. Open your goal, then connect Zotero again.",
-      "signedOut": "You were signed out before Zotero was connected, so sign in, then connect Zotero again from your goal.",
-      "collection": "Collection",
-      "collectionHint": "The Zotero List shows the works directly in this collection. Works only in its subcollections stay out.",
-      "noCollections": "To create a Zotero List, first add a collection to your library in Zotero.",
-      "collectionsProblems": {
-        "too-many": "Your Zotero library has more than {max, number} collections, which is too many to show here.",
-        "unavailable": "Zotero didn’t return your collections just now. Try again in a few minutes."
-      },
-      "chooseCollection": "Choose a collection.",
-      "importProblems": {
-        "access-ended": "Zotero no longer gives Drudgery's Downfall access to your library. Connect Zotero again, then choose a collection.",
-        "collection-missing": "This collection is no longer in your Zotero library. Choose another collection.",
-        "zotero-unavailable": "Zotero didn’t answer just now, so the Zotero List wasn’t created. Try again in a few minutes.",
-        "zotero-busy": "Zotero is limiting requests just now, so the Zotero List wasn’t created. Try again in a few minutes.",
-        "collection-too-large": "This collection is too large to sync, because it has more than {max, number} items. Choose a smaller collection."
-      },
-      "checkable": "Checkable",
-      "checkableHint": "Each reference gets a checkmark. Checkmarks stay in Drudgery's Downfall: they don’t change your Zotero library.",
-      "shared": "Everyone in this goal can see this list’s references and checkmarks, and mark them. Only you can sync the list or change its settings.",
-      "create": "Create and sync",
-      "creating": "Creating and syncing…"
-    },
-    "problems": {
-      "access-ended": "Zotero no longer gives Drudgery's Downfall access to this library. Connect Zotero again, then sync.",
-      "collection-missing": "This collection is no longer in your Zotero library. You can keep the list as it is, or remove it.",
-      "other-account": "Zotero is connected to a different account than this list’s. Connect the account the collection is in, then sync.",
-      "zotero-unavailable": "Zotero didn’t answer just now. Your references are kept. Try syncing again in a few minutes.",
-      "zotero-busy": "Zotero is limiting requests just now. Your references are kept. Wait a few minutes, then sync again.",
-      "collection-too-large": "This collection is too large to sync, because it has more than {max, number} items. Your references are kept. Take some items out of the collection in Zotero, then sync again.",
-      "site-fault": "Drudgery's Downfall couldn’t finish the sync. Your references are kept. Try syncing again in a few minutes."
-    },
-    "unavailable": {
-      "access-ended": "Drudgery's Downfall can’t reach this collection because Zotero access ended.",
-      "collection-missing": "Drudgery's Downfall can’t reach this collection because it is no longer in the Zotero library.",
-      "other-account": "Drudgery's Downfall can’t reach this collection because Zotero is connected to a different account."
-    },
-    "list": {
-      "sync": "Sync",
-      "syncing": "Syncing…",
-      "lastSynced": "Last synced",
-      "syncFailed": "The sync couldn’t be started. Your references are kept. Try again.",
-      "alreadySyncing": "This list is syncing already. Wait for that sync to finish.",
-      "failed": "The last sync failed.",
-      "askOwner": "Ask the list’s owner to sync it.",
-      "marksClosed": "This list no longer has checkmarks.",
-      "search": "Search references",
-      "noMatch": "No references match “{text}”.",
-      "empty": "To add references, add works to this collection in Zotero, then select {button} above.",
-      "emptyShared": "To add references, add works to this collection in Zotero, then ask the list’s owner to sync it.",
-      "openInZotero": "Open in Zotero",
-      "openInZoteroFor": "Open in Zotero: {entry}",
-      "check": "Checkmark for {entry}",
-      "changeFailed": "The change to the reference couldn’t be saved. Try again.",
-      "referenceGone": "This list’s references changed, so your change couldn’t be saved. The list now shows its current references.",
-      "actions": "Actions for {entry}",
-      "bury": "Bury",
-      "unbury": "Unbury",
-      "buried": "Buried",
-      "count": "{count, plural, one {# reference} other {# references}}"
-    },
-    "filters": {
-      "hideChecked": "Hide checked",
-      "clear": "Show checked",
-      "hidden": "Checked references hidden: {hidden, number} of {total, number}.",
-      "noMatch": "Every matching reference is checked."
-    },
-    "settings": {
-      "name": "Name",
-      "nameHint": "The list takes its collection’s name until you give it another one.",
-      "collection": "Collection: {name}",
-      "remove": "Remove Zotero List",
-      "removeConfirm": {
-        "title": "Remove this Zotero List?",
-        "description": "The list, its references and their checkmarks leave this goal. Your Zotero library stays as it is. This can’t be undone.",
-        "confirm": "Remove",
-        "cancel": "Cancel"
-      },
-      "removed": "Zotero List removed.",
-      "unavailable": "This Zotero List is no longer available.",
-      "title": "Zotero List settings"
-    }
-  },
   "habitWords": {
     "task": "Task",
     "taskCount": "{count, plural, one {# repeatable task} other {# repeatable tasks}}",
@@ -1495,8 +1341,7 @@
     "until": {
       "habit": "you’ve done it",
       "task": "you check it off",
-      "essay": "you write in it that day",
-      "zotero-collection": "you mark a reference that day"
+      "essay": "you write in it that day"
     },
     "timeAdded": "Added one time.",
     "timeTaken": "Took back one time.",

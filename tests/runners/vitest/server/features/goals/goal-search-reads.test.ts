@@ -18,7 +18,6 @@ import {
   startingPassages,
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { bookBib, zoteroGoal } from "#tests/shared/zotero/zotero-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
@@ -90,12 +89,9 @@ describe("search across a user's goals", () => {
     ]);
   });
 
-  test("searches the names of essays and Zotero Lists, not what they hold", async () => {
+  test("searches the names of essays, not what they hold", async () => {
     const owner = await testUser();
-    const { goalId, passageId } = await zoteroGoal(owner, {
-      collection: "Reading",
-      items: [{ bib: bookBib("Austen, Jane", "Orchard") }],
-    });
+    const { id: goalId } = await testData(owner).goal();
     const essay = await testEssay(owner.id, goalId, "Reading notes");
     savedParagraph(
       await saveParagraph(owner.id, essay, {
@@ -107,7 +103,6 @@ describe("search across a user's goals", () => {
     const search = await searchGoals(owner.id, "reading");
 
     expect(search.passages).toMatchObject([
-      { passage: { id: passageId, type: "zotero-collection" }, matches: [] },
       { passage: { id: essay.essayId, type: "essay" }, matches: [] },
     ]);
     await expect(searchGoals(owner.id, "orchard")).resolves.toStrictEqual(NOTHING_FOUND);

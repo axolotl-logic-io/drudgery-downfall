@@ -5,7 +5,6 @@ import { THESIS_HABITS } from "#storybook/shared/habits.ts";
 import { LIFE, THESIS } from "#storybook/shared/passages.ts";
 import { MEMBER_ID, OWNER_ID, SHARED_PEOPLE } from "#storybook/shared/people.ts";
 import { sitePage } from "#storybook/shared/site-page.tsx";
-import { SETUP } from "#storybook/shared/zotero.ts";
 import { t } from "#tests/shared/site-text.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
 import { goalOverviewBreadcrumb } from "@/web/features/goals/goal-overview-breadcrumb.tsx";
@@ -21,7 +20,6 @@ const CONTENTS: Extract<GoalPageSection, { kind: "contents" }> = {
   folio: THESIS_PASSAGES,
   habits: THESIS_HABITS,
   moveGoals: [THESIS, LIFE],
-  zoteroSetup: undefined,
 };
 
 const MEMBERS: GoalPageSection = { kind: "members", people: SHARED_PEOPLE };
@@ -37,7 +35,6 @@ const meta = preview.meta({
     viewer: OWNER_ID,
     goal: THESIS_GOAL,
     section: CONTENTS,
-    zoteroOutcome: undefined,
   },
 });
 
@@ -62,11 +59,6 @@ export const Empty = meta.story({
 export const Joined = meta.story({
   decorators: [overviewPage(JOINED_GOAL)],
   args: { viewer: MEMBER_ID, goal: JOINED_GOAL },
-});
-
-export const ZoteroSetup = meta.story({
-  decorators: [overviewPage(THESIS_GOAL)],
-  args: { section: { ...CONTENTS, zoteroSetup: SETUP }, zoteroOutcome: "connected" },
 });
 
 export const Members = meta.story({

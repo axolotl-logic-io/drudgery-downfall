@@ -50,17 +50,6 @@ interface SampleEssay {
   readonly sections: readonly SampleSection[];
 }
 
-interface SampleReading {
-  readonly collection: string;
-  readonly days: readonly number[];
-  readonly books: readonly {
-    readonly author: string;
-    readonly title: string;
-    /** It was read on the last possible day that is at least this old. */
-    readonly read?: number;
-  }[];
-}
-
 interface SampleGoal {
   readonly name: string;
   readonly motivation: string;
@@ -76,15 +65,6 @@ interface SampleGoal {
   readonly habits: readonly SampleHabit[];
   readonly tasks?: readonly SampleTask[];
   readonly essays?: readonly SampleEssay[];
-  readonly reading?: SampleReading;
 }
 
-export type {
-  Phases,
-  SampleEssay,
-  SampleGoal,
-  SampleHabit,
-  SamplePerson,
-  SampleReading,
-  SampleTask,
-};
+export type { Phases, SampleEssay, SampleGoal, SampleHabit, SamplePerson, SampleTask };

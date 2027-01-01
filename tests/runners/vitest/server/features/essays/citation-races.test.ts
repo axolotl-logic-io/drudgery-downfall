@@ -1,4 +1,3 @@
-import { eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import {
   lockEssay,
@@ -6,16 +5,13 @@ import {
   writeInTurn,
 } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import {
-  lockGoal,
   writeOnceRemoved,
   writeWhileHeld,
 } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { removeFromGoal } from "@/server/features/goals/membership-writes.ts";
-import { essayCitations } from "@/server/shared/db/tables/essays.ts";
-import { zoteroPassages, zoteroReferences } from "@/server/shared/db/tables/zotero.ts";
 import { citationMarker } from "@/shared/features/essays/citation-marker.ts";
-import { essayWithReferences, storedCitation } from "./citation-test-kit.ts";
+import { storedCitation } from "./citation-test-kit.ts";
 
 async function citedEssay(): Promise<
   Awaited<ReturnType<typeof sharedEssay>> & { readonly citation: string }
@@ -61,8 +57,6 @@ describe("a citation that changes while a save waits", () => {
             text: "Lee 12",
             ownText: "Lee 12",
             defaultText: "Lee",
-            referenceId: null,
-            href: null,
             entry: [{ text: "Floods", italic: true }],
           },
         ],
@@ -71,92 +65,6 @@ describe("a citation that changes while a save waits", () => {
       savedBy: null,
       savedAt: expect.any(Date),
     });
-  });
-
-  test("is copied as a sync left it", async () => {
-    const { owner, address, citation } = await citedEssay();
-
-    await expect(
-      writeWhileHeld(
-        async (tx, startWrites) => {
-          await lockGoal(tx, address.goalId);
-          await startWrites();
-          await tx
-            .update(essayCitations)
-            .set({ defaultText: "Lee and Park" })
-            .where(eq(essayCitations.id, citation));
-        },
-        () =>
-          saveParagraph(owner.id, address, {
-            place: { kind: "end" },
-            text: `Roads flooded again. ${citationMarker(citation)}`,
-          }),
-      ),
-    ).resolves.toMatchObject([{ value: { current: { citations: [{ text: "Lee and Park" }] } } }]);
-  });
-});
-
-describe("a picked reference that changes while a save waits", () => {
-  test("is cited as a sync left it", async () => {
-    const { owner, address, austen } = await essayWithReferences();
-    const id = crypto.randomUUID();
-
-    await expect(
-      writeWhileHeld(
-        async (tx, startWrites) => {
-          await lockGoal(tx, address.goalId);
-          await startWrites();
-          await tx
-            .update(zoteroReferences)
-            .set({ defaultCitationText: "Austen and Lee" })
-            .where(eq(zoteroReferences.id, austen.id));
-        },
-        () =>
-          saveParagraph(owner.id, address, {
-            place: { kind: "end" },
-            text: `Water rose. ${citationMarker(id)}`,
-            citations: [{ id, referenceId: austen.id, ownText: null }],
-          }),
-      ),
-    ).resolves.toMatchObject([{ value: { current: { citations: [{ text: "Austen and Lee" }] } } }]);
-  });
-
-  test("doesn't block a move that holds its passage", async () => {
-    const { owner, address, austen, morrison } = await essayWithReferences();
-    const picked = [austen, morrison].map(({ id: referenceId }) => ({
-      id: crypto.randomUUID(),
-      referenceId,
-      ownText: null,
-    }));
-
-    await expect(
-      writeWhileHeld(
-        async (tx, startWrites) => {
-          await tx
-            .select()
-            .from(zoteroPassages)
-            .where(eq(zoteroPassages.goalId, address.goalId))
-            .for("no key update");
-          await startWrites();
-          await tx
-            .update(zoteroReferences)
-            .set({ position: sql`${zoteroReferences.position} + 1` })
-            .where(eq(zoteroReferences.goalId, address.goalId));
-        },
-        () =>
-          saveParagraph(owner.id, address, {
-            place: { kind: "end" },
-            text: picked.map(({ id }) => citationMarker(id)).join(" "),
-            citations: picked,
-          }),
-      ),
-    ).resolves.toMatchObject([
-      {
-        value: {
-          current: { citations: [{ text: "Austen" }, { text: "Morrison" }] },
-        },
-      },
-    ]);
   });
 });
 

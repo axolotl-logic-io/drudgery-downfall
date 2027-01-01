@@ -147,7 +147,6 @@ function PinnedGoalCard({
           const columns = mergeClasses("min-w-0", shown.length === 1 && "col-span-full");
           switch (content.kind) {
             case "essay":
-            case "zotero":
               return (
                 <div key={passage.id} className={mergeClasses(columns, "px-3 py-2 text-sm")}>
                   <Link

@@ -11,14 +11,12 @@ import {
   readPassages,
 } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { bookBib, zoteroGoal, zoteroPassageOf } from "#tests/shared/zotero/zotero-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import { addEssay, moveEssay } from "@/server/features/essays/essay-settings-writes.ts";
 import { changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
-import { moveZoteroPassage } from "@/server/features/zotero/zotero-passage-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
@@ -140,32 +138,5 @@ describe("moving an essay to another goal", () => {
       ),
     ).resolves.toMatchObject([{ value: { kind: "saved" } }, { value: { kind: "missing" } }]);
     await expect(lastIn(owner, destination.id)).resolves.toBe(essay.essayId);
-  });
-});
-
-describe("moving a Zotero List to another goal", () => {
-  test("takes its references along, but only to a goal of its owner", async () => {
-    const owner = await testUser();
-    const friend = await testUser();
-    const zotero = await zoteroGoal(owner, { items: [{ bib: bookBib("Austen, Jane", "Emma") }] });
-    const { goalId, passageId } = zotero;
-    const own = await testData(owner).goal("Garden");
-    const joined = await testData(friend).goal("Shared shelf");
-    await addMember(friend, joined.id, owner);
-    const { references } = await zoteroPassageOf(owner, zotero);
-    function moveTo({ id: destination }: Goal): ReturnType<typeof moveZoteroPassage> {
-      return moveZoteroPassage(owner.id, { goalId, passageId, destination });
-    }
-
-    await expect(moveTo(joined)).resolves.toStrictEqual({ kind: "missing" });
-    await expect(
-      moveEssay(owner.id, { goalId, essayId: passageId }, own.id),
-    ).resolves.toStrictEqual({ kind: "missing" });
-    await expect(moveTo(own)).resolves.toStrictEqual({ kind: "saved" });
-
-    const moved = await zoteroPassageOf(owner, { ...zotero, goalId: own.id });
-
-    expect(references).toHaveLength(1);
-    expect(moved.references).toStrictEqual(references);
   });
 });

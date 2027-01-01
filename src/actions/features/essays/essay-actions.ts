@@ -46,7 +46,6 @@ const PARAGRAPH_REASONS = {
   conflict: "outdated",
   missing: "missing",
   invalid: "invalid-text",
-  "reference-unavailable": "unavailable",
 } as const;
 
 const ADDRESS = z.object({ goalId: GOAL_ID, essayId: PASSAGE_ID });

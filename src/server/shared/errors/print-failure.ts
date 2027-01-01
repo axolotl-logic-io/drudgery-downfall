@@ -27,7 +27,7 @@ function describeError(error: unknown, depth: number): Readonly<Record<string, u
   };
 }
 
-type FailureLabel = "app-error" | "email-error" | "tracking-error" | "zotero-error";
+type FailureLabel = "app-error" | "email-error" | "tracking-error";
 
 // This only writes to the console. The database client and the tracking writes
 // use it, because saving their failures would need the database again.

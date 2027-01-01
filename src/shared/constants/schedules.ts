@@ -11,7 +11,6 @@ const FIRST_DAYS: Readonly<Record<(typeof PASSAGE_KINDS)[number], readonly numbe
   habit: EVERY_DAY,
   task: NO_DAYS,
   essay: NO_DAYS,
-  "zotero-collection": NO_DAYS,
 };
 
 const FIRST_AIM = { times: 1, cadence: "daily" } as const;

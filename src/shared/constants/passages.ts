@@ -2,7 +2,7 @@
 // rename one.
 const LIST_PASSAGE_KINDS = ["habit", "task"] as const;
 
-const PASSAGE_KINDS = [...LIST_PASSAGE_KINDS, "zotero-collection", "essay"] as const;
+const PASSAGE_KINDS = [...LIST_PASSAGE_KINDS, "essay"] as const;
 
 // The kinds that the database can hold. The site shows only the kinds above, and
 // a later release must delete the rows of the others.

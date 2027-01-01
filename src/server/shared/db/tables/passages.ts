@@ -46,7 +46,7 @@ const passages = snakeCase.table(
     type: text({ enum: STORED_PASSAGE_KINDS }).$type<(typeof PASSAGE_KINDS)[number]>().notNull(),
     essayWordGoal: integer(),
     version: integer().notNull().default(0),
-    // The weekdays of an essay or a Zotero list. Items in a list have their own.
+    // The weekdays of an essay. Items in a list have their own.
     days: integer()
       .array()
       .notNull()

@@ -1,9 +1,5 @@
 import { z } from "zod";
-import {
-  CITATION_CHANGE,
-  type Citation,
-  type CitationCollection,
-} from "@/domain/features/essays/citation.ts";
+import { CITATION_CHANGE, type Citation } from "@/domain/features/essays/citation.ts";
 import {
   NODE_ID,
   NODE_PLACE,
@@ -45,7 +41,6 @@ interface ParagraphEditorView {
   readonly sectionId: NodeId | null;
   readonly sections: readonly OutlineNode[];
   readonly canJoin: boolean;
-  readonly collections: readonly CitationCollection[];
 }
 
 interface ParagraphConflict {
@@ -64,7 +59,7 @@ type ParagraphResult =
       readonly next: NodeId | undefined;
     }
   | ParagraphConflict
-  | { readonly kind: "missing" | "invalid" | "reference-unavailable" };
+  | { readonly kind: "missing" | "invalid" };
 
 type ParagraphAnswer = ParagraphResult | ActionProblem;
 

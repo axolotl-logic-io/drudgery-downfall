@@ -21,7 +21,6 @@ interface GoalToReview {
   readonly tasks: number;
   readonly habits: number;
   readonly essays: number;
-  readonly lists: number;
 }
 
 export type { GoalChoice, GoalToReview };

@@ -1,14 +1,10 @@
 import { and, asc, desc, eq, getColumns, isNotNull, isNull, max, type SQL, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
-import type { CitationCollection } from "@/domain/features/essays/citation.ts";
 import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
-import {
-  citationCollectionsColumn,
-  type StoredCitation,
-} from "@/server/features/essays/citation-reads.ts";
+import type { StoredCitation } from "@/server/features/essays/citation-reads.ts";
 import {
   outlineNode,
   SHOWN_NODE_FIELDS,
@@ -37,7 +33,6 @@ interface EssayContent {
   readonly edited: readonly NodeId[];
   readonly days: readonly { readonly date: string; readonly total: number }[];
   readonly notes: readonly EssayNote[];
-  readonly collections: readonly CitationCollection[];
 }
 
 type EssayContentRow = Omit<EssayContent, "nodes"> & {
@@ -112,7 +107,7 @@ function daysColumn(today: SQL<string>): SQL<EssayContent["days"]> {
   );
 }
 
-function essayContentColumn(user: UserId, isCiting: boolean): SQL<EssayContentRow> {
+function essayContentColumn(user: UserId): SQL<EssayContentRow> {
   const today = dateInTimeZone(databaseInstant(), sql`${users.timeZone}`);
   return readObject({
     wordGoal: passages.essayWordGoal,
@@ -123,9 +118,6 @@ function essayContentColumn(user: UserId, isCiting: boolean): SQL<EssayContentRo
     edited: editedColumn(user),
     days: daysColumn(today),
     notes: NOTES,
-    collections: isCiting
-      ? citationCollectionsColumn(user)
-      : sql<readonly CitationCollection[]>`'[]'::json`,
   });
 }
 

@@ -1,7 +1,7 @@
 import { t } from "#tests/shared/site-text.ts";
 import { EVERY_DAY } from "@/shared/constants/schedules.ts";
 import type { SampleGoal } from "./sample-goal.ts";
-import { FLOOD_CHAPTER, FLOOD_READING, MAP_CHAPTER } from "./sample-thesis.ts";
+import { FLOOD_CHAPTER, MAP_CHAPTER } from "./sample-thesis.ts";
 
 const WEEKDAYS = [1, 2, 3, 4, 5];
 const WEEKEND = [6, 7];
@@ -115,7 +115,7 @@ const SPANISH: SampleGoal = {
   ],
 };
 
-/** A goal with essays and a Zotero list. */
+/** A goal with essays. */
 const THESIS: SampleGoal = {
   name: "Finish my thesis on river floods",
   motivation:
@@ -160,7 +160,6 @@ const THESIS: SampleGoal = {
     { text: "Send Chapter 2 to my adviser", days: [5], added: 1 },
   ],
   essays: [FLOOD_CHAPTER, MAP_CHAPTER],
-  reading: FLOOD_READING,
 };
 
 /** A goal that other people work toward too. */

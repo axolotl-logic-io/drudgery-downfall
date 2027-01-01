@@ -66,7 +66,7 @@ function InboxTaskRow({
   );
 }
 
-/** An essay or a Zotero list, which someone works on at its own page. */
+/** An essay, which someone works on at its own page. */
 function InboxPartRow({
   item: { id, kind, goal, passage },
   snooze,

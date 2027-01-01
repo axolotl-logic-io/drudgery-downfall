@@ -20,7 +20,12 @@ import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { keepReadToday, secondsToMidnight } from "@/server/shared/db/goal-read-cache.ts";
 import { goalStatusFor, isActiveFor } from "@/server/shared/db/goal-status-for.ts";
 import { checkedOffOnDate, dateInTimeZone } from "@/server/shared/db/goal-today.ts";
-import { goalOpenTo, passageOpenTo, taskOpenTo } from "@/server/shared/db/owner-scope.ts";
+import {
+  goalOpenTo,
+  isShownKind,
+  passageOpenTo,
+  taskOpenTo,
+} from "@/server/shared/db/owner-scope.ts";
 import { readWhen } from "@/server/shared/db/read-rows.ts";
 import { goalPins } from "@/server/shared/db/tables/goal-pins.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
@@ -96,7 +101,7 @@ const SHOWN_PASSAGE_IDS: SQL<PassageId[] | null> = readWhen(
       sql`unnest(${goalPins.shownPassageIds}) with ordinality as selected(id, position)`,
       eq(passages.id, sql`selected.id`),
     )
-    .where(eq(passages.goalId, goalPins.goalId))
+    .where(and(eq(passages.goalId, goalPins.goalId), isShownKind()))
     .orderBy(sql`selected.position`)
     .getSQL()}))`,
 );

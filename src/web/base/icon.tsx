@@ -70,9 +70,6 @@ const ICON_PATHS = {
     stroke: "M11 4C9 1 4 3 5 6c.5 1.5 4 2 5 3s1 2-1 3m-4 0c2 3 7 1 6-2-.5-1.5-4-2-5-3S5 5 7 4",
   },
   "list-essay": { stroke: "M10 3H6a3 3 0 0 0 0 6h1m0-6v10m3-10v10m0-10h3" },
-  "list-zotero-collection": {
-    stroke: "M3 2.5h7.5L13 5v8.5H3zM5.5 6.5h5M5.5 9h5M5.5 11.5h3",
-  },
   pin: {
     stroke: "M5.5 1.75h5l-.75 1.25v3.25L12 8.75V10H4V8.75l2.25-2.5V3zM8 10v4.25",
   },

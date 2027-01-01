@@ -10,10 +10,6 @@ import type { GoalPeople } from "@/domain/features/goals/membership.ts";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import type { ListPassageKind, Passage, PassageId } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
-import type {
-  ZoteroPassage,
-  ZoteroReferenceSummary,
-} from "@/domain/features/zotero/zotero-passage.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import {
   essayExport,
@@ -30,10 +26,8 @@ async function sectionAt(
   user: UserId,
   goalId: GoalId,
   section: GoalView["section"],
-  isCiting = false,
 ): Promise<GoalSection | undefined> {
-  const view = { section, citing: isCiting };
-  return (await readGoalPage(user, goalId, view))?.section;
+  return (await readGoalPage(user, goalId, { section }))?.section;
 }
 
 async function overviewOf(
@@ -50,9 +44,8 @@ async function overviewOf(
 async function essayAt(
   user: UserId,
   { goalId, essayId }: EssayAddress,
-  isCiting?: boolean,
 ): Promise<SectionOf<"essay"> | undefined> {
-  const section = await sectionAt(user, goalId, essayId, isCiting);
+  const section = await sectionAt(user, goalId, essayId);
   if (section?.kind !== "essay") {
     return undefined;
   }
@@ -135,33 +128,6 @@ async function listGoalPeople(user: UserId, goalId: GoalId): Promise<GoalPeople 
   return section.people;
 }
 
-async function readZoteroPassage(
-  user: UserId,
-  goalId: GoalId,
-  passageId: PassageId,
-): Promise<ZoteroPassage | undefined> {
-  const section = await sectionAt(user, goalId, passageId);
-  if (section?.kind !== "zotero") {
-    return undefined;
-  }
-  return section.zotero;
-}
-
-async function readGoalZoteroReferences(
-  user: UserId,
-  goalId: GoalId,
-): Promise<ReadonlyMap<PassageId, readonly ZoteroReferenceSummary[]>> {
-  const overview = await overviewOf(user, goalId);
-  return new Map(
-    overview?.folio.flatMap(({ passage, content }) => {
-      if (content.kind !== "zotero" || content.references.length === 0) {
-        return [];
-      }
-      return [[passage.id, content.references]];
-    }),
-  );
-}
-
 async function readEssayOutline(user: UserId, address: EssayAddress): Promise<EssayOutline> {
   const section = await essayAt(user, address);
   if (section === undefined) {
@@ -186,7 +152,7 @@ async function readParagraphEditor(
   address: EssayAddress,
   target: ParagraphTarget,
 ): Promise<ParagraphEditorView | undefined> {
-  const section = await essayAt(user, address, true);
+  const section = await essayAt(user, address);
   if (section === undefined) {
     return undefined;
   }
@@ -232,12 +198,10 @@ export {
   readEssayTools,
   readGoalPassage,
   readGoalTasks,
-  readGoalZoteroReferences,
   readMoveGoals,
   readParagraphEditor,
   readPassageSummaries,
   readPassages,
   readTasksNow,
-  readZoteroPassage,
   startingPassages,
 };

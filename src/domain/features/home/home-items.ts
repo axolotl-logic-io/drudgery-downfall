@@ -12,7 +12,7 @@ type HomeGoal = Row<typeof HOME_GOAL_FIELDS>;
 /** A habit, or a task that is open or was done in the last week. */
 type HomeTask = Row<typeof HOME_TASK_FIELDS>;
 
-/** An essay or a Zotero list. */
+/** An essay. */
 type HomePart = Row<typeof HOME_PART_FIELDS>;
 
 /** The days on which someone worked on an item. */

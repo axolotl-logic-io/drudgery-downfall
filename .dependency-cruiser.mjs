@@ -239,15 +239,10 @@ export default {
     {
       name: "storage-behind-features",
       comment:
-        "Routes, components, and actions use feature operations. Keep server/shared/, the Zotero API client, and the *-email.ts modules behind them.",
+        "Routes, components, and actions use feature operations. Keep server/shared/ and the *-email.ts modules behind them.",
       from: { path: "^src/(actions|app|web)/" },
       to: {
-        path: [
-          "^src/server/shared/",
-          "^src/server/features/zotero/api/",
-          "^src/server/features/.*-email[.]ts$",
-          STORAGE,
-        ],
+        path: ["^src/server/shared/", "^src/server/features/.*-email[.]ts$", STORAGE],
       },
     },
     {
@@ -257,7 +252,7 @@ export default {
       from: {
         path: "^src/(app|web)/",
         pathNot:
-          "^src/app/api/(zotero/callback|analytics|analytics/export|cli/.+|errors|schedules/usage-totals)/route[.]ts$",
+          "^src/app/api/(analytics|analytics/export|cli/.+|errors|schedules/usage-totals)/route[.]ts$",
       },
       to: {
         path: "^src/server/features/",

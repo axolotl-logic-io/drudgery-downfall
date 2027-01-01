@@ -58,7 +58,7 @@ The site doesn't save a tracking cookie or a visitor ID in the browser.
 
 ### Actions
 
-Each row has the action's name, the account ID, the time, how long it took, and the result: saved, refused, failed, or abandoned. A refused action also has a short reason code. Where they apply, a row has the goal ID and the ID of the part of the goal: the Repeatable or One-off collection, an essay, or a Zotero list.
+Each row has the action's name, the account ID, the time, how long it took, and the result: saved, refused, failed, or abandoned. A refused action also has a short reason code. Where they apply, a row has the goal ID and the ID of the part of the goal: the Repeatable or One-off collection, or an essay.
 
 Repeated essay autosaves share one row with a count.
 
@@ -66,12 +66,11 @@ Repeated essay autosaves share one row with a count.
 - **Feedback:** send feedback. The row never holds the text. See [Feedback](#feedback).
 - **Command line:** allow or cancel a sign-in, allow a sign-in with a code. What the command reads afterward is not recorded.
 - **Goals:** create, change the name or why, change status, choose goals on the review page, invite someone, answer an invitation, remove a member, pin, unpin, move a pin, choose which collections its card shows.
-- **Tasks:** add, quick add, edit, split, check off, undo a check-off, move, reorder, remove, undo a change, snooze, end all snoozes, mark a day of a repeatable task, change the day a one-off task was finished. An edit can also make a one-off task repeatable, or the reverse. Snoozing an essay or a Zotero list is recorded under the same name as snoozing a task.
+- **Tasks:** add, quick add, edit, split, check off, undo a check-off, move, reorder, remove, undo a change, snooze, end all snoozes, mark a day of a repeatable task, change the day a one-off task was finished. An edit can also make a one-off task repeatable, or the reverse. Snoozing an essay is recorded under the same name as snoozing a task.
 - **Essays:** create, change the name, word target, or days, move to another goal, change the outline, save a paragraph, save a note, remove an essay.
 - **Fights:** start, flee, undo fleeing.
 - **Timer:** start, stop.
 - **Home page:** pin, unpin, move a pin.
-- **Zotero:** connect, finish connecting, disconnect, add a list, change a list's settings or days, move a list to another goal, sync, mark a reference, bury a reference, move a reference, remove a list.
 - **Browser only:** quick add or another form closed, or its page left, with typed text that nobody saved. The text itself is not recorded. The goal ID is the one in the page's address.
 
 ### Page views
@@ -106,7 +105,7 @@ A browser error also has up to 20 steps that came before it: a page change, a re
 
 A server error also has the kind of failure and the errors that caused it. A database error has its code, its table, the database rule that it broke, and the query without the values in it.
 
-Some server errors have no account ID even when someone is signed in, because the code that failed doesn't know the account. A failed request to Zotero is one example.
+Some server errors have no account ID even when someone is signed in, because the code that failed doesn't know the account.
 
 The site doesn't save every error:
 
@@ -121,9 +120,9 @@ Each action, page view, page speed row, and error records which release of the s
 
 ## What the site never records
 
-- Task, essay, note, or feedback text, or the names of goals, essays, and Zotero lists.
+- Task, essay, note, or feedback text, or the names of goals and essays.
 - Names or email addresses.
-- Sign-in links, session tokens, or Zotero keys.
+- Sign-in links or session tokens.
 - IP addresses or locations. The rate limits keep a coded form of the network address for a short time, apart from this data.
 - Full page addresses, page titles, or the site that someone came from.
 

@@ -9,13 +9,13 @@ interface FinishedTask extends Pick<Task, "id" | "text"> {
   readonly finishedOn: LocalDate;
 }
 
-/** How much was written or marked on a day. */
+/** How much was written on a day. */
 interface DayTotal {
   readonly date: LocalDate;
   readonly total: string;
 }
 
-/** The words written in an essay each day, or the references marked in a Zotero List. */
+/** The words written in an essay each day. */
 interface WritingRecord {
   readonly passage: Passage;
   readonly days: readonly DayTotal[];

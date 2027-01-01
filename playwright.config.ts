@@ -60,11 +60,9 @@ const run = runSettings();
 
 const OWN_SERVER_LISTENING =
   /DRUDGERY_DOWNFALL_PLAYWRIGHT_ORIGIN=(?<drudgery_downfall_playwright_origin>https:\/\/localhost:\d+) NODE_EXTRA_CA_CERTS=(?<node_extra_ca_certs>[^\n]+)\n/u;
-const FAKE_ZOTERO_LISTENING =
-  /ZOTERO_API_ORIGIN=(?<zotero_api_origin>\S+) ZOTERO_OAUTH_ORIGIN=(?<zotero_oauth_origin>\S+)/u;
-function testWebServers(): NonNullable<PlaywrightTestConfig["webServer"]> {
+function testWebServer(): NonNullable<PlaywrightTestConfig["webServer"]> {
   const serverEmailEnvironment = emailFromAddressEnvironment(readEmailFromAddress());
-  const site = {
+  return {
     command: "bash scripts/test-env/start-playwright-site.sh",
     wait: { stdout: OWN_SERVER_LISTENING },
     stdout: "pipe",
@@ -75,18 +73,6 @@ function testWebServers(): NonNullable<PlaywrightTestConfig["webServer"]> {
     gracefulShutdown: { signal: "SIGTERM", timeout: SERVER_STOP_TIMEOUT_MS },
     env: serverEmailEnvironment,
   } as const;
-  return [
-    {
-      command:
-        "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/shared/zotero/serve-fake-zotero.ts",
-      wait: { stdout: FAKE_ZOTERO_LISTENING },
-      stdout: "pipe",
-      stderr: "pipe",
-      reuseExistingServer: false,
-      timeout: SERVER_START_TIMEOUT_MS,
-    },
-    site,
-  ];
 }
 
 export default defineConfig({
@@ -105,5 +91,5 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: testWebServers(),
+  webServer: testWebServer(),
 });

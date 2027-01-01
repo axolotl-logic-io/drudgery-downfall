@@ -6,7 +6,7 @@ import type { Transaction } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { isActiveFor } from "@/server/shared/db/goal-status-for.ts";
 import { dateInTimeZone } from "@/server/shared/db/goal-today.ts";
-import { goalOpenTo } from "@/server/shared/db/owner-scope.ts";
+import { goalOpenTo, passageOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { saveChange, type WriteResult } from "@/server/shared/db/save-change.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passageSnoozes } from "@/server/shared/db/tables/passage-snoozes.ts";
@@ -49,7 +49,7 @@ async function passageToday(
     .innerJoin(goals, eq(goals.id, passages.goalId))
     .innerJoin(users, eq(users.id, goals.userId))
     .where(
-      and(eq(passages.id, id), eq(passages.goalId, goalId), isActiveFor(user), goalOpenTo(user)),
+      and(eq(passages.id, id), eq(passages.goalId, goalId), isActiveFor(user), passageOpenTo(user)),
     )
     .for("key share", { of: passages });
   return passage?.today;

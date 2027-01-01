@@ -75,7 +75,6 @@ async function readGoalsToReview(user: UserId): Promise<readonly GoalToReview[]>
           tasks: countItems("task"),
           habits: countItems("habit"),
           essays: countPassages("essay"),
-          lists: countPassages("zotero-collection"),
         })
         .from(goals)
         .where(and(goalOpenTo(user), isActiveFor(user)))

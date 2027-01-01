@@ -26,12 +26,11 @@ const mergeClasses = extendTailwindMerge({
         "export-mono",
         "export-serif",
       ],
-      "inset-shadow": ["add-box", "collection-field", "outline-marked"],
+      "inset-shadow": ["add-box", "outline-marked"],
       leading: ["export-code", "timer-countdown", "timer-phase"],
       radius: ["action", "bar", "box", "control"],
       spacing: [
         "battle-log",
-        "bibliography",
         "citation",
         "combobox",
         "combobox-options",

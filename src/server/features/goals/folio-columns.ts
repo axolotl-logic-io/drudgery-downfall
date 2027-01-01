@@ -5,29 +5,18 @@ import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { NODE_FIELDS } from "@/server/features/essays/essay-nodes.ts";
 import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import { TASK_FIELDS } from "@/server/features/passages/task-reads.ts";
-import { REFERENCE_SUMMARY_FIELDS } from "@/server/features/zotero/zotero-passage-reads.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { checkedOffOnDate, dateInTimeZone } from "@/server/shared/db/goal-today.ts";
-import {
-  passageOpenTo,
-  taskOpenTo,
-  zoteroReferenceOpenTo,
-} from "@/server/shared/db/owner-scope.ts";
+import { passageOpenTo, taskOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { type Row, readObject, readRows } from "@/server/shared/db/read-rows.ts";
 import { outlineNodes } from "@/server/shared/db/tables/essays.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { zoteroReferences } from "@/server/shared/db/tables/zotero.ts";
 
 const FOLIO_NODE_FIELDS = {
   ...NODE_FIELDS,
   passageId: outlineNodes.essayId,
-} as const;
-
-const FOLIO_REFERENCE_FIELDS = {
-  ...REFERENCE_SUMMARY_FIELDS,
-  passageId: zoteroReferences.passageId,
 } as const;
 
 interface FolioRow {
@@ -35,7 +24,6 @@ interface FolioRow {
   readonly passages: readonly Row<typeof PASSAGE_FIELDS>[];
   readonly tasks: readonly (Task & Pick<typeof tasks.$inferSelect, "passageId">)[];
   readonly nodes: readonly Row<typeof FOLIO_NODE_FIELDS>[];
-  readonly references: readonly Row<typeof FOLIO_REFERENCE_FIELDS>[];
 }
 
 function passagesColumn(user: UserId): SQL<FolioRow["passages"]> {
@@ -79,15 +67,6 @@ function nodesColumn(user: UserId): SQL<FolioRow["nodes"]> {
   );
 }
 
-function referencesColumn(user: UserId): SQL<FolioRow["references"]> {
-  return readRows(FOLIO_REFERENCE_FIELDS, (select) =>
-    select
-      .from(zoteroReferences)
-      .where(and(eq(zoteroReferences.goalId, goals.id), zoteroReferenceOpenTo(user)))
-      .orderBy(zoteroReferences.position, zoteroReferences.id),
-  );
-}
-
 function folioColumn(user: UserId): SQL<FolioRow> {
   const today = dateInTimeZone(databaseInstant(), sql`${users.timeZone}`);
   return readObject({
@@ -95,7 +74,6 @@ function folioColumn(user: UserId): SQL<FolioRow> {
     passages: passagesColumn(user),
     tasks: tasksColumn(user, today),
     nodes: nodesColumn(user),
-    references: referencesColumn(user),
   });
 }
 

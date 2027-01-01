@@ -25,7 +25,6 @@ function withoutPassageId<T extends { readonly passageId: PassageId }>({
 
 function toFolio(goalId: GoalId, row: FolioRow): readonly PassageSummary[] {
   const tasksByPassage = byPassage(row.tasks);
-  const references = byPassage(row.references);
   const nodes = byPassage(row.nodes);
   function contentOf({ id, type }: Passage): PassageContent {
     const kind = CONTENT_OF[type];
@@ -35,11 +34,6 @@ function toFolio(goalId: GoalId, row: FolioRow): readonly PassageSummary[] {
         const essay = outlineSummary(outlineBranch(outlineChildren(outline), null));
         return { kind, essay };
       }
-      case "zotero":
-        return {
-          kind,
-          references: (references.get(id) ?? []).map(withoutPassageId),
-        };
       case "list":
         return {
           kind,

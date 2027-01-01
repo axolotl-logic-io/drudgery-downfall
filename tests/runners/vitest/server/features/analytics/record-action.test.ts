@@ -28,7 +28,7 @@ async function signedOutCounts(): Promise<Record<string, number>> {
   const rows = await getDb()
     .select()
     .from(usageTotals)
-    .where(and(eq(usageTotals.kind, "signed-out"), eq(usageTotals.name, "zotero.bury-reference")));
+    .where(and(eq(usageTotals.kind, "signed-out"), eq(usageTotals.name, "essay.save-note")));
   return Object.fromEntries(rows.map(({ period, count }) => [period, count]));
 }
 
@@ -112,7 +112,7 @@ describe(recordAction, () => {
     const before = await signedOutCounts();
 
     await expect(
-      recordAction("zotero.bury-reference", async () => {
+      recordAction("essay.save-note", async () => {
         await Promise.resolve();
         return redirect("/login");
       }),

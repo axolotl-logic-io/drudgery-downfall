@@ -24,7 +24,6 @@ function shownCollection({
       passages={[{ passage, href: goalPath(goalId), content: { kind: "list", contents } }]}
       habits={{ goal: { id: goalId, name: "Travel" }, today: "2026-11-24", habits: [] }}
       moveGoals={moveGoals}
-      newPassageZotero={undefined}
     />
   );
 }

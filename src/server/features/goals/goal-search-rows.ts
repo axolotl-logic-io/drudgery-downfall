@@ -18,7 +18,7 @@ import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { secondsToMidnight } from "@/server/shared/db/goal-read-cache.ts";
 import { goalStatusFor } from "@/server/shared/db/goal-status-for.ts";
 import { checkedOffOnDate, dateInTimeZone } from "@/server/shared/db/goal-today.ts";
-import { goalOpenTo } from "@/server/shared/db/owner-scope.ts";
+import { goalOpenTo, isShownKind } from "@/server/shared/db/owner-scope.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
@@ -113,6 +113,7 @@ async function readSearchRows(user: UserId, search: string): Promise<SearchRow[]
       passages,
       and(
         eq(passages.goalId, open.id),
+        isShownKind(),
         or(inArray(passages.type, LIST_PASSAGE_KIND.options), containsText(passages.name, search)),
       ),
     )

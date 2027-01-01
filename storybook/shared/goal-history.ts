@@ -1,12 +1,5 @@
 import { HABIT_RECORD } from "#storybook/shared/habits.ts";
-import {
-  CHAPTER_TWO,
-  DONE_TASK,
-  SOURCES,
-  TASKS,
-  THESIS,
-  TODAY,
-} from "#storybook/shared/passages.ts";
+import { CHAPTER_TWO, DONE_TASK, TASKS, THESIS, TODAY } from "#storybook/shared/passages.ts";
 import type { GoalHistory } from "@/domain/features/goals/goal-history.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
 
@@ -25,7 +18,6 @@ const HISTORY: GoalHistory = {
         { date: "2026-12-18", total: "150" },
       ],
     },
-    { passage: SOURCES, days: [{ date: "2026-12-11", total: "2" }] },
   ],
   finished: [
     { id: DONE_TASK.id, passageId: TASKS.id, text: DONE_TASK.text, finishedOn: "2026-12-17" },
