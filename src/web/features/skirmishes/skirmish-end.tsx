@@ -68,7 +68,7 @@ function EndFacts({ view, viewer }: SkirmishEndProps): JSX.Element {
           key={label}
         >
           <dt className="font-semibold text-muted">{label}</dt>
-          <dd>{value}</dd>
+          <dd className="text-balance">{value}</dd>
         </div>
       ))}
     </dl>
