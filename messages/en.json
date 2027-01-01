@@ -1032,7 +1032,6 @@
       "loot": "Loot",
       "gold": "Gold",
       "experience": "Experience",
-      "noPrize": "None",
       "youDealt": "You dealt",
       "damage": "{damage, number} damage",
       "totalGained": "Total Gained",

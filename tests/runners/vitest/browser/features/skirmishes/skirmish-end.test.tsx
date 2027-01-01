@@ -59,15 +59,12 @@ describe("the card that ends a fight", () => {
     ]);
   });
 
-  test("says that a won fight gave no loot to someone without a prize", async () => {
+  test("shows no loot for a won fight to someone who got no prize", async () => {
     await renderInSite(<SkirmishEndCard view={WON_VIEW} viewer={GUEST} />);
 
-    await expect.element(loot).toBeVisible();
-    expect(facts()).toEqual([
-      [t("skirmish.ended.gold"), t("skirmish.ended.noPrize")],
-      [t("skirmish.ended.experience"), t("skirmish.ended.noPrize")],
-      ...workFacts(GUEST),
-    ]);
+    await expect.element(page.getByRole(...named("region", t("skirmish.ended.won")))).toBeVisible();
+    await expect.element(loot).not.toBeInTheDocument();
+    expect(facts()).toEqual(workFacts(GUEST));
   });
 
   const endings: readonly {

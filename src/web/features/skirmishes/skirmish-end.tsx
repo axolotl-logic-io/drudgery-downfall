@@ -49,22 +49,21 @@ function LootItem({
 }: {
   readonly label: string;
   readonly icon: "coins" | "sparkle";
-  readonly amount: number | undefined;
+  readonly amount: number;
 }): JSX.Element {
-  const t = useTranslations();
   return (
     <div>
       <dt className="text-sm text-muted">{label}</dt>
       <dd className="flex items-center gap-1.5 font-heading text-2xl font-semibold tabular-nums">
         <Icon name={icon} tone="experience" />
-        {amount === undefined ? t("skirmish.ended.noPrize") : formatCount(amount)}
+        {formatCount(amount)}
       </dd>
     </div>
   );
 }
 
 /** What a won fight gave the reader. */
-function Loot({ prize }: Pick<SkirmishGains, "prize">): JSX.Element {
+function Loot({ prize }: { readonly prize: NonNullable<SkirmishGains["prize"]> }): JSX.Element {
   const t = useTranslations();
   return (
     <div className="flex flex-col gap-2 rounded-box border border-line-soft bg-muted-surface p-4">
@@ -72,12 +71,8 @@ function Loot({ prize }: Pick<SkirmishGains, "prize">): JSX.Element {
         {t("skirmish.ended.loot")}
       </Heading>
       <dl className="grid grid-cols-2 gap-4">
-        <LootItem amount={prize?.gold} icon="coins" label={t("skirmish.ended.gold")} />
-        <LootItem
-          amount={prize?.experience}
-          icon="sparkle"
-          label={t("skirmish.ended.experience")}
-        />
+        <LootItem amount={prize.gold} icon="coins" label={t("skirmish.ended.gold")} />
+        <LootItem amount={prize.experience} icon="sparkle" label={t("skirmish.ended.experience")} />
       </dl>
     </div>
   );
@@ -149,6 +144,7 @@ function SkirmishEndCard({
   const t = useTranslations();
   const { view, viewer } = props;
   const { monster } = view;
+  const prize = viewer?.gains?.prize;
   const { heading, text } = endingOf(t, props);
   return (
     <Card
@@ -165,9 +161,7 @@ function SkirmishEndCard({
           {heading}
         </Heading>
         <p>{text}</p>
-        {view.outcome === "slaying" && viewer?.gains !== undefined && (
-          <Loot prize={viewer.gains.prize} />
-        )}
+        {view.outcome === "slaying" && prize !== undefined && <Loot prize={prize} />}
         <EndFacts {...props} />
         <div className="flex flex-wrap gap-2 empty:hidden">
           {children}
