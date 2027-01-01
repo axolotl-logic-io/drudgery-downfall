@@ -145,9 +145,11 @@ test.describe("the Fight page", () => {
     await logIn(page, account, "/fight");
 
     await expectFightTrail(page);
-    await expect(
-      page.getByRole(...named("region", t("skirmish.ended.won", { monster: GNOME.name }))),
-    ).toBeVisible();
+    const ending = page.getByRole(
+      ...named("region", t("skirmish.ended.won", { monster: GNOME.name })),
+    );
+    await expect(ending.getByText(t("fights.prize", { ...GNOME.prize }))).toBeVisible();
+    await expect(ending.getByRole("paragraph")).toHaveCount(0);
     await expect(
       page.getByRole(...named("link", t("fights.chooseMonsterFor", { mode: "live" }))),
     ).toBeVisible();

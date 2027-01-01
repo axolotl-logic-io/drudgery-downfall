@@ -66,7 +66,7 @@ function EndFacts({ view, own }: SkirmishEndProps): JSX.Element {
     );
   }
   return (
-    <dl className="grid grid-cols-fight-stats">
+    <dl className="grid grid-cols-fight-stats empty:hidden">
       {facts.map(([label, value]) => (
         <div
           className="col-span-full grid grid-cols-subgrid gap-x-5 border-t border-line-row py-2"
@@ -132,7 +132,7 @@ function SkirmishEndCard({
         <Heading className="text-primary" id="skirmish-end" size="page">
           {heading}
         </Heading>
-        <p>{text}</p>
+        {text !== undefined && <p>{text}</p>}
         <EndFacts {...props} />
         <div className="flex flex-wrap gap-2 empty:hidden">
           {children}

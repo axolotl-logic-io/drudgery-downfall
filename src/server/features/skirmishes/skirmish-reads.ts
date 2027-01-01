@@ -132,7 +132,6 @@ async function viewOf(record: SkirmishRecord): Promise<SkirmishView> {
     fighters: combatants.flatMap((each) => (each.isFighting ? [each.fighter] : [])),
     log: logOf(record, people, combatants),
     outcome: state.result?.outcome,
-    lastHitBy: state.lastHit && people.get(state.lastHit.userId),
     readAt: now.getTime(),
   };
 }

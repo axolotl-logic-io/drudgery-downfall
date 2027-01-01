@@ -60,7 +60,6 @@ interface SkirmishView {
   readonly fighters: readonly SkirmishFighter[];
   readonly log: readonly BattleLogLine[];
   readonly outcome: SkirmishOutcome | undefined;
-  readonly lastHitBy: NamedFighter | undefined;
   /** When the server worked this out, so a page can keep the newest. */
   readonly readAt: number;
 }
