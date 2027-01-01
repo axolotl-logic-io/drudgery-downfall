@@ -83,19 +83,6 @@ async function updateLockedGoal(
   return { kind: updated.length === 0 ? "missing" : "saved" };
 }
 
-function changeGoalDetails(user: UserId, id: GoalId, details: GoalDetails): Promise<WriteResult> {
-  const changed = { accounts: [user], goals: [id] };
-  return saveChange(
-    { name: "changeGoalDetails", user, changed },
-    async (tx): Promise<WriteResult> => {
-      if ((await lockGoals(tx, user, [id])) === undefined) {
-        return { kind: "missing" };
-      }
-      return await updateLockedGoal(tx, user, id, details);
-    },
-  );
-}
-
 type StoredChange = "missing" | "same" | "new";
 
 /** Gives a locked goal another stored status, if it had a different one. */
@@ -159,6 +146,42 @@ function changeGoalStatus(
       }
       if (status === "active" && !(await hasRoomForGoal(tx, user, id))) {
         return { kind: "limited" };
+      }
+      await saveEndedFights(tx, fighters);
+      return await setGoalStatus(tx, user, id, status);
+    },
+  );
+}
+
+/**
+ * Saves a goal's name and why, and a new status if the person chose one. Either
+ * everything is saved or nothing is. Only `changeGoalStatus` makes a goal
+ * active, because that has a limit.
+ */
+function changeGoalDetails(
+  user: UserId,
+  id: GoalId,
+  {
+    status,
+    ...details
+  }: GoalDetails & { readonly status?: Exclude<GoalStatus, "active"> | undefined },
+): Promise<WriteResult> {
+  const changed = { accounts: [user], goals: [id] };
+  return saveChange(
+    { name: "changeGoalDetails", user, changed },
+    async (tx): Promise<WriteResult> => {
+      const fighters = await lockGoals(
+        tx,
+        user,
+        [id],
+        status === undefined ? {} : { strength: "no key update" },
+      );
+      if (fighters === undefined) {
+        return { kind: "missing" };
+      }
+      const updated = await updateLockedGoal(tx, user, id, details);
+      if (status === undefined || updated.kind === "missing") {
+        return updated;
       }
       await saveEndedFights(tx, fighters);
       return await setGoalStatus(tx, user, id, status);

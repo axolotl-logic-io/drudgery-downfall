@@ -75,7 +75,6 @@
     "never": "Never",
     "everyTime": "Every time",
     "unscheduledKey": "Not one of its days",
-    "lineKey": "Rolling average. Up or Down compares the line’s end with its start",
     "note": "Circles show the last year. Averages and amounts cover the last 30 days, or the last three months for an aim by the month. Finished tasks stay for {days} days.",
     "noItems": "This widget shows how often you work on each item in your active goals."
   },
@@ -485,8 +484,8 @@
     "putBackNamed": "Put back {text}",
     "isBack": "{text} is back with your tasks to do.",
     "dayChanged": "{text} now shows as finished on {day}.",
-    "addTime": "Add one time",
-    "takeTime": "Take back one time",
+    "addTime": "Add 1",
+    "takeTime": "Remove 1",
     "square": "{habit}, {day}, {count, plural, =0 {not done} one {done # time} other {done # times}}",
     "save": "Save",
     "cancel": "Cancel",
@@ -509,6 +508,7 @@
     }
   },
   "goalStatus": {
+    "change": "Change status",
     "postpone": "Postpone",
     "complete": "Complete",
     "delete": "Retire",
@@ -595,7 +595,7 @@
         "shows": "Your fight, or how the last one ended"
       },
       "consistency": {
-        "name": "Consistency Monitor",
+        "name": "Goal Monitor",
         "type": "Streaks",
         "shows": "How often you work on each item, and on which days"
       },
@@ -615,9 +615,7 @@
   },
   "inbox": {
     "empty": "Your Menu is empty.",
-    "habits": "Repeatable tasks",
-    "habitsOn": "Repeatable tasks, where today is {day}",
-    "habitsKey": "A number shows how many times that day. A dot is a day you didn’t choose. Select an earlier day to add a time or take one back.",
+    "habitsKey": "A number shows how many times that day. A dot is a day you didn’t choose. Select a day to add 1 or remove 1.",
     "snooze": "Snooze until tomorrow",
     "snoozeTask": "Snooze “{text}” until tomorrow",
     "snoozed": "Snoozed “{text}” until tomorrow.",
@@ -626,7 +624,6 @@
     "failed": "The change to your Menu couldn’t be saved. Try again.",
     "unavailable": "That can’t be snoozed. It may have been removed, or its goal may not be active.",
     "unsnoozeItems": "Unsnooze {count, plural, one {# item} other {# items}}",
-    "forToday": "{count, number} for today",
     "work": {
       "essay": "Write"
     },
@@ -760,7 +757,6 @@
       "habit": "It becomes repeatable, so you can do it again and again.",
       "task": "It becomes one-off, so you check it off once. Its streak ends, and you can’t undo this.{finished, select, true { You’ve met its aim, so it counts as finished.} other {}}"
     },
-    "endStreak": "End streak and save",
     "turned": {
       "habit": "This is a repeatable task now.",
       "task": "This is a one-off task now."
@@ -1263,7 +1259,7 @@
   "schedule": {
     "heading": "Schedule",
     "possibleDays": "Possible days",
-    "workDays": "Days to work on it",
+    "menuDays": "Days in your Menu",
     "aimField": "How often you’re aiming for",
     "aimHeading": "Aim",
     "times": "Number of times",

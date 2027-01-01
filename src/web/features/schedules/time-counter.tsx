@@ -54,7 +54,6 @@ function TimeCounter({
         variant="cell"
         className={STEP_BUTTON}
         aria-label={t("schedule.addTime", { text })}
-        data-add-time={true}
         onClick={(): void => {
           onChange(true);
         }}

@@ -26,7 +26,6 @@ interface KindChange {
   readonly kind: "habit" | "task";
   /** What happens to a saved task that gets this kind. */
   readonly hint?: string | undefined;
-  readonly submitLabel?: string | undefined;
 }
 
 /** One-off is first, because a new task is one-off unless someone chooses otherwise. */
@@ -78,7 +77,6 @@ function TaskFormDialog({
   const [schedule, setSchedule] = useState(defaultSchedule);
   const { frame, busy: saving, close, submitted, save } = useSavingDialog({ initiallyOpen });
   const busy = blocked || saving;
-  const chosenChange = kind === firstKind ? undefined : kindChange;
   function chooseKind(next: PassageKind): void {
     setKind(next);
     setSchedule(next === firstKind ? defaultSchedule : scheduleAs(next, schedule));
@@ -154,7 +152,9 @@ function TaskFormDialog({
               disabled={busy}
               onChoose={chooseKind}
             />
-            <FieldHint aria-live="polite">{chosenChange?.hint}</FieldHint>
+            <FieldHint aria-live="polite">
+              {kind === firstKind ? undefined : kindChange?.hint}
+            </FieldHint>
           </div>
         )}
         <ScheduleFields kind={kind} schedule={schedule} onChange={setSchedule} disabled={busy} />
@@ -162,7 +162,7 @@ function TaskFormDialog({
         <DialogActions>
           <DialogCancel disabled={saving}>{cancelLabel}</DialogCancel>
           <Button busy={busy} type="submit">
-            {chosenChange?.submitLabel ?? submitLabel}
+            {submitLabel}
           </Button>
         </DialogActions>
       </form>

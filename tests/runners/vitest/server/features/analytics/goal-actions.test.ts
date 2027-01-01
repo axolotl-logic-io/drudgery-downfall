@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
+import { formOf } from "#tests/runners/vitest/server/shared/form-test-kit.ts";
 import { redirectOf } from "#tests/runners/vitest/server/shared/navigation-test-kit.ts";
 import {
   MARKED,
@@ -14,6 +15,7 @@ import {
 } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { addInvitee } from "#tests/shared/stored-members-test-kit.ts";
 import { testAddress, testUser } from "#tests/shared/test-database/user-test-kit.ts";
+import { changeGoalAction } from "@/actions/features/goals/change-goal-action.ts";
 import { changeGoalStatusAction } from "@/actions/features/goals/goal-actions.ts";
 import {
   answerInvitationAction,
@@ -28,6 +30,12 @@ const CHANGES: readonly Case[] = [
     does: "changing the name and why",
     action: "goal.change",
     run: ({ goalId }) => change(goalId, MARKED),
+  },
+  {
+    does: "changing the status with the name and why",
+    action: "goal.change-status",
+    run: ({ goalId }) =>
+      changeGoalAction(formOf({ goalId, name: MARKED, motivation: MARKED, status: "postponed" })),
   },
   {
     does: "changing the status",

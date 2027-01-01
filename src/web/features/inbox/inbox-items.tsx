@@ -12,12 +12,7 @@ import {
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
 import type { ItemId } from "@/domain/features/home/home-items.ts";
 import type { InboxChange, InboxItem, SnoozeChange } from "@/domain/features/inbox/inbox-item.ts";
-import {
-  awakeItems,
-  dueItems,
-  inKeptOrder,
-  withInboxChange,
-} from "@/rules/features/inbox/inbox.ts";
+import { awakeItems, inKeptOrder, withInboxChange } from "@/rules/features/inbox/inbox.ts";
 import { Button } from "@/web/base/button.tsx";
 import { Icon } from "@/web/base/icon.tsx";
 import { InboxContext, mainControl, useInboxItems } from "@/web/features/inbox/inbox-context.ts";
@@ -66,8 +61,8 @@ function InboxItems({
   return <InboxContext value={{ items: shown, showChange, unsnoozeAll }}>{children}</InboxContext>;
 }
 
-/** How many items are for today and not done, and a button that brings the snoozed ones back. */
-function InboxCount(): JSX.Element {
+/** A button that counts the snoozed items and brings them back. */
+function UnsnoozeButton(): JSX.Element {
   const t = useTranslations();
   const { items, unsnoozeAll } = useInboxItems();
   const focusNext = useNextFocus();
@@ -78,14 +73,11 @@ function InboxCount(): JSX.Element {
     unsnoozeAll();
   }
   return (
-    <span className="flex flex-wrap items-center justify-end gap-x-3">
-      <span>{t("inbox.forToday", { count: dueItems(items).length })}</span>
-      <Button variant="link" size="sm" className="px-0" disabled={count === 0} onClick={unsnooze}>
-        <Icon name="unsnooze" size="choice" className="max-small-phone:hidden" />
-        {t("inbox.unsnoozeItems", { count })}
-      </Button>
-    </span>
+    <Button variant="link" size="sm" className="px-0" disabled={count === 0} onClick={unsnooze}>
+      <Icon name="unsnooze" size="choice" className="max-small-phone:hidden" />
+      {t("inbox.unsnoozeItems", { count })}
+    </Button>
   );
 }
 
-export { InboxCount, InboxItems };
+export { InboxItems, UnsnoozeButton };

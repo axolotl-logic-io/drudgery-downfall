@@ -103,12 +103,9 @@ describe("the Inbox on Home", () => {
     await expect.element(page.getByRole("alert")).toHaveTextContent(t("inbox.failed"));
   });
 
-  test("only a habit shows how close it is to its aim, and each item links to its goal", async () => {
+  test("a one-off task links to its goal", async () => {
     await renderInSite(homeInbox(TWO_AWAKE));
-    const count = t("schedule.count.daily", { times: 0, aim: 1 });
 
-    await expect.element(row(SKETCH).getByText(count)).toBeVisible();
-    await expect.element(row(FERN.text).getByText(count)).not.toBeInTheDocument();
     await expect
       .element(row(FERN.text).getByRole(...named("link", STREAK_GOAL.name)))
       .toHaveAttribute("href", goalPath(STREAK_GOAL.id));
