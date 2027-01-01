@@ -139,7 +139,6 @@ function QuickAdd({
     dialog = (
       <StepDialog
         {...frame}
-        noticeBelow={true}
         label={t("quickAdd.steps")}
         steps={[t("quickAdd.text"), t("passages.fields.goal"), t("passages.fields.collection")]}
         current={QUICK_ADD_STEPS.indexOf(step)}

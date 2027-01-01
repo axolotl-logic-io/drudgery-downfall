@@ -34,7 +34,6 @@ function willFieldHandleEscape(target: EventTarget | null): boolean {
 function FormDialog({
   title,
   sheet,
-  noticeBelow,
   width,
   description,
   closeLabel,
@@ -50,7 +49,6 @@ function FormDialog({
 }: {
   title: string;
   sheet?: boolean;
-  noticeBelow?: boolean | undefined;
   width?: ComponentProps<typeof DialogSurface>["width"];
   description?: string;
   closeLabel: string;
@@ -105,7 +103,6 @@ function FormDialog({
             />
           }
           sheet={sheet}
-          noticeBelow={noticeBelow}
           width={width}
           onFocusCapture={revealFocusedControl}
           initialFocus={initialFocus}

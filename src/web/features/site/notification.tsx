@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import {
+  Fragment,
   type JSX,
   type ReactNode,
   useCallback,
@@ -26,6 +27,7 @@ import {
 import { usePanelLocation } from "@/web/shared/use-panel-location.ts";
 
 interface Entry extends NotificationOptions {
+  readonly number: number;
   readonly owner: string;
   readonly message: ReactNode;
   readonly opener: Element | null;
@@ -40,7 +42,7 @@ interface Visit {
 
 const PAGE_BAR =
   "fixed inset-x-3 bottom-notification-bottom z-(--z-notification) mx-auto max-w-lg max-sm:[:root:has([data-essay-dock])_&]:bottom-paragraph-bottom";
-const MODAL_BAR = "absolute inset-x-0 bottom-0 z-(--z-dock) mx-auto max-w-lg";
+const MODAL_BAR = "mx-auto max-w-lg";
 const DIALOG = "[role=dialog], [role=alertdialog], dialog";
 
 function NotificationProvider({ children }: { readonly children: ReactNode }): JSX.Element {
@@ -60,24 +62,32 @@ function NotificationProvider({ children }: { readonly children: ReactNode }): J
     if (element === null) {
       return undefined;
     }
+    const isInDialog = element.closest("[data-surface=dialog]") !== null;
     targetsRef.current = [...targetsRef.current, element];
     setTarget(element);
     return (): void => {
       const under = targetsRef.current[targetsRef.current.indexOf(element) - 1];
       setVisit((current) => {
-        if (current.target === element) {
-          return { ...current, target: under };
+        if (current.target !== element) {
+          return current;
         }
-        return current;
+        // A dialog's problem closes with it. News, such as an Undo, stays open.
+        if (isInDialog && current.entry?.error === true) {
+          return { id: current.id, location: current.location };
+        }
+        return { ...current, target: under };
       });
       targetsRef.current = targetsRef.current.filter((item) => item !== element);
       setTarget(targetsRef.current.at(-1));
     };
   }, []);
+  const publishedRef = useRef(0);
   const publish = useCallback<Publish>(
     (owner, message, options) => {
       const opener = document.activeElement;
       const origin = targetsRef.current.at(-1);
+      publishedRef.current += 1;
+      const number = publishedRef.current;
       setVisit((current) => {
         const isEmpty = message === undefined || message === null || message === "";
         if (current.id !== id && (isEmpty || options?.error !== true)) {
@@ -95,7 +105,7 @@ function NotificationProvider({ children }: { readonly children: ReactNode }): J
             : opener;
         return {
           ...current,
-          entry: { ...options, owner, message, opener: anchor },
+          entry: { ...options, number, owner, message, opener: anchor },
           target: origin,
         };
       });
@@ -167,6 +177,8 @@ function NotificationProvider({ children }: { readonly children: ReactNode }): J
     }
   }
 
+  // The new key makes a screen reader read out the same message again.
+  const message = entry && <Fragment key={entry.number}>{entry.message}</Fragment>;
   const position = target === undefined ? PAGE_BAR : MODAL_BAR;
   const bar = (
     <div className={mergeClasses("pointer-events-none", position)} data-notification="">
@@ -193,7 +205,7 @@ function NotificationProvider({ children }: { readonly children: ReactNode }): J
           )
         }
       >
-        {entry?.message}
+        {message}
       </FormStatus>
     </div>
   );
