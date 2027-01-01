@@ -68,17 +68,17 @@ describe("rows inside a row", () => {
       .select(TASK_FIELDS)
       .from(tasks)
       .where(inGoal)
-      .orderBy(tasks.position);
+      .orderBy(tasks.taskNumber);
 
     const [read] = await getDb()
       .select({
         built: readRows(TASK_FIELDS, (select) =>
-          select.from(tasks).where(inGoal).orderBy(tasks.position),
+          select.from(tasks).where(inGoal).orderBy(tasks.taskNumber),
         ),
         written: readRowsSql(
           TASK_FIELDS,
           (columns) =>
-            sql`select ${columns} from ${tasks} where ${inGoal} order by ${tasks.position}`,
+            sql`select ${columns} from ${tasks} where ${inGoal} order by ${tasks.taskNumber}`,
         ),
       })
       .from(goals)
