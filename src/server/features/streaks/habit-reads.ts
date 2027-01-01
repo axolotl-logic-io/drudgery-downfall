@@ -26,22 +26,21 @@ function habitsColumn(user: UserId): SQL<readonly HabitRow[]> {
   );
 }
 
-/** Lists the days that the goal's page shows, and counts the streak before them. */
+/** Lists the days that the goal's page shows. */
 function recentHabits(rows: readonly HabitRow[], today: LocalDate): readonly HabitRecord[] {
   return rows.map(({ since, checkOffs, ...habit }) => ({
     habit,
     since,
-    ...recentCheckOffs(habit, checkOffs, today, STREAK_TABLE_DAYS),
+    days: recentCheckOffs(habit.cadence, checkOffs, today, STREAK_TABLE_DAYS),
   }));
 }
 
-/** Lists every day, so there is no streak before them. */
+/** Lists every day. */
 function wholeHabits(rows: readonly HabitRow[]): readonly HabitRecord[] {
   return rows.map(({ since, checkOffs, ...habit }) => ({
     habit,
     since,
     days: checkOffs,
-    earlier: { before: checkOffs[0]?.date ?? since, length: 0 },
   }));
 }
 

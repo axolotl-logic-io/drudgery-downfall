@@ -8,15 +8,8 @@ interface HabitRecord {
   readonly habit: Task;
   /** The day that it became a habit. */
   readonly since: LocalDate;
-  /** Its check-offs since `earlier.before`, oldest first. */
+  /** The days to show on which it was done, oldest first. */
   readonly days: readonly CheckOffDay[];
-  readonly earlier: EarlierStreak;
-}
-
-/** The part of a streak that ended just before the listed check-offs. */
-interface EarlierStreak {
-  readonly before: LocalDate;
-  readonly length: number;
 }
 
 interface HabitGoal {
@@ -25,4 +18,4 @@ interface HabitGoal {
   readonly habits: readonly HabitRecord[];
 }
 
-export type { EarlierStreak, HabitGoal, HabitRecord };
+export type { HabitGoal, HabitRecord };

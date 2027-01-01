@@ -169,7 +169,7 @@ describe("the read of a goal's page", () => {
     await expect(readGoalPage(outsider.id, full.goalId, view)).resolves.toBeUndefined();
   });
 
-  test("has each habit's last days and the streak before them, as Home has them", async () => {
+  test("has each habit's last days, as Home has them", async () => {
     const { owner, goal, stretch } = await morningTasks();
     await addedAt(goal, daysFromNow(-DAYS_KEPT_UP));
     await checkOffAt(
@@ -193,7 +193,6 @@ describe("the read of a goal's page", () => {
           date: localDate(daysFromNow(index + 1 - STREAK_TABLE_DAYS), "UTC"),
           times: 1,
         })),
-        earlier: { length: DAYS_KEPT_UP + 1 - STREAK_TABLE_DAYS },
       },
     ]);
     await expect(readHabitGoals(owner.id)).resolves.toStrictEqual([habits]);

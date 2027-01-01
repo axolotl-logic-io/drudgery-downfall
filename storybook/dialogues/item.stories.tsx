@@ -35,7 +35,7 @@ export const MoveTask = meta.story({
   play: opensDialog(t("taskWords.move.title"), click("button", t("itemPage.move"))),
 });
 
-/** The task's number, its streak and its record go along. */
+/** The task's number and its record go along. */
 export const MoveRepeatableTask = meta.story({
   decorators: [itemPage(HABIT)],
   args: { section: itemSection(HABITS, HABIT) },

@@ -15,7 +15,6 @@ const HABIT_RECORD: HabitRecord = {
     { date: "2026-12-16", times: 1 },
     { date: "2026-12-18", times: 1 },
   ],
-  earlier: { before: SINCE, length: 0 },
 };
 
 const THESIS_HABITS: HabitGoal = {

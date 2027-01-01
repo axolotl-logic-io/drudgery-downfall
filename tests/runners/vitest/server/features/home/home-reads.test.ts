@@ -15,7 +15,7 @@ async function dailyGoal(owner: User, name: string): Promise<void> {
 }
 
 describe("the read of what only Home shows", () => {
-  test("has only the Menu at first, and then the user's pins and streaks", async () => {
+  test("has only the Menu at first, and then the user's pins and habits", async () => {
     const user = await testUser();
 
     await expect(readHome(user.id)).resolves.toMatchObject({
