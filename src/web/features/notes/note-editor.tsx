@@ -16,6 +16,7 @@ import { useAction } from "@/web/shared/use-action.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
 
 const NOTE_ROWS = 3;
+const NOTE_FIELD = ["note"];
 
 function NoteEditor({
   onSave,
@@ -33,7 +34,10 @@ function NoteEditor({
   const [text, setText] = useState(initial);
   const [problem, setProblem] = useState<ShownProblem | undefined>();
   const [newer, setNewer] = useState<string | undefined>();
-  const { busy: saving, start } = useAction(t("essay.notes.failed"), { onProblem: setProblem });
+  const { busy: saving, start } = useAction(t("essay.notes.failed"), {
+    fields: NOTE_FIELD,
+    onProblem: setProblem,
+  });
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const focusNext = useNextFocus(!saving);
   useEffect(() => {
@@ -50,6 +54,7 @@ function NoteEditor({
         if (result.kind === "problem" && result.latest !== undefined) {
           setNewer(result.latest);
           focusNext(() => fieldRef.current);
+          return { ...result, field: "note" };
         }
         return result;
       },

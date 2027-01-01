@@ -9,7 +9,6 @@ import type {
   SavedPassageChange,
   TaskChange,
 } from "@/domain/features/passages/task.ts";
-import type { ShownProblem } from "@/domain/shared/action-result.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import { type ActionNotice, useAction } from "@/web/shared/use-action.ts";
 
@@ -17,6 +16,7 @@ interface ChangeShown {
   readonly show?: (() => void) | undefined;
   /** Says that the change was saved, beside an Undo button if it can be undone. */
   readonly status?: string | undefined;
+  /** Does nothing. The Inbox still names it. */
   readonly formProblem?: ((problem: string) => void) | undefined;
   readonly onSaved?: ((saved: SavedPassageChange) => void) | undefined;
 }
@@ -61,15 +61,10 @@ function usePassageChangeAction(): PassageChangeAction {
     [send, undone],
   );
   const run = useCallback<PassageChangeAction["run"]>(
-    (request, { show, status, formProblem, onSaved } = {}) =>
+    (request, { show, status, onSaved } = {}) =>
       send(() => changeTaskAction(request), {
         show,
         onSaved,
-        onProblem:
-          formProblem &&
-          (({ text }: ShownProblem): void => {
-            formProblem(text);
-          }),
         notice: (saved: SavedPassageChange): ActionNotice | undefined =>
           status === undefined ? undefined : noticeOf(status, saved),
       }),

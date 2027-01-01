@@ -12,18 +12,24 @@ import { Alert } from "@/web/base/form-message.tsx";
 import { useFieldIds } from "@/web/base/use-field-ids.ts";
 import { useAction } from "@/web/shared/use-action.ts";
 
+const CODE_FIELD = ["code"];
+
 function FindSkirmish(): JSX.Element {
   const t = useTranslations();
   const headingId = useId();
   const [problem, setProblem] = useState<ShownProblem | undefined>(undefined);
-  const { start, busy } = useAction(t("skirmish.findFailed"), { onProblem: setProblem });
+  const { start, busy, clearNotice } = useAction(t("skirmish.findFailed"), {
+    fields: CODE_FIELD,
+    onProblem: setProblem,
+  });
   const hint = t("skirmish.joinWithCodeHint");
   const { hintId, errorId, wiring } = useFieldIds({ hint, error: problem?.text });
   function submit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
     const code = String(new FormData(event.currentTarget).get("code"));
     if (code.trim() === "") {
-      setProblem({ kind: "problem", text: t("skirmish.codeMissing") });
+      clearNotice();
+      setProblem({ kind: "problem", text: t("skirmish.codeMissing"), field: "code" });
       return;
     }
     start(() => findSkirmishAction({ code }));

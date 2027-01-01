@@ -3,10 +3,12 @@ import type { SavedAction, ShownProblem } from "@/domain/shared/action-result.ts
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import {
   type ActionOutcome,
+  type FieldProblems,
   type Send,
   type UseAction,
   useAction,
 } from "@/web/shared/use-action.ts";
+import { useNotification } from "@/web/shared/use-notification.ts";
 
 interface FormDialogOptions {
   readonly initiallyOpen?: boolean;
@@ -25,37 +27,26 @@ interface FormDialogControl {
   };
   readonly busy: boolean;
   readonly close: () => void;
-  readonly problem: ShownProblem | undefined;
-  readonly refuse: (text: string, field?: string) => void;
-  readonly clearProblem: () => void;
   /** Answers the submitted form, or nothing while the dialog is busy. */
   readonly submitted: (event: SubmitEvent<HTMLFormElement>) => HTMLFormElement | undefined;
 }
 
-type ShowProblem = (problem: ShownProblem | undefined) => void;
+const NO_FIELDS: readonly string[] = [];
 
 function useDialogControl(
   isSending: boolean,
-  [problem, showProblem]: readonly [ShownProblem | undefined, ShowProblem],
   { initiallyOpen = false, blocked = false, onOpen }: FormDialogOptions,
 ): FormDialogControl {
   const [open, setOpen] = useState(initiallyOpen);
   const busy = isSending || blocked;
-  function clearProblem(): void {
-    showProblem(undefined);
-  }
   function onOpenChange(shouldOpen: boolean): void {
     if (shouldOpen) {
-      clearProblem();
       onOpen?.();
     }
     setOpen(shouldOpen);
   }
   function close(): void {
     setOpen(false);
-  }
-  function refuse(text: string, field?: string): void {
-    showProblem({ kind: "problem", text, ...(field !== undefined && { field }) });
   }
   function submitted(event: SubmitEvent<HTMLFormElement>): HTMLFormElement | undefined {
     event.preventDefault();
@@ -65,29 +56,41 @@ function useDialogControl(
     frame: { open, onOpenChange, closeDisabled: busy },
     busy,
     close,
-    problem,
-    refuse,
-    clearProblem,
     submitted,
   };
 }
 
+interface FormDialog extends FormDialogControl, Pick<UseAction, "run" | "start"> {
+  readonly sending: boolean;
+  /** The problem with one of the form's `fields`. */
+  readonly problem: ShownProblem | undefined;
+  /** Shows a problem that the form found before it sent anything. */
+  readonly refuse: (text: string, field: string) => void;
+}
+
 /**
- * Runs a dialog whose form sends a Server Action. It shows a problem in the
- * dialog, and closes the dialog once the action saves. `failed` says that the
- * action got no answer. `run` and `start` work as they do in `useAction`, and an
- * outcome's `onSaved` and `onProblem` add to what the dialog does.
+ * Runs a dialog whose form sends a Server Action, and closes the dialog once the
+ * action saves. `failed` says that the action got no answer. `fields` names the
+ * fields that show their own problem, which comes back as `problem`. Any other
+ * problem becomes a notification in the dialog. `run` and `start` work as they
+ * do in `useAction`, and an outcome's `onSaved` and `onProblem` add to what the
+ * dialog does.
  */
 function useFormDialog(
   failed: string,
-  { onOpen, ...options }: FormDialogOptions = {},
-): FormDialogControl & Pick<UseAction, "run" | "start"> & { readonly sending: boolean } {
-  const problemState = useState<ShownProblem | undefined>();
-  const [, showProblem] = problemState;
-  const action = useAction(failed, { onProblem: showProblem });
-  const control = useDialogControl(action.busy, problemState, {
+  {
+    fields = NO_FIELDS,
+    onOpen,
+    ...options
+  }: FormDialogOptions & Partial<Pick<FieldProblems, "fields">> = {},
+): FormDialog {
+  const [problem, showProblem] = useState<ShownProblem | undefined>();
+  const notify = useNotification();
+  const action = useAction(failed, { fields, onProblem: showProblem });
+  const control = useDialogControl(action.busy, {
     ...options,
     onOpen: (): void => {
+      showProblem(undefined);
       action.clearNotice();
       onOpen?.();
     },
@@ -114,21 +117,28 @@ function useFormDialog(
   ): void {
     reportAsyncEventFailure(hasSaved(send, outcome));
   }
-  return { ...control, sending: action.busy, run: hasSaved, start };
+  function refuse(text: string, field: string): void {
+    action.clearNotice();
+    if (fields.includes(field)) {
+      showProblem({ kind: "problem", text, field });
+    } else {
+      notify(text, { error: true });
+    }
+  }
+  return { ...control, sending: action.busy, problem, refuse, run: hasSaved, start };
 }
 
 /**
  * Runs a dialog whose form saves through something else, such as a passage's
- * changes. `save` sends them, and closes the dialog if they were saved.
+ * changes. `save` sends them, and closes the dialog if they were saved. What
+ * saves them also says what went wrong.
  */
 function useSavingDialog(options: FormDialogOptions = {}): FormDialogControl & {
   readonly save: (send: () => Promise<boolean>) => Promise<boolean>;
 } {
   const [isSaving, setIsSaving] = useState(false);
-  const problemState = useState<ShownProblem | undefined>();
-  const control = useDialogControl(isSaving, problemState, options);
+  const control = useDialogControl(isSaving, options);
   async function hasSaved(didSave: () => Promise<boolean>): Promise<boolean> {
-    control.clearProblem();
     setIsSaving(true);
     const isSaved = await didSave().finally(() => {
       setIsSaving(false);

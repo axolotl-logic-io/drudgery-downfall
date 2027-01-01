@@ -1,13 +1,10 @@
 import { type ChangeEvent, type RefObject, useRef, useState } from "react";
-import type { Refuse } from "@/web/features/passages/task-draft.ts";
 import type { ValidateText } from "@/web/features/passages/task-editor.ts";
 
 interface TaskText {
   readonly text: string;
   readonly invalid: string | undefined;
-  readonly problem: string | undefined;
-  readonly setProblem: Refuse;
-  readonly clearProblem: () => void;
+  readonly clearInvalid: () => void;
   readonly inputRef: RefObject<HTMLInputElement | null>;
   readonly write: (event: ChangeEvent<HTMLInputElement>) => void;
   readonly check: () => string | undefined;
@@ -17,15 +14,13 @@ interface TaskText {
 function useTaskText(validate: ValidateText, initial = ""): TaskText {
   const [text, setText] = useState(initial);
   const [invalid, setInvalid] = useState<string | undefined>();
-  const [problem, setProblem] = useState<string | undefined>();
   const inputRef = useRef<HTMLInputElement>(null);
-  function clearProblems(): void {
+  function clearInvalid(): void {
     setInvalid(undefined);
-    setProblem(undefined);
   }
   function write(event: ChangeEvent<HTMLInputElement>): void {
     setText(event.currentTarget.value);
-    clearProblems();
+    clearInvalid();
   }
   function check(): string | undefined {
     const checked = validate(text);
@@ -34,19 +29,17 @@ function useTaskText(validate: ValidateText, initial = ""): TaskText {
       inputRef.current?.focus();
       return undefined;
     }
-    clearProblems();
+    clearInvalid();
     return checked.text;
   }
   function reset(): void {
     setText(initial);
-    clearProblems();
+    clearInvalid();
   }
   return {
     text,
     invalid,
-    problem,
-    setProblem,
-    clearProblem: clearProblems,
+    clearInvalid,
     inputRef,
     write,
     check,

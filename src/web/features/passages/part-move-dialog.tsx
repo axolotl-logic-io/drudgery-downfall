@@ -9,7 +9,7 @@ import { Button } from "@/web/base/button.tsx";
 import { DialogActions, DialogCancel } from "@/web/base/dialog-actions.tsx";
 import { SelectField } from "@/web/base/field.tsx";
 import { FormDialog } from "@/web/base/form-dialog.tsx";
-import { Alert, EmptyText } from "@/web/base/form-message.tsx";
+import { EmptyText } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { goalOption } from "@/web/features/goals/goal-option.ts";
 import { announceOn } from "@/web/features/passages/arrival-note.ts";
@@ -32,7 +32,7 @@ function PartMoveDialog({
 } & Pick<EssaySettings, "destinations" | "goalName">): JSX.Element {
   const t = useTranslations();
   const [chosen, setChosen] = useState<string | undefined>();
-  const { frame, busy, sending, problem, submitted, start } = useFormDialog(t("partMove.failed"));
+  const { frame, busy, sending, submitted, start } = useFormDialog(t("partMove.failed"));
   const goal = destinations.find((each) => each.id === chosen) ?? destinations[0];
   function submit(event: SubmitEvent<HTMLFormElement>): void {
     if (submitted(event) !== undefined && goal !== undefined) {
@@ -68,7 +68,6 @@ function PartMoveDialog({
             options={destinations.map((each) => goalOption(t, each))}
           />
         )}
-        {problem !== undefined && <Alert>{problem.text}</Alert>}
         <DialogActions>
           <DialogCancel disabled={busy}>{t("partMove.cancel")}</DialogCancel>
           <Button type="submit" busy={sending} disabled={goal === undefined}>

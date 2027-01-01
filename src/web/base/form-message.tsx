@@ -166,4 +166,13 @@ function FormStatus({
   );
 }
 
-export { Alert, EmptyText, FormStatus, Notice };
+/** Tells a screen reader that the site is working. The busy button shows it to everyone else. */
+function BusyStatus({ children }: { readonly children: ReactNode }): JSX.Element {
+  return (
+    <p className="sr-only" role="status">
+      {children}
+    </p>
+  );
+}
+
+export { Alert, BusyStatus, EmptyText, FormStatus, Notice };

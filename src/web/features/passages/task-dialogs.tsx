@@ -7,7 +7,6 @@ import type { PassageData, TaskDialogChoice } from "@/web/features/passages/pass
 import { returnFocus } from "@/web/features/passages/return-focus.ts";
 import { SplitDialog } from "@/web/features/passages/split-dialog.tsx";
 import { TaskDialog } from "@/web/features/passages/task-dialog.tsx";
-import type { Refuse } from "@/web/features/passages/task-draft.ts";
 import type { PassageChanges } from "@/web/features/passages/use-passage-changes.ts";
 import type { TaskRuns } from "@/web/features/passages/use-task-runs.ts";
 
@@ -44,8 +43,8 @@ function TaskDialogs({
         {...closing}
         kind={passage.type}
         text={text}
-        onSplit={(texts: readonly string[], refuse: Refuse): Promise<boolean> =>
-          onSave({ kind: "split", id, texts: [...texts] }, refuse)
+        onSplit={(texts: readonly string[]): Promise<boolean> =>
+          onSave({ kind: "split", id, texts: [...texts] })
         }
       />
     );

@@ -65,4 +65,4 @@ async function openQuickAdd(inputs: Partial<QuickAddInputs> = {}): Promise<void>
 }
 
 export type { QuickAddInputs, QuickAddResult };
-export { HABITS_ID, OTHER_GOAL, openQuickAdd, TASKS_ID, UNDOABLE };
+export { HABITS_ID, OTHER_GOAL, openQuickAdd, quickAddHeader, TASKS_ID, UNDOABLE };

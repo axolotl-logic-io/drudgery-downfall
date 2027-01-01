@@ -17,13 +17,13 @@ interface SplitParts {
   readonly parts: readonly Part[];
   readonly change: (key: number, text: string) => void;
   readonly paste: (key: number, lines: readonly string[], after: string) => void;
-  readonly notAdded: number;
   readonly add: () => void;
   readonly remove: (key: number) => void;
   readonly check: () => readonly string[] | undefined;
 }
 
-function useSplitParts({ onWrite }: { readonly onWrite: () => void }): SplitParts {
+/** `onPaste` hears how many of the pasted lines had no room. */
+function useSplitParts(onPaste: (notAdded: number) => void): SplitParts {
   const t = useTranslations();
   const formRef = useRef<HTMLFormElement>(null);
   const nextKeyRef = useRef<number>(SPLIT_PARTS.min);
@@ -31,7 +31,6 @@ function useSplitParts({ onWrite }: { readonly onWrite: () => void }): SplitPart
   const [parts, setParts] = useState<readonly Part[]>(() =>
     Array.from({ length: SPLIT_PARTS.min }, (_, key) => ({ key, text: "" })),
   );
-  const [notAdded, setNotAdded] = useState(0);
   function focusPart(key: number | undefined, caret?: number): void {
     focusNext(() => {
       const field = formRef.current?.querySelector<HTMLInputElement>(`[data-part="${key}"]`);
@@ -47,7 +46,6 @@ function useSplitParts({ onWrite }: { readonly onWrite: () => void }): SplitPart
     return { key, text: partText };
   }
   function change(key: number, partText: string): void {
-    onWrite();
     setParts((current) =>
       current.map((part) => {
         if (part.key !== key) {
@@ -67,9 +65,8 @@ function useSplitParts({ onWrite }: { readonly onWrite: () => void }): SplitPart
     );
     const added = rest.map((line) => fresh(line));
     focusPart(added.at(-1)?.key ?? key, last.length);
-    onWrite();
     setParts([...parts.slice(0, index), { key, text: first }, ...added, ...later]);
-    setNotAdded(lines.length - fitting.length);
+    onPaste(lines.length - fitting.length);
   }
   function add(): void {
     const part = fresh("");
@@ -100,7 +97,7 @@ function useSplitParts({ onWrite }: { readonly onWrite: () => void }): SplitPart
     setParts(checked);
     return undefined;
   }
-  return { formRef, parts, change, paste, notAdded, add, remove, check };
+  return { formRef, parts, change, paste, add, remove, check };
 }
 
 export type { Part, SplitParts };

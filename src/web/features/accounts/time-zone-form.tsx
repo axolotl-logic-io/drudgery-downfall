@@ -9,7 +9,7 @@ import { Button } from "@/web/base/button.tsx";
 import { Alert } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { TimeZoneField } from "@/web/features/accounts/time-zone-field.tsx";
-import { formProblems } from "@/web/shared/form-problems.ts";
+import { fieldProblemOf, formProblemOf } from "@/web/shared/form-problems.ts";
 import { useFormAction } from "@/web/shared/use-form-action.ts";
 import { useNotification } from "@/web/shared/use-notification.ts";
 
@@ -27,8 +27,12 @@ function TimeZoneForm({
   readonly choices: readonly string[];
 }): JSX.Element {
   const t = useTranslations();
-  const { state, form, busy } = useFormAction(setTimeZoneAction, IDLE, () => saveFailed(t));
-  const { fieldProblem, formProblem } = formProblems(state);
+  const { state, form, busy, formProblem } = useFormAction(
+    setTimeZoneAction,
+    IDLE,
+    () => saveFailed(t),
+    formProblemOf,
+  );
   const notify = useNotification();
   const notifiedRef = useRef<FormState>(undefined);
   useEffect(() => {
@@ -42,7 +46,7 @@ function TimeZoneForm({
   }, [notify, busy, state, t]);
   return (
     <Stack as="form" {...form} gap={3}>
-      <TimeZoneField choices={choices} saved={saved} error={fieldProblem} />
+      <TimeZoneField choices={choices} saved={saved} error={fieldProblemOf(state)} />
       {formProblem !== undefined && <Alert>{formProblem}</Alert>}
       <div className="flex flex-wrap items-center gap-3">
         <Button busy={busy} type="submit">

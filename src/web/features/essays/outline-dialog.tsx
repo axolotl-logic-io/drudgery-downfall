@@ -15,14 +15,12 @@ import { Button } from "@/web/base/button.tsx";
 import { DialogActions, DialogCancel } from "@/web/base/dialog-actions.tsx";
 import { SelectField, TextField } from "@/web/base/field.tsx";
 import { FormDialog } from "@/web/base/form-dialog.tsx";
-import { Alert } from "@/web/base/form-message.tsx";
 import type { OutlineDialogMode } from "@/web/features/essays/outline-view.ts";
 
 function OutlineDialog({
   mode,
   nodes,
   busy,
-  problem,
   onClose,
   onSave,
   finalFocus,
@@ -30,7 +28,6 @@ function OutlineDialog({
   readonly mode: OutlineDialogMode;
   readonly nodes: readonly OutlineNode[];
   readonly busy: boolean;
-  readonly problem: string | undefined;
   readonly onClose: () => void;
   readonly onSave: (change: OutlineChange) => void;
   readonly finalFocus: () => boolean | undefined;
@@ -137,7 +134,6 @@ function OutlineDialog({
             ]}
           />
         )}
-        {problem !== undefined && <Alert>{problem}</Alert>}
         <DialogActions>
           <DialogCancel disabled={busy}>{t("essay.cancel")}</DialogCancel>
           <Button type="submit" busy={busy}>

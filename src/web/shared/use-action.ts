@@ -25,7 +25,7 @@ interface ActionOutcome<Saved extends SavedAction = SavedAction> {
   /** Shows the change before the site answers. */
   readonly show?: (() => void) | undefined;
   readonly onSaved?: ((saved: Saved) => void) | undefined;
-  /** Shows this problem here, in place of a notification or the hook's own `onProblem`. */
+  /** Takes a problem with one of the hook's `fields`, in place of the hook's own `onProblem`. */
   readonly onProblem?: ((problem: ShownProblem) => void) | undefined;
   /** Says that the change was saved, unless the person has started something newer. */
   readonly notice?: string | ActionNotice | ((saved: Saved) => string | ActionNotice | undefined);
@@ -70,16 +70,20 @@ function noticeOf<Saved extends SavedAction>(
   return typeof shown === "string" ? { message: shown } : shown;
 }
 
+interface FieldProblems {
+  /** The fields that have a place for their own problem. */
+  readonly fields: readonly string[];
+  /** Shows a problem beside its field. It gets `undefined` when a new action starts. */
+  readonly onProblem: (problem: ShownProblem | undefined) => void;
+}
+
 /**
  * Sends Server Actions from a component. `failed` says that an action got no
- * answer. `onProblem` shows a problem in the component, and gets `undefined`
- * when a new action starts. Without it, or once the person has left the page,
- * a problem becomes a notification.
+ * answer. A problem becomes a notification, so that it moves nothing on the
+ * page. A problem with one of the `fields` goes to `onProblem` instead, unless
+ * the person has left the page.
  */
-function useAction(
-  failed: string,
-  { onProblem }: { readonly onProblem?: (problem: ShownProblem | undefined) => void } = {},
-): UseAction {
+function useAction(failed: string, { fields, onProblem }: Partial<FieldProblems> = {}): UseAction {
   const t = useTranslations();
   const [busy, startSending] = useTransition();
   const notify = useNotification();
@@ -98,8 +102,14 @@ function useAction(
             resolve(false);
           });
           if (result.kind === "problem") {
+            const isAtField = result.field !== undefined && fields?.includes(result.field) === true;
             const tell = outcome.onProblem ?? onProblem;
-            if (tell !== undefined && visit !== undefined && visit === visitRef.current) {
+            if (
+              isAtField &&
+              tell !== undefined &&
+              visit !== undefined &&
+              visit === visitRef.current
+            ) {
               tell(result);
             } else {
               notify(result.text, { error: true });
@@ -122,7 +132,7 @@ function useAction(
           resolve(true);
         });
       }),
-    [failed, notify, onProblem, startAction, undoLabel, visitRef],
+    [failed, fields, notify, onProblem, startAction, undoLabel, visitRef],
   );
   const start = useCallback<UseAction["start"]>(
     (send, outcome) => {
@@ -136,5 +146,5 @@ function useAction(
   return { busy, run, start, clearNotice };
 }
 
-export type { ActionNotice, ActionOutcome, Send, UseAction };
+export type { ActionNotice, ActionOutcome, FieldProblems, Send, UseAction };
 export { useAction };

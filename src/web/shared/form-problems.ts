@@ -1,17 +1,13 @@
 import type { FormState } from "@/domain/shared/form-state.ts";
 
-interface FormProblems {
-  /** Belongs beside the field to fix. */
-  readonly fieldProblem?: string | undefined;
-  /** Belongs beside the submit button. */
-  readonly formProblem?: string | undefined;
+/** What is wrong with one field, to show beside it. */
+function fieldProblemOf(state: FormState): string | undefined {
+  return state.kind === "problem" && state.field !== undefined ? state.text : undefined;
 }
 
-function formProblems(state: FormState): FormProblems {
-  if (state.kind !== "problem") {
-    return {};
-  }
-  return state.field === undefined ? { formProblem: state.text } : { fieldProblem: state.text };
+/** What is wrong with the form as a whole. */
+function formProblemOf(state: FormState): string | undefined {
+  return state.kind === "problem" && state.field === undefined ? state.text : undefined;
 }
 
-export { formProblems };
+export { fieldProblemOf, formProblemOf };

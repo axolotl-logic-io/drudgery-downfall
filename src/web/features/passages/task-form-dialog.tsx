@@ -12,10 +12,10 @@ import { DialogActions, DialogCancel } from "@/web/base/dialog-actions.tsx";
 import { TextField } from "@/web/base/field.tsx";
 import { FieldHint } from "@/web/base/field-hint.tsx";
 import { FormDialog } from "@/web/base/form-dialog.tsx";
-import { Alert, FormStatus } from "@/web/base/form-message.tsx";
+import { BusyStatus } from "@/web/base/form-message.tsx";
 import { SegmentedChoice } from "@/web/base/segmented-choice.tsx";
 import { GoalLink } from "@/web/features/passages/goal-link.tsx";
-import type { Refuse, TaskDraft } from "@/web/features/passages/task-draft.ts";
+import type { TaskDraft } from "@/web/features/passages/task-draft.ts";
 import type { ValidateText } from "@/web/features/passages/task-editor.ts";
 import { useTaskText } from "@/web/features/passages/use-task-text.ts";
 import { ScheduleFields } from "@/web/features/schedules/schedule-fields.tsx";
@@ -56,7 +56,7 @@ function TaskFormDialog({
   readonly label: string;
   readonly initial?: string;
   readonly validate: (text: string, kind: PassageKind) => ReturnType<ValidateText>;
-  readonly onSave: (draft: TaskDraft, refuse: Refuse) => Promise<boolean>;
+  readonly onSave: (draft: TaskDraft) => Promise<boolean>;
   readonly kind: PassageKind;
   /** Without it, the form doesn't offer another kind. */
   readonly kindChange?: KindChange | undefined;
@@ -71,8 +71,10 @@ function TaskFormDialog({
 }): JSX.Element {
   const t = useTranslations();
   const [kind, setKind] = useState(firstKind);
-  const { text, invalid, problem, setProblem, clearProblem, inputRef, write, check, reset } =
-    useTaskText((value) => validate(value, kind), initial);
+  const { text, invalid, clearInvalid, inputRef, write, check, reset } = useTaskText(
+    (value) => validate(value, kind),
+    initial,
+  );
   const [schedule, setSchedule] = useState(defaultSchedule);
   const { frame, busy: saving, close, submitted, save } = useSavingDialog({ initiallyOpen });
   const busy = blocked || saving;
@@ -80,7 +82,7 @@ function TaskFormDialog({
   function chooseKind(next: PassageKind): void {
     setKind(next);
     setSchedule(next === firstKind ? defaultSchedule : scheduleAs(next, schedule));
-    clearProblem();
+    clearInvalid();
   }
   function discardDraft(): void {
     reset();
@@ -89,7 +91,7 @@ function TaskFormDialog({
     onClosed?.();
   }
   async function send(draft: TaskDraft): Promise<void> {
-    if (!(await save(() => onSave(draft, setProblem)))) {
+    if (!(await save(() => onSave(draft)))) {
       inputRef.current?.focus();
     }
   }
@@ -156,10 +158,7 @@ function TaskFormDialog({
           </div>
         )}
         <ScheduleFields kind={kind} schedule={schedule} onChange={setSchedule} disabled={busy} />
-        {problem !== undefined && <Alert>{problem}</Alert>}
-        {busyLabel !== undefined && (
-          <FormStatus icon="more">{saving === true && busyLabel}</FormStatus>
-        )}
+        {busyLabel !== undefined && <BusyStatus>{saving && busyLabel}</BusyStatus>}
         <DialogActions>
           <DialogCancel disabled={saving}>{cancelLabel}</DialogCancel>
           <Button busy={busy} type="submit">

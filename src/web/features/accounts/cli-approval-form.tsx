@@ -8,18 +8,22 @@ import { CLI_ANSWER_FIELD, CLI_ANSWERS, CLI_REQUEST_FIELD } from "@/shared/const
 import { Button } from "@/web/base/button.tsx";
 import { Alert } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
-import { formProblems } from "@/web/shared/form-problems.ts";
+import { formProblemOf } from "@/web/shared/form-problems.ts";
 import { useFormAction } from "@/web/shared/use-form-action.ts";
 
 const IDLE: FormState = { kind: "idle" };
 
 function CliApprovalForm({ signedQuery }: { readonly signedQuery: string }): JSX.Element {
   const t = useTranslations();
-  const { state, form, busy } = useFormAction<FormState>(answerCliAction, IDLE, () => ({
-    kind: "problem",
-    text: t("cli.approveFailed"),
-  }));
-  const { formProblem } = formProblems(state);
+  const { form, busy, formProblem } = useFormAction<FormState>(
+    answerCliAction,
+    IDLE,
+    () => ({
+      kind: "problem",
+      text: t("cli.approveFailed"),
+    }),
+    formProblemOf,
+  );
   return (
     <Stack as="form" {...form} gap={4}>
       <input name={CLI_REQUEST_FIELD} type="hidden" value={signedQuery} />

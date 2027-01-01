@@ -1,9 +1,10 @@
 import { usePathname } from "next/navigation";
 import { describe, expect, onTestFinished, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { FOX_GOAL } from "#tests/runners/vitest/browser/shared/goal-samples.ts";
 import { quickAdd } from "#tests/runners/vitest/browser/shared/parts/quick-add/browser.ts";
 import { sitePanel } from "#tests/runners/vitest/browser/shared/parts/site-panel/browser.ts";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import {
   PHONE_VIEWPORT,
   setViewport,
@@ -19,6 +20,7 @@ import {
   openQuickAdd,
   type QuickAddInputs,
   type QuickAddResult,
+  quickAddHeader,
   TASKS_ID,
   UNDOABLE,
 } from "./quick-add-test-kit.tsx";
@@ -217,15 +219,16 @@ describe("the Quick Add dialog", () => {
       await expect.element(dialog.getByRole("status")).not.toBeInTheDocument();
     });
 
-    test("a dropped request to open it is explained in the dialog", async () => {
-      await openQuickAdd({
-        loadAction: () => Promise.reject(new TypeError("Failed to fetch")),
-      });
+    test("a dropped request to open it is explained without the dialog", async () => {
+      await renderInSite(
+        quickAddHeader({ loadAction: () => Promise.reject(new TypeError("Failed to fetch")) }),
+      );
+      await sitePanel.open();
+      await quickAdd.trigger().click();
 
-      await expect
-        .element(quickAdd.dialog().getByRole("alert"))
-        .toHaveTextContent(t("quickAdd.loadFailed"));
-      await expect.element(quickAdd.closeButton()).toHaveFocus();
+      await expect.element(page.getByRole("alert")).toHaveTextContent(t("quickAdd.loadFailed"));
+      await expect.element(quickAdd.dialog()).not.toBeInTheDocument();
+      await expect.element(quickAdd.trigger()).toHaveFocus();
     });
 
     test("focus starts on Close when there are no goals to add to", async () => {
@@ -271,9 +274,6 @@ describe("the Quick Add dialog", () => {
       await expect
         .element(dialog.getByRole("alert"))
         .toHaveTextContent(t("quickAdd.collectionUnavailable"));
-      await expect
-        .element(dialog.getByRole(...named("button", t("site.closeNotification"))))
-        .not.toBeInTheDocument();
       await expect.element(quickAdd.collection("task")).toBeChecked();
       await expect.element(save).toHaveFocus();
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(PHONE_VIEWPORT.width);

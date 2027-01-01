@@ -47,7 +47,7 @@ describe("account forms that get no answer", () => {
 
     await expect.element(alert(t("login.sendFailed"))).toBeVisible();
     await expect.element(email).toHaveValue("mabel@example.com");
-    await expect.element(page.getByRole("status")).toBeEmptyDOMElement();
+    await expect.element(page.getByText(t("login.sending"))).not.toBeInTheDocument();
     await expect.element(button(t("login.send"))).toHaveFocus();
   });
 

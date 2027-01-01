@@ -7,12 +7,14 @@ import type { Goal } from "@/domain/features/goals/goal.ts";
 import { Button } from "@/web/base/button.tsx";
 import { DialogActions, DialogCancel } from "@/web/base/dialog-actions.tsx";
 import { FormDialog } from "@/web/base/form-dialog.tsx";
-import { Alert, EmptyText } from "@/web/base/form-message.tsx";
+import { EmptyText } from "@/web/base/form-message.tsx";
 import { refuseGoalDetails } from "@/web/features/goals/goal-details-input.ts";
 import { GoalWhyField } from "@/web/features/goals/goal-why-field.tsx";
 import { useFormDialog } from "@/web/shared/use-form-dialog.ts";
 
 type WhyGoal = Pick<Goal, "id" | "name" | "motivation">;
+
+const WHY_FIELD = ["motivation"];
 
 function whyInput(popup: HTMLElement): boolean {
   const field = popup.querySelector<HTMLTextAreaElement>("[name=motivation]");
@@ -28,6 +30,7 @@ function GoalWhyDialog({
   const t = useTranslations();
   const { frame, busy, sending, problem, refuse, submitted, start } = useFormDialog(
     t("goal.saveFailed"),
+    { fields: WHY_FIELD },
   );
   function save(event: SubmitEvent<HTMLFormElement>): void {
     const form = submitted(event);
@@ -57,12 +60,7 @@ function GoalWhyDialog({
       <form className="grid gap-3" noValidate={true} onSubmit={save}>
         <input type="hidden" name="goalId" value={id} />
         <input type="hidden" name="name" value={name} />
-        <GoalWhyField
-          defaultValue={motivation}
-          error={problem?.field === "motivation" ? problem.text : undefined}
-          readOnly={busy}
-        />
-        {problem !== undefined && problem.field !== "motivation" && <Alert>{problem.text}</Alert>}
+        <GoalWhyField defaultValue={motivation} error={problem?.text} readOnly={busy} />
         <DialogActions>
           <DialogCancel disabled={busy}>{t("goalOverview.why.cancel")}</DialogCancel>
           <Button type="submit" busy={sending}>

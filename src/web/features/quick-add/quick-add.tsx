@@ -17,11 +17,12 @@ import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
 import { StepDialog } from "@/web/base/dialog-steps.tsx";
 import { FormDialog } from "@/web/base/form-dialog.tsx";
-import { Alert, Notice } from "@/web/base/form-message.tsx";
+import { Notice } from "@/web/base/form-message.tsx";
 import { QuickAddForm } from "@/web/features/quick-add/quick-add-form.tsx";
 import { QUICK_ADD_STEPS, type QuickAddStep } from "@/web/features/quick-add/quick-add-steps.ts";
 import { answer } from "@/web/shared/answer.ts";
 import { type ActionOutcome, useAction } from "@/web/shared/use-action.ts";
+import { useActionStart, useNotification } from "@/web/shared/use-notification.ts";
 
 const GOAL_PATH = /^\/goals\/(?<goalId>[^/]+)(?:\/[^/]+)?$/u;
 
@@ -42,8 +43,7 @@ type QuickAddState =
       readonly kind: "ready";
       readonly goals: readonly QuickAddGoal[];
       readonly goalId: GoalId | undefined;
-    }
-  | { readonly kind: "failed"; readonly message: string };
+    };
 
 function QuickAdd({
   loadAction,
@@ -58,6 +58,8 @@ function QuickAdd({
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<QuickAddStep>("text");
   const { run, busy, clearNotice } = useAction(t("quickAdd.failed"));
+  const notify = useNotification();
+  const startAction = useActionStart();
   const returnFocusRef = useRef<HTMLElement | null>(null);
 
   function openDialog(event: MouseEvent<HTMLButtonElement>): void {
@@ -84,7 +86,8 @@ function QuickAdd({
         setState({ kind: "closed" });
       });
       if (loaded.kind === "problem") {
-        show({ kind: "failed", message: loaded.text });
+        setState({ kind: "closed" });
+        notify(loaded.text, { error: true });
         return;
       }
       const { goals } = loaded;
@@ -94,6 +97,7 @@ function QuickAdd({
         goalId: chosenGoal(goals, pathname),
       });
     }
+    startAction();
     setState({ kind: "loading" });
     reportAsyncEventFailure(load());
   }
@@ -158,7 +162,6 @@ function QuickAdd({
   } else {
     dialog = (
       <FormDialog {...frame}>
-        {state.kind === "failed" && <Alert>{state.message}</Alert>}
         {state.kind === "ready" && (
           <Notice>
             {t("quickAdd.noGoals", {
