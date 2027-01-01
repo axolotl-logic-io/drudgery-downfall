@@ -4,6 +4,7 @@ import { ROOT } from "@/cli/base/repository-root.mts";
 import { DatabaseInUseError, holdDatabase } from "@/cli/drudgery-db/shared/database-lock.ts";
 import { localDatabase } from "@/cli/drudgery-db/shared/database-names.mts";
 import { dropDatabase, resetDatabase } from "@/cli/drudgery-db/shared/local-databases.ts";
+import { startServer } from "@/cli/drudgery-db/shared/start-server.ts";
 
 async function holdPlaywrightDatabase(): Promise<void> {
   const database = localDatabase("playwright", ROOT);
@@ -12,6 +13,7 @@ async function holdPlaywrightDatabase(): Promise<void> {
   // Playwright signals the site's whole process group. This outlives the site, to
   // drop the database.
   process.on("SIGTERM", () => undefined);
+  startServer();
   const hold = await holdDatabase(database, process.ppid);
   try {
     process.stdout.write("held\n");

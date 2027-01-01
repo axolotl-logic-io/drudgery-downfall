@@ -25,7 +25,7 @@ The first link for the developer account makes the account and fills it with sam
 
 ## Local databases
 
-`compose.yaml` defines one database server, which every checkout shares. `npm run dev` and `npm test` start it, and it keeps running afterwards. To start it yourself, for example before `npx vitest`, run `docker compose up -d`. To stop it for every checkout, run `docker compose down`, which keeps the data.
+`compose.yaml` defines one database server, which every checkout shares. `npm run dev` and the tests that need it start it, and it keeps running afterwards. To start it yourself, run `docker compose up -d`. To stop it for every checkout, run `docker compose down`, which keeps the data.
 
 Each checkout has its own development database. The main checkout uses `pb_dev`. Every other git worktree starts with an empty one.
 
@@ -40,10 +40,10 @@ To see every database command, such as the one that writes a migration, run `npx
 ## Check your work
 
 - `npm run lint` runs every static check. It uses Docker to check the shell scripts and workflows.
-- `npm test` runs every test except the Playwright tests.
+- `npm test` runs every test except the Playwright tests. To run only some, add a path: `npm test -- tests/runners/vitest/node/features/cli`.
 - `npx playwright test` runs the Playwright tests, which build the site. To install their browser first, run `npx playwright install chromium`.
 
-To run one group of tests, name its Vitest project: `node`, `server`, `browser*`, or `storybook`. For example, run `npx vitest run --project server`.
+To run one group of tests, name its Vitest project: `node`, `shell`, `server`, `browser*`, or `storybook`. For example, run `npx vitest run --project server`.
 
 ## Run other commands
 
@@ -125,6 +125,7 @@ tests/
       global/       tests that no feature owns
       shared/       helpers for these tests
 
+    shell/          shell scripts
     vitest/node/    plain functions
     vitest/server/  server code, with a real database
     vitest/browser/ interaction with components
