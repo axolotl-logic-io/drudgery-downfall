@@ -6,7 +6,7 @@ import type { PendingGoal } from "@/domain/features/goals/membership.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { type FolioRow, folioColumn } from "@/server/features/goals/folio-columns.ts";
-import { type Folio, toFolio } from "@/server/features/goals/folio-reads.ts";
+import { toFolio } from "@/server/features/goals/folio-reads.ts";
 import { lastActive } from "@/server/features/goals/goal-activity.ts";
 import { goalFields, toGoal } from "@/server/features/goals/goal-reads.ts";
 import { SHARING_COLUMNS } from "@/server/features/goals/goal-sharing.ts";
@@ -20,7 +20,12 @@ import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { keepReadToday, secondsToMidnight } from "@/server/shared/db/goal-read-cache.ts";
 import { goalStatusFor, isActiveFor } from "@/server/shared/db/goal-status-for.ts";
 import { checkedOffOnDate, dateInTimeZone } from "@/server/shared/db/goal-today.ts";
-import { goalOpenTo, passageOpenTo, taskOpenTo } from "@/server/shared/db/owner-scope.ts";
+import {
+  goalOpenTo,
+  isShownKind,
+  passageOpenTo,
+  taskOpenTo,
+} from "@/server/shared/db/owner-scope.ts";
 import { readWhen } from "@/server/shared/db/read-rows.ts";
 import { goalPins } from "@/server/shared/db/tables/goal-pins.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
@@ -28,6 +33,7 @@ import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 import { DEFAULT_TIME_ZONE } from "@/shared/constants/accounts.ts";
+import type { PassageSummary } from "@/shared/features/passages/passage-summary.ts";
 
 interface IndexRow {
   readonly goal:
@@ -50,7 +56,7 @@ interface IndexRow {
 
 interface PinnedGoal {
   readonly pin: GoalPin;
-  readonly folio: Folio;
+  readonly folio: readonly PassageSummary[];
 }
 
 interface GoalIndex {
@@ -95,7 +101,7 @@ const SHOWN_PASSAGE_IDS: SQL<PassageId[] | null> = readWhen(
       sql`unnest(${goalPins.shownPassageIds}) with ordinality as selected(id, position)`,
       eq(passages.id, sql`selected.id`),
     )
-    .where(eq(passages.goalId, goalPins.goalId))
+    .where(and(eq(passages.goalId, goalPins.goalId), isShownKind()))
     .orderBy(sql`selected.position`)
     .getSQL()}))`,
 );

@@ -1,89 +1,64 @@
 import { useTranslations } from "next-intl";
-import type { JSX } from "react";
+import { type JSX, useId } from "react";
+import { buyPotionAction } from "@/actions/features/potions/potion-actions.ts";
 import { POTIONS } from "@/data/features/potions/potions.ts";
-import type { PotionCounts, PotionKind } from "@/domain/features/potions/potions.ts";
-import { POTIONS_PER_PURCHASE } from "@/shared/constants/potions.ts";
+import type { Potion } from "@/domain/features/potions/potions.ts";
 import { Button } from "@/web/base/button.tsx";
 import { Heading } from "@/web/base/typography.tsx";
 import { PotionArt } from "@/web/features/potions/potion-art.tsx";
-import { formatCount } from "@/web/shared/utils/count.ts";
+import { useAction } from "@/web/shared/use-action.ts";
 
-function CountStepper({
-  kind,
-  count,
-  onChange,
+function PotionOffer({
+  potion: { kind, price, restores },
+  gold,
 }: {
-  readonly kind: PotionKind;
-  readonly count: number;
-  readonly onChange: (count: number) => void;
+  readonly potion: Potion;
+  readonly gold: number;
 }): JSX.Element {
   const t = useTranslations();
-  const potions: string = t(`potions.held.${kind}`);
+  const reasonId = useId();
+  const { start, busy } = useAction(t("store.buyFailed"));
+  const isTooExpensive = price > gold;
+  function buy(): void {
+    start(() => buyPotionAction({ potion: kind }), { notice: t(`store.bought.${kind}`) });
+  }
   return (
-    <div className="flex items-center">
-      <Button
-        disabled={count === 0}
-        icon="minus"
-        label={t("store.fewer", { potions })}
-        onClick={(): void => {
-          onChange(count - 1);
-        }}
-        variant="icon"
-      />
-      <output
-        aria-label={t("store.count", { potions })}
-        className="w-10 text-center font-semibold tabular-nums"
-      >
-        {formatCount(count)}
-      </output>
-      <Button
-        disabled={count === POTIONS_PER_PURCHASE}
-        icon="plus"
-        label={t("store.more", { potions })}
-        onClick={(): void => {
-          onChange(count + 1);
-        }}
-        variant="icon"
-      />
-    </div>
+    <li className="flex items-center gap-x-4 border-b border-line-soft py-4 max-sm:items-start">
+      <PotionArt className="w-16 shrink-0" kind={kind} />
+      <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <div className="min-w-0 flex-1 basis-60">
+          <Heading as="h3" className="text-primary" size="subsection">
+            {t(`potions.names.${kind}`)}
+          </Heading>
+          <p>{t(`store.offers.${kind}`, { health: restores })}</p>
+          {isTooExpensive && (
+            <p className="text-sm text-muted" id={reasonId}>
+              {t("store.tooExpensive")}
+            </p>
+          )}
+        </div>
+        <p className="font-semibold text-experience tabular-nums">
+          {t("potions.gold", { gold: price })}
+        </p>
+        <Button
+          aria-describedby={isTooExpensive ? reasonId : undefined}
+          aria-label={t("store.buyNamed", { potion: t(`potions.names.${kind}`) })}
+          busy={busy}
+          disabled={isTooExpensive}
+          onClick={buy}
+        >
+          {t("store.buy")}
+        </Button>
+      </div>
+    </li>
   );
 }
 
-function PotionShelf({
-  counts,
-  onChange,
-}: {
-  readonly counts: PotionCounts;
-  readonly onChange: (kind: PotionKind, count: number) => void;
-}): JSX.Element {
-  const t = useTranslations();
+function PotionShelf({ gold }: { readonly gold: number }): JSX.Element {
   return (
     <ul className="border-t border-line-soft">
-      {POTIONS.map(({ kind, price, restores }) => (
-        <li
-          className="flex items-center gap-x-4 border-b border-line-soft py-4 max-sm:items-start"
-          key={kind}
-        >
-          <PotionArt className="w-16 shrink-0" kind={kind} />
-          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-6 gap-y-2">
-            <div className="min-w-0 flex-1 basis-60">
-              <Heading as="h3" className="text-primary" size="subsection">
-                {t(`potions.names.${kind}`)}
-              </Heading>
-              <p>{t(`store.offers.${kind}`, { health: restores })}</p>
-            </div>
-            <p className="font-semibold text-experience tabular-nums">
-              {t("potions.gold", { gold: price })}
-            </p>
-            <CountStepper
-              count={counts[kind]}
-              kind={kind}
-              onChange={(count): void => {
-                onChange(kind, count);
-              }}
-            />
-          </div>
-        </li>
+      {POTIONS.map((potion) => (
+        <PotionOffer gold={gold} key={potion.kind} potion={potion} />
       ))}
     </ul>
   );

@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
+import { sitePanel } from "#tests/runners/playwright/shared/parts/site-panel/playwright.ts";
 import { timerPanel } from "#tests/runners/playwright/shared/parts/timer-panel/playwright.ts";
 import { click, press, revisit } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
@@ -8,6 +9,8 @@ import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
+import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
+import { checkOffDamage } from "@/rules/features/fights/monsters.ts";
 import { startSkirmish } from "@/server/features/skirmishes/skirmish-writes.ts";
 import { FIGHT_MODES } from "@/shared/constants/fights.ts";
 import { SKIRMISH_DURATIONS } from "@/shared/constants/skirmishes.ts";
@@ -26,7 +29,7 @@ async function expectFightTrail(page: Page): Promise<void> {
   ).toHaveText(t("fights.heading"));
   await expect(
     page.getByRole(...named("navigation", t("site.breadcrumbs"))).getByRole("link"),
-  ).toHaveText([t("home.heading")]);
+  ).toHaveCount(0);
 }
 
 function nextBreak(minutes: number): string {
@@ -116,7 +119,7 @@ test.describe("the Fight page", () => {
       await expect(page.getByText(t("skirmish.refused.busy"))).toBeVisible();
       await expect(page.getByRole(...named("button", t("skirmish.start")))).toHaveCount(0);
 
-      await click(page.getByRole(...named("link", t("home.heading"))));
+      await sitePanel.goHome(page);
       const card = page.getByRole(...named("region", GNOME.name));
       await expect(hitPoints(page)).toHaveAttribute("value", String(GNOME.hitPoints));
       await click(card.getByRole(...named("link", t("skirmish.return"))));
@@ -144,9 +147,18 @@ test.describe("the Fight page", () => {
     await logIn(page, account, "/fight");
 
     await expectFightTrail(page);
-    await expect(
-      page.getByRole(...named("region", t("skirmish.ended.won", { monster: GNOME.name }))),
-    ).toBeVisible();
+    const ending = page.getByRole(
+      ...named("region", t("skirmish.ended.won", { monster: GNOME.name })),
+    );
+    const { experience, gold } = GNOME.prize;
+    const earned = GNOME.hitPoints * EVENT_KIND_WEIGHTS["checking-off"];
+    await expect(ending.getByRole("definition")).toHaveText([
+      t("skirmish.ended.experience", { experience }),
+      t("skirmish.ended.gold", { gold }),
+      t("skirmish.ended.damage", { damage: GNOME.hitPoints * checkOffDamage(GNOME, "daily") }),
+      t("skirmish.ended.total", { experience: experience + earned, gold }),
+    ]);
+    await expect(ending.getByRole("paragraph")).toHaveCount(0);
     await expect(
       page.getByRole(...named("link", t("fights.chooseMonsterFor", { mode: "live" }))),
     ).toBeVisible();

@@ -7,11 +7,10 @@ import {
 } from "#tests/runners/vitest/server/shared/shared-task-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { onceA } from "#tests/shared/test-database/data-test-kit.ts";
-import { readTasksNow, startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
-import { writePassageContents } from "@/server/features/passages/task-writes.ts";
+import { readTasksNow } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
-import { savedChange, taskChanges, threeTasks } from "./task-changes-test-kit.ts";
+import { savedChange, threeTasks } from "./task-changes-test-kit.ts";
 
 describe("two adds to one passage", () => {
   test("take different places and task numbers", async () => {
@@ -93,19 +92,6 @@ describe("adding a text that the passage has", () => {
       proof,
       bake,
     ]);
-  });
-
-  test("is refused in a Tallies passage", async () => {
-    const { owner, goal } = await taskChanges();
-    const { tallies: counts } = await startingPassages(owner.id, goal.id);
-    const add = { kind: "add", text: "Pages read" } as const;
-    await writePassageContents(owner.id, goal.id, counts.id, add);
-
-    await expect(writePassageContents(owner.id, goal.id, counts.id, add)).resolves.toStrictEqual({
-      kind: "duplicate",
-      text: "Pages read",
-      checkedOff: false,
-    });
   });
 });
 

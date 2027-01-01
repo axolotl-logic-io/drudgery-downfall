@@ -1,0 +1,175 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "3bea6d6e-08d8-4412-b4bb-3245effb10c5",
+  "prevIds": [
+    "8d28f7c8-85c8-460a-92af-ad392c6e5231"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "tasks"
+      ],
+      "writes": [
+        "s|fk|public.tasks.tasks_label_id_goal_labels_id_fk",
+        "n|fk|public.tasks.tasks_label_id_goal_labels_id_fk",
+        "e|fk|public.tasks.tasks_label_id_goal_labels_id_fk",
+        "n|con|public.tasks.tasks_label_id_goal_labels_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.tasks",
+        "n|sch|public",
+        "e|col|public.tasks.label_id"
+      ]
+    },
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "goal_labels"
+      ],
+      "writes": [
+        "s|ck|public.goal_labels.goal_labels_name_valid",
+        "n|ck|public.goal_labels.goal_labels_name_valid",
+        "e|ck|public.goal_labels.goal_labels_name_valid",
+        "n|con|public.goal_labels.goal_labels_name_valid"
+      ],
+      "reads": [
+        "n|tbl|public.goal_labels",
+        "n|sch|public",
+        "e|col|public.goal_labels.name"
+      ]
+    },
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "goal_labels",
+        "goal_labels_goal_id_name_idx"
+      ],
+      "writes": [
+        "s|idx|public.goal_labels_goal_id_name_idx",
+        "n|idx|public.goal_labels_goal_id_name_idx",
+        "e|idx|public.goal_labels_goal_id_name_idx",
+        "n|rel|public.goal_labels_goal_id_name_idx"
+      ],
+      "reads": [
+        "e|tbl|public.goal_labels",
+        "n|sch|public",
+        "e|col|public.goal_labels.goal_id"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "tasks",
+        "tasks_label_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.tasks_label_id_idx",
+        "n|idx|public.tasks_label_id_idx",
+        "e|idx|public.tasks_label_id_idx",
+        "n|rel|public.tasks_label_id_idx"
+      ],
+      "reads": [
+        "e|tbl|public.tasks",
+        "n|sch|public",
+        "e|col|public.tasks.label_id"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "goal_labels",
+        "name"
+      ],
+      "writes": [
+        "s|col|public.goal_labels.name",
+        "n|col|public.goal_labels.name",
+        "e|col|public.goal_labels.name"
+      ],
+      "reads": [
+        "n|tbl|public.goal_labels",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "goal_labels",
+        "position"
+      ],
+      "writes": [
+        "s|col|public.goal_labels.position",
+        "n|col|public.goal_labels.position",
+        "e|col|public.goal_labels.position"
+      ],
+      "reads": [
+        "n|tbl|public.goal_labels",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tasks",
+        "label_id"
+      ],
+      "writes": [
+        "s|col|public.tasks.label_id",
+        "n|col|public.tasks.label_id",
+        "e|col|public.tasks.label_id"
+      ],
+      "reads": [
+        "n|tbl|public.tasks",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"goal_labels\",\"name\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"goal_labels\",\"position\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"tasks\",\"label_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"goal_labels_goal_id_name_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"tasks_label_id_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"tasks\",\"tasks_label_id_goal_labels_id_fk\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"goal_labels\",\"goal_labels_name_valid\"]"
+    }
+  ]
+}

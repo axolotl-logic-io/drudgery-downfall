@@ -6,23 +6,16 @@ import {
   HABITS,
   LIFE,
   LIFE_TASKS,
-  SOURCES,
-  TALLIES,
-  TALLY,
-  TALLY_TASK,
   TASK,
   TASKS,
   THESIS,
-  TODAY,
 } from "#storybook/shared/passages.ts";
-import { ZOTERO_LIST } from "#storybook/shared/zotero.ts";
 import { sampleTask } from "#tests/shared/passage-test-kit.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
 import type { GoalListEntry } from "@/domain/features/goals/goal-list.ts";
 import type { GoalSearch } from "@/domain/features/goals/goal-search.ts";
 import type { PendingGoal } from "@/domain/features/goals/membership.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
-import type { TallyGoal } from "@/domain/features/tallies/tally.ts";
 import { GOAL_ID } from "@/domain/shared/ids.ts";
 import { outlineSummary } from "@/shared/features/essays/outline.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
@@ -46,7 +39,6 @@ const LIFE_ENTRY: GoalListEntry = {
   openTasks: 1,
   habitCount: 2,
   activity: "Today",
-  resting: false,
 };
 
 const THESIS_ENTRY: GoalListEntry = {
@@ -62,7 +54,6 @@ const THESIS_ENTRY: GoalListEntry = {
   openTasks: 2,
   habitCount: 4,
   activity: "Yesterday",
-  resting: false,
 };
 
 const GOAL_ENTRIES: readonly GoalListEntry[] = [
@@ -80,7 +71,6 @@ const GOAL_ENTRIES: readonly GoalListEntry[] = [
     openTasks: 0,
     habitCount: 3,
     activity: "3 months ago",
-    resting: true,
   },
   {
     goal: {
@@ -95,7 +85,6 @@ const GOAL_ENTRIES: readonly GoalListEntry[] = [
     openTasks: 2,
     habitCount: 1,
     activity: "3 months ago",
-    resting: true,
   },
   {
     goal: {
@@ -109,7 +98,6 @@ const GOAL_ENTRIES: readonly GoalListEntry[] = [
     openTasks: 0,
     habitCount: 1,
     activity: "7 months ago",
-    resting: true,
   },
 ];
 
@@ -119,31 +107,19 @@ const THESIS_PASSAGES: readonly PassageSummary[] = [
   {
     passage: TASKS,
     content: { kind: "list", contents: [TASK, DONE_TASK] },
-    href: goalPath(THESIS.id, TASKS.id),
+    href: goalPath(THESIS.id),
   },
   {
     passage: HABITS,
     content: { kind: "list", contents: [HABIT] },
-    href: goalPath(THESIS.id, HABITS.id),
-  },
-  {
-    passage: TALLIES,
-    content: { kind: "list", contents: [TALLY_TASK] },
-    href: goalPath(THESIS.id, TALLIES.id),
+    href: goalPath(THESIS.id),
   },
   {
     passage: CHAPTER_TWO,
     content: { kind: "essay", essay: outlineSummary(NODES) },
     href: goalPath(THESIS.id, CHAPTER_TWO.id),
   },
-  {
-    passage: SOURCES,
-    content: { kind: "zotero", references: ZOTERO_LIST.references },
-    href: goalPath(THESIS.id, SOURCES.id),
-  },
 ];
-
-const THESIS_TALLIES: TallyGoal = { tallies: [TALLY], today: TODAY };
 
 const FOLIOS: readonly GoalFolio[] = [
   {
@@ -161,17 +137,15 @@ const FOLIOS: readonly GoalFolio[] = [
             }),
           ],
         },
-        href: goalPath(LIFE.id, LIFE_TASKS.id),
+        href: goalPath(LIFE.id),
       },
     ],
     defaultPassages: [LIFE_TASKS.id],
-    tallies: undefined,
   },
   {
     id: THESIS.id,
     passages: THESIS_PASSAGES,
     defaultPassages: [TASKS.id, HABITS.id],
-    tallies: THESIS_TALLIES,
   },
 ];
 
@@ -193,7 +167,6 @@ const FOUND: GoalSearch = {
       passage: TASKS,
       matches: [TASK.id],
       contents: [TASK, DONE_TASK],
-      tallies: undefined,
       moveGoals: [],
     },
   ],
@@ -207,4 +180,4 @@ const INVITATIONS: readonly PendingGoal[] = [
   },
 ];
 
-export { BROWSING, FOUND, GOAL_ENTRIES, INVITATIONS, THESIS_GOAL, THESIS_PASSAGES, THESIS_TALLIES };
+export { BROWSING, FOUND, INVITATIONS, THESIS_GOAL, THESIS_PASSAGES };

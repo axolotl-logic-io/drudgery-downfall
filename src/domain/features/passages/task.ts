@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { LABEL_NAME } from "@/domain/features/passages/label.ts";
 import { PASSAGE_ID, TASK_TEXT } from "@/domain/features/passages/passage.ts";
 import { SCHEDULE } from "@/domain/features/schedules/schedule.ts";
 import type { SavedAction } from "@/domain/shared/action-result.ts";
@@ -20,7 +19,6 @@ const TASK_CHANGE = z.discriminatedUnion("kind", [
     kind: z.literal("add"),
     text: TASK_TEXT,
     schedule: SCHEDULE.optional(),
-    label: LABEL_NAME.optional(),
   }),
   z.object({ kind: z.literal("undo"), version: z.number().int().positive() }),
   z.object({
@@ -28,7 +26,6 @@ const TASK_CHANGE = z.discriminatedUnion("kind", [
     id: TASK_ID,
     text: TASK_TEXT,
     schedule: SCHEDULE.optional(),
-    label: LABEL_NAME.optional(),
     /** The goal's other list of tasks, for a one-off task that becomes repeatable, or the reverse. */
     destination: PASSAGE_ID.optional(),
   }),
@@ -48,7 +45,6 @@ const TASK_CHANGE = z.discriminatedUnion("kind", [
     id: TASK_ID,
     destination: PASSAGE_ID,
     destinationGoal: GOAL_ID.optional(),
-    before: TASK_ID.optional(),
   }),
   z.object({
     kind: z.literal("place"),

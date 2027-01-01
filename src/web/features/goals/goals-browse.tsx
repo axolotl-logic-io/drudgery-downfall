@@ -9,14 +9,15 @@ import {
 } from "@/actions/features/goals/goal-pin-actions.ts";
 import type { GoalListEntry } from "@/domain/features/goals/goal-list.ts";
 import type { GoalPin } from "@/domain/features/goals/goal-pin.ts";
+import type { GoalStatus } from "@/domain/features/goals/goal-status.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
-import type { PinChange } from "@/domain/features/passages/passage-pin-layout.ts";
+import type { PinChange } from "@/domain/features/pins/pin-layout.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import { ACTIVE_GOALS_MAX } from "@/shared/constants/goals.ts";
 import { NEW_GOAL_PATH } from "@/shared/constants/routes.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import type { GoalFolio } from "@/shared/features/goals/goals-view.ts";
-import { pinRows, withPinChange } from "@/shared/features/passages/passage-pin-layout.ts";
+import { pinRows, withPinChange } from "@/shared/features/pins/pin-layout.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
 import { buttonAppearance } from "@/web/base/button-appearance.ts";
@@ -31,6 +32,9 @@ import { PinnedGoalCard } from "@/web/features/goals/pinned-goal-card.tsx";
 import { PinTable } from "@/web/features/pins/pin-table.tsx";
 import { PinnedSection } from "@/web/features/pins/pinned-section.tsx";
 import { usePinSaver } from "@/web/features/pins/use-pin-saver.ts";
+
+/** The goals that the list leaves out until someone asks for them. */
+const HIDDEN: ReadonlySet<GoalStatus> = new Set(["postponed", "deleted"]);
 
 interface ShowsChange {
   readonly kind: "shows";
@@ -74,7 +78,7 @@ function GoalsBrowse({
     place: "goals-table",
     failed: t("goalsPage.failed"),
   });
-  const [showDeleted, setShowDeleted] = useState<boolean>(false);
+  const [showHidden, setShowHidden] = useState<boolean>(false);
   const tableHeadingId = useId();
   function choosePassages(id: GoalId, passages: readonly PassageId[]): void {
     reportAsyncEventFailure(
@@ -83,8 +87,8 @@ function GoalsBrowse({
       ),
     );
   }
-  function toggleDeleted(): void {
-    setShowDeleted((shown) => !shown);
+  function toggleHidden(): void {
+    setShowHidden((shown) => !shown);
   }
   const byId = new Map(entries.map((entry) => [entry.goal.id, entry]));
   const folioById = new Map(folios.map((folio) => [folio.id, folio]));
@@ -93,16 +97,14 @@ function GoalsBrowse({
     pins.map(({ id, shownPassageIds }) => [id, shownFolios(folioById.get(id), shownPassageIds)]),
   );
   const active = entries.filter(({ goal }) => goal.status === "active").length;
-  const listed = entries.filter(({ goal }) => showDeleted || goal.status !== "deleted");
+  const listed = entries.filter(({ goal }) => showHidden || !HIDDEN.has(goal.status));
+  const hasHidden = entries.some(({ goal }) => HIDDEN.has(goal.status));
   const emptyText: string | undefined = listed.some(({ goal }) => goal.status === "active")
     ? t("goalsPage.emptyPins", {
         button: t("goalOverview.pinAction"),
         list: t("goalsPage.all"),
       })
     : undefined;
-  const deletedLabel: string = showDeleted
-    ? t("goalsPage.hideDeleted")
-    : t("goalsPage.showDeleted");
   return (
     <>
       <PinnedSection
@@ -144,7 +146,14 @@ function GoalsBrowse({
           detail={t("goalsPage.activeCount", { count: active, max: ACTIVE_GOALS_MAX })}
         />
         {listed.length === 0 && (
-          <Notice>{t("goalsPage.none", { button: t("newGoal.open") })}</Notice>
+          <Notice>
+            {hasHidden
+              ? t("goalsPage.allHidden", {
+                  show: t("goalsPage.showHidden"),
+                  button: t("newGoal.open"),
+                })
+              : t("goalsPage.none", { button: t("newGoal.open") })}
+          </Notice>
         )}
         {listed.length > 0 && (
           <PinTable
@@ -153,14 +162,14 @@ function GoalsBrowse({
             pinned={new Set(pinById.keys())}
             onPin={pin}
             rows={listed.map((entry) => {
-              const { goal, resting, habitCount, openTasks, activity } = entry;
+              const { goal, habitCount, openTasks, activity } = entry;
               return {
                 id: goal.id,
                 name: goal.name,
-                glyph: <GoalSeal goal={goal} resting={resting} />,
+                glyph: <GoalSeal goal={goal} />,
                 href: goalPath(goal.id),
                 note: goal.motivation,
-                marks: <GoalMarks goal={goal} resting={resting} />,
+                marks: <GoalMarks goal={goal} />,
                 shows: t("goalsPage.contents", {
                   habits: habitCount,
                   tasks: openTasks,
@@ -179,9 +188,11 @@ function GoalsBrowse({
             <Icon name="plus" />
             {t("newGoal.open")}
           </Link>
-          <Button variant="link" size="sm" onClick={toggleDeleted} aria-expanded={showDeleted}>
-            {deletedLabel}
-          </Button>
+          {hasHidden && (
+            <Button variant="link" size="sm" onClick={toggleHidden} aria-expanded={showHidden}>
+              {showHidden ? t("goalsPage.hideHidden") : t("goalsPage.showHidden")}
+            </Button>
+          )}
         </div>
       </FolioSection>
     </>

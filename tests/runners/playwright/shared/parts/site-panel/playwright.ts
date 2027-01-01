@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { openDialog } from "#tests/runners/playwright/shared/open-dialog-test-kit.ts";
+import { click } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 
@@ -19,10 +20,16 @@ function open(page: Page): Promise<Locator> {
   return openDialog("sitePanel.open", trigger(page), dialog(page));
 }
 
+async function goHome(page: Page): Promise<void> {
+  const panel = await open(page);
+  await click(panel.getByRole(...named("link", t("home.heading"))));
+}
+
 const sitePanel: {
   readonly closeButton: typeof closeButton;
+  readonly goHome: typeof goHome;
   readonly open: typeof open;
   readonly trigger: typeof trigger;
-} = { closeButton, open, trigger };
+} = { closeButton, goHome, open, trigger };
 
 export { sitePanel };

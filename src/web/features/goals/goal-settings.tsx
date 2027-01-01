@@ -1,17 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type JSX, type ReactNode, type SubmitEvent, useCallback, useRef, useState } from "react";
+import { type JSX, type ReactNode, type SubmitEvent, useCallback, useRef } from "react";
 import { changeGoalAction } from "@/actions/features/goals/change-goal-action.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
-import type { ShownProblem } from "@/domain/shared/action-result.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
 import { DialogActions, DialogCancel } from "@/web/base/dialog-actions.tsx";
 import { FormDialog } from "@/web/base/form-dialog.tsx";
-import { Alert } from "@/web/base/form-message.tsx";
-import { Stack } from "@/web/base/stack.tsx";
-import { refuseGoalDetails } from "@/web/features/goals/goal-details-input.ts";
+import { GOAL_DETAIL_FIELDS, refuseGoalDetails } from "@/web/features/goals/goal-details-input.ts";
 import { GoalNameField } from "@/web/features/goals/goal-name-field.tsx";
 import { goalNameInput } from "@/web/features/goals/goal-name-input.ts";
 import {
@@ -33,16 +30,13 @@ function GoalSettings({
 }): JSX.Element {
   const t = useTranslations();
   const settingsRef = useRef<HTMLButtonElement>(null);
-  const [statusProblem, setStatusProblem] = useState<ShownProblem | undefined>();
   const statusChanger = useGoalStatus(id);
   const { frame, busy, sending, close, problem, refuse, submitted, run } = useFormDialog(
     t("goal.saveFailed"),
     {
+      fields: GOAL_DETAIL_FIELDS,
       blocked: statusChanger.busy,
-      onOpen: () => {
-        statusChanger.clearNotice();
-        setStatusProblem(undefined);
-      },
+      onOpen: statusChanger.clearNotice,
     },
   );
   async function save(form: FormData, field: HTMLInputElement | null): Promise<void> {
@@ -70,8 +64,7 @@ function GoalSettings({
     return field === null;
   }, []);
   function changeStatus(change: StatusChange): void {
-    setStatusProblem(undefined);
-    statusChanger.change(change, { onSaved: close, onProblem: setStatusProblem });
+    statusChanger.change(change, { onSaved: close });
   }
   function reactivate(change: StatusChange): void {
     statusChanger.change(change, {
@@ -115,7 +108,6 @@ function GoalSettings({
             error={problem?.field === "motivation" ? problem.text : undefined}
             readOnly={busy}
           />
-          {problem !== undefined && problem.field === undefined && <Alert>{problem.text}</Alert>}
           <DialogActions>
             <DialogCancel disabled={busy}>{t("goal.cancel")}</DialogCancel>
             <Button type="submit" busy={sending} disabled={statusChanger.busy}>
@@ -124,20 +116,17 @@ function GoalSettings({
           </DialogActions>
         </form>
         {changes.length > 0 && (
-          <Stack gap={2}>
-            <div className="flex flex-wrap items-center gap-2">
-              {changes.map((change) => (
-                <GoalStatusButton
-                  key={change.next}
-                  change={change}
-                  changing={statusChanger.changing}
-                  disabled={sending}
-                  onChange={changeStatus}
-                />
-              ))}
-            </div>
-            {statusProblem !== undefined && <Alert>{statusProblem.text}</Alert>}
-          </Stack>
+          <div className="flex flex-wrap items-center gap-2">
+            {changes.map((change) => (
+              <GoalStatusButton
+                key={change.next}
+                change={change}
+                changing={statusChanger.changing}
+                disabled={sending}
+                onChange={changeStatus}
+              />
+            ))}
+          </div>
         )}
       </FormDialog>
     </div>

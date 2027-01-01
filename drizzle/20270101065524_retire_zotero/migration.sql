@@ -1,0 +1,13 @@
+-- The site no longer uses the objects below, but the build that is live while
+-- this runs still names them, so they stay. A later release must drop:
+--   essay_citations.reference_id, with essay_citations_reference_id_idx and
+--     essay_citations_reference_id_zotero_references_id_fk
+--   essay_citations.reference_href
+--   zotero_references
+--   zotero_passages
+--   zotero_authorizations
+--   zotero_connections, which holds people's Zotero API keys
+-- It must also delete the rows of passages with the type 'zotero-collection',
+-- and then take that value out of the checks on passages.type.
+-- The site still uses the rest of essay_citations, for the citations that
+-- essays already have.

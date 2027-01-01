@@ -10,16 +10,9 @@ import { writePassageContents } from "@/server/features/passages/task-writes.ts"
 import { getDb } from "@/server/shared/db/client.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
-import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { EVERY_DAY, FIRST_AIM } from "@/shared/constants/schedules.ts";
-import { addDays, localDate } from "@/shared/local-date.ts";
-import type {
-  SampleGoal,
-  SampleHabit,
-  SamplePerson,
-  SampleTally,
-  SampleTask,
-} from "./sample-goal.ts";
+import { localDate } from "@/shared/local-date.ts";
+import type { SampleGoal, SampleHabit, SamplePerson, SampleTask } from "./sample-goal.ts";
 import { pastDays, pastMoment, possibleAge, type SampleClock } from "./sample-history.ts";
 
 interface FilledGoal {
@@ -139,32 +132,11 @@ async function fillTask(
     });
 }
 
-async function fillTally(
-  filled: FilledGoal,
-  passageId: PassageId,
-  { text, days, phases, amounts }: SampleTally,
-): Promise<void> {
-  const { clock, goalId, ended } = filled;
-  const { id } = await storedItem(filled, passageId, text, phases[0].from);
-  const today = localDate(clock.now, clock.timeZone);
-  const counted = pastDays(clock, { days: days.length === 0 ? EVERY_DAY : days, phases, ended });
-  await getDb()
-    .insert(tallyDays)
-    .values(
-      counted.map(({ age }, place) => ({
-        goalId,
-        taskId: id,
-        localDate: addDays(today, -age),
-        total: amounts[place % amounts.length] ?? amounts[0],
-      })),
-    );
-}
-
-/** Adds a goal's habits, tasks and tallies, and the history of each. */
+/** Adds a goal's habits and tasks, and the history of each. */
 async function fillSampleItems(
   filled: FilledGoal,
   sample: SampleGoal,
-): Promise<{ readonly tallies: PassageId; readonly today: readonly TodaysHabit[] }> {
+): Promise<readonly TodaysHabit[]> {
   const passages = await startingPassages(filled.people.owner.id, filled.goalId);
   // Each item takes the next place in its goal, so they're added in order.
   const today = await Array.fromAsync(sample.habits, async (habit) => {
@@ -175,16 +147,11 @@ async function fillSampleItems(
     return await fillHabit(filled, passages.habits.id, habit);
   });
   await Array.fromAsync(sample.tasks ?? [], async (task) => {
-    const { text, days, label } = task;
-    await addItem(filled, passages.tasks.id, { text, schedule: { days }, label });
+    const { text, days } = task;
+    await addItem(filled, passages.tasks.id, { text, schedule: { days } });
     await fillTask(filled, passages.tasks.id, task);
   });
-  await Array.fromAsync(sample.tallies ?? [], async (tally) => {
-    const { text, days } = tally;
-    await addItem(filled, passages.tallies.id, { text, schedule: { days } });
-    await fillTally(filled, passages.tallies.id, tally);
-  });
-  return { tallies: passages.tallies.id, today };
+  return today;
 }
 
 export type { FilledGoal, TodaysHabit };

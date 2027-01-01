@@ -1,4 +1,5 @@
 import type { JSX } from "react";
+import { renderToString } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
@@ -9,6 +10,7 @@ import {
   TWO_AWAKE,
 } from "#tests/runners/vitest/browser/shared/inbox-test-kit.tsx";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
+import { SiteWrapper } from "#tests/runners/vitest/browser/shared/site-wrapper-test-kit.tsx";
 import { settled } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { FERN, SKETCH } from "#tests/runners/vitest/browser/shared/streak-goal-samples.ts";
 import { t } from "#tests/shared/site-text.ts";
@@ -132,5 +134,34 @@ describe("a notification when the next action starts", () => {
     await button(t("site.closeNotification")).click();
 
     await expect.element(next).toHaveFocus();
+  });
+});
+
+describe("a form that was sent before JavaScript loaded", () => {
+  const REFUSED = "The task couldn’t be added.";
+  const problem = { kind: "problem", text: REFUSED } as const;
+
+  test("shows the site's answer in the page that the server renders", () => {
+    const html = renderToString(
+      <SiteWrapper>
+        <FormExample label={OTHER} send={vi.fn<() => Promise<ActionResult>>()} served={problem} />
+      </SiteWrapper>,
+    );
+
+    expect(html).toContain(REFUSED);
+  });
+
+  test("replaces that answer with a notification when it fails again", async () => {
+    await renderInSite(
+      <FormExample label={OTHER} send={() => Promise.resolve(problem)} served={problem} />,
+    );
+
+    await expect.element(page.getByRole("alert")).toHaveTextContent(REFUSED);
+    await expect.element(button(t("site.closeNotification"))).not.toBeInTheDocument();
+
+    await button(OTHER).click();
+
+    await expect.element(button(t("site.closeNotification"))).toBeVisible();
+    expect(page.getByText(REFUSED).elements()).toHaveLength(1);
   });
 });

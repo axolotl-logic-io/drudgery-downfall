@@ -21,7 +21,7 @@ npm run dev
 
 The site runs at <http://localhost:3000>. To sign in, run `npx drudgery-db sign-in-link` in a second terminal and open the link it prints.
 
-The first link for the developer account makes the account and fills it with sample data. The sample data has five active goals, and one each that is postponed, completed and deleted. Each goal has repeatable and one-off tasks, and a history that ends today. To change the sample data, edit `src/cli/drudgery-db/features/sign-in/sample/sample-goals.ts`. Later links leave the account as it is. To get fresh sample data, run `npx drudgery-db reset`, which erases everything in the checkout's database, then `npx drudgery-db sign-in-link`. To try signing up instead, run `npx drudgery-db sign-in-link EMAIL` with an address that has no account: `EMAIL` is that address.
+The first link for the developer account makes the account and fills it with sample data. The sample data has five active goals, and one each that is postponed, completed and retired. Each goal has repeatable and one-off tasks, and a history that ends today. To change the sample data, edit `src/cli/drudgery-db/features/sign-in/sample/sample-goals.ts`. Later links leave the account as it is. To get fresh sample data, run `npx drudgery-db reset`, which erases everything in the checkout's database, then `npx drudgery-db sign-in-link`. To try signing up instead, run `npx drudgery-db sign-in-link EMAIL` with an address that has no account: `EMAIL` is that address.
 
 ## Local databases
 
@@ -47,7 +47,7 @@ To run one group of tests, name its Vitest project: `node`, `shell`, `server`, `
 
 ## Run other commands
 
-The npm scripts are only `dev`, `build`, `lint`, and `test`. Run everything else with `npx`, from any folder in the checkout. For example, `npx storybook dev` shows the stories, and `npx biome format --write` formats the code.
+The npm scripts are only `dev`, `build`, `storybook`, `lint`, and `test`. `npm run storybook` shows the stories. Run everything else with `npx`, from any folder in the checkout. For example, `npx biome format --write` formats the code.
 
 `tools/` holds the repository's own programs, such as `drudgery-db`. Most are symbolic links to their code. `npx` runs their current code, so a change to the code needs no install. To add a program, or to use one that somebody else added:
 
@@ -99,7 +99,7 @@ src/
       features/     small plain functions for one feature
       utils/
 
-  server/           database, email, and Zotero
+  server/           database and email
     features/
     shared/         code that no feature owns
 
@@ -137,9 +137,9 @@ tests/
 2. Give it a name for the analytics, a Zod schema for the request, and the text to show when it fails. The wrapper checks the request, finds the signed-in user, and records what happened.
 3. Return `{ kind: "saved" }`, with any details that the component needs. For a problem, return what `refuse` gives you.
 
-To call the action from a component, use `useAction` from `src/web/shared/use-action.ts`. It sends the request, says whether it is busy, and shows the problem or the notice. If a form has to work before JavaScript loads, use `useFormAction` from `src/web/shared/use-form-action.ts` instead.
+To call the action from a component, use `useAction` from `src/web/shared/use-action.ts`. It sends the request, says whether it is busy, and shows the problem or the notice as a notification. A notification moves nothing on the page. To show a problem beside its field instead, name the field in `fields`. If a form has to work before JavaScript loads, use `useFormAction` from `src/web/shared/use-form-action.ts` instead. Without JavaScript there are no notifications, so show its `formProblem` in the form.
 
-If the form is in a dialog, use `useFormDialog` from `src/web/shared/use-form-dialog.ts`. It also opens the dialog, shows the problem in it, and closes it after a save. If the form saves through something other than a Server Action, use `useSavingDialog` from the same file.
+If the form is in a dialog, use `useFormDialog` from `src/web/shared/use-form-dialog.ts`. It also opens the dialog, shows the problem as a notification in it, and closes it after a save. If the form saves through something other than a Server Action, use `useSavingDialog` from the same file.
 
 ### Write to the database
 

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { type JSX, useId } from "react";
 import type { GoalSearch, PassageMatch } from "@/domain/features/goals/goal-search.ts";
-import { LIST_PASSAGE_KIND } from "@/domain/features/passages/passage.ts";
+import { CONTENT_OF, LIST_PASSAGE_KIND, type Passage } from "@/domain/features/passages/passage.ts";
+import type { GoalId } from "@/domain/shared/ids.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { Card, CardBody } from "@/web/base/card.tsx";
@@ -20,7 +21,7 @@ import { GoalSeal } from "@/web/features/goals/goal-seal.tsx";
 import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";
 import { itemWords, passageName } from "@/web/features/passages/item-words.ts";
 
-/** Counts the habits, tasks and tallies that match, and leaves out a kind with none. */
+/** Counts the habits and tasks that match, and leaves out a kind with none. */
 function matchCounts(t: Translate, passages: readonly PassageMatch[]): string {
   return LIST_PASSAGE_KIND.options
     .flatMap((kind) => {
@@ -30,6 +31,31 @@ function matchCounts(t: Translate, passages: readonly PassageMatch[]): string {
       return count === 0 ? [] : [t(`${itemWords(kind)}.taskCount`, { count })];
     })
     .join(t("goalsPage.separator"));
+}
+
+/** An essay links to its page. The items of a collection are on the goal's page. */
+function MatchName({
+  goalId,
+  passage,
+  query,
+}: {
+  readonly goalId: GoalId;
+  readonly passage: Passage;
+  readonly query: string;
+}): JSX.Element {
+  const t = useTranslations();
+  const name = <SearchHighlight text={passageName(t, passage)} query={query} />;
+  if (CONTENT_OF[passage.type] === "list") {
+    return <span className="wrap-anywhere">{name}</span>;
+  }
+  return (
+    <Link
+      className="inline-flex min-h-target items-center wrap-anywhere hover:underline"
+      href={goalPath(goalId, passage.id)}
+    >
+      {name}
+    </Link>
+  );
 }
 
 function GoalSearchResults({
@@ -57,14 +83,14 @@ function GoalSearchResults({
           <Card as="div">
             <CardBody>
               <ul aria-label={t("goalsPage.goals")}>
-                {goals.map(({ goal, resting }) => (
+                {goals.map((goal) => (
                   <FinderRow key={goal.id}>
                     <GoalSeal goal={goal} />
                     <div className="flex min-w-0 flex-wrap items-center gap-2">
                       <FinderLink href={goalPath(goal.id)}>
                         <SearchHighlight text={goal.name} query={query} />
                       </FinderLink>
-                      <GoalMarks goal={goal} resting={resting} />
+                      <GoalMarks goal={goal} />
                     </div>
                   </FinderRow>
                 ))}
@@ -80,7 +106,7 @@ function GoalSearchResults({
             title={t("goalsPage.passageMatches")}
             detail={matchCounts(t, passages)}
           />
-          {passages.map(({ goal, passage, matches, contents, tallies, moveGoals }) => (
+          {passages.map(({ goal, passage, matches, contents, moveGoals }) => (
             <Card key={passage.id}>
               <CardBody>
                 <Heading as="h3" size="group">
@@ -93,12 +119,7 @@ function GoalSearchResults({
                       {goal.name}
                     </Link>
                     <Icon name="chevron-right" />
-                    <Link
-                      className="inline-flex min-h-target items-center wrap-anywhere hover:underline"
-                      href={goalPath(goal.id, passage.id)}
-                    >
-                      <SearchHighlight text={passageName(t, passage)} query={query} />
-                    </Link>
+                    <MatchName goalId={goal.id} passage={passage} query={query} />
                   </span>
                 </Heading>
                 {matches.length > 0 && (
@@ -109,7 +130,6 @@ function GoalSearchResults({
                     goalId={goal.id}
                     passage={passage}
                     contents={contents}
-                    tallies={tallies}
                     moveGoals={moveGoals}
                   />
                 )}

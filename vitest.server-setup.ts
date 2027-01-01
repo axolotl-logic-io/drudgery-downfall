@@ -23,10 +23,6 @@ beforeAll(() => {
   checkSuiteEnvironment(ROOT);
 });
 
-const zoteroOrigin = inject("zoteroOrigin");
-vi.stubEnv("ZOTERO_API_ORIGIN", zoteroOrigin);
-vi.stubEnv("ZOTERO_OAUTH_ORIGIN", zoteroOrigin);
-
 vi.mock(import("next/headers"), async (importOriginal) => {
   const { sessionCookies } = await import(
     "#tests/runners/vitest/server/shared/session-test-kit.ts"

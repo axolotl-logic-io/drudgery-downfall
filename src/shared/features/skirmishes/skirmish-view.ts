@@ -1,4 +1,5 @@
 import type { Monster } from "@/domain/features/fights/monsters.ts";
+import type { SkirmishGains } from "@/domain/features/health/health.ts";
 import type { PotionKind } from "@/domain/features/potions/potions.ts";
 import type {
   FighterId,
@@ -60,7 +61,6 @@ interface SkirmishView {
   readonly fighters: readonly SkirmishFighter[];
   readonly log: readonly BattleLogLine[];
   readonly outcome: SkirmishOutcome | undefined;
-  readonly lastHitBy: NamedFighter | undefined;
   /** When the server worked this out, so a page can keep the newest. */
   readonly readAt: number;
 }
@@ -72,6 +72,8 @@ interface SkirmishViewer {
   readonly fighter: FighterId | undefined;
   readonly isHost: boolean;
   readonly damage: number;
+  /** Left out for someone who never fought in it. */
+  readonly gains: SkirmishGains | undefined;
 }
 
 /** What someone needs to know to return to their skirmish, or to flee from it. */

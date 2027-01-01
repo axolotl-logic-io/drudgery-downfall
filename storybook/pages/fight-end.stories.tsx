@@ -4,6 +4,7 @@ import {
   CORRESPONDENCE_VIEW,
   GUEST,
   SKIRMISH_VIEW,
+  WINNER,
   WON_VIEW,
 } from "#storybook/shared/skirmishes.ts";
 import { t } from "#tests/shared/site-text.ts";
@@ -14,22 +15,22 @@ const FIGHT = { label: t("fights.heading") };
 const meta = preview.meta({
   component: SkirmishEnd,
   parameters: { layout: "fullscreen" },
-  args: { view: WON_VIEW, own: { viewer: GUEST, health: 15 } },
+  args: { view: WON_VIEW, viewer: WINNER },
 });
 
 export const Won = meta.story({ decorators: [sitePage(FIGHT)] });
 
 export const Defeated = meta.story({
   decorators: [sitePage(FIGHT)],
-  args: { view: { ...CORRESPONDENCE_VIEW, outcome: "defeated" } },
+  args: { view: { ...CORRESPONDENCE_VIEW, outcome: "defeated" }, viewer: GUEST },
 });
 
 export const Idle = meta.story({
   decorators: [sitePage(FIGHT)],
-  args: { view: { ...SKIRMISH_VIEW, outcome: "idle" } },
+  args: { view: { ...SKIRMISH_VIEW, outcome: "idle" }, viewer: GUEST },
 });
 
 export const SignedOut = meta.story({
   decorators: [signedOutPage(FIGHT)],
-  args: { own: undefined },
+  args: { viewer: undefined },
 });

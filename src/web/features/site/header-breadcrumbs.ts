@@ -6,7 +6,7 @@ import { FIGHT_MODE } from "@/domain/features/fights/fight-mode.ts";
 import { MONSTER_ID } from "@/domain/features/fights/monsters.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
-import type { Passage, PassageId } from "@/domain/features/passages/passage.ts";
+import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { paragraphEditor } from "@/server/features/essays/essay-view-reads.ts";
@@ -19,7 +19,6 @@ import {
   FIGHT_PATH,
   GOALS_PATH,
   GOALS_SEGMENT,
-  HOME_PATH,
   NEW_GOAL_SEGMENT,
 } from "@/shared/constants/routes.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
@@ -30,11 +29,10 @@ import {
   movedAddress,
   type SearchParameters,
 } from "@/web/features/goals/goal-destination.ts";
-import { goalLabels } from "@/web/features/passages/goal-labels.ts";
 import { passageName } from "@/web/features/passages/item-words.ts";
 import type {
+  EssaySettings,
   MoveDestination,
-  Settings,
 } from "@/web/features/passages/passage-settings-contract.ts";
 import type { Breadcrumb } from "@/web/features/site/breadcrumb.ts";
 
@@ -45,7 +43,7 @@ interface HeaderBreadcrumb extends Breadcrumb {
   readonly overview?: Goal;
   readonly passage?: {
     readonly id: PassageId;
-    readonly settings: Settings;
+    readonly settings: EssaySettings;
   };
 }
 
@@ -59,7 +57,6 @@ interface HeaderTrail {
 const SHARED_TRAIL_SECTIONS: ReadonlySet<string> = new Set(["timer", "s"]);
 
 interface SiteBreadcrumbs {
-  readonly home: Breadcrumb & { readonly href: Route };
   readonly goals: Breadcrumb & { readonly href: Route };
   readonly fight: Breadcrumb & { readonly href: Route };
   readonly timer: Breadcrumb;
@@ -68,7 +65,6 @@ interface SiteBreadcrumbs {
 
 function siteBreadcrumbs(t: Translate): SiteBreadcrumbs {
   return {
-    home: { label: t("home.heading"), href: HOME_PATH },
     goals: { label: t("goalsPage.name"), href: GOALS_PATH },
     fight: { label: t("fights.heading"), href: FIGHT_PATH },
     timer: { label: t("timer.heading") },
@@ -88,19 +84,17 @@ function publicBreadcrumbs(t: Translate, path: readonly string[]): readonly Head
 }
 
 function sectionBreadcrumbs(t: Translate, section: string): readonly HeaderBreadcrumb[] {
-  const { home, goals, fight, timer, credits } = siteBreadcrumbs(t);
+  const { goals, fight, timer, credits } = siteBreadcrumbs(t);
   switch (section) {
     case GOALS_SEGMENT:
-      return [home, { label: goals.label }];
-    case "review":
-      return [{ label: t("review.title") }];
+      return [{ label: goals.label }];
     case "timer":
-      return [home, timer];
+      return [timer];
     case "fight":
     case "s":
-      return [home, { label: fight.label }];
+      return [{ label: fight.label }];
     case "store":
-      return [home, { label: t("store.heading") }];
+      return [{ label: t("store.heading") }];
     case "settings":
       return [{ label: t("settings.heading") }];
     case "credits":
@@ -118,8 +112,8 @@ async function headerBreadcrumbs(
   const [section = "", id, part] = path;
   if (section === GOALS_SEGMENT && id === NEW_GOAL_SEGMENT && path.length === 2) {
     const t = await getTranslations();
-    const { home, goals } = siteBreadcrumbs(t);
-    return { breadcrumbs: [home, goals, { label: t("newGoal.title") }] };
+    const { goals } = siteBreadcrumbs(t);
+    return { breadcrumbs: [goals, { label: t("newGoal.title") }] };
   }
   if (section === GOALS_SEGMENT && id !== undefined && path.length <= GOAL_PART_DEPTH) {
     return await goalTrail(user.id, id, part, query);
@@ -128,14 +122,14 @@ async function headerBreadcrumbs(
   const [, , monster] = path;
   const mode = FIGHT_MODE.safeParse(id).data;
   if (section === "fight" && mode !== undefined && path.length <= 3) {
-    const { home, fight } = siteBreadcrumbs(t);
+    const { fight } = siteBreadcrumbs(t);
     const label = t(`fights.modes.${mode}.name`);
     if (monster === undefined) {
-      return { breadcrumbs: [home, fight, { label }] };
+      return { breadcrumbs: [fight, { label }] };
     }
     if (MONSTER_ID.safeParse(monster).success) {
       const start = { label: t("skirmish.startHeading") };
-      return { breadcrumbs: [home, fight, { label, href: fightModePath(mode) }, start] };
+      return { breadcrumbs: [fight, { label, href: fightModePath(mode) }, start] };
     }
   }
   // Elsewhere, an unknown page has no trail.
@@ -152,43 +146,18 @@ function moveDestinations(moveGoals: readonly MoveGoal[], goalId: GoalId): MoveD
   );
 }
 
-function passageSettings(
-  { id: goalId, name: goalName, sharing }: Goal,
-  section: Exclude<Extract<GoalSection, { readonly passage: Passage }>, { readonly kind: "item" }>,
-): Settings | undefined {
-  const { passage } = section;
-  switch (section.kind) {
-    case "essay":
-      return {
-        essay: { goalId, essayId: passage.id },
-        title: passage.name ?? "",
-        wordGoal: section.essay.wordGoal,
-        workDays: section.essay.workDays,
-        goalName,
-        destinations: moveDestinations(section.moveGoals, goalId),
-      };
-    case "zotero": {
-      if (sharing.kind === "joined") {
-        return undefined;
-      }
-      // Leaves out the references, which the header would send to the browser.
-      const { collectionName, checkable, workDays } = section.zotero;
-      const destinations = moveDestinations(section.moveGoals, goalId);
-      return {
-        goalId,
-        zotero: { passage, collectionName, checkable, workDays },
-        goalName,
-        // A person can only add their own Zotero library to a goal that they own.
-        destinations: destinations.filter((each) => each.sharing.kind !== "joined"),
-      };
-    }
-    case "list": {
-      const labels = goalLabels(section.moveGoals, goalId);
-      return labels.length === 0 ? undefined : { goalId, labels };
-    }
-    default:
-      return section satisfies never;
-  }
+function essaySettings(
+  { id: goalId, name: goalName }: Goal,
+  { passage, essay, moveGoals }: Extract<GoalSection, { readonly kind: "essay" }>,
+): EssaySettings {
+  return {
+    essay: { goalId, essayId: passage.id },
+    title: passage.name ?? "",
+    wordGoal: essay.wordGoal,
+    workDays: essay.workDays,
+    goalName,
+    destinations: moveDestinations(moveGoals, goalId),
+  };
 }
 
 function essayPageHeading(
@@ -236,28 +205,27 @@ async function goalBreadcrumbs(
   { target, exporting }: GoalDestination,
 ): Promise<readonly HeaderBreadcrumb[]> {
   const t = await getTranslations();
-  const { home, goals } = siteBreadcrumbs(t);
-  if (section.kind === "overview" || section.kind === "missing") {
-    return [home, goals, { label: goal.name, overview: goal }];
+  const { goals } = siteBreadcrumbs(t);
+  if (section.kind === "contents" || section.kind === "collection" || section.kind === "missing") {
+    return [goals, { label: goal.name, overview: goal }];
   }
-  const trail = [home, goals, { label: goal.name, href: goalPath(goal.id) }];
+  const trail = [goals, { label: goal.name, href: goalPath(goal.id) }];
   if (section.kind === "members") {
     return [...trail, { label: t("goalMembers.heading") }];
   }
+  if (section.kind === "history") {
+    return [...trail, { label: t("goalHistory.title") }];
+  }
+  if (section.kind === "item") {
+    return [...trail, { label: section.item.text }];
+  }
   const { passage } = section;
   const label = passageName(t, passage);
-  if (section.kind === "item") {
-    return [...trail, { label, href: goalPath(goal.id, passage.id) }, { label: section.item.text }];
-  }
-  const inside =
-    section.kind === "essay" ? essayPageHeading(t, section.essay, target, exporting) : undefined;
+  const inside = essayPageHeading(t, section.essay, target, exporting);
   if (inside !== undefined) {
     return [...trail, { label, href: goalPath(goal.id, passage.id) }, { label: inside }];
   }
-  const settings = passageSettings(goal, section);
-  if (settings === undefined) {
-    return [...trail, { label }];
-  }
+  const settings = essaySettings(goal, section);
   return [...trail, { label, passage: { id: passage.id, settings } }];
 }
 

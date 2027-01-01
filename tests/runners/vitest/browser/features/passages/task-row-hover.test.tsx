@@ -10,13 +10,20 @@ import {
 } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
+import type { HabitRecord } from "@/domain/features/streaks/habit-goal.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { CompactTaskRow } from "@/web/features/passages/compact-task-row.tsx";
 import { TaskRow } from "@/web/features/passages/task-row.tsx";
-import { HabitSquare } from "@/web/features/streaks/habit-square.tsx";
+import { HabitDay } from "@/web/features/streaks/habit-day.tsx";
 
 const PASSAGE = samplePassage({ id: samplePassageId(), name: "Tasks" });
 const TASK = sampleTask({ id: sampleTaskId(), text: "Renew the passport" });
+const RECORD: HabitRecord = {
+  habit: TASK,
+  since: "2026-04-01",
+  days: [],
+  earlier: { before: "2026-04-01", length: 0 },
+};
 const DETAIL = "Travel";
 const SHARED = {
   task: TASK,
@@ -31,14 +38,7 @@ function didSave(): Promise<boolean> {
 
 function row(detail?: ReactNode): ReactNode {
   return (
-    <TaskRow
-      {...SHARED}
-      layout="rows"
-      match=""
-      detail={detail}
-      onSave={didSave}
-      onOpen={vi.fn<() => void>()}
-    />
+    <TaskRow {...SHARED} match="" detail={detail} onSave={didSave} onOpen={vi.fn<() => void>()} />
   );
 }
 
@@ -75,7 +75,7 @@ describe("hovering a task row", () => {
     { name: "the Inbox", shown: row(DETAIL) },
     {
       name: "a goal card",
-      shown: <CompactTaskRow {...SHARED} showNumber={false} card={undefined} onSave={didSave} />,
+      shown: <CompactTaskRow {...SHARED} showNumber={false} onSave={didSave} />,
     },
   ])("in $name, only the title or the checkbox under the pointer changes", async ({ shown }) => {
     await reduceMotion();
@@ -102,12 +102,11 @@ describe("hovering a task row", () => {
         <tbody>
           <tr>
             <td>
-              <HabitSquare
-                text={TASK.text}
-                date="2026-04-12"
-                mark="missed"
-                times={0}
-                onAdd={vi.fn<() => void>()}
+              <HabitDay
+                record={RECORD}
+                date="2026-04-11"
+                today="2026-04-12"
+                onMark={vi.fn<() => void>()}
               />
             </td>
           </tr>

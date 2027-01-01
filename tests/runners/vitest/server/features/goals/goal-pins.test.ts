@@ -16,7 +16,7 @@ import { pinGoal, placeGoalPin } from "@/server/features/goals/goal-pin-writes.t
 import { getGoal } from "@/server/features/goals/goal-reads.ts";
 import { changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
 import { removeFromGoal } from "@/server/features/goals/membership-writes.ts";
-import { pinRows } from "@/shared/features/passages/passage-pin-layout.ts";
+import { pinRows } from "@/shared/features/pins/pin-layout.ts";
 
 describe("personal goal pins", () => {
   test("appends pins and unpins without changing another member's pins", async () => {

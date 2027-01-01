@@ -9,7 +9,6 @@ import type {
   OutlineChange,
   OutlineNode,
 } from "@/domain/features/essays/outline.ts";
-import type { ShownProblem } from "@/domain/shared/action-result.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { reorderHandle } from "@/web/base/use-reorder-focus.ts";
 import {
@@ -43,7 +42,6 @@ interface OutlineEdit {
   readonly folded: ReadonlySet<string>;
   readonly toggle: (id: NodeId) => void;
   readonly busy: boolean;
-  readonly problem: string | undefined;
   readonly submit: (change: OutlineChange) => void;
   readonly mode: OutlineDialogMode | undefined;
   readonly open: (dialog: OutlineDialogMode) => void;
@@ -60,7 +58,6 @@ function useOutlineEdit(
 ): OutlineEdit {
   const t = useTranslations();
   const location = usePanelLocation();
-  const [problem, setProblem] = useState<string>();
   const { busy: saving, run } = useAction(t("essay.failed"));
   const { folds, toggle, openTo } = useOutlineFolds(foldsKey);
   const [mode, setMode] = useState<OutlineDialogMode>();
@@ -90,7 +87,6 @@ function useOutlineEdit(
     if (active instanceof HTMLElement) {
       returnFocusRef.current = active;
     }
-    setProblem(undefined);
     setMode(dialog);
   }
 
@@ -114,8 +110,6 @@ function useOutlineEdit(
     return { message: t(CHANGE_NOTICES[change.kind]) };
   }
   async function save(change: OutlineChange): Promise<void> {
-    const isInDialog = mode !== undefined;
-    setProblem(undefined);
     await run(() => changeOutlineAction({ ...address, change }), {
       show: () => {
         if (change.kind === "move") {
@@ -129,11 +123,6 @@ function useOutlineEdit(
         }
         setMode(undefined);
       },
-      onProblem: isInDialog
-        ? ({ text }: ShownProblem): void => {
-            setProblem(text);
-          }
-        : undefined,
       notice: (saved: SavedOutline): ActionNotice | undefined => noticeOf(change, saved),
     });
     if (change.kind === "move") {
@@ -163,7 +152,6 @@ function useOutlineEdit(
     folded,
     toggle,
     busy,
-    problem,
     submit,
     mode,
     open,

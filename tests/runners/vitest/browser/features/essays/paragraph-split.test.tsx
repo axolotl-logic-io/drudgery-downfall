@@ -24,8 +24,6 @@ const current: ParagraphView = {
       defaultText: "Barry",
       ownText: null,
       entry: [],
-      href: null,
-      referenceId: null,
     },
   ],
 };

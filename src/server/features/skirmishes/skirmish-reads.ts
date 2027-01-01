@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
+import type { Activity } from "@/domain/features/health/health.ts";
 import type { SkirmishCode, SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { battleLog } from "@/rules/features/skirmishes/battle-log.ts";
@@ -21,6 +22,7 @@ import type {
 } from "@/shared/features/skirmishes/skirmish-view.ts";
 
 type People = ReadonlyMap<UserId, NamedFighter>;
+type Activities = ReadonlyMap<UserId, Activity>;
 
 /**
  * Everyone under their name on the site. Anyone with the code can see it, so it
@@ -48,11 +50,15 @@ interface Combatant {
   readonly wounds: readonly { readonly at: Date; readonly damage: number }[];
 }
 
-async function readCombatants(
+function readActivitiesOf({ fighters }: SkirmishRecord): Promise<Activities> {
+  return readActivitiesNow([...new Set(fighters.map(({ userId }) => userId))]);
+}
+
+function combatantsOf(
   record: SkirmishRecord,
   people: People,
-): Promise<readonly Combatant[]> {
-  const activities = await readActivitiesNow([...people.keys()]);
+  activities: Activities,
+): readonly Combatant[] {
   const combatants = [...activities].flatMap(
     ([user, { health, skirmishDeaths, skirmishWounds }]): readonly Combatant[] => {
       const person = people.get(user);
@@ -115,12 +121,12 @@ function logOf(
   });
 }
 
-async function viewOf(record: SkirmishRecord): Promise<SkirmishView> {
+async function viewOf(record: SkirmishRecord, activities: Activities): Promise<SkirmishView> {
   const { code, hostId, isOpen, now, facts, state } = record;
   const { monster, timer, startedAt } = facts;
   const t = await getTranslations();
   const people = peopleOf(record, t("skirmish.unnamed"));
-  const combatants = await readCombatants(record, people);
+  const combatants = combatantsOf(record, people, activities);
   return {
     code,
     monster,
@@ -132,7 +138,6 @@ async function viewOf(record: SkirmishRecord): Promise<SkirmishView> {
     fighters: combatants.flatMap((each) => (each.isFighting ? [each.fighter] : [])),
     log: logOf(record, people, combatants),
     outcome: state.result?.outcome,
-    lastHitBy: state.lastHit && people.get(state.lastHit.userId),
     readAt: now.getTime(),
   };
 }
@@ -148,7 +153,11 @@ function standingOf(record: SkirmishRecord, user: UserId): SkirmishViewer["stand
   return stays.some((stay) => canReturn(stay, record.state)) ? "fled" : "stranger";
 }
 
-function viewerOf(record: SkirmishRecord, user: UserId): SkirmishViewer {
+function viewerOf(
+  record: SkirmishRecord,
+  user: UserId,
+  activity: Activity | undefined,
+): SkirmishViewer {
   const { id, hostId, facts } = record;
   return {
     skirmish: id,
@@ -156,6 +165,7 @@ function viewerOf(record: SkirmishRecord, user: UserId): SkirmishViewer {
     fighter: staysOf(record, user).at(-1)?.id,
     isHost: hostId === user,
     damage: damageOf(facts.hits.filter(({ userId }) => userId === user)),
+    gains: activity?.skirmishGains.find(({ skirmishId }) => skirmishId === id),
   };
 }
 
@@ -163,7 +173,7 @@ function viewerOf(record: SkirmishRecord, user: UserId): SkirmishViewer {
 function readSkirmish(code: SkirmishCode): Promise<SkirmishView | undefined> {
   return withAppErrors("readSkirmish", async () => {
     const record = await readSkirmishRecord(getDb(), { code });
-    return record && (await viewOf(record));
+    return record && (await viewOf(record, await readActivitiesOf(record)));
   });
 }
 
@@ -182,7 +192,14 @@ function readSkirmishFor(user: UserId, code: SkirmishCode): Promise<OwnSkirmish 
     "readSkirmishFor",
     async () => {
       const record = await readSkirmishRecord(getDb(), { code });
-      return record && { view: await viewOf(record), viewer: viewerOf(record, user) };
+      if (record === undefined) {
+        return undefined;
+      }
+      const activities = await readActivitiesOf(record);
+      return {
+        view: await viewOf(record, activities),
+        viewer: viewerOf(record, user, activities.get(user)),
+      };
     },
     user,
   );

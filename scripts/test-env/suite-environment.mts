@@ -1,5 +1,4 @@
 import process from "node:process";
-import { fakeZoteroClientEnvironment } from "#tests/shared/zotero/fake-zotero-client.mts";
 import { localDatabase } from "../../src/cli/drudgery-db/shared/database-names.mts";
 import {
   processSetting,
@@ -33,7 +32,6 @@ function suiteEnvironment(
     SESSION_SECRET: TEST_SESSION_SECRET,
     TRUST_FORWARDED_FOR: "1",
     VERCEL: "",
-    ...fakeZoteroClientEnvironment(),
   };
 }
 

@@ -17,7 +17,6 @@ interface StoredTask {
   readonly id: string;
   readonly goalId: string;
   readonly passageId: string;
-  readonly labelId: string | null;
   readonly position: number;
   readonly text: string;
   readonly taskNumber: number | null;
@@ -82,7 +81,6 @@ async function storedChangesKit(kind: "habits" | "tasks" = "tasks"): Promise<Sto
       id: crypto.randomUUID(),
       goalId: goal.id,
       passageId: passage.id,
-      labelId: null,
       position: place,
       text,
       taskNumber: place + 1,
@@ -130,7 +128,6 @@ async function storedChangesKit(kind: "habits" | "tasks" = "tasks"): Promise<Sto
         id: row.id,
         goalId: row.goalId,
         passageId: row.passageId,
-        labelId: row.labelId,
         position: row.position,
         text: row.text,
         taskNumber: row.taskNumber,

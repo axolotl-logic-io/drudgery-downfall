@@ -14,8 +14,8 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
+import type { WorksCitedEntry } from "@/domain/features/essays/works-cited.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
-import type { WorksCitedEntry, ZoteroReferenceId } from "@/domain/features/zotero/zotero.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { isOneLine } from "@/server/shared/db/one-line.ts";
 import { isOneOf } from "@/server/shared/db/one-of.ts";
@@ -24,7 +24,6 @@ import { NOTE_MAX } from "@/shared/constants/notes.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
 import { passages } from "./passages.ts";
 import { users } from "./users.ts";
-import { zoteroReferences } from "./zotero.ts";
 
 const WORD_CHANGE_KINDS = ["save", "remove", "restore"] as const;
 
@@ -81,10 +80,6 @@ const essayCitations = snakeCase.table(
       .$type<NodeId>()
       .notNull()
       .references(() => outlineNodes.id, { onDelete: "cascade" }),
-    referenceId: uuid()
-      .$type<ZoteroReferenceId>()
-      .references(() => zoteroReferences.id, { onDelete: "set null" }),
-    referenceHref: text(),
     workKey: text().notNull(),
     worksCited: jsonb().$type<WorksCitedEntry>().notNull(),
     defaultText: text().notNull(),
@@ -92,9 +87,6 @@ const essayCitations = snakeCase.table(
   },
   (table) => [
     index("essay_citations_node_id_idx").on(table.nodeId),
-    index("essay_citations_reference_id_idx")
-      .on(table.referenceId)
-      .where(isNotNull(table.referenceId)),
     check(
       "essay_citations_own_text_valid",
       sql`${table.ownText} is null or (${isOneLine(table.ownText, CITATION_TEXT_MAX)})`,

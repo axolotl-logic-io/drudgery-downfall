@@ -28,10 +28,10 @@ const NOT_DONE = ".";
 const DONE = "x";
 
 function sampleHomeGoal(values: Pick<HomeGoal, "id" | "name"> & Partial<HomeGoal>): HomeGoal {
-  return { motivation: null, today: "2026-04-12", timeZone: "UTC", ...values };
+  return { today: "2026-04-12", timeZone: "UTC", ...values };
 }
 
-/** A habit, a task or a tally, as its collection says. It's for every day. */
+/** A habit or a task, as its collection says. It's for every day. */
 function sampleHomeTask(
   values: Pick<HomeTask, "goalId" | "id" | "text" | "passage"> & Partial<HomeTask>,
 ): HomeTask {
@@ -47,7 +47,6 @@ function sampleHomeTask(
     aimTimes: 1,
     cadence: "daily",
     scheduledSince: null,
-    label: null,
     createdAt,
     ...values,
   };

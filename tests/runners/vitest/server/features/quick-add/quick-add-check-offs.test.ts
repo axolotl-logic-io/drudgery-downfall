@@ -15,7 +15,6 @@ const AFTER_TWO_ADDS = 3;
 describe("what Quick Add checks off", () => {
   test("a task added checked off goes first and counts as checked off, and Undo unchecks it", async () => {
     const { owner, goal, passageId } = await ownerWithGoal("Pottery");
-    const { tallies: counts } = await startingPassages(owner.id, goal.id);
     await testData(owner).task(goal, "Buy glaze");
 
     await expect(
@@ -26,30 +25,14 @@ describe("what Quick Add checks off", () => {
         checkedOff: true,
       }),
     ).resolves.toStrictEqual(savedWithHistory(goal.id, passageId, AFTER_TWO_ADDS));
-    await expect(
-      saveQuickAddAction({
-        goalId: goal.id,
-        passageId: counts.id,
-        text: "Glazed pots",
-        checkedOff: true,
-      }),
-    ).resolves.toStrictEqual(savedWithHistory(goal.id, counts.id, 1));
 
     await expect(readTasksNow(owner.id, goal.id, passageId)).resolves.toMatchObject([
       { text: "Wedge the clay", taskNumber: 2, checkedOff: true },
       { text: "Buy glaze", taskNumber: 1, checkedOff: false },
     ]);
-    await expect(readTasksNow(owner.id, goal.id, counts.id)).resolves.toMatchObject([
-      {
-        text: "Glazed pots",
-        taskNumber: null,
-        checkedOff: false,
-        createdAt: expect.any(Date),
-      },
-    ]);
     expect((await readExperience(owner.id)).counts).toStrictEqual({
       ...NO_EVENTS,
-      adding: 3,
+      adding: 2,
       "checking-off": 1,
     });
 
@@ -66,7 +49,7 @@ describe("what Quick Add checks off", () => {
     });
     expect((await readExperience(owner.id)).counts).toStrictEqual({
       ...NO_EVENTS,
-      adding: 3,
+      adding: 2,
     });
   });
 
@@ -104,18 +87,17 @@ describe("what Quick Add checks off", () => {
     ]);
   });
 
-  test.for(["tasks", "tallies"] as const)("an aim is refused in %s", async (kind) => {
-    const { owner, goal } = await ownerWithGoal("Pottery");
-    const { [kind]: collection } = await startingPassages(owner.id, goal.id);
+  test("an aim is refused for a one-off task", async () => {
+    const { owner, goal, passageId } = await ownerWithGoal("Pottery");
 
     await expect(
       saveQuickAddAction({
         goalId: goal.id,
-        passageId: collection.id,
+        passageId,
         text: "Glazed pots",
         schedule: onceA("daily"),
       }),
     ).resolves.toMatchObject({ kind: "problem" });
-    await expect(readTasksNow(owner.id, goal.id, collection.id)).resolves.toStrictEqual([]);
+    await expect(readTasksNow(owner.id, goal.id, passageId)).resolves.toStrictEqual([]);
   });
 });

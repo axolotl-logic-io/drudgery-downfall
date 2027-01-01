@@ -1,11 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type JSX, useId, useOptimistic, useRef, useState } from "react";
+import { type JSX, type RefObject, useId, useOptimistic, useRef, useState } from "react";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
-import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { HabitGoal } from "@/domain/features/streaks/habit-goal.ts";
-import type { TallyGoal } from "@/domain/features/tallies/tally.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import { withMark } from "@/rules/features/streaks/streaks.ts";
 import { goalHistoryPath } from "@/shared/features/goals/goal-path.ts";
@@ -17,8 +15,7 @@ import { EmptyText } from "@/web/base/form-message.tsx";
 import { Icon } from "@/web/base/icon.tsx";
 import { SectionHead } from "@/web/base/section-head.tsx";
 import { TextLink } from "@/web/base/typography.tsx";
-import { NewPassageDialog } from "@/web/features/goals/new-passage-dialog.tsx";
-import type { NewPassageZotero } from "@/web/features/goals/new-passage-zotero.ts";
+import { NewEssayDialog } from "@/web/features/goals/new-essay-dialog.tsx";
 import { EditablePassage } from "@/web/features/passages/editable-passage.tsx";
 import { itemWords, passageName } from "@/web/features/passages/item-words.ts";
 import { shownTasks } from "@/web/features/passages/passage-filters.ts";
@@ -50,7 +47,7 @@ function Habits({ goal: saved }: { readonly goal: HabitGoal }): JSX.Element {
   const t = useTranslations();
   const headingId = useId();
   const [goal, showMark] = useOptimistic(saved, withHabitMark);
-  const { mark } = useHabitMarks();
+  const mark = useHabitMarks();
   return (
     <FolioSection aria-labelledby={headingId} className="@container">
       <SectionHead
@@ -73,19 +70,20 @@ function Habits({ goal: saved }: { readonly goal: HabitGoal }): JSX.Element {
   );
 }
 
-/** Adds a tally, or a task of either kind. */
+/** Adds a task of either kind. */
 function AddItem({
+  addRef,
   goalId,
   summary: { passage, content },
   other,
 }: {
+  readonly addRef: RefObject<HTMLButtonElement | null>;
   readonly goalId: GoalId;
   readonly summary: ListSummary;
   /** The list for the other kind of task, which the form then offers too. */
   readonly other?: ListSummary | undefined;
 }): JSX.Element {
   const t = useTranslations();
-  const addRef = useRef<HTMLButtonElement>(null);
   const [isAdding, setIsAdding] = useState(false);
   const { runOn } = usePassageChanges(goalId);
   return (
@@ -122,7 +120,7 @@ function AddItem({
   );
 }
 
-/** The goal's essays and Zotero Lists, which each have a page of their own. */
+/** The goal's essays, which each have a page of their own. */
 function Writing({ passages }: { readonly passages: readonly PassageSummary[] }): JSX.Element {
   const t = useTranslations();
   const headingId = useId();
@@ -155,8 +153,8 @@ function Writing({ passages }: { readonly passages: readonly PassageSummary[] })
   );
 }
 
-function hasOpenItems({ passage, content }: ListSummary): boolean {
-  return shownTasks(passage, content.contents).length > 0;
+function hasOpenItems({ content }: ListSummary): boolean {
+  return shownTasks(content.contents).length > 0;
 }
 
 /** Everything in a goal that isn't finished. Its history has the rest. */
@@ -165,41 +163,27 @@ function GoalContents({
   passages,
   habits,
   moveGoals,
-  tallies,
-  newPassageZotero,
 }: {
   readonly goalId: GoalId;
-  /** In the order of their kinds: habits, tasks, tallies, then the rest. */
+  /** In the order of their kinds: habits, tasks, then the rest. */
   readonly passages: readonly PassageSummary[];
   readonly habits: HabitGoal;
   readonly moveGoals: readonly MoveGoal[];
-  readonly tallies: TallyGoal | undefined;
-  readonly newPassageZotero: NewPassageZotero | undefined;
 }): JSX.Element {
   const t = useTranslations();
+  const addRef = useRef<HTMLButtonElement>(null);
   const lists = passages.filter(isList);
   const writing = passages.filter((summary) => !isList(summary));
-  const isShown = (type: Passage["type"]): boolean =>
-    lists.some((summary) => summary.passage.type === type && hasOpenItems(summary));
+  const habitList = lists.find(({ passage }) => passage.type === "habit");
+  const taskList = lists.find(({ passage }) => passage.type === "task");
   const isEmpty = writing.length === 0 && !lists.some(hasOpenItems);
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        {lists
-          .filter(({ passage }) => passage.type !== "habit")
-          .map((summary) => (
-            <AddItem
-              key={summary.passage.id}
-              goalId={goalId}
-              summary={summary}
-              other={
-                summary.passage.type === "task"
-                  ? lists.find(({ passage }) => passage.type === "habit")
-                  : undefined
-              }
-            />
-          ))}
-        <NewPassageDialog goalId={goalId} zotero={newPassageZotero} />
+        {taskList !== undefined && (
+          <AddItem addRef={addRef} goalId={goalId} summary={taskList} other={habitList} />
+        )}
+        <NewEssayDialog goalId={goalId} />
         <TextLink
           href={goalHistoryPath(goalId)}
           className="ms-auto inline-flex min-h-target items-center"
@@ -208,20 +192,17 @@ function GoalContents({
         </TextLink>
       </div>
       {isEmpty && <EmptyText>{t("goalContents.empty")}</EmptyText>}
-      {isShown("habit") && <Habits goal={habits} />}
-      {lists
-        .filter(({ passage }) => passage.type !== "habit")
-        .map(({ passage, content }) => (
-          <EditablePassage
-            key={passage.id}
-            view="section"
-            goalId={goalId}
-            passage={passage}
-            contents={content.contents}
-            moveGoals={moveGoals}
-            tallies={tallies}
-          />
-        ))}
+      {habitList !== undefined && hasOpenItems(habitList) && <Habits goal={habits} />}
+      {taskList !== undefined && (
+        <EditablePassage
+          view="section"
+          addRef={addRef}
+          goalId={goalId}
+          passage={taskList.passage}
+          contents={taskList.content.contents}
+          moveGoals={moveGoals}
+        />
+      )}
       {writing.length > 0 && <Writing passages={writing} />}
     </>
   );

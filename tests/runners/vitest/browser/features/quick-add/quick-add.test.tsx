@@ -1,9 +1,10 @@
 import { usePathname } from "next/navigation";
 import { describe, expect, onTestFinished, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { FOX_GOAL } from "#tests/runners/vitest/browser/shared/goal-samples.ts";
 import { quickAdd } from "#tests/runners/vitest/browser/shared/parts/quick-add/browser.ts";
 import { sitePanel } from "#tests/runners/vitest/browser/shared/parts/site-panel/browser.ts";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import {
   PHONE_VIEWPORT,
   setViewport,
@@ -12,14 +13,14 @@ import { t } from "#tests/shared/site-text.ts";
 import { containing, named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
-import { EVERY_DAY, NO_DAYS } from "@/shared/constants/schedules.ts";
+import { NO_DAYS } from "@/shared/constants/schedules.ts";
 import {
   HABITS_ID,
   OTHER_GOAL,
   openQuickAdd,
   type QuickAddInputs,
   type QuickAddResult,
-  TALLIES_ID,
+  quickAddHeader,
   TASKS_ID,
   UNDOABLE,
 } from "./quick-add-test-kit.tsx";
@@ -61,8 +62,6 @@ describe("the Quick Add dialog", () => {
 
       await expect.element(quickAdd.collection("task")).toHaveFocus();
 
-      await quickAdd.collection("tally").click();
-
       await quickAdd.submitButton().click();
 
       await expect
@@ -76,11 +75,11 @@ describe("the Quick Add dialog", () => {
       await expect
         .element(dialog.getByRole(...named("status", "")))
         .toHaveTextContent(
-          t("quickAdd.saved", { collection: t("passages.kinds.tally"), goal: FOX_GOAL.name }),
+          t("quickAdd.saved", { collection: t("passages.kinds.task"), goal: FOX_GOAL.name }),
         );
       expect(saveAction).toHaveBeenCalledExactlyOnceWith({
         goalId: FOX_GOAL.id,
-        passageId: TALLIES_ID,
+        passageId: TASKS_ID,
         text: "Glaze the blue bowl",
         schedule: { days: [] },
       });
@@ -89,7 +88,7 @@ describe("the Quick Add dialog", () => {
 
       await quickAdd.toCollections("Fire on Friday");
 
-      await expect.element(quickAdd.collection("tally")).toBeChecked();
+      await expect.element(quickAdd.collection("task")).toBeChecked();
 
       await userEvent.keyboard("{Escape}");
 
@@ -136,7 +135,7 @@ describe("the Quick Add dialog", () => {
         goalId: OTHER_GOAL.id,
         passageId: HABITS_ID,
         text: "Sweep the studio",
-        schedule: { days: EVERY_DAY, aim: { times: 1, cadence: "weekly" } },
+        schedule: { days: NO_DAYS, aim: { times: 1, cadence: "weekly" } },
       });
 
       await quickAdd.toCollections("Wedge the clay");
@@ -145,7 +144,7 @@ describe("the Quick Add dialog", () => {
       await expect.element(quickAdd.howOften("daily")).toBeChecked();
     });
 
-    test("an item can be added checked off, except a tally, and the next one starts unchecked", async () => {
+    test("an item can be added checked off, and the next one starts unchecked", async () => {
       const saveAction = vi
         .fn<QuickAddInputs["saveAction"]>()
         .mockResolvedValueOnce({ kind: "saved" });
@@ -154,11 +153,6 @@ describe("the Quick Add dialog", () => {
         .dialog()
         .getByRole(...named("checkbox", t("quickAdd.checkedOffLabel")));
       await quickAdd.toCollections("Sweep the studio");
-      await quickAdd.collection("tally").click();
-
-      await expect.element(checkbox).not.toBeInTheDocument();
-
-      await quickAdd.collection("task").click();
       await checkbox.click();
       await quickAdd.submitButton().click();
 
@@ -225,15 +219,16 @@ describe("the Quick Add dialog", () => {
       await expect.element(dialog.getByRole("status")).not.toBeInTheDocument();
     });
 
-    test("a dropped request to open it is explained in the dialog", async () => {
-      await openQuickAdd({
-        loadAction: () => Promise.reject(new TypeError("Failed to fetch")),
-      });
+    test("a dropped request to open it is explained without the dialog", async () => {
+      await renderInSite(
+        quickAddHeader({ loadAction: () => Promise.reject(new TypeError("Failed to fetch")) }),
+      );
+      await sitePanel.open();
+      await quickAdd.trigger().click();
 
-      await expect
-        .element(quickAdd.dialog().getByRole("alert"))
-        .toHaveTextContent(t("quickAdd.loadFailed"));
-      await expect.element(quickAdd.closeButton()).toHaveFocus();
+      await expect.element(page.getByRole("alert")).toHaveTextContent(t("quickAdd.loadFailed"));
+      await expect.element(quickAdd.dialog()).not.toBeInTheDocument();
+      await expect.element(quickAdd.trigger()).toHaveFocus();
     });
 
     test("focus starts on Close when there are no goals to add to", async () => {
@@ -279,9 +274,6 @@ describe("the Quick Add dialog", () => {
       await expect
         .element(dialog.getByRole("alert"))
         .toHaveTextContent(t("quickAdd.collectionUnavailable"));
-      await expect
-        .element(dialog.getByRole(...named("button", t("site.closeNotification"))))
-        .not.toBeInTheDocument();
       await expect.element(quickAdd.collection("task")).toBeChecked();
       await expect.element(save).toHaveFocus();
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(PHONE_VIEWPORT.width);

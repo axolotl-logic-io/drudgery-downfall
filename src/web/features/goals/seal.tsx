@@ -10,12 +10,10 @@ const TONES = {
 function Seal({
   compact = false,
   tone = "filled",
-  resting = false,
   children,
 }: {
   readonly compact?: boolean;
   readonly tone?: keyof typeof TONES;
-  readonly resting?: boolean;
   readonly children: ReactNode;
 }): JSX.Element {
   const size = compact === true ? "size-6 text-sm" : "size-8.5 text-seal";
@@ -25,7 +23,6 @@ function Seal({
         "grid shrink-0 place-items-center rounded-full font-initial leading-none",
         size,
         TONES[tone],
-        resting && "opacity-60",
       )}
       aria-hidden="true"
     >

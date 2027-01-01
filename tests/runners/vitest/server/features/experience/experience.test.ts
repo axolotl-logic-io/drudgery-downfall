@@ -24,7 +24,6 @@ async function ownGoal(): Promise<{
   readonly owner: User;
   readonly goal: Goal;
   readonly tasks: Passage;
-  readonly tallies: Passage;
 }> {
   const owner = await testUser();
   const goal = await testData(owner).goal();

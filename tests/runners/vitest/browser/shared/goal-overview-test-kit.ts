@@ -6,7 +6,13 @@ import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import type { PassageSummary } from "@/shared/features/passages/passage-summary.ts";
 import { mockGoalPage } from "./goal-page-test-kit.ts";
 import { FOX_GOAL } from "./goal-samples.ts";
-import { HABIT_GOALS, STREAK_HOME, STREAK_PASSAGE, TASKS_PASSAGE } from "./streak-goal-samples.ts";
+import {
+  HABIT_GOALS,
+  STREAK_HOME,
+  STREAK_PASSAGE,
+  TASKS_PASSAGE,
+  TODAY,
+} from "./streak-goal-samples.ts";
 
 const ADDED = new Date("2026-11-20T09:00:00Z");
 let lastTaskNumber: number = STREAK_HOME.tasks.length;
@@ -42,7 +48,6 @@ interface OverviewPassages {
     readonly passage: Passage;
     readonly contents: readonly Task[];
   }[];
-  readonly pinned: readonly Passage[];
 }
 
 const TASKS_AND_HABITS: OverviewPassages = {
@@ -50,29 +55,31 @@ const TASKS_AND_HABITS: OverviewPassages = {
     { passage: TASKS_PASSAGE, contents: TASKS_SHOWN },
     { passage: STREAK_PASSAGE, contents: RECURRING_TASKS },
   ],
-  pinned: [TASKS_PASSAGE, STREAK_PASSAGE],
 };
 
 function mockGoalOverview(
-  { passages, pinned }: OverviewPassages = TASKS_AND_HABITS,
+  { passages }: OverviewPassages = TASKS_AND_HABITS,
   goal = FOX_GOAL,
 ): void {
   mockGoalPage(
     {
-      kind: "overview",
-      folio: {
-        passages: passages.map(
-          ({ passage, contents }): PassageSummary => ({
-            passage,
-            content:
-              passage.type === "essay"
-                ? { kind: "essay", essay: outlineSummary([]) }
-                : { kind: "list", contents },
-            href: goalPath(goal.id, passage.id),
-          }),
-        ),
-        pins: pinned.map(({ id }) => ({ id, row: null })),
-        tallies: undefined,
+      kind: "contents",
+      folio: passages.map(
+        ({ passage, contents }): PassageSummary => ({
+          passage,
+          content:
+            passage.type === "essay"
+              ? { kind: "essay", essay: outlineSummary([]) }
+              : { kind: "list", contents },
+          href: passage.type === "essay" ? goalPath(goal.id, passage.id) : goalPath(goal.id),
+        }),
+      ),
+      habits: {
+        goal: { id: goal.id, name: goal.name },
+        today: TODAY,
+        habits: passages.some(({ passage }) => passage.type === "habit")
+          ? HABIT_GOALS.flatMap(({ habits }) => habits)
+          : [],
       },
       moveGoals: [],
     },
@@ -80,4 +87,4 @@ function mockGoalOverview(
   );
 }
 
-export { DONE_TASK, FIRST_TASK, mockGoalOverview, TASKS_AND_HABITS };
+export { DONE_TASK, mockGoalOverview };

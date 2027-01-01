@@ -5,7 +5,6 @@ import type { JSX } from "react";
 import { Button } from "@/web/base/button.tsx";
 import { EssayDock } from "@/web/features/essays/essay-dock.tsx";
 import { ContextSheet } from "@/web/features/essays/paragraph-context.tsx";
-import type { ParagraphCitations } from "@/web/features/essays/use-paragraph-citations.ts";
 import {
   contextParagraphs,
   type ParagraphPlace,
@@ -16,12 +15,10 @@ function ParagraphDock({
   view,
   busy,
   onMove,
-  onOpenPicker,
 }: {
   readonly view: ParagraphPlace;
   readonly busy: boolean;
   readonly onMove: (destination: Destination) => void;
-  readonly onOpenPicker: ParagraphCitations["openPicker"];
 }): JSX.Element {
   const t = useTranslations();
   const {
@@ -51,9 +48,6 @@ function ParagraphDock({
         {t("essay.previous")}
       </Button>
       <ContextSheet busy={busy} />
-      <Button size="sm" docked={true} disabled={busy} onClick={onOpenPicker} icon="sparkle">
-        {t("essay.cite")}
-      </Button>
       <Button
         size="sm"
         docked={true}

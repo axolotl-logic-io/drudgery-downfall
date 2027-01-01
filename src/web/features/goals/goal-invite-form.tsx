@@ -10,10 +10,15 @@ import { Button } from "@/web/base/button.tsx";
 import { useAction } from "@/web/shared/use-action.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
 
+const EMAIL_FIELD = ["email"];
+
 function InviteForm({ goalId }: { readonly goalId: GoalId }): JSX.Element {
   const t = useTranslations();
   const [problem, setProblem] = useState<ShownProblem | undefined>();
-  const { busy, start } = useAction(t("goalMembers.inviteFailed"), { onProblem: setProblem });
+  const { busy, start } = useAction(t("goalMembers.inviteFailed"), {
+    fields: EMAIL_FIELD,
+    onProblem: setProblem,
+  });
   const focusNext = useNextFocus(!busy);
   const emailRef = useRef<HTMLInputElement>(null);
   function submit(event: SubmitEvent<HTMLFormElement>): void {

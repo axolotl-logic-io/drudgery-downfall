@@ -49,11 +49,6 @@ const IS_AS_SAVED: SQL = sql`(
   and tasks.days = saved.days
 )`;
 
-/** The label may be gone, and then the task comes back without one. */
-function labelStill({ labelId }: SavedRow): SQL {
-  return sql`(select id from goal_labels where id = ${labelId}::uuid)`;
-}
-
 function isTask({ id }: SavedRow): SQL {
   return sql`(
     tasks.id = ${id}
@@ -64,15 +59,15 @@ function isTask({ id }: SavedRow): SQL {
 function hasRestoredText(inverse: Inverse): SQL {
   if (inverse.kind === "remove") {
     const { id, passageId, text } = inverse.before;
-    return hasTextIn({ passageId, labelId: labelStill(inverse.before) }, [text], [id]);
+    return hasTextIn({ passageId }, [text], [id]);
   }
   if (
     (inverse.kind === "edit" || inverse.kind === "split") &&
-    (inverse.before.text !== inverse.after.text || inverse.before.labelId !== inverse.after.labelId)
+    inverse.before.text !== inverse.after.text
   ) {
     const added = inverse.kind === "split" ? inverse.added : [];
     return hasTextIn(
-      { passageId: inverse.after.passageId, labelId: labelStill(inverse.before) },
+      inverse.after,
       [inverse.before.text],
       [inverse.after, ...added].map(({ id }) => id),
     );
@@ -105,12 +100,9 @@ function restoredTask(inverse: InverseOf<"remove">): SQL {
     ),
     task as (
       insert into tasks (${eachColumn((_, column) => sql`${sql.identifier(column.name)}`)})
-      select ${eachColumn((name) => {
-        if (name === "position") {
-          return position;
-        }
-        return name === "labelId" ? labelStill(before) : sql`saved.${sql.identifier(name)}`;
-      })}
+      select ${eachColumn((name) =>
+        name === "position" ? position : sql`saved.${sql.identifier(name)}`,
+      )}
       from ${savedRows([before])} cross join ready
       returning id
     )
@@ -130,13 +122,12 @@ function removedTask(after: SavedRow): SQL {
 
 function unedited(inverse: InverseOf<"edit">): SQL {
   const { before, after } = inverse;
-  const varying = sql`'{position,checkedOff,labelId}'::text[]`;
+  const varying = sql`'{position,checkedOff}'::text[]`;
   return sql`
     task as (
       update tasks
       set
         text = ${before.text},
-        label_id = ${labelStill(before)},
         recurring = ${before.recurring},
         cadence = ${before.cadence},
         aim_times = ${before.aimTimes},
@@ -148,7 +139,6 @@ function unedited(inverse: InverseOf<"edit">): SQL {
       where ${isTask(after)}
         and ${SAVED_ROW} - ${varying}
           = ${JSON.stringify(after)}::jsonb - ${varying}
-        and tasks.label_id is not distinct from ${labelStill(after)}
         and ${isTextFree(inverse)}
       returning id
     )

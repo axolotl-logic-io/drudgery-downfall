@@ -10,7 +10,7 @@ import { MonsterArt } from "@/web/features/fights/monster-art.tsx";
 import { MONSTER_INK } from "@/web/features/fights/monster-art-classes.ts";
 import { HealthMeter } from "@/web/features/health/health-meter.tsx";
 import { INITIAL_LETTER_STYLE } from "@/web/features/site/initial-letter-classes.ts";
-import { BattleLogLines } from "@/web/features/skirmishes/battle-log.tsx";
+import { StreamLog } from "@/web/features/skirmishes/battle-log.tsx";
 import { fightersInNeed } from "@/web/features/skirmishes/fighters-in-need.ts";
 import { outcomeEnding } from "@/web/features/skirmishes/outcome-ending.ts";
 import { useLiveSkirmish, useSkirmishRound } from "@/web/features/skirmishes/use-live-skirmish.ts";
@@ -18,7 +18,6 @@ import { formatRemaining } from "@/web/features/timer/countdown.ts";
 import { useFullUrl } from "@/web/shared/use-full-url.ts";
 
 const FIGHTERS_SHOWN = 4;
-const LINES_SHOWN = 4;
 
 const PANEL_CLASSES = "border border-line bg-background/92 text-foreground";
 
@@ -127,7 +126,7 @@ function StreamEnding({
   return (
     <div>
       <h2 className="font-heading text-stream-link font-semibold text-primary">{heading}</h2>
-      <p>{text}</p>
+      {text !== undefined && <p>{text}</p>}
     </div>
   );
 }
@@ -136,7 +135,7 @@ function StreamEnding({
 function SkirmishStream({ initial }: { readonly initial: SkirmishView }): JSX.Element {
   const t = useTranslations();
   const view = useLiveSkirmish(initial);
-  const { monster, round, fighters, hitPointsLeft, outcome, log } = view;
+  const { monster, round, fighters, hitPointsLeft, outcome } = view;
   return (
     <div
       className={mergeClasses(
@@ -185,9 +184,7 @@ function SkirmishStream({ initial }: { readonly initial: SkirmishView }): JSX.El
         ) : (
           <StreamEnding outcome={outcome} view={view} />
         )}
-        <div className="flex min-h-0 flex-1 flex-col justify-end">
-          <BattleLogLines view={{ monster, log: log.slice(-LINES_SHOWN) }} />
-        </div>
+        <StreamLog view={view} />
         {outcome === undefined && <StreamInvite view={view} />}
       </div>
     </div>

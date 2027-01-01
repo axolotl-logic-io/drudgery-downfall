@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import type { JSX } from "react";
+import type { User } from "@/domain/features/accounts/user.ts";
 import { SKIRMISH_CODE, type SkirmishCode } from "@/domain/features/skirmishes/skirmish.ts";
-import type { UserId } from "@/domain/shared/ids.ts";
 import { pageMetadata } from "@/i18n/page-metadata.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { signInPath } from "@/server/features/accounts/local-path.ts";
@@ -42,7 +42,7 @@ async function VisitorSkirmish({
     return <SkirmishStream initial={view} />;
   }
   if (view.outcome !== undefined) {
-    return <SkirmishEnd own={undefined} view={view} />;
+    return <SkirmishEnd view={view} viewer={undefined} />;
   }
   return (
     <JoinSkirmish
@@ -56,19 +56,27 @@ async function UserSkirmish({
   user,
   code,
 }: {
-  readonly user: UserId;
+  readonly user: Pick<User, "id" | "timeZone">;
   readonly code: SkirmishCode;
 }): Promise<JSX.Element> {
   const [skirmish, activity] = await Promise.all([
-    readSkirmishFor(user, code),
-    readActivityNow(user),
+    readSkirmishFor(user.id, code),
+    readActivityNow(user.id),
   ]);
   if (skirmish === undefined) {
     return <MissingSkirmish />;
   }
   if (isInFight(skirmish)) {
-    const [home, pins] = await Promise.all([readHome(user), readSkirmishPins(user)]);
-    return <OwnFight activity={activity} home={home} pins={pins} skirmish={skirmish} />;
+    const [home, pins] = await Promise.all([readHome(user.id), readSkirmishPins(user.id)]);
+    return (
+      <OwnFight
+        activity={activity}
+        home={home}
+        pins={pins}
+        skirmish={skirmish}
+        timeZone={user.timeZone}
+      />
+    );
   }
   const { view, viewer } = skirmish;
   if (view.outcome === undefined && viewer.standing === "stranger") {
@@ -79,7 +87,7 @@ async function UserSkirmish({
       />
     );
   }
-  return <SkirmishEnd own={{ viewer, health: activity.health }} view={view} />;
+  return <SkirmishEnd view={view} viewer={viewer} />;
 }
 
 export default async function Page({
@@ -98,6 +106,6 @@ export default async function Page({
   return user === undefined ? (
     <VisitorSkirmish code={code} isStream={isStream} />
   ) : (
-    <UserSkirmish code={code} user={user.id} />
+    <UserSkirmish code={code} user={user} />
   );
 }

@@ -1,10 +1,8 @@
 import { and, eq, inArray, notInArray, type SQL, sql } from "drizzle-orm";
 import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
-import type { LabelId } from "@/domain/features/passages/label.ts";
 import type { TaskChange, TaskId } from "@/domain/features/passages/task.ts";
 import type { Schedule } from "@/domain/features/schedules/schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { labelNamed } from "@/server/features/passages/label-writes.ts";
 import {
   SAVED_ROW,
   type SavedChange,
@@ -29,18 +27,13 @@ interface DuplicateTask {
 
 type ChangeOf<Kind extends TaskChange["kind"]> = Extract<TaskChange, { kind: Kind }>;
 
-/** The same text can be in a collection twice, under different labels. */
 function hasTextIn(
-  {
-    passageId,
-    labelId,
-  }: Pick<PassageAddress, "passageId"> & { readonly labelId: LabelId | SQL | null },
+  { passageId }: Pick<PassageAddress, "passageId">,
   texts: readonly (string | SQL)[],
   replaced: readonly TaskId[] = [],
 ): SQL {
   return sql`${and(
     eq(tasks.passageId, passageId),
-    sql`${tasks.labelId} is not distinct from ${labelId}`,
     notInArray(tasks.id, [...replaced]),
     inArray(
       sql`lower(${tasks.text} collate "und-x-icu")`,
@@ -101,19 +94,17 @@ async function editTask(
   if (isRewatched && status !== "active") {
     return "inactive";
   }
-  const labelId =
-    change.label === undefined ? task.labelId : await labelNamed(tx, task.goalId, change.label);
-  const isInPlace = text === task.text && labelId === task.labelId;
-  if (isInPlace && rescheduled === undefined) {
+  const hasSameText = text === task.text;
+  if (hasSameText && rescheduled === undefined) {
     return "unchanged";
   }
-  const hasText = isInPlace ? sql`false` : hasTextIn({ ...task, labelId }, [text], [task.id]);
+  const hasText = hasSameText ? sql`false` : hasTextIn(task, [text], [task.id]);
   if (isRewatched) {
     await saveEndedFights(tx, fighters);
   }
   const edit = tx
     .update(tasks)
-    .set({ text, labelId, ...rescheduled })
+    .set({ text, ...rescheduled })
     .where(
       and(
         eq(tasks.id, task.id),
@@ -172,7 +163,7 @@ async function splitTask(
     inverse: { kind: "split", before: task },
     parts: sql`
       ready as (
-        select id, goal_id, passage_id, label_id, position from tasks
+        select id, goal_id, passage_id, position from tasks
         where id = ${task.id} and goal_id = (select id from open_goal)
           and not exists (select from tasks where ${hasText})
       ),
@@ -186,13 +177,12 @@ async function splitTask(
       ),
       added as (
         insert into tasks (
-          goal_id, passage_id, label_id, text, task_number, position,
+          goal_id, passage_id, text, task_number, position,
           days, recurring, aim_times, cadence, recurring_since
         )
         select
           ready.goal_id,
           ready.passage_id,
-          ready.label_id,
           part.text,
           (select first from number) + part.place::integer - 1,
           ready.position + part.place::integer,

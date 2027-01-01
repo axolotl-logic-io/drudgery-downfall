@@ -4,8 +4,6 @@ import {
   LIFE,
   LIFE_HABITS,
   LIFE_TASKS,
-  SOURCES,
-  TALLIES,
   TASKS,
   THESIS,
   TODAY,
@@ -27,12 +25,13 @@ const WEEKS_SHOWN = 26;
 const DRAFT_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000831");
 const NOTE_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000832");
 const BACKUP_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000833");
-const PAGES_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000834");
 const LIBRARIAN_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000835");
 const FIGURES_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000836");
 const WALK_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000837");
 const PIANO_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000838");
 const PASSPORT_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000839");
+const WATER_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000840");
+const POEM_ID = TASK_ID.parse("00000000-0000-4000-8000-000000000841");
 
 /** Half a year with the same days each week, from Sunday, and then the latest week. */
 function weeks(usual: string, latest: string): string {
@@ -45,13 +44,11 @@ const HOME: Home = {
     sampleHomeGoal({
       id: THESIS.id,
       name: "Thesis",
-      motivation: "I want to finish what I started, and teach what I learned.",
       today: TODAY,
     }),
     sampleHomeGoal({
       id: LIFE.id,
       name: "Life",
-      motivation: "I feel better in a week with walks and music in it.",
       today: TODAY,
     }),
   ],
@@ -76,7 +73,7 @@ const HOME: Home = {
     sampleHomeTask({
       goalId: THESIS.id,
       id: BACKUP_ID,
-      text: "Back up my Zotero library",
+      text: "Back up my sources",
       taskNumber: 3,
       passage: HABITS,
       cadence: "monthly",
@@ -97,13 +94,6 @@ const HOME: Home = {
       days: [3],
       checkedOff: true,
       checkedOffOn: "2026-12-16",
-    }),
-    sampleHomeTask({
-      goalId: THESIS.id,
-      id: PAGES_ID,
-      text: "Pages read",
-      passage: TALLIES,
-      days: [2, 6],
     }),
     sampleHomeTask({
       goalId: LIFE.id,
@@ -130,6 +120,22 @@ const HOME: Home = {
       taskNumber: 3,
       passage: LIFE_TASKS,
     }),
+    sampleHomeTask({
+      goalId: LIFE.id,
+      id: WATER_ID,
+      text: "Drink a glass of water",
+      taskNumber: 4,
+      passage: LIFE_HABITS,
+      aimTimes: 2,
+    }),
+    sampleHomeTask({
+      goalId: LIFE.id,
+      id: POEM_ID,
+      text: "Read a poem",
+      taskNumber: 5,
+      passage: LIFE_HABITS,
+      days: [],
+    }),
   ],
   parts: [
     sampleHomePart({
@@ -139,23 +145,16 @@ const HOME: Home = {
       type: "essay",
       days: [1, 4, 6],
     }),
-    sampleHomePart({
-      goalId: THESIS.id,
-      id: SOURCES.id,
-      name: SOURCES.name ?? "",
-      type: "zotero-collection",
-      days: [5, 6],
-    }),
   ],
   records: [
     sampleRecord(DRAFT_ID, weeks("xx2x1..", "1xx3.2x")),
     sampleRecord(NOTE_ID, weeks(".....x.", ".....x.")),
     sampleRecord(BACKUP_ID, `x${".".repeat(29)}x${".".repeat(27)}x${".".repeat(9)}`),
-    sampleRecord(PAGES_ID, weeks("..x....", "..x.x.."), "148"),
     sampleRecord(WALK_ID, weeks(".x.x.xx", ".x.2.x.")),
     sampleRecord(PIANO_ID, "xx."),
+    sampleRecord(WATER_ID, weeks("2232.22", "22.3223")),
+    sampleRecord(POEM_ID, weeks("...x...", ".x.....")),
     sampleRecord(CHAPTER_TWO.id, weeks(".x..x..", ".x..x.."), "4210"),
-    sampleRecord(SOURCES.id, weeks(".....x.", ".....x."), "17"),
   ],
   snoozes: [],
   usualPlaces: [],

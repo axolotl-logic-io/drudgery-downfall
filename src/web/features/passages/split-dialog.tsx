@@ -9,15 +9,14 @@ import { Button } from "@/web/base/button.tsx";
 import { DialogActions, DialogCancel } from "@/web/base/dialog-actions.tsx";
 import { FieldHint } from "@/web/base/field-hint.tsx";
 import { FormDialog } from "@/web/base/form-dialog.tsx";
-import { Alert } from "@/web/base/form-message.tsx";
 import { SectionLabel } from "@/web/base/section-label.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { itemWords } from "@/web/features/passages/item-words.ts";
 import { OriginalText } from "@/web/features/passages/original-text.tsx";
 import { SplitPart } from "@/web/features/passages/split-part.tsx";
-import type { Refuse } from "@/web/features/passages/task-draft.ts";
 import { useSplitParts } from "@/web/features/passages/use-split-parts.ts";
 import { useSavingDialog } from "@/web/shared/use-form-dialog.ts";
+import { useNotification } from "@/web/shared/use-notification.ts";
 
 function SplitDialog({
   kind,
@@ -30,15 +29,18 @@ function SplitDialog({
   readonly finalFocus: () => boolean;
   readonly onClosed: () => void;
   readonly text: string;
-  readonly onSplit: (texts: readonly string[], refuse: Refuse) => Promise<boolean>;
+  readonly onSplit: (texts: readonly string[]) => Promise<boolean>;
 }): JSX.Element {
   const t = useTranslations();
   const words = itemWords(kind);
-  const { frame, busy, problem, refuse, clearProblem, submitted, save } = useSavingDialog({
+  const notify = useNotification();
+  const { frame, busy, submitted, save } = useSavingDialog({
     initiallyOpen: true,
   });
-  const { formRef, parts, change, paste, notAdded, add, remove, check } = useSplitParts({
-    onWrite: clearProblem,
+  const { formRef, parts, change, paste, add, remove, check } = useSplitParts((count) => {
+    notify(count > 0 ? t(`${words}.split.notAdded`, { count, max: SPLIT_PARTS.max }) : undefined, {
+      error: true,
+    });
   });
   function submit(event: SubmitEvent<HTMLFormElement>): void {
     if (submitted(event) === undefined) {
@@ -46,7 +48,7 @@ function SplitDialog({
     }
     const texts = check();
     if (texts !== undefined) {
-      reportAsyncEventFailure(save(() => onSplit(texts, refuse)));
+      reportAsyncEventFailure(save(() => onSplit(texts)));
     }
   }
   return (
@@ -94,16 +96,7 @@ function SplitDialog({
             </Button>
           )}
         </Stack>
-        {notAdded > 0 && (
-          <Alert>
-            {t(`${words}.split.notAdded`, {
-              count: notAdded,
-              max: SPLIT_PARTS.max,
-            })}
-          </Alert>
-        )}
         <DialogActions sticky={true}>
-          {problem !== undefined && <Alert className="basis-full">{problem.text}</Alert>}
           <DialogCancel disabled={busy}>{t("passages.cancel")}</DialogCancel>
           <Button type="submit" busy={busy} icon="split">
             {t(`${words}.split.submit`, { count: parts.length })}

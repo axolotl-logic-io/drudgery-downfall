@@ -1,9 +1,7 @@
-import { and, eq, type SQL, sql } from "drizzle-orm";
-import type { LabelId } from "@/domain/features/passages/label.ts";
-import { LIST_PASSAGE_KIND, type PassageId } from "@/domain/features/passages/passage.ts";
-import type { GoalId, UserId } from "@/domain/shared/ids.ts";
+import { sql } from "drizzle-orm";
+import { LIST_PASSAGE_KIND } from "@/domain/features/passages/passage.ts";
+import type { UserId } from "@/domain/shared/ids.ts";
 import { openGoal } from "@/server/features/experience/check-off-parts.ts";
-import { labelNamed } from "@/server/features/passages/label-writes.ts";
 import { SAVED_VERSION, type SavedChange } from "@/server/features/passages/passage-inverse.ts";
 import {
   destinationGoal,
@@ -22,8 +20,6 @@ import { placeBefore } from "@/server/features/passages/task-places.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { lockGoals, type PassageAddress } from "@/server/shared/db/goal-write-lock.ts";
 import { readStatement } from "@/server/shared/db/read-rows.ts";
-import { goalLabels } from "@/server/shared/db/tables/goal-labels.ts";
-import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 
 async function placeTask(
   tx: Transaction,
@@ -90,47 +86,25 @@ async function placeTask(
   return { version: row.version };
 }
 
-/** The task's label in the goal that it moves to. A new goal may need the label. */
-async function arrivingLabel(
-  tx: Transaction,
-  { source, destination }: { readonly source: GoalId; readonly destination: GoalId },
-  { task, collection }: { readonly task: SQL; readonly collection: PassageId },
-): Promise<LabelId | null> {
-  const [label] = await tx
-    .select({ id: goalLabels.id, name: goalLabels.name })
-    .from(tasks)
-    .innerJoin(goalLabels, eq(goalLabels.id, tasks.labelId))
-    .innerJoin(passages, and(eq(passages.id, collection), eq(passages.goalId, destination)))
-    .where(and(task, eq(tasks.goalId, source)));
-  if (label === undefined) {
-    return null;
-  }
-  return source === destination ? label.id : await labelNamed(tx, destination, label.name);
-}
-
 async function moveTask(
   tx: Transaction,
   user: UserId,
   { goalId, passageId }: PassageAddress,
-  change: ChangeOf<"move"> & Partial<Pick<ChangeOf<"edit">, "text" | "label">>,
+  change: ChangeOf<"move"> & Partial<Pick<ChangeOf<"edit">, "text">>,
 ): Promise<RefusedChange | DuplicateTask | SavedChange> {
-  const { id, before } = change;
+  const { id } = change;
   const move = {
     source: goalId,
     destination: change.destinationGoal ?? goalId,
   };
   const task = sql`(tasks.id = ${id} and tasks.passage_id = ${passageId})`;
   const target = sql`(select id from target)`;
-  const { anchor, position } = placeBefore(target, before);
+  const { anchor, position } = placeBefore(target, undefined);
   const locked = await lockRelocation(tx, user, { ...move, tasks: task }, { needsActive: true });
   if (locked !== "locked") {
     return locked;
   }
-  const labelId =
-    change.label === undefined
-      ? await arrivingLabel(tx, move, { task, collection: change.destination })
-      : await labelNamed(tx, move.destination, change.label);
-  const hasText = hasTextIn({ passageId: change.destination, labelId }, [
+  const hasText = hasTextIn({ passageId: change.destination }, [
     change.text ?? sql`(select text from tasks where ${task})`,
   ]);
   const [row] = await readStatement(
@@ -154,7 +128,6 @@ async function moveTask(
     ${anchor},
     ${relocatedTasks({
       isChangingGoal: move.source !== move.destination,
-      labelId,
       placed: sql`
         select id, ${target} as passage_id, ${position} as position
         from moving

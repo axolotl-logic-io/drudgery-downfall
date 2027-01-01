@@ -3,7 +3,7 @@ import type { PassageKind } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";
 import type { Schedule } from "@/domain/features/schedules/schedule.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
-import { FIRST_AIM, FIRST_DAYS } from "@/shared/constants/schedules.ts";
+import { FIRST_AIM, NO_DAYS } from "@/shared/constants/schedules.ts";
 import { DAYS_PER_WEEK } from "@/shared/constants/time.ts";
 import { addDays, dateMoment } from "@/shared/local-date.ts";
 
@@ -11,15 +11,12 @@ type HabitAim = Pick<Task, "days" | "aimTimes" | "cadence">;
 
 /** The schedule of a new item, unless someone chooses another. */
 function firstSchedule(kind: PassageKind): Schedule {
-  return { days: FIRST_DAYS[kind], ...(kind === "habit" && { aim: FIRST_AIM }) };
+  return { days: NO_DAYS, ...(kind === "habit" && { aim: FIRST_AIM }) };
 }
 
-/** The schedule of an item that changes kind. A repeatable task needs a day and an aim. */
+/** The schedule of an item that changes kind. Only a repeatable task has an aim. */
 function scheduleAs(kind: PassageKind, { days, aim = FIRST_AIM }: Schedule): Schedule {
-  if (kind !== "habit") {
-    return { days };
-  }
-  return { days: days.length === 0 ? FIRST_DAYS.habit : days, aim };
+  return { days, ...(kind === "habit" && { aim }) };
 }
 
 function scheduleOf({

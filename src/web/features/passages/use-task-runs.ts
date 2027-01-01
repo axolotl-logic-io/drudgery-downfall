@@ -5,16 +5,14 @@ import { type RefObject, useOptimistic } from "react";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import { TASK_CHANGE, type Task, type TaskChange } from "@/domain/features/passages/task.ts";
 import { changeStatus } from "@/web/features/passages/change-status.ts";
-import type { Refuse } from "@/web/features/passages/task-draft.ts";
 import { useKeptFocus } from "@/web/features/passages/use-kept-focus.ts";
 import type { PassageChanges } from "@/web/features/passages/use-passage-changes.ts";
 import { withCheck } from "@/web/features/passages/with-check.ts";
 
 interface TaskRuns {
   readonly tasks: readonly Task[];
-  readonly run: (change: TaskChange, refuse?: Refuse) => Promise<boolean>;
+  readonly run: (change: TaskChange) => Promise<boolean>;
   readonly place: (id: string, before: string | undefined) => Promise<boolean>;
-  readonly transfer: (id: string, to: string, before: string | undefined) => Promise<boolean>;
 }
 
 function useTaskRuns({
@@ -22,25 +20,23 @@ function useTaskRuns({
   contents,
   runOn,
   isCard,
-  sectionRef,
   fallback,
 }: {
   readonly passage: Passage;
   readonly contents: readonly Task[];
   readonly runOn: PassageChanges["runOn"];
   readonly isCard: boolean;
-  readonly sectionRef: RefObject<HTMLElement | null>;
-  readonly fallback: RefObject<HTMLElement | null>;
+  readonly fallback: RefObject<HTMLElement | null> | undefined;
 }): TaskRuns {
   const t = useTranslations();
   const [tasks, showCheck] = useOptimistic(contents, withCheck<Task>);
-  const keepFocus = useKeptFocus(() => fallback.current ?? sectionRef.current);
-  function didRun(change: TaskChange, refuse?: Refuse): Promise<boolean> {
+  const keepFocus = useKeptFocus(() => fallback?.current ?? null);
+  function didRun(change: TaskChange): Promise<boolean> {
     keepFocus(change);
     const status = changeStatus(t, change, passage.type);
     const showsNow = isCard || passage.type === "habit";
     if (!showsNow || change.kind !== "check") {
-      return runOn(passage.id, change, { status, formProblem: refuse });
+      return runOn(passage.id, change, { status });
     }
     return runOn(passage.id, change, {
       status,
@@ -61,8 +57,6 @@ function useTaskRuns({
     run: didRun,
     place: (id: string, before: string | undefined): Promise<boolean> =>
       didRunParsed({ kind: "place", id, before }),
-    transfer: (id: string, to: string, before: string | undefined): Promise<boolean> =>
-      didRunParsed({ kind: "move", id, destination: to, before }),
   };
 }
 

@@ -57,6 +57,22 @@ describe("a change that another release stored", () => {
     await expect(savedTasks()).resolves.toStrictEqual([before]);
   });
 
+  test("is undone when it holds the label that a task had", async () => {
+    const { storedTask, putTasks, savedTasks, undoStored } = await storedChangesKit();
+    const before = storedTask(0, "Mix");
+    const after = { ...before, text: "Knead" };
+    await putTasks(after);
+
+    await expect(
+      undoStored({
+        kind: "edit",
+        before: { ...before, labelId: crypto.randomUUID() },
+        after: { ...after, labelId: null },
+      }),
+    ).resolves.toStrictEqual(USED);
+    await expect(savedTasks()).resolves.toStrictEqual([before]);
+  });
+
   test("is undone when it split a task", async () => {
     const { storedTask, putTasks, savedTasks, undoStored } = await storedChangesKit();
     const before = storedTask(0, "Weigh, sift and stir");

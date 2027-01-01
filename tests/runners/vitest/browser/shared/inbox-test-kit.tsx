@@ -14,14 +14,20 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import type { InboxItem } from "@/domain/features/inbox/inbox-item.ts";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
+import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import { inboxItems } from "@/rules/features/inbox/inbox.ts";
 import { HomeInbox } from "@/web/features/inbox/home-inbox.tsx";
 import { InboxCount, InboxItems } from "@/web/features/inbox/inbox-items.tsx";
 
-const WITH_FERN: HomeSample = {
+/** One habit, which is for today. */
+const SKETCH_HOME: HomeSample = {
   ...STREAK_HOME,
+  tasks: STREAK_HOME.tasks.filter(({ id }) => id === SKETCH_ID),
+};
+const WITH_FERN: HomeSample = {
+  ...SKETCH_HOME,
   tasks: [
-    ...STREAK_HOME.tasks,
+    ...SKETCH_HOME.tasks,
     sampleHomeTask({
       goalId: FERN.goal.id,
       id: FERN.id,
@@ -42,20 +48,26 @@ const MOVES: readonly MoveGoal[] = [
     sharing: { kind: "private" },
     nextTaskNumber: 4,
     passages: [STREAK_PASSAGE, TASKS_PASSAGE],
-    labels: [],
   },
 ];
-const AWAKE = itemsOf(STREAK_HOME);
+const TASK_PASSAGES: StreakTaskPassages = {
+  choices: [{ goalId: STREAK_GOAL.id, goalName: STREAK_GOAL.name, id: STREAK_PASSAGE.id }],
+  defaultId: STREAK_PASSAGE.id,
+};
+const AWAKE = itemsOf(SKETCH_HOME);
 const TWO_AWAKE = itemsOf(WITH_FERN);
 const TWO_SNOOZED = itemsOf({ ...WITH_FERN, snoozes: [{ id: SKETCH_ID }, { id: FERN.id }] });
 const ONE_SNOOZED = itemsOf({ ...WITH_FERN, snoozes: [{ id: SKETCH_ID }] });
 
-function homeInbox(items: readonly InboxItem[]): JSX.Element {
+function homeInbox(
+  items: readonly InboxItem[],
+  taskPassages: StreakTaskPassages = TASK_PASSAGES,
+): JSX.Element {
   return (
     <InboxItems items={items}>
       <section>
         <InboxCount />
-        <HomeInbox moveGoals={MOVES} />
+        <HomeInbox moveGoals={MOVES} taskPassages={taskPassages} />
       </section>
     </InboxItems>
   );
@@ -74,4 +86,15 @@ function sketch(): Locator {
   return button(t("schedule.addTime", { text: SKETCH }));
 }
 
-export { AWAKE, button, checkbox, homeInbox, itemsOf, ONE_SNOOZED, sketch, TWO_AWAKE, TWO_SNOOZED };
+export {
+  AWAKE,
+  button,
+  checkbox,
+  homeInbox,
+  itemsOf,
+  ONE_SNOOZED,
+  SKETCH_HOME,
+  sketch,
+  TWO_AWAKE,
+  TWO_SNOOZED,
+};

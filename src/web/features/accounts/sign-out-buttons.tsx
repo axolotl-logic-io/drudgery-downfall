@@ -18,11 +18,23 @@ function signOutFailed(t: Translate): string {
   return t("account.signOutFailed");
 }
 
+function problemOf(problem: string | undefined): string | undefined {
+  return problem;
+}
+
 function SignOutButtons(): JSX.Element {
   const t = useTranslations();
-  const here = useFormAction<string | undefined>(signOutAction, undefined, () => signOutFailed(t));
-  const everywhere = useFormAction<string | undefined>(signOutEverywhereAction, undefined, () =>
-    signOutFailed(t),
+  const here = useFormAction<string | undefined>(
+    signOutAction,
+    undefined,
+    () => signOutFailed(t),
+    problemOf,
+  );
+  const everywhere = useFormAction<string | undefined>(
+    signOutEverywhereAction,
+    undefined,
+    () => signOutFailed(t),
+    problemOf,
   );
   const everywhereFormRef = useRef<HTMLFormElement>(null);
   function signOutEverywhere(): void {
@@ -36,7 +48,7 @@ function SignOutButtons(): JSX.Element {
           {t("account.signOut")}
         </Button>
       </form>
-      {here.state !== undefined && <Alert>{here.state}</Alert>}
+      {here.formProblem !== undefined && <Alert>{here.formProblem}</Alert>}
       <FolioDivider />
       <p className="text-muted">{t("account.signOutEverywhereHint")}</p>
       <form {...everywhere.form} ref={everywhereFormRef}>
@@ -64,7 +76,7 @@ function SignOutButtons(): JSX.Element {
           }
         />
       </form>
-      {everywhere.state !== undefined && <Alert>{everywhere.state}</Alert>}
+      {everywhere.formProblem !== undefined && <Alert>{everywhere.formProblem}</Alert>}
     </Stack>
   );
 }

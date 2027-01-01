@@ -55,14 +55,14 @@ const CONTROLS = [
   ["button", t("essay.save")],
   ["button", t("essay.removeEssay")],
   ["button", t("essay.cancel")],
-  ["button", t("goalOverview.pinned.title")],
+  ["button", t("goalOverview.pinAction")],
   ["button", t("settings.heading")],
   ["button", t("essay.remove")],
   ["button", t("essay.rename")],
   ["button", DRAFT_ITEM],
-  ["button", t("goalOverview.newPassage.details")],
-  ["button", t("zotero.settings.remove")],
-  ["link", t("goalOverview.newPassage.back")],
+  ["button", t("goalOverview.newPassage.create")],
+  ["button", t("essay.removeTitle")],
+  ["link", t("goalsPage.name")],
   ["tab", SEGMENTED_TAB],
   ["tab", FOLDER_TAB],
 ] as const;
@@ -75,18 +75,18 @@ describe("controls on touch", () => {
         <Button variant="primary">{t("essay.save")}</Button>
         <Button tone="danger">{t("essay.removeEssay")}</Button>
         <Button variant="secondary">{t("essay.cancel")}</Button>
-        <Button variant="chip">{t("goalOverview.pinned.title")}</Button>
+        <Button variant="chip">{t("goalOverview.pinAction")}</Button>
         <Button variant="icon" icon="settings" label={t("settings.heading")} />
         <Button variant="icon" icon="trash" tone="danger" label={t("essay.remove")} />
         <PanelRows>
           <Button variant="row">{t("essay.rename")}</Button>
         </PanelRows>
         <Button variant="item">{DRAFT_ITEM}</Button>
-        <Button variant="link">{t("goalOverview.newPassage.details")}</Button>
+        <Button variant="link">{t("goalOverview.newPassage.create")}</Button>
         <Button variant="link" tone="danger">
-          {t("zotero.settings.remove")}
+          {t("essay.removeTitle")}
         </Button>
-        <BackLink href="#back">{t("goalOverview.newPassage.back")}</BackLink>
+        <BackLink href="#back">{t("goalsPage.name")}</BackLink>
         <Tabs.Root value={null}>
           <TabList variant="segmented">
             <Tab variant="segmented" value="sample">

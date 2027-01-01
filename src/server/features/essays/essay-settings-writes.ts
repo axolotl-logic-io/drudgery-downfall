@@ -1,4 +1,3 @@
-import { sql } from "drizzle-orm";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type {
   EssaySettings,
@@ -13,37 +12,23 @@ import {
   type MovedPart,
   movePart,
 } from "@/server/features/passages/part-moves.ts";
-import { type NameConflict, nameConflict } from "@/server/features/passages/passage-names.ts";
-import type { Transaction } from "@/server/shared/db/client.ts";
+import { nameConflict } from "@/server/features/passages/passage-names.ts";
 import { lockGoals } from "@/server/shared/db/goal-write-lock.ts";
 import { goalOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { saveChange } from "@/server/shared/db/save-change.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
-import { FIRST_DAYS } from "@/shared/constants/schedules.ts";
+import { NO_DAYS } from "@/shared/constants/schedules.ts";
 
 type SavedEssay =
   | { readonly kind: "saved"; readonly id: PassageId }
   | { readonly kind: "missing" }
   | PassageNameConflict;
 
-async function takenName(
-  tx: Transaction,
-  goalId: GoalId,
-  name: string,
-  except?: PassageId,
-): Promise<PassageNameConflict | undefined> {
-  const { rows } = await tx.execute<NameConflict & Record<string, unknown>>(
-    sql`${nameConflict(tx, goalId, name, except)}`,
-  );
-  const [taken] = rows;
-  return taken && { kind: "name-taken", ...taken };
-}
-
 function addEssay(
   user: UserId,
   goalId: GoalId,
-  { name, wordGoal = null, days = FIRST_DAYS.essay }: EssaySettings,
+  { name, wordGoal = null, days = NO_DAYS }: EssaySettings,
 ): Promise<SavedEssay> {
   const changed = { accounts: [user], goals: [goalId] };
   return saveChange({ name: "addEssay", user, changed }, async (tx): Promise<SavedEssay> => {
@@ -53,7 +38,7 @@ function addEssay(
     if (!(await areGoalsIn(tx, [goalId], goalOpenTo(user)))) {
       return { kind: "missing" };
     }
-    const taken = await takenName(tx, goalId, name);
+    const taken = await nameConflict(tx, goalId, name);
     if (taken !== undefined) {
       return taken;
     }
@@ -87,7 +72,7 @@ function changeEssay(
     if ((await lockGoals(tx, user, [goalId])) === undefined) {
       return { kind: "missing" };
     }
-    const taken = await takenName(tx, goalId, name, essayId);
+    const taken = await nameConflict(tx, goalId, name, essayId);
     if (taken !== undefined) {
       return taken;
     }
@@ -111,7 +96,7 @@ function moveEssay(
 ): Promise<MovedPart> {
   const changed = { accounts: [user], goals: [goalId, destination] };
   return saveChange({ name: "moveEssay", user, changed }, (tx) =>
-    movePart(tx, user, "essay", { goalId, passageId: essayId, destination }),
+    movePart(tx, user, { goalId, passageId: essayId, destination }),
   );
 }
 

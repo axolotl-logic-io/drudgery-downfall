@@ -11,17 +11,18 @@ import { signInLinkIn, waitForEmailsTo } from "./outbox-test-kit.ts";
 const SESSION_DAYS = 30;
 const EXPIRY_SLACK_SECONDS = 120;
 
-function formStatus(page: Page): ReturnType<Page["getByRole"]> {
-  return page.getByRole("main").getByRole("status");
+async function expectSignInLinkSent(page: Page): Promise<void> {
+  const sent = t("login.checkEmail", { minutes: SIGN_IN_LINK_MINUTES });
+  await expect(page.getByRole("main").getByRole("status").filter({ hasText: sent })).toHaveText(
+    sent,
+  );
 }
 
 async function askForSignInLink(page: Page, address: string): Promise<void> {
   await open(page, "/login");
   await fill(page.getByRole(...named("textbox", t("login.emailLabel"))), address);
   await click(page.getByRole(...named("button", t("login.send"))));
-  await expect(formStatus(page)).toHaveText(
-    t("login.checkEmail", { minutes: SIGN_IN_LINK_MINUTES }),
-  );
+  await expectSignInLinkSent(page);
 }
 
 async function newSignInLink(page: Page, address: string): Promise<string> {
@@ -39,4 +40,4 @@ async function expectSignedInFor30Days(context: BrowserContext): Promise<void> {
   expect(session?.expires).toBeLessThan(thirtyDaysOn + EXPIRY_SLACK_SECONDS);
 }
 
-export { expectSignedInFor30Days, formStatus, newSignInLink };
+export { expectSignedInFor30Days, expectSignInLinkSent, newSignInLink };

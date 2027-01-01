@@ -12,23 +12,17 @@ import type { Mark } from "@/web/features/streaks/mark.ts";
 import { type ActionNotice, useAction } from "@/web/shared/use-action.ts";
 import { dayName } from "@/web/shared/utils/calendar-days.ts";
 
-interface HabitMarks {
-  /** Adds a time to one of a habit's last seven days, or takes one back. */
-  readonly mark: (change: Mark, today: LocalDate, show?: () => void) => Promise<boolean>;
-  readonly busy: boolean;
-}
+/** Adds a time to one of a habit's last seven days, or takes one back. */
+type MarkHabit = (change: Mark, today: LocalDate, show?: () => void) => Promise<boolean>;
 
-interface HabitDays {
-  readonly mark: (date: LocalDate, done: boolean) => void;
-  readonly busy: boolean;
-}
+type MarkDay = (date: LocalDate, done: boolean) => void;
 
 /** Each change opens a notification with an Undo button. */
-function useHabitMarks(): HabitMarks {
+function useHabitMarks(): MarkHabit {
   const t = useTranslations();
-  const { run, busy } = useAction(t("home.markFailed"));
+  const { run } = useAction(t("home.markFailed"));
   const { noticeOf } = usePassageChangeAction();
-  const mark = useCallback<HabitMarks["mark"]>(
+  return useCallback<MarkHabit>(
     (change, today, show) => {
       const words = change.done ? "schedule.timeAdded" : "schedule.timeTaken";
       const status: string =
@@ -40,7 +34,6 @@ function useHabitMarks(): HabitMarks {
     },
     [noticeOf, run, t],
   );
-  return { mark, busy };
 }
 
 /** The same for one habit on its own page. */
@@ -49,21 +42,18 @@ function useHabitDays(
   number: number | null,
   today: LocalDate,
   show: (date: LocalDate, done: boolean) => void,
-): HabitDays {
-  const { mark, busy } = useHabitMarks();
-  return {
-    busy,
-    mark: (date: LocalDate, done: boolean): void => {
-      if (number !== null) {
-        reportAsyncEventFailure(
-          mark({ goalId, number, date, done }, today, () => {
-            show(date, done);
-          }),
-        );
-      }
-    },
+): MarkDay {
+  const mark = useHabitMarks();
+  return (date: LocalDate, done: boolean): void => {
+    if (number !== null) {
+      reportAsyncEventFailure(
+        mark({ goalId, number, date, done }, today, () => {
+          show(date, done);
+        }),
+      );
+    }
   };
 }
 
-export type { HabitDays };
+export type { MarkDay };
 export { useHabitDays, useHabitMarks };

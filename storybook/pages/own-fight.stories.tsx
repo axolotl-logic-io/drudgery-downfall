@@ -11,6 +11,8 @@ import {
 import { stopClock } from "#storybook/shared/timer.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { SKIRMISH_WIDGET } from "@/domain/features/skirmishes/skirmish-pins.ts";
+import { experienceOf } from "@/rules/features/experience/experience.ts";
+import { NO_EVENTS } from "@/shared/constants/experience.ts";
 import { OwnFight } from "@/web/features/skirmishes/own-fight.tsx";
 
 const meta = preview.meta({
@@ -20,9 +22,14 @@ const meta = preview.meta({
   beforeEach: stopClock,
   args: {
     skirmish: { view: SKIRMISH_VIEW, viewer: HOST },
-    activity: { health: 85, potions: { healing: 2, resurrection: 1 } },
+    activity: {
+      experience: experienceOf({ ...NO_EVENTS, "checking-off": 40 }, 0),
+      health: 85,
+      potions: { healing: 2, resurrection: 1 },
+    },
     home: HOME,
     pins: SKIRMISH_WIDGET.options.map((id, row) => ({ id, row })),
+    timeZone: "UTC",
   },
 });
 

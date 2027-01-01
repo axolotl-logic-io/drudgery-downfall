@@ -1,6 +1,9 @@
 import type { Translate } from "@/i18n/translate.ts";
 import { refuseGoalName } from "@/web/features/goals/goal-name-input.ts";
 
+/** The fields that show their own problem. */
+const GOAL_DETAIL_FIELDS = ["name", "motivation"] as const;
+
 function refuseWhy(t: Translate, form: HTMLFormElement): string | undefined {
   const input = form.querySelector<HTMLTextAreaElement>("[name=motivation]");
   if (input !== null && input.value.trim() !== "") {
@@ -14,7 +17,7 @@ function refuseWhy(t: Translate, form: HTMLFormElement): string | undefined {
 function refuseGoalDetails(
   t: Translate,
   form: HTMLFormElement,
-): { readonly text: string; readonly field: "name" | "motivation" } | undefined {
+): { readonly text: string; readonly field: (typeof GOAL_DETAIL_FIELDS)[number] } | undefined {
   const name = refuseGoalName(t, form);
   if (name !== undefined) {
     return { text: name, field: "name" };
@@ -23,4 +26,4 @@ function refuseGoalDetails(
   return why === undefined ? undefined : { text: why, field: "motivation" };
 }
 
-export { refuseGoalDetails };
+export { GOAL_DETAIL_FIELDS, refuseGoalDetails };

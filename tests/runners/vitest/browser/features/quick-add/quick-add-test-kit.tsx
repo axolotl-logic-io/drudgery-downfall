@@ -10,12 +10,10 @@ import { PageHeader, SiteLinks } from "@/web/features/site/page-header.tsx";
 import { SitePanel } from "@/web/features/site/site-panel.tsx";
 
 const TASKS_ID = PASSAGE_ID.parse("6b778253-0b8a-4c2f-9072-3768bccb3e56");
-const TALLIES_ID = PASSAGE_ID.parse("ddd24b82-23a2-4b82-80c5-886b70093227");
 const HABITS_ID = PASSAGE_ID.parse("0b1f6f0e-5d0c-4b7e-9a53-2f1f6f3f7a11");
 const PASSAGES: QuickAddGoal["passages"] = [
   { id: HABITS_ID, name: null, type: "habit" },
   { id: TASKS_ID, name: null, type: "task" },
-  { id: TALLIES_ID, name: null, type: "tally" },
 ];
 
 const OTHER_GOAL: QuickAddGoal = {
@@ -67,4 +65,4 @@ async function openQuickAdd(inputs: Partial<QuickAddInputs> = {}): Promise<void>
 }
 
 export type { QuickAddInputs, QuickAddResult };
-export { HABITS_ID, OTHER_GOAL, openQuickAdd, TALLIES_ID, TASKS_ID, UNDOABLE };
+export { HABITS_ID, OTHER_GOAL, openQuickAdd, quickAddHeader, TASKS_ID, UNDOABLE };

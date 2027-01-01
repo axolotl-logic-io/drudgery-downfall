@@ -1,11 +1,9 @@
 import { type SQL, sql } from "drizzle-orm";
-import type { LabelId } from "@/domain/features/passages/label.ts";
 import { LIST_PASSAGE_KIND } from "@/domain/features/passages/passage.ts";
 import type { Aim, Schedule } from "@/domain/features/schedules/schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { checkOffDamage } from "@/rules/features/fights/monsters.ts";
 import { newCheckOff, openGoal } from "@/server/features/experience/check-off-parts.ts";
-import { labelNamed } from "@/server/features/passages/label-writes.ts";
 import {
   SAVED_ROW,
   type SavedChange,
@@ -25,7 +23,7 @@ import { lockPassage, type PassageAddress } from "@/server/shared/db/goal-write-
 import { readStatement } from "@/server/shared/db/read-rows.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 import { weekdayList } from "@/server/shared/db/weekdays.ts";
-import { FIRST_AIM, FIRST_DAYS } from "@/shared/constants/schedules.ts";
+import { FIRST_AIM, NO_DAYS } from "@/shared/constants/schedules.ts";
 
 interface QuickAdd {
   readonly kind: "quick-add";
@@ -37,18 +35,16 @@ interface QuickAdd {
 interface NewTask {
   readonly text: string;
   readonly hasText: SQL;
-  readonly labelId: LabelId | null;
   readonly days: readonly number[];
   /** Only a habit has one. */
   readonly aim: Aim | undefined;
-  readonly isNumbered: boolean;
   readonly isQuickAdd: boolean;
 }
 
 function insertedTask(
   user: UserId,
   { passageId }: PassageAddress,
-  { text, hasText, labelId, days, aim, isNumbered, isQuickAdd }: NewTask,
+  { text, hasText, days, aim, isQuickAdd }: NewTask,
   { isCheckedOff }: { readonly isCheckedOff: boolean },
 ): SQL {
   const isRecurring = aim !== undefined;
@@ -67,18 +63,17 @@ function insertedTask(
     number as (
       update goals
       set next_task_number = next_task_number + 1
-      where id = (select id from room) and ${isNumbered}::boolean
+      where id = (select id from room)
       returning next_task_number - 1 as value
     ),
     new_task as (
       insert into tasks (
-        goal_id, passage_id, label_id, text, task_number, position,
+        goal_id, passage_id, text, task_number, position,
         days, recurring, aim_times, cadence, recurring_since, checked_off, checked_off_on
       )
       select
         id,
         ${passageId},
-        ${labelId}::uuid,
         ${text},
         (select value from number),
         (
@@ -181,18 +176,15 @@ async function addTask(
   if ((isHabit || isQuickAdd) && passage.status !== "active") {
     return "inactive";
   }
-  const labelId = await labelNamed(tx, target.goalId, isQuickAdd ? null : (change.label ?? null));
-  const hasText = hasTextIn({ ...target, labelId }, [text]);
+  const hasText = hasTextIn(target, [text]);
   const task = {
     text,
     hasText,
-    labelId,
-    days: change.schedule?.days ?? FIRST_DAYS[type],
+    days: change.schedule?.days ?? NO_DAYS,
     aim: isHabit ? (change.schedule?.aim ?? FIRST_AIM) : undefined,
-    isNumbered: type !== "tally",
     isQuickAdd,
   };
-  const isCheckedOff = task.isNumbered && isQuickAdd && change.checkedOff === true;
+  const isCheckedOff = isQuickAdd && change.checkedOff === true;
   const saved = isCheckedOff
     ? await insertCheckedOff(tx, user, target, task)
     : await saveTaskChange(tx, user, target, {

@@ -33,7 +33,7 @@ function CollectionStep({
   const collectionId = useId();
   return (
     <>
-      <fieldset className="m-0 grid min-w-0 grid-cols-2 gap-2 border-0 p-0 sm:grid-cols-3">
+      <fieldset className="m-0 grid min-w-0 grid-cols-2 gap-2 border-0 p-0">
         <legend className="mb-2 p-0 text-sm font-medium wrap-anywhere">
           {t("quickAdd.collectionLegend", { goal: goalName })}
         </legend>
@@ -51,16 +51,14 @@ function CollectionStep({
         ))}
       </fieldset>
       <ScheduleFields kind={chosen} schedule={schedule} onChange={onSchedule} disabled={busy} />
-      {chosen !== "tally" && (
-        <ChoiceField
-          type="checkbox"
-          name="checkedOff"
-          label={t("quickAdd.checkedOffLabel")}
-          hint={t("quickAdd.checkedOffHint")}
-          checked={checkedOff}
-          onChange={onCheckedOff}
-        />
-      )}
+      <ChoiceField
+        type="checkbox"
+        name="checkedOff"
+        label={t("quickAdd.checkedOffLabel")}
+        hint={t("quickAdd.checkedOffHint")}
+        checked={checkedOff}
+        onChange={onCheckedOff}
+      />
       <DialogStepFoot>
         <Button
           busy={busy}

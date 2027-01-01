@@ -1,13 +1,12 @@
 import preview from "#.storybook/preview.tsx";
 import { itemPage } from "#storybook/shared/goal-page.ts";
-import { THESIS_GOAL, THESIS_TALLIES } from "#storybook/shared/goals.ts";
+import { THESIS_GOAL } from "#storybook/shared/goals.ts";
+import { HABIT_RECORD } from "#storybook/shared/habits.ts";
 import {
+  DONE_TASK,
   HABIT,
   HABITS,
   LIFE,
-  TALLIES,
-  TALLY,
-  TALLY_TASK,
   TASK,
   TASKS,
   THESIS,
@@ -28,10 +27,9 @@ function itemSection(
     kind: "item",
     passage,
     item,
-    history: { since: "2026-11-02", checkOffs: [], totals: [], ...history },
+    history: { since: "2026-11-02", checkOffs: [], ...history },
     today: TODAY,
     moveGoals: [THESIS, LIFE],
-    tallies: THESIS_TALLIES,
   };
 }
 
@@ -42,30 +40,33 @@ const meta = preview.meta({
     viewer: OWNER_ID,
     goal: THESIS_GOAL,
     section: itemSection(TASKS, TASK),
-    zoteroOutcome: undefined,
   },
 });
 
 export const Task = meta.story({ decorators: [itemPage(TASK)] });
 
+export const CompletedTask = meta.story({
+  decorators: [itemPage(DONE_TASK)],
+  args: { section: itemSection(TASKS, DONE_TASK) },
+});
+
 export const Habit = meta.story({
   decorators: [itemPage(HABIT)],
   args: {
     section: itemSection(HABITS, HABIT, {
-      checkOffs: [
-        { date: "2026-12-02", times: 1 },
-        { date: "2026-12-04", times: 2 },
-        { date: "2026-12-07", times: 1 },
-        { date: "2026-12-09", times: 1 },
-        { date: "2026-12-11", times: 1 },
-        { date: "2026-12-16", times: 1 },
-        { date: "2026-12-18", times: 1 },
-      ],
+      checkOffs: HABIT_RECORD.days,
     }),
   },
 });
 
-export const Tally = meta.story({
-  decorators: [itemPage(TALLY_TASK)],
-  args: { section: itemSection(TALLIES, TALLY_TASK, { totals: TALLY.days }) },
+/** Done more than once today, which also meets its aim for the week. */
+export const HabitDoneTwice = meta.story({
+  decorators: [itemPage(HABIT)],
+  args: {
+    section: itemSection(
+      HABITS,
+      { ...HABIT, timesToday: 2, timesInPeriod: 4, checkedOff: true },
+      { checkOffs: [...HABIT_RECORD.days, { date: TODAY, times: 2 }] },
+    ),
+  },
 });

@@ -15,7 +15,6 @@ import {
   goalPendingFor,
   passageChangeOpenTo,
   passageOpenTo,
-  tallyDayOpenTo,
   taskOpenTo,
 } from "@/server/shared/db/owner-scope.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
@@ -23,7 +22,6 @@ import { goalInvitations, goalMembers } from "@/server/shared/db/tables/goal-mem
 import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passageChanges } from "@/server/shared/db/tables/passage-changes.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
-import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { type GoalRoles, goalWithEveryRole, ROLES, type Role } from "./goal-roles-test-kit.ts";
 
 type Probe = (user: UserId) => Promise<boolean>;
@@ -64,7 +62,6 @@ function predicateProbes({
     ),
     goalInvitationTo: opens(goalInvitations, eq(goalInvitations.goalId, goal.id), goalInvitationTo),
     checkOffInGoalOpenTo: opens(events, eq(events.goalId, goal.id), checkOffInGoalOpenTo),
-    tallyDayOpenTo: opens(tallyDays, eq(tallyDays.goalId, goal.id), tallyDayOpenTo),
     eventOwnedBy: opens(
       events,
       and(
@@ -90,7 +87,6 @@ const EXPECTED_REACH: Readonly<Record<string, readonly Role[]>> = {
   goalInvitationOpenTo: OPEN_TO_OWNER_AND_MEMBER,
   goalInvitationTo: ["pending invitee"],
   checkOffInGoalOpenTo: OPEN_TO_OWNER_AND_MEMBER,
-  tallyDayOpenTo: OPEN_TO_OWNER_AND_MEMBER,
   eventOwnedBy: ["owner"],
 };
 

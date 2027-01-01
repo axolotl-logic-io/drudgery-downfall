@@ -13,11 +13,23 @@ const meta = preview.meta({
     browsing: BROWSING,
     found: undefined,
     pending: [],
-    zoteroOutcome: undefined,
   },
 });
 
+/** Two of the goals, one postponed and one retired, are hidden until someone shows them. */
 export const Default = meta.story({});
+
+export const OnlyHiddenGoals = meta.story({
+  args: {
+    browsing: {
+      entries: BROWSING.entries.filter(({ goal }) =>
+        ["postponed", "deleted"].includes(goal.status),
+      ),
+      folios: [],
+      pins: [],
+    },
+  },
+});
 
 export const Invited = meta.story({ args: { pending: INVITATIONS } });
 

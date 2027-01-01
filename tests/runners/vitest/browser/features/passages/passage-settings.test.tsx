@@ -1,6 +1,6 @@
 import { RedirectType, redirect } from "next/navigation";
-import type { ComponentProps, JSX } from "react";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import type { JSX } from "react";
+import { describe, expect, test, vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import {
@@ -22,10 +22,6 @@ import {
   moveEssayAction,
   saveEssayAction,
 } from "@/actions/features/essays/essay-settings-actions.ts";
-import { removeLabelAction, renameLabelAction } from "@/actions/features/passages/label-actions.ts";
-import { removeZoteroPassageAction } from "@/actions/features/zotero/zotero-actions.ts";
-import { saveZoteroPassageSettingsAction } from "@/actions/features/zotero/zotero-setup-actions.ts";
-import { LABEL_ID } from "@/domain/features/passages/label.ts";
 import { WORDS_PER_PARAGRAPH } from "@/shared/constants/essays.ts";
 import { PASSAGE_WORD_MAX } from "@/shared/constants/passages.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
@@ -42,17 +38,6 @@ const KITES = samplePassage({
 const WORD_GOAL = 1200;
 const DROPPED = new TypeError("Failed to fetch");
 const PLACES = { goalName: "Travel", destinations: [LIFE] };
-const ZOTERO_LIST: ComponentProps<typeof PassageSettings> = {
-  ...PLACES,
-  goalId: GOAL_ID,
-  zotero: {
-    passage: { ...KITES, type: "zotero-collection" },
-    collectionName: "Kites",
-    checkable: false,
-    workDays: [2, 7],
-  },
-};
-
 function essay(places: Partial<typeof PLACES> = {}): JSX.Element {
   return (
     <PassageSettings
@@ -70,21 +55,12 @@ function button(name: string): Locator {
   return page.getByRole(...named("button", name));
 }
 
-function dialog(): Locator {
-  return page.getByRole(...named("dialog", t("zotero.settings.title")));
-}
-
 async function openEssay(): Promise<void> {
   await renderInSite(essay());
   await button(t("essay.settings")).click();
 }
 
-async function openZotero(): Promise<void> {
-  await renderInSite(<PassageSettings {...ZOTERO_LIST} />);
-  await button(t("zotero.settings.title")).click();
-}
-
-describe("the settings of an essay or a Zotero List", () => {
+describe("an essay's settings", () => {
   test("a name over the limit stays in the field, which says how to fix it", async () => {
     const long = "f".repeat(PASSAGE_WORD_MAX + 1);
     vi.mocked(saveEssayAction).mockResolvedValueOnce({
@@ -135,18 +111,7 @@ describe("the settings of an essay or a Zotero List", () => {
     save.answer({ kind: "saved" });
 
     await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
-    await expect.element(page.getByText(t("passages.saved"))).toBeVisible();
-  });
-
-  test("saving a Zotero List's settings closes them and focuses their button", async () => {
-    vi.mocked(saveZoteroPassageSettingsAction).mockResolvedValueOnce({
-      kind: "saved",
-    });
-    await openZotero();
-    await button(t("passages.save")).click();
-
-    await expect.element(dialog()).not.toBeInTheDocument();
-    await expect.element(button(t("zotero.settings.title"))).toHaveFocus();
+    await expect.element(button(t("essay.settings"))).toHaveFocus();
     await expect.element(page.getByText(t("passages.saved"))).toBeVisible();
   });
 
@@ -182,58 +147,6 @@ describe("the settings of an essay or a Zotero List", () => {
     await renderInSite(<PassageArrival />);
 
     await expect.element(page.getByText(t("passages.removed"))).toBeVisible();
-  });
-});
-
-describe("the labels of a goal", () => {
-  const STUDIO = {
-    id: LABEL_ID.parse("9d1c7a52-3f0e-4b6d-8a21-5e4f3c2b1a09"),
-    name: "Studio",
-    position: 0,
-  };
-  const GARDEN = {
-    id: LABEL_ID.parse("9d1c7a52-3f0e-4b6d-8a21-5e4f3c2b1a10"),
-    name: "Garden",
-    position: 1,
-  };
-
-  function labelForm(name: string): Locator {
-    return page.getByRole(...named("form", name));
-  }
-
-  function nameField(name: string): Locator {
-    return labelForm(name).getByRole(...named("textbox", t("labels.name")));
-  }
-
-  beforeEach(async () => {
-    await renderInSite(<PassageSettings goalId={GOAL_ID} labels={[STUDIO, GARDEN]} />);
-    await button(t("labels.title")).click();
-  });
-
-  test("a new name goes along with its label, and a refusal shows on that label's field only", async () => {
-    const problem = t("labels.nameProblem", { problem: "tooLong", max: PASSAGE_WORD_MAX });
-    vi.mocked(renameLabelAction).mockResolvedValueOnce({ kind: "problem", text: problem });
-    await nameField("Garden").fill("Greenhouse");
-    await button(t("labels.saveNamed", { name: "Garden" })).click();
-
-    await expect.element(nameField("Garden")).toHaveAccessibleDescription(problem);
-    await expect.element(nameField("Studio")).not.toHaveAccessibleDescription(problem);
-    expect(renameLabelAction).toHaveBeenCalledExactlyOnceWith({
-      goalId: GOAL_ID,
-      labelId: GARDEN.id,
-      name: "Greenhouse",
-    });
-  });
-
-  test("removes the chosen label and says that its items are still there", async () => {
-    vi.mocked(removeLabelAction).mockResolvedValueOnce({ kind: "saved" });
-    await button(t("labels.removeNamed", { name: "Studio" })).click();
-
-    await expect.element(page.getByText(t("labels.removed"))).toBeVisible();
-    expect(removeLabelAction).toHaveBeenCalledExactlyOnceWith({
-      goalId: GOAL_ID,
-      labelId: STUDIO.id,
-    });
   });
 });
 
@@ -331,22 +244,5 @@ describe("a settings request that gets no answer", () => {
     await confirm.getByRole(...named("button", t("essay.removeEssay"))).click();
 
     await expect.element(removalFailure()).toBeVisible();
-  });
-
-  test("says so when removing a Zotero List gets no answer", async () => {
-    vi.mocked(removeZoteroPassageAction).mockRejectedValueOnce(DROPPED);
-    await openZotero();
-    const remove = button(t("zotero.settings.remove"));
-    await remove.click();
-    const confirm = page.getByRole("alertdialog");
-
-    await expect
-      .element(confirm)
-      .toMatchTextContent(t("zotero.settings.removeConfirm.description"));
-
-    await confirm.getByRole(...named("button", t("zotero.settings.removeConfirm.confirm"))).click();
-
-    await expect.element(removalFailure()).toBeVisible();
-    await expect.element(remove).toBeEnabled();
   });
 });

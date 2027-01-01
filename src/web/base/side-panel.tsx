@@ -241,7 +241,7 @@ function SidePanel({
           {children}
         </Tag>
         {open && !wide && (
-          <NotificationTarget className="absolute inset-x-2 bottom-notification-bottom" />
+          <NotificationTarget className="pointer-events-none absolute inset-x-2 bottom-notification-bottom z-(--z-dock)" />
         )}
       </dialog>
     </>

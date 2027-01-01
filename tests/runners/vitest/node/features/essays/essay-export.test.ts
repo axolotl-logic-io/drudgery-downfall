@@ -3,8 +3,8 @@ import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import type { ExportCitation } from "@/domain/features/essays/essay-export.ts";
 import type { OutlineNode } from "@/domain/features/essays/outline.ts";
+import type { WorksCitedEntry } from "@/domain/features/essays/works-cited.ts";
 import { flattenEssay } from "@/server/features/essays/essay-export.ts";
-import { entryFromBib } from "@/server/features/zotero/api/works-cited.ts";
 import { citationMarker } from "@/shared/features/essays/citation-marker.ts";
 import { paragraphText } from "@/shared/features/essays/paragraph.ts";
 import {
@@ -32,11 +32,19 @@ function paragraph(content: string, parentId: OutlineNode["parentId"] = null): O
   };
 }
 
-function citation(label: string, entry = label): ExportCitation {
+function plain(text: string): WorksCitedEntry[number] {
+  return { text, italic: false };
+}
+
+function italic(text: string): WorksCitedEntry[number] {
+  return { text, italic: true };
+}
+
+function citation(label: string, entry: WorksCitedEntry = [plain(label)]): ExportCitation {
   return {
     id: crypto.randomUUID(),
     text: label,
-    entry: entryFromBib(entry),
+    entry,
     workKey: label,
   };
 }
@@ -114,7 +122,7 @@ describe("essay export", () => {
 
   test("lists only cited works in Works Cited order and preserves italic runs and saved copies", () => {
     const lee = {
-      ...citation("Lee", "Lee, Ana. <i>Delta Voices</i>, 2004."),
+      ...citation("Lee", [plain("Lee, Ana. "), italic("Delta Voices"), plain(", 2004.")]),
       workKey: "library:lee",
     };
     const otherLee = {
@@ -122,9 +130,13 @@ describe("essay export", () => {
       entry: lee.entry,
       workKey: lee.workKey,
     };
-    const barry = citation("Barry", "Barry, John M. <i>Rising Tide</i>, 1997.");
-    const anonymous = citation("Floods", "“The Floods.”");
-    const unused = citation("Daniel", "Daniel, Pete.");
+    const barry = citation("Barry", [
+      plain("Barry, John M. "),
+      italic("Rising Tide"),
+      plain(", 1997."),
+    ]);
+    const anonymous = citation("Floods", [plain("“The Floods.”")]);
+    const unused = citation("Daniel", [plain("Daniel, Pete.")]);
     const text = [lee, barry, otherLee, anonymous].map(({ id }) => citationMarker(id)).join(" ");
     const node = paragraph(`Accounts. ${text}`);
     const essay = flattenEssay(

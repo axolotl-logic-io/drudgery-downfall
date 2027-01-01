@@ -13,11 +13,14 @@ import { ReorderableItem } from "@/web/base/reorderable-item.tsx";
 import { itemWords } from "@/web/features/passages/item-words.ts";
 import { isDone } from "@/web/features/passages/passage-filters.ts";
 import type { TaskDialogChoice } from "@/web/features/passages/passage-view.ts";
-import { TaskTitle, TaskToggle } from "@/web/features/passages/task-row-parts.tsx";
+import {
+  HabitCounter,
+  HabitIcon,
+  TaskTitle,
+  TaskToggle,
+} from "@/web/features/passages/task-row-parts.tsx";
 import type { TaskRuns } from "@/web/features/passages/use-task-runs.ts";
 import { ScheduleBadge } from "@/web/features/schedules/schedule-badge.tsx";
-import { TallyCard } from "@/web/features/tallies/tally-card.tsx";
-import type { TallyOf } from "@/web/features/tallies/use-tally-cards.ts";
 import { useFocusReturn } from "@/web/shared/use-focus-return.ts";
 
 /** Extends the title's click area and its hover tint over the line below. */
@@ -55,9 +58,7 @@ function TaskActions({ task, passage, onSave, busy, onOpen }: TaskActionsProps):
     reportAsyncEventFailure(onSave({ kind: "remove", id }));
   }
   const heading: string | undefined =
-    taskNumber === null
-      ? undefined
-      : t("passages.taskNumber", { kind: passage.type, number: taskNumber });
+    taskNumber === null ? undefined : t("passages.taskNumber", { number: taskNumber });
   return (
     <ActionsMenu
       label={t("passages.actions", { text })}
@@ -114,29 +115,6 @@ function TaskDetail({
   );
 }
 
-function BelowTask({
-  card,
-  isCard,
-  below,
-}: {
-  readonly card: TallyOf | undefined;
-  readonly isCard: boolean;
-  readonly below: ReactNode;
-}): JSX.Element {
-  return (
-    <>
-      {card !== undefined && (
-        <span
-          className={mergeClasses("col-start-1 -col-end-1 min-w-0", !isCard && "-mt-1.5 pb-2.5")}
-        >
-          <TallyCard {...card} />
-        </span>
-      )}
-      {below !== undefined && <span className="col-start-2 -col-end-1 px-2 pb-3">{below}</span>}
-    </>
-  );
-}
-
 function TaskRow({
   task,
   passage,
@@ -144,64 +122,59 @@ function TaskRow({
   onSave,
   busy,
   onOpen,
-  card,
   match,
-  layout,
   detail,
   action,
-  lead,
-  below,
 }: TaskActionsProps & {
   /** The item's own page. */
   readonly href: Route;
-  readonly card?: TallyOf | undefined;
   readonly match: string;
-  readonly layout: "rows" | "cards";
   readonly detail?: ReactNode;
   readonly action?: ReactNode;
-  /** Stands where a checkbox would, for an item without one. */
-  readonly lead?: ReactNode;
-  readonly below?: ReactNode;
 }): JSX.Element {
-  const { id, text } = task;
-  const hasStart = lead !== undefined || passage.type !== "tally";
-  const isCard = layout === "cards";
-  const hasDetail = detail !== undefined;
+  const { id, text, recurring } = task;
+  const hasDetail = detail !== undefined || recurring;
   return (
     <ReorderableItem
       id={id}
       className={mergeClasses(
         "relative grid min-w-0 grid-cols-control-row items-start",
-        isCard && "rounded-control border border-line-soft bg-surface px-3 pb-3",
         hasDetail && "items-center",
+        recurring && "sm:grid-cols-counter-row",
       )}
       data-completed={isDone(task)}
     >
-      {hasStart && (
-        <span className={mergeClasses(hasDetail && "row-span-2")}>
-          {lead ?? <TaskToggle task={task} busy={busy} onSave={onSave} />}
-        </span>
-      )}
+      <span className={mergeClasses(hasDetail && "row-span-2")}>
+        {recurring ? <HabitIcon /> : <TaskToggle task={task} busy={busy} onSave={onSave} />}
+      </span>
       <TaskTitle
         task={task}
         href={href}
         match={match}
-        className={mergeClasses(
-          !hasStart && "col-span-2",
-          isCard && "font-semibold",
-          hasDetail && TITLE_OVER_DETAIL,
-        )}
+        className={mergeClasses(hasDetail && TITLE_OVER_DETAIL)}
       />
-      <span className={mergeClasses("flex items-center", hasDetail && "row-span-2")}>
+      {recurring && (
+        <HabitCounter
+          habit={task}
+          onSave={onSave}
+          className="max-sm:col-start-2 max-sm:row-start-3 max-sm:mx-2 max-sm:mb-2 sm:row-span-2"
+        />
+      )}
+      <span
+        className={mergeClasses(
+          "flex items-center",
+          hasDetail && "row-span-2",
+          recurring && "max-sm:col-start-3 max-sm:row-start-1 max-sm:self-start",
+        )}
+      >
         {!hasDetail && <ScheduleBadge task={task} />}
         <ReorderHandle id={id} text={text} disabled={busy} />
         {action}
         <TaskActions task={task} passage={passage} onSave={onSave} busy={busy} onOpen={onOpen} />
       </span>
       {hasDetail && <TaskDetail task={task}>{detail}</TaskDetail>}
-      <BelowTask card={card} isCard={isCard} below={below} />
     </ReorderableItem>
   );
 }
 
-export { TaskRow };
+export { TaskActions, TaskRow };

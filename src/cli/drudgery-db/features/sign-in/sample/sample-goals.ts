@@ -1,7 +1,7 @@
 import { t } from "#tests/shared/site-text.ts";
-import { EVERY_DAY, NO_DAYS } from "@/shared/constants/schedules.ts";
+import { EVERY_DAY } from "@/shared/constants/schedules.ts";
 import type { SampleGoal } from "./sample-goal.ts";
-import { FLOOD_CHAPTER, FLOOD_READING, MAP_CHAPTER } from "./sample-thesis.ts";
+import { FLOOD_CHAPTER, MAP_CHAPTER } from "./sample-thesis.ts";
 
 const WEEKDAYS = [1, 2, 3, 4, 5];
 const WEEKEND = [6, 7];
@@ -18,7 +18,6 @@ const RACE: SampleGoal = {
     "Last winter I got out of breath on the stairs at work. I want to feel strong again, and I want to cross the finish line beside my sister in the spring.",
   started: 84,
   isPinned: true,
-  showsTallies: true,
   habits: [
     { text: MAKE_PROGRESS, hour: 18, phases: [{ from: 84, perDay: 0.7 }] },
     { text: MAKE_EASIER, hour: 21, phases: [{ from: 84, perDay: 0.4 }], today: 1 },
@@ -51,26 +50,9 @@ const RACE: SampleGoal = {
   ],
   tasks: [
     { text: "Sign up for the race", days: EVERY_DAY, added: 20, done: 3 },
-    { text: "Buy new running shoes", label: "Gear", days: [6], added: 12 },
+    { text: "Buy new running shoes", days: [6], added: 12 },
     { text: "Ask the physiotherapist about my knee", days: WEEKDAYS, added: 4 },
     { text: "Find a flat route for the long run", days: [5], added: 2 },
-  ],
-  tallies: [
-    {
-      text: "Kilometres run",
-      days: RUN_DAYS,
-      phases: [
-        { from: 82, perDay: 0.7 },
-        { from: 45, perDay: 0.95 },
-      ],
-      amounts: ["3", "3.5", "5", "4", "4.5", "6.2"],
-    },
-    {
-      text: "Glasses of water",
-      days: EVERY_DAY,
-      phases: [{ from: 40, perDay: 0.8 }],
-      amounts: ["6", "7", "5", "8"],
-    },
   ],
 };
 
@@ -131,20 +113,9 @@ const SPANISH: SampleGoal = {
     { text: "Book a place in the evening class", days: [1], added: 15 },
     { text: "Take the grammar book back to the library", days: [6], added: 3 },
   ],
-  tallies: [
-    {
-      text: "New words learned",
-      days: NO_DAYS,
-      phases: [
-        { from: 60, perDay: 0.7 },
-        { from: 20, perDay: 0.3 },
-      ],
-      amounts: ["8", "5", "10", "12"],
-    },
-  ],
 };
 
-/** A goal with essays and a Zotero list. */
+/** A goal with essays. */
 const THESIS: SampleGoal = {
   name: "Finish my thesis on river floods",
   motivation:
@@ -179,26 +150,16 @@ const THESIS: SampleGoal = {
     },
   ],
   tasks: [
-    { text: "Scan the mill’s wage list", label: "Archive", days: WEEKDAYS, added: 25, done: 2 },
+    { text: "Scan the mill’s wage list", days: WEEKDAYS, added: 25, done: 2 },
     {
       text: "Ask the archive about the school’s attendance book",
-      label: "Archive",
       days: [2],
       added: 9,
     },
-    { text: "Redraw the map of the lowest street", label: "Maps", days: WEEKDAYS, added: 6 },
+    { text: "Redraw the map of the lowest street", days: WEEKDAYS, added: 6 },
     { text: "Send Chapter 2 to my adviser", days: [5], added: 1 },
   ],
-  tallies: [
-    {
-      text: "Pages read",
-      days: WEEKDAYS,
-      phases: [{ from: 80, perDay: 0.65 }],
-      amounts: ["12", "20", "8", "31", "15"],
-    },
-  ],
   essays: [FLOOD_CHAPTER, MAP_CHAPTER],
-  reading: FLOOD_READING,
 };
 
 /** A goal that other people work toward too. */
@@ -207,7 +168,6 @@ const GARDEN: SampleGoal = {
   motivation:
     "The corner lot was empty for years. We want every family on the street to have fresh vegetables, and a place to meet.",
   started: 70,
-  showsTallies: true,
   isShared: true,
   habits: [
     {
@@ -234,16 +194,8 @@ const GARDEN: SampleGoal = {
   ],
   tasks: [
     { text: "Mend the gate", days: WEEKEND, added: 18, done: 6 },
-    { text: "Order onion seeds", label: "Spring", days: WEEKDAYS, added: 8 },
+    { text: "Order onion seeds", days: WEEKDAYS, added: 8 },
     { text: "Ask the council for a second water barrel", days: [1, 2], added: 5 },
-  ],
-  tallies: [
-    {
-      text: "Kilograms picked",
-      days: WEEKEND,
-      phases: [{ from: 56, perDay: 0.8 }],
-      amounts: ["1.2", "0.8", "2.5", "1.75"],
-    },
   ],
 };
 

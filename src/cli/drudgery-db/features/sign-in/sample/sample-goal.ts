@@ -29,19 +29,10 @@ interface SampleHabit {
 
 interface SampleTask {
   readonly text: string;
-  readonly label?: string;
   readonly days: readonly number[];
   readonly added: number;
   /** It was done on its last possible day that is at least this old. */
   readonly done?: number;
-}
-
-interface SampleTally {
-  readonly text: string;
-  readonly days: readonly number[];
-  readonly phases: Phases;
-  /** The counts of one day after another, which then start again. */
-  readonly amounts: readonly [string, ...string[]];
 }
 
 interface SampleSection {
@@ -59,17 +50,6 @@ interface SampleEssay {
   readonly sections: readonly SampleSection[];
 }
 
-interface SampleReading {
-  readonly collection: string;
-  readonly days: readonly number[];
-  readonly books: readonly {
-    readonly author: string;
-    readonly title: string;
-    /** It was read on the last possible day that is at least this old. */
-    readonly read?: number;
-  }[];
-}
-
 interface SampleGoal {
   readonly name: string;
   readonly motivation: string;
@@ -80,24 +60,11 @@ interface SampleGoal {
     readonly age: number;
   };
   readonly isPinned?: boolean;
-  /** Whether the goal shows its tallies, which aren't pinned at first. */
-  readonly showsTallies?: boolean;
   /** Whether Mabel and Soos share it, and Wendy has an invitation. */
   readonly isShared?: boolean;
   readonly habits: readonly SampleHabit[];
   readonly tasks?: readonly SampleTask[];
-  readonly tallies?: readonly SampleTally[];
   readonly essays?: readonly SampleEssay[];
-  readonly reading?: SampleReading;
 }
 
-export type {
-  Phases,
-  SampleEssay,
-  SampleGoal,
-  SampleHabit,
-  SamplePerson,
-  SampleReading,
-  SampleTally,
-  SampleTask,
-};
+export type { Phases, SampleEssay, SampleGoal, SampleHabit, SamplePerson, SampleTask };

@@ -1,11 +1,11 @@
 import { eq } from "drizzle-orm";
-import type { PinChange } from "@/domain/features/passages/passage-pin-layout.ts";
+import type { PinChange } from "@/domain/features/pins/pin-layout.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import type { PinResult } from "@/domain/shared/pins.ts";
 import { type WidgetPage, widgetPins } from "@/server/features/pins/widget-pins.ts";
 import { saveChange } from "@/server/shared/db/save-change.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { withPinChange } from "@/shared/features/passages/passage-pin-layout.ts";
+import { withPinChange } from "@/shared/features/pins/pin-layout.ts";
 
 function changeWidgetPins<Widget extends string>(
   user: UserId,

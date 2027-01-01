@@ -8,8 +8,6 @@ import {
 } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
 import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import {
-  inTurn,
-  lockGoal,
   writeOnceRemoved,
   writeWhileHeld,
 } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
@@ -19,14 +17,10 @@ import { readEssayOutline } from "#tests/shared/test-database/page-reads-test-ki
 import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
-import type { ParagraphResult } from "@/domain/features/essays/paragraph.ts";
 import { changeOutline, removeEssay } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
-import { removeZoteroPassage } from "@/server/features/zotero/zotero-passage-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
-import { essayCitations, outlineNodes } from "@/server/shared/db/tables/essays.ts";
-import { citationMarker } from "@/shared/features/essays/citation-marker.ts";
-import { essayWithReferences } from "./citation-test-kit.ts";
+import { outlineNodes } from "@/server/shared/db/tables/essays.ts";
 
 const FIRST_WORDS = 30;
 const LATER_WORDS = 80;
@@ -116,61 +110,6 @@ describe("a write that waits while its writer leaves the goal", () => {
     const { nodes } = await readEssayOutline(owner.id, address);
 
     expect(nodes.map(({ id }) => id)).toStrictEqual([first.id]);
-  });
-});
-
-async function citingEssay(): Promise<{
-  readonly address: EssayAddress;
-  readonly save: () => Promise<ParagraphResult>;
-  readonly removePassage: () => ReturnType<typeof removeZoteroPassage>;
-  readonly citations: () => Promise<unknown[]>;
-}> {
-  const { owner, address, passageId, austen } = await essayWithReferences();
-  const id = crypto.randomUUID();
-  return {
-    address,
-    save: () =>
-      saveParagraph(owner.id, address, {
-        place: { kind: "end" },
-        text: `Emma walks. ${citationMarker(id)}`,
-        citations: [{ id, referenceId: austen.id, ownText: null }],
-      }),
-    removePassage: () => removeZoteroPassage(owner.id, address.goalId, passageId),
-    citations: () =>
-      getDb()
-        .select({
-          referenceId: essayCitations.referenceId,
-          defaultText: essayCitations.defaultText,
-        })
-        .from(essayCitations)
-        .innerJoin(outlineNodes, eq(outlineNodes.id, essayCitations.nodeId))
-        .where(eq(outlineNodes.essayId, address.essayId)),
-  };
-}
-
-describe("a picked reference whose passage is removed at the same time", () => {
-  test("is unavailable to a save that waits for the removal", async () => {
-    const { address, save, removePassage, citations } = await citingEssay();
-
-    await expect(
-      inTurn((tx) => lockGoal(tx, address.goalId), removePassage, save),
-    ).resolves.toStrictEqual([
-      { status: "fulfilled", value: { kind: "saved" } },
-      { status: "fulfilled", value: { kind: "reference-unavailable" } },
-    ]);
-    await expect(citations()).resolves.toStrictEqual([]);
-  });
-
-  test("stays cited by a save that the removal waits for", async () => {
-    const { address, save, removePassage, citations } = await citingEssay();
-
-    await expect(writeInTurn(address, save, removePassage)).resolves.toMatchObject([
-      { kind: "saved" },
-      { kind: "saved" },
-    ]);
-    await expect(citations()).resolves.toStrictEqual([
-      { referenceId: null, defaultText: "Austen" },
-    ]);
   });
 });
 

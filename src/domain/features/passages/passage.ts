@@ -21,12 +21,10 @@ type PassageId = z.infer<typeof PASSAGE_ID>;
 const LIST_PASSAGE_KIND = z.enum(LIST_PASSAGE_KINDS);
 type ListPassageKind = z.infer<typeof LIST_PASSAGE_KIND>;
 
-const CONTENT_OF: Readonly<Record<PassageKind, "list" | "essay" | "zotero">> = {
+const CONTENT_OF: Readonly<Record<PassageKind, "list" | "essay">> = {
   habit: "list",
   task: "list",
-  tally: "list",
   essay: "essay",
-  "zotero-collection": "zotero",
 };
 
 type PassageKind = (typeof PASSAGE_KINDS)[number];

@@ -16,10 +16,9 @@ import type {
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { habitOf } from "@/rules/features/home/home-items.ts";
 import { weekdayNumber } from "@/rules/features/schedules/schedule.ts";
-import { AVERAGES, DAYS_PER_MONTH, YEAR_DAYS } from "@/shared/constants/consistency.ts";
+import { AVERAGES, YEAR_DAYS } from "@/shared/constants/consistency.ts";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@/shared/constants/time.ts";
-import { fromMillionths, millionths } from "@/shared/features/tallies/millionths.ts";
-import { addDays, dateMoment, localDate } from "@/shared/local-date.ts";
+import { addDays, dateMoment } from "@/shared/local-date.ts";
 
 const TENTHS = 10;
 
@@ -102,7 +101,7 @@ function rollingAverage(
     unit,
     average: mean(times.slice(-over)) * perUnit,
     change,
-    line: rates.map((rate) => rate / most),
+    line: rates.map((rate) => (most === 0 ? 0 : rate / most)),
   };
 }
 
@@ -144,62 +143,41 @@ function habitConsistency(
   };
 }
 
-function countedConsistency<Kind extends "tally" | HomePart["type"]>(
-  item: {
-    readonly id: ItemConsistency["id"];
-    readonly kind: Kind;
-    readonly name: string;
-    readonly days: readonly number[];
-    /** How many days ago it was added, if that is known. */
-    readonly age?: number;
-  },
+function partConsistency(
+  { id, type: kind, name, days }: HomePart,
   today: LocalDate,
-  record: (CountedRecord & Pick<ItemRecord, "total">) | undefined,
-): Omit<ItemConsistency, "kind"> & { readonly kind: Kind } {
-  const { age, ...shown } = item;
-  const counted = countedDays(record, age);
+  record: ItemRecord | undefined,
+): ItemConsistency & { readonly kind: HomePart["type"] } {
+  const counted = countedDays(record);
   return {
-    ...shown,
+    id,
+    kind,
+    name: name ?? "",
+    days,
     aim: undefined,
-    weekdays: weekdayShares(item.days, counted, today),
-    average: rollingAverage(counted, "week", item.days.length / DAYS_PER_WEEK),
+    weekdays: weekdayShares(days, counted, today),
+    average: rollingAverage(counted, "week", days.length / DAYS_PER_WEEK),
     total: record?.total ?? "0",
   };
 }
 
 function taskItem(task: HomeTask, goal: HomeGoal, record: ItemRecord | undefined): MonitorItem {
-  const { id, text: name, days, createdAt } = task;
+  const { id, text: name, days } = task;
   if (task.passage.type === "habit") {
     return habitConsistency(task, habitOf(task, goal, record).since, goal.today, record);
-  }
-  if (task.passage.type === "tally") {
-    const age = daysBetween(localDate(createdAt, goal.timeZone), goal.today);
-    return countedConsistency({ id, kind: "tally", name, days, age }, goal.today, record);
   }
   return { id, kind: "task", name, days, doneOn: task.checkedOff ? task.checkedOffOn : null };
 }
 
-/** The same numbers for one habit or tally, from its whole history. */
+/** The same numbers for one habit, from its whole history. */
 function itemConsistency(
-  kind: "habit" | "tally",
   item: Habit,
-  { since, checkOffs, totals }: ItemHistory,
+  { since, checkOffs }: ItemHistory,
   today: LocalDate,
 ): ItemConsistency {
-  const recordOf = (days: readonly { date: LocalDate; times: number }[]): CountedRecord => ({
-    ages: days.map(({ date }) => daysBetween(date, today)).toReversed(),
-    times: days.map(({ times }) => times).toReversed(),
-  });
-  if (kind === "habit") {
-    return habitConsistency(item, since, today, recordOf(checkOffs));
-  }
-  const { id, text: name, days } = item;
-  const counted = totals.filter(({ total }) => Number(total) > 0);
-  const recent = counted.filter(({ date }) => daysBetween(date, today) < DAYS_PER_MONTH);
-  const sum = recent.reduce((before, { total }) => before + millionths(total), BigInt(0));
-  return countedConsistency({ id, kind, name, days, age: daysBetween(since, today) }, today, {
-    ...recordOf(counted.map(({ date }) => ({ date, times: 1 }))),
-    total: fromMillionths(sum),
+  return habitConsistency(item, since, today, {
+    ages: checkOffs.map(({ date }) => daysBetween(date, today)).toReversed(),
+    times: checkOffs.map(({ times }) => times).toReversed(),
   });
 }
 
@@ -215,9 +193,7 @@ function goalsConsistency({ goals, tasks, parts, records }: HomeItems): readonly
           .map((task) => taskItem(task, goal, recordOf.get(task.id))),
         ...parts
           .filter(({ goalId }) => goalId === goal.id)
-          .map(({ id, type: kind, name, days }) =>
-            countedConsistency({ id, kind, name: name ?? "", days }, goal.today, recordOf.get(id)),
-          ),
+          .map((part) => partConsistency(part, goal.today, recordOf.get(part.id))),
       ],
     }))
     .filter(({ items }) => items.length > 0);

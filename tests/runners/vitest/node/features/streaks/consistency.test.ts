@@ -62,12 +62,6 @@ describe("the rows", () => {
       checkedOff: true,
       checkedOffOn: "2026-12-28",
     });
-    const pages = sampleHomeTask({
-      goalId: other.id,
-      id: sampleTaskId(),
-      text: "Pages",
-      passage: samplePassage({ id: samplePassageId(), name: null, type: "tally" }),
-    });
     const rivers = sampleHomePart({
       goalId: other.id,
       id: samplePassageId(),
@@ -77,9 +71,9 @@ describe("the rows", () => {
     });
     const found = goalsConsistency({
       goals: [GOAL, empty, other],
-      tasks: [STRETCH, passport, pages],
+      tasks: [STRETCH, passport],
       parts: [rivers],
-      records: [sampleRecord(pages.id, "x.", "41")],
+      records: [sampleRecord(rivers.id, "x.", "41")],
     });
 
     expect(found).toMatchObject([
@@ -92,10 +86,7 @@ describe("the rows", () => {
       },
       {
         goal: { name: "Thesis" },
-        items: [
-          { kind: "tally", name: "Pages", aim: undefined, total: "41" },
-          { kind: "essay", name: "Rivers", aim: undefined, total: "0" },
-        ],
+        items: [{ kind: "essay", name: "Rivers", aim: undefined, total: "41" }],
       },
     ]);
   });
@@ -173,6 +164,12 @@ describe("the average", () => {
     expect(habitWith("")?.average).toMatchObject({ average: 0, change: 0 });
   });
 
+  test("has a flat line for a habit that has no days and that nobody did", () => {
+    const line = habitWith("", { days: [] })?.average.line;
+
+    expect(new Set(line)).toStrictEqual(new Set([0]));
+  });
+
   test("waits until a new habit's line can start", () => {
     expect(habitWith("", addedOn("2026-12-23"))?.average).toMatchObject({
       average: undefined,
@@ -190,27 +187,21 @@ describe("the average", () => {
   });
 });
 
-describe("a tally's own page", () => {
-  test("counts the amounts of the last 30 days, and only days with an amount above 0", () => {
-    const pages = { ...STRETCH, text: "Pages read" };
+describe("a habit's own page", () => {
+  test("counts a day once from the habit's whole history, however often it was done", () => {
     const found = itemConsistency(
-      "tally",
-      pages,
+      STRETCH,
       {
         since: "2026-11-01",
-        checkOffs: [],
-        totals: [
-          { date: "2026-11-29", total: "100" },
-          { date: "2026-11-30", total: "0.1" },
-          { date: "2026-12-28", total: "0.2" },
-          { date: "2026-12-29", total: "0" },
+        checkOffs: [
+          { date: "2026-11-30", times: 1 },
+          { date: "2026-12-28", times: 2 },
         ],
       },
       TODAY,
     );
 
-    expect(found.total).toBe("0.3");
-    // Today's amount is 0, so Tuesday has no activity.
-    expect(counts(found, "done")).toStrictEqual([2, 0, 0, 0, 0, 0, 1]);
+    // Both days are Mondays.
+    expect(counts(found, "done")).toStrictEqual([2, 0, 0, 0, 0, 0, 0]);
   });
 });

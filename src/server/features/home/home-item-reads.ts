@@ -1,4 +1,4 @@
-import { and, eq, gt, inArray, isNotNull, not, or, type SQL, sql } from "drizzle-orm";
+import { and, eq, gt, isNotNull, not, or, type SQL, sql } from "drizzle-orm";
 import type {
   HomeGoal,
   HomePart,
@@ -9,23 +9,14 @@ import type {
 import type { UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { changeDay, dayHigh, dayTotal } from "@/server/features/essays/word-gains.ts";
-import { TASK_LABEL } from "@/server/features/passages/label-reads.ts";
 import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
-import { checkOffDay, dateInTimeZone } from "@/server/shared/db/goal-today.ts";
+import { checkOffDay } from "@/server/shared/db/goal-today.ts";
 import { activeTasks, CLOCK, inActiveGoal, OPEN_GOALS } from "@/server/shared/db/open-goals.ts";
-import {
-  checkOffInGoalOpenTo,
-  passageOpenTo,
-  tallyDayOpenTo,
-  zoteroReferenceOpenTo,
-} from "@/server/shared/db/owner-scope.ts";
+import { checkOffInGoalOpenTo, passageOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { readObject, readRows, readRowsSql, selectNamed } from "@/server/shared/db/read-rows.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
-import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
-import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
-import { zoteroReferences } from "@/server/shared/db/tables/zotero.ts";
 import { DAYS_PER_MONTH, DONE_TASK_DAYS } from "@/shared/constants/consistency.ts";
 import { HISTORY_DAYS } from "@/shared/constants/streaks.ts";
 
@@ -36,17 +27,12 @@ const TIME_ZONE: SQL = sql`${GOAL.timeZone}`;
 const HOME_GOAL_FIELDS = {
   id: GOAL.id,
   name: GOAL.name,
-  motivation: goals.motivation,
   today: sql<LocalDate>`${GOAL.today}::text`,
   timeZone: GOAL.timeZone,
 } as const;
 
 const HOME_GOALS_COLUMN: SQL<readonly HomeGoal[]> = readRows(HOME_GOAL_FIELDS, (select) =>
-  select
-    .from(OPEN_GOALS.table)
-    .innerJoin(goals, eq(goals.id, GOAL.id))
-    .where(eq(GOAL.status, "active"))
-    .orderBy(GOAL.createdAt, GOAL.id),
+  select.from(OPEN_GOALS.table).where(eq(GOAL.status, "active")).orderBy(GOAL.createdAt, GOAL.id),
 );
 
 const HOME_TASK_FIELDS = {
@@ -63,7 +49,6 @@ const HOME_TASK_FIELDS = {
   cadence: tasks.cadence,
   scheduledSince: tasks.scheduledSince,
   createdAt: tasks.createdAt,
-  label: TASK_LABEL,
   passage: readObject(PASSAGE_FIELDS),
 } as const;
 
@@ -71,7 +56,7 @@ const HOME_TASKS_COLUMN: SQL<readonly HomeTask[]> = readRows(HOME_TASK_FIELDS, (
   activeTasks(
     select,
     and(
-      or(isNotNull(tasks.taskNumber), eq(passages.type, "tally")),
+      isNotNull(tasks.taskNumber),
       or(
         tasks.recurring,
         not(tasks.checkedOff),
@@ -84,7 +69,7 @@ const HOME_TASKS_COLUMN: SQL<readonly HomeTask[]> = readRows(HOME_TASK_FIELDS, (
 const HOME_PART_FIELDS = {
   goalId: GOAL.id,
   ...PASSAGE_FIELDS,
-  type: sql<"essay" | "zotero-collection">`${passages.type}`,
+  type: sql<"essay">`${passages.type}`,
   days: passages.days,
 } as const;
 
@@ -93,13 +78,7 @@ function homePartsColumn(user: UserId): SQL<readonly HomePart[]> {
     select
       .from(passages)
       .innerJoin(OPEN_GOALS.table, eq(passages.goalId, GOAL.id))
-      .where(
-        and(
-          inActiveGoal(passages.goalId),
-          passageOpenTo(user),
-          inArray(passages.type, ["essay", "zotero-collection"]),
-        ),
-      )
+      .where(and(inActiveGoal(passages.goalId), passageOpenTo(user), eq(passages.type, "essay")))
       .orderBy(GOAL.createdAt, GOAL.id, passages.position, passages.id),
   );
 }
@@ -110,7 +89,7 @@ const ITEM_RECORD_FIELDS = {
   ages: sql<readonly number[]>`array_agg(work.age order by work.age)`,
   /** How many times a habit was done on each of those days, or 1. */
   times: sql<readonly number[]>`array_agg(work.times order by work.age)`,
-  /** How much was counted, written or marked in the last month. */
+  /** How much was written in the last month. */
   total: sql<string | null>`(sum(work.amount) filter (where work.age < ${DAYS_PER_MONTH}))::text`,
 } as const;
 
@@ -143,19 +122,6 @@ function checkOffDays(user: UserId): SQL {
       ),
     )
     .groupBy(tasks.id, GOAL.today, day)
-    .getSQL();
-}
-
-function countedDays(user: UserId): SQL {
-  return selectNamed({
-    item: tallyDays.taskId,
-    age: age(sql`${tallyDays.localDate}`),
-    times: sql`1`,
-    amount: tallyDays.total,
-  })
-    .from(tallyDays)
-    .innerJoin(OPEN_GOALS.table, eq(tallyDays.goalId, GOAL.id))
-    .where(and(inActiveGoal(tallyDays.goalId), tallyDayOpenTo(user), gt(tallyDays.total, "0")))
     .getSQL();
 }
 
@@ -199,28 +165,6 @@ function writtenDays(user: UserId): SQL {
   `;
 }
 
-function markedDays(user: UserId): SQL {
-  const day = dateInTimeZone(sql`${zoteroReferences.checkedAt}`, TIME_ZONE);
-  return selectNamed({
-    item: zoteroReferences.passageId,
-    age: age(day),
-    times: sql`1`,
-    amount: sql`count(*)::numeric`,
-  })
-    .from(zoteroReferences)
-    .innerJoin(OPEN_GOALS.table, eq(zoteroReferences.goalId, GOAL.id))
-    .where(
-      and(
-        inActiveGoal(zoteroReferences.goalId),
-        zoteroReferenceOpenTo(user),
-        zoteroReferences.checked,
-        isNotNull(zoteroReferences.checkedAt),
-      ),
-    )
-    .groupBy(zoteroReferences.passageId, GOAL.today, day)
-    .getSQL();
-}
-
 /** Everyone's work on each item in someone's active goals, by day. */
 function itemRecordsColumn(user: UserId): SQL<readonly ItemRecord[]> {
   return readRowsSql(
@@ -228,9 +172,7 @@ function itemRecordsColumn(user: UserId): SQL<readonly ItemRecord[]> {
     (columns) => sql`
       select ${columns} from (
         ${checkOffDays(user)}
-        union all ${countedDays(user)}
         union all ${writtenDays(user)}
-        union all ${markedDays(user)}
       ) work
       where work.age between 0 and ${HISTORY_DAYS}
       group by work.item

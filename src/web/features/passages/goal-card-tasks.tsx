@@ -13,13 +13,11 @@ import type { PassageData } from "@/web/features/passages/passage-view.ts";
 import { TaskDialog } from "@/web/features/passages/task-dialog.tsx";
 import { usePassageChanges } from "@/web/features/passages/use-passage-changes.ts";
 import { useTaskRuns } from "@/web/features/passages/use-task-runs.ts";
-import { useTallyCards } from "@/web/features/tallies/use-tally-cards.ts";
 
 function GoalCardTasks({
   goalId,
   passage,
   contents,
-  tallies,
   label,
   heading = false,
   className,
@@ -30,51 +28,35 @@ function GoalCardTasks({
 }): JSX.Element {
   const t = useTranslations();
   const name = passageName(t, passage);
-  const sectionRef = useRef<HTMLElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
   const [isAdding, setIsAdding] = useState(false);
   const { runOn, busy } = usePassageChanges(goalId);
-  const tallyCardOf = useTallyCards(goalId, tallies, busy);
   const { tasks, run } = useTaskRuns({
     passage,
     contents,
     runOn,
     isCard: true,
-    sectionRef,
     fallback: addRef,
   });
-  const shown = shownTasks(passage, tasks);
+  const shown = shownTasks(tasks);
   return (
     <>
-      <section
-        ref={sectionRef}
-        tabIndex={-1}
-        aria-label={label}
-        className={mergeClasses("min-w-0 px-3 pt-1 pb-2", className)}
-      >
+      <section aria-label={label} className={mergeClasses("min-w-0 px-3 pt-1 pb-2", className)}>
         {heading === true && (
           <Heading as="h4" className="goal-card-passage-heading" size="group">
             {name}
-            {passage.type !== "tally" && (
-              <>
-                {t("goalsPage.separator")}
-                {t(`${itemWords(passage.type)}.passageSize`, {
-                  count: shown.length,
-                })}
-              </>
-            )}
+            {t("goalsPage.separator")}
+            {t(`${itemWords(passage.type)}.passageSize`, { count: shown.length })}
           </Heading>
         )}
-        <ul className="min-w-0" aria-label={name}>
+        <ul className="@container min-w-0" aria-label={name}>
           {shown.map((task) => (
             <CompactTaskRow
               key={task.id}
               task={task}
-              passage={passage}
               href={goalPath(goalId, task.id)}
               showNumber={!heading}
               busy={busy}
-              card={tallyCardOf(task)}
               onSave={run}
             />
           ))}

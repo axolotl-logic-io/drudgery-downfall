@@ -43,7 +43,6 @@ function signedInPanel(): JSX.Element {
 function renderSignedIn(): ReturnType<typeof render> {
   return render(<PageHeader panel={signedInPanel()} />);
 }
-const HOME: Breadcrumb = { label: t("home.heading"), href: "/" };
 const GOALS: Breadcrumb = {
   label: t("goalsPage.name"),
   href: "/goals",
@@ -229,7 +228,6 @@ describe("site header", () => {
         await setViewport(viewport);
         await render(
           bandedHeader([
-            HOME,
             GOALS,
             { label: "The history of the delta", href: "/goals/goal" },
             {
@@ -249,5 +247,22 @@ describe("site header", () => {
         );
       },
     );
+
+    test.each([
+      { width: "a phone", viewport: PHONE_VIEWPORT, shown: [GOALS.label, "Thesis"] },
+      { width: "the narrowest phone", viewport: NARROWEST_VIEWPORT, shown: ["Thesis"] },
+    ])("on $width, a page of a goal links to $shown", async ({ viewport, shown }) => {
+      await setViewport(viewport);
+      await render(
+        bandedHeader([
+          GOALS,
+          { label: "Thesis", href: "/goals/goal" },
+          { label: t("goalHistory.title") },
+        ]),
+      );
+
+      const links = trailNavigation().getByRole("link").elements();
+      expect(links.map((link) => link.textContent)).toStrictEqual(shown);
+    });
   });
 });

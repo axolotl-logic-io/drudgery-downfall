@@ -5,11 +5,10 @@ import { checkOff } from "@/server/features/passages/check-off-writes.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { lockTask } from "@/server/shared/db/goal-write-lock.ts";
 import { saveChange } from "@/server/shared/db/save-change.ts";
-import { STREAK_TABLE_DAYS } from "@/shared/constants/streaks.ts";
-import { addDays } from "@/shared/local-date.ts";
+import { EARLIEST_DAY } from "@/shared/constants/time.ts";
 
 type MarkResult =
-  | { readonly kind: "missing" | "out-of-range" }
+  | { readonly kind: "inactive" | "missing" | "out-of-range" }
   | {
       readonly kind: "saved";
       readonly change?: {
@@ -32,11 +31,14 @@ async function markWithin(
   { number, date, done }: MarkChange,
 ): Promise<MarkResult> {
   const locked = await lockTask(tx, user, { goalId, number }, now);
-  if (locked?.status !== "active" || !locked.task.recurring) {
+  if (locked === undefined || !locked.task.recurring) {
     return { kind: "missing" };
   }
+  if (locked.status !== "active") {
+    return { kind: "inactive" };
+  }
   const { task, today } = locked;
-  if (date > today || date <= addDays(today, -STREAK_TABLE_DAYS)) {
+  if (date > today || date < EARLIEST_DAY) {
     return { kind: "out-of-range" };
   }
   const saved = await checkOff(tx, user, locked, {
@@ -54,7 +56,7 @@ async function markWithin(
   return { kind: "saved", change: { passageId: task.passageId, version: saved.version } };
 }
 
-/** Adds a time to one of a habit's last seven days, or takes the latest away. */
+/** Adds a time to today or an earlier day of a habit, or takes that day's latest away. */
 function markHabitDay(
   user: UserId,
   goalId: GoalId,

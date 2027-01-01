@@ -22,6 +22,7 @@ import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { answerCliAction, approveDeviceAction } from "@/actions/features/accounts/cli-actions.ts";
 import { signInWithBrowser, signInWithCode } from "@/cli/drudgery/features/accounts/sign-in.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
+import { readCliPermissions } from "@/server/features/cli/cli-approval-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { oauthAccessTokens, oauthRefreshTokens } from "@/server/shared/db/tables/oauth.ts";
 import {
@@ -179,5 +180,23 @@ describe(signInWithCode, () => {
     expect(answers[0]).toMatchObject({ kind: "problem", field: CLI_CODE_FIELD });
     expect(answers.at(-1)).toMatchObject({ kind: "problem" });
     await expect(getDb().select().from(oauthAccessTokens)).resolves.toStrictEqual([]);
+  });
+});
+
+describe(readCliPermissions, () => {
+  test("lists the permissions to read every account only for admins", async () => {
+    const [ada, ben] = [await testUser(), await testUser()];
+    await makeAdmin(ada.id);
+
+    await expect(readCliPermissions(ben.id)).resolves.toStrictEqual([
+      "analytics:read",
+      "feedback:read",
+    ]);
+    await expect(readCliPermissions(ada.id)).resolves.toStrictEqual([
+      "analytics:read",
+      "analytics:read-all",
+      "feedback:read",
+      "feedback:read-all",
+    ]);
   });
 });

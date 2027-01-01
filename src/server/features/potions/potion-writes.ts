@@ -1,10 +1,9 @@
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
-import { POTIONS } from "@/data/features/potions/potions.ts";
 import type { Activity } from "@/domain/features/health/health.ts";
-import type { PotionCounts, PotionKind } from "@/domain/features/potions/potions.ts";
+import type { PotionKind } from "@/domain/features/potions/potions.ts";
 import type { FighterId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { potionByKind, restoredBy, totalPrice } from "@/rules/features/potions/potions.ts";
+import { potionByKind, restoredBy } from "@/rules/features/potions/potions.ts";
 import { replayFrom } from "@/server/features/health/activity-replay.ts";
 import { lockAccounts } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
@@ -12,25 +11,17 @@ import { saveChange, type WriteResult } from "@/server/shared/db/save-change.ts"
 import { potions } from "@/server/shared/db/tables/potions.ts";
 import { skirmishFighters } from "@/server/shared/db/tables/skirmishes.ts";
 
-function buyPotions(user: UserId, counts: PotionCounts): Promise<WriteResult<"too-expensive">> {
+function buyPotion(user: UserId, kind: PotionKind): Promise<WriteResult<"too-expensive">> {
+  const { price } = potionByKind(kind);
   return saveChange(
-    { name: "buyPotions", user, changed: { accounts: [user] } },
+    { name: "buyPotion", user, changed: { accounts: [user] } },
     async (tx): Promise<WriteResult<"too-expensive">> => {
       await lockAccounts(tx, [user]);
       const { now, activity } = await replayFrom(tx, user, { clock: sql`statement_timestamp()` });
-      if (totalPrice(counts) > activity.gold) {
+      if (price > activity.gold) {
         return { kind: "too-expensive" };
       }
-      await tx.insert(potions).values(
-        POTIONS.flatMap(({ kind, price }) =>
-          Array.from({ length: counts[kind] }, () => ({
-            ownerId: user,
-            kind,
-            price,
-            boughtAt: now,
-          })),
-        ),
-      );
+      await tx.insert(potions).values({ ownerId: user, kind, price, boughtAt: now });
       return { kind: "saved" };
     },
   );
@@ -115,4 +106,4 @@ function givePotion(user: UserId, use: PotionUse): Promise<UseResult> {
 }
 
 export type { PotionUse };
-export { buyPotions, givePotion };
+export { buyPotion, givePotion };

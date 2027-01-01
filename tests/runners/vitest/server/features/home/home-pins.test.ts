@@ -12,7 +12,10 @@ import { changeWidgetPins } from "@/server/features/pins/widget-pin-writes.ts";
 import { HOME_PAGE } from "@/server/features/pins/widget-pins.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
-import { pinRows } from "@/shared/features/passages/passage-pin-layout.ts";
+import { pinRows } from "@/shared/features/pins/pin-layout.ts";
+
+/** A saved pin's widget and row. */
+type HomeRow = readonly [id: string, row: number];
 
 describe("the pins on Home", () => {
   test("pins, unpins and moves only the user's own sections", async () => {
@@ -36,18 +39,18 @@ describe("the pins on Home", () => {
       changeHomePinAction({ kind: "pin", id: "vitals", pinned: false }),
     ).resolves.toStrictEqual({ kind: "saved" });
     await expect(
-      changeHomePinAction({ kind: "pin", id: "recurring", pinned: true }),
+      changeHomePinAction({ kind: "pin", id: "inbox", pinned: true }),
     ).resolves.toStrictEqual({ kind: "saved" });
     await expect(
       changeHomePinAction({
         kind: "move",
-        id: "recurring",
+        id: "inbox",
         target: "fight",
         edge: "above",
       }),
     ).resolves.toStrictEqual({ kind: "saved" });
 
-    expect(pinRows(await read())).toStrictEqual([["recurring"], ["fight"]]);
+    expect(pinRows(await read())).toStrictEqual([["inbox"], ["fight"]]);
     await expect(readHomePins(other.id)).resolves.toStrictEqual([]);
   });
 
@@ -101,6 +104,63 @@ describe("the pins on Home", () => {
     await changeWidgetPins(her.id, HOME_PAGE, { kind: "pin", id: "fight", pinned: true });
 
     expect(pinRows(await readHomePins(her.id))).toStrictEqual([["vitals"], ["fight"]]);
+  });
+
+  test.for<{ readonly name: string; readonly saved: readonly HomeRow[]; readonly rows: unknown }>([
+    {
+      name: "gives its place to the Inbox",
+      saved: [
+        ["vitals", 0],
+        ["recurring", 1],
+        ["fight", 1],
+        ["consistency", 2],
+      ],
+      rows: [["vitals"], ["inbox", "fight"], ["consistency"]],
+    },
+    {
+      name: "goes when the Inbox is pinned too",
+      saved: [
+        ["vitals", 0],
+        ["recurring", 1],
+        ["inbox", 2],
+      ],
+      rows: [["vitals"], ["inbox"]],
+    },
+  ])("a pin of the old Repeatable tasks widget $name", async ({ saved, rows }) => {
+    const { her } = await twoUsers();
+    await getDb()
+      .update(users)
+      .set({ homePins: sql`${JSON.stringify(saved.map(([id, row]) => ({ id, row })))}::jsonb` })
+      .where(eq(users.id, her.id));
+
+    expect(pinRows(await readHomePins(her.id))).toStrictEqual(rows);
+
+    await changeWidgetPins(her.id, HOME_PAGE, { kind: "pin", id: "vitals", pinned: false });
+    await changeWidgetPins(her.id, HOME_PAGE, { kind: "pin", id: "inbox", pinned: false });
+
+    expect((await readHomePins(her.id)).map(({ id }) => id)).not.toContain("inbox");
+  });
+
+  test("a pin of the old My goals widget goes, and its row closes", async () => {
+    const { her } = await twoUsers();
+    const saved: readonly HomeRow[] = [
+      ["inbox", 0],
+      ["goals", 0],
+      ["vitals", 1],
+      ["goals", 2],
+      ["fight", 3],
+      ["consistency", 3],
+    ];
+    await getDb()
+      .update(users)
+      .set({ homePins: sql`${JSON.stringify(saved.map(([id, row]) => ({ id, row })))}::jsonb` })
+      .where(eq(users.id, her.id));
+
+    expect(pinRows(await readHomePins(her.id))).toStrictEqual([
+      ["inbox"],
+      ["vitals"],
+      ["fight", "consistency"],
+    ]);
   });
 
   test("a change that names no section of Home is refused", async () => {

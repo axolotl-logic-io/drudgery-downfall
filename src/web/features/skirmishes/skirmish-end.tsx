@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { JSX, ReactNode } from "react";
 import { changeSkirmishAction } from "@/actions/features/skirmishes/skirmish-actions.ts";
-import { MAX_HEALTH } from "@/data/features/health/health.ts";
 import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { FIGHT_PATH } from "@/shared/constants/routes.ts";
@@ -24,12 +23,11 @@ import { useAction } from "@/web/shared/use-action.ts";
 interface SkirmishEndProps {
   readonly view: SkirmishView;
   /** Left out for someone who is signed out. */
-  readonly own: { readonly viewer: SkirmishViewer; readonly health: number } | undefined;
+  readonly viewer: SkirmishViewer | undefined;
 }
 
-function endingOf(t: Translate, props: SkirmishEndProps): Ending {
-  const { view, own } = props;
-  if (own?.viewer.standing === "removed") {
+function endingOf(t: Translate, { view, viewer }: SkirmishEndProps): Ending {
+  if (viewer?.standing === "removed") {
     return { heading: t("fights.heading"), text: t("skirmish.ended.removed") };
   }
   if (view.outcome === undefined) {
@@ -38,42 +36,39 @@ function endingOf(t: Translate, props: SkirmishEndProps): Ending {
       text: t("skirmish.ended.fledText"),
     };
   }
-  return outcomeEnding(t, view.outcome, view, own?.viewer);
+  return outcomeEnding(t, view.outcome, view, viewer);
 }
 
-function EndFacts({ view, own }: SkirmishEndProps): JSX.Element {
+function EndFacts({ view, viewer }: SkirmishEndProps): JSX.Element {
   const t = useTranslations();
   const { monster, outcome, hitPointsLeft } = view;
-  const isWon = outcome === "slaying";
   const facts: (readonly [string, string])[] = [];
-  if (outcome !== undefined && !isWon) {
+  if (outcome !== undefined && outcome !== "slaying") {
     facts.push([monster.name, t("skirmish.ended.survived", { left: hitPointsLeft })]);
   }
-  if (own?.viewer.fighter !== undefined) {
-    const { viewer, health } = own;
+  if (viewer?.gains !== undefined) {
+    const { damage, gains } = viewer;
+    const { prize, total } = gains;
+    const noPrize = t("skirmish.ended.noPrize");
     facts.push(
       [
-        t("fights.prizeLabel"),
-        isWon && viewer.standing === "fighting"
-          ? t("fights.prize", { ...monster.prize })
-          : t("skirmish.ended.noPrize"),
+        t("skirmish.ended.experiencePrize"),
+        prize ? t("skirmish.ended.experience", { ...prize }) : noPrize,
       ],
-      [t("skirmish.ended.yourDamage"), String(viewer.damage)],
-      [
-        t("skirmish.ended.yourHealth"),
-        t("skirmish.ended.healthOutOf", { health, max: MAX_HEALTH }),
-      ],
+      [t("skirmish.ended.goldPrize"), prize ? t("skirmish.ended.gold", { ...prize }) : noPrize],
+      [t("skirmish.ended.youDealt"), t("skirmish.ended.damage", { damage })],
+      [t("skirmish.ended.totalGained"), t("skirmish.ended.total", { ...total })],
     );
   }
   return (
-    <dl className="grid grid-cols-fight-stats">
+    <dl className="grid grid-cols-fight-stats empty:hidden">
       {facts.map(([label, value]) => (
         <div
           className="col-span-full grid grid-cols-subgrid gap-x-5 border-t border-line-row py-2"
           key={label}
         >
           <dt className="font-semibold text-muted">{label}</dt>
-          <dd>{value}</dd>
+          <dd className="text-balance">{value}</dd>
         </div>
       ))}
     </dl>
@@ -115,7 +110,7 @@ function SkirmishEndCard({
   readonly children?: ReactNode;
 }): JSX.Element {
   const t = useTranslations();
-  const { view, own } = props;
+  const { view, viewer } = props;
   const { monster } = view;
   const { heading, text } = endingOf(t, props);
   return (
@@ -132,12 +127,12 @@ function SkirmishEndCard({
         <Heading className="text-primary" id="skirmish-end" size="page">
           {heading}
         </Heading>
-        <p>{text}</p>
+        {text !== undefined && <p>{text}</p>}
         <EndFacts {...props} />
         <div className="flex flex-wrap gap-2 empty:hidden">
           {children}
-          {own !== undefined && canUndoFlee(view, own.viewer) && (
-            <UndoFlee skirmish={own.viewer.skirmish} />
+          {viewer !== undefined && canUndoFlee(view, viewer) && (
+            <UndoFlee skirmish={viewer.skirmish} />
           )}
         </div>
       </div>

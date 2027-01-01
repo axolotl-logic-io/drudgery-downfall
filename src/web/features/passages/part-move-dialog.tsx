@@ -9,11 +9,11 @@ import { Button } from "@/web/base/button.tsx";
 import { DialogActions, DialogCancel } from "@/web/base/dialog-actions.tsx";
 import { SelectField } from "@/web/base/field.tsx";
 import { FormDialog } from "@/web/base/form-dialog.tsx";
-import { Alert, EmptyText } from "@/web/base/form-message.tsx";
+import { EmptyText } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { goalOption } from "@/web/features/goals/goal-option.ts";
 import { announceOn } from "@/web/features/passages/arrival-note.ts";
-import type { MoveSettings } from "@/web/features/passages/passage-settings-contract.ts";
+import type { EssaySettings } from "@/web/features/passages/passage-settings-contract.ts";
 import { useFormDialog } from "@/web/shared/use-form-dialog.ts";
 
 /** Moves something that has its own page, such as an essay, to another goal. */
@@ -29,10 +29,10 @@ function PartMoveDialog({
   readonly name: string;
   readonly move: (destination: GoalId) => Promise<ActionResult>;
   readonly disabled: boolean;
-} & MoveSettings): JSX.Element {
+} & Pick<EssaySettings, "destinations" | "goalName">): JSX.Element {
   const t = useTranslations();
   const [chosen, setChosen] = useState<string | undefined>();
-  const { frame, busy, sending, problem, submitted, start } = useFormDialog(t("partMove.failed"));
+  const { frame, busy, sending, submitted, start } = useFormDialog(t("partMove.failed"));
   const goal = destinations.find((each) => each.id === chosen) ?? destinations[0];
   function submit(event: SubmitEvent<HTMLFormElement>): void {
     if (submitted(event) !== undefined && goal !== undefined) {
@@ -68,7 +68,6 @@ function PartMoveDialog({
             options={destinations.map((each) => goalOption(t, each))}
           />
         )}
-        {problem !== undefined && <Alert>{problem.text}</Alert>}
         <DialogActions>
           <DialogCancel disabled={busy}>{t("partMove.cancel")}</DialogCancel>
           <Button type="submit" busy={sending} disabled={goal === undefined}>

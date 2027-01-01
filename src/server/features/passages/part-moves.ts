@@ -5,7 +5,7 @@ import { nameConflict } from "@/server/features/passages/passage-names.ts";
 import { saveEndedFights } from "@/server/features/skirmishes/ended-stays.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { lockGoals, lockPassage } from "@/server/shared/db/goal-write-lock.ts";
-import { goalOpenTo, goalOwnedBy, passageOpenTo } from "@/server/shared/db/owner-scope.ts";
+import { goalOpenTo, passageOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
 
@@ -41,13 +41,12 @@ async function areGoalsIn(
 }
 
 /**
- * Moves an essay or a Zotero List to another active goal, at the end and not
- * pinned. Everything in it goes along, and so does what it earned.
+ * Moves an essay to the end of another active goal.
+ * Everything in it goes along, and so does what it earned.
  */
 async function movePart(
   tx: Transaction,
   user: UserId,
-  kind: "essay" | "zotero-collection",
   { goalId, passageId, destination }: PartMove,
 ): Promise<MovedPart> {
   if (destination === goalId) {
@@ -57,35 +56,25 @@ async function movePart(
   if (fighters === undefined) {
     return { kind: "missing" };
   }
-  // A Zotero List's marks go to its owner's Zotero, so it stays in the owner's goals.
-  const scope = kind === "zotero-collection" ? goalOwnedBy(user) : goalOpenTo(user);
-  if (!(await areGoalsIn(tx, [goalId, destination], scope))) {
+  if (!(await areGoalsIn(tx, [goalId, destination], goalOpenTo(user)))) {
     return { kind: "missing" };
   }
   const part = await lockPassage(tx, user, { goalId, passageId });
-  if (part?.type !== kind) {
+  if (part?.type !== "essay") {
     return { kind: "missing" };
   }
   const held = tx
     .select({ name: passages.name })
     .from(passages)
     .where(and(eq(passages.id, passageId), passageOpenTo(user)));
-  const { rows } = await tx.execute<Omit<PassageNameConflict, "kind">>(
-    sql`${nameConflict(tx, destination, sql`(${held})`)}`,
-  );
-  const [taken] = rows;
+  const taken = await nameConflict(tx, destination, sql`(${held})`);
   if (taken !== undefined) {
-    return { kind: "name-taken", ...taken };
+    return taken;
   }
   await saveEndedFights(tx, fighters);
   await tx
     .update(passages)
-    .set({
-      goalId: destination,
-      position: lastPlace(destination),
-      pinnedPosition: null,
-      pinnedRow: null,
-    })
+    .set({ goalId: destination, position: lastPlace(destination) })
     .where(and(eq(passages.id, passageId), eq(passages.goalId, goalId), passageOpenTo(user)));
   // An essay's events have its ID first in their source.
   await tx.execute(sql`

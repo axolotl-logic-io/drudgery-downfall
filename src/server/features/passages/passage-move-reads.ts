@@ -7,7 +7,6 @@ import {
 } from "@/domain/features/passages/passage.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import { SHARING_COLUMNS, sharingOf } from "@/server/features/goals/goal-sharing.ts";
-import { GOAL_LABELS } from "@/server/features/passages/label-reads.ts";
 import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { isActiveFor } from "@/server/shared/db/goal-status-for.ts";
@@ -22,7 +21,6 @@ const MOVE_FIELDS = {
   id: goals.id,
   name: goals.name,
   nextTaskNumber: goals.nextTaskNumber,
-  labels: GOAL_LABELS,
   ...SHARING_COLUMNS,
 } as const;
 

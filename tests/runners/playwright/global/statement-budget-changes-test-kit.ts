@@ -7,9 +7,8 @@ import {
   seedPageChange,
 } from "#tests/runners/playwright/shared/page-changes-test-kit.ts";
 import { essayPanel } from "#tests/runners/playwright/shared/parts/essay-panel/playwright.ts";
-import { syncZoteroPassage } from "#tests/runners/playwright/shared/parts/zotero/playwright.ts";
 import {
-  formStatus,
+  expectSignInLinkSent,
   newSignInLink,
 } from "#tests/runners/playwright/shared/sign-in-pages-test-kit.ts";
 import {
@@ -23,13 +22,9 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { type TestData, testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
-import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
-import { bookBib, zoteroGoal } from "#tests/shared/zotero/zotero-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
-import type { PassageAddress } from "@/server/shared/db/goal-write-lock.ts";
-import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { startFightPath } from "@/shared/features/skirmishes/skirmish-path.ts";
 import { essayPath, paragraphPath } from "@/web/shared/features/essays/essay-path.ts";
@@ -63,7 +58,7 @@ function pageChange(name: keyof typeof PAGE_CHANGES): ChangeRow {
   return {
     name,
     prepare: async ({ page, account, testData }: Setup) => {
-      await logIn(page, account, await seedPageChange(name, testData, account));
+      await logIn(page, account, await seedPageChange(name, testData));
       const { target, outcome } = await PAGE_CHANGES[name].prepare(page);
       return async (): Promise<void> => {
         await click(target);
@@ -89,15 +84,6 @@ function squareChange(name: "check-off-task" | "uncheck-task"): ChangeRow {
       };
     },
   };
-}
-
-/** The goal's tasks come with it, from `largeTestData`. */
-async function largeTaskPassage({ account, testData }: Setup): Promise<PassageAddress> {
-  const { id: goalId } = await testData.goal("Delta history");
-  const {
-    tasks: { id: passageId },
-  } = await startingPassages(account.id, goalId);
-  return { goalId, passageId };
 }
 
 async function largeEssay({ account, testData }: Setup): Promise<EssayAddress> {
@@ -133,22 +119,10 @@ async function addEssayNote(setup: Setup): Promise<Perform> {
   };
 }
 
-async function pinPassage(setup: Setup): Promise<Perform> {
-  const { page, account } = setup;
-  const { goalId } = await largeTaskPassage(setup);
-  const name = "Rivers";
-  await testEssay(account.id, goalId, name);
+async function removeTask({ page, account, testData }: Setup): Promise<Perform> {
+  // The goal's tasks come with it, from `largeTestData`.
+  const { id: goalId } = await testData.goal("Delta history");
   await logIn(page, account, goalPath(goalId));
-  return async (): Promise<void> => {
-    await click(page.getByRole(...named("button", t("goalOverview.pin", { name }))));
-    await expect(page.getByRole(...named("heading", name))).toBeVisible();
-  };
-}
-
-async function removeTask(setup: Setup): Promise<Perform> {
-  const { page, account } = setup;
-  const { goalId, passageId } = await largeTaskPassage(setup);
-  await logIn(page, account, goalPath(goalId, passageId));
   const task = "Water the ferns 1";
   const actions = page.getByRole(...named("button", t("passages.actions", { text: task })));
   await click(actions);
@@ -184,23 +158,12 @@ async function setName({ page, account }: Setup): Promise<Perform> {
   };
 }
 
-async function syncZotero({ page, account }: Setup): Promise<Perform> {
-  const { goalId, passageId } = await zoteroGoal(account, {
-    items: [{ bib: bookBib("Roe", "Ferns") }],
-    checkable: true,
-  });
-  await logIn(page, account, goalPath(goalId, passageId));
-  return (): Promise<void> => syncZoteroPassage(page);
-}
-
 async function requestSignInLink({ page, account }: Setup): Promise<Perform> {
   await open(page, "/login");
   await fill(page.getByRole(...named("textbox", t("login.emailLabel"))), account.email);
   return async (): Promise<void> => {
     await click(page.getByRole(...named("button", t("login.send"))));
-    await expect(formStatus(page)).toHaveText(
-      t("login.checkEmail", { minutes: SIGN_IN_LINK_MINUTES }),
-    );
+    await expectSignInLinkSent(page);
     await waitForOutboxEntriesTo(account.email, 1);
   };
 }
@@ -225,7 +188,6 @@ const CHANGE_ROWS: readonly ChangeRow[] = [
     },
   },
   { name: "remove a task", prepare: removeTask },
-  pageChange("increment-tally"),
   pageChange("quick-add-task"),
   {
     ...pageChange("start-goal"),
@@ -244,7 +206,6 @@ const CHANGE_ROWS: readonly ChangeRow[] = [
     },
   },
   { name: "add an essay note", prepare: addEssayNote },
-  { name: "pin a passage", prepare: pinPassage },
   {
     name: "start a fight",
     prepare: startFight,
@@ -254,14 +215,6 @@ const CHANGE_ROWS: readonly ChangeRow[] = [
     },
   },
   { name: "change the account name", prepare: setName },
-  {
-    name: "sync a Zotero List passage",
-    prepare: syncZotero,
-    exception: {
-      limit: 5,
-      reason: "it reads before it asks Zotero, then locks and writes the answer",
-    },
-  },
   {
     name: "ask for a sign-in link",
     prepare: requestSignInLink,

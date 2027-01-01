@@ -2,9 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { type ComponentProps, type JSX, type ReactNode, useId } from "react";
-import type { PassagePin, PinChange } from "@/domain/features/passages/passage-pin-layout.ts";
+import type { PinChange, SavedPin } from "@/domain/features/pins/pin-layout.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
-import { pinRows, withPinChange } from "@/shared/features/passages/passage-pin-layout.ts";
+import { pinRows, withPinChange } from "@/shared/features/pins/pin-layout.ts";
 import { Card, CardBody } from "@/web/base/card.tsx";
 import { FolioSection } from "@/web/base/folio-section.tsx";
 import { Icon } from "@/web/base/icon.tsx";
@@ -14,19 +14,19 @@ import { PinnedCard } from "@/web/features/pins/pinned-card.tsx";
 import { PinnedSection } from "@/web/features/pins/pinned-section.tsx";
 import { usePinSaver } from "@/web/features/pins/use-pin-saver.ts";
 
-interface WidgetView {
+interface Widget {
   readonly body: ReactNode;
   readonly detail?: ReactNode;
-}
-
-interface PinnableWidget<Id extends string> extends WidgetView {
-  readonly id: Id;
   readonly name: string;
   readonly icon: ComponentProps<typeof Icon>["name"];
   readonly type: string;
   readonly shows: string;
   /** The body reaches the edges of its card. */
   readonly isFlush?: boolean;
+}
+
+interface PinnableWidget<Id extends string> extends Widget {
+  readonly id: Id;
 }
 
 /** The widgets that someone has pinned to a page, above a table of all of them. */
@@ -36,12 +36,15 @@ function WidgetPins<Id extends string>({
   widgets,
   changePin,
   failed,
+  notice,
 }: {
   readonly page: string;
-  readonly savedPins: readonly PassagePin<Id>[];
+  readonly savedPins: readonly SavedPin<Id>[];
   readonly widgets: readonly PinnableWidget<Id>[];
   readonly changePin: (change: PinChange<Id>) => Promise<ActionResult>;
   readonly failed: string;
+  /** What to say above the widgets, which can depend on the ones that are pinned. */
+  readonly notice?: (pinned: ReadonlySet<Id>) => ReactNode;
 }): JSX.Element {
   const t = useTranslations();
   const tablePlace = `${page}-table`;
@@ -53,8 +56,10 @@ function WidgetPins<Id extends string>({
     failed,
   });
   const tableHeadingId = useId();
+  const pinned = new Set(pins.map(({ id }) => id));
   return (
     <>
+      {notice?.(pinned)}
       <PinnedSection
         title={t("home.pinned")}
         empty={t("home.noPins", {
@@ -91,7 +96,7 @@ function WidgetPins<Id extends string>({
         <PinTable
           labelledBy={tableHeadingId}
           place={tablePlace}
-          pinned={new Set(pins.map(({ id }) => id))}
+          pinned={pinned}
           onPin={pin}
           rows={widgets.map(({ id, name, icon, type, shows, body, isFlush }) => ({
             id,
@@ -114,5 +119,5 @@ function WidgetPins<Id extends string>({
   );
 }
 
-export type { PinnableWidget, WidgetView };
+export type { Widget };
 export { WidgetPins };

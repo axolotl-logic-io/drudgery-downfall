@@ -6,8 +6,12 @@ import {
   fieldState,
   refusedField,
 } from "#tests/runners/vitest/browser/shared/refused-field-test-kit.ts";
-import { errorPassedOn } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
+import {
+  errorPassedOn,
+  renderInSite,
+} from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
+import { boxOf } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
@@ -95,14 +99,17 @@ test("a goal without a why isn't sent", async () => {
   expect(startGoalAction).not.toHaveBeenCalled();
 });
 
-test("a refusal that isn't about a field shows below the form", async () => {
+test("a refusal that isn't about a field is a notification, and moves nothing", async () => {
   const text = t("goalStatus.limited", { max: ACTIVE_GOALS_MAX });
   vi.mocked(startGoalAction).mockResolvedValue({ kind: "problem", text });
-  await render(<NewGoal active={2} />);
+  await renderInSite(<NewGoal active={2} />);
+  const start = page.getByRole(...named("button", t("newGoal.start")));
+  const before = await boxOf(start);
   await fillGoal();
 
   await expect.element(page.getByRole("alert")).toHaveTextContent(text);
   await expect.element(why()).toHaveValue(WHY);
+  await expect(boxOf(start)).resolves.toStrictEqual(before);
 });
 
 test("with five active goals, a notice takes the place of the form", async () => {

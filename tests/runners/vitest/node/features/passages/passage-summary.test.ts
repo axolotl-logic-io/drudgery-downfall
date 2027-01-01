@@ -30,12 +30,12 @@ const OTHER_QUOTE = sampleTask({
 const QUOTES_FOLIO: PassageSummary = {
   passage: samplePassage({ id: QUOTES, name: "Quotes" }),
   content: { kind: "list", contents: [OPEN_QUOTE, OTHER_QUOTE] },
-  href: goalPath(GOAL, QUOTES),
+  href: goalPath(GOAL),
 };
 const TASKS_FOLIO: PassageSummary = {
   passage: samplePassage({ id: TASKS, name: "Tasks" }),
   content: { kind: "list", contents: [DONE_TASK] },
-  href: goalPath(GOAL, TASKS),
+  href: goalPath(GOAL),
 };
 const ESSAY_FOLIO: PassageSummary = {
   passage: samplePassage({
@@ -46,12 +46,12 @@ const ESSAY_FOLIO: PassageSummary = {
   href: goalPath(GOAL, IDEAS),
   content: {
     kind: "essay",
-    essay: { words: 44, paragraphs: 1, sections: ["Third places"] },
+    essay: { words: 44, paragraphs: 1 },
   },
 };
 
-describe("a passage's size in the All passages table", () => {
-  test("counts a task passage's open tasks", () => {
+describe("the size of a goal's part", () => {
+  test("counts a collection's open tasks", () => {
     expect(passageSize(t, QUOTES_FOLIO)).toBe(t("taskWords.passageSize", { count: 2 }));
     expect(passageSize(t, TASKS_FOLIO)).toBe(t("taskWords.passageSize", { count: 0 }));
   });

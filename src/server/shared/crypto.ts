@@ -10,12 +10,8 @@ function hexSha256(text: string): string {
   return sha256(text).toString("hex");
 }
 
-function hmac(algorithm: "sha1" | "sha256", secret: string, message: string): Buffer<ArrayBuffer> {
-  return createHmac(algorithm, secret).update(message).digest();
-}
-
 function hexHmacSha256(secret: string, message: string): string {
-  return hmac("sha256", secret, message).toString("hex");
+  return createHmac("sha256", secret).update(message).digest("hex");
 }
 
 // timingSafeEqual needs equal lengths, so this compares digests.
@@ -31,4 +27,4 @@ function randomCode(characters: string, length: number): string {
   return Array.from({ length }, () => characters.charAt(randomInt(characters.length))).join("");
 }
 
-export { hexHmacSha256, hexSha256, hmac, isEqualInConstantTime, randomCode, randomText };
+export { hexHmacSha256, hexSha256, isEqualInConstantTime, randomCode, randomText };

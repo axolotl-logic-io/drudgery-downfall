@@ -40,7 +40,7 @@ interface Refusal extends Case {
 
 const MISSING_NUMBER = 999_999;
 const DURATIONS = { workMinutes: 25, breakMinutes: 5 };
-const LONG_AGO = "2001-01-01";
+const LONG_AGO = "1969-12-31";
 
 function snooze({ goal, stretch }: Morning, isSnoozed: boolean, id = stretch.id): Promise<unknown> {
   return changeSnoozesAction({
@@ -155,7 +155,7 @@ const REFUSALS: readonly Refusal[] = [
     run: (morning) => mark(morning, today(), MISSING_NUMBER),
   },
   {
-    does: "marking a day before the table starts",
+    does: "marking a day before the earliest",
     action: "task.mark-period",
     reason: "out-of-range",
     isPlaced: true,

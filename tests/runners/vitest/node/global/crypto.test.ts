@@ -4,7 +4,7 @@ import { GOAL_ID, USER_ID } from "@/domain/shared/ids.ts";
 import { authSecret } from "@/server/features/accounts/better-auth.ts";
 import { addressHmac } from "@/server/features/accounts/rate-limit-keys.ts";
 import { signRemovedNote } from "@/server/features/essays/removed-note.ts";
-import { hexHmacSha256, hexSha256, hmac } from "@/server/shared/crypto.ts";
+import { hexHmacSha256, hexSha256 } from "@/server/shared/crypto.ts";
 
 function digits(groups: string): string {
   return groups.replaceAll(" ", "");
@@ -17,12 +17,6 @@ describe("hashes and signatures", () => {
     );
     expect(hexSha256("Zürich 🦊")).toBe(
       digits("3c782c5b 2c1b8150 5b02e678 c149aae0 d0b3d26e 30cd086f 9bf4928b 23f3a552"),
-    );
-  });
-
-  test("a Zotero signature is the message's HMAC-SHA-1", () => {
-    expect(hmac("sha1", "Jefe", "what do ya want for nothing?").toString("hex")).toBe(
-      digits("effcdf6a e5eb2fa2 d27416d5 f184df9c 259a7c79"),
     );
   });
 

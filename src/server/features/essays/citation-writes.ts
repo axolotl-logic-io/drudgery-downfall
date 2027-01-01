@@ -2,12 +2,11 @@ import { type SQLWrapper, sql } from "drizzle-orm";
 import type { CitationChange } from "@/domain/features/essays/citation.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
 import type { StoredCitation } from "@/server/features/essays/citation-reads.ts";
-import type { CitationSource, LockedEssay } from "@/server/features/essays/essay-lock-reads.ts";
+import type { LockedEssay } from "@/server/features/essays/essay-lock-reads.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { essayCitations } from "@/server/shared/db/tables/essays.ts";
 import {
   CITATION_MARKER,
-  citationIds,
   citationMarker,
   markerId,
 } from "@/shared/features/essays/citation-marker.ts";
@@ -23,46 +22,25 @@ interface ArrangedCitations {
   readonly changed: readonly StoredCitation[];
 }
 
-function withoutLostMarkers(
-  { citations }: LockedEssay,
-  texts: readonly string[],
-  changes: readonly CitationChange[] = [],
-): string[] {
-  const picked = new Set(
-    changes.filter(({ referenceId }) => referenceId !== undefined).map(({ id }) => id),
-  );
+function withoutLostMarkers({ citations }: LockedEssay, texts: readonly string[]): string[] {
   return texts
     .map((text) =>
       text
-        .replace(CITATION_MARKER, (marker: string) => {
-          const id = markerId(marker);
-          return citations.has(id) || picked.has(id) ? marker : "";
-        })
+        .replace(CITATION_MARKER, (marker: string) =>
+          citations.has(markerId(marker)) ? marker : "",
+        )
         .trim(),
     )
     .filter(Boolean);
 }
 
 function arrangeCitations(
-  { citations: stored, references }: LockedEssay,
+  { citations: stored }: LockedEssay,
   drafts: readonly ParagraphDraft[],
   sources: ReadonlySet<string | undefined>,
   changes: readonly CitationChange[] = [],
-): ArrangedCitations | undefined {
-  const ids = new Set(drafts.flatMap(({ content }) => citationIds(content)));
-  if (ids.size === 0) {
-    return { drafts, citations: [], changed: [] };
-  }
-  const changeById = new Map(
-    changes.filter(({ id }) => ids.has(id)).map((each) => [each.id, each]),
-  );
-  if (
-    [...changeById.values()].some(
-      ({ referenceId }) => referenceId !== undefined && !references.has(referenceId),
-    )
-  ) {
-    return undefined;
-  }
+): ArrangedCitations {
+  const changeById = new Map(changes.map((each) => [each.id, each]));
   const citations: StoredCitation[] = [];
   const changed: StoredCitation[] = [];
   const used = new Set<string>();
@@ -70,29 +48,22 @@ function arrangeCitations(
   function cite(marker: string, nodeId: NodeId): string {
     const key = markerId(marker);
     const change = changeById.get(key);
-    let kept: StoredCitation | undefined;
-    let source: CitationSource | undefined;
-    if (change?.referenceId === undefined) {
-      kept = stored.get(key);
-      source = kept;
-    } else {
-      source = references.get(change.referenceId);
-    }
-    if (source === undefined) {
+    const kept = stored.get(key);
+    if (kept === undefined) {
       return marker;
     }
-    let ownText = kept?.ownText ?? null;
+    let { ownText } = kept;
     if (change !== undefined) {
       ({ ownText } = change);
     }
     let id: string = crypto.randomUUID();
-    if (kept !== undefined && sources.has(kept.nodeId) && !used.has(key)) {
+    if (sources.has(kept.nodeId) && !used.has(key)) {
       ({ id } = kept);
       used.add(key);
     }
-    const citation = { ...source, id, nodeId, ownText };
+    const citation = { ...kept, id, nodeId, ownText };
     citations.push(citation);
-    if (id !== kept?.id || nodeId !== kept.nodeId || ownText !== kept.ownText) {
+    if (id !== kept.id || nodeId !== kept.nodeId || ownText !== kept.ownText) {
       changed.push(citation);
     }
     return citationMarker(id);

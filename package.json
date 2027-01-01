@@ -5,6 +5,7 @@
     "postinstall": "next typegen",
     "dev": "docker compose up --detach --wait --no-recreate && drudgery-db migrate && DATABASE_URL=\"$(drudgery-db url)\" && export DATABASE_URL && exec next dev",
     "build": "next build",
+    "storybook": "storybook dev",
     "lint": "drudgery-db check && react-doctor --yes --no-score --no-supply-chain --blocking warning && bash lint/licenses.sh && bash lint/shell.sh && bash lint/workflows.sh && biome check --error-on-warnings && next typegen && tsc --noEmit && depcruise --config .dependency-cruiser.mjs src",
     "pretest": "playwright install chromium",
     "test": "vitest run --reporter=default"

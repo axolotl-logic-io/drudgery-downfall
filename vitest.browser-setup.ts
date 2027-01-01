@@ -63,10 +63,6 @@ vi.mock(import("@/server/features/goals/goal-index-reads.ts"), () => ({
     Promise.resolve({ entries: [], timeZone: "UTC", pinned: [], pending: [] }),
   ),
 }));
-vi.mock(import("@/server/features/goals/goal-review-reads.ts"), () => ({
-  readGoalStanding: vi.fn(() => Promise.resolve({ active: 1, needsReview: false })),
-  readGoalsToReview: vi.fn(() => Promise.resolve([])),
-}));
 vi.mock(import("@/server/features/goals/goal-search-reads.ts"), () => ({
   searchGoals: vi.fn(() => Promise.resolve({ goals: [], passages: [], pending: [] })),
 }));
@@ -92,8 +88,4 @@ vi.mock(import("@/server/features/home/home-reads.ts"), async () => {
 
 vi.mock(import("@/server/features/goals/goal-page-reads.ts"), () => ({
   readGoalPage: vi.fn(() => Promise.resolve(undefined)),
-}));
-
-vi.mock(import("@/server/features/zotero/zotero-connection-reads.ts"), () => ({
-  readZoteroSetup: vi.fn(() => Promise.resolve({ kind: "not-connected" as const })),
 }));

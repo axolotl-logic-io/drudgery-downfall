@@ -1,3 +1,4 @@
+import type { Prize } from "@/domain/features/fights/monsters.ts";
 import type {
   ActivityFacts,
   MissedDamage,
@@ -122,16 +123,21 @@ function takeAttack(
   }
 }
 
-function winSkirmish(player: Player, { skirmish }: SkirmishRun, at: Date): void {
-  const { id, monster, stays } = skirmish;
+/** The prize for a win. A win that is saved keeps the experience that it gave. */
+function winPrize({ skirmish: { monster, stays } }: SkirmishRun): Prize {
   const saved = stays.find(({ result }) => result?.outcome === "slaying")?.result;
+  return { ...monster.prize, experience: saved?.experience ?? monster.prize.experience };
+}
+
+function winSkirmish(player: Player, run: SkirmishRun, at: Date): void {
+  const { id, monster } = run.skirmish;
   place(player, {
     kind: "skirmish-won",
     at,
     skirmishId: id,
     monster,
     health: 0,
-    experience: saved?.experience ?? monster.prize.experience,
+    experience: winPrize(run).experience,
   });
 }
 
@@ -232,6 +238,7 @@ export {
   endStay,
   fall,
   isCorrespondence,
+  isWithin,
   liveAttacks,
   midnightAttacks,
   newSkirmishRun,
@@ -241,6 +248,7 @@ export {
   skirmishPart,
   stayEnd,
   takeAttack,
+  winPrize,
   winSkirmish,
   wonAt,
 };

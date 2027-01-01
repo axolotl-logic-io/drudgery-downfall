@@ -6,19 +6,12 @@ import type { Task } from "@/domain/features/passages/task.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { TASK_FIELDS } from "@/server/features/passages/task-reads.ts";
-import { TALLY_DAY_FIELDS } from "@/server/features/tallies/tally-reads.ts";
 import { checkOffDay } from "@/server/shared/db/goal-today.ts";
-import {
-  checkOffInGoalOpenTo,
-  passageOpenTo,
-  tallyDayOpenTo,
-  taskOpenTo,
-} from "@/server/shared/db/owner-scope.ts";
+import { checkOffInGoalOpenTo, passageOpenTo, taskOpenTo } from "@/server/shared/db/owner-scope.ts";
 import { readObject, readRows } from "@/server/shared/db/read-rows.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
-import { tallyDays } from "@/server/shared/db/tables/tallies.ts";
 import { users } from "@/server/shared/db/tables/users.ts";
 
 const CHECK_OFF_DAY: SQL<string> = checkOffDay(sql`${users.timeZone}`);
@@ -27,6 +20,26 @@ const CHECK_OFF_DAY_FIELDS = {
   date: sql<LocalDate>`${CHECK_OFF_DAY}::text`,
   times: sql<number>`count(*)::integer`,
 } as const;
+
+/** The day that the task which the query reads was added, or became a habit. */
+const SINCE: SQL<LocalDate> = sql<LocalDate>`(greatest(${tasks.createdAt}, ${tasks.recurringSince}) at time zone ${users.timeZone})::date::text`;
+
+/** Every day on which someone checked off the task that the query reads, oldest first. */
+function checkOffsColumn(user: UserId): SQL<ItemHistory["checkOffs"]> {
+  return readRows(CHECK_OFF_DAY_FIELDS, (select) =>
+    select
+      .from(events)
+      .where(
+        and(
+          eq(events.goalId, tasks.goalId),
+          eq(events.source, sql`${tasks.taskNumber}::text`),
+          checkOffInGoalOpenTo(user),
+        ),
+      )
+      .groupBy(CHECK_OFF_DAY)
+      .orderBy(CHECK_OFF_DAY),
+  );
+}
 
 /** The task of the goal that the query reads, if the goal has it. */
 function isItem(user: UserId, id: string): SQL | undefined {
@@ -44,26 +57,8 @@ function itemCollection(user: UserId, id: string): SQL {
 function itemColumn(user: UserId, id: string): SQL<(Task & ItemHistory) | null> {
   const row = readObject({
     ...TASK_FIELDS,
-    since: sql<LocalDate>`(greatest(${tasks.createdAt}, ${tasks.recurringSince}) at time zone ${users.timeZone})::date::text`,
-    checkOffs: readRows(CHECK_OFF_DAY_FIELDS, (select) =>
-      select
-        .from(events)
-        .where(
-          and(
-            eq(events.goalId, tasks.goalId),
-            eq(events.source, sql`${tasks.taskNumber}::text`),
-            checkOffInGoalOpenTo(user),
-          ),
-        )
-        .groupBy(CHECK_OFF_DAY)
-        .orderBy(CHECK_OFF_DAY),
-    ),
-    totals: readRows(TALLY_DAY_FIELDS, (select) =>
-      select
-        .from(tallyDays)
-        .where(and(eq(tallyDays.taskId, tasks.id), tallyDayOpenTo(user)))
-        .orderBy(tallyDays.localDate),
-    ),
+    since: SINCE,
+    checkOffs: checkOffsColumn(user),
   });
   return sql`(${new QueryBuilder().select({ item: row }).from(tasks).where(isItem(user, id))})`.mapWith(
     row.decoder,
@@ -83,4 +78,4 @@ function currentGoal(user: UserId, id: PassageId | Task["id"]): SQL<GoalId | nul
   return sql<GoalId | null>`coalesce((${part}), (${item}))`;
 }
 
-export { CHECK_OFF_DAY_FIELDS, currentGoal, itemCollection, itemColumn };
+export { CHECK_OFF_DAY_FIELDS, checkOffsColumn, currentGoal, itemCollection, itemColumn, SINCE };

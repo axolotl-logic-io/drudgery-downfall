@@ -198,7 +198,7 @@ describe("what is left out", () => {
     document.title = SECRET;
     history.pushState({ [SECRET]: SECRET }, "", `/login/link?token=${SECRET}`);
     await page.getByRole("button").click();
-    await fetch(`/api/zotero/callback?oauth_token=${SECRET}#${SECRET}`);
+    await fetch(`/api/timer?token=${SECRET}#${SECRET}`);
     await fetch(`https://other.invalid/${SECRET}`);
     const message = `Unexpected token in "${SECRET}" at https://site.test/${SECRET}`;
     const error = withDigest(message, `NOT_OURS;${SECRET}`);
@@ -213,7 +213,7 @@ describe("what is left out", () => {
         breadcrumbs: [
           { kind: "page", route: "/login/link" },
           { kind: "click", route: "/login/link" },
-          { kind: "request", route: "/api/zotero/callback" },
+          { kind: "request", route: "/api/timer" },
           { kind: "request", route: "other" },
         ],
       },

@@ -4,7 +4,6 @@ import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
 import { click, fill, open } from "#tests/runners/playwright/shared/stable/playwright.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 
 const HOUSE = "House";
@@ -12,7 +11,7 @@ const CALL = "Call Mum";
 const CLEAN = "Clean the bathroom";
 
 function card(page: Page): Locator {
-  return page.getByRole(...named("region", t("home.widgets.recurring.name")));
+  return page.getByRole(...named("region", t("home.widgets.inbox.name")));
 }
 
 async function addDialog(page: Page): Promise<Locator> {
@@ -32,7 +31,6 @@ test.describe("adding a habit on Home", () => {
   }) => {
     const goal = await testData.goal(HOUSE);
     await testData.task(goal, CALL, "weekly");
-    const { habits } = await startingPassages(account.id, goal.id);
     await logIn(page, account);
     const row = await addDialog(page);
     await expect(field(row)).toBeFocused();
@@ -40,8 +38,8 @@ test.describe("adding a habit on Home", () => {
     await fill(field(row), CLEAN);
     await click(row.getByRole(...named("button", t("home.add"))));
 
-    const ofHouse = card(page).getByRole(...named("table", t("home.habitsOf", { goal: HOUSE })));
-    const added = ofHouse.getByRole("row").filter({ hasText: CLEAN });
+    const habits = card(page).getByRole(...named("table", t("inbox.habits")));
+    const added = habits.getByRole("row").filter({ hasText: CLEAN });
     const count = t("schedule.count.weekly", { times: 0, aim: 1 });
     await expect(added.getByText(count)).toBeVisible();
     const taskAdded = t("home.taskAdded", {
@@ -52,8 +50,11 @@ test.describe("adding a habit on Home", () => {
     await expect(row).toBeHidden();
     await expect(card(page).getByRole(...named("button", t("home.addTask")))).toBeFocused();
 
-    await open(page, goalPath(goal.id, habits.id));
-    const task = page.getByRole("listitem").filter({ hasText: CLEAN });
+    await open(page, goalPath(goal.id));
+    const task = page
+      .getByRole(...named("region", t("passages.kinds.habit")))
+      .getByRole("row")
+      .filter({ hasText: CLEAN });
     await expect(task.getByText(count)).toBeVisible();
   });
 });

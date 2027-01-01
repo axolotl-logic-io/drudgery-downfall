@@ -11,7 +11,6 @@ import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
 import { announceSaved } from "@/web/features/passages/arrival-note.ts";
-import { goalLabels } from "@/web/features/passages/goal-labels.ts";
 import { itemWords } from "@/web/features/passages/item-words.ts";
 import { TaskMoveDialog } from "@/web/features/passages/move-task-dialog.tsx";
 import { otherTaskList } from "@/web/features/passages/other-task-list.ts";
@@ -24,6 +23,7 @@ interface ItemActionProps {
   readonly changes: PassageChanges;
 }
 
+/** What people can do with an item besides working on it. They go in a row that has more. */
 function ItemActions({
   goalId,
   item,
@@ -59,15 +59,15 @@ function ItemActions({
     },
   };
   function remove(): void {
-    const collection = goalPath(goalId, passage.id);
+    const goalHref = goalPath(goalId);
     reportAsyncEventFailure(
       changes.runOn(
         passage.id,
         { kind: "remove", id: item.id },
         {
           onSaved: (saved: SavedPassageChange): void => {
-            announceSaved(collection, t(`${words}.taskRemoved`), saved);
-            router.replace(collection);
+            announceSaved(goalHref, t(`${words}.taskRemoved`), saved);
+            router.replace(goalHref);
           },
         },
       ),
@@ -79,12 +79,12 @@ function ItemActions({
     router.replace(moved);
   }
   return (
-    <div className="flex flex-wrap gap-2">
+    <>
       <Button variant="secondary" icon="pencil" disabled={changes.busy} onClick={openEdit}>
-        {t(`${words}.editTask`)}
+        {t("itemPage.edit")}
       </Button>
       <Button variant="secondary" icon="move-task" disabled={changes.busy} onClick={openMove}>
-        {t("partMove.open")}
+        {t("itemPage.move")}
       </Button>
       <Button
         variant="secondary"
@@ -93,7 +93,7 @@ function ItemActions({
         disabled={changes.busy}
         onClick={remove}
       >
-        {t(`${words}.removeTask`)}
+        {t("itemPage.remove")}
       </Button>
       {dialog === "edit" && (
         <TaskDialog
@@ -102,7 +102,6 @@ function ItemActions({
           passage={passage}
           other={other && { passage: other }}
           contents={[item]}
-          labels={goalLabels(moveGoals, goalId)}
           onSave={changes.runOn}
         />
       )}
@@ -117,7 +116,7 @@ function ItemActions({
           onMoved={openMoved}
         />
       )}
-    </div>
+    </>
   );
 }
 

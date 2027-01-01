@@ -72,6 +72,15 @@ const PAST_CHANGES: readonly PastChange[] = [
     earned: 1,
   },
   {
+    change: "a check-off for a day weeks ago, which earns",
+    write: (setup: FinishedFights) =>
+      fromHome(setup.owner, setup, true, {
+        task: setup.floss,
+        date: localDate(daysFromNow(-20), "UTC"),
+      }),
+    earned: 1,
+  },
+  {
     change: "a late check-off taken back",
     write: async (setup: FinishedFights) => {
       await markYesterday(setup, true);

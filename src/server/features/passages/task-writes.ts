@@ -46,8 +46,8 @@ async function changeTask(
 
 /**
  * Makes a one-off task repeatable, or the reverse, and saves the rest of the
- * edit. The move has already checked the new text and label, so a refusal after
- * it is a fault, and the error takes the move back too.
+ * edit. The move has already checked the new text, so a refusal after it is
+ * a fault, and the error takes the move back too.
  */
 async function turnTask(
   tx: Transaction,
@@ -55,8 +55,8 @@ async function turnTask(
   target: PassageAddress,
   { destination, ...edit }: ChangeOf<"edit"> & { readonly destination: PassageId },
 ): Promise<Written> {
-  const { id, text, label } = edit;
-  const moved = await moveTask(tx, user, target, { kind: "move", id, destination, text, label });
+  const { id, text } = edit;
+  const moved = await moveTask(tx, user, target, { kind: "move", id, destination, text });
   if (typeof moved === "string" || "kind" in moved) {
     return moved;
   }

@@ -5,6 +5,7 @@ import { type JSX, type SubmitEvent, useId, useRef, useState } from "react";
 import type { FinishedTask, HistoryChanges } from "@/domain/features/goals/goal-history.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
+import { EARLIEST_DAY } from "@/shared/constants/time.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { Button } from "@/web/base/button.tsx";
 import { TextField } from "@/web/base/field.tsx";
@@ -38,6 +39,7 @@ function FinishedDayForm({
         label={t("goalHistory.dayOf", { text })}
         name="finishedOn"
         type="date"
+        min={EARLIEST_DAY}
         max={today}
         defaultValue={finishedOn}
         required={true}
@@ -68,7 +70,7 @@ function FinishedRow({
   const [isChanging, setIsChanging] = useState(false);
   const { id, text, finishedOn } = task;
   return (
-    <li>
+    <li data-finished={id}>
       <div className="flex flex-wrap items-center gap-x-3">
         <span className="flex min-w-0 flex-1 basis-60 items-start gap-2 py-2">
           <Icon name="check" tone="primary" />

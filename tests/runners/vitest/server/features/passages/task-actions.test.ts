@@ -3,7 +3,7 @@ import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts"
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { sentRequest } from "#tests/shared/sent-request.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { onceA, testData, writeAndReadPassage } from "#tests/shared/test-database/data-test-kit.ts";
+import { onceA, testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { readTasksNow, startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
@@ -172,38 +172,19 @@ describe("the changes sent from a passage", () => {
     });
   });
 
-  test("can't make a tally repeat", async () => {
-    const { owner, goal } = await taskChanges();
+  test("can't give a one-off task an aim", async () => {
+    const { owner, goal, passageId } = await taskChanges();
     await signIn(owner);
-    const { tallies: counts } = await startingPassages(owner.id, goal.id);
-    const { passage } = await writeAndReadPassage(owner.id, goal.id, counts.id, {
-      kind: "add",
-      text: "Pages read",
-    });
-    const [tally] = passage?.tasks ?? [];
-    requireTestCondition(tally !== undefined, "Missing tally");
-    const target = { goalId: goal.id, passageId: counts.id };
-    const refused = {
-      kind: "problem",
-      text: t("passages.changeProblems.invalid"),
-    };
+    const { id } = await testData(owner).task(goal, "Buy flour");
+    const target = { goalId: goal.id, passageId };
+    const refused = { kind: "problem", text: t("passages.changeProblems.invalid") };
+    const schedule = onceA("daily");
 
     await expect(
-      changeTaskAction({
-        ...target,
-        change: { kind: "add", text: "Laps swum", schedule: onceA("daily") },
-      }),
+      changeTaskAction({ ...target, change: { kind: "add", text: "Buy yeast", schedule } }),
     ).resolves.toStrictEqual(refused);
     await expect(
-      changeTaskAction({
-        ...target,
-        change: {
-          kind: "edit",
-          id: tally.id,
-          text: "Pages read",
-          schedule: onceA("daily"),
-        },
-      }),
+      changeTaskAction({ ...target, change: { kind: "edit", id, text: "Buy flour", schedule } }),
     ).resolves.toStrictEqual(refused);
   });
 

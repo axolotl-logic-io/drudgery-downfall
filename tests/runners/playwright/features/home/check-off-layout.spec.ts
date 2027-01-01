@@ -122,7 +122,7 @@ test.describe("checking off a task on Home", () => {
 
   test("moves nothing on the page on a phone", async ({ page, account, testData }) => {
     const action = "check-off-task";
-    const path = await seedPageChange(action, testData, account);
+    const path = await seedPageChange(action, testData);
     await logIn(page, account, path);
     const { [action]: scenario } = PAGE_CHANGES;
     const { target, outcome } = await scenario.prepare(page);

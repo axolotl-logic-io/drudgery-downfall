@@ -1,0 +1,108 @@
+import { and, eq, not, type SQL, sql } from "drizzle-orm";
+import { QueryBuilder } from "drizzle-orm/pg-core";
+import type { DayTotal, FinishedTask, GoalHistory } from "@/domain/features/goals/goal-history.ts";
+import type { Passage } from "@/domain/features/passages/passage.ts";
+import type { GoalId, UserId } from "@/domain/shared/ids.ts";
+import type { LocalDate } from "@/domain/shared/local-date.ts";
+import { changeDay, WORD_DELTA } from "@/server/features/essays/word-gains.ts";
+import { PASSAGE_FIELDS } from "@/server/features/passages/passage-reads.ts";
+import { type HabitRow, habitsColumn, wholeHabits } from "@/server/features/streaks/habit-reads.ts";
+import { checkOffDay, dateInTimeZone } from "@/server/shared/db/goal-today.ts";
+import { checkOffInGoalOpenTo, passageOpenTo, taskOpenTo } from "@/server/shared/db/owner-scope.ts";
+import { readObject, readRows } from "@/server/shared/db/read-rows.ts";
+import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
+import { events } from "@/server/shared/db/tables/events.ts";
+import { goals } from "@/server/shared/db/tables/goals.ts";
+import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
+import { users } from "@/server/shared/db/tables/users.ts";
+
+type WritingRow = Passage & { readonly days: readonly DayTotal[] };
+
+interface GoalHistoryRow {
+  readonly today: LocalDate;
+  readonly habits: readonly HabitRow[];
+  readonly writing: readonly WritingRow[];
+  readonly finished: readonly FinishedTask[];
+}
+
+const TIME_ZONE: SQL = sql`${users.timeZone}`;
+
+/** How many words the essay that the query reads gained or lost each day. */
+function writtenDays(): SQL<readonly DayTotal[]> {
+  const day = changeDay(TIME_ZONE);
+  const words = sql`sum(${WORD_DELTA})`;
+  return readRows(
+    { date: sql<LocalDate>`${day}::text`, total: sql<string>`${words}::text` },
+    (select) =>
+      select
+        .from(essayWordChanges)
+        .where(eq(essayWordChanges.essayId, passages.id))
+        .groupBy(day)
+        .having(sql`${words} <> 0`)
+        .orderBy(day),
+  );
+}
+
+function writingColumn(user: UserId): SQL<readonly WritingRow[]> {
+  return readRows({ ...PASSAGE_FIELDS, days: writtenDays() }, (select) =>
+    select
+      .from(passages)
+      .where(and(eq(passages.goalId, goals.id), eq(passages.type, "essay"), passageOpenTo(user)))
+      .orderBy(passages.position),
+  );
+}
+
+/** Tasks that were finished before the site kept the day have the day of their check-off. */
+function finishedColumn(user: UserId): SQL<readonly FinishedTask[]> {
+  const checkedOffOn = new QueryBuilder()
+    .select({ day: sql`max(${checkOffDay(TIME_ZONE)})` })
+    .from(events)
+    .where(
+      and(
+        eq(events.goalId, tasks.goalId),
+        eq(events.source, sql`${tasks.taskNumber}::text`),
+        checkOffInGoalOpenTo(user),
+      ),
+    );
+  const addedOn = dateInTimeZone(sql`${tasks.createdAt}`, TIME_ZONE);
+  return readRows(
+    {
+      id: tasks.id,
+      passageId: tasks.passageId,
+      text: tasks.text,
+      finishedOn: sql<LocalDate>`coalesce(${tasks.checkedOffOn}, (${checkedOffOn}), ${addedOn})::text`,
+    },
+    (select) =>
+      select
+        .from(tasks)
+        .where(
+          and(eq(tasks.goalId, goals.id), not(tasks.recurring), tasks.checkedOff, taskOpenTo(user)),
+        )
+        .orderBy(tasks.position, tasks.id),
+  );
+}
+
+/** Everything that was done for the goal that the query reads. */
+function historyColumn(user: UserId, today: SQL<string>): SQL<GoalHistoryRow> {
+  return readObject({
+    today: sql<LocalDate>`${today}::text`,
+    habits: habitsColumn(user),
+    writing: writingColumn(user),
+    finished: finishedColumn(user),
+  });
+}
+
+function toGoalHistory(
+  goalId: GoalId,
+  { today, habits, writing, finished }: GoalHistoryRow,
+): GoalHistory {
+  return {
+    goalId,
+    today,
+    habits: wholeHabits(habits),
+    writing: writing.map(({ days, ...passage }) => ({ passage, days })),
+    finished,
+  };
+}
+
+export { historyColumn, toGoalHistory };

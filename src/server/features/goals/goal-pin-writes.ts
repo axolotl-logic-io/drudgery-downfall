@@ -1,19 +1,19 @@
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
-import type { PinEdge } from "@/domain/features/passages/passage-pin-layout.ts";
+import type { PinEdge } from "@/domain/features/pins/pin-layout.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
 import type { PinResult } from "@/domain/shared/pins.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { isActiveFor } from "@/server/shared/db/goal-status-for.ts";
 import { lockGoals } from "@/server/shared/db/goal-write-lock.ts";
 import { integersById } from "@/server/shared/db/integers-by-id.ts";
-import { goalOpenTo } from "@/server/shared/db/owner-scope.ts";
+import { goalOpenTo, isShownKind } from "@/server/shared/db/owner-scope.ts";
 import type { Row } from "@/server/shared/db/read-rows.ts";
 import { saveChange } from "@/server/shared/db/save-change.ts";
 import { goalPins } from "@/server/shared/db/tables/goal-pins.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
 import { passages } from "@/server/shared/db/tables/passages.ts";
-import { withPinChange } from "@/shared/features/passages/passage-pin-layout.ts";
+import { withPinChange } from "@/shared/features/pins/pin-layout.ts";
 
 interface GoalPinPlacement {
   readonly goalId: GoalId;
@@ -180,7 +180,10 @@ function setGoalPinPassages(
     const ownPin = and(eq(goalPins.userId, user), eq(goalPins.goalId, goalId));
     const [pin] = await tx
       .select({
-        found: tx.$count(passages, and(eq(passages.goalId, goalId), inArray(passages.id, chosen))),
+        found: tx.$count(
+          passages,
+          and(eq(passages.goalId, goalId), inArray(passages.id, chosen), isShownKind()),
+        ),
       })
       .from(goalPins)
       .innerJoin(goals, eq(goals.id, goalPins.goalId))

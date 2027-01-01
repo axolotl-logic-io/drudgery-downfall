@@ -21,7 +21,6 @@
 @import "../web/features/potions/store-layout.css" layer(theme);
 @import "../web/features/streaks/consistency-table.css" layer(theme);
 @import "../web/features/streaks/streak-table.css" layer(theme);
-@import "../web/features/zotero/zotero-layout.css" layer(theme);
 
 @source not "../**/*.test.{ts,tsx}";
 @source not "../../storybook/**/*.stories.{ts,tsx}";
@@ -72,6 +71,18 @@
     max(0.75rem, env(safe-area-inset-bottom)) +
     var(--keyboard-inset)
   );
+  /* These count from the top of a dialog, and reach the top of the screen. */
+  --spacing-dialog-notification-top: calc(
+    (100% - 100dvh) /
+    2 +
+    max(0.75rem, env(safe-area-inset-top))
+  );
+  --spacing-sheet-notification-top: calc(
+    100% -
+    100dvh +
+    var(--keyboard-inset) +
+    max(0.75rem, env(safe-area-inset-top))
+  );
   --spacing-dialog-viewport-width: calc(100% - 2rem);
   --spacing-dialog-actions: calc(2 * var(--target-size) + --spacing(8));
   --z-sticky-control: 10;
@@ -89,6 +100,7 @@
   --text-step-number: 0.6875rem;
   --radius-bar: 2px;
   --grid-template-columns-control-row: auto minmax(0, 1fr) auto;
+  --grid-template-columns-counter-row: auto minmax(0, 1fr) auto auto;
   --grid-template-columns-row-leading: auto minmax(0, 1fr);
   --background-image-switch-knob: radial-gradient(
     circle closest-side,

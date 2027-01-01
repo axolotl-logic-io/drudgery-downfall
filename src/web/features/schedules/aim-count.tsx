@@ -43,7 +43,10 @@ function AimCircles({
       ))}
       {extra > 0 && (
         <span
-          className={mergeClasses("text-xs font-semibold text-primary", large && "ps-1 text-xl")}
+          className={mergeClasses(
+            "text-xs font-semibold text-primary",
+            large && "ps-1 text-xl leading-none",
+          )}
         >
           {t("schedule.extra", { count: extra })}
         </span>

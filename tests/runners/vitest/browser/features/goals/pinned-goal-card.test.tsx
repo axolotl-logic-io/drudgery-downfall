@@ -31,7 +31,6 @@ function entryOf(id: GoalId, name: string): GoalListEntry {
     openTasks: 2,
     habitCount: 3,
     activity: "3 days ago",
-    resting: false,
   };
 }
 
@@ -66,7 +65,6 @@ async function renderPins(): Promise<void> {
           id: LIFE.goal.id,
           passages: PASSAGES,
           defaultPassages: PASSAGES.map(({ passage }) => passage.id),
-          tallies: undefined,
         },
       ]}
     />,

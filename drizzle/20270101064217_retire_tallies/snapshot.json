@@ -1,0 +1,63 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "5bb3fa44-bc31-4340-8138-5f340c5bee96",
+  "prevIds": [
+    "3bea6d6e-08d8-4412-b4bb-3245effb10c5"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "tally_days"
+      ],
+      "writes": [
+        "s|tbl|public.tally_days",
+        "n|tbl|public.tally_days",
+        "e|tbl|public.tally_days",
+        "n|rel|public.tally_days",
+        "n|type|public.tally_days"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"tally_days\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"tally_days\",\"local_date\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"tally_days\",\"total\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"tally_days\",\"task_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"tally_days\",\"goal_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"tally_days_task_id_local_date_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"tally_days_goal_id_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"tally_days\",\"tally_days_goal_id_goals_id_fk\"]"
+    }
+  ]
+}

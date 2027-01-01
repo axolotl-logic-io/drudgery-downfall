@@ -3,7 +3,7 @@ import { page, userEvent } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { pasteText, settled } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
-import { sampleNodeId, sampleZoteroReferenceId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
@@ -26,8 +26,6 @@ const PARAGRAPH: ParagraphView = {
       defaultText: "Barry",
       ownText: null,
       entry: [{ text: "Barry, John M. Rising Tide.", italic: false }],
-      href: null,
-      referenceId: sampleZoteroReferenceId(),
     },
   ],
 };

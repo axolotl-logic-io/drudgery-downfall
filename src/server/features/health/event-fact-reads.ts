@@ -21,6 +21,7 @@ const EVENT_FIELDS = {
   event: sql<string>`${events.event}`.mapWith(recordedKind),
   source: events.source,
   cadence: events.checkOffCadence,
+  gold: events.gold,
   goalId: events.goalId,
   earnedGoalId: events.earnedGoalId,
   earnedSource: events.earnedSource,
@@ -58,7 +59,7 @@ function eventFactsOf(rows: readonly EventRow[], { timeZone, open }: AccountFact
   const healing: Healing[] = [];
   const goalIds: GoalId[] = [];
   for (const row of rows) {
-    const { id, event, goalId, cadence, gainedAt, recordedAt } = row;
+    const { id, event, goalId, cadence, gold, gainedAt, recordedAt } = row;
     if (event === undefined) {
       continue;
     }
@@ -81,6 +82,7 @@ function eventFactsOf(rows: readonly EventRow[], { timeZone, open }: AccountFact
       essay: event === "writing" ? writingEssay(source) : undefined,
       taskKey: `${scope ?? "null"} ${source}`,
       cadence: cadence ?? undefined,
+      gold,
       gainedAt,
       recordedAt,
       timeZone: goalTimeZone ?? timeZone,

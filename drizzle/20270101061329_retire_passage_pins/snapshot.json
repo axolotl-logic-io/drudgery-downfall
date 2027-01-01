@@ -1,0 +1,57 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "8d28f7c8-85c8-460a-92af-ad392c6e5231",
+  "prevIds": [
+    "34ba4fe2-e3be-4bad-b5ec-bb171ae02adb"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "passages",
+        "pinned_position"
+      ],
+      "writes": [
+        "s|col|public.passages.pinned_position",
+        "n|col|public.passages.pinned_position",
+        "e|col|public.passages.pinned_position"
+      ],
+      "reads": [
+        "n|tbl|public.passages",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "passages",
+        "pinned_row"
+      ],
+      "writes": [
+        "s|col|public.passages.pinned_row",
+        "n|col|public.passages.pinned_row",
+        "e|col|public.passages.pinned_row"
+      ],
+      "reads": [
+        "n|tbl|public.passages",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"passages\",\"pinned_position\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"passages\",\"pinned_row\"]"
+    }
+  ]
+}

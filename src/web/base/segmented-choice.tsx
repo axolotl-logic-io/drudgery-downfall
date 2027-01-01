@@ -7,11 +7,10 @@ import { mergeClasses } from "@/web/base/merge-classes.ts";
 interface Segment<Value extends string> {
   readonly value: Value;
   readonly label: string;
-  readonly tone?: "danger" | undefined;
 }
 
 function SegmentedOption<Value extends string>({
-  segment: { value, label, tone },
+  segment: { value, label },
   group,
   checked,
   disabled,
@@ -30,7 +29,6 @@ function SegmentedOption<Value extends string>({
     <label
       className={mergeClasses(
         "relative -ms-px flex min-h-target min-w-0 flex-auto cursor-pointer items-center justify-center border border-line px-3 text-center text-sm font-medium first:ms-0 first:rounded-s-control last:rounded-e-control hover:bg-row-highlight has-checked:bg-primary has-checked:text-on-primary has-disabled:cursor-not-allowed has-disabled:opacity-50",
-        tone === "danger" && "text-danger",
         LABEL_FOCUS,
       )}
     >

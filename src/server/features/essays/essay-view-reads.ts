@@ -13,7 +13,7 @@ import {
   type ShownNode,
   sectionName,
 } from "@/server/features/essays/essay-nodes.ts";
-import { TALLY_DAYS } from "@/shared/constants/tallies.ts";
+import { WRITTEN_DAYS } from "@/shared/constants/essays.ts";
 import {
   outlineBranch,
   outlineChildren,
@@ -83,7 +83,7 @@ function paragraphEditor(
     const { id, kind, parentId, name } = node;
     return [{ id, kind, parentId, name }];
   });
-  const common = { paragraphs, collections: content.collections, sections };
+  const common = { paragraphs, sections };
   if ("id" in target) {
     const node = byId.get(target.id);
     const index = paragraphs.findIndex(({ id }) => id === target.id);
@@ -123,7 +123,7 @@ function essayTools(content: EssayContent): EssayToolsView {
     count: words,
     wordGoal,
     paragraphCount: paragraphs,
-    days: datesUpTo(today, TALLY_DAYS).map((date) => ({
+    days: datesUpTo(today, WRITTEN_DAYS).map((date) => ({
       date,
       total: totals.get(date) ?? 0,
     })),

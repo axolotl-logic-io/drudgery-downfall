@@ -1,12 +1,11 @@
-import { CHAPTER_TWO, SOURCES, TODAY } from "#storybook/shared/passages.ts";
-import type { Citation, CitationCollection } from "@/domain/features/essays/citation.ts";
+import { CHAPTER_TWO, TODAY } from "#storybook/shared/passages.ts";
+import type { Citation } from "@/domain/features/essays/citation.ts";
 import type { EssayExport } from "@/domain/features/essays/essay-export.ts";
 import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
 import type { EssayOutline } from "@/domain/features/essays/essay-outline.ts";
 import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
 import { NODE_ID, type OutlineNode } from "@/domain/features/essays/outline.ts";
 import type { ParagraphEditorView, ParagraphView } from "@/domain/features/essays/paragraph.ts";
-import { ZOTERO_REFERENCE_ID } from "@/domain/features/zotero/zotero.ts";
 
 const SECTION_ID = NODE_ID.parse("22222222-2222-4222-8222-222222222710");
 const SUBSECTION_ID = NODE_ID.parse("22222222-2222-4222-8222-222222222711");
@@ -14,15 +13,12 @@ const INTRO_ID = NODE_ID.parse("22222222-2222-4222-8222-222222222712");
 const CURRENT_ID = NODE_ID.parse("22222222-2222-4222-8222-222222222713");
 const NEXT_ID = NODE_ID.parse("22222222-2222-4222-8222-222222222714");
 const CITATION_ID = "22222222-2222-4222-8222-222222222720";
-const REFERENCE_ID = ZOTERO_REFERENCE_ID.parse("22222222-2222-4222-8222-222222222721");
 
 const CITATION_MARKER = `\uFFFC${CITATION_ID}\uFFFC`;
 
 const CITATION: Citation = {
   id: CITATION_ID,
   text: "Shteir 112",
-  referenceId: REFERENCE_ID,
-  href: "https://www.zotero.org/groups/example/items/ABC12345",
   entry: [
     { text: "Shteir, Ann B. ", italic: false },
     { text: "Cultivating Women, Cultivating Science", italic: true },
@@ -31,23 +27,6 @@ const CITATION: Citation = {
   defaultText: "Shteir",
   ownText: "Shteir 112",
 };
-
-const REFERENCE: CitationCollection["references"][number] = {
-  id: REFERENCE_ID,
-  work: "work-shteir",
-  entry: CITATION.entry,
-  defaultText: "Shteir",
-  href: CITATION.href,
-  buried: false,
-};
-
-const CITATION_COLLECTIONS: readonly CitationCollection[] = [
-  {
-    id: SOURCES.id,
-    name: SOURCES.name ?? "",
-    references: [REFERENCE],
-  },
-];
 
 type SectionNode = Extract<OutlineNode, { readonly kind: "section" }>;
 type ParagraphNode = Extract<OutlineNode, { readonly kind: "paragraph" }>;
@@ -144,7 +123,6 @@ const PARAGRAPH: ParagraphEditorView = {
   sectionId: SECTION_ID,
   sections: SECTIONS,
   canJoin: true,
-  collections: CITATION_COLLECTIONS,
 };
 
 const TOOLS: EssayToolsView = {

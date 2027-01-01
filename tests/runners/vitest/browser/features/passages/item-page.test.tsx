@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
+import { boxOf, setViewport } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import {
   sampleGoalId,
   samplePassageId,
@@ -11,14 +12,17 @@ import {
 import { replace, usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
 import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
+import { NARROWEST_VIEWPORT } from "#tests/shared/sideways-scroll-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
+import { markHabitDayAction } from "@/actions/features/streaks/streak-actions.ts";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { ItemPage } from "@/web/features/passages/item-page.tsx";
 import { PassageArrival } from "@/web/features/passages/passage-arrival.tsx";
 
+const WIDE_VIEWPORT = { width: 1280, height: 900 };
 const TODAY = "2026-04-12";
 const TASKS = samplePassage({ id: samplePassageId(), name: null });
 const HABITS = samplePassage({ id: samplePassageId(), name: null, type: "habit" });
@@ -38,7 +42,6 @@ const HERE: MoveGoal = {
   sharing: { kind: "private" },
   nextTaskNumber: 3,
   passages: [TASKS, HABITS],
-  labels: [],
 };
 const SINCE = "2026-03-01";
 const GARDEN: MoveGoal = {
@@ -54,32 +57,40 @@ function passport(): JSX.Element {
       goalId={HERE.id}
       passage={TASKS}
       item={PASSPORT}
-      history={{ since: SINCE, checkOffs: [], totals: [] }}
+      history={{ since: SINCE, checkOffs: [] }}
       today={TODAY}
       moveGoals={[HERE, GARDEN]}
     />
   );
 }
 
-function stretch(): JSX.Element {
+function stretch(timesToday = 0): JSX.Element {
   return (
     <ItemPage
       goalId={HERE.id}
       passage={HABITS}
-      item={STRETCH}
+      item={{ ...STRETCH, timesToday, timesInPeriod: timesToday }}
       history={{
         since: SINCE,
         checkOffs: [
           { date: "2026-03-30", times: 1 },
           { date: "2026-04-10", times: 1 },
           { date: "2026-04-11", times: 2 },
+          ...(timesToday > 0 ? [{ date: TODAY, times: timesToday }] : []),
         ],
-        totals: [],
       }}
       today={TODAY}
       moveGoals={[HERE, GARDEN]}
     />
   );
+}
+
+function timesToday(count: number): Locator {
+  return page.getByText(t("schedule.timesToday", { count }), { exact: true });
+}
+
+function state(done: boolean): string {
+  return t("itemPage.state", { done: String(done) });
 }
 
 function button(name: string): Locator {
@@ -91,22 +102,94 @@ describe("an item's page", () => {
     usePathname.mockReturnValue(goalPath(HERE.id, PASSPORT.id));
   });
 
-  test("checks a task off", async () => {
-    const check = holdAction(vi.mocked(changeTaskAction));
-    await renderInSite(passport());
+  test.for([WIDE_VIEWPORT, { width: 390, height: 844 }, NARROWEST_VIEWPORT])(
+    "completing a task at $width pixels leaves the other buttons in place",
+    async (viewport) => {
+      await setViewport(viewport);
+      const check = holdAction(vi.mocked(changeTaskAction));
+      await renderInSite(passport());
+      const names = [t("itemPage.edit"), t("itemPage.move"), t("itemPage.remove")];
+      const places = (): Promise<readonly DOMRect[]> =>
+        Promise.all(names.map((name) => boxOf(button(name))));
+      const before = await places();
 
-    await button(t("itemPage.checkOff")).click();
+      await expect.element(page.getByText(state(false))).toHaveAttribute("aria-live", "polite");
 
-    await expect(check.called).resolves.toStrictEqual([
-      {
-        goalId: HERE.id,
-        passageId: TASKS.id,
-        change: { kind: "check", id: PASSPORT.id, checkedOff: true },
-      },
+      await button(t("itemPage.checkOff")).click();
+
+      await expect(check.called).resolves.toStrictEqual([
+        {
+          goalId: HERE.id,
+          passageId: TASKS.id,
+          change: { kind: "check", id: PASSPORT.id, checkedOff: true },
+        },
+      ]);
+      await expect.element(page.getByText(state(true), { exact: true })).toBeVisible();
+      await expect.element(button(t("itemPage.takeBack"))).toBeVisible();
+      await expect(places()).resolves.toStrictEqual(before);
+
+      check.answer(savedWithHistory(HERE.id, TASKS.id, 1));
+    },
+  );
+
+  test.for([
+    { kind: "task", shown: passport },
+    { kind: "habit", shown: stretch },
+  ])("leaves out the number of a $kind", async ({ shown }) => {
+    await renderInSite(shown());
+
+    await expect.element(button(t("itemPage.edit"))).toBeVisible();
+    await expect.element(page.getByText(/#\d/u)).not.toBeInTheDocument();
+  });
+
+  test("counts every quick press on a habit's Add button, and says the new count", async () => {
+    vi.mocked(markHabitDayAction).mockResolvedValue({ kind: "saved" });
+    const first = holdAction(vi.mocked(markHabitDayAction));
+    await renderInSite(stretch());
+    const add = button(t("schedule.addTime", { text: STRETCH.text }));
+    await add.click();
+    await add.click();
+    await add.click();
+
+    await expect.element(timesToday(3)).toHaveAttribute("aria-live", "polite");
+    await expect.element(add).toHaveFocus();
+
+    first.answer(savedWithHistory(HERE.id, HABITS.id, 1));
+
+    await vi.waitFor(() => {
+      expect(markHabitDayAction).toHaveBeenCalledTimes(3);
+    });
+    expect(markHabitDayAction).toHaveBeenLastCalledWith({
+      goalId: HERE.id,
+      number: STRETCH.taskNumber,
+      date: TODAY,
+      done: true,
+    });
+  });
+
+  test("takes back a habit's times one by one, and stops at zero with the focus in place", async () => {
+    const mark = holdAction(vi.mocked(markHabitDayAction));
+    await renderInSite(stretch(1));
+    const take = button(t("schedule.takeTime", { text: STRETCH.text }));
+
+    await expect.element(take).toBeEnabled();
+
+    await take.click();
+
+    await expect(mark.called).resolves.toStrictEqual([
+      { goalId: HERE.id, number: STRETCH.taskNumber, date: TODAY, done: false },
     ]);
-    await expect.element(page.getByText(t("passages.done"), { exact: true })).toBeVisible();
+    await expect.element(timesToday(0)).toBeInTheDocument();
+    await expect.element(take).toBeDisabled();
+    await expect.element(take).toHaveFocus();
 
-    check.answer(savedWithHistory(HERE.id, TASKS.id, 1));
+    await userEvent.keyboard(" ");
+
+    expect(markHabitDayAction).toHaveBeenCalledTimes(1);
+
+    mark.answer(savedWithHistory(HERE.id, HABITS.id, 1));
+
+    await expect.element(page.getByText(t("schedule.timeTaken"))).toBeVisible();
   });
 
   test("says how many days in a row a habit was done", async () => {
@@ -188,7 +271,7 @@ describe("an item's page", () => {
   test("its edit makes a one-off task repeatable, on any day unless someone chooses others", async () => {
     const edit = holdAction(vi.mocked(changeTaskAction));
     await renderInSite(passport());
-    await button(t("taskWords.editTask")).click();
+    await button(t("itemPage.edit")).click();
     const dialog = page.getByRole(...named("dialog", t("taskWords.editTask")));
     await dialog.getByRole(...named("radio", t("passages.kinds.habit"))).click();
 
@@ -217,7 +300,7 @@ describe("an item's page", () => {
   test("its edit says that a repeatable task loses its streak as a one-off task", async () => {
     const edit = holdAction(vi.mocked(changeTaskAction));
     await renderInSite(stretch());
-    await button(t("habitWords.editTask")).click();
+    await button(t("itemPage.edit")).click();
     const dialog = page.getByRole(...named("dialog", t("habitWords.editTask")));
     await dialog.getByRole(...named("radio", t("passages.kinds.task"))).click();
 
@@ -247,7 +330,7 @@ describe("an item's page", () => {
     async ({ shown, id, words, to }) => {
       vi.mocked(changeTaskAction).mockResolvedValueOnce({ kind: "saved" });
       await renderInSite(shown());
-      await button(t("partMove.open")).click();
+      await button(t("itemPage.move")).click();
       const dialog = page.getByRole(...named("dialog", t(`${words}.move.title`)));
 
       await expect
@@ -271,17 +354,17 @@ describe("an item's page", () => {
     },
   );
 
-  test("its removal opens the collection, which can undo it", async () => {
+  test("its removal opens the goal, which can undo it", async () => {
     vi.mocked(changeTaskAction).mockResolvedValueOnce(savedWithHistory(HERE.id, TASKS.id, 1));
-    const collection = goalPath(HERE.id, TASKS.id);
+    const goal = goalPath(HERE.id);
     await renderInSite(passport());
-    await button(t("taskWords.removeTask")).click();
+    await button(t("itemPage.remove")).click();
 
     await vi.waitFor(() => {
-      expect(replace).toHaveBeenCalledWith(collection);
+      expect(replace).toHaveBeenCalledWith(goal);
     });
 
-    usePathname.mockReturnValue(collection);
+    usePathname.mockReturnValue(goal);
     await renderInSite(<PassageArrival />);
 
     await expect.element(page.getByText(t("taskWords.taskRemoved"))).toBeVisible();

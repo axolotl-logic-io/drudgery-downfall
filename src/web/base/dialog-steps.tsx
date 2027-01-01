@@ -62,7 +62,6 @@ function StepDialog({
   | "onOpenChange"
   | "initialFocus"
   | "finalFocus"
-  | "noticeBelow"
 > & {
   readonly label: string;
   readonly steps: readonly string[];

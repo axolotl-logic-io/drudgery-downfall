@@ -4,8 +4,8 @@ import type {
   ExportCitation,
 } from "@/domain/features/essays/essay-export.ts";
 import type { NodeId, OutlineNode } from "@/domain/features/essays/outline.ts";
-import type { WorksCitedEntry } from "@/domain/features/zotero/zotero.ts";
-import { inWorksCitedOrder } from "@/server/features/zotero/api/works-cited.ts";
+import type { WorksCitedEntry } from "@/domain/features/essays/works-cited.ts";
+import { inWorksCitedOrder } from "@/server/features/essays/works-cited.ts";
 import { CITATION_MARKER, markerId } from "@/shared/features/essays/citation-marker.ts";
 import { outlineBranch, outlineChildren } from "@/shared/features/essays/outline.ts";
 

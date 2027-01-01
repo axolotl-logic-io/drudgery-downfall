@@ -6,7 +6,7 @@ import type { LinkRequestState } from "@/domain/features/accounts/link-request-s
 import type { Translate } from "@/i18n/translate.ts";
 import { Button } from "@/web/base/button.tsx";
 import { TextField } from "@/web/base/field.tsx";
-import { Alert, FormStatus } from "@/web/base/form-message.tsx";
+import { Alert, BusyStatus, FormStatus } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { useFormAction } from "@/web/shared/use-form-action.ts";
 
@@ -34,14 +34,8 @@ function sendFailed(t: Translate, previous: LinkRequestState): LinkRequestState 
   };
 }
 
-function statusOf(t: Translate, state: LinkRequestState, isPending: boolean): string {
-  if (isPending) {
-    return t("login.sending");
-  }
-  if (state.kind === "sent") {
-    return state.message;
-  }
-  return "";
+function problemOf(state: LinkRequestState): string | undefined {
+  return state.kind === "error" ? state.message : undefined;
 }
 
 function LinkRequestForm({
@@ -50,7 +44,12 @@ function LinkRequestForm({
   readonly action: (state: LinkRequestState, formData: FormData) => Promise<LinkRequestState>;
 }): JSX.Element {
   const t = useTranslations();
-  const { state, form, busy } = useFormAction(action, IDLE, (previous) => sendFailed(t, previous));
+  const { state, form, busy, formProblem } = useFormAction(
+    action,
+    IDLE,
+    (previous) => sendFailed(t, previous),
+    problemOf,
+  );
   const [edited, setEdited] = useState<boolean>(false);
   function edit(): void {
     setEdited(true);
@@ -69,11 +68,12 @@ function LinkRequestForm({
         required={true}
         type="email"
       />
-      {state.kind === "error" && <Alert>{state.message}</Alert>}
+      {formProblem !== undefined && <Alert>{formProblem}</Alert>}
       <Button busy={busy} type="submit">
         {t("login.send")}
       </Button>
-      <FormStatus>{edited === false && statusOf(t, state, busy)}</FormStatus>
+      <BusyStatus>{busy && t("login.sending")}</BusyStatus>
+      <FormStatus>{!(edited || busy) && state.kind === "sent" && state.message}</FormStatus>
     </Stack>
   );
 }

@@ -1,6 +1,9 @@
 import { type JSX, useCallback } from "react";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
+import type { FormState } from "@/domain/shared/form-state.ts";
 import { Button } from "@/web/base/button.tsx";
+import { Alert } from "@/web/base/form-message.tsx";
+import { formProblemOf } from "@/web/shared/form-problems.ts";
 import { useAction } from "@/web/shared/use-action.ts";
 import { useFormAction } from "@/web/shared/use-form-action.ts";
 import { useNotification } from "@/web/shared/use-notification.ts";
@@ -71,13 +74,22 @@ function RequestExample({
 function FormExample({
   label,
   send,
+  served = { kind: "idle" },
 }: {
   readonly label: string;
   readonly send: Send;
+  /** What the site answered before JavaScript loaded. */
+  readonly served?: FormState;
 }): JSX.Element {
-  const { form } = useFormAction<ActionResult>(send, { kind: "saved" }, (previous) => previous);
+  const { form, formProblem } = useFormAction<FormState>(
+    send,
+    served,
+    () => ({ kind: "problem", text: label }),
+    formProblemOf,
+  );
   return (
     <form {...form}>
+      {formProblem !== undefined && <Alert>{formProblem}</Alert>}
       <Button type="submit">{label}</Button>
     </form>
   );

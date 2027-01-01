@@ -1,11 +1,10 @@
 import { z } from "zod";
 import { MOTIVATION_MAX } from "@/shared/constants/goals.ts";
 
-const MOTIVATION_DRAFT = z
+const MOTIVATION = z
   .string()
   .refine((value) => value.length <= MOTIVATION_MAX)
-  .trim();
+  .trim()
+  .min(1);
 
-const MOTIVATION = MOTIVATION_DRAFT.min(1);
-
-export { MOTIVATION, MOTIVATION_DRAFT };
+export { MOTIVATION };

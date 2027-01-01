@@ -29,7 +29,6 @@ function mockEssayPage(
         edited: [],
         days: [],
         notes: [],
-        collections: [],
         ...content,
       },
     },
