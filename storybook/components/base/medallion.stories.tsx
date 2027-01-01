@@ -12,7 +12,3 @@ const meta = preview.meta({
 });
 
 export const WithHourglass = meta.story({});
-
-export const Dark = meta.story({ args: { tone: "dark" } });
-
-export const Light = meta.story({ args: { tone: "light" } });

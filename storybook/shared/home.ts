@@ -7,7 +7,7 @@ import {
 } from "#tests/shared/home-test-kit.ts";
 import { samplePassage } from "#tests/shared/passage-test-kit.ts";
 import type { GoalSummary } from "@/domain/features/home/goal-summary.ts";
-import type { InboxItem, InboxTask } from "@/domain/features/inbox/inbox-item.ts";
+import type { InboxItem } from "@/domain/features/inbox/inbox-item.ts";
 import { PASSAGE_ID } from "@/domain/features/passages/passage.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
 import type { GoalConsistency } from "@/domain/features/streaks/consistency.ts";
@@ -180,17 +180,11 @@ const PARTLY_SNOOZED_ITEMS: readonly InboxItem[] = INBOX_ITEMS.map((item, index)
   snoozed: index >= AWAKE_COUNT,
 }));
 
-/** The habits and tasks in the Inbox, for the parts of the site that show no other item. */
-const INBOX_TASKS: readonly InboxTask[] = INBOX_ITEMS.flatMap((item) =>
-  item.kind === "habit" || item.kind === "task" ? [item] : [],
-);
-
 export {
   CONSISTENCY,
   GOAL_SUMMARIES,
   HABIT_GOALS,
   INBOX_ITEMS,
-  INBOX_TASKS,
   PARTLY_SNOOZED_ITEMS,
   SNOOZED_ITEMS,
 };

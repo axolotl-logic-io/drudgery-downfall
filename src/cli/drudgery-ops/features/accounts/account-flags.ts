@@ -4,7 +4,6 @@ import type { UserId } from "@/domain/shared/ids.ts";
 import { setAdmin } from "@/server/features/analytics/admin-writes.ts";
 import { firstKeptDay } from "@/server/features/analytics/counted-rows.ts";
 import { setTestAccount } from "@/server/features/analytics/test-account-writes.ts";
-import { setPrioritize } from "@/server/features/priorities/prioritize-flag-writes.ts";
 import { utcDate } from "@/shared/utc-date.ts";
 
 interface AccountFlag {
@@ -35,13 +34,6 @@ const TEST_FLAG: AccountFlag = {
   note: totalsNote,
 };
 
-const PRIORITIZE_FLAG: AccountFlag = {
-  operation: "accounts prioritize",
-  set: setPrioritize,
-  on: "has Prioritize on",
-  off: "has Prioritize off",
-};
-
 /** Turns one of an account's flags on or off. */
 async function setFlag(
   flag: AccountFlag,
@@ -59,4 +51,4 @@ async function setFlag(
   return { text: `Saved: the account now ${state}.${note}`, data };
 }
 
-export { type AccountFlag, ADMIN_FLAG, PRIORITIZE_FLAG, setFlag, TEST_FLAG };
+export { type AccountFlag, ADMIN_FLAG, setFlag, TEST_FLAG };

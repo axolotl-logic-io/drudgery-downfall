@@ -5,7 +5,6 @@ const ACTION_NAMES = [
   "account.finish-signup",
   "account.change-name",
   "account.change-time-zone",
-  "account.change-prioritize",
   "account.sign-out",
   "account.sign-out-everywhere",
   "goal.create",
@@ -66,7 +65,6 @@ const ACTION_NAMES = [
   "potion.use",
   "timer.start",
   "timer.stop",
-  "priority.rate-pair",
   "home.pin",
   "home.unpin",
   "home.move-pin",
@@ -84,6 +82,9 @@ const ACTION_NAMES = [
   "zotero.bury-reference",
   "zotero.move-reference",
   "zotero.remove-list",
+  // Rows from before Prioritize was removed hold these two.
+  "account.change-prioritize",
+  "priority.rate-pair",
 ] as const;
 
 // Only the browser sees these, so it reports them itself.

@@ -24,7 +24,6 @@ const users = pgTable(
     isAdmin: boolean("is_admin").notNull().default(false),
     isTestAccount: boolean("is_test_account").notNull().default(false),
     isAnalyticsOn: boolean("is_analytics_on").notNull().default(true),
-    isPrioritizeOn: boolean("is_prioritize_on").notNull().default(false),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [

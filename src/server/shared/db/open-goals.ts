@@ -56,18 +56,13 @@ function inActiveGoal(goalId: SQLWrapper): SQL<boolean> {
   );
 }
 
-function activeTasks(
-  select: NamedSelect,
-  matches: SQLWrapper | undefined,
-  first: readonly SQL[] = [],
-): SQLWrapper {
+function activeTasks(select: NamedSelect, matches: SQLWrapper | undefined): SQLWrapper {
   return select
     .from(tasks)
     .innerJoin(OPEN_GOALS.table, eq(tasks.goalId, OPEN_GOALS.columns.id))
     .innerJoin(passages, eq(passages.id, tasks.passageId))
     .where(and(inActiveGoal(tasks.goalId), matches))
     .orderBy(
-      ...first,
       OPEN_GOALS.columns.createdAt,
       OPEN_GOALS.columns.id,
       passages.position,

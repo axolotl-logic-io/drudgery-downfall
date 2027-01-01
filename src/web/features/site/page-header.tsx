@@ -3,13 +3,7 @@
 import { useTranslations } from "next-intl";
 import type { ComponentProps, JSX, ReactNode } from "react";
 import type { GoalId } from "@/domain/shared/ids.ts";
-import {
-  HOME_PATH,
-  PRIORITIES_PATH,
-  SETTINGS_PATH,
-  SIGN_IN_PATH,
-  SIGN_UP_PATH,
-} from "@/shared/constants/routes.ts";
+import { HOME_PATH, SETTINGS_PATH, SIGN_IN_PATH, SIGN_UP_PATH } from "@/shared/constants/routes.ts";
 import { PanelLabel, PanelRule } from "@/web/base/panel-section.tsx";
 import { HeaderGold } from "@/web/features/site/header-gold.tsx";
 import { HeaderPanelControl } from "@/web/features/site/header-panel-control.tsx";
@@ -24,14 +18,13 @@ interface PanelPage {
   readonly label:
     | "home.heading"
     | "goalsPage.name"
-    | "priorities.heading"
     | "timer.heading"
     | "fights.heading"
     | "store.heading"
     | "settings.heading"
     | "login.signUpLink"
     | "signup.signInLink";
-  readonly opens: "anyone" | "signed-in" | "signed-out" | "prioritize-on";
+  readonly opens: "anyone" | "signed-in" | "signed-out";
 }
 
 const PLACES: readonly PanelPage[] = [
@@ -40,12 +33,6 @@ const PLACES: readonly PanelPage[] = [
   { ...TIMER_PLACE, opens: "anyone" },
   { ...FIGHT_PLACE, opens: "signed-in" },
   { ...STORE_PLACE, opens: "signed-in" },
-  {
-    href: PRIORITIES_PATH,
-    icon: "scale",
-    label: "priorities.heading",
-    opens: "prioritize-on",
-  },
 ];
 const YOU: readonly PanelPage[] = [
   { href: SETTINGS_PATH, label: "settings.heading", opens: "signed-in" },
@@ -68,19 +55,14 @@ const GROUPS: readonly {
 
 function SiteLinks({
   signedIn,
-  isPrioritizeOn = false,
   quickAdd,
 }: {
   readonly signedIn: boolean;
-  readonly isPrioritizeOn?: boolean;
   readonly quickAdd?: ReactNode;
 }): JSX.Element {
   const t = useTranslations();
   const reader: PanelPage["opens"] = signedIn ? "signed-in" : "signed-out";
   function isShown({ opens }: PanelPage): boolean {
-    if (opens === "prioritize-on") {
-      return isPrioritizeOn;
-    }
     return opens === "anyone" || opens === reader;
   }
   return (
