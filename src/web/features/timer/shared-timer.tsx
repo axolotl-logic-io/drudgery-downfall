@@ -13,10 +13,12 @@ import { SHARED_SYNC_INTERVAL_MS, useTimerSync } from "@/web/features/timer/use-
 function SharedTimer({
   account,
   initial,
+  renderedAt,
   focus = false,
 }: {
   readonly account: UserId;
   readonly initial: SharedSchedule;
+  readonly renderedAt?: number;
   readonly focus?: boolean;
 }): JSX.Element {
   const t = useTranslations();
@@ -38,7 +40,9 @@ function SharedTimer({
   return (
     <TimerLayout running={schedule !== null} focus={focus}>
       {schedule === null && <Notice>{t("timer.sharedWaiting")}</Notice>}
-      {schedule !== null && <TimerDisplay schedule={schedule} shared={!isOwnTimer} />}
+      {schedule !== null && (
+        <TimerDisplay renderedAt={renderedAt} schedule={schedule} shared={!isOwnTimer} />
+      )}
     </TimerLayout>
   );
 }

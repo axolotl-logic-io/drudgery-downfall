@@ -17,7 +17,7 @@ const meta = preview.meta({
   decorators: [barePage],
   beforeEach: stopClock,
   parameters: { layout: "fullscreen" },
-  args: { initial: SKIRMISH_VIEW },
+  args: { host: "drudgery.example", initial: SKIRMISH_VIEW },
 });
 
 export const Working = meta.story({});

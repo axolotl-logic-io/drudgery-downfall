@@ -4,6 +4,7 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 
 @import "../web/features/appearance/theme.css" layer(base);
+@import "../web/features/appearance/theme-font-fallback.css" layer(base);
 /* The files imported without a layer choose their layers themselves. Most have
    to: Tailwind refuses @utility and @custom-variant inside a layered import. */
 @import "../web/base/buttons.css";

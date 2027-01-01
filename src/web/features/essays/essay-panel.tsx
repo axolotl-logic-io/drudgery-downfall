@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type JSX, type ReactNode, use, useRef, useState } from "react";
+import { type JSX, type ReactNode, useRef, useState } from "react";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
 import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
@@ -12,7 +12,7 @@ import { EssayNotes } from "@/web/features/essays/essay-notes.tsx";
 import { EssayPanelTabs } from "@/web/features/essays/essay-panel-tabs.tsx";
 import { EssayPanelTimeLeft } from "@/web/features/essays/essay-panel-time-left.tsx";
 import { EssayTools } from "@/web/features/essays/essay-tools.tsx";
-import { HeaderPanelContext } from "@/web/features/site/header-panel-context.ts";
+import { useHeaderPanelElement } from "@/web/features/site/header-panel-context.ts";
 import { usePanelLayout } from "@/web/features/site/use-panel-layout.ts";
 import { PanelTimer } from "@/web/features/timer/panel-timer.tsx";
 import { usePanelLocation } from "@/web/shared/use-panel-location.ts";
@@ -30,7 +30,7 @@ function EssayPanel({
   readonly children: ReactNode;
 }): JSX.Element {
   const t = useTranslations();
-  const triggerHost = use(HeaderPanelContext)?.host ?? null;
+  const triggerHost = useHeaderPanelElement("host");
   const settling = useSettling();
   const isWide = useIsWideScreen();
   const location = usePanelLocation();

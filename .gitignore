@@ -20,6 +20,7 @@ test-results/
 playwright-report/
 playwright-runs/
 test-email-outbox/
+web-vitals-runs/
 blob-report/
 # Vitest browser mode's failure screenshots
 .vitest/

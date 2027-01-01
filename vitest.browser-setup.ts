@@ -8,6 +8,9 @@ vi.mock(import("next/navigation"), async (importOriginal) => ({
   ...(await import("#tests/runners/vitest/shared/router-test-kit.ts")),
 }));
 
+// The real module runs only on a server.
+vi.mock(import("next/server"), () => ({ connection: () => Promise.resolve() }));
+
 vi.mock(
   import("@/server/features/accounts/current-user.ts"),
   () => import("#tests/runners/vitest/shared/current-user-test-kit.ts"),

@@ -1,0 +1,25 @@
+/*
+ * Until Source Serif 4 loads, Georgia stands in for it. The scale gives both
+ * fonts the same average width, so that few lines wrap in another place and
+ * move the page when the font changes. Next can scale only Arial and Times New
+ * Roman, and only one weight.
+ */
+@font-face {
+  font-family: "Source Serif Fallback";
+  font-weight: 200 500;
+  src: local("Georgia");
+  size-adjust: 107.3%;
+  ascent-override: 96.55%;
+  descent-override: 31.22%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Source Serif Fallback";
+  font-weight: 600 900;
+  src: local("Georgia Bold"), local("Georgia-Bold");
+  size-adjust: 93.6%;
+  ascent-override: 110.68%;
+  descent-override: 35.79%;
+  line-gap-override: 0%;
+}

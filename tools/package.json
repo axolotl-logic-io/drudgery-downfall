@@ -9,6 +9,7 @@
     "drudgery-dashboard": "drudgery-dashboard",
     "drudgery-db": "drudgery-db",
     "drudgery-ops": "drudgery-ops",
+    "measure-web-vitals": "measure-web-vitals",
     "needs-review": "needs-review",
     "reword-messages": "reword-messages"
   }

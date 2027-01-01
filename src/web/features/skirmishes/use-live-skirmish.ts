@@ -5,7 +5,7 @@ import type { FighterId } from "@/domain/features/skirmishes/skirmish.ts";
 import { roundAt } from "@/rules/features/skirmishes/skirmish-state.ts";
 import { skirmishDataPath } from "@/shared/features/skirmishes/skirmish-path.ts";
 import type { SkirmishView } from "@/shared/features/skirmishes/skirmish-view.ts";
-import { useTimerNow } from "@/web/features/timer/use-timer-now.ts";
+import { useShownTime, useTimerNow } from "@/web/features/timer/use-timer-now.ts";
 import { usePolledJson } from "@/web/shared/use-polled-json.ts";
 
 const SKIRMISH_SYNC_INTERVAL_MS = 5000;
@@ -51,8 +51,11 @@ type SkirmishRound = NonNullable<ReturnType<typeof useTimerNow>>["phase"] & {
 };
 
 /** The phase and the round of a live fight by this device's clock, which moves on between answers. */
-function useSkirmishRound({ schedule }: Pick<SkirmishView, "schedule">): SkirmishRound | undefined {
-  const time = useTimerNow(schedule);
+function useSkirmishRound({
+  schedule,
+  readAt,
+}: Pick<SkirmishView, "schedule" | "readAt">): SkirmishRound | undefined {
+  const time = useShownTime(schedule, useTimerNow(schedule), readAt);
   return (
     schedule &&
     time && {

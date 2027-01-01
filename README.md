@@ -45,6 +45,46 @@ To see every database command, such as the one that writes a migration, run `npx
 
 To run one group of tests, name its Vitest project: `node`, `shell`, `server`, `browser*`, or `storybook`. For example, run `npx vitest run --project server`.
 
+## Measure the web vitals
+
+Web vitals are measures of how fast a page loads and responds, and of how much it moves while it loads. `npx measure-web-vitals` builds the site and measures every page and the main interactions, on a slowed-down phone and on a desktop computer. It measures each one five times, and prints the medians.
+
+To measure only some, name them:
+
+```sh
+npx measure-web-vitals --list
+npx measure-web-vitals --page Goals /timer --interaction "go from Goals to a goal"
+npx measure-web-vitals --page --profile phone
+```
+
+`--list` prints the names without measuring. `--page` and `--interaction` take a name, a page's address, or words that several names share. Without a name, each means all of its kind. A few pages only lead elsewhere or say that something is missing, so the command measures them only by name.
+
+To see whether a change helps, measure before and after it:
+
+1. Before the change, run `npx measure-web-vitals --save before`, with the pages and interactions that matter.
+2. Make the change.
+3. Run the command again with the same choices, and with `--save after --compare before`.
+
+The comparison lists a metric as better or worse only when chance hardly explains the difference. That takes at least five runs. To find smaller changes, set a higher `--runs`.
+
+The command saves its results in `web-vitals-runs/`, which Git ignores. Without `--save`, it replaces `last`. It can't run at the same time as `npx playwright test` in the same checkout. Other work on the computer slows the pages down, so leave the computer alone while it measures.
+
+The times are for a warm server on the same computer. They can't show how long the deployed site takes to start after a quiet period.
+
+| Metric         | Meaning                                                                  |
+| -------------- | ------------------------------------------------------------------------ |
+| TTFB           | Milliseconds until the first byte of the page arrives                    |
+| FCP            | Milliseconds until the page first shows something                        |
+| LCP            | Milliseconds until the page shows its largest part                       |
+| CLS            | How much the page moves by itself, as a score                            |
+| Blocking       | Milliseconds that long tasks keep the page from responding               |
+| JS KB, HTML KB | Compressed download sizes                                                |
+| Elements       | How many elements the page holds                                         |
+| Rebuilt        | How many elements the page first showed and then replaced                |
+| INP            | Milliseconds until the page shows a response to the slowest click or key |
+| Input delay    | Milliseconds of INP before the page starts to respond                    |
+| Done           | Milliseconds from the last click or key until the page stops changing    |
+
 ## Review changed stories
 
 To mark stories as needing review, run `npx needs-review NOTE STORY_ID...` in a checkout that has the stories. `NOTE` says what to look at. `STORY_ID` is the end of a story's address in Storybook, such as `pages-home--default`.
@@ -141,6 +181,7 @@ tests/
     vitest/browser/ interaction with components
     vitest/shared/  helpers for more than one of the three
     playwright/     what only the built site can show
+    web-vitals/     measurements of the built site, which only measure-web-vitals runs
     shell/          the shell scripts
   shared/           helpers for every runner
 ```

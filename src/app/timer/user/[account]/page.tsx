@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import type { JSX } from "react";
 import { USER_ID } from "@/domain/shared/ids.ts";
 import { pageMetadata } from "@/i18n/page-metadata.ts";
 import { readSharedTimer } from "@/server/features/timer/current-timer-reads.ts";
+import { systemNowMs } from "@/shared/clock.ts";
 import { TIMER_MODE_PARAM } from "@/shared/constants/timer.ts";
 import { isTimerFocus } from "@/shared/features/timer/timer-path.ts";
 import { InvalidTimerPage } from "@/web/features/timer/invalid-timer-page.tsx";
@@ -25,11 +27,14 @@ export default async function Page({
   if (account === undefined) {
     return <InvalidTimerPage focus={focus} />;
   }
+  const initial = await readSharedTimer(account);
+  await connection();
   return (
     <SharedTimer
       key={account}
       account={account}
-      initial={await readSharedTimer(account)}
+      initial={initial}
+      renderedAt={systemNowMs()}
       focus={focus}
     />
   );

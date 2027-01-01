@@ -43,6 +43,8 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: false,
     globalNotFound: true,
+    // On a slow connection, a stylesheet of its own waits behind the scripts.
+    inlineCss: true,
     turbopackRustReactCompiler: true,
     instantInsights: { validationLevel: "manual-warning" },
   },

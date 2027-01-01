@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { connection } from "next/server";
 import type { JSX } from "react";
 import type { User } from "@/domain/features/accounts/user.ts";
@@ -17,6 +18,7 @@ import {
 import { TIMER_MODE_PARAM } from "@/shared/constants/timer.ts";
 import { skirmishPath } from "@/shared/features/skirmishes/skirmish-path.ts";
 import { isTimerFocus } from "@/shared/features/timer/timer-path.ts";
+import { InlineMonsterArt } from "@/web/features/fights/inline-monster-art.tsx";
 import { JoinSkirmish } from "@/web/features/skirmishes/join-skirmish.tsx";
 import { MissingSkirmish } from "@/web/features/skirmishes/missing-skirmish.tsx";
 import { OwnFight } from "@/web/features/skirmishes/own-fight.tsx";
@@ -39,7 +41,12 @@ async function VisitorSkirmish({
     return <MissingSkirmish />;
   }
   if (isStream) {
-    return <SkirmishStream initial={view} />;
+    return (
+      <>
+        <InlineMonsterArt monster={view.monster.id} />
+        <SkirmishStream host={(await headers()).get("host") ?? ""} initial={view} />
+      </>
+    );
   }
   if (view.outcome !== undefined) {
     return <SkirmishEnd view={view} viewer={undefined} />;
