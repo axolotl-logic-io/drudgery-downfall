@@ -94,21 +94,14 @@ function recentCheckOffs(
   };
 }
 
-function dayMark(
-  { habit: { days }, since, days: checkOffs }: HabitRecord,
-  date: LocalDate,
-  today: LocalDate,
-): DayMark {
-  if (timesFrom(checkOffs, date) > 0) {
+function dayMark({ since, days }: HabitRecord, date: LocalDate, today: LocalDate): DayMark {
+  if (timesFrom(days, date) > 0) {
     return "done";
   }
   if (date < since) {
     return "unadded";
   }
-  if (!isPossibleDay(days, date)) {
-    return "unscheduled";
-  }
-  return date === today ? "pending" : "missed";
+  return date === today ? "pending" : "empty";
 }
 
 function withMark(

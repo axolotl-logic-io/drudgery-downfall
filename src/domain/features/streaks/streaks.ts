@@ -3,7 +3,7 @@ import type { CADENCES } from "@/shared/constants/streaks.ts";
 
 type Cadence = (typeof CADENCES)[number];
 
-type DayMark = "done" | "missed" | "pending" | "unadded" | "unscheduled";
+type DayMark = "done" | "empty" | "pending" | "unadded";
 
 interface MarkChange {
   readonly number: number;

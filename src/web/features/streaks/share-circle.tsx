@@ -29,11 +29,6 @@ function shadeOf({ done, of }: WeekdayShare): string {
   return SHADES[Math.min(step, SHADES.length) - 1] ?? NEVER;
 }
 
-/** Stands for a day that an item isn't for, and wasn't done on. */
-function UnscheduledDot(): JSX.Element {
-  return <span className="size-1.5 place-self-center rounded-full bg-muted" />;
-}
-
 function ShareCircle({
   share,
   label,
@@ -41,13 +36,6 @@ function ShareCircle({
   readonly share: WeekdayShare;
   readonly label: string;
 }): JSX.Element {
-  if (!share.scheduled && share.done === 0) {
-    return (
-      <span aria-label={label} className="grid aspect-square w-full max-w-6.5" role="img">
-        <UnscheduledDot />
-      </span>
-    );
-  }
   return (
     <span
       aria-label={label}
@@ -70,4 +58,4 @@ function ShareKey(): JSX.Element {
   );
 }
 
-export { ShareCircle, ShareKey, UnscheduledDot };
+export { ShareCircle, ShareKey };
