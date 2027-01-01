@@ -65,7 +65,7 @@ src/
   app/              Next.js routes only
   actions/          Server Actions
   domain/           types and schemas
-  rules/            the game's logic, as plain functions
+  rules/            the game's logic, as plain functions that every part can use
   data/             the game's data
   i18n/             next-intl setup
 
