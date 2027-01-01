@@ -198,7 +198,7 @@ describe("changing a habit's days", () => {
 
     await changeGoalStatus(owner.id, goal.id, "deleted");
 
-    await expect(mark(morning, yesterday)).resolves.toStrictEqual({ kind: "missing" });
+    await expect(mark(morning, yesterday)).resolves.toStrictEqual({ kind: "inactive" });
 
     await changeGoalStatus(owner.id, goal.id, "active");
 

@@ -8,7 +8,7 @@ import { saveChange } from "@/server/shared/db/save-change.ts";
 import { EARLIEST_DAY } from "@/shared/constants/time.ts";
 
 type MarkResult =
-  | { readonly kind: "missing" | "out-of-range" }
+  | { readonly kind: "inactive" | "missing" | "out-of-range" }
   | {
       readonly kind: "saved";
       readonly change?: {
@@ -31,8 +31,11 @@ async function markWithin(
   { number, date, done }: MarkChange,
 ): Promise<MarkResult> {
   const locked = await lockTask(tx, user, { goalId, number }, now);
-  if (locked?.status !== "active" || !locked.task.recurring) {
+  if (locked === undefined || !locked.task.recurring) {
     return { kind: "missing" };
+  }
+  if (locked.status !== "active") {
+    return { kind: "inactive" };
   }
   const { task, today } = locked;
   if (date > today || date < EARLIEST_DAY) {

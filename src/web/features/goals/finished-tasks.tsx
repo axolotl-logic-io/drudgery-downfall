@@ -5,15 +5,13 @@ import { type JSX, type SubmitEvent, useId, useRef, useState } from "react";
 import type { FinishedTask, HistoryChanges } from "@/domain/features/goals/goal-history.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
+import { EARLIEST_DAY } from "@/shared/constants/time.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { Button } from "@/web/base/button.tsx";
 import { TextField } from "@/web/base/field.tsx";
 import { Icon } from "@/web/base/icon.tsx";
 import { Heading, TextLink } from "@/web/base/typography.tsx";
 import { dayName } from "@/web/shared/utils/calendar-days.ts";
-
-// A date field takes two digits as the year 26, which puts the task out of sight.
-const EARLIEST_DAY = "2000-01-01";
 
 function FinishedDayForm({
   task: { text, finishedOn },

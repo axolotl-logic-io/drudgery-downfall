@@ -246,7 +246,7 @@ describe("the day that someone finished a task", () => {
 
     finish.reject(new TypeError("Failed to fetch"));
 
-    await expect.element(notice(t("home.markFailed"))).toBeVisible();
+    await expect.element(notice(t("goalHistory.finishDayFailed"))).toBeVisible();
     await expect.element(row(DRAFT).getByText(finishedOn("2026-12-17"))).toBeVisible();
     await expect.element(changeDay(DRAFT)).toHaveFocus();
   });

@@ -25,7 +25,7 @@ function GoalHistory({ history: saved }: { readonly history: GoalHistoryData }):
   const { goalId, today, habits, finished } = history;
   const { mark } = useHabitMarks();
   const { start: saveTally } = useAction(t("tallies.saveFailed"));
-  const { start: saveFinishDay } = useAction(t("home.markFailed"));
+  const { start: saveFinishDay } = useAction(t("goalHistory.finishDayFailed"));
   const { runOn } = usePassageChanges(goalId);
   const changes: HistoryChanges = {
     markHabit: (id: TaskId, date: LocalDate, done: boolean): void => {

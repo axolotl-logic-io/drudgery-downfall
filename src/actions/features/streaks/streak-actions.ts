@@ -29,7 +29,9 @@ const markHabitDayAction: UserAction<
     const { goalId } = mark;
     const marked = await markHabitDay(user.id, goalId, mark);
     if (marked.kind !== "saved") {
-      return refuse(marked.kind, t("home.markUnavailable"));
+      const text =
+        marked.kind === "inactive" ? "passages.changeProblems.inactive" : "home.markUnavailable";
+      return refuse(marked.kind, t(text));
     }
     if (marked.change === undefined) {
       return { kind: "saved" };
