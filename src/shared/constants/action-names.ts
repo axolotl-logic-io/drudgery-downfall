@@ -10,7 +10,6 @@ const ACTION_NAMES = [
   "goal.create",
   "goal.change",
   "goal.change-status",
-  "goal.review",
   "goal.invite",
   "goal.answer-invitation",
   "goal.remove-member",
@@ -90,6 +89,8 @@ const ACTION_NAMES = [
   "tally.add",
   "tally.undo-add",
   "tally.set-day",
+  // Rows from before the review of goals was removed hold this one.
+  "goal.review",
 ] as const;
 
 // Only the browser sees these, so it reports them itself.

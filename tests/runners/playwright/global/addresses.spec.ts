@@ -34,6 +34,10 @@ test.describe("the site's addresses", () => {
     );
     expect(badlands?.headers()).toHaveProperty("location", "/fight");
     expect(monsters?.headers()).toHaveProperty("location", "/fight/live");
+
+    const review = await request.get("/review", { maxRedirects: 0 });
+    expect(review.status()).toBe(HTTP_STATUS.permanentRedirect);
+    expect(review.headers()).toHaveProperty("location", "/");
   });
 
   test("the old address of a collection leads to its goal", async ({ account, page, testData }) => {

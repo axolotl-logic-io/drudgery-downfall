@@ -18,7 +18,6 @@ import {
   type GoalPage as GoalPageRead,
   readGoalPage,
 } from "@/server/features/goals/goal-page-reads.ts";
-import { requireReviewedUser } from "@/server/features/goals/reviewed-user.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import {
   type GoalDestination,
@@ -133,7 +132,7 @@ async function goalMetadata(address: GoalAddress): Promise<Metadata> {
 
 /** Loads the page of a goal, or of one of its parts or items: whatever the address names. */
 async function goalRoute(address: GoalAddress): Promise<JSX.Element> {
-  const { id: user } = await requireReviewedUser();
+  const { id: user } = await requireUser();
   const found = await readAddress(user, address);
   const section = found && loadSection(found.page, found.destination);
   if (found === undefined || section === undefined) {

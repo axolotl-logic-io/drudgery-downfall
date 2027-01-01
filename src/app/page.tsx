@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
 import { pageMetadata } from "@/i18n/page-metadata.ts";
-import { requireReviewedUser } from "@/server/features/goals/reviewed-user.ts";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { readHome } from "@/server/features/home/home-reads.ts";
 import { readSkirmishInProgress } from "@/server/features/skirmishes/skirmish-reads.ts";
@@ -12,7 +12,7 @@ export function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page(): Promise<JSX.Element> {
-  const user = await requireReviewedUser();
+  const user = await requireUser();
   const [activity, home] = await Promise.all([readActivityNow(user.id), readHome(user.id)]);
   const { skirmish } = activity;
   const fight =

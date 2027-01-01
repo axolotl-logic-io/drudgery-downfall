@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import type { JSX } from "react";
 import { pageMetadata } from "@/i18n/page-metadata.ts";
+import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { readGoalsPage } from "@/server/features/goals/goals-page-reads.ts";
-import { requireReviewedUser } from "@/server/features/goals/reviewed-user.ts";
 import { GoalsPage } from "@/web/features/goals/goals-page.tsx";
 
 export function generateMetadata(): Promise<Metadata> {
@@ -10,7 +10,7 @@ export function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page({ searchParams }: PageProps<"/goals">): Promise<JSX.Element> {
-  const [{ q }, user] = await Promise.all([searchParams, requireReviewedUser()]);
+  const [{ q }, user] = await Promise.all([searchParams, requireUser()]);
   let query = "";
   if (typeof q === "string") {
     query = q.trim();

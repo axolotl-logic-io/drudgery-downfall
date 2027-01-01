@@ -18,7 +18,6 @@ import {
   inviteToGoalAction,
   removeFromGoalAction,
 } from "@/actions/features/goals/membership-actions.ts";
-import { reviewGoalsAction } from "@/actions/features/goals/review-goals-action.ts";
 import type { ActionReason } from "@/domain/features/analytics/usage-event.ts";
 import { changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
 import { GOAL_NAME_MAX, INVITATIONS_PER_HOUR, MOTIVATION_MAX } from "@/shared/constants/goals.ts";
@@ -126,21 +125,6 @@ const REFUSALS: readonly Refusal[] = [
       await fillGoals(owner);
       return await changeGoalStatusAction({ goalId, status: "active" });
     },
-  },
-  {
-    does: "a malformed review",
-    action: "goal.review",
-    reason: "invalid-input",
-    run: () => reviewGoalsAction(sentRequest({ choices: [] })),
-  },
-  {
-    does: "a review of a missing goal",
-    action: "goal.review",
-    reason: "missing",
-    run: () =>
-      reviewGoalsAction(
-        sentRequest({ choices: [{ goalId: NOWHERE, status: "deleted", motivation: "" }] }),
-      ),
   },
   {
     does: "a malformed answer",

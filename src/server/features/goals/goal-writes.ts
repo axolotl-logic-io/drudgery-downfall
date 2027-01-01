@@ -4,7 +4,7 @@ import type { GoalStatus, StoredGoalStatus } from "@/domain/features/goals/goal-
 import { GOAL_ID, type GoalId, type UserId } from "@/domain/shared/ids.ts";
 import {
   endPostponement,
-  hasRoomForGoals,
+  hasRoomForGoal,
   insertGoalWithinLimit,
   postponeBeyondLimit,
   postponeGoal,
@@ -157,7 +157,7 @@ function changeGoalStatus(
       if (fighters === undefined) {
         return { kind: "missing" };
       }
-      if (status === "active" && !(await hasRoomForGoals(tx, user, [id], 1))) {
+      if (status === "active" && !(await hasRoomForGoal(tx, user, id))) {
         return { kind: "limited" };
       }
       await saveEndedFights(tx, fighters);
@@ -167,4 +167,4 @@ function changeGoalStatus(
 }
 
 export type { GoalDetails };
-export { changeGoalDetails, changeGoalStatus, setGoalStatus, startGoal, updateLockedGoal };
+export { changeGoalDetails, changeGoalStatus, startGoal };
