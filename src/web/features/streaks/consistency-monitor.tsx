@@ -14,7 +14,7 @@ import {
   MONITOR_ROW,
   MonitorItemRow,
 } from "@/web/features/streaks/monitor-item-row.tsx";
-import { ShareKey, UnscheduledDot } from "@/web/features/streaks/share-circle.tsx";
+import { ShareKey } from "@/web/features/streaks/share-circle.tsx";
 import { longWeekdayName, weekdayName } from "@/web/shared/utils/calendar-days.ts";
 
 function GoalItems({ goal: { goal, items } }: { readonly goal: GoalConsistency }): JSX.Element {
@@ -80,12 +80,6 @@ function ConsistencyMonitor({
           {t("consistency.never")}
           <ShareKey />
           {t("consistency.everyTime")}
-        </span>
-        <span className="flex items-center gap-2">
-          <span aria-hidden="true" className="grid">
-            <UnscheduledDot />
-          </span>
-          {t("consistency.unscheduledKey")}
         </span>
         <span>{t("consistency.note", { days: DONE_TASK_DAYS })}</span>
       </div>

@@ -113,8 +113,8 @@ describe(streakLength, () => {
 describe("the last seven days of a habit", () => {
   test.for([
     { name: "done", date: "2026-11-18", mark: "done" },
-    { name: "missed", date: "2026-11-17", mark: "missed" },
-    { name: "not one of its days", date: "2026-11-15", mark: "unscheduled" },
+    { name: "empty", date: "2026-11-17", mark: "empty" },
+    { name: "not one of its days", date: "2026-11-15", mark: "empty" },
     { name: "from before it was added", date: "2026-11-13", mark: "unadded" },
     { name: "done before it was added", date: "2026-11-12", mark: "done" },
     { name: "today, so there is still time", date: TODAY, mark: "pending" },

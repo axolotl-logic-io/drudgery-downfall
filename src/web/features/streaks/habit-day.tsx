@@ -13,38 +13,12 @@ import { CheckSquare } from "@/web/base/check-square.tsx";
 import { dayName } from "@/web/shared/utils/calendar-days.ts";
 import { formatCount } from "@/web/shared/utils/count.ts";
 
-const SQUARES: Record<
-  Exclude<DayMark, "unscheduled">,
-  ComponentProps<typeof CheckSquare>["mark"]
-> = {
+const SQUARES: Record<DayMark, ComponentProps<typeof CheckSquare>["mark"]> = {
   done: "checked",
-  missed: "unchecked",
+  empty: "unchecked",
   pending: "pending",
   unadded: "unadded",
 };
-
-/**
- * How many times a habit was done on a day. A dot is a day that isn't one of
- * its days. Today keeps its box even then, because it's the day people select most.
- */
-function SquareMark({
-  mark,
-  times,
-  isToday,
-}: {
-  readonly mark: DayMark;
-  readonly times: number;
-  readonly isToday: boolean;
-}): JSX.Element {
-  if (mark === "unscheduled") {
-    return (
-      <CheckSquare mark={isToday ? "pending" : "unscheduled"}>
-        <span className="size-1.5 rounded-full bg-muted" />
-      </CheckSquare>
-    );
-  }
-  return <CheckSquare mark={SQUARES[mark]}>{times > 0 && formatCount(times)}</CheckSquare>;
-}
 
 interface SwappedFocus {
   readonly buttonRef: RefObject<HTMLButtonElement | null>;
@@ -98,7 +72,9 @@ function HabitDay({
   const times = timesFrom(record.days, date);
   const label = t("goalHistory.square", { habit: text, day: dayName(date), count: times });
   const square = (
-    <SquareMark mark={dayMark(record, date, today)} times={times} isToday={date === today} />
+    <CheckSquare mark={SQUARES[dayMark(record, date, today)]}>
+      {times > 0 && formatCount(times)}
+    </CheckSquare>
   );
   const { buttonRef, keep, release } = useSwappedFocus();
   const button = {

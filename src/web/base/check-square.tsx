@@ -6,7 +6,6 @@ const MARK_STYLE = {
   unchecked: "border-line bg-field",
   pending: "border-primary bg-field",
   unadded: "border-dashed border-line bg-transparent",
-  unscheduled: "border-transparent bg-transparent",
 };
 
 /** The control is either inside the group, such as a checkbox, or the group itself. */
