@@ -11,7 +11,6 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { addInvitee } from "#tests/shared/stored-members-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { setPrioritize } from "@/server/features/priorities/prioritize-flag-writes.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { PAGES, type PageRow } from "./every-page-test-kit.ts";
 import { LONGEST_NAMES, type SeededSite, seedSite } from "./seeded-site-test-kit.ts";
@@ -42,7 +41,6 @@ test.describe("on a phone 320 px wide", () => {
 
   test("every page fits a signed-in user's longest names", async ({ account, page }) => {
     const site = await seedSite(account, LONGEST_NAMES);
-    await setPrioritize(account.id, true);
     await addInvitee(account, site.goal, await testUser());
     await addSession(page, account);
 

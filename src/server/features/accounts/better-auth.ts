@@ -115,8 +115,7 @@ type SitePlugins = [
 type UserFields = Record<
   "accountState" | "timeZone",
   { readonly type: "string"; readonly input: false }
-> &
-  Record<"isPrioritizeOn", { readonly type: "boolean"; readonly input: false }>;
+>;
 type AuthOptions = Omit<BetterAuthOptions, "user"> & {
   readonly secret: string;
   user: { additionalFields: UserFields };
@@ -162,7 +161,6 @@ const SITE_AUTH_OPTIONS: Omit<AuthOptions, "secret" | "baseURL" | "database" | "
     additionalFields: {
       accountState: { type: "string", input: false },
       timeZone: { type: "string", input: false },
-      isPrioritizeOn: { type: "boolean", input: false },
     },
   },
   session: {

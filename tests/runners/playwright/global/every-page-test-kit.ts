@@ -135,9 +135,6 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
     { name: "CLI approval, nothing waiting", path: fixedPath("/cli/approve") },
   ],
   "cli/device/page.tsx": [{ name: "CLI device code", path: fixedPath("/cli/device") }],
-  "priorities/page.tsx": [
-    { name: "Priorities", path: fixedPath("/priorities"), exception: REVIEWED },
-  ],
   "credits/page.tsx": [
     { name: "Credits", path: fixedPath("/credits") },
     {

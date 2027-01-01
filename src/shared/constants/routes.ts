@@ -12,7 +12,6 @@ const FIGHT_PATH = "/fight";
 // Short, because people read it aloud and type it from a stream.
 const SKIRMISHES_PATH = "/s";
 const STORE_PATH = "/store";
-const PRIORITIES_PATH = "/priorities";
 const SETTINGS_PATH = "/settings";
 const CREDITS_PATH = "/credits";
 
@@ -30,7 +29,6 @@ export {
   NEW_GOAL_PATH,
   NEW_GOAL_SEGMENT,
   PAGE_ADDRESS_HEADER,
-  PRIORITIES_PATH,
   REVIEW_PATH,
   SETTINGS_PATH,
   SIGN_IN_DESTINATION_PARAMETER,

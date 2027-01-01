@@ -12,7 +12,6 @@ describe("an installed program", () => {
     ["drudgery-dashboard", "--include-tests"],
     ["drudgery-db", "drudgery-db migrate"],
     ["drudgery-ops", "drudgery-ops accounts"],
-    ["drudgery-simulation", "drudgery-simulation prioritize"],
   ] as const)("%s starts from another folder", async ([program, help], { signal }) => {
     const folder = scratchDirectory("installed-program");
     const link = join(folder, program);

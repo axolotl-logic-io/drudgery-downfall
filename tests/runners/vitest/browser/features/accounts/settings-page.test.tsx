@@ -10,7 +10,6 @@ import { SIGNED_IN_USER, signInAs } from "#tests/runners/vitest/shared/current-u
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { setTimeZoneAction } from "@/actions/features/accounts/settings-actions.ts";
-import { setPrioritizeAction } from "@/actions/features/priorities/priority-actions.ts";
 import SettingsPage from "@/app/settings/page.tsx";
 import { playSound } from "@/web/features/sounds/sound-effects.ts";
 
@@ -91,21 +90,7 @@ describe("the Settings page", () => {
     expect(form?.get("timeZone")).toBe("Asia/Kolkata");
   });
 
-  test("the Prioritize section shows what is saved for the account, and can turn it off", async () => {
-    signInAs({ ...SIGNED_IN_USER, isPrioritizeOn: true });
-    vi.mocked(setPrioritizeAction).mockResolvedValue({ kind: "saved" });
-    await renderInSite(inPageFrame(await SettingsPage()));
-    const choice = page.getByRole(...named("switch", t("priorities.switchLabel")));
-
-    await expect.element(choice).toBeChecked();
-
-    await choice.click();
-
-    await expect.element(choice).not.toBeChecked();
-    expect(vi.mocked(setPrioritizeAction).mock.calls).toStrictEqual([[false]]);
-  });
-
-  test("the Analytics section comes after Prioritize and shows what is saved for the account", async () => {
+  test("the Analytics section comes after the time zone and shows what is saved for the account", async () => {
     await renderInSite(inPageFrame(await SettingsPage()));
     const section = page.getByRole(...named("region", t("analytics.heading")));
 
@@ -125,7 +110,6 @@ describe("the Settings page", () => {
       t("account.nameHeading"),
       t("sounds.heading"),
       t("account.timeZoneHeading"),
-      t("priorities.heading"),
       t("analytics.heading"),
       t("settings.security"),
     ]);

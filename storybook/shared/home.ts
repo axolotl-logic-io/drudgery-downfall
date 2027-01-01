@@ -18,9 +18,7 @@ import {
   sampleRecord,
 } from "#tests/shared/home-test-kit.ts";
 import { HOME_WIDGET } from "@/domain/features/home/home-pins.ts";
-import type { InboxTask } from "@/domain/features/inbox/inbox-item.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
-import { inboxItems } from "@/rules/features/inbox/inbox.ts";
 import type { Home } from "@/server/features/home/home-reads.ts";
 
 const THIS_WEEK = new Date("2026-12-17T12:00:00Z");
@@ -180,9 +178,4 @@ const NEW_HOME: Home = {
   moveGoals: [],
 };
 
-/** The tasks, without the habits, that the Inbox shows. */
-const INBOX_TASKS: readonly InboxTask[] = inboxItems(HOME).flatMap((item) =>
-  item.kind === "task" ? [item] : [],
-);
-
-export { HOME, INBOX_TASKS, NEW_HOME };
+export { HOME, NEW_HOME };

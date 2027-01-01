@@ -7,13 +7,11 @@ import { SettingsSection } from "@/web/features/accounts/settings-section.tsx";
 import { SignOutButtons } from "@/web/features/accounts/sign-out-buttons.tsx";
 import { TimeZoneForm } from "@/web/features/accounts/time-zone-form.tsx";
 import { AnalyticsSettings } from "@/web/features/analytics/settings-analytics.tsx";
-import { PrioritizeSwitch } from "@/web/features/priorities/prioritize-switch.tsx";
 import { SoundChoices } from "@/web/features/sounds/sound-choices.tsx";
 
 const NAME_ID = "name";
 const SOUNDS_ID = "sounds";
 const TIME_ZONE_ID = "time-zone";
-const PRIORITIZE_ID = "prioritize";
 const ANALYTICS_ID = "analytics";
 const SECURITY_ID = "security";
 
@@ -21,13 +19,11 @@ function SettingsPage({
   name,
   timeZone,
   timeZones,
-  isPrioritizeOn,
   analytics,
 }: {
   readonly name: ComponentProps<typeof NameForm>["name"];
   readonly timeZone: TimeZone;
   readonly timeZones: readonly TimeZone[];
-  readonly isPrioritizeOn: boolean;
   readonly analytics: { readonly isAnalyticsOn: boolean; readonly isAdmin: boolean };
 }): JSX.Element {
   const t = useTranslations();
@@ -41,9 +37,6 @@ function SettingsPage({
       </SettingsSection>
       <SettingsSection id={TIME_ZONE_ID} heading={t("account.timeZoneHeading")}>
         <TimeZoneForm saved={timeZone} choices={timeZones} />
-      </SettingsSection>
-      <SettingsSection id={PRIORITIZE_ID} heading={t("priorities.heading")}>
-        <PrioritizeSwitch isOn={isPrioritizeOn} />
       </SettingsSection>
       <SettingsSection id={ANALYTICS_ID} heading={t("analytics.heading")}>
         <AnalyticsSettings isOn={analytics.isAnalyticsOn} isAdmin={analytics.isAdmin} />

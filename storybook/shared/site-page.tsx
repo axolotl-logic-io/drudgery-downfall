@@ -29,7 +29,7 @@ function signedInPage(
   return pageWith(
     <PageHeader
       gold={gold}
-      panel={<SitePanel links={<SiteLinks signedIn={true} isPrioritizeOn={true} />} />}
+      panel={<SitePanel links={<SiteLinks signedIn={true} />} />}
       showTimerPanel={showTimerPanel}
       trail={trail}
     />,

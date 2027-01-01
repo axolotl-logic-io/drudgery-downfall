@@ -120,7 +120,6 @@
     "sounds": "Sound effects from <fantasy>Fantasy Sound Effects</fantasy> by ivy, <utility>UI Utility Pack Vol 1</utility> by JC Sounds and <packsmithy>Packsmithy SFX sampler</packsmithy> by Packsmithy (packsmithy.com), licensed under the <license>Creative Commons Attribution 4.0 International License</license>.",
     "fonts": "Set in the fonts <cormorant>Cormorant Garamond</cormorant>, <fell>IM Fell English</fell>, <jetbrains>JetBrains Mono</jetbrains> and <sourceSerif>Source Serif 4</sourceSerif>, licensed under the <license>SIL Open Font License 1.1</license>.",
     "art": "Monster art by Cathelineau, Lorc and Delapouite, from <source>game-icons.net</source>, licensed under the <license>Creative Commons Attribution 3.0 Unported License</license>.",
-    "ratings": "Priority ratings follow the Glicko-2 rating system of <lichess>Lichess</lichess>, as in its open source library <scalachess>scalachess</scalachess>.",
     "drawings": {
       "cathelineau": "Cathelineau drew <badGnome>Bad Gnome</badGnome>.",
       "lorc": "Lorc drew <gluttonousSmile>Gluttonous Smile</gluttonousSmile>, <ifrit>Ifrit</ifrit>, <daemonSkull>Daemon Skull</daemonSkull>, <minotaur>Minotaur</minotaur>, <cyclops>Cyclops</cyclops> and <hydra>Hydra</hydra>.",
@@ -885,31 +884,6 @@
       "no-effect": "That potion wouldn’t help right now.",
       "unavailable": "That fighter isn’t in your fight anymore."
     }
-  },
-  "priorities": {
-    "heading": "Prioritize",
-    "question": "Would A win over B if you could only do one?",
-    "first": "A",
-    "second": "B",
-    "versus": "vs",
-    "resultLabel": "Result for A",
-    "results": {
-      "win": "Win",
-      "draw": "Draw",
-      "loss": "Loss"
-    },
-    "settled": "You’ve compared your tasks",
-    "settledDetail": "When you add more, they’ll show up here.",
-    "rankingHeading": "Your tasks by rating",
-    "rankingDetail": "A task’s rating goes up when you choose it over another, and down when you choose the other. Volatility goes up when your answers about a task are surprising.",
-    "rankingEmpty": "You have no unfinished tasks to rank.",
-    "rating": "Rating",
-    "volatility": "Volatility",
-    "switchLabel": "Enable prioritization (experimental)",
-    "switchHint": "This adds a Prioritize page, where you compare two tasks at a time and see them all ranked by your answers. If you turn this off, your answers stay saved.",
-    "switchFailed": "Your choice couldn’t be saved, so nothing changed. Try again.",
-    "failed": "The result couldn’t be saved. Try again.",
-    "unavailable": "Those can’t be compared anymore. One may have been removed."
   },
   "problems": {
     "errorHeading": "Something went wrong",

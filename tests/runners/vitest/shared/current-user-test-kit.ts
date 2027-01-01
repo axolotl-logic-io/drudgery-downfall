@@ -9,7 +9,6 @@ const SIGNED_IN_USER: User = {
   name: undefined,
   accountState: "signed_up",
   timeZone: "UTC",
-  isPrioritizeOn: false,
 };
 
 const SIGNED_OUT_REDIRECT = "NEXT_REDIRECT to the sign-in page";

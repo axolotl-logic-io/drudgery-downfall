@@ -12,7 +12,6 @@ const meta = preview.meta({
     name: "Marlow",
     timeZone: "America/New_York",
     timeZones: timeZoneChoices(),
-    isPrioritizeOn: false,
     analytics: { isAnalyticsOn: true, isAdmin: false },
   },
 });

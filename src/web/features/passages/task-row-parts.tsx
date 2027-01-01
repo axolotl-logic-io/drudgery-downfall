@@ -47,21 +47,19 @@ function TaskTitle({
   task,
   href,
   match = "",
-  variant = "item",
   className,
 }: {
   readonly task: Task;
   /** The item's own page. */
   readonly href: Route;
   readonly match?: string;
-  readonly variant?: "item" | "title";
   readonly className?: string;
 }): JSX.Element {
   return (
     <Link
       href={href}
       {...buttonAppearance({
-        variant,
+        variant: "item",
         className: mergeClasses("min-w-0 whitespace-pre-wrap", className),
       })}
       data-completed={isDone(task)}

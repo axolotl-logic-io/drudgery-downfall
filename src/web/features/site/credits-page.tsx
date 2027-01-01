@@ -61,12 +61,6 @@ function CreditsPage(): JSX.Element {
             metroid: sourceLink("https://game-icons.net/1x1/delapouite/metroid.html"),
           })}
         </p>
-        <p>
-          {t.rich("credits.ratings", {
-            lichess: sourceLink("https://lichess.org"),
-            scalachess: sourceLink("https://github.com/lichess-org/scalachess"),
-          })}
-        </p>
       </Stack>
     </Panel>
   );

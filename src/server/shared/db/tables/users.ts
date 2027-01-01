@@ -24,7 +24,6 @@ const users = snakeCase.table(
     isAdmin: boolean().notNull().default(false),
     isTestAccount: boolean().notNull().default(false),
     isAnalyticsOn: boolean().notNull().default(true),
-    isPrioritizeOn: boolean().notNull().default(false),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [

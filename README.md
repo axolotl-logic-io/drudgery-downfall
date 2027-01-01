@@ -90,10 +90,6 @@ src/
       shared/       code that no feature owns
       main.ts
       program.ts    the list of every command
-    drudgery-simulation/
-      features/     each feature's simulations
-      main.ts
-      program.ts    the list of every command
 
   web/              components and hooks, for the browser
     base/           components and hooks that know nothing about the app
@@ -241,50 +237,19 @@ These keys work in the dashboard:
 
 The overview charts have one bar for each day, or for each week in the 90-day range. Days and weeks start at midnight UTC.
 
-### Simulate the rules
-
-The `drudgery-simulation` command tries out the game's rules on simulated people. It needs no account, and doesn't use the site or a database.
-
-To install it, run this in the main checkout:
-
-```sh
-ln -s "$PWD/src/cli/drudgery-simulation/main.ts" ~/.local/bin/drudgery-simulation
-```
-
-To run it without installing it, use `npx drudgery-simulation`.
-
-To simulate Prioritize, run:
-
-```sh
-drudgery-simulation prioritize
-```
-
-For lists of 5 to 80 tasks, it simulates 1,000 people who answer until Prioritize has no more questions. They sometimes give inconsistent answers. The first table shows how many comparisons they needed, and how close the ranking came to their real preferences. The second table compares the rating settings with those of [Lichess](https://lichess.org), a chess site.
-
-To print the numbers as JSON, add `--json`.
-
-To add a simulation, list its command in `src/cli/drudgery-simulation/features/<feature>/commands.ts`, and add that list to `src/cli/drudgery-simulation/program.ts`.
-
 ## Manage the deployed site
 
 The `drudgery-ops` command changes accounts and stored keys in a deployed environment. It needs access to the site's Vercel project. To see its commands, run `npx drudgery-ops help`.
 
-To add a command, list it in `src/cli/drudgery-ops/features/<feature>/commands.ts`, and add that list to `src/cli/drudgery-ops/program.ts`.
-
-### Turn on Prioritize for an account
-
-Prioritize adds a page where a person compares two tasks at a time and sees their unfinished tasks ranked by the answers. It changes the order of nothing else. It is behind a feature flag, `is_prioritize_on` in the `users` table, which is off for every new account. While it is off, the account has no **Prioritize** link or page.
-
-Each person can turn it on or off for themselves in **Settings**, under **Prioritize**. To turn it on for someone else's account, run:
+Before you use it with an environment, save that environment's settings on your computer:
 
 ```sh
 npx drudgery-ops env pull ENVIRONMENT
-npx drudgery-ops accounts prioritize ENVIRONMENT EMAIL
 ```
 
-The first command saves the environment's settings on your computer, outside the checkout. You need it only once for each environment, or after a setting changes. `ENVIRONMENT` is `production`, `preview`, or `development`, and `EMAIL` is the account's address. To turn it off again, add `--off`. The ratings stay saved. To see the change on a page that is already open, reload it.
+`ENVIRONMENT` is `production`, `preview`, or `development`. The settings are saved outside the checkout. Run this once for each environment, and again after a setting changes.
 
-To see how many comparisons it needs, and how good its ranking is, [simulate it](#simulate-the-rules).
+To add a command, list it in `src/cli/drudgery-ops/features/<feature>/commands.ts`, and add that list to `src/cli/drudgery-ops/program.ts`.
 
 ## Edit the text
 

@@ -1,0 +1,4 @@
+-- The site no longer uses the objects below, but the build that is live while
+-- this runs still names them, so they stay. A later release must drop:
+--   the table priority_matches
+--   users.is_prioritize_on

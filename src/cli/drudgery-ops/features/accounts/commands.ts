@@ -9,7 +9,6 @@ import {
 import {
   type AccountFlag,
   ADMIN_FLAG,
-  PRIORITIZE_FLAG,
   setFlag,
   TEST_FLAG,
 } from "@/cli/drudgery-ops/features/accounts/account-flags.ts";
@@ -57,12 +56,6 @@ const ACCOUNT_COMMANDS: readonly Command[] = [
         word: "test",
         describe: "Mark a test account, so that reports and totals leave it out",
         off: "Count the account again",
-      }),
-      flagCommand(PRIORITIZE_FLAG, {
-        word: "prioritize",
-        describe:
-          "Turn on Prioritize for an account. People can also do this for themselves in Settings",
-        off: "Turn Prioritize off again",
       }),
       command({
         command: "delete-tracking <ENVIRONMENT> <EMAIL>",

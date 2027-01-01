@@ -35,7 +35,7 @@ describe("the signed-in user", () => {
     await expectRedirect(() => requireUser(), SIGN_IN_PATH);
   });
 
-  test("has the name, account state, time zone and Prioritize flag of their row", async () => {
+  test("has the name, account state and time zone of their row", async () => {
     const user = await testUser();
     await signIn(user);
 
@@ -45,14 +45,12 @@ describe("the signed-in user", () => {
       name: undefined,
       accountState: "signed_up",
       timeZone: "UTC",
-      isPrioritizeOn: false,
     });
 
     const changed = {
       name: "Mabel",
       accountState: "invited",
       timeZone: "America/Los_Angeles",
-      isPrioritizeOn: true,
     } as const;
     await getDb().update(users).set(changed).where(eq(users.id, user.id));
 
@@ -103,7 +101,7 @@ describe("the signed-in user", () => {
     await expect(currentUser()).resolves.toBeUndefined();
   });
 
-  test.for([{ accountState: "invited" }, { timeZone: "Asia/Tokyo" }, { isPrioritizeOn: true }])(
+  test.for([{ accountState: "invited" }, { timeZone: "Asia/Tokyo" }])(
     "cannot set %o through Better Auth",
     async (fields) => {
       const user = await testUser();

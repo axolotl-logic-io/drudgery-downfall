@@ -1,0 +1,143 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "34ba4fe2-e3be-4bad-b5ec-bb171ae02adb",
+  "prevIds": [
+    "5649bd98-04e9-464d-a750-d06ae59119af"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "priority_matches"
+      ],
+      "writes": [
+        "s|tbl|public.priority_matches",
+        "n|tbl|public.priority_matches",
+        "e|tbl|public.priority_matches",
+        "n|rel|public.priority_matches",
+        "n|type|public.priority_matches"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "is_prioritize_on"
+      ],
+      "writes": [
+        "s|col|public.users.is_prioritize_on",
+        "n|col|public.users.is_prioritize_on",
+        "e|col|public.users.is_prioritize_on"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"priority_matches\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"priority_matches\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"priority_matches\",\"user_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"priority_matches\",\"item_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"priority_matches\",\"opponent_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"priority_matches\",\"score\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"priority_matches\",\"rating\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"priority_matches\",\"deviation\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"priority_matches\",\"volatility\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"users\",\"is_prioritize_on\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"priority_matches_user_id_item_id_id_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"priority_matches\",\"priority_matches_user_id_users_id_fk\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"priority_matches\",\"priority_matches_pkey\"]"
+    },
+    {
+      "op": "alter",
+      "key": "uniques\u0000[\"public\",\"essay_outline_nodes\",\"essay_outline_nodes_essay_id_id_unique\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "uniques\u0000[\"public\",\"passage_changes\",\"passage_changes_passage_id_version_unique\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "uniques\u0000[\"public\",\"page_speeds\",\"page_speeds_user_id_page_load_id_metric_unique\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "uniques\u0000[\"public\",\"usage_totals\",\"usage_totals_period_starts_on_kind_name_outcome_unique\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "uniques\u0000[\"public\",\"goal_pins\",\"goal_pins_user_id_goal_id_unique\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "uniques\u0000[\"public\",\"passages\",\"passages_goal_id_id_unique\"]",
+      "set": {
+        "nameExplicit": true
+      }
+    }
+  ]
+}

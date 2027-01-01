@@ -15,7 +15,6 @@ const ROUTE_PATTERNS = [
   "/goals/new",
   "/login",
   "/login/link",
-  "/priorities",
   "/review",
   "/s/[code]",
   "/settings",

@@ -87,11 +87,7 @@ function publicBreadcrumbs(t: Translate, path: readonly string[]): readonly Head
   return path[0] === "timer" ? [timer] : [];
 }
 
-function sectionBreadcrumbs(
-  t: Translate,
-  section: string,
-  isPrioritizeOn: boolean,
-): readonly HeaderBreadcrumb[] {
+function sectionBreadcrumbs(t: Translate, section: string): readonly HeaderBreadcrumb[] {
   const { home, goals, fight, timer, credits } = siteBreadcrumbs(t);
   switch (section) {
     case GOALS_SEGMENT:
@@ -105,8 +101,6 @@ function sectionBreadcrumbs(
       return [home, { label: fight.label }];
     case "store":
       return [home, { label: t("store.heading") }];
-    case "priorities":
-      return isPrioritizeOn ? [home, { label: t("priorities.heading") }] : [];
     case "settings":
       return [{ label: t("settings.heading") }];
     case "credits":
@@ -117,7 +111,7 @@ function sectionBreadcrumbs(
 }
 
 async function headerBreadcrumbs(
-  user: Pick<User, "id" | "isPrioritizeOn">,
+  user: Pick<User, "id">,
   path: readonly string[],
   query: SearchParameters = {},
 ): Promise<HeaderTrail> {
@@ -148,7 +142,7 @@ async function headerBreadcrumbs(
   if (id !== undefined && !SHARED_TRAIL_SECTIONS.has(section)) {
     return { breadcrumbs: [] };
   }
-  return { breadcrumbs: sectionBreadcrumbs(t, section, user.isPrioritizeOn) };
+  return { breadcrumbs: sectionBreadcrumbs(t, section) };
 }
 
 function moveDestinations(moveGoals: readonly MoveGoal[], goalId: GoalId): MoveDestination[] {

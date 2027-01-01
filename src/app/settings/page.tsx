@@ -17,7 +17,6 @@ export default async function Page(): Promise<JSX.Element> {
       name={user.name}
       timeZone={currentTimeZone(user.timeZone)}
       timeZones={timeZoneChoices()}
-      isPrioritizeOn={user.isPrioritizeOn}
       analytics={await readAnalyticsSettings(user.id)}
     />
   );

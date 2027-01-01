@@ -49,7 +49,7 @@ function runAndAnswerYes(...args: readonly string[]): Promise<Run> {
 
 async function flags(): Promise<unknown> {
   const { rows } = await pool.query(
-    'select is_admin as "isAdmin", is_test_account as "isTest", is_prioritize_on as "isPrioritizeOn" from users where id = $1',
+    'select is_admin as "isAdmin", is_test_account as "isTest" from users where id = $1',
     [account],
   );
   return z.array(z.unknown()).parse(rows).at(0);
@@ -97,7 +97,6 @@ describe("drudgery-ops accounts", () => {
     await expect(flags()).resolves.toStrictEqual({
       isAdmin: false,
       isTest: true,
-      isPrioritizeOn: false,
     });
 
     const again = await run("test", "preview", EMAIL);
@@ -111,7 +110,6 @@ describe("drudgery-ops accounts", () => {
     await expect(flags()).resolves.toStrictEqual({
       isAdmin: false,
       isTest: false,
-      isPrioritizeOn: false,
     });
   });
 
@@ -122,7 +120,6 @@ describe("drudgery-ops accounts", () => {
     await expect(flags()).resolves.toStrictEqual({
       isAdmin: true,
       isTest: false,
-      isPrioritizeOn: false,
     });
 
     await run("admin", "preview", EMAIL, "--off");
@@ -130,27 +127,6 @@ describe("drudgery-ops accounts", () => {
     await expect(flags()).resolves.toStrictEqual({
       isAdmin: false,
       isTest: false,
-      isPrioritizeOn: false,
-    });
-  });
-
-  test("turn Prioritize on and off for one account", async () => {
-    const on = await run("prioritize", "preview", EMAIL);
-
-    expect(on).toMatchObject({ status: 0, stderr: "Environment: preview\n" });
-    expect(on.stdout).toContain("Saved: the account now has Prioritize on.");
-    await expect(flags()).resolves.toStrictEqual({
-      isAdmin: false,
-      isTest: false,
-      isPrioritizeOn: true,
-    });
-
-    await run("prioritize", "preview", EMAIL, "--off");
-
-    await expect(flags()).resolves.toStrictEqual({
-      isAdmin: false,
-      isTest: false,
-      isPrioritizeOn: false,
     });
   });
 

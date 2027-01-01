@@ -12,7 +12,6 @@ const USER_ROW = z.object({
     .transform((name) => name ?? undefined),
   accountState: z.enum(users.accountState.enumValues),
   timeZone: z.string(),
-  isPrioritizeOn: z.boolean(),
 });
 
 function toUser(row: unknown): User | undefined {
