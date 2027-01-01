@@ -345,7 +345,7 @@
   },
   "fights": {
     "resultHeading": "Fight result",
-    "badlands": "Badlands",
+    "heading": "Fight",
     "healAction": "Go to the store",
     "choose": "Fight a monster",
     "fight": "Fight",
@@ -613,9 +613,9 @@
         "shows": "Your health, and your circle of experience"
       },
       "fight": {
-        "name": "Badlands fight",
+        "name": "Fight",
         "type": "Fight",
-        "shows": "Your Badlands fight, or how the last one ended"
+        "shows": "Your fight, or how the last one ended"
       },
       "recurring": {
         "name": "Recurring tasks",
@@ -929,15 +929,13 @@
     "youLabel": "You"
   },
   "skirmish": {
-    "heading": "Fight",
     "startHeading": "Start a fight",
     "factsLabel": "How a fight works",
     "start": "Start fight",
     "startFailed": "The fight couldn’t be started. Try again.",
     "chooseMonster": "Choose another monster",
     "return": "Return to fight",
-    "nicknameLabel": "Nickname",
-    "nicknameProblem": "{problem, select, multiLine {Keep the nickname on one line.} tooLong {Use a shorter nickname, of at most {max, number} characters.} other {{purpose, select, start {Enter a nickname to start.} other {Enter a nickname to join.}}}}",
+    "unnamed": "Fighter",
     "joinWithCode": "Join with a code",
     "joinWithCodeHint": "If you have an invite link, open it instead.",
     "codeLabel": "Join code",
@@ -991,9 +989,9 @@
         "text": "You use the same health and potions as in the rest of the app."
       },
       "privacy": {
-        "title": "Others see your nickname and health",
-        "live": "Your tasks stay private. Your nickname can appear on a live stream.",
-        "correspondence": "They also see the damage you take at midnight. Your tasks stay private. Your nickname can appear on a live stream."
+        "title": "Others see your name and health",
+        "live": "Your tasks stay private. Your name can appear on a live stream.",
+        "correspondence": "They also see the damage you take at midnight. Your tasks stay private. Your name can appear on a live stream."
       },
       "midnight": {
         "title": "The {monster} attacks at midnight",
@@ -1125,7 +1123,6 @@
       "fled": "You fled from the {monster}",
       "fledText": "The other fighters carry on without you. You can join again with the invite link or the code.",
       "removed": "The host removed you from this fight.",
-      "badlands": "Go to Badlands",
       "undoFlee": "Undo",
       "defeated": "The {monster} defeated its last fighter."
     },

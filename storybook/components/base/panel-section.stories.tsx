@@ -13,8 +13,8 @@ export const Sections = meta.story({
         <a className="block min-h-target px-3 py-2" href="/grimoires">
           Grimoires
         </a>
-        <a className="block min-h-target px-3 py-2" href="/badlands">
-          Badlands
+        <a className="block min-h-target px-3 py-2" href="/fight">
+          Fight
         </a>
       </PanelRows>
       <PanelRule />

@@ -23,7 +23,7 @@ function potionText({ t, own }: Reading, line: LineOf<"potion">): string {
   return t(potion === "healing" ? "skirmish.log.healed" : "skirmish.log.resurrected", {
     fighter,
     target: on.id === own ? "you" : "other",
-    name: on.nickname,
+    name: on.name,
     restored,
   });
 }
@@ -66,7 +66,7 @@ function battleLogText(reading: Reading, line: BattleLogLine): string {
       const attacked = t("skirmish.log.midnight", {
         monster: name,
         target: fighter.id === own ? "you" : "other",
-        name: fighter.nickname,
+        name: fighter.name,
         damage,
       });
       return died

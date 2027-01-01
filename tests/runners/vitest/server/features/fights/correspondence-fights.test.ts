@@ -27,7 +27,7 @@ import { addDays, startOfDate } from "@/shared/local-date.ts";
 
 const DAILY: Cadence = "daily";
 
-describe("a fight in the Badlands", () => {
+describe("a correspondence fight", () => {
   test("starting, fleeing and undoing a fight expire the activity read", async () => {
     const { owner } = await missedMorning();
     function read(): Promise<Activity> {
@@ -82,7 +82,7 @@ describe("a fight in the Badlands", () => {
   });
 });
 
-describe("word damage in the Badlands", () => {
+describe("word damage in a correspondence fight", () => {
   test("counts only words that raise the grimoire day's high", async () => {
     const { owner, grimoire } = await fixedMorning();
     const monster = sampleMonster("troglodyte");

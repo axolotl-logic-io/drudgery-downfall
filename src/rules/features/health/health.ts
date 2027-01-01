@@ -23,7 +23,7 @@ import {
   skirmishPart,
 } from "@/rules/features/health/skirmish-run.ts";
 
-function badlandsFightWorkOf(facts: ActivityFacts): DamageKinds {
+function fightWorkOf(facts: ActivityFacts): DamageKinds {
   const tasks = activeTasks(facts.tasks);
   return {
     recurring: tasks.filter(({ cadence }) => cadence !== undefined).length,
@@ -100,7 +100,7 @@ function replayActivity(
         deaths.map((at) => ({ skirmishId, at })),
       ),
       skirmishWounds: skirmishes.flatMap(({ wounds }) => wounds),
-      badlandsFightWork: badlandsFightWorkOf(facts),
+      fightWork: fightWorkOf(facts),
       feedback: {
         experience: experience.experience,
         checkOffs: experience.counts["checking-off"],

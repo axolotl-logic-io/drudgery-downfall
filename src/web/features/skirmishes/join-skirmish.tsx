@@ -13,7 +13,7 @@ import { buttonAppearance } from "@/web/base/button-appearance.ts";
 import { Notice } from "@/web/base/form-message.tsx";
 import { attackRules } from "@/web/features/fights/attack-rules.ts";
 import { NoHealthNotice } from "@/web/features/fights/no-health-notice.tsx";
-import { NicknameForm } from "@/web/features/skirmishes/nickname-form.tsx";
+import { EnterFightForm } from "@/web/features/skirmishes/enter-fight-form.tsx";
 import type { SkirmishFact } from "@/web/features/skirmishes/skirmish-facts.tsx";
 import { SkirmishPoster } from "@/web/features/skirmishes/skirmish-poster.tsx";
 import { useOwnSkirmish, useSkirmishRound } from "@/web/features/skirmishes/use-live-skirmish.ts";
@@ -48,9 +48,9 @@ function JoinForm({
   return (
     <>
       {entry.needsHealing && <NoHealthNotice />}
-      <NicknameForm
+      <EnterFightForm
         failed={t("skirmish.joinFailed")}
-        send={(nickname) => joinSkirmishAction({ code, nickname })}
+        send={() => joinSkirmishAction({ code })}
         submitLabel={t("skirmish.join")}
       />
     </>
@@ -135,7 +135,7 @@ function JoinSkirmish({
       heading={
         host === undefined
           ? t("skirmish.joinHeading")
-          : t("skirmish.invitedBy", { host: host.nickname })
+          : t("skirmish.invitedBy", { host: host.name })
       }
       facts={joinFacts(t, view)}
     >

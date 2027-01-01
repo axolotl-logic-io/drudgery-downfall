@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 import { changeSkirmishAction } from "@/actions/features/skirmishes/skirmish-actions.ts";
 import { MAX_HEALTH } from "@/data/features/health/health.ts";
 import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { Translate } from "@/i18n/translate.ts";
-import { BADLANDS_PATH } from "@/shared/constants/routes.ts";
+import { FIGHT_PATH } from "@/shared/constants/routes.ts";
 import type { SkirmishView, SkirmishViewer } from "@/shared/features/skirmishes/skirmish-view.ts";
 import { Button } from "@/web/base/button.tsx";
 import { buttonAppearance } from "@/web/base/button-appearance.ts";
@@ -30,7 +30,7 @@ interface SkirmishEndProps {
 function endingOf(t: Translate, props: SkirmishEndProps): Ending {
   const { view, own } = props;
   if (own?.viewer.standing === "removed") {
-    return { heading: t("skirmish.heading"), text: t("skirmish.ended.removed") };
+    return { heading: t("fights.heading"), text: t("skirmish.ended.removed") };
   }
   if (view.outcome === undefined) {
     return {
@@ -107,41 +107,58 @@ function canUndoFlee(
 }
 
 /** Says how a skirmish ended, or that it goes on without the reader. */
-function SkirmishEnd(props: SkirmishEndProps): JSX.Element {
+function SkirmishEndCard({
+  children,
+  ...props
+}: SkirmishEndProps & {
+  /** Where the reader can go from here. */
+  readonly children?: ReactNode;
+}): JSX.Element {
   const t = useTranslations();
   const { view, own } = props;
   const { monster } = view;
   const { heading, text } = endingOf(t, props);
   return (
+    <Card
+      aria-labelledby="skirmish-end"
+      className="mx-auto flex w-full max-w-3xl overflow-hidden max-sm:flex-col"
+    >
+      <div className={mergeClasses("grid shrink-0 place-items-center p-6", MONSTER_INK)}>
+        <div className="size-28 sm:size-40">
+          <MonsterArt monster={monster} />
+        </div>
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:p-7">
+        <Heading className="text-primary" id="skirmish-end" size="page">
+          {heading}
+        </Heading>
+        <p>{text}</p>
+        <EndFacts {...props} />
+        <div className="flex flex-wrap gap-2 empty:hidden">
+          {children}
+          {own !== undefined && canUndoFlee(view, own.viewer) && (
+            <UndoFlee skirmish={own.viewer.skirmish} />
+          )}
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+/** The page of a skirmish that is over, at least for the reader. */
+function SkirmishEnd(props: SkirmishEndProps): JSX.Element {
+  const t = useTranslations();
+  return (
     <PageWorkspace>
-      <Card
-        aria-labelledby="skirmish-end"
-        className="mx-auto flex w-full max-w-3xl overflow-hidden max-sm:flex-col"
-      >
-        <div className={mergeClasses("grid shrink-0 place-items-center p-6", MONSTER_INK)}>
-          <div className="size-28 sm:size-40">
-            <MonsterArt monster={monster} />
-          </div>
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:p-7">
-          <Heading className="text-primary" id="skirmish-end" size="page">
-            {heading}
-          </Heading>
-          <p>{text}</p>
-          <EndFacts {...props} />
-          <div className="flex flex-wrap gap-2">
-            <Link href={BADLANDS_PATH} {...buttonAppearance({})}>
-              {t("skirmish.ended.badlands")}
-            </Link>
-            {own !== undefined && canUndoFlee(view, own.viewer) && (
-              <UndoFlee skirmish={own.viewer.skirmish} />
-            )}
-          </div>
-        </div>
-      </Card>
+      <SkirmishEndCard {...props}>
+        <Link href={FIGHT_PATH} {...buttonAppearance({})}>
+          {t("fights.choose")}
+        </Link>
+      </SkirmishEndCard>
       <MonsterArtCredit />
     </PageWorkspace>
   );
 }
 
-export { SkirmishEnd };
+export type { SkirmishEndProps };
+export { SkirmishEnd, SkirmishEndCard };

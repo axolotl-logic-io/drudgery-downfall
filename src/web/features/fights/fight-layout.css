@@ -14,7 +14,7 @@
   --spacing-fight-card-narrow: 13.75rem;
   --spacing-fight-illustration: clamp(4rem, 20cqi, 7.25rem);
   --breakpoint-fight-feedback: 22.5rem;
-  --grid-template-columns-badlands-monsters: repeat(
+  --grid-template-columns-fight-monsters: repeat(
     auto-fill,
     minmax(min(100%, max(20rem, 34%)), 1fr)
   );

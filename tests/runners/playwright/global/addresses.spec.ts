@@ -22,6 +22,12 @@ test.describe("the site's addresses", () => {
     const library = await request.get("/library?q=fox", { maxRedirects: 0 });
     expect(library.status()).toBe(HTTP_STATUS.permanentRedirect);
     expect(library.headers()).toHaveProperty("location", "/grimoires?q=fox");
+
+    const [badlands, monsters] = await Promise.all(
+      ["/badlands", "/badlands/live"].map((path) => request.get(path, { maxRedirects: 0 })),
+    );
+    expect(badlands?.headers()).toHaveProperty("location", "/fight");
+    expect(monsters?.headers()).toHaveProperty("location", "/fight/live");
   });
 
   test("an unknown address answers 404, with the site's header and panel", async ({

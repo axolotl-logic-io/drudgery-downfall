@@ -34,7 +34,6 @@ import { SKIRMISH_CODE_CHARACTERS, SKIRMISH_CODE_LENGTH } from "@/shared/constan
 
 interface NewSkirmish {
   readonly monster: MonsterId;
-  readonly nickname: string;
   /** The timer of a live fight. A correspondence fight has none. */
   readonly timer: TimerDurations | undefined;
 }
@@ -109,7 +108,7 @@ function fighterRefusal({ skirmish, health }: ReplayRead["activity"]): FighterRe
 
 function startSkirmish(
   user: UserId,
-  { monster: monsterId, nickname, timer }: NewSkirmish,
+  { monster: monsterId, timer }: NewSkirmish,
 ): Promise<StartResult> {
   return saveSkirmish("startSkirmish", user, async (tx, accounts): Promise<StartResult> => {
     await lockAccounts(tx, [user]);
@@ -118,7 +117,7 @@ function startSkirmish(
     if (
       monster === undefined ||
       monster.circle > activity.experience.circle ||
-      !canHit(monster, activity.badlandsFightWork)
+      !canHit(monster, activity.fightWork)
     ) {
       return { kind: "unavailable" };
     }
@@ -144,15 +143,12 @@ function startSkirmish(
     await tx
       .with(skirmish)
       .insert(skirmishFighters)
-      .values({ skirmishId: id, userId: user, nickname, joinedAt: now });
+      .values({ skirmishId: id, userId: user, joinedAt: now });
     return { kind: "saved", code };
   });
 }
 
-function joinSkirmish(
-  user: UserId,
-  { code, nickname }: { readonly code: SkirmishCode; readonly nickname: string },
-): Promise<WriteResult<JoinRefusal>> {
+function joinSkirmish(user: UserId, code: SkirmishCode): Promise<WriteResult<JoinRefusal>> {
   return saveSkirmish(
     "joinSkirmish",
     user,
@@ -184,7 +180,7 @@ function joinSkirmish(
       }
       await tx
         .insert(skirmishFighters)
-        .values({ skirmishId: record.id, userId: user, nickname, joinedAt: now });
+        .values({ skirmishId: record.id, userId: user, joinedAt: now });
       return { kind: "saved" };
     },
   );

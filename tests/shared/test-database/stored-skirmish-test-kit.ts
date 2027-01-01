@@ -16,11 +16,9 @@ async function seedSkirmish(
   host: User,
   {
     guests = [],
-    nickname = "Dipper",
     grimoire,
   }: {
     readonly guests?: readonly User[];
-    readonly nickname?: string;
     readonly grimoire?: string;
   } = {},
 ): Promise<SkirmishCode> {
@@ -37,13 +35,12 @@ async function seedSkirmish(
   await data.task(await data.grimoire(grimoire), "Stretch", "daily");
   const started = await startSkirmish(host.id, {
     monster: MINOTAUR.id,
-    nickname,
     timer: DURATIONS,
   });
   requireTestCondition(started.kind === "saved", "The skirmish did not start");
   const { code } = started;
   for (const guest of guests) {
-    const joined = await joinSkirmish(guest.id, { code, nickname });
+    const joined = await joinSkirmish(guest.id, code);
     requireTestCondition(joined.kind === "saved", "The guest did not join");
   }
   return code;

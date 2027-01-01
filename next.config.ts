@@ -26,7 +26,10 @@ const nextConfig: NextConfig = {
     ]);
   },
   redirects(): ReturnType<NonNullable<NextConfig["redirects"]>> {
-    return Promise.resolve([{ source: "/library", destination: "/grimoires", permanent: true }]);
+    return Promise.resolve([
+      { source: "/library", destination: "/grimoires", permanent: true },
+      { source: "/badlands/:path*", destination: "/fight/:path*", permanent: true },
+    ]);
   },
   cacheComponents: true,
   partialPrefetching: false,

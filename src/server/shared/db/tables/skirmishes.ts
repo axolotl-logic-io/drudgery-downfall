@@ -14,7 +14,7 @@ import {
 import type { FighterId, SkirmishCode, SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { isOneLine } from "@/server/shared/db/one-line.ts";
-import { NICKNAME_MAX, SKIRMISH_OUTCOMES } from "@/shared/constants/skirmishes.ts";
+import { SKIRMISH_OUTCOMES } from "@/shared/constants/skirmishes.ts";
 import { users } from "./users.ts";
 
 // The database doesn't check monster or outcome, so an older build can run
@@ -44,6 +44,10 @@ const skirmishes = pgTable(
   ],
 );
 
+// The site no longer uses nicknames, but the build that is live during a release
+// still reads the column. A later release must drop it, with its default.
+const NICKNAME_MAX = 24;
+
 // Someone who leaves and joins again gets a second row.
 const skirmishFighters = pgTable(
   "skirmish_fighters",
@@ -57,7 +61,7 @@ const skirmishFighters = pgTable(
       .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    nickname: text("nickname").notNull(),
+    nickname: text("nickname").notNull().default("Fighter"),
     joinedAt: timestamp("joined_at", { withTimezone: true }).notNull(),
     leftAt: timestamp("left_at", { withTimezone: true }),
     isRemoved: boolean("is_removed").notNull().default(false),

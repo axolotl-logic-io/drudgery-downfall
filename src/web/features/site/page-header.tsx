@@ -15,7 +15,7 @@ import { HeaderGold } from "@/web/features/site/header-gold.tsx";
 import { HeaderPanelControl } from "@/web/features/site/header-panel-control.tsx";
 import { PageChangeBand } from "@/web/features/site/page-change-band.tsx";
 import {
-  BADLANDS_PLACE,
+  FIGHT_PLACE,
   GRIMOIRES_PLACE,
   STORE_PLACE,
   TIMER_PLACE,
@@ -31,7 +31,7 @@ interface PanelPage {
     | "grimoiresPage.name"
     | "priorities.heading"
     | "timer.heading"
-    | "fights.badlands"
+    | "fights.heading"
     | "store.heading"
     | "settings.heading"
     | "login.signUpLink"
@@ -43,7 +43,7 @@ const PLACES: readonly PanelPage[] = [
   { href: HOME_PATH, label: "home.heading", opens: "signed-in" },
   { ...GRIMOIRES_PLACE, opens: "signed-in" },
   { ...TIMER_PLACE, opens: "anyone" },
-  { ...BADLANDS_PLACE, opens: "signed-in" },
+  { ...FIGHT_PLACE, opens: "signed-in" },
   { ...STORE_PLACE, opens: "signed-in" },
   {
     href: PRIORITIES_PATH,

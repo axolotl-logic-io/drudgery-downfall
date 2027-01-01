@@ -84,9 +84,9 @@ function FightersInNeed({ view }: { readonly view: SkirmishView }): JSX.Element 
     <StreamSection>
       <h2 className="font-heading font-semibold text-primary">{t("skirmish.stream.needsHelp")}</h2>
       <ul>
-        {inNeed.map(({ id, nickname, health }) => (
+        {inNeed.map(({ id, name, health }) => (
           <li className="flex justify-between gap-4" key={id}>
-            <strong className="min-w-0 truncate font-semibold">{nickname}</strong>
+            <strong className="min-w-0 truncate font-semibold">{name}</strong>
             <span className={mergeClasses("shrink-0", health > 0 ? "text-health" : "text-muted")}>
               {health > 0 ? t("skirmish.healthLeft", { health }) : t("skirmish.dead")}
             </span>

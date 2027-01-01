@@ -101,6 +101,31 @@ describe("header breadcrumbs", () => {
     );
   });
 
+  test("a fight has one trail, whether or not it has started", async () => {
+    const fight = { label: t("fights.heading") };
+
+    await expect(
+      Promise.all([["fight"], ["s", "7KQ4MX"]].map((path) => trailAt(path))),
+    ).resolves.toStrictEqual([
+      [HOME, fight],
+      [HOME, fight],
+    ]);
+    expect(publicBreadcrumbs(t, ["s", "7KQ4MX"])).toStrictEqual([fight]);
+  });
+
+  test("the steps to a new fight sit under Fight", async () => {
+    const fight = { label: t("fights.heading"), href: "/fight" };
+    const live = { label: t("fights.modes.live.name") };
+
+    await expect(trailAt(["fight", "live"])).resolves.toStrictEqual([HOME, fight, live]);
+    await expect(trailAt(["fight", "live", "gnome"])).resolves.toStrictEqual([
+      HOME,
+      fight,
+      { ...live, href: "/fight/live" },
+      { label: t("skirmish.startHeading") },
+    ]);
+  });
+
   test("a signed-out visitor gets the Credits' trail", () => {
     expect(publicBreadcrumbs(t, ["credits"])).toStrictEqual([{ label: t("credits.heading") }]);
   });

@@ -8,8 +8,6 @@ const GUESTS = 30;
 test("many people can join a skirmish at the same time", async () => {
   const code = await seedSkirmish(await testUser());
   const guests = await Array.fromAsync({ length: GUESTS }, () => testUser());
-  const joined = await Promise.all(
-    guests.map(({ id }, index) => joinSkirmish(id, { code, nickname: `Mabel ${index}` })),
-  );
+  const joined = await Promise.all(guests.map(({ id }) => joinSkirmish(id, code)));
   expect(joined).toStrictEqual(guests.map(() => ({ kind: "saved" })));
 });

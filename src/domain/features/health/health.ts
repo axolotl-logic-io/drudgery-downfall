@@ -145,7 +145,7 @@ interface Activity {
   readonly skirmish: SkirmishPart | undefined;
   readonly skirmishDeaths: readonly SkirmishDeath[];
   readonly skirmishWounds: readonly SkirmishWound[];
-  readonly badlandsFightWork: DamageKinds;
+  readonly fightWork: DamageKinds;
   readonly health: number;
   readonly gold: number;
   readonly potions: PotionCounts;

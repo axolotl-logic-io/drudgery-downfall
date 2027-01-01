@@ -2,35 +2,31 @@
 
 import { RedirectType, redirect } from "next/navigation";
 import { z } from "zod";
-import { nameReason, requestedAction } from "@/actions/shared/requested-action.ts";
-import { type InvalidInput, type UserAction, userAction } from "@/actions/shared/user-action.ts";
+import { requestedAction } from "@/actions/shared/requested-action.ts";
+import { type UserAction, userAction } from "@/actions/shared/user-action.ts";
 import type { ActionName } from "@/domain/features/analytics/usage-event.ts";
 import { MONSTER_ID } from "@/domain/features/fights/monsters.ts";
 import {
   FIGHTER_ID,
-  NICKNAME,
   SKIRMISH_CODE,
   SKIRMISH_DURATION_FIELDS,
   SKIRMISH_ID,
 } from "@/domain/features/skirmishes/skirmish.ts";
 import type { ActionProblem } from "@/domain/shared/action-result.ts";
-import type { Translate } from "@/i18n/translate.ts";
 import { hasSkirmish } from "@/server/features/skirmishes/skirmish-reads.ts";
 import {
   changeSkirmish,
   joinSkirmish,
   startSkirmish,
 } from "@/server/features/skirmishes/skirmish-writes.ts";
-import { NICKNAME_MAX } from "@/shared/constants/skirmishes.ts";
+import { FIGHT_PATH } from "@/shared/constants/routes.ts";
 import { skirmishPath } from "@/shared/features/skirmishes/skirmish-path.ts";
 
-const FIGHT = { monster: MONSTER_ID, nickname: NICKNAME };
 const START = z.discriminatedUnion("mode", [
-  z.object({ mode: z.literal("live"), ...FIGHT, ...SKIRMISH_DURATION_FIELDS }),
-  z.object({ mode: z.literal("correspondence"), ...FIGHT }),
+  z.object({ mode: z.literal("live"), monster: MONSTER_ID, ...SKIRMISH_DURATION_FIELDS }),
+  z.object({ mode: z.literal("correspondence"), monster: MONSTER_ID }),
 ]);
-const JOIN = z.object({ code: SKIRMISH_CODE, nickname: NICKNAME });
-const FIND = z.object({ code: SKIRMISH_CODE });
+const WHICH = z.object({ code: SKIRMISH_CODE });
 const CHANGE = z.discriminatedUnion("kind", [
   z.strictObject({
     kind: z.enum(["flee", "undo-flee", "open", "close"]),
@@ -47,46 +43,31 @@ const CHANGE_ACTIONS = {
   remove: "skirmish.remove-fighter",
 } as const;
 
-function nicknameProblem(t: Translate, error: z.ZodError, purpose: "start" | "join"): InvalidInput {
-  const [issue] = error.issues;
-  if (issue?.path[0] !== "nickname") {
-    return { text: t(`skirmish.${purpose}Failed`), reason: "invalid-input" };
-  }
-  return {
-    text: t("skirmish.nicknameProblem", { problem: issue.message, purpose, max: NICKNAME_MAX }),
-    reason: nameReason(issue.message),
-    field: "nickname",
-  };
-}
-
 const startSkirmishAction: UserAction<z.input<typeof START>, ActionProblem> = userAction(
   {
     name: "skirmish.start",
     schema: START,
     failed: "skirmish.startFailed",
-    invalid: (t, error) => nicknameProblem(t, error, "start"),
   },
   async ({ t, user, record, refuse }, fight) => {
-    const { monster, nickname } = fight;
     const timer = fight.mode === "live" ? fight : undefined;
-    const started = await startSkirmish(user.id, { monster, nickname, timer });
+    const started = await startSkirmish(user.id, { monster: fight.monster, timer });
     if (started.kind !== "saved") {
       return refuse("unavailable", t(`skirmish.refused.${started.kind}`));
     }
     record.saved();
-    return redirect(skirmishPath(started.code), RedirectType.push);
+    return redirect(FIGHT_PATH, RedirectType.push);
   },
 );
 
-const joinSkirmishAction: UserAction<z.input<typeof JOIN>> = userAction(
+const joinSkirmishAction: UserAction<z.input<typeof WHICH>> = userAction(
   {
     name: "skirmish.join",
-    schema: JOIN,
+    schema: WHICH,
     failed: "skirmish.joinFailed",
-    invalid: (t, error) => nicknameProblem(t, error, "join"),
   },
-  async ({ t, user, refuse }, request) => {
-    const { kind } = await joinSkirmish(user.id, request);
+  async ({ t, user, refuse }, { code }) => {
+    const { kind } = await joinSkirmish(user.id, code);
     if (kind !== "saved") {
       return refuse(kind === "missing" ? "missing" : "unavailable", t(`skirmish.refused.${kind}`));
     }
@@ -94,10 +75,10 @@ const joinSkirmishAction: UserAction<z.input<typeof JOIN>> = userAction(
   },
 );
 
-const findSkirmishAction: UserAction<z.input<typeof FIND>, ActionProblem> = userAction(
+const findSkirmishAction: UserAction<z.input<typeof WHICH>, ActionProblem> = userAction(
   {
     name: "skirmish.find",
-    schema: FIND,
+    schema: WHICH,
     failed: "skirmish.findFailed",
     invalid: "skirmish.refused.missing",
   },

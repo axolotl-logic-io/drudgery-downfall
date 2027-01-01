@@ -1,10 +1,8 @@
 import { z } from "zod";
 import type { Monster } from "@/domain/features/fights/monsters.ts";
 import type { TimerDurations } from "@/domain/features/timer/schedule.ts";
-import { oneLine } from "@/domain/shared/one-line-text.ts";
 import {
   LONGEST_SKIRMISH_MINUTES,
-  NICKNAME_MAX,
   SHORTEST_SKIRMISH_WORK_MINUTES,
   SKIRMISH_CODE_CHARACTERS,
   SKIRMISH_CODE_LENGTH,
@@ -25,8 +23,6 @@ const SKIRMISH_CODE = z
   .regex(new RegExp(`^[${SKIRMISH_CODE_CHARACTERS}]{${SKIRMISH_CODE_LENGTH}}$`, "u"))
   .brand<"SkirmishCode">();
 type SkirmishCode = z.infer<typeof SKIRMISH_CODE>;
-
-const NICKNAME: z.ZodString = oneLine(NICKNAME_MAX);
 
 const SKIRMISH_DURATION_FIELDS: {
   readonly workMinutes: z.ZodCoercedNumber;
@@ -132,4 +128,4 @@ export type {
   Stay,
   StayResult,
 };
-export { FIGHTER_ID, NICKNAME, SKIRMISH_CODE, SKIRMISH_DURATION_FIELDS, SKIRMISH_ID, STAY_RESULT };
+export { FIGHTER_ID, SKIRMISH_CODE, SKIRMISH_DURATION_FIELDS, SKIRMISH_ID, STAY_RESULT };

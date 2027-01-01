@@ -14,11 +14,9 @@ import { skirmishes, skirmishFighters } from "@/server/shared/db/tables/skirmish
 import { users } from "@/server/shared/db/tables/users.ts";
 import { SKIRMISH_CODE_CHARACTERS, SKIRMISH_CODE_LENGTH } from "@/shared/constants/skirmishes.ts";
 
-const NICKNAME = "Dipper";
-
 /** Starts a correspondence fight as the site does. */
 function startFight(user: UserId, monster: MonsterId): ReturnType<typeof startSkirmish> {
-  return startSkirmish(user, { monster, nickname: NICKNAME, timer: undefined });
+  return startSkirmish(user, { monster, timer: undefined });
 }
 
 /** Starts a correspondence fight, and answers with its id. */
@@ -71,7 +69,6 @@ async function seedFight(
     await tx.insert(skirmishFighters).values({
       skirmishId: id,
       userId: user.id,
-      nickname: NICKNAME,
       joinedAt: startedAt,
     });
     if (slainAt !== undefined) {

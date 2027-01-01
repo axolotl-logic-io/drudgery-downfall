@@ -88,7 +88,6 @@ function savedResult(value: unknown): StayResult | null {
 const FIGHTER_FIELDS = {
   id: skirmishFighters.id,
   userId: skirmishFighters.userId,
-  nickname: skirmishFighters.nickname,
   joinedAt: skirmishFighters.joinedAt,
   leftAt: skirmishFighters.leftAt,
   isRemoved: skirmishFighters.isRemoved,

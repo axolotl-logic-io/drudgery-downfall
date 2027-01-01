@@ -48,7 +48,7 @@ function outcomeEnding(
         text:
           host === undefined
             ? t("skirmish.ended.hostGone", { monster: name })
-            : t("skirmish.ended.hostFled", { host: host.nickname, monster: name }),
+            : t("skirmish.ended.hostFled", { host: host.name, monster: name }),
       };
     }
     default:
