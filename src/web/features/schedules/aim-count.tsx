@@ -72,14 +72,14 @@ function AimCount({
   layout = "row",
 }: {
   readonly habit: CountedHabit;
-  /** "stack" puts the text under the circles, and "fit" does so on a narrow screen. */
+  /** "stack" puts the text under the circles in a wide table, and "fit" does so on a narrow screen. */
   readonly layout?: "row" | "stack" | "fit";
 }): JSX.Element {
   return (
     <span
       className={mergeClasses(
         "inline-flex shrink-0 items-center gap-2 text-xs text-foreground tabular-nums",
-        layout === "stack" && "flex-col items-start gap-1",
+        layout === "stack" && "@goal-habits:flex-col @goal-habits:items-start @goal-habits:gap-1",
         layout === "fit" &&
           "max-sm:max-w-18 max-sm:flex-col max-sm:items-end max-sm:gap-1 max-sm:text-end",
       )}

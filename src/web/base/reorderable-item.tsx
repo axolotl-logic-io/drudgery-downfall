@@ -5,6 +5,24 @@ import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { MAX_ROW_INDENT_DEPTH, ROW_INDENTS, type TileEdge } from "@/web/base/placement-target.ts";
 import { ReorderContext } from "@/web/base/reorder-context.ts";
 
+/** Shows where a dragged row will go, along the edge of the nearest positioned row. */
+function DropMarker({ id }: { readonly id: string }): JSX.Element | undefined {
+  const row = use(ReorderContext)?.drag?.destination?.row;
+  if (row?.marker !== id) {
+    return undefined;
+  }
+  return (
+    <span
+      aria-hidden="true"
+      data-placement={row.edge}
+      className={mergeClasses(
+        "pointer-events-none absolute -start-(--reorder-offset) end-0 z-(--z-sticky-control) rounded-control border-t-2 border-primary data-[placement=after]:bottom-0 data-[placement=before]:top-0 data-[placement=inside]:inset-y-0 data-[placement=inside]:border-2",
+        ROW_INDENTS[row.indent],
+      )}
+    />
+  );
+}
+
 function ReorderableItem({
   id,
   children,
@@ -23,7 +41,6 @@ function ReorderableItem({
   const reorder = use(ReorderContext);
   const isDragging = reorder?.drag?.id === id;
   const destination = reorder?.drag?.destination;
-  const row = destination?.row;
   let tile: TileEdge | undefined;
   if (destination?.target === id) {
     ({ tile } = destination);
@@ -47,18 +64,9 @@ function ReorderableItem({
       data-tile-selected={reorder?.selected === id}
     >
       {children}
-      {row?.marker === id && (
-        <span
-          aria-hidden="true"
-          data-placement={row.edge}
-          className={mergeClasses(
-            "pointer-events-none absolute -start-(--reorder-offset) end-0 z-(--z-sticky-control) rounded-control border-t-2 border-primary data-[placement=after]:bottom-0 data-[placement=before]:top-0 data-[placement=inside]:inset-y-0 data-[placement=inside]:border-2",
-            ROW_INDENTS[row.indent],
-          )}
-        />
-      )}
+      <DropMarker id={id} />
     </li>
   );
 }
 
-export { ReorderableItem };
+export { DropMarker, ReorderableItem };

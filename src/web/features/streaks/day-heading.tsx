@@ -10,11 +10,9 @@ const DAY_COLUMN = "self-stretch data-[today=true]:bg-period-current";
 function DayHeading({
   date,
   isToday,
-  className,
 }: {
   readonly date: LocalDate;
   readonly isToday: boolean;
-  readonly className: string;
 }): JSX.Element {
   const t = useTranslations();
   return (
@@ -22,7 +20,6 @@ function DayHeading({
       className={mergeClasses(
         DAY_COLUMN,
         "flex flex-col items-center py-1 text-xs leading-tight font-normal text-muted data-[today=true]:font-bold data-[today=true]:text-foreground",
-        className,
       )}
       data-today={isToday}
       scope="col"

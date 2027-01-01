@@ -2,7 +2,7 @@ import preview from "#.storybook/preview.tsx";
 import { overviewPage } from "#storybook/shared/goal-page.ts";
 import { THESIS_CONTENTS, THESIS_GOAL } from "#storybook/shared/goals.ts";
 import { click, opensDialog } from "#storybook/shared/open-dialog.ts";
-import { TASK, THESIS } from "#storybook/shared/passages.ts";
+import { HABIT, TASK, THESIS } from "#storybook/shared/passages.ts";
 import { OWNER_ID } from "#storybook/shared/people.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { GoalPage } from "@/web/features/goals/goal-page.tsx";
@@ -31,6 +31,14 @@ export const EditIntoRepeatable = meta.story({
     TASK_MENU,
     click("menuitem", t("taskWords.editTask")),
     click("radio", t("passages.kinds.habit")),
+  ),
+});
+
+export const EditRepeatable = meta.story({
+  play: opensDialog(
+    t("habitWords.editTask"),
+    click("button", t("passages.actions", { text: HABIT.text })),
+    click("menuitem", t("habitWords.editTask")),
   ),
 });
 
