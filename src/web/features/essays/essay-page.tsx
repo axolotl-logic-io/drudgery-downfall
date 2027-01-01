@@ -32,7 +32,6 @@ function EssayPage({
     folded,
     toggle,
     busy,
-    problem,
     submit,
     mode,
     open,
@@ -119,7 +118,6 @@ function EssayPage({
           mode={mode}
           nodes={nodes}
           busy={busy}
-          problem={problem}
           onSave={submit}
           onClose={closeDialog}
           finalFocus={restoreDialogFocus}

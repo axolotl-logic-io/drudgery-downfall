@@ -141,16 +141,8 @@ function ParagraphEditor({
     discardAndLeave,
     citationEditor,
   } = useParagraphDraft(address, target, view, show);
-  const {
-    moveRef,
-    openMove,
-    moving,
-    moveBusy,
-    moveProblem,
-    closeMove,
-    restoreMoveFocus,
-    submitMove,
-  } = useParagraphMove(address, saving);
+  const { moveRef, openMove, moving, moveBusy, closeMove, restoreMoveFocus, submitMove } =
+    useParagraphMove(address, saving);
   const busy = saving || moveBusy;
   const { paragraphs, index, current } = view;
   const hydrated = useIsHydrated();
@@ -233,7 +225,6 @@ function ParagraphEditor({
           }}
           nodes={view.sections}
           busy={busy}
-          problem={moveProblem}
           onSave={submitMove}
           onClose={closeMove}
           finalFocus={restoreMoveFocus}

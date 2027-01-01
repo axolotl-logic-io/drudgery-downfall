@@ -20,9 +20,11 @@ const CENTERED_DIALOG =
 const BOTTOM_SHEET =
   "bottom-(--keyboard-inset) max-h-dialog-sheet-height w-full rounded-t-box pb-dialog-sheet-bottom sm:top-1/2 sm:bottom-auto sm:w-dialog-viewport-width sm:-translate-y-1/2 sm:rounded-box sm:pb-dialog-sheet-bottom";
 
-const NOTICE_OVER = "relative z-(--z-sticky-control) -mt-3 h-0 shrink-0 empty:hidden";
-// The empty notice takes no room, so its margin cancels the gap above it.
-const NOTICE_BELOW = "-mt-3 shrink-0 *:static empty:hidden has-[button]:mt-0";
+// A notification belongs to the dialog, but sits at the top of the screen, clear
+// of the fields and buttons.
+const NOTICE = "pointer-events-none absolute inset-x-2 z-(--z-dock)";
+const CENTERED_NOTICE = "top-dialog-notification-top";
+const SHEET_NOTICE = "top-sheet-notification-top sm:top-dialog-notification-top";
 
 const DIALOG_WIDTHS = {
   narrow: "max-w-md",
@@ -36,10 +38,9 @@ function DialogSurface({
   close,
   width = "narrow",
   sheet,
-  noticeBelow,
   children,
   initialFocus,
-  ...content
+  ...popup
 }: Omit<Dialog.Popup.Props, "className" | "initialFocus" | "render"> & {
   readonly initialFocus?:
     | RefObject<HTMLElement | null>
@@ -50,7 +51,6 @@ function DialogSurface({
   readonly close?: ReactNode;
   readonly width?: keyof typeof DIALOG_WIDTHS | undefined;
   readonly sheet?: boolean | undefined;
-  readonly noticeBelow?: boolean | undefined;
 }): JSX.Element {
   const popupRef = useRef<HTMLDivElement>(null);
   const focusOnOpen =
@@ -63,9 +63,11 @@ function DialogSurface({
         }
       : initialFocus;
   let position = CENTERED_DIALOG;
+  let notice = CENTERED_NOTICE;
   let shade = "bg-background/85";
   if (sheet === true) {
     position = BOTTOM_SHEET;
+    notice = SHEET_NOTICE;
     shade = "bg-background/60";
   }
   return (
@@ -75,7 +77,7 @@ function DialogSurface({
         data-dialog-shade=""
       />
       <Dialog.Popup
-        {...content}
+        {...popup}
         initialFocus={focusOnOpen}
         ref={popupRef}
         className={mergeClasses(
@@ -87,6 +89,12 @@ function DialogSurface({
           DIALOG_APPEARANCE,
         )}
         data-surface="dialog"
+        render={({ children: parts, ...attributes }, { open }): JSX.Element => (
+          <div {...attributes}>
+            {parts}
+            {open && <NotificationTarget className={mergeClasses(NOTICE, notice)} />}
+          </div>
+        )}
       >
         <FrameCorners />
         <div className="flex shrink-0 items-center justify-between gap-3">
@@ -99,7 +107,6 @@ function DialogSurface({
           )}
           {children}
         </div>
-        <NotificationTarget className={noticeBelow === true ? NOTICE_BELOW : NOTICE_OVER} />
       </Dialog.Popup>
     </>
   );

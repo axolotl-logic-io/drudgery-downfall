@@ -8,13 +8,13 @@ import {
   fieldState,
   refusedField,
 } from "#tests/runners/vitest/browser/shared/refused-field-test-kit.ts";
-import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
+import { SiteWrapper } from "#tests/runners/vitest/browser/shared/site-wrapper-test-kit.tsx";
 import { retype } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { chooseOption } from "#tests/runners/vitest/browser/shared/stable/combobox.browser.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
-import { SiteTextProvider } from "@/i18n/site-text-provider.tsx";
 import { DEFAULT_TIME_ZONE, USER_NAME_MAX } from "@/shared/constants/accounts.ts";
 import { ContinueForm } from "@/web/features/accounts/continue-form.tsx";
 import { localTimeZone, timeZoneChoices } from "@/web/features/accounts/time-zone.ts";
@@ -28,13 +28,13 @@ function signUpForm(): JSX.Element {
 }
 
 function signUpPage(): JSX.Element {
-  return <SiteTextProvider>{signUpForm()}</SiteTextProvider>;
+  return <SiteWrapper>{signUpForm()}</SiteWrapper>;
 }
 
 describe("the form that continues from a link", () => {
   test("sign-up offers the browser's time zone, and sends the one chosen", async () => {
     const sent = holdAction(vi.mocked(continueSignInAction));
-    await render(signUpForm());
+    await renderInSite(signUpForm());
     const timeZone = page.getByRole(...named("combobox", t("account.timeZoneLabel")));
 
     await expect
@@ -58,7 +58,7 @@ describe("the form that continues from a link", () => {
       text: t("account.nameProblems.too-long", { max: USER_NAME_MAX }),
       field: "name",
     });
-    await render(signUpForm());
+    await renderInSite(signUpForm());
     const name = page.getByRole(...named("textbox", t("account.nameLabel")));
 
     await expect
@@ -87,6 +87,12 @@ describe("the form that continues from a link", () => {
           field: "name",
         }),
       message: t("account.nameProblems.multi-line"),
+    },
+    {
+      answer: "a link that no longer works",
+      reply: (): ReturnType<typeof continueSignInAction> =>
+        Promise.resolve({ kind: "problem", text: t("linkPage.expired") }),
+      message: t("linkPage.expired"),
     },
     {
       answer: "no answer",

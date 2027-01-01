@@ -5,7 +5,7 @@ import { type JSX, useState } from "react";
 import type { StreakTaskPassages } from "@/domain/features/streaks/streak-task-passages.ts";
 import { Button } from "@/web/base/button.tsx";
 import { SelectField } from "@/web/base/field.tsx";
-import type { Refuse, TaskDraft } from "@/web/features/passages/task-draft.ts";
+import type { TaskDraft } from "@/web/features/passages/task-draft.ts";
 import { type ValidateText, validateTaskText } from "@/web/features/passages/task-editor.ts";
 import { TaskFormDialog } from "@/web/features/passages/task-form-dialog.tsx";
 import type { PassageChangeAction } from "@/web/features/passages/use-passage-changes.ts";
@@ -57,11 +57,10 @@ function HomeTaskAdd({
         />
       }
       kind="habit"
-      onSave={({ text, schedule }: TaskDraft, refuse: Refuse): Promise<boolean> =>
+      onSave={({ text, schedule }: TaskDraft): Promise<boolean> =>
         run(
           { goalId, passageId, change: { kind: "add", text, schedule } },
           {
-            formProblem: refuse,
             status: t("home.taskAdded", { text, goal: goalName }),
           },
         )

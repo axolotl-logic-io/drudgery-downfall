@@ -13,6 +13,8 @@ interface Labels {
 
 type Frame = ReturnType<typeof useSavingDialog>["frame"];
 
+const NAME_FIELD = ["name"];
+
 function Dialog({
   labels,
   frame,
@@ -21,7 +23,7 @@ function Dialog({
 }: {
   readonly labels: Labels;
   readonly frame: Frame;
-  readonly problem: string | undefined;
+  readonly problem?: string | undefined;
   readonly onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
 }): JSX.Element {
   return (
@@ -48,7 +50,10 @@ function ActionDialog({
   readonly onOpen: () => void;
   readonly send: () => Promise<ActionResult>;
 }): JSX.Element {
-  const { frame, problem, submitted, start } = useFormDialog("No answer.", { onOpen });
+  const { frame, problem, submitted, start } = useFormDialog("No answer.", {
+    fields: NAME_FIELD,
+    onOpen,
+  });
   function submit(event: SubmitEvent<HTMLFormElement>): void {
     if (submitted(event) !== undefined) {
       start(send);
@@ -64,15 +69,15 @@ function ChangeDialog({
 }: {
   readonly labels: Labels;
   readonly onOpen: () => void;
-  readonly didSave: (refuse: (text: string) => void) => Promise<boolean>;
+  readonly didSave: () => Promise<boolean>;
 }): JSX.Element {
-  const { frame, problem, refuse, submitted, save } = useSavingDialog({ onOpen });
+  const { frame, submitted, save } = useSavingDialog({ onOpen });
   function submit(event: SubmitEvent<HTMLFormElement>): void {
     if (submitted(event) !== undefined) {
-      reportAsyncEventFailure(save(() => didSave(refuse)));
+      reportAsyncEventFailure(save(didSave));
     }
   }
-  return <Dialog labels={labels} frame={frame} onSubmit={submit} problem={problem?.text} />;
+  return <Dialog labels={labels} frame={frame} onSubmit={submit} />;
 }
 
 export { ActionDialog, ChangeDialog };

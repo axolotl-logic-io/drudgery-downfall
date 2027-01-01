@@ -15,9 +15,8 @@ import type { Translate } from "@/i18n/translate.ts";
 import { USER_NAME_MAX } from "@/shared/constants/accounts.ts";
 import { Button } from "@/web/base/button.tsx";
 import { TextField } from "@/web/base/field.tsx";
-import { Alert } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
-import { formProblems } from "@/web/shared/form-problems.ts";
+import { fieldProblemOf, formProblemOf } from "@/web/shared/form-problems.ts";
 import { useFormAction } from "@/web/shared/use-form-action.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
 import { useNotification } from "@/web/shared/use-notification.ts";
@@ -47,12 +46,12 @@ function NameEditor({
     const result = await setNameAction(previous, sent);
     if (result.kind === "saved") {
       onSaved();
-    } else if (formProblems(result).fieldProblem !== undefined) {
+    } else if (fieldProblemOf(result) !== undefined) {
       focusNext(() => fieldRef.current);
     }
     return result;
   }
-  const { state, form, busy } = useFormAction(save, IDLE, () => saveFailed(t));
+  const { state, form, busy } = useFormAction(save, IDLE, () => saveFailed(t), formProblemOf);
   function updateDraft(event: ChangeEvent<HTMLInputElement>): void {
     setDraft(event.target.value);
   }
@@ -71,11 +70,10 @@ function NameEditor({
     },
     [focus],
   );
-  const { fieldProblem, formProblem } = formProblems(state);
   return (
     <Stack as="form" {...form} gap={3}>
       <TextField
-        error={fieldProblem}
+        error={fieldProblemOf(state)}
         hint={t("account.nameHint", { max: USER_NAME_MAX })}
         label={t("account.nameLabel")}
         name="name"
@@ -86,7 +84,6 @@ function NameEditor({
         type="text"
         value={draft}
       />
-      {formProblem !== undefined && <Alert>{formProblem}</Alert>}
       <div className="flex flex-wrap gap-2">
         <Button busy={busy} type="submit">
           {t("account.saveName")}

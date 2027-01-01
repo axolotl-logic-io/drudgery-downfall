@@ -9,10 +9,9 @@ import { USER_NAME_MAX } from "@/shared/constants/accounts.ts";
 import { SIGN_IN_DESTINATION_PARAMETER } from "@/shared/constants/routes.ts";
 import { Button } from "@/web/base/button.tsx";
 import { TextField } from "@/web/base/field.tsx";
-import { Alert } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { TimeZoneField } from "@/web/features/accounts/time-zone-field.tsx";
-import { formProblems } from "@/web/shared/form-problems.ts";
+import { fieldProblemOf, formProblemOf } from "@/web/shared/form-problems.ts";
 import { useFormAction } from "@/web/shared/use-form-action.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
 
@@ -40,13 +39,17 @@ function ContinueForm({
   const focusNext = useNextFocus();
   async function continueSignIn(_previous: FormState, sent: FormData): Promise<FormState> {
     const result = await continueSignInAction(sent);
-    if (formProblems(result).fieldProblem !== undefined) {
+    if (fieldProblemOf(result) !== undefined) {
       focusNext(() => nameRef.current);
     }
     return result;
   }
-  const { state, form, busy } = useFormAction(continueSignIn, IDLE, () => continueFailed(t));
-  const { fieldProblem, formProblem } = formProblems(state);
+  const { state, form, busy } = useFormAction(
+    continueSignIn,
+    IDLE,
+    () => continueFailed(t),
+    formProblemOf,
+  );
   return (
     <Stack as="form" {...form} gap={4}>
       <input name="token" type="hidden" value={token} />
@@ -63,11 +66,10 @@ function ContinueForm({
           onChange={changeName}
           autoComplete="name"
           required={true}
-          error={fieldProblem}
+          error={fieldProblemOf(state)}
         />
       )}
       {signup !== undefined && <TimeZoneField choices={signup.timeZones} />}
-      {formProblem !== undefined && <Alert>{formProblem}</Alert>}
       <Button type="submit" busy={busy}>
         {t("linkPage.continue")}
       </Button>

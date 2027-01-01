@@ -9,12 +9,12 @@ import { ACTIVE_GOALS_MAX } from "@/shared/constants/goals.ts";
 import { GOALS_PATH } from "@/shared/constants/routes.ts";
 import { Button } from "@/web/base/button.tsx";
 import { buttonAppearance } from "@/web/base/button-appearance.ts";
-import { Alert, Notice } from "@/web/base/form-message.tsx";
+import { Notice } from "@/web/base/form-message.tsx";
 import { Icon } from "@/web/base/icon.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { Heading } from "@/web/base/typography.tsx";
 import { useIsHydrated } from "@/web/base/use-hydrated.ts";
-import { refuseGoalDetails } from "@/web/features/goals/goal-details-input.ts";
+import { GOAL_DETAIL_FIELDS, refuseGoalDetails } from "@/web/features/goals/goal-details-input.ts";
 import { GoalNameField } from "@/web/features/goals/goal-name-field.tsx";
 import { GoalWhyField } from "@/web/features/goals/goal-why-field.tsx";
 import { focusStarted } from "@/web/features/passages/arrival-note.ts";
@@ -53,7 +53,10 @@ function NewGoalForm(): JSX.Element {
   const t = useTranslations();
   const isHydrated = useIsHydrated();
   const [problem, setProblem] = useState<ShownProblem | undefined>();
-  const { busy, start } = useAction(t("newGoal.failed"), { onProblem: setProblem });
+  const { busy, start, clearNotice } = useAction(t("newGoal.failed"), {
+    fields: GOAL_DETAIL_FIELDS,
+    onProblem: setProblem,
+  });
   const formRef = useRef<HTMLFormElement>(null);
   // Sending the same form again makes one goal, even if an answer was lost.
   const submissionRef = useRef<string | undefined>(undefined);
@@ -75,6 +78,7 @@ function NewGoalForm(): JSX.Element {
     const form = event.currentTarget;
     const refused = refuseGoalDetails(t, form);
     if (refused !== undefined) {
+      clearNotice();
       setProblem({ kind: "problem", ...refused });
       return;
     }
@@ -109,7 +113,6 @@ function NewGoalForm(): JSX.Element {
         readOnly={busy}
       />
       <StartingHabits />
-      {problem !== undefined && problem.field === undefined && <Alert>{problem.text}</Alert>}
       <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line-row pt-3">
         <Link href={GOALS_PATH} {...buttonAppearance({ variant: "secondary" })}>
           {t("newGoal.cancel")}

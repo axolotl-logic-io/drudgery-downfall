@@ -10,9 +10,11 @@ import { paragraphGoal } from "@/web/features/essays/essay-goal.ts";
 
 function EssayWordGoalField({
   goalRef,
+  error,
   initialValue,
 }: {
   readonly goalRef: RefObject<HTMLInputElement | null>;
+  readonly error: string | undefined;
   readonly initialValue: string;
 }): JSX.Element {
   const t = useTranslations();
@@ -34,6 +36,7 @@ function EssayWordGoalField({
         ref={goalRef}
         label={t("essay.wordGoal")}
         hint={t("essay.wordGoalHint")}
+        error={error}
         name="wordGoal"
         type="number"
         inputMode="numeric"

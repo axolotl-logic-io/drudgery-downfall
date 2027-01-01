@@ -8,7 +8,7 @@ import { firstSchedule, isSameSchedule, scheduleOf } from "@/rules/features/sche
 import { changeStatus } from "@/web/features/passages/change-status.ts";
 import { itemWords } from "@/web/features/passages/item-words.ts";
 import { otherTaskKind } from "@/web/features/passages/other-task-list.ts";
-import type { Refuse, TaskDraft } from "@/web/features/passages/task-draft.ts";
+import type { TaskDraft } from "@/web/features/passages/task-draft.ts";
 import { type ValidateText, validateNewText } from "@/web/features/passages/task-editor.ts";
 import { TaskFormDialog } from "@/web/features/passages/task-form-dialog.tsx";
 import type { PassageChanges } from "@/web/features/passages/use-passage-changes.ts";
@@ -103,17 +103,14 @@ function TaskDialog({
       initial={initial}
       goalHref={task === undefined ? undefined : goalHref}
       validate={validate}
-      onSave={(draft: TaskDraft, refuse: Refuse): Promise<boolean> => {
+      onSave={(draft: TaskDraft): Promise<boolean> => {
         const change = changeOf(draft);
         if (change === undefined) {
           return Promise.resolve(true);
         }
         // A new task goes straight to the list of its kind. A saved one starts from its own list.
         const list = task === undefined && draft.kind !== type ? other?.passage.id : id;
-        return onSave(list ?? id, change, {
-          status: changeStatus(t, change, type),
-          formProblem: refuse,
-        });
+        return onSave(list ?? id, change, { status: changeStatus(t, change, type) });
       }}
       kind={type}
       kindChange={otherKind && { kind: otherKind, ...turnText(otherKind) }}

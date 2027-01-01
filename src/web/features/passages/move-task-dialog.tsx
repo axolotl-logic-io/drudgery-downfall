@@ -12,7 +12,7 @@ import { DialogActions, DialogCancel } from "@/web/base/dialog-actions.tsx";
 import { SelectField } from "@/web/base/field.tsx";
 import { FieldHint } from "@/web/base/field-hint.tsx";
 import { FormDialog } from "@/web/base/form-dialog.tsx";
-import { Alert, EmptyText } from "@/web/base/form-message.tsx";
+import { EmptyText } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { goalOption } from "@/web/features/goals/goal-option.ts";
 import { itemWords } from "@/web/features/passages/item-words.ts";
@@ -66,7 +66,7 @@ function TaskMoveDialog({
 }): JSX.Element {
   const t = useTranslations();
   const [chosen, setChosen] = useState<string | undefined>();
-  const { frame, busy, problem, refuse, submitted, save } = useSavingDialog({
+  const { frame, busy, submitted, save } = useSavingDialog({
     initiallyOpen: true,
     blocked,
   });
@@ -82,7 +82,6 @@ function TaskMoveDialog({
         destinationGoal: target.goal.id,
       },
       {
-        formProblem: refuse,
         onSaved: (): void => {
           onMoved?.(target.goal);
         },
@@ -126,7 +125,6 @@ function TaskMoveDialog({
             })}
           </FieldHint>
         )}
-        {problem !== undefined && <Alert>{problem.text}</Alert>}
         <DialogActions>
           <DialogCancel disabled={busy}>{t("passages.cancel")}</DialogCancel>
           <Button type="submit" busy={busy} disabled={destination === undefined} icon="move-task">

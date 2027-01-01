@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import { type JSX, useState } from "react";
-import type { Translate } from "@/i18n/translate.ts";
 import { systemNow } from "@/shared/clock.ts";
 import { ANALYTICS_EXPORT_PATH } from "@/shared/constants/analytics.ts";
 import { EXPORT_ALL_PATH } from "@/shared/constants/export-file.ts";
@@ -10,19 +9,20 @@ import { exportFileName } from "@/shared/export-file-name.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
 import { FieldHint } from "@/web/base/field-hint.tsx";
-import { FormStatus } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { useFieldIds } from "@/web/base/use-field-ids.ts";
 import {
   downloadExport,
   type ExportResult,
 } from "@/web/features/analytics/settings-export-download.ts";
+import { useActionStart, useNotification } from "@/web/shared/use-notification.ts";
 
-type ExportState =
-  | { readonly kind: "idle" | "preparing" | ExportResult }
-  | { readonly kind: "downloading"; readonly bytes: number };
-
-const ERRORS: ReadonlySet<ExportState["kind"]> = new Set(["busy", "failed", "limited"]);
+const RESULTS = {
+  exported: "analytics.exported",
+  limited: "analytics.exportLimited",
+  busy: "analytics.exportBusy",
+  failed: "analytics.exportFailed",
+} as const satisfies Record<ExportResult, string>;
 
 const BYTES_PER_TENTH_MB = 100_000;
 const TENTHS = 10;
@@ -31,47 +31,27 @@ function megabytesOf(bytes: number): number {
   return Math.round(bytes / BYTES_PER_TENTH_MB) / TENTHS;
 }
 
-function statusOf(t: Translate, state: ExportState): string | undefined {
-  switch (state.kind) {
-    case "idle":
-      return undefined;
-    case "preparing":
-      return t("analytics.exporting");
-    case "downloading":
-      return t("analytics.exportProgress", {
-        megabytes: megabytesOf(state.bytes),
-      });
-    case "exported":
-      return t("analytics.exported");
-    case "limited":
-      return t("analytics.exportLimited");
-    case "busy":
-      return t("analytics.exportBusy");
-    case "failed":
-      return t("analytics.exportFailed");
-    default:
-      return state satisfies never;
-  }
-}
-
 function ExportButton({ isEveryone = false }: { readonly isEveryone?: boolean }): JSX.Element {
   const t = useTranslations();
-  const [state, setState] = useState<ExportState>({ kind: "idle" });
+  const notify = useNotification();
+  const startAction = useActionStart();
+  const [progress, setProgress] = useState<string | undefined>();
   const label = isEveryone ? t("analytics.exportAllButton") : t("analytics.exportButton");
   const hint = isEveryone ? t("analytics.exportAllHint") : t("analytics.exportHint");
   const { hintId, wiring } = useFieldIds({ hint });
-  const isBusy = state.kind === "preparing" || state.kind === "downloading";
 
   async function download(): Promise<void> {
-    setState({ kind: "preparing" });
+    startAction();
+    setProgress(t("analytics.exporting"));
     const result = await downloadExport(
       isEveryone ? EXPORT_ALL_PATH : ANALYTICS_EXPORT_PATH,
       exportFileName("analytics", isEveryone, systemNow()),
       (bytes: number): void => {
-        setState({ kind: "downloading", bytes });
+        setProgress(t("analytics.exportProgress", { megabytes: megabytesOf(bytes) }));
       },
     );
-    setState({ kind: result });
+    setProgress(undefined);
+    notify(t(RESULTS[result]), { error: result !== "exported" });
   }
 
   function startDownload(): void {
@@ -80,15 +60,22 @@ function ExportButton({ isEveryone = false }: { readonly isEveryone?: boolean })
 
   return (
     <Stack gap={2}>
-      <div>
-        <Button {...wiring} busy={isBusy} onClick={startDownload} variant="secondary">
+      <div className="flex items-center gap-3">
+        <Button
+          {...wiring}
+          busy={progress !== undefined}
+          className="shrink-0"
+          onClick={startDownload}
+          variant="secondary"
+        >
           {label}
         </Button>
+        {/* The text stays within the button's height, so it moves nothing. */}
+        <span className="min-w-0 text-sm/tight text-muted" role="status">
+          {progress}
+        </span>
       </div>
       <FieldHint id={hintId}>{hint}</FieldHint>
-      <FormStatus error={ERRORS.has(state.kind)} icon={isBusy ? "hourglass" : "check"}>
-        {statusOf(t, state)}
-      </FormStatus>
     </Stack>
   );
 }

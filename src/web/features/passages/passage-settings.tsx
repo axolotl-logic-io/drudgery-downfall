@@ -14,7 +14,6 @@ import { Button } from "@/web/base/button.tsx";
 import { DialogActions, DialogCancel } from "@/web/base/dialog-actions.tsx";
 import { TextField } from "@/web/base/field.tsx";
 import { FormDialog } from "@/web/base/form-dialog.tsx";
-import { Alert } from "@/web/base/form-message.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { announceOn } from "@/web/features/passages/arrival-note.ts";
 import { EssayWordGoalField } from "@/web/features/passages/essay-word-goal-field.tsx";
@@ -25,6 +24,8 @@ import { DaysField } from "@/web/features/schedules/days-field.tsx";
 import { useAction } from "@/web/shared/use-action.ts";
 import { useFormDialog } from "@/web/shared/use-form-dialog.ts";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
+
+const ESSAY_FIELDS = ["name", "wordGoal"];
 
 function PassageSettings({
   essay,
@@ -42,9 +43,8 @@ function PassageSettings({
   const { busy: removing, start: startRemoving } = useAction(t("passages.removeFailed"));
   const { frame, busy, sending, problem, submitted, start } = useFormDialog(
     t("passages.saveFailed"),
-    { blocked: removing },
+    { fields: ESSAY_FIELDS, blocked: removing },
   );
-  const isNameRefused = problem?.field === "name";
   function save(event: SubmitEvent<HTMLFormElement>): void {
     const form = submitted(event);
     if (form === undefined) {
@@ -53,9 +53,7 @@ function PassageSettings({
     const sent = new FormData(form);
     start(() => saveEssayAction(sent), {
       onProblem: ({ field }: ShownProblem): void => {
-        if (field === "name") {
-          focusNext(() => nameRef.current);
-        }
+        focusNext(() => (field === "name" ? nameRef : goalRef).current);
       },
       notice: t("passages.saved"),
     });
@@ -82,14 +80,14 @@ function PassageSettings({
             name="name"
             defaultValue={title}
             required={true}
-            error={isNameRefused ? problem.text : undefined}
+            error={problem?.field === "name" ? problem.text : undefined}
           />
           <EssayWordGoalField
             goalRef={goalRef}
+            error={problem?.field === "wordGoal" ? problem.text : undefined}
             initialValue={wordGoal === null ? "" : String(wordGoal)}
           />
           <DaysField days={workDays} />
-          {problem !== undefined && !isNameRefused && <Alert>{problem.text}</Alert>}
           <DialogActions>
             <DialogCancel disabled={busy}>{t("passages.cancel")}</DialogCancel>
             <Button type="submit" busy={sending}>

@@ -4,7 +4,6 @@ import { useTranslations } from "next-intl";
 import { type JSX, useState } from "react";
 import { changeGoalStatusAction } from "@/actions/features/goals/goal-actions.ts";
 import type { GoalStatus } from "@/domain/features/goals/goal-status.ts";
-import type { ShownProblem } from "@/domain/shared/action-result.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import { Button } from "@/web/base/button.tsx";
 import { useAction } from "@/web/shared/use-action.ts";
@@ -46,13 +45,7 @@ interface GoalStatusChanger {
   readonly busy: boolean;
   readonly changing: GoalStatus | undefined;
   readonly clearNotice: () => void;
-  readonly change: (
-    change: StatusChange,
-    outcome: {
-      readonly onSaved: () => void;
-      readonly onProblem?: (problem: ShownProblem) => void;
-    },
-  ) => void;
+  readonly change: (change: StatusChange, outcome: { readonly onSaved: () => void }) => void;
 }
 
 function useGoalStatus(goalId: GoalId): GoalStatusChanger {

@@ -3,7 +3,10 @@ import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
-import { errorPassedOn } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
+import {
+  errorPassedOn,
+  renderInSite,
+} from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import { nextRenderingUpdate } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { chooseOption } from "#tests/runners/vitest/browser/shared/stable/combobox.browser.ts";
@@ -152,7 +155,7 @@ describe("a refused paragraph save", () => {
 describe("a refused paragraph move", () => {
   test("says so in its dialog and keeps the text", async () => {
     vi.mocked(changeOutlineAction).mockRejectedValueOnce(DROPPED);
-    await render(editor());
+    await renderInSite(editor());
     await field.fill(DRAFT);
     await moveToSection();
     const dialog = page.getByRole(...named("dialog", t("essay.moveTo")));

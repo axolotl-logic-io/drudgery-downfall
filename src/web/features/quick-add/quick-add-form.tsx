@@ -9,14 +9,12 @@ import {
 } from "@/domain/features/passages/passage.ts";
 import type { SavedPassageChange } from "@/domain/features/passages/task.ts";
 import type { QuickAddGoal, QuickAddRequest } from "@/domain/features/quick-add/quick-add.ts";
-import type { ShownProblem } from "@/domain/shared/action-result.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { firstSchedule } from "@/rules/features/schedules/schedule.ts";
 import { TASK_LINE_MAX } from "@/shared/constants/passages.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { DialogStepForm } from "@/web/base/dialog-steps.tsx";
-import { Alert } from "@/web/base/form-message.tsx";
 import type { ValidateText } from "@/web/features/passages/task-editor.ts";
 import { usePassageChangeAction } from "@/web/features/passages/use-passage-changes.ts";
 import { useTaskText } from "@/web/features/passages/use-task-text.ts";
@@ -25,6 +23,7 @@ import { GoalStep } from "@/web/features/quick-add/goal-step.tsx";
 import type { QuickAddStep } from "@/web/features/quick-add/quick-add-steps.ts";
 import { TextStep } from "@/web/features/quick-add/text-step.tsx";
 import type { ActionNotice, ActionOutcome } from "@/web/shared/use-action.ts";
+import { useNotification } from "@/web/shared/use-notification.ts";
 
 function validateQuickAdd(t: Translate, text: string): ReturnType<ValidateText> {
   const checked = TASK_TEXT.safeParse(text);
@@ -65,7 +64,7 @@ function QuickAddForm({
   const [chosenKind, setChosenKind] = useState<ListPassageKind>("task");
   const [schedule, setSchedule] = useState(() => firstSchedule(chosenKind));
   const [checkedOff, setCheckedOff] = useState<boolean>(false);
-  const [problem, setProblem] = useState<string | undefined>();
+  const notify = useNotification();
   const { text, invalid, inputRef, write, check, reset } = useTaskText((entered) =>
     validateQuickAdd(t, entered),
   );
@@ -75,12 +74,10 @@ function QuickAddForm({
 
   function chooseGoal(id: GoalId): void {
     setChosenGoal(id);
-    setProblem(undefined);
   }
   function chooseKind(kind: ListPassageKind): void {
     setChosenKind(kind);
     setSchedule(firstSchedule(kind));
-    setProblem(undefined);
   }
   function changeCheckedOff(event: ChangeEvent<HTMLInputElement>): void {
     setCheckedOff(event.target.checked);
@@ -90,7 +87,6 @@ function QuickAddForm({
     { id: passageId, type }: ListPassage,
     added: QuickAddRequest["text"],
   ): Promise<void> {
-    setProblem(undefined);
     const place = { goal: goalName, collection: t(`passages.kinds.${type}`) };
     const wasSaved = await onSave(
       {
@@ -101,9 +97,6 @@ function QuickAddForm({
         ...(checkedOff && { checkedOff }),
       },
       {
-        onProblem: (refusal: ShownProblem): void => {
-          setProblem(refusal.text);
-        },
         notice: (saved: SavedPassageChange): ActionNotice =>
           noticeOf(
             checkedOff ? t("quickAdd.savedCheckedOff", place) : t("quickAdd.saved", place),
@@ -138,7 +131,7 @@ function QuickAddForm({
     }
     const passage = goal?.passages.find(({ type }) => type === chosenKind);
     if (goal === undefined || passage === undefined) {
-      setProblem(t("quickAdd.chooseCollection"));
+      notify(t("quickAdd.chooseCollection"), { error: true });
       return;
     }
     reportAsyncEventFailure(add(goal, passage, checkedText));
@@ -168,7 +161,6 @@ function QuickAddForm({
           busy={busy}
         />
       )}
-      {step === "collection" && problem !== undefined && <Alert>{problem}</Alert>}
     </DialogStepForm>
   );
 }

@@ -23,7 +23,7 @@ function FeedbackDialog({
   const t = useTranslations();
   const [text, setText] = useState("");
   const [missing, setMissing] = useState(false);
-  const { frame, busy, problem, submitted, start } = useFormDialog(t("feedback.failed"), {
+  const { frame, busy, submitted, start } = useFormDialog(t("feedback.failed"), {
     onOpen: () => {
       setMissing(false);
     },
@@ -92,7 +92,6 @@ function FeedbackDialog({
             </Alert>
           )}
         </div>
-        {problem !== undefined && <Alert>{problem.text}</Alert>}
         <DialogActions>
           <Button busy={busy} type="submit">
             {t(busy ? "feedback.sending" : "feedback.send")}

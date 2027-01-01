@@ -8,7 +8,7 @@ import {
 } from "#tests/runners/playwright/shared/page-changes-test-kit.ts";
 import { essayPanel } from "#tests/runners/playwright/shared/parts/essay-panel/playwright.ts";
 import {
-  formStatus,
+  expectSignInLinkSent,
   newSignInLink,
 } from "#tests/runners/playwright/shared/sign-in-pages-test-kit.ts";
 import {
@@ -25,7 +25,6 @@ import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
-import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { startFightPath } from "@/shared/features/skirmishes/skirmish-path.ts";
 import { essayPath, paragraphPath } from "@/web/shared/features/essays/essay-path.ts";
@@ -164,9 +163,7 @@ async function requestSignInLink({ page, account }: Setup): Promise<Perform> {
   await fill(page.getByRole(...named("textbox", t("login.emailLabel"))), account.email);
   return async (): Promise<void> => {
     await click(page.getByRole(...named("button", t("login.send"))));
-    await expect(formStatus(page)).toHaveText(
-      t("login.checkEmail", { minutes: SIGN_IN_LINK_MINUTES }),
-    );
+    await expectSignInLinkSent(page);
     await waitForOutboxEntriesTo(account.email, 1);
   };
 }
