@@ -951,11 +951,11 @@
     "facts": {
       "invite": {
         "title": "Fight alone or invite people",
-        "text": "You get an invite link and a join code after you start."
+        "text": "Battle alone or invite others to join you."
       },
       "timer": {
         "title": "The timer runs for everyone",
-        "text": "The {monster} attacks each time a break ends. Your own timer switches to this one, and it keeps running if you close the page."
+        "text": "The {monster} attacks each time a break ends."
       },
       "end": {
         "title": "The fight ends in one of three ways",
