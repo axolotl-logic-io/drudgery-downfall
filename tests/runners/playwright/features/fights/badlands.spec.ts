@@ -30,6 +30,14 @@ test.describe("the Badlands", () => {
       await expect(page).toHaveURL(/\/s\/[^/]+$/u);
       await expect(hitPoints(page)).toHaveAttribute("value", String(GNOME.hitPoints));
       const fightUrl = page.url();
+      const banner = {
+        live: { name: t("skirmish.phaseRound", { phase: "work", round: 1 }), position: "sticky" },
+        correspondence: { name: t("fights.modes.correspondence.name"), position: "static" },
+      }[mode];
+      await expect(page.getByRole(...named("region", banner.name))).toHaveCSS(
+        "position",
+        banner.position,
+      );
 
       await click(page.getByRole(...named("link", t("home.heading"))));
       const card = page.getByRole(...named("region", GNOME.name));
