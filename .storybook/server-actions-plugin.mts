@@ -77,10 +77,9 @@ function serverActionsLabel(pathname: string): string {
 interface ActionMocks {
   readonly mockImport: string;
   readonly mock: string;
-  readonly caller: "story" | "test";
 }
 
-function mockServerActionsPlugin({ mockImport, mock, caller }: ActionMocks): Plugin {
+function mockServerActionsPlugin({ mockImport, mock }: ActionMocks): Plugin {
   return {
     name: "mock-server-actions",
     enforce: "pre",
@@ -98,7 +97,7 @@ function mockServerActionsPlugin({ mockImport, mock, caller }: ActionMocks): Plu
       const exports = collectExportedValueNames(sourceFile);
       const declarations = exports.map((name) => {
         const mockName = JSON.stringify(`${label}::${name}`);
-        const problem = JSON.stringify(`Mock ${name} in this ${caller}`);
+        const problem = JSON.stringify(`Mock ${name} in this story`);
         return `export const ${name} = ${mock}(() => { throw new Error(${problem}); }).mockName(${mockName});`;
       });
       return [mockImport, ...declarations].join("\n");

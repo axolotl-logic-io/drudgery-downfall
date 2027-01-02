@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview.tsx";
+import { t } from "#samples/site-text.ts";
 import { sitePage } from "#storybook/shared/site-page.tsx";
-import { t } from "#tests/shared/site-text.ts";
 import { PageNotFound } from "@/web/features/site/page-not-found.tsx";
 
 const meta = preview.meta({

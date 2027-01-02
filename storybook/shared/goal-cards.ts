@@ -1,11 +1,11 @@
 import { THESIS_GOAL } from "#storybook/shared/goals.ts";
 import { HOME } from "#storybook/shared/home.ts";
 import { HABITS, LIFE, TODAY } from "#storybook/shared/passages.ts";
-import { sampleHomeGoal, sampleHomeTask, sampleRecord } from "#tests/shared/home-test-kit.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
 import { GOAL_ID } from "@/domain/shared/ids.ts";
 import { goalSuggestions } from "@/rules/features/goals/goal-suggestions.ts";
+import { sampleHomeGoal, sampleHomeTask, sampleRecord } from "./sample-home.ts";
 
 const SEMINAR_ID = GOAL_ID.parse("00000000-0000-4000-8000-000000000703");
 const ARCHIVE_ID = GOAL_ID.parse("00000000-0000-4000-8000-000000000704");

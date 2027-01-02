@@ -1,8 +1,8 @@
 import { type JSX, useReducer } from "react";
 import preview from "#.storybook/preview.tsx";
+import { t } from "#samples/site-text.ts";
 import { HISTORY } from "#storybook/shared/goal-history.ts";
 import { goalPartPage } from "#storybook/shared/goal-page.ts";
-import { t } from "#tests/shared/site-text.ts";
 import type { GoalHistory, HistoryChanges } from "@/domain/features/goals/goal-history.ts";
 import { GoalHistoryPage } from "@/web/features/goals/goal-history-page.tsx";
 import { markChange, withHistoryChange } from "@/web/features/goals/history-change.ts";

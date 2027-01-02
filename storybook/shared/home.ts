@@ -8,16 +8,16 @@ import {
   THESIS,
   TODAY,
 } from "#storybook/shared/passages.ts";
+import type { Activity } from "@/domain/features/health/health.ts";
+import { TASK_ID } from "@/domain/features/passages/task.ts";
+import type { Home } from "@/server/features/home/home-reads.ts";
 import {
   EMPTY_HOME,
   sampleHomeGoal,
   sampleHomePart,
   sampleHomeTask,
   sampleRecord,
-} from "#tests/shared/home-test-kit.ts";
-import type { Activity } from "@/domain/features/health/health.ts";
-import { TASK_ID } from "@/domain/features/passages/task.ts";
-import type { Home } from "@/server/features/home/home-reads.ts";
+} from "./sample-home.ts";
 
 const THIS_WEEK = new Date("2026-12-17T12:00:00Z");
 const WEEKS_SHOWN = 26;

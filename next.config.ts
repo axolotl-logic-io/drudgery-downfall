@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
-import { isDevelopmentEnvironment, isPlaywrightBuild } from "@/server/shared/env.ts";
+import { isDevelopmentEnvironment, isMeasureBuild } from "@/server/shared/env.ts";
 import { cliApprovalPolicy, securityHeaders } from "@/server/shared/security-headers.ts";
 import { CLI_APPROVE_PATH, CLI_CALLBACK_HOST } from "@/shared/constants/cli.ts";
 
@@ -65,7 +65,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-if (isPlaywrightBuild()) {
+if (isMeasureBuild()) {
   nextConfig.typescript = { ignoreBuildErrors: true };
   nextConfig.experimental = {
     ...nextConfig.experimental,

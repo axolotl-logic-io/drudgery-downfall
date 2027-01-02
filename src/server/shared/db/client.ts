@@ -49,10 +49,6 @@ async function closeDb(): Promise<void> {
   await pool?.end();
 }
 
-function openPool(databaseUrl: string): Pool {
-  return new Pool({ connectionString: databaseUrl });
-}
-
 // The limit is local, because the pooler gives the connection to other
 // transactions.
 function inTransaction<T>(
@@ -67,4 +63,4 @@ function inTransaction<T>(
 }
 
 export type { Database, Transaction };
-export { closeDb, getDb, getPool, inTransaction, openPool };
+export { closeDb, getDb, getPool, inTransaction };

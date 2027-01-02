@@ -13,17 +13,12 @@ node_modules/
 # Vercel. `vercel link` (npx drudgery-ops env link) adds this line when it is missing.
 .vercel
 
-# test output
-/.test-scratch/
-coverage/
+# local email from `npm run dev`
 test-results/
-playwright-report/
-playwright-runs/
-test-email-outbox/
+
+# output of npx measure-web-vitals
+measure-output/
 web-vitals-runs/
-blob-report/
-# Vitest browser mode's failure screenshots
-.vitest/
 
 # the stories to review, from npx needs-review on older branches
 /.storybook/review-list.json

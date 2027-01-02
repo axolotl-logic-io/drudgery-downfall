@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview.tsx";
+import { t } from "#samples/site-text.ts";
 import { sitePage } from "#storybook/shared/site-page.tsx";
 import { MINOTAUR } from "#storybook/shared/skirmishes.ts";
-import { t } from "#tests/shared/site-text.ts";
 import { FIGHT_PATH } from "@/shared/constants/routes.ts";
 import { fightModePath } from "@/shared/features/skirmishes/skirmish-path.ts";
 import { StartSkirmish } from "@/web/features/skirmishes/start-skirmish.tsx";

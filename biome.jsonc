@@ -87,7 +87,11 @@
       "files": { "maxSize": 2097152 }
     },
     {
-      "includes": ["scripts/**", "src/server/shared/errors/print-failure.ts"],
+      "includes": [
+        "measure/web-vitals/site/**",
+        "scripts/**",
+        "src/server/shared/errors/print-failure.ts"
+      ],
       "linter": { "rules": { "suspicious": { "noConsole": "off" } } }
     },
     {
@@ -96,26 +100,19 @@
         "src/cli/shared/node-environment.mts",
         "src/cli/shared/settings.ts",
         "src/instrumentation.ts",
-        "src/server/shared/env.ts",
-        "tests/runners/vitest/node/global/scripts/patch-next-cache.test.ts",
-        "tests/runners/vitest/server/features/cli/release-migrate.test.ts",
-        "tests/runners/vitest/shared/dev-server-test-kit.ts"
+        "src/server/shared/env.ts"
       ],
       "linter": {
         "rules": { "style": { "noProcessEnv": "off", "noRestrictedImports": "off" } }
       }
     },
     {
-      "includes": ["tests/runners/playwright/**"],
+      "includes": ["measure/web-vitals/**"],
       "plugins": ["./lint/playwright-await.grit"]
     },
     {
       "includes": ["src/cli/drudgery-db/features/sign-in/create-sign-in-link.ts"],
       "linter": { "rules": { "nursery": { "noUnsafeMemberAccess": "off" } } }
-    },
-    {
-      "includes": ["tests/runners/vitest/server/global/instant-validation.test.ts"],
-      "linter": { "rules": { "nursery": { "useAwaitThenable": "off" } } }
     }
   ]
 }

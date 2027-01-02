@@ -1,10 +1,10 @@
 import preview from "#.storybook/preview.tsx";
+import { t } from "#samples/site-text.ts";
 import { ACTIVITY, HOME } from "#storybook/shared/home.ts";
 import { click, opensDialog } from "#storybook/shared/open-dialog.ts";
 import { signedInPage } from "#storybook/shared/site-page.tsx";
 import { stopClock, WORKING } from "#storybook/shared/timer.ts";
 import { withTimer } from "#storybook/shared/with-timer.tsx";
-import { t } from "#tests/shared/site-text.ts";
 import { HomePage } from "@/web/features/home/home-page.tsx";
 import { HomePlaces } from "@/web/features/site/home-places.tsx";
 

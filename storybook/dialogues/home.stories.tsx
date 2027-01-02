@@ -1,10 +1,10 @@
 import { mocked } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
+import { t } from "#samples/site-text.ts";
 import { ACTIVITY, HOME } from "#storybook/shared/home.ts";
 import { click, opensConfirmation, opensDialog, write } from "#storybook/shared/open-dialog.ts";
 import { QUICK_ADD_GOALS } from "#storybook/shared/quick-add.ts";
 import { signedInPage } from "#storybook/shared/site-page.tsx";
-import { t } from "#tests/shared/site-text.ts";
 import { listQuickAddGoalsAction } from "@/actions/features/quick-add/quick-add-actions.ts";
 import { HomePage } from "@/web/features/home/home-page.tsx";
 import { HomePlaces } from "@/web/features/site/home-places.tsx";

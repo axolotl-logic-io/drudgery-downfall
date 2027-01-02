@@ -13,7 +13,7 @@ function nextSequence(): number {
   return sequence;
 }
 
-// Renamed into place, because tests read the folder while other emails are
+// Renamed into place, because a reader can open the folder while other emails are
 // being written.
 async function writeEntry(
   directory: string,

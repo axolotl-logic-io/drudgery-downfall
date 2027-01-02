@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview.tsx";
+import { t } from "#samples/site-text.ts";
 import { signedInPage } from "#storybook/shared/site-page.tsx";
-import { t } from "#tests/shared/site-text.ts";
 import { MAX_HEALTH } from "@/data/features/health/health.ts";
 import { bestiaryOf } from "@/rules/features/fights/bestiary.ts";
 import { Store } from "@/web/features/potions/store.tsx";

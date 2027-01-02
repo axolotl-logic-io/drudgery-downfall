@@ -40,7 +40,7 @@ async function holdDatabase(
     );
     if (rows.at(0)?.held !== true) {
       throw new DatabaseInUseError(
-        `Another run is using the test database ${database.name}: ${await holderOf(client, database)}. Only one run at a time can use it. Retry after that run stops.`,
+        `Another run is using the measuring database ${database.name}: ${await holderOf(client, database)}. Only one run at a time can use it. Retry after that run stops.`,
       );
     }
   } catch (error) {

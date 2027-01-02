@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { deleteTestUsers, findUserByEmail } from "#tests/shared/test-database/user-test-kit.ts";
+import { deleteSampleUsers, findUserByEmail } from "#samples/users.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
@@ -26,7 +26,7 @@ async function insertAccount({ email, name }: NewAccount): Promise<User | undefi
 async function deleteAccount({ id }: User): Promise<void> {
   await getDb().delete(goals).where(eq(goals.userId, id));
   await getDb().delete(users).where(eq(users.id, id));
-  await deleteTestUsers();
+  await deleteSampleUsers();
 }
 
 /**

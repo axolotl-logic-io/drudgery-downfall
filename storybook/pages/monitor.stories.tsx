@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview.tsx";
+import { t } from "#samples/site-text.ts";
 import { HOME, NEW_HOME } from "#storybook/shared/home.ts";
 import { sitePage } from "#storybook/shared/site-page.tsx";
-import { t } from "#tests/shared/site-text.ts";
 import { MonitorPage } from "@/web/features/streaks/monitor-page.tsx";
 
 const meta = preview.meta({

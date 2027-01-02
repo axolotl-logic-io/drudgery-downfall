@@ -1,8 +1,8 @@
 import { eq } from "drizzle-orm";
-import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import { addInvitee, addMember } from "#tests/shared/stored-members-test-kit.ts";
-import { giveLure } from "#tests/shared/test-database/stored-lure-test-kit.ts";
-import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
+import { giveLure } from "#samples/lures.ts";
+import { addInvitee, addMember } from "#samples/members.ts";
+import { requireCondition } from "#samples/require-condition.ts";
+import { sampleUser } from "#samples/users.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { GOAL_NAME } from "@/domain/features/goals/goal-name.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
@@ -33,7 +33,7 @@ const MONSTER = "minotaur";
 const ENDED_HOUR = 20;
 
 async function namedUser(name: string): Promise<User> {
-  const user = await testUser();
+  const user = await sampleUser();
   await saveUserName(user.id, name);
   return user;
 }
@@ -45,7 +45,7 @@ async function startSampleGoal(owner: User, sample: SampleGoal): Promise<GoalId>
     name: GOAL_NAME.parse(name),
     motivation,
   });
-  requireTestCondition(started.kind === "saved", `“${name}” was not started`);
+  requireCondition(started.kind === "saved", `“${name}” was not started`);
   return started.id;
 }
 
@@ -67,7 +67,7 @@ async function endGoal(
   { status, age }: NonNullable<SampleGoal["ended"]>,
 ): Promise<void> {
   const ended = await changeGoalStatus(owner.id, goalId, status);
-  requireTestCondition(ended.kind === "saved", `The goal was not ${status}`);
+  requireCondition(ended.kind === "saved", `The goal was not ${status}`);
   const at = pastMoment(clock, age, { hour: ENDED_HOUR });
   await getDb()
     .update(goalStatusChanges)
@@ -111,7 +111,7 @@ async function fightWithHabits(owner: User, habits: readonly TodaysHabit[]): Pro
     monster: MONSTER,
     timer: undefined,
   });
-  requireTestCondition(fight.kind === "saved", "The fight did not start");
+  requireCondition(fight.kind === "saved", "The fight did not start");
   await Array.fromAsync(habits, async ({ goalId, passageId, id, times }) => {
     await Array.fromAsync({ length: times }, () =>
       writePassageContents(owner.id, goalId, passageId, { kind: "check", id, checkedOff: true }),

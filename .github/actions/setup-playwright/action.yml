@@ -1,8 +1,0 @@
-name: Set up Playwright
-description: Install Chromium and its Linux packages for headless tests
-runs:
-  using: composite
-  steps:
-    - name: Install Chromium and its Linux packages
-      shell: bash
-      run: timeout --kill-after=5s 15m ./node_modules/.bin/playwright install --with-deps --only-shell chromium

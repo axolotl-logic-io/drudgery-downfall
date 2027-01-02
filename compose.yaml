@@ -7,7 +7,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: drudgery_downfall_dev
-    # Connections also size the lock table, which the tests' migrations fill.
+    # Connections also size the lock table, which migrations fill.
     command: ["postgres", "-c", "max_connections=300", "-c", "synchronous_commit=off"]
     ports:
       - "127.0.0.1:5434:5432"

@@ -3,8 +3,8 @@ import type { PluginOption } from "vite";
 
 const SITE_CODE = /\/src\/.+\.tsx?$/u;
 const PACKAGES = /\/node_modules\//u;
-// The compiler's output calls a hook, which a test can't await outside a
-// render.
+// The compiler's output calls a hook, which can't run in an async
+// component.
 const SERVER_COMPONENTS = [
   /\/src\/app\/(?!.*error\.tsx$)/u,
   /\/src\/web\/features\/site\/(?:header-at|site-header)\.tsx$/u,

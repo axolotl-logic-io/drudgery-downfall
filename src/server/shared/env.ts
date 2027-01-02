@@ -109,12 +109,8 @@ function readLinkOriginSetting(): string {
   return readRequired("APP_ORIGIN");
 }
 
-function isContinuousIntegration(): boolean {
-  return readIfSet("CI") !== undefined;
-}
-
-function isPlaywrightBuild(): boolean {
-  return readIfSet("DRUDGERY_DOWNFALL_PLAYWRIGHT_BUILD") === "1";
+function isMeasureBuild(): boolean {
+  return readIfSet("DRUDGERY_DOWNFALL_MEASURE_BUILD") === "1";
 }
 
 const RUNTIME_VARIABLE = "NEXT_RUNTIME";
@@ -125,10 +121,9 @@ function isNextServer(): boolean {
 
 export {
   emailFromAddressEnvironment,
-  isContinuousIntegration,
   isDevelopmentEnvironment,
+  isMeasureBuild,
   isNextServer,
-  isPlaywrightBuild,
   isVercelDeployment,
   readDatabaseUrl,
   readDatabaseUrlForTooling,

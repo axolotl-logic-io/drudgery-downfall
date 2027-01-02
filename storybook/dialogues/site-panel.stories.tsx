@@ -1,9 +1,9 @@
 import { expect, fn, screen, waitFor } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
+import { t } from "#samples/site-text.ts";
 import { ACTIVITY, HOME } from "#storybook/shared/home.ts";
 import { click, opensDialog } from "#storybook/shared/open-dialog.ts";
 import { headerAbove } from "#storybook/shared/site-page.tsx";
-import { t } from "#tests/shared/site-text.ts";
 import { FeedbackDialog } from "@/web/features/feedback/feedback-dialog.tsx";
 import { HomePage } from "@/web/features/home/home-page.tsx";
 import { QuickAdd } from "@/web/features/quick-add/quick-add.tsx";

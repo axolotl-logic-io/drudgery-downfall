@@ -1,5 +1,6 @@
 import type { ComponentProps, ComponentType, JSX } from "react";
 import preview from "#.storybook/preview.tsx";
+import { t } from "#samples/site-text.ts";
 import { OUTLINE_SECTION, TOOLS } from "#storybook/shared/essays.ts";
 import { GOAL, GOALS } from "#storybook/shared/goal-page.ts";
 import { THESIS_GOAL } from "#storybook/shared/goals.ts";
@@ -7,7 +8,6 @@ import { click, opensConfirmation, opensDialog } from "#storybook/shared/open-di
 import { CHAPTER_TWO, LIFE, THESIS } from "#storybook/shared/passages.ts";
 import { OWNER_ID } from "#storybook/shared/people.ts";
 import { ownPanelPage } from "#storybook/shared/site-page.tsx";
-import { t } from "#tests/shared/site-text.ts";
 import { GoalPage } from "@/web/features/goals/goal-page.tsx";
 import { PassageSettings } from "@/web/features/passages/passage-settings.tsx";
 

@@ -1,7 +1,7 @@
 import { fn } from "storybook/test";
 import preview from "#.storybook/preview.tsx";
+import { t } from "#samples/site-text.ts";
 import { sitePage } from "#storybook/shared/site-page.tsx";
-import { t } from "#tests/shared/site-text.ts";
 import { SettingsError } from "@/web/features/accounts/settings-error.tsx";
 
 const meta = preview.meta({

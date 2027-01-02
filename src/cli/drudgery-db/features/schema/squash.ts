@@ -6,7 +6,7 @@ import { readMigrationFiles } from "drizzle-orm/migrator";
 import type { CommandAnswer } from "@/cli/base/command.ts";
 import { ROOT } from "@/cli/base/repository-root.mts";
 import { checkSchema } from "@/cli/drudgery-db/features/schema/check.ts";
-import { type LocalDatabase, localDatabase } from "@/cli/drudgery-db/shared/database-names.mts";
+import { type LocalDatabase, measureDatabase } from "@/cli/drudgery-db/shared/database-names.mts";
 import { dropDatabase, resetDatabase } from "@/cli/drudgery-db/shared/local-databases.ts";
 import { digestOf, REPLACED_FILE } from "@/cli/shared/migrations.ts";
 import { createSubprocesses } from "@/cli/shared/subprocesses.ts";
@@ -73,9 +73,9 @@ async function squashMigrations(): Promise<CommandAnswer> {
   if (names.length === 1) {
     return { text: "There is only one migration.", data: { replaced: 0 } };
   }
-  const server = localDatabase("server", ROOT);
-  const name = `${server.name}_squash`;
-  const database = { ...server, name, url: new URL(`/${name}`, server.url).href };
+  const own = measureDatabase(ROOT);
+  const name = `${own.name}_squash`;
+  const database = { ...own, name, url: new URL(`/${name}`, own.url).href };
   let sql: string;
   try {
     await resetDatabase(database);

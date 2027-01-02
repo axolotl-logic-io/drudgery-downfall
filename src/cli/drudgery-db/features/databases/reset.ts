@@ -5,11 +5,11 @@ import {
   type DatabaseRole,
   developmentDatabase,
   type LocalDatabase,
-  localDatabase,
+  measureDatabase,
 } from "@/cli/drudgery-db/shared/database-names.mts";
 import { resetDatabase, withAdvice } from "@/cli/drudgery-db/shared/local-databases.ts";
 
-async function resetTestDatabase(database: LocalDatabase): Promise<void> {
+async function resetMeasureDatabase(database: LocalDatabase): Promise<void> {
   const hold = await holdDatabase(database);
   try {
     await resetDatabase(database);
@@ -19,9 +19,9 @@ async function resetTestDatabase(database: LocalDatabase): Promise<void> {
 }
 
 async function resetRole(role: DatabaseRole): Promise<CommandAnswer> {
-  const database = role === "dev" ? developmentDatabase(ROOT) : localDatabase(role, ROOT);
+  const database = role === "dev" ? developmentDatabase(ROOT) : measureDatabase(ROOT);
   await withAdvice(`The ${role} database wasn't reset. The error is above.`, "reset", () =>
-    role === "dev" ? resetDatabase(database) : resetTestDatabase(database),
+    role === "dev" ? resetDatabase(database) : resetMeasureDatabase(database),
   );
   return {
     text: `Reset the ${role} database ${database.name} and migrated it.`,

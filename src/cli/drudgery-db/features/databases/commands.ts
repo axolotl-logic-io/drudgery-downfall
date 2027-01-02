@@ -15,7 +15,8 @@ const DATABASE_COMMANDS: readonly Command[] = [
   }),
   command({
     command: "reset [DATABASE]",
-    describe: "Empty a local database and migrate it. Refuses a test database that a run is using",
+    describe:
+      "Empty a local database and migrate it. Refuses a measuring database that a run is using",
     builder: (parser: Parser) =>
       parser.positional("DATABASE", {
         choices: DATABASE_ROLES,
@@ -26,7 +27,7 @@ const DATABASE_COMMANDS: readonly Command[] = [
   }),
   command({
     command: "cleanup",
-    describe: "List the development and test databases of worktrees that no longer exist",
+    describe: "List the development and measuring databases of worktrees that no longer exist",
     builder: (parser: Parser) =>
       parser.option("drop", { type: "boolean", describe: "Drop the listed databases" }),
     run: ({ drop }) => cleanUp(drop === true),

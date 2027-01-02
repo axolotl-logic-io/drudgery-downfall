@@ -22,7 +22,6 @@
 @import "../web/features/streaks/consistency-table.css" layer(theme);
 @import "../web/features/streaks/streak-table.css" layer(theme);
 
-@source not "../**/*.test.{ts,tsx}";
 @source not "../../storybook/**/*.stories.{ts,tsx}";
 
 @custom-variant hover-capable (@media (hover: hover));

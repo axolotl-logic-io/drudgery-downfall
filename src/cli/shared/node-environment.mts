@@ -4,8 +4,8 @@ const TCP_PORT = /^\d+$/u;
 const MAX_TCP_PORT = 65_535;
 
 const TEXT_SETTINGS = {
-  runId: "DRUDGERY_DOWNFALL_PLAYWRIGHT_RUN_ID",
-  playwrightOrigin: "DRUDGERY_DOWNFALL_PLAYWRIGHT_ORIGIN",
+  runId: "DRUDGERY_DOWNFALL_MEASURE_RUN_ID",
+  measuredOrigin: "DRUDGERY_DOWNFALL_MEASURE_ORIGIN",
   databaseUrl: "DATABASE_URL",
   emailTransport: "EMAIL_TRANSPORT",
   nodeExtraCaCerts: "NODE_EXTRA_CA_CERTS",

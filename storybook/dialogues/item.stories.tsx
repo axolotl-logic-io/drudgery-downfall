@@ -1,11 +1,11 @@
 import preview from "#.storybook/preview.tsx";
+import { t } from "#samples/site-text.ts";
 import { itemPage } from "#storybook/shared/goal-page.ts";
 import { THESIS_GOAL } from "#storybook/shared/goals.ts";
 import { itemSection } from "#storybook/shared/items.ts";
 import { click, opensDialog } from "#storybook/shared/open-dialog.ts";
 import { HABIT, HABITS, TASK, TASKS } from "#storybook/shared/passages.ts";
 import { OWNER_ID } from "#storybook/shared/people.ts";
-import { t } from "#tests/shared/site-text.ts";
 import { GoalPage } from "@/web/features/goals/goal-page.tsx";
 
 const meta = preview.meta({

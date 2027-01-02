@@ -5,7 +5,6 @@ import { events } from "@/server/shared/db/tables/events.ts";
 import { goalLabels } from "@/server/shared/db/tables/goal-labels.ts";
 import { goalInvitations, goalMembers } from "@/server/shared/db/tables/goal-members.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
-import { passageChanges } from "@/server/shared/db/tables/passage-changes.ts";
 import { passages, tasks } from "@/server/shared/db/tables/passages.ts";
 import { LIST_PASSAGE_KINDS, PASSAGE_KINDS } from "@/shared/constants/passages.ts";
 
@@ -72,17 +71,6 @@ function taskOpenTo(user: UserId): SQL {
   return sql`(${inArray(tasks.goalId, openGoalIds(user))} and ${isInShownList()})`;
 }
 
-function openPassageIds(user: UserId): SQL {
-  return sql`${new QueryBuilder()
-    .select({ id: passages.id })
-    .from(passages)
-    .where(passageOpenTo(user))}`;
-}
-
-function passageChangeOpenTo(user: UserId): SQL {
-  return inArray(passageChanges.passageId, openPassageIds(user));
-}
-
 function labelOpenTo(user: UserId): SQL {
   return inArray(goalLabels.goalId, openGoalIds(user));
 }
@@ -124,7 +112,6 @@ export {
   isShownKind,
   labelOpenTo,
   ownedGoalIds,
-  passageChangeOpenTo,
   passageOpenTo,
   passageOwnedBy,
   taskOpenTo,

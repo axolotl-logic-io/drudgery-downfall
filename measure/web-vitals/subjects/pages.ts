@@ -1,0 +1,226 @@
+import type { SeededSite } from "#measure/web-vitals/data/seeded-site.ts";
+import { goalHistoryPath, goalPath } from "@/shared/features/goals/goal-path.ts";
+import {
+  fightModePath,
+  skirmishPath,
+  skirmishStreamPath,
+  startFightPath,
+} from "@/shared/features/skirmishes/skirmish-path.ts";
+import { essayExportPath, paragraphPath } from "@/web/shared/features/essays/essay-path.ts";
+import { sharedTimerPath } from "@/web/shared/features/timer/shared-timer-path.ts";
+
+const MISSING_ID = "00000000-0000-4000-8000-000000000000";
+const TOKEN_LENGTH = 43;
+const UNKNOWN_TOKEN = "a".repeat(TOKEN_LENGTH);
+
+interface PageRow {
+  readonly name: string;
+  readonly path: (site: SeededSite) => string;
+  readonly isSignedOut?: boolean;
+  /** Opens for the site's resting account, which isn't in a fight. */
+  readonly isResting?: boolean;
+}
+
+function fixedPath(path: string): PageRow["path"] {
+  return () => path;
+}
+
+function essayAddress({ goal, essay }: SeededSite): {
+  readonly goalId: SeededSite["goal"];
+  readonly essayId: SeededSite["essay"];
+} {
+  return { goalId: goal, essayId: essay };
+}
+
+const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
+  "@header/page.tsx": [],
+  "@header/[...path]/page.tsx": [],
+  "page.tsx": [
+    {
+      name: "Home",
+      path: fixedPath("/"),
+    },
+    { name: "Home, signed out", path: fixedPath("/"), isSignedOut: true },
+  ],
+  "fight/page.tsx": [
+    {
+      name: "Fight",
+      path: fixedPath("/fight"),
+    },
+    {
+      name: "Fight, after the last one ended",
+      path: fixedPath("/fight"),
+      isResting: true,
+    },
+  ],
+  "fight/[mode]/page.tsx": [
+    {
+      name: "Monsters for a live fight",
+      path: fixedPath(fightModePath("live")),
+      isResting: true,
+    },
+    {
+      name: "Monsters for a correspondence fight",
+      path: fixedPath(fightModePath("correspondence")),
+      isResting: true,
+    },
+  ],
+  "fight/[mode]/[monster]/page.tsx": [
+    {
+      name: "New live fight",
+      path: fixedPath(startFightPath("live", "gnome")),
+      isResting: true,
+    },
+    {
+      name: "New correspondence fight",
+      path: fixedPath(startFightPath("correspondence", "gnome")),
+      isResting: true,
+    },
+  ],
+  "s/[code]/page.tsx": [
+    {
+      name: "Skirmish",
+      path: ({ skirmish }: SeededSite) => skirmishPath(skirmish),
+    },
+    {
+      name: "Skirmish invitation",
+      path: ({ otherSkirmish }: SeededSite) => skirmishPath(otherSkirmish),
+    },
+    {
+      name: "Skirmish invitation, signed out",
+      path: ({ skirmish }: SeededSite) => skirmishPath(skirmish),
+      isSignedOut: true,
+    },
+    {
+      name: "Skirmish stream",
+      path: ({ skirmish }: SeededSite) => skirmishStreamPath(skirmish),
+      isSignedOut: true,
+    },
+  ],
+  "store/page.tsx": [{ name: "Store", path: fixedPath("/store") }],
+  "cli/approve/page.tsx": [
+    { name: "CLI approval, nothing waiting", path: fixedPath("/cli/approve") },
+  ],
+  "cli/device/page.tsx": [{ name: "CLI device code", path: fixedPath("/cli/device") }],
+  "credits/page.tsx": [
+    { name: "Credits", path: fixedPath("/credits") },
+    {
+      name: "Credits, signed out",
+      path: fixedPath("/credits"),
+      isSignedOut: true,
+    },
+  ],
+  "goals/page.tsx": [
+    { name: "Goals", path: fixedPath("/goals") },
+    { name: "Former address of a search", path: fixedPath("/goals?q=fern") },
+  ],
+  "goals/[goalId]/page.tsx": [
+    {
+      name: "Overview",
+      path: ({ goal }: SeededSite) => goalPath(goal),
+    },
+    {
+      name: "Former address of Zotero setup",
+      path: ({ goal }: SeededSite) => `${goalPath(goal)}?section=zotero`,
+    },
+    {
+      name: "Missing goal",
+      path: fixedPath(`/goals/${MISSING_ID}`),
+    },
+  ],
+  "goals/[goalId]/[part]/page.tsx": [
+    {
+      name: "History",
+      path: ({ goal }: SeededSite) => goalHistoryPath(goal),
+    },
+    {
+      name: "Members",
+      path: ({ goal }: SeededSite) => goalPath(goal, "members"),
+    },
+    {
+      name: "Task",
+      path: ({ goal, task }: SeededSite) => goalPath(goal, task),
+    },
+    {
+      name: "Habit",
+      path: ({ goal, habit }: SeededSite) => goalPath(goal, habit),
+    },
+    {
+      name: "Former address of an essay",
+      path: ({ goal, essay }: SeededSite) => `${goalPath(goal)}?section=${essay}`,
+    },
+    {
+      name: "Former address of a collection",
+      path: ({ goal, tasks }: SeededSite) => goalPath(goal, tasks),
+    },
+    {
+      name: "Essay",
+      path: ({ goal, essay }: SeededSite) => goalPath(goal, essay),
+    },
+    {
+      name: "Essay export",
+      path: (site: SeededSite) => essayExportPath(essayAddress(site)),
+    },
+    {
+      name: "Paragraph",
+      path: (site: SeededSite) => paragraphPath(essayAddress(site), { id: site.paragraph }),
+    },
+    {
+      name: "New paragraph",
+      path: (site: SeededSite) => paragraphPath(essayAddress(site), { place: { kind: "end" } }),
+    },
+    {
+      name: "Missing passage",
+      path: ({ goal }: SeededSite) => goalPath(goal, MISSING_ID),
+    },
+  ],
+  "login/page.tsx": [
+    { name: "Sign in", path: fixedPath("/login") },
+    {
+      name: "Sign in, signed out",
+      path: fixedPath("/login"),
+      isSignedOut: true,
+    },
+  ],
+  "login/link/page.tsx": [
+    {
+      name: "Unknown sign-in link",
+      path: fixedPath(`/login/link?token=${UNKNOWN_TOKEN}`),
+      isSignedOut: true,
+    },
+    {
+      name: "Unknown invitation link",
+      path: fixedPath(`/login/link?token=${UNKNOWN_TOKEN}&kind=invitation`),
+      isSignedOut: true,
+    },
+  ],
+  "monitor/page.tsx": [{ name: "Monitor", path: fixedPath("/monitor") }],
+  "settings/page.tsx": [{ name: "Settings", path: fixedPath("/settings") }],
+  "timer/page.tsx": [
+    { name: "Timer", path: fixedPath("/timer") },
+    { name: "Timer, signed out", path: fixedPath("/timer"), isSignedOut: true },
+  ],
+  "timer/setup/page.tsx": [{ name: "Former timer address", path: fixedPath("/timer/setup") }],
+  "timer/[...invalid]/page.tsx": [
+    { name: "Invalid timer link", path: fixedPath("/timer/nope/x") },
+    { name: "Former global timer link", path: fixedPath("/timer/50/10/0") },
+  ],
+  "timer/user/[account]/page.tsx": [
+    {
+      name: "Shared timer",
+      path: ({ account }: SeededSite) => sharedTimerPath(account.id),
+    },
+    {
+      name: "Shared timer, signed out",
+      path: ({ account }: SeededSite) => sharedTimerPath(account.id),
+      isSignedOut: true,
+    },
+    {
+      name: "Someone else's shared timer",
+      path: ({ resting }: SeededSite) => sharedTimerPath(resting.id),
+    },
+  ],
+};
+
+export type { PageRow };
+export { PAGES };

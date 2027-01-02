@@ -1,8 +1,8 @@
 import preview from "#.storybook/preview.tsx";
+import { t } from "#samples/site-text.ts";
 import { signedOutPage, sitePage } from "#storybook/shared/site-page.tsx";
 import { CORRESPONDENCE_VIEW, SKIRMISH_VIEW } from "#storybook/shared/skirmishes.ts";
 import { stopClock } from "#storybook/shared/timer.ts";
-import { t } from "#tests/shared/site-text.ts";
 import { JoinSkirmish } from "@/web/features/skirmishes/join-skirmish.tsx";
 
 const FIGHT = { label: t("fights.heading") };
