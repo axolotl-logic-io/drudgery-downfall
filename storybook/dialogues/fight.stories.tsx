@@ -1,5 +1,6 @@
 import preview from "#.storybook/preview.tsx";
 import { ACTIVITY } from "#storybook/shared/home.ts";
+import { HOME } from "#storybook/shared/home-breadcrumb.ts";
 import { click, opensConfirmation, opensDialog } from "#storybook/shared/open-dialog.ts";
 import { ownPanelPage } from "#storybook/shared/site-page.tsx";
 import { GUEST, HOST, MARLOW, SKIRMISH_VIEW } from "#storybook/shared/skirmishes.ts";
@@ -13,7 +14,7 @@ const OPEN_PANEL = click("button", t("skirmish.panel.open"));
 const meta = preview.meta({
   component: OwnFight,
   decorators: [
-    ownPanelPage({ label: t("fights.heading") }),
+    ownPanelPage(HOME, { label: t("fights.heading") }),
     withTimer(SKIRMISH_VIEW.schedule, { followsFight: true }),
   ],
   parameters: { layout: "fullscreen" },

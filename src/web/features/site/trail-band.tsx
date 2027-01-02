@@ -43,7 +43,7 @@ function TrailBand({ items }: { readonly items: readonly Breadcrumb[] }): JSX.El
           <ol className="grid auto-cols-breadcrumbs grid-flow-col items-baseline gap-1.5">
             {parents.map((parent) => (
               <li
-                className="flex min-w-0 items-baseline gap-1.5 max-trail-compact:nth-last-[n+3]:hidden max-small-phone:first:not-last:hidden"
+                className="flex min-w-0 items-baseline gap-1.5 max-trail-compact:first:not-last:hidden max-trail-compact:nth-last-[n+3]:hidden max-small-phone:nth-2:not-last:hidden"
                 key={`${parent.href}/${parent.label}`}
               >
                 <Link

@@ -30,7 +30,7 @@ async function expectFightTrail(page: Page): Promise<void> {
   ).toHaveText(t("fights.heading"));
   await expect(
     page.getByRole(...named("navigation", t("site.breadcrumbs"))).getByRole("link"),
-  ).toHaveCount(0);
+  ).toHaveText([t("home.heading")]);
 }
 
 function nextBreak(minutes: number): string {

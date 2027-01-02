@@ -1,5 +1,6 @@
 import preview from "#.storybook/preview.tsx";
 import { GOALS, SUGGESTIONS } from "#storybook/shared/goal-cards.ts";
+import { HOME } from "#storybook/shared/home-breadcrumb.ts";
 import { click, opensDialog } from "#storybook/shared/open-dialog.ts";
 import { sitePage } from "#storybook/shared/site-page.tsx";
 import { t } from "#tests/shared/site-text.ts";
@@ -8,7 +9,7 @@ import { GoalsPage } from "@/web/features/goals/goals-page.tsx";
 
 const meta = preview.meta({
   component: GoalsPage,
-  decorators: [sitePage({ label: t("goalsPage.name") })],
+  decorators: [sitePage(HOME, { label: t("goalsPage.name") })],
   parameters: { layout: "fullscreen" },
   args: { goals: GOALS.slice(0, 2), suggestions: SUGGESTIONS, pending: [] },
   play: opensDialog(t("newGoal.title"), click("button", t("newGoal.open"))),

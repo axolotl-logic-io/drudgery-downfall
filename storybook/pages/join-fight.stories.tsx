@@ -1,4 +1,5 @@
 import preview from "#.storybook/preview.tsx";
+import { HOME } from "#storybook/shared/home-breadcrumb.ts";
 import { signedOutPage, sitePage } from "#storybook/shared/site-page.tsx";
 import { CORRESPONDENCE_VIEW, SKIRMISH_VIEW } from "#storybook/shared/skirmishes.ts";
 import { stopClock } from "#storybook/shared/timer.ts";
@@ -14,10 +15,10 @@ const meta = preview.meta({
   args: { initial: SKIRMISH_VIEW, entry: { kind: "signed-in", needsHealing: false } },
 });
 
-export const SignedIn = meta.story({ decorators: [sitePage(FIGHT)] });
+export const SignedIn = meta.story({ decorators: [sitePage(HOME, FIGHT)] });
 
 export const Correspondence = meta.story({
-  decorators: [sitePage(FIGHT)],
+  decorators: [sitePage(HOME, FIGHT)],
   args: { initial: CORRESPONDENCE_VIEW },
 });
 
@@ -27,6 +28,6 @@ export const SignedOut = meta.story({
 });
 
 export const WithoutHealth = meta.story({
-  decorators: [sitePage(FIGHT)],
+  decorators: [sitePage(HOME, FIGHT)],
   args: { entry: { kind: "signed-in", needsHealing: true } },
 });
