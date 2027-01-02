@@ -4,6 +4,7 @@ import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-sit
 import { GLUTTON, GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
+import { wordsInTag } from "#tests/shared/words-in-tag.ts";
 import { FIGHT_MODES } from "@/shared/constants/fights.ts";
 import { STORE_PATH } from "@/shared/constants/routes.ts";
 import { lurePath } from "@/shared/features/lures/lure-path.ts";
@@ -51,7 +52,7 @@ describe.for(FIGHT_MODES)("the monsters to choose from for a %s fight", (mode) =
 
     await expect.element(page.getByText(notice)).toBeVisible();
     await expect
-      .element(page.getByRole("link", { name: "store", exact: true }))
+      .element(page.getByRole(...named("link", wordsInTag(t.raw("fights.firstLure"), "link"))))
       .toHaveAttribute("href", STORE_PATH);
   });
 });
