@@ -34,7 +34,6 @@ interface Entry extends NotificationOptions {
 }
 
 interface Visit {
-  readonly location: string;
   readonly id: symbol;
   readonly entry?: Entry;
   readonly target?: HTMLDivElement | undefined;
@@ -48,14 +47,14 @@ const DIALOG = "[role=dialog], [role=alertdialog], dialog";
 function NotificationProvider({ children }: { readonly children: ReactNode }): JSX.Element {
   const t = useTranslations();
   const location = usePanelLocation();
-  const [visit, setVisit] = useState<Visit>(() => ({
-    location,
-    id: Symbol(location),
-  }));
-  if (visit.location !== location) {
-    setVisit({ location, id: Symbol(location) });
+  // The ID can't come from the state below. While a transition holds an update to
+  // that state, React starts each render from the old visit. A new ID each time
+  // would change `publish`, and effects that depend on it would run without end.
+  const id = useMemo(() => Symbol(location), [location]);
+  const [visit, setVisit] = useState<Visit>({ id });
+  if (visit.id !== id) {
+    setVisit({ id });
   }
-  const { id } = visit;
   const [target, setTarget] = useState<HTMLDivElement>();
   const targetsRef = useRef<readonly HTMLDivElement[]>([]);
   const mount = useCallback<Mount>((element): (() => void) | undefined => {
@@ -73,7 +72,7 @@ function NotificationProvider({ children }: { readonly children: ReactNode }): J
         }
         // A dialog's problem closes with it. News, such as an Undo, stays open.
         if (isInDialog && current.entry?.error === true) {
-          return { id: current.id, location: current.location };
+          return { id: current.id };
         }
         return { ...current, target: under };
       });
@@ -95,7 +94,7 @@ function NotificationProvider({ children }: { readonly children: ReactNode }): J
         }
         if (isEmpty) {
           if (current.entry?.owner === owner) {
-            return { id, location: current.location };
+            return { id };
           }
           return current;
         }
@@ -122,7 +121,7 @@ function NotificationProvider({ children }: { readonly children: ReactNode }): J
         if (current.entry === undefined) {
           return current;
         }
-        return { id: current.id, location: current.location };
+        return { id: current.id };
       });
     }
     return (): boolean => newestActionRef.current === action;
@@ -162,7 +161,7 @@ function NotificationProvider({ children }: { readonly children: ReactNode }): J
     }
     setVisit((current) => {
       if (current.entry === entry) {
-        return { id: current.id, location: current.location };
+        return { id: current.id };
       }
       return current;
     });
