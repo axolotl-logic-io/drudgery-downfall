@@ -5,8 +5,7 @@ const SIGN_IN_PATH = "/login";
 const HOME_PATH = "/";
 const GOALS_PATH = "/goals";
 const GOALS_SEGMENT = "goals";
-const NEW_GOAL_SEGMENT = "new";
-const NEW_GOAL_PATH = "/goals/new";
+const MONITOR_PATH = "/monitor";
 const FIGHT_PATH = "/fight";
 // Short, because people read it aloud and type it from a stream.
 const SKIRMISHES_PATH = "/s";
@@ -29,8 +28,7 @@ export {
   HOME_PATH,
   INVITATION_LINK_KIND,
   LINK_KIND_PARAMETER,
-  NEW_GOAL_PATH,
-  NEW_GOAL_SEGMENT,
+  MONITOR_PATH,
   PAGE_ADDRESS_HEADER,
   SETTINGS_PATH,
   SIGN_IN_DESTINATION_PARAMETER,

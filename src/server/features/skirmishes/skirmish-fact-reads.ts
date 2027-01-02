@@ -1,5 +1,18 @@
-import { and, eq, exists, gte, isNull, lte, or, type SQL, sql } from "drizzle-orm";
+import {
+  and,
+  eq,
+  exists,
+  gte,
+  isNotNull,
+  isNull,
+  lte,
+  notInArray,
+  or,
+  type SQL,
+  sql,
+} from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
+import { ONCE_REPEATABLE_ONLY } from "@/data/features/fights/monsters.ts";
 import type { Monster } from "@/domain/features/fights/monsters.ts";
 import {
   type JoinedSkirmish,
@@ -22,17 +35,23 @@ import {
 
 const HIT_FIELDS = {
   at: events.recordedAt,
-  cadence: events.checkOffCadence,
   userId: events.userId,
 } as const;
 
 type HitRow = Row<typeof HIT_FIELDS>;
 
+/** Some older check-offs belong to a fight whose monster they couldn't hurt at the time. */
+const COULD_HIT = or(
+  notInArray(skirmishes.monster, [...ONCE_REPEATABLE_ONLY.monsters]),
+  isNotNull(events.checkOffCadence),
+  gte(events.recordedAt, ONCE_REPEATABLE_ONLY.until),
+);
+
 function hitsColumn(which?: SQL): SQL<readonly HitRow[]> {
   return readRows(HIT_FIELDS, (select) =>
     select
       .from(events)
-      .where(and(eq(events.skirmishId, skirmishes.id), which))
+      .where(and(eq(events.skirmishId, skirmishes.id), COULD_HIT, which))
       .orderBy(events.recordedAt, events.id),
   );
 }
@@ -66,11 +85,7 @@ interface PersonsHit extends SkirmishHit {
 /** The finished tasks and new words that hurt the monster. */
 function hitsOf(monster: Monster, { hits, wordHits }: HitRows): readonly PersonsHit[] {
   return [
-    ...hits.map(({ at, userId, cadence }) => ({
-      at,
-      userId,
-      damage: checkOffDamage(monster, cadence ?? undefined),
-    })),
+    ...hits.map(({ at, userId }) => ({ at, userId, damage: checkOffDamage(monster) })),
     ...wordHits.map(({ at, userId, words }) => ({
       at,
       userId,

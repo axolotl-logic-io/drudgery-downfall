@@ -10,6 +10,7 @@ import {
   TWO_AWAKE,
   TWO_SNOOZED,
 } from "#tests/runners/vitest/browser/shared/inbox-test-kit.tsx";
+import { FIRST_STEP } from "#tests/runners/vitest/browser/shared/no-goals-text.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { FERN } from "#tests/runners/vitest/browser/shared/streak-goal-samples.ts";
 import { t } from "#tests/shared/site-text.ts";
@@ -43,6 +44,20 @@ describe("ending the snoozes in the Inbox", () => {
     await expect.element(closeNotification()).not.toBeInTheDocument();
   });
 
+  test("selecting Unsnooze all works the same without an active goal", async () => {
+    const unsnooze = holdAction(vi.mocked(changeSnoozesAction));
+    await renderInSite(homeInbox(TWO_SNOOZED, []));
+
+    await expect.element(page.getByText(FIRST_STEP, { exact: false })).toBeVisible();
+
+    await button(t("inbox.unsnoozeAll")).click();
+
+    await expect.element(checkbox(FERN.text)).toBeVisible();
+    await expect(unsnooze.called).resolves.toStrictEqual([{ kind: "unsnooze-all" }]);
+
+    unsnooze.answer({ kind: "saved" });
+  });
+
   test("the header's link counts the snoozed tasks, brings them back, and moves the focus to the first task, without a notification", async () => {
     const unsnooze = holdAction(vi.mocked(changeSnoozesAction));
     await renderInSite(homeInbox(ONE_SNOOZED));
@@ -52,7 +67,7 @@ describe("ending the snoozes in the Inbox", () => {
     await unsnoozeLink(1).click();
 
     await expect.element(sketch()).toHaveFocus();
-    await expect.element(unsnoozeLink(0)).toBeDisabled();
+    await expect.element(unsnoozeLink(0)).not.toBeInTheDocument();
     await expect(unsnooze.called).resolves.toStrictEqual([{ kind: "unsnooze-all" }]);
 
     unsnooze.answer({ kind: "saved" });
@@ -81,12 +96,11 @@ describe("ending the snoozes in the Inbox", () => {
     snooze.answer({ kind: "saved" });
   });
 
-  test("the header's link shows 0 tasks, and can't be selected, when nothing is snoozed", async () => {
+  test("the header has no link when nothing is snoozed", async () => {
     await renderInSite(homeInbox(TWO_AWAKE));
 
     await expect.element(sketch()).toBeVisible();
-    await expect.element(unsnoozeLink(0)).toBeVisible();
-    await expect.element(unsnoozeLink(0)).toBeDisabled();
+    await expect.element(unsnoozeLink(0)).not.toBeInTheDocument();
   });
 
   test("an Inbox with nothing snoozed offers no Unsnooze all", async () => {

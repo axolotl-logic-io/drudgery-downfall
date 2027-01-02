@@ -1,12 +1,7 @@
 "use client";
 
 import { createContext } from "react";
-import type { Drop, Point, TileEdge } from "@/web/base/placement-target.ts";
-
-interface ReorderTile {
-  readonly id: string;
-  readonly label: string;
-}
+import type { Drop, Point } from "@/web/base/placement-target.ts";
 
 type Direction = "up" | "down";
 
@@ -17,14 +12,9 @@ interface Drag {
 
 interface Reorder {
   readonly drag: Drag | undefined;
-  readonly selected: string | undefined;
-  readonly tiles: readonly ReorderTile[];
-  readonly select?: ((id: string) => void) | undefined;
-  readonly placeTile: (target: string, edge: TileEdge) => void;
-  readonly closePlacement: () => void;
   readonly start: (id: string) => void;
   readonly move: (point: Point) => void;
-  readonly drop: (point: Point) => void;
+  readonly drop: () => void;
   readonly cancel: () => void;
   readonly keyboard: (id: string, direction: Direction) => void;
 }
@@ -32,5 +22,5 @@ interface Reorder {
 const ReorderContext = createContext<Reorder | undefined>(undefined);
 ReorderContext.displayName = "Reorder";
 
-export type { Direction, Drag, Reorder, ReorderTile };
+export type { Direction, Drag, Reorder };
 export { ReorderContext };

@@ -1,4 +1,3 @@
-import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
 import type { ActivityFacts, RecordedEvent } from "@/domain/features/health/health.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { type Player, place } from "@/rules/features/health/player.ts";
@@ -63,12 +62,7 @@ function checkOffsOf(player: Player, { since, now, events }: ActivityFacts): rea
       phase: WORKING,
       tie: event.id,
       replay: () => {
-        place(player, {
-          kind: "checking-off",
-          at,
-          health: 0,
-          experience: EVENT_KIND_WEIGHTS["checking-off"],
-        });
+        place(player, { kind: "checking-off", at, health: 0 });
       },
     };
     return [checkOff];
@@ -80,7 +74,7 @@ function healingOf(player: Player, { healing }: ActivityFacts): readonly Happeni
     at,
     phase: WORKING,
     replay: () => {
-      place(player, { kind: "healing", at, health: amount, experience: 0 });
+      place(player, { kind: "healing", at, health: amount });
     },
   }));
 }
@@ -98,24 +92,19 @@ function wordSavesOf(
       skirmish.hits.flatMap(({ at, isOwn }) => (isOwn ? [at.getTime()] : [])),
     ),
   );
-  const writing = new Map<string, number>();
-  for (const { essay, recordedAt } of events) {
-    if (essay === undefined) {
-      continue;
-    }
-    const key = writingKey(essay, recordedAt);
-    writing.set(key, (writing.get(key) ?? 0) + EVENT_KIND_WEIGHTS.writing);
-  }
+  const writing = new Set(
+    events.flatMap(({ essay, recordedAt }) =>
+      essay === undefined ? [] : [writingKey(essay, recordedAt)],
+    ),
+  );
   return words.map((save) => {
-    const key = writingKey(save.essay, save.at);
-    const experience = writing.get(key) ?? 0;
-    writing.delete(key);
+    const hasEarned = writing.has(writingKey(save.essay, save.at));
     return {
       at: save.at,
       phase: WORKING,
       replay: () => {
-        if (experience > 0 || hits.has(save.at.getTime())) {
-          place(player, { kind: "word-save", at: save.at, health: 0, experience });
+        if (hasEarned || hits.has(save.at.getTime())) {
+          place(player, { kind: "word-save", at: save.at, health: 0 });
         }
       },
     };

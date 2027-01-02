@@ -16,8 +16,7 @@ type SamplePerson = "owner" | "Mabel" | "Soos";
 
 interface SampleHabit {
   readonly text: string;
-  /** A habit without one is a habit that the goal started with. */
-  readonly schedule?: Required<Schedule>;
+  readonly schedule: Required<Schedule>;
   /** The hour of the day that it's usually done. */
   readonly hour: number;
   readonly phases: Phases;

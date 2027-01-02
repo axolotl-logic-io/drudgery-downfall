@@ -1,7 +1,5 @@
-import { eq, sql } from "drizzle-orm";
-import { QueryBuilder } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import type { HomeItems, ItemId } from "@/domain/features/home/home-items.ts";
-import type { HomePin } from "@/domain/features/home/home-pins.ts";
 import type { UsualPlace } from "@/domain/features/inbox/inbox-item.ts";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
@@ -14,17 +12,14 @@ import {
 import { snoozesColumn } from "@/server/features/inbox/snooze-reads.ts";
 import { usualPlacesColumn } from "@/server/features/inbox/usual-order-reads.ts";
 import { movesColumn, toMoveChoices } from "@/server/features/passages/passage-move-reads.ts";
-import { HOME_PAGE, widgetPins } from "@/server/features/pins/widget-pins.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { SOONEST_MIDNIGHT } from "@/server/shared/db/goal-read-cache.ts";
 import { CLOCK, clock, OPEN_IDS, openGoals } from "@/server/shared/db/open-goals.ts";
 import { keepRead } from "@/server/shared/db/read-cache.ts";
-import { users } from "@/server/shared/db/tables/users.ts";
 import { withAppErrors } from "@/server/shared/errors/to-app-error.ts";
 
 interface Home extends HomeItems {
-  readonly pins: readonly HomePin[];
   readonly snoozes: readonly { readonly id: ItemId }[];
   readonly usualPlaces: readonly UsualPlace[];
   readonly moveGoals: readonly MoveGoal[];
@@ -40,10 +35,6 @@ async function readHome(user: UserId, at?: Date): Promise<Home> {
         .select({
           secondsLeft: SOONEST_MIDNIGHT,
           goalIds: sql<readonly GoalId[]>`array(${OPEN_IDS})`,
-          pins: sql`${new QueryBuilder()
-            .select({ pins: users.homePins })
-            .from(users)
-            .where(eq(users.id, user))}`,
           goals: HOME_GOALS_COLUMN,
           tasks: HOME_TASKS_COLUMN,
           parts: homePartsColumn(user),
@@ -58,10 +49,9 @@ async function readHome(user: UserId, at?: Date): Promise<Home> {
       }
       keepRead(user, row.goalIds, {
         secondsLeft: row.secondsLeft ?? undefined,
-        ownReads: [HOME_PAGE.read, "snoozes"],
+        ownReads: ["snoozes"],
       });
       return {
-        pins: widgetPins(HOME_PAGE, row.pins),
         goals: row.goals,
         tasks: row.tasks,
         parts: row.parts,

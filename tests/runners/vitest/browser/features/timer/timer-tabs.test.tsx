@@ -212,16 +212,7 @@ test("a timer stopped in one tab stops in the others at once, and plays no more 
 
   await page.getByRole(...named("button", t("timer.stop"))).click();
 
-  await expect
-    .element(
-      page.getByText(
-        t("timer.idle", {
-          panel: t("timer.openPanel"),
-          button: t("timer.start"),
-        }),
-      ),
-    )
-    .toBeVisible();
+  await expect.element(page.getByText(t("timer.idle"))).toBeVisible();
   await expect.element(countdown()).not.toBeInTheDocument();
 
   moveTo(OWN.workMinutes);

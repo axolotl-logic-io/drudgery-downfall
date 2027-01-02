@@ -12,16 +12,14 @@ function FleeButton({
   skirmish,
   busy,
   onFlee,
-  attached = false,
 }: {
   readonly skirmish: Pick<SkirmishInProgress, "monster" | "isHost" | "fighterCount">;
   readonly busy: boolean;
   readonly onFlee: () => void;
-  readonly attached?: boolean;
 }): JSX.Element {
   const t = useTranslations();
   const { monster, fighterCount } = skirmish;
-  const look = { attached, busy, variant: "secondary" } as const;
+  const look = { busy, variant: "secondary" } as const;
   if (!endsForOthers(skirmish)) {
     return (
       <Button {...look} onClick={onFlee}>

@@ -26,7 +26,7 @@ function offer(goals: readonly QuickAddGoal[]): ComponentProps<typeof QuickAdd>[
 }
 
 function Home(): JSX.Element {
-  return <HomePage activity={{ ...ACTIVITY, skirmish: undefined }} fight={undefined} home={HOME} />;
+  return <HomePage activity={ACTIVITY} fight={undefined} home={HOME} />;
 }
 
 const meta = preview.meta({

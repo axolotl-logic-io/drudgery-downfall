@@ -23,13 +23,17 @@ test.describe("starting a goal", () => {
     await expect(newPassage).not.toBeFocused();
   });
 
-  test("leaves the form empty for someone who goes back", async ({ account, page }) => {
+  test("leaves the form closed and empty for someone who goes back", async ({ account, page }) => {
     await logIn(page, account, "/goals");
     await fillNewGoal(page, "Fox den");
     await click(page.getByRole(...named("button", t("newGoal.start"))));
     await expect(page.getByRole(...named("heading", "Fox den", { level: 1 }))).toBeVisible();
 
     await page.goBack();
+    const open = page.getByRole(...named("button", t("newGoal.open")));
+    await expect(open).toBeVisible();
+    await expect(page.getByRole(...named("dialog", t("newGoal.title")))).toHaveCount(0);
+    await click(open);
     await expect(page.getByRole(...named("textbox", t("newGoal.nameLabel")))).toHaveValue("");
     await expect(page.getByRole(...named("textbox", t("goalWhy.label")))).toHaveValue("");
   });

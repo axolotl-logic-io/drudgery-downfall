@@ -144,7 +144,7 @@ function ScheduleFields({
   return (
     <>
       <fieldset className="m-0 min-w-0 border-0 p-0">
-        <legend className="mb-2 p-0 text-sm font-medium">{t("schedule.menuDays")}</legend>
+        <legend className="mb-2 p-0 text-sm font-medium">{t("schedule.suggestedDays")}</legend>
         <div className="grid grid-cols-7 gap-1">
           {EVERY_DAY.map((day) => (
             <DayChoice

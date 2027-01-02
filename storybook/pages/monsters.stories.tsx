@@ -18,15 +18,15 @@ const SLAYINGS: ReadonlyMap<Monster, number> = new Map([
 
 const VIEW: FightChoicesView = {
   monsters: [...SLAYINGS].map(([monster, slayings]) => ({ monster, locked: false, slayings })),
-  lockedCircles: MONSTERS.filter((monster) => !SLAYINGS.has(monster)).map(({ circle }) => circle),
-  work: { recurring: 3, oneOff: 5, words: 420 },
+  locked: MONSTERS.filter((monster) => !SLAYINGS.has(monster)),
+  work: { checkOffs: 8, words: 420 },
   obstacle: undefined,
 };
 
 function modePage(mode: "live" | "correspondence"): ReturnType<typeof sitePage> {
   return sitePage(
     { label: t("fights.heading"), href: FIGHT_PATH },
-    { label: t(`fights.modes.${mode}.name`) },
+    { label: t(`fights.modes.${mode}.name`), isWide: mode === "correspondence" },
   );
 }
 
@@ -46,4 +46,10 @@ export const Correspondence = meta.story({
 export const WithoutHealth = meta.story({
   decorators: [modePage("live")],
   args: { view: { ...VIEW, obstacle: "no-health" } },
+});
+
+/** A new account, which has no lure yet. */
+export const WithoutLures = meta.story({
+  decorators: [modePage("live")],
+  args: { view: { ...VIEW, monsters: [], locked: MONSTERS } },
 });

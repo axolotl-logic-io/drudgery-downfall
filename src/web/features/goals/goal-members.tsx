@@ -84,12 +84,7 @@ function GoalMembers({
         </ul>
         {rows.length === 1 && (
           <div className="text-sm">
-            <EmptyText>
-              {t("goalMembers.alone", {
-                field: t("goalMembers.emailLabel"),
-                button: t("goalMembers.invite"),
-              })}
-            </EmptyText>
+            <EmptyText>{t("goalMembers.alone")}</EmptyText>
           </div>
         )}
       </FolioSection>

@@ -2,7 +2,6 @@ import { NOW, ON_BREAK, WORKING } from "#storybook/shared/timer.ts";
 import { sampleMonster } from "#tests/shared/fight-view-test-kit.ts";
 import type { SkirmishGains } from "@/domain/features/health/health.ts";
 import { FIGHTER_ID, SKIRMISH_CODE, SKIRMISH_ID } from "@/domain/features/skirmishes/skirmish.ts";
-import { SKIRMISH_WIDGET } from "@/domain/features/skirmishes/skirmish-pins.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
 import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
 import type {
@@ -191,7 +190,7 @@ const FLED_VIEW: SkirmishView = {
 const WORK_GAINS: SkirmishGains = {
   skirmishId: SKIRMISH,
   prize: undefined,
-  total: { experience: 18, gold: 11 },
+  total: 11,
 };
 
 const HOST: SkirmishViewer = {
@@ -210,10 +209,7 @@ const WINNER: SkirmishViewer = {
   gains: {
     ...WORK_GAINS,
     prize: MINOTAUR.prize,
-    total: {
-      experience: WORK_GAINS.total.experience + MINOTAUR.prize.experience,
-      gold: WORK_GAINS.total.gold + MINOTAUR.prize.gold,
-    },
+    total: WORK_GAINS.total + MINOTAUR.prize,
   },
 };
 
@@ -226,9 +222,6 @@ const SKIRMISH_IN_PROGRESS: SkirmishInProgress = {
   isHost: true,
   fighterCount: SKIRMISH_VIEW.fighters.length,
 };
-
-/** Every widget of the Fight page, pinned in its own row. */
-const SKIRMISH_PINS = SKIRMISH_WIDGET.options.map((id, row) => ({ id, row }));
 
 export {
   ABANDONED_VIEW,
@@ -244,7 +237,6 @@ export {
   ON_BREAK_VIEW,
   REMY,
   SKIRMISH_IN_PROGRESS,
-  SKIRMISH_PINS,
   SKIRMISH_VIEW,
   WINNER,
   WON_VIEW,

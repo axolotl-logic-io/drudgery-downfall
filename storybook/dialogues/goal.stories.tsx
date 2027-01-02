@@ -23,11 +23,15 @@ export const Settings = meta.story({
   play: opensDialog(t("goal.settings"), click("button", t("goal.settings"))),
 });
 
-export const AddSubgoal = meta.story({ play: opensDialog(t("taskWords.addTask"), ADD_TASK) });
+export const AddSubgoal = meta.story({ play: opensDialog(t("taskWords.addTaskTitle"), ADD_TASK) });
 
 /** A repeatable subgoal also has an aim. */
 export const AddRepeatableSubgoal = meta.story({
-  play: opensDialog(t("taskWords.addTask"), ADD_TASK, click("radio", t("passages.kinds.habit"))),
+  play: opensDialog(
+    t("taskWords.addTaskTitle"),
+    ADD_TASK,
+    click("radio", t("passages.kinds.habit")),
+  ),
 });
 
 export const NewEssay = meta.story({

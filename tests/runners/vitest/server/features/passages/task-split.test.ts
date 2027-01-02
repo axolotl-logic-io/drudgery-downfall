@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
+import { countOf } from "#tests/runners/vitest/server/shared/activity-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { addInvitee, addRemovedMember, sharedGoal } from "#tests/shared/stored-members-test-kit.ts";
 import { testData, writeAndReadPassage } from "#tests/shared/test-database/data-test-kit.ts";
@@ -50,7 +50,7 @@ describe("splitting a task", () => {
       { recurringSince: expect.any(Date) },
       { cadence: "daily" },
     ]);
-    expect((await readExperience(member.id)).counts.adding).toBe(2);
+    expect(await countOf(member.id, "adding")).toBe(2);
   });
 });
 
@@ -112,7 +112,7 @@ describe("undoing a split", () => {
       "Bake",
     ]);
 
-    const { adding } = (await readExperience(owner.id)).counts;
+    const adding = await countOf(owner.id, "adding");
     const undone = await savedChange(kit, {
       kind: "undo",
       version: split.version,
@@ -120,7 +120,7 @@ describe("undoing a split", () => {
 
     expect(undone.tasks).toStrictEqual(before);
 
-    expect((await readExperience(owner.id)).counts.adding).toBe(adding);
+    expect(await countOf(owner.id, "adding")).toBe(adding);
   });
 
   test("is refused while another task has the earlier text", async () => {

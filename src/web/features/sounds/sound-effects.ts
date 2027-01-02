@@ -1,26 +1,12 @@
 import { z } from "zod";
-import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
-import { circleAt } from "@/rules/features/experience/experience.ts";
+import { GOLD_DROP, WRITING_GOLD_DROP } from "@/data/features/potions/potions.ts";
 import { createBrowserPreferences, parsePreferenceJson } from "@/web/shared/browser-preferences.ts";
 import { SOUND_KINDS } from "@/web/shared/constants/sounds.ts";
 import type { SoundKind } from "@/web/shared/features/sounds/sound-kinds.ts";
 
-const FULL_CHIME_EXPERIENCE = 9;
+type GoldSound = "small-gain" | "middle-gain" | "large-gain";
 
-const SOUND_EFFECTS = [
-  "break-begins",
-  "work-begins",
-  "small-gain",
-  "middle-gain",
-  "large-gain",
-  "circle-reached",
-] as const;
-type SoundEffect = (typeof SOUND_EFFECTS)[number];
-
-type ExperienceSound = Extract<
-  SoundEffect,
-  "small-gain" | "middle-gain" | "large-gain" | "circle-reached"
->;
+type SoundEffect = "break-begins" | "work-begins" | GoldSound;
 
 interface Sound {
   readonly file: string;
@@ -41,54 +27,46 @@ const SOUNDS: Readonly<Record<SoundEffect, Sound>> = {
   },
   "small-gain": {
     file: "/sounds/ui-single-set-2-01.m4a",
-    kind: "experience",
+    kind: "gold",
     volume: 0.35,
   },
   "middle-gain": {
     file: "/sounds/ui-single-swell-up-set-2-01.m4a",
-    kind: "experience",
+    kind: "gold",
     volume: 0.35,
   },
   "large-gain": {
     file: "/sounds/harp-1-ascending.m4a",
-    kind: "experience",
+    kind: "gold",
     volume: 0.55,
-  },
-  "circle-reached": {
-    file: "/sounds/miscellaneous-1-atmospheric.m4a",
-    kind: "experience",
-    volume: 0.45,
   },
 };
 
 type SoundChoices = Readonly<Record<SoundKind, boolean>>;
 
-const DEFAULT_SOUND_CHOICES: SoundChoices = { timer: true, experience: true };
+const DEFAULT_SOUND_CHOICES: SoundChoices = { timer: true, gold: true };
 
 const SOUND_PREFERENCES_KEY = "sounds";
 
 const SOUND_KIND = z.enum(SOUND_KINDS);
 
-const STORED_CHOICES = z.object({
-  timer: z.boolean().catch(DEFAULT_SOUND_CHOICES.timer),
-  experience: z.boolean().catch(DEFAULT_SOUND_CHOICES.experience),
-});
+// A choice from before gold had its own sounds is under `experience`.
+const STORED_CHOICES = z
+  .object({
+    timer: z.boolean().catch(DEFAULT_SOUND_CHOICES.timer),
+    gold: z.boolean().optional().catch(undefined),
+    experience: z.boolean().catch(DEFAULT_SOUND_CHOICES.gold),
+  })
+  .transform(({ timer, gold, experience }): SoundChoices => ({ timer, gold: gold ?? experience }));
 
-function experienceSound(before: number, after: number): ExperienceSound | undefined {
-  const gain = after - before;
-  if (gain <= 0) {
+function goldSound(gold: number): GoldSound | undefined {
+  if (gold <= 0) {
     return undefined;
   }
-  if (circleAt(after) > circleAt(before)) {
-    return "circle-reached";
-  }
-  if (gain < EVENT_KIND_WEIGHTS["checking-off"]) {
+  if (gold <= WRITING_GOLD_DROP.most) {
     return "small-gain";
   }
-  if (gain < FULL_CHIME_EXPERIENCE) {
-    return "middle-gain";
-  }
-  return "large-gain";
+  return gold <= GOLD_DROP.most ? "middle-gain" : "large-gain";
 }
 
 const SOUND_PREFERENCES = createBrowserPreferences(
@@ -145,7 +123,7 @@ function playSound(effect: SoundEffect | undefined): void {
 export {
   canPlaySounds,
   chooseSound,
-  experienceSound,
+  goldSound,
   playSound,
   SOUND_PREFERENCES,
   SOUND_PREFERENCES_KEY,

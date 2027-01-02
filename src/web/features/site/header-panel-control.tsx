@@ -2,32 +2,24 @@
 
 import { type JSX, type ReactNode, use, useCallback, useState } from "react";
 import {
-  createHeaderPanelElements,
+  createElementStore,
   HeaderPanelContext,
 } from "@/web/features/site/header-panel-context.ts";
 
 function HeaderPanelProvider({ children }: { readonly children: ReactNode }): JSX.Element {
-  const [elements] = useState(createHeaderPanelElements);
-  const registerShell = useCallback(
-    (element: HTMLDivElement | null): void => {
-      elements.shell.write(element);
-    },
-    [elements],
-  );
+  const [host] = useState(createElementStore);
   return (
-    <HeaderPanelContext value={elements}>
-      <div data-header-shell="" ref={registerShell}>
-        {children}
-      </div>
+    <HeaderPanelContext value={host}>
+      <div data-header-shell="">{children}</div>
     </HeaderPanelContext>
   );
 }
 
 function HeaderPanelControl({ className }: { readonly className: string }): JSX.Element {
-  const host = use(HeaderPanelContext)?.host;
+  const host = use(HeaderPanelContext);
   const register = useCallback(
     (element: HTMLDivElement | null): (() => void) | undefined => {
-      if (element === null || host === undefined) {
+      if (element === null || host === null) {
         return undefined;
       }
       host.write(element);

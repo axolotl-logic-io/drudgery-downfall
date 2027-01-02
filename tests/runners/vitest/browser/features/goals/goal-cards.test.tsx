@@ -153,9 +153,7 @@ describe("the cards of the Goals page", () => {
 
   test("say that every goal is hidden, until someone shows them", async () => {
     await renderInSite(cards([POSTPONED]));
-    const allHidden = page.getByText(
-      t("goalsPage.allHidden", { show: t("goalsPage.showHidden"), button: t("newGoal.open") }),
-    );
+    const allHidden = page.getByText(t("goalsPage.allHidden"));
 
     await expect.element(allHidden).toBeVisible();
 
@@ -168,10 +166,8 @@ describe("the cards of the Goals page", () => {
   test("give way to how to add a goal for someone without any", async () => {
     await renderInSite(cards([]));
 
-    await expect
-      .element(page.getByText(t("goalsPage.none", { button: t("newGoal.open") })))
-      .toBeVisible();
-    await expect.element(page.getByRole(...named("link", t("newGoal.open")))).toBeVisible();
+    await expect.element(page.getByText(t("goalsPage.none"))).toBeVisible();
+    await expect.element(page.getByRole(...named("button", t("newGoal.open")))).toBeVisible();
   });
 
   test("each lead to one thing to do, or say that nothing is left", async () => {

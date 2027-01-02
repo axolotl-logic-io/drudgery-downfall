@@ -28,7 +28,7 @@ describe("rows inside a row", () => {
     [essayWordChanges.endsChange, "true", true],
     [goals.createdAt, CREATED_AT.toISOString(), CREATED_AT],
     [tasks.checkedOffOn, "2026-03-04", "2026-03-04"],
-    [users.homePins, '["vitals"]', ["vitals"]],
+    [users.skirmishPins, '["vitals"]', ["vitals"]],
   ] as const)("decode a column as a select does: %#", async ([column, text, value]) => {
     const field = sql`${text}::${sql.raw(column.getSQLType())}`.mapWith(column);
     const [read] = await readStatement(

@@ -33,6 +33,7 @@ describe("next dev's instant validation", () => {
       { path: `/goals/${goal.id}`, content: goal.name },
       { path: "/goals", content: goal.name },
       { path: "/goals?q=fox", content: goal.name },
+      { path: "/monitor", content: goal.name },
       { path: "/fight", content: t("fights.heading") },
     ];
     const session = await newSessionCookie(account.id);

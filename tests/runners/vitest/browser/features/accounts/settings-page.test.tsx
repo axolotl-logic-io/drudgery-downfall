@@ -27,14 +27,14 @@ describe("the Settings page", () => {
     const screen = await renderInSite(inPageFrame(await SettingsPage()));
 
     const timer = page.getByRole(...named("switch", t("sounds.kinds.timer")));
-    const experience = page.getByRole(...named("switch", t("sounds.kinds.experience")));
+    const gold = page.getByRole(...named("switch", t("sounds.kinds.gold")));
 
     await expect.element(timer).toBeChecked();
-    await expect.element(experience).toBeChecked();
+    await expect.element(gold).toBeChecked();
 
-    await experience.click();
+    await gold.click();
 
-    await expect.element(experience).not.toBeChecked();
+    await expect.element(gold).not.toBeChecked();
     await expect.element(timer).toBeChecked();
 
     playSound("work-begins");
@@ -46,7 +46,7 @@ describe("the Settings page", () => {
     await renderInSite(inPageFrame(await SettingsPage()));
 
     await expect
-      .element(page.getByRole(...named("switch", t("sounds.kinds.experience"))))
+      .element(page.getByRole(...named("switch", t("sounds.kinds.gold"))))
       .not.toBeChecked();
     await expect.element(page.getByRole(...named("switch", t("sounds.kinds.timer")))).toBeChecked();
   });

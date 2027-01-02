@@ -35,7 +35,7 @@ export default function HeaderError({
         />
       }
       trail={
-        <div className="ms-trail-start me-(--trail-end) flex min-w-0 flex-1 items-center gap-3 max-trail-compact:ms-trail-compact-inset lg:trail-site-docked:ms-trail-docked-start">
+        <div className="ms-trail-start me-(--trail-end) flex min-w-0 flex-1 items-center gap-3 max-trail-compact:ms-trail-compact-inset">
           <p>{t("problems.errorHeading")}</p>
           <Button size="sm" variant="secondary" onClick={retry}>
             {t("problems.retry")}

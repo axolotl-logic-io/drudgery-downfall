@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { Activity } from "@/domain/features/health/health.ts";
 import type { SkirmishCode, SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { battleLog } from "@/rules/features/skirmishes/battle-log.ts";
+import { battleLog, linesSince } from "@/rules/features/skirmishes/battle-log.ts";
 import {
   canReturn,
   damageOf,
@@ -174,11 +174,18 @@ function viewerOf(
   };
 }
 
-/** Reads a skirmish for anyone who has its code, signed in or not. */
-function readSkirmish(code: SkirmishCode): Promise<SkirmishView | undefined> {
+function withLogSince(view: SkirmishView, since?: number): SkirmishView {
+  return { ...view, log: linesSince(view.log, since) };
+}
+
+/**
+ * Reads a skirmish for anyone who has its code, signed in or not. Its log starts at the moment that
+ * is asked for, or has only the last lines.
+ */
+function readSkirmish(code: SkirmishCode, since?: number): Promise<SkirmishView | undefined> {
   return withAppErrors("readSkirmish", async () => {
     const record = await readSkirmishRecord(getDb(), { code });
-    return record && (await viewOf(record, await readActivitiesOf(record)));
+    return record && withLogSince(await viewOf(record, await readActivitiesOf(record)), since);
   });
 }
 
@@ -191,7 +198,7 @@ function isInFight({ view, viewer }: OwnSkirmish): boolean {
   return view.outcome === undefined && viewer.standing === "fighting";
 }
 
-/** Reads a skirmish with what it is to the user. */
+/** Reads a skirmish with what it is to the user. Only its fighters get the whole log. */
 function readSkirmishFor(user: UserId, code: SkirmishCode): Promise<OwnSkirmish | undefined> {
   return withAppErrors(
     "readSkirmishFor",
@@ -201,10 +208,10 @@ function readSkirmishFor(user: UserId, code: SkirmishCode): Promise<OwnSkirmish 
         return undefined;
       }
       const activities = await readActivitiesOf(record);
-      return {
-        view: await viewOf(record, activities),
-        viewer: viewerOf(record, user, activities.get(user)),
-      };
+      const view = await viewOf(record, activities);
+      const viewer = viewerOf(record, user, activities.get(user));
+      const skirmish = { view, viewer };
+      return isInFight(skirmish) ? skirmish : { view: withLogSince(view), viewer };
     },
     user,
   );

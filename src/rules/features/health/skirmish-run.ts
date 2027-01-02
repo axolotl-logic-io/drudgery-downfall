@@ -1,4 +1,3 @@
-import type { Prize } from "@/domain/features/fights/monsters.ts";
 import type {
   ActivityFacts,
   MissedDamage,
@@ -69,7 +68,6 @@ function liveAttacks({ skirmish: { id, monster, stays }, state }: SkirmishRun) {
       skirmishId: id,
       monster,
       health: -monster.attack,
-      experience: 0,
     }));
 }
 
@@ -124,22 +122,9 @@ function takeAttack(
   }
 }
 
-/** The prize for a win. A win that is saved keeps the experience that it gave. */
-function winPrize({ skirmish: { monster, stays } }: SkirmishRun): Prize {
-  const saved = stays.find(({ result }) => result?.outcome === "slaying")?.result;
-  return { ...monster.prize, experience: saved?.experience ?? monster.prize.experience };
-}
-
 function winSkirmish(player: Player, run: SkirmishRun, at: Date): void {
   const { id, monster } = run.skirmish;
-  place(player, {
-    kind: "skirmish-won",
-    at,
-    skirmishId: id,
-    monster,
-    health: 0,
-    experience: winPrize(run).experience,
-  });
+  place(player, { kind: "skirmish-won", at, skirmishId: id, monster, health: 0 });
 }
 
 function isWithin({ joinedAt, leftAt }: OwnStay, at: Date): boolean {
@@ -166,13 +151,12 @@ function endStay(player: Player, run: SkirmishRun, stay: OwnStay, end: SkirmishR
   if (run.results.has(stay.id)) {
     return;
   }
-  const { hits, monster } = run.skirmish;
+  const { hits } = run.skirmish;
   const { outcome, endedAt } = end;
   const before = [...run.results.values()].reduce((sum, { health }) => sum + health, 0);
   run.results.set(stay.id, {
     outcome,
     endedAt,
-    experience: isOwnWin(run, end) ? monster.prize.experience : 0,
     health: run.health - before,
     damage: damageOf(hits.filter(({ isOwn, at }) => isOwn && at <= endedAt && isWithin(stay, at))),
     healthAfter: player.health,
@@ -203,20 +187,13 @@ function restoreStay(player: Player, run: SkirmishRun, stay: OwnStay, result: St
 }
 
 function endingOf(run: SkirmishRun): SkirmishEnding | undefined {
-  const { stays, monster } = run.skirmish;
-  const stay = stays.at(-1);
+  const stay = run.skirmish.stays.at(-1);
   const end = stay && (stay.result ?? stayEnd(run, stay));
   if (end === undefined) {
     return undefined;
   }
   const { outcome, endedAt } = end;
-  const prize = isOwnWin(run, end) ? monster.prize.experience : 0;
-  return {
-    outcome,
-    endedAt,
-    experience: stay?.result?.experience ?? prize,
-    health: run.health,
-  };
+  return { outcome, endedAt, health: run.health };
 }
 
 function skirmishPart(run: SkirmishRun, now: Date): SkirmishPart {
@@ -250,7 +227,6 @@ export {
   skirmishPart,
   stayEnd,
   takeAttack,
-  winPrize,
   winSkirmish,
   wonAt,
 };

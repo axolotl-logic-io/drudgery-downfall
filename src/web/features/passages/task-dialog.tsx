@@ -39,7 +39,7 @@ function TaskDialog({
   const t = useTranslations();
   const { id, type } = passage;
   const words = itemWords(type);
-  let title: string = t(`${words}.addTask`);
+  let title: string = t(`${words}.addTaskTitle`);
   let initial = "";
   let submitLabel: string = t("goalOverview.adder.add");
   let busyLabel: string = t("goalOverview.adder.adding");

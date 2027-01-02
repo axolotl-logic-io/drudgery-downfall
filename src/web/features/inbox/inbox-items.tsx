@@ -61,8 +61,8 @@ function InboxItems({
   return <InboxContext value={{ items: shown, showChange, unsnoozeAll }}>{children}</InboxContext>;
 }
 
-/** A button that counts the snoozed items and brings them back. */
-function UnsnoozeButton(): JSX.Element {
+/** A button that counts the snoozed items, if there are any, and brings them back. */
+function UnsnoozeButton(): JSX.Element | null {
   const t = useTranslations();
   const { items, unsnoozeAll } = useInboxItems();
   const focusNext = useNextFocus();
@@ -72,8 +72,11 @@ function UnsnoozeButton(): JSX.Element {
     focusNext(() => mainControl(card));
     unsnoozeAll();
   }
+  if (count === 0) {
+    return null;
+  }
   return (
-    <Button variant="link" size="sm" className="px-0" disabled={count === 0} onClick={unsnooze}>
+    <Button variant="link" size="sm" className="px-0" onClick={unsnooze}>
       <Icon name="unsnooze" size="choice" className="max-small-phone:hidden" />
       {t("inbox.unsnoozeItems", { count })}
     </Button>

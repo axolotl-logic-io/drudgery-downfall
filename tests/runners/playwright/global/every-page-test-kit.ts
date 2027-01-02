@@ -53,8 +53,8 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
       name: "Fight",
       path: fixedPath("/fight"),
       exception: {
-        limit: 7,
-        reason: "the page reads the skirmish, its fighters and its pins besides what Home reads",
+        limit: 5,
+        reason: "the page reads the skirmish and its fighters besides the user's own health",
       },
     },
     {
@@ -96,8 +96,8 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
       name: "Skirmish",
       path: ({ skirmish }: SeededSite) => skirmishPath(skirmish),
       exception: {
-        limit: 7,
-        reason: "the page reads the skirmish, its fighters and its pins besides what Home reads",
+        limit: 5,
+        reason: "the page reads the skirmish and its fighters besides the user's own health",
       },
     },
     {
@@ -136,7 +136,6 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
     { name: "Goals", path: fixedPath("/goals") },
     { name: "Former address of a search", path: fixedPath("/goals?q=fern") },
   ],
-  "goals/new/page.tsx": [{ name: "New goal", path: fixedPath("/goals/new") }],
   "goals/[goalId]/page.tsx": [
     {
       name: "Overview",
@@ -221,6 +220,7 @@ const PAGES: Readonly<Record<string, readonly PageRow[]>> = {
       isSignedOut: true,
     },
   ],
+  "monitor/page.tsx": [{ name: "Monitor", path: fixedPath("/monitor") }],
   "settings/page.tsx": [{ name: "Settings", path: fixedPath("/settings") }],
   "timer/page.tsx": [
     { name: "Timer", path: fixedPath("/timer") },

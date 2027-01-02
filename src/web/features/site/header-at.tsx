@@ -56,7 +56,7 @@ async function HeaderAt({
   );
   return SiteHeader({
     trail: <TrailBand items={breadcrumbs} />,
-    showTimerPanel: !(resolved.hasEssayPanel === true || timerFocus),
+    showTimerPanel: !(resolved.hasOwnPanel === true || timerFocus),
     goalId: resolved.goalId,
     timerFocus,
   });

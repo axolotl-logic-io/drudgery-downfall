@@ -9,8 +9,8 @@ import {
   sketch,
   square,
 } from "#tests/runners/vitest/browser/shared/inbox-test-kit.tsx";
+import { ADD_GOALS, FIRST_STEP } from "#tests/runners/vitest/browser/shared/no-goals-text.ts";
 import { closeNotification } from "#tests/runners/vitest/browser/shared/notification-locator-test-kit.ts";
-import { quickAdd } from "#tests/runners/vitest/browser/shared/parts/quick-add/browser.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { boxOf } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import {
@@ -28,13 +28,10 @@ import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-cha
 import { sampleRecord } from "#tests/shared/home-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { listQuickAddGoalsAction } from "@/actions/features/quick-add/quick-add-actions.ts";
 import { markHabitDayAction } from "@/actions/features/streaks/streak-actions.ts";
-import { GOALS_PATH, NEW_GOAL_PATH } from "@/shared/constants/routes.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { dayOfMonth } from "@/web/shared/utils/calendar-days.ts";
 
-const CALL = "Call grandma";
 const EARLIER = "2026-11-23";
 const ALREADY_DONE = "2026-11-22";
 const BOTH = itemsOf(STREAK_HOME);
@@ -216,43 +213,16 @@ describe("a habit's last seven days in the Inbox", () => {
   });
 });
 
-describe("adding a task from the Menu", () => {
-  test("opens Quick Add, which starts empty and returns focus to the button", async () => {
-    vi.mocked(listQuickAddGoalsAction).mockResolvedValue({
-      kind: "saved",
-      goals: [
-        {
-          id: STREAK_GOAL.id,
-          name: STREAK_GOAL.name,
-          sharing: { kind: "private" },
-          passages: [],
-          today: TODAY,
-        },
-      ],
-    });
-    await renderInSite(homeInbox(BOTH));
-    const add = button(t("home.addTask"));
-    await add.click();
-
-    await expect.element(quickAdd.text()).toHaveFocus();
-
-    await quickAdd.text().fill(CALL);
-    await quickAdd.closeButton().click();
-
-    await expect.element(quickAdd.dialog()).not.toBeInTheDocument();
-    await expect.element(add).toHaveFocus();
-
-    await add.click();
-
-    await expect.element(quickAdd.text()).toHaveValue("");
-  });
-
-  test("without an active goal, the Inbox leads to a new goal and to the goals", async () => {
+describe("Suggestions without an active goal", () => {
+  test("say what to do first, and add a goal", async () => {
     await renderInSite(homeInbox([], []));
-    const links = page.getByRole("link");
 
-    await expect.element(links.first()).toHaveAttribute("href", NEW_GOAL_PATH);
-    await expect.element(links.last()).toHaveAttribute("href", GOALS_PATH);
+    await expect.element(page.getByText(`${FIRST_STEP} ${t("inbox.noGoals")}`)).toBeVisible();
+    await expect.element(page.getByText(t("inbox.empty"))).not.toBeInTheDocument();
     await expect.element(button(t("home.addTask"))).not.toBeInTheDocument();
+
+    await button(ADD_GOALS).click();
+
+    await expect.element(page.getByRole(...named("dialog", t("newGoal.title")))).toBeVisible();
   });
 });

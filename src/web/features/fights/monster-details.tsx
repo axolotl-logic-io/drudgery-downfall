@@ -30,7 +30,7 @@ function MonsterPrizeStat({ monster }: { readonly monster: Monster }): JSX.Eleme
   return (
     <div className={FIGHT_STAT_STACK_CLASSES}>
       <dt>{t("fights.prizeLabel")}</dt>
-      <dd>{t("fights.prizeEach", { ...monster.prize })}</dd>
+      <dd>{t("fights.prizeEach", { gold: monster.prize })}</dd>
     </div>
   );
 }

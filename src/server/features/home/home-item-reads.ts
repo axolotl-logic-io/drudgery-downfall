@@ -126,7 +126,7 @@ function checkOffDays(user: UserId): SQL {
 }
 
 // Words count when they take an essay past the most it had that day, as they do
-// for experience.
+// for gold.
 function writtenDays(user: UserId): SQL {
   const changes = selectNamed({
     id: essayWordChanges.id,

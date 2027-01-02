@@ -29,7 +29,7 @@ const START: JSX.Element = inPageFrame(
   <StartSkirmish
     mode="correspondence"
     monster={MINOTAUR}
-    view={{ obstacle: undefined, work: { recurring: 3, oneOff: 5, words: 420 } }}
+    view={{ obstacle: undefined, work: { checkOffs: 8, words: 420 } }}
   />,
 );
 

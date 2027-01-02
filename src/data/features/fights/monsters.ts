@@ -1,115 +1,136 @@
-import type { DamageKinds, Monster, Weakness } from "@/domain/features/fights/monsters.ts";
+import type {
+  DamageKinds,
+  Monster,
+  MonsterId,
+  Weakness,
+} from "@/domain/features/fights/monsters.ts";
 
+const WORDS_PER_HIT = 100;
 const SHORTFALL_WORDS_PER_DAMAGE = 50;
 
 const DAMAGE_BY_WEAKNESS: Readonly<Record<Weakness, DamageKinds>> = {
-  "any-check-off": { recurring: 2, oneOff: 2, words: 0 },
-  "recurring-check-off": { recurring: 2, oneOff: 0, words: 0 },
-  "essay-words": { recurring: 0, oneOff: 0, words: 2 },
+  "any-check-off": { checkOffs: 2, words: 0 },
+  "essay-words": { checkOffs: 0, words: 2 },
 };
+
+/**
+ * Only repeatable subgoals hurt these monsters at first. Check-offs of other
+ * subgoals from before this moment stay harmless, so that old fights keep their
+ * result.
+ */
+const ONCE_REPEATABLE_ONLY: {
+  readonly monsters: readonly MonsterId[];
+  readonly until: Date;
+} = { monsters: ["glutton", "ifrit"], until: new Date("2027-01-02T00:00:00Z") };
 
 const MONSTERS: readonly Monster[] = [
   {
     id: "gnome",
     name: "Bad Gnome",
-    circle: 1,
+    lurePrice: 10,
     weakness: "any-check-off",
     attack: 3,
     missedRecurring: 0,
     bite: 7,
     hitPoints: 6,
-    prize: { experience: 6, gold: 2 },
+    prize: 2,
   },
   {
     id: "glutton",
     name: "Glutton",
-    circle: 6,
-    weakness: "recurring-check-off",
+    lurePrice: 30,
+    weakness: "any-check-off",
     attack: 4,
     missedRecurring: 4,
     bite: 0,
     hitPoints: 9,
-    prize: { experience: 9, gold: 3 },
+    prize: 3,
   },
   {
     id: "troglodyte",
     name: "Troglodyte",
-    circle: 11,
+    lurePrice: 50,
     weakness: "essay-words",
     attack: 4,
     missedRecurring: 0,
     bite: 0,
     wordShortfall: { goal: 350 },
     hitPoints: 15,
-    prize: { experience: 15, gold: 5 },
+    prize: 5,
   },
   {
     id: "minotaur",
     name: "Minotaur",
-    circle: 12,
+    lurePrice: 75,
     weakness: "any-check-off",
     attack: 5,
     missedRecurring: 0,
     bite: 10,
     hitPoints: 30,
-    prize: { experience: 30, gold: 10 },
+    prize: 10,
   },
   {
     id: "parasite",
     name: "Nightmare",
-    circle: 16,
+    lurePrice: 100,
     weakness: "any-check-off",
     attack: 6,
     missedRecurring: 0,
     bite: 14,
     hitPoints: 24,
-    prize: { experience: 24, gold: 8 },
+    prize: 8,
   },
   {
     id: "cyclops",
     name: "Cyclops",
-    circle: 17,
+    lurePrice: 150,
     weakness: "any-check-off",
     attack: 5,
     missedRecurring: 0,
     bite: 10,
     hitPoints: 120,
-    prize: { experience: 40, gold: 15 },
+    prize: 15,
   },
   {
     id: "ifrit",
     name: "Ifrit",
-    circle: 21,
-    weakness: "recurring-check-off",
+    lurePrice: 200,
+    weakness: "any-check-off",
     attack: 7,
     missedRecurring: 7,
     bite: 0,
     hitPoints: 30,
-    prize: { experience: 30, gold: 10 },
+    prize: 10,
   },
   {
     id: "hydra",
     name: "Hydra",
-    circle: 22,
+    lurePrice: 300,
     weakness: "any-check-off",
     attack: 8,
     missedRecurring: 0,
     bite: 12,
     hitPoints: 300,
-    prize: { experience: 60, gold: 25 },
+    prize: 25,
   },
   {
     id: "daemon",
     name: "Hell King",
-    circle: 26,
+    lurePrice: 400,
     weakness: "essay-words",
     attack: 8,
     missedRecurring: 0,
     bite: 0,
     wordShortfall: { goal: 700 },
     hitPoints: 45,
-    prize: { experience: 45, gold: 15 },
+    prize: 15,
   },
 ];
 
-export { DAMAGE_BY_WEAKNESS, MONSTERS, SHORTFALL_WORDS_PER_DAMAGE };
+export {
+  DAMAGE_BY_WEAKNESS,
+  MONSTERS,
+  ONCE_REPEATABLE_ONLY,
+  SHORTFALL_WORDS_PER_DAMAGE,
+  WORDS_PER_HIT,
+};

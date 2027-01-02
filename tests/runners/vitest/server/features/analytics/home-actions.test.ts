@@ -17,7 +17,6 @@ import { morningTasks } from "#tests/runners/vitest/server/shared/streak-test-ki
 import { sampleTaskId } from "#tests/runners/vitest/shared/id-test-kit.ts";
 import { sentRequest } from "#tests/shared/sent-request.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
 import { markHabitDayAction } from "@/actions/features/streaks/streak-actions.ts";
 import {
@@ -178,12 +177,6 @@ const REFUSALS: readonly Refusal[] = [
     action: "timer.stop",
     reason: "invalid-input",
     run: () => stopCurrentTimerAction(sentRequest({ account: MARKED })),
-  },
-  {
-    does: "a malformed pin",
-    action: "home.move-pin",
-    reason: "invalid-input",
-    run: () => changeHomePinAction(sentRequest({ kind: MARKED })),
   },
 ];
 

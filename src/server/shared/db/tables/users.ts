@@ -5,8 +5,7 @@ import { isOneLine } from "@/server/shared/db/one-line.ts";
 import { isOneOf } from "@/server/shared/db/one-of.ts";
 import { ACCOUNT_STATES, DEFAULT_TIME_ZONE, USER_NAME_MAX } from "@/shared/constants/accounts.ts";
 
-// home_pins and skirmish_pins have no type, because their shape can be older than the build that
-// reads it.
+// Nothing reads home_pins or skirmish_pins now. They stay so that no one's saved pins are deleted.
 const users = snakeCase.table(
   "users",
   {

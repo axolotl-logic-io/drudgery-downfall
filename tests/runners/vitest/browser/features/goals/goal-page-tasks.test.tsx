@@ -37,9 +37,8 @@ describe("the tasks on a goal's page", () => {
   }
 
   test("the add dialog opens on an empty field, adds the task, closes and offers Undo", async () => {
-    const addTask = t("taskWords.addTask");
-    const opener = page.getByRole(...named("button", addTask));
-    const dialog = page.getByRole(...named("dialog", addTask));
+    const opener = page.getByRole(...named("button", t("taskWords.addTask")));
+    const dialog = page.getByRole(...named("dialog", t("taskWords.addTaskTitle")));
     const field = dialog.getByRole(...named("textbox", t("taskWords.task")));
     vi.mocked(changeTaskAction).mockResolvedValue(
       savedWithHistory(FOX_GOAL.id, TASKS_PASSAGE.id, 1),

@@ -2,10 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import { type ComponentProps, type JSX, useRef, useState } from "react";
-import {
-  listQuickAddGoalsAction,
-  saveQuickAddAction,
-} from "@/actions/features/quick-add/quick-add-actions.ts";
 import type { InboxHabit, InboxItem, InboxTask } from "@/domain/features/inbox/inbox-item.ts";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import type { Task, TaskChange } from "@/domain/features/passages/task.ts";
@@ -25,7 +21,6 @@ import type { TaskDialogChoice } from "@/web/features/passages/passage-view.ts";
 import { TaskDialogs } from "@/web/features/passages/task-dialogs.tsx";
 import { useKeptFocus } from "@/web/features/passages/use-kept-focus.ts";
 import { type PassageChangeAction, runIn } from "@/web/features/passages/use-passage-changes.ts";
-import { QuickAdd } from "@/web/features/quick-add/quick-add.tsx";
 import { useNextFocus } from "@/web/shared/use-next-focus.ts";
 
 const NO_CONTENTS: readonly Task[] = [];
@@ -53,20 +48,19 @@ function EmptyInbox({
   const t = useTranslations();
   return (
     <Stack gap={2} align="start">
-      <EmptyText>{t("inbox.empty")}</EmptyText>
+      {hasGoals ? (
+        <EmptyText>{t("inbox.empty")}</EmptyText>
+      ) : (
+        <EmptyText>
+          <NoActiveGoals /> {t("inbox.noGoals")}
+        </EmptyText>
+      )}
       {hasSnoozed && (
         <Button variant="secondary" size="sm" onClick={onUnsnoozeAll}>
           {t("inbox.unsnoozeAll")}
         </Button>
       )}
-      {!hasGoals && (
-        <EmptyText>
-          <NoActiveGoals />
-        </EmptyText>
-      )}
-      {hasGoals && !hasSnoozed && (
-        <EmptyText>{t("home.noTasks", { button: t("home.addTask") })}</EmptyText>
-      )}
+      {hasGoals && !hasSnoozed && <EmptyText>{t("home.noTasks")}</EmptyText>}
     </Stack>
   );
 }
@@ -179,15 +173,6 @@ function Inbox({
             />
           ))}
         </ReorderableList>
-      )}
-      {hasGoals && (
-        <QuickAdd
-          loadAction={listQuickAddGoalsAction}
-          saveAction={saveQuickAddAction}
-          label={t("home.addTask")}
-          className="self-start"
-          variant="link"
-        />
       )}
       {dialog !== undefined && (
         <TaskDialogs

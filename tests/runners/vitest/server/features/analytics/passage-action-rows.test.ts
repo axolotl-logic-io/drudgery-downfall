@@ -10,6 +10,7 @@ import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { sentRequest } from "#tests/shared/sent-request.ts";
 import { testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { readPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
+import { giveLure } from "#tests/shared/test-database/stored-lure-test-kit.ts";
 import {
   moveEssayAction,
   saveEssayAction,
@@ -152,6 +153,7 @@ const START = { mode: "correspondence", monster: GNOME.id } as const;
 describe(changeSkirmishAction, () => {
   test("records a start, a flight, its undo, and each refusal", async () => {
     const { owner } = await missedMorning();
+    await giveLure(owner.id, START.monster);
     await signIn(owner);
     await settled(() => startSkirmishAction(START));
     const [{ fightId: skirmish } = { fightId: null }] = await actionRows(owner.id);

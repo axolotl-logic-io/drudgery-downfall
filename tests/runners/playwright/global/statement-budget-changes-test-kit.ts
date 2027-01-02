@@ -23,6 +23,7 @@ import { named } from "#tests/shared/stable/named.ts";
 import { type TestData, testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
+import { giveLure } from "#tests/shared/test-database/stored-lure-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
@@ -142,6 +143,7 @@ async function uncheckDuringFight(setup: Setup): Promise<Perform> {
 
 async function startFight(setup: Setup): Promise<Perform> {
   const { page, account, testData } = setup;
+  await giveLure(account.id, GNOME.id);
   await testData.task(await testData.goal(), "Stretch");
   await logIn(page, account, startFightPath("correspondence", GNOME.id));
   return async (): Promise<void> => {

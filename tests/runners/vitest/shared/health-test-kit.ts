@@ -1,9 +1,9 @@
 import { GLUTTON } from "#tests/shared/fight-view-test-kit.ts";
+import type { MonsterId } from "@/domain/features/fights/monsters.ts";
 import type {
   Activity,
   ActivityFacts,
   ActivityReplay,
-  Belongings,
   EssayWords,
   RecordedEvent,
   WatchedTask,
@@ -15,7 +15,6 @@ import {
   SKIRMISH_ID,
 } from "@/domain/features/skirmishes/skirmish.ts";
 import { replayActivity } from "@/rules/features/health/health.ts";
-import { NO_EVENTS } from "@/shared/constants/experience.ts";
 import { EVERY_DAY } from "@/shared/constants/schedules.ts";
 import { samplePassageId } from "./id-test-kit.ts";
 
@@ -108,9 +107,9 @@ function sampleFight(startedAt: Date, rest: Partial<JoinedSkirmish> = {}): Joine
 }
 
 function sampleReplay({
-  counts = NO_EVENTS,
+  lures = [],
   ...rest
-}: Partial<ActivityFacts & Pick<Belongings, "counts">>): ActivityReplay {
+}: Partial<ActivityFacts> & { readonly lures?: readonly MonsterId[] }): ActivityReplay {
   const facts: ActivityFacts = {
     now: NOW,
     since: SINCE,
@@ -124,10 +123,11 @@ function sampleReplay({
     ...rest,
   };
   return replayActivity(facts, {
-    counts,
+    checkOffs: 0,
     goldFound: 0,
     goldSpent: 0,
     potions: { healing: 0, resurrection: 0 },
+    lures,
   });
 }
 

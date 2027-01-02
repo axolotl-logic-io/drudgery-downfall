@@ -26,7 +26,7 @@ import { endRateLimitWindowsFor } from "#tests/shared/test-database/rate-limit-t
 import { testAddress, testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { continueSignInAction } from "@/actions/features/accounts/continue-sign-in-action.ts";
 import { requestSignInLinkAction } from "@/actions/features/accounts/request-sign-in-link-action.ts";
-import { HOME_PATH, NEW_GOAL_PATH, SIGN_IN_LINK_PATH } from "@/shared/constants/routes.ts";
+import { GOALS_PATH, HOME_PATH, SIGN_IN_LINK_PATH } from "@/shared/constants/routes.ts";
 
 const IDLE = { kind: "idle" } as const;
 const LONG = 500;
@@ -162,7 +162,7 @@ describe("continuing from an emailed link", () => {
       signedOutCount("account.finish-signup", "refused"),
     ).resolves.toBeGreaterThanOrEqual(before + REFUSED_NAMES.length);
 
-    await expectRedirect(() => continueSignInAction(continueForm(token, MARKED)), NEW_GOAL_PATH);
+    await expectRedirect(() => continueSignInAction(continueForm(token, MARKED)), GOALS_PATH);
 
     await expect(takeSavedActions(await accountOf(email))).resolves.toStrictEqual([
       savedAction("account.finish-signup", "saved"),

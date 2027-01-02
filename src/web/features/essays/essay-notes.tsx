@@ -162,7 +162,7 @@ function EssayNotes({
     notes.length > 0 ? (
       <NoteList aria-label={t("essay.notes.heading")}>{notes.map(row)}</NoteList>
     ) : (
-      <EmptyText>{t("essay.notes.empty", { button: t("essay.notes.add") })}</EmptyText>
+      <EmptyText>{t("essay.notes.empty")}</EmptyText>
     );
   return (
     <div className="grid min-w-0 gap-4" ref={rootRef}>

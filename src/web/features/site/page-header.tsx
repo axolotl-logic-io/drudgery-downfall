@@ -8,7 +8,13 @@ import { PanelLabel, PanelRule } from "@/web/base/panel-section.tsx";
 import { HeaderGold } from "@/web/features/site/header-gold.tsx";
 import { HeaderPanelControl } from "@/web/features/site/header-panel-control.tsx";
 import { PageChangeBand } from "@/web/features/site/page-change-band.tsx";
-import { FIGHT_PLACE, GOALS_PLACE, STORE_PLACE, TIMER_PLACE } from "@/web/features/site/places.ts";
+import {
+  FIGHT_PLACE,
+  GOALS_PLACE,
+  MONITOR_PLACE,
+  STORE_PLACE,
+  TIMER_PLACE,
+} from "@/web/features/site/places.ts";
 import { PanelLink } from "@/web/features/site/site-panel.tsx";
 import { TimerPanel } from "@/web/features/timer/timer-panel.tsx";
 
@@ -18,6 +24,7 @@ interface PanelPage {
   readonly label:
     | "home.heading"
     | "goalsPage.name"
+    | "monitor.heading"
     | "timer.heading"
     | "fights.heading"
     | "store.heading"
@@ -29,6 +36,7 @@ interface PanelPage {
 const PLACES: readonly PanelPage[] = [
   { href: HOME_PATH, label: "home.heading", opens: "signed-in" },
   { ...GOALS_PLACE, opens: "signed-in" },
+  { ...MONITOR_PLACE, opens: "signed-in" },
   { ...TIMER_PLACE, opens: "anyone" },
   { ...FIGHT_PLACE, opens: "signed-in" },
   { ...STORE_PLACE, opens: "signed-in" },
@@ -100,13 +108,14 @@ function PageHeader({
   readonly goalId?: GoalId | undefined;
   readonly timerFocus?: boolean;
 }): JSX.Element {
+  // Without a box of its own, it lets the loading line stick to the window.
   return (
-    <header className="sticky top-0 z-(--z-header) shadow-raised" hidden={timerFocus}>
+    <header className="contents" hidden={timerFocus}>
       <PageChangeBand>
         {panel}
         {gold === undefined ? trail : <HeaderGold gold={gold}>{trail}</HeaderGold>}
         {showTimerPanel === true && <TimerPanel goalId={goalId} />}
-        <HeaderPanelControl className="pointer-events-none absolute inset-y-0 inset-e-0 empty:hidden has-[:is(button[data-side=right])]:w-panel-tab-width" />
+        <HeaderPanelControl className="contents" />
       </PageChangeBand>
     </header>
   );

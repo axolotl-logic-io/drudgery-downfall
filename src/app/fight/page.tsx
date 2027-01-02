@@ -4,8 +4,6 @@ import type { JSX } from "react";
 import { pageMetadata } from "@/i18n/page-metadata.ts";
 import { requireUser } from "@/server/features/accounts/current-user.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
-import { readHome } from "@/server/features/home/home-reads.ts";
-import { readSkirmishPins } from "@/server/features/pins/widget-pin-reads.ts";
 import { isInFight, readSkirmishFor } from "@/server/features/skirmishes/skirmish-reads.ts";
 import { FightChoices } from "@/web/features/fights/fight-choices.tsx";
 import { OwnFight } from "@/web/features/skirmishes/own-fight.tsx";
@@ -23,16 +21,7 @@ export default async function Page(): Promise<JSX.Element> {
   const { skirmish: last, health } = activity;
   const skirmish = last && (await readSkirmishFor(user.id, last.code));
   if (skirmish !== undefined && isInFight(skirmish)) {
-    const [home, pins] = await Promise.all([readHome(user.id), readSkirmishPins(user.id)]);
-    return (
-      <OwnFight
-        activity={activity}
-        home={home}
-        pins={pins}
-        skirmish={skirmish}
-        timeZone={user.timeZone}
-      />
-    );
+    return <OwnFight activity={activity} skirmish={skirmish} timeZone={user.timeZone} />;
   }
   return <FightChoices lastFight={skirmish} needsHealing={health === 0} />;
 }

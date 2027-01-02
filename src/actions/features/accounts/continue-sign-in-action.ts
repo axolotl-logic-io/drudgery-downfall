@@ -12,10 +12,10 @@ import { checkUserName } from "@/server/features/accounts/user-name.ts";
 import { recordAction } from "@/server/features/analytics/record-action.ts";
 import { systemNow } from "@/shared/clock.ts";
 import {
+  GOALS_PATH,
   HOME_PATH,
   INVITATION_LINK_KIND,
   LINK_KIND_PARAMETER,
-  NEW_GOAL_PATH,
   SIGN_IN_DESTINATION_PARAMETER,
   SIGN_IN_LINK_PATH,
 } from "@/shared/constants/routes.ts";
@@ -58,8 +58,8 @@ async function continueSignInAction(formData: FormData): Promise<ActionProblem> 
         if (authentication.goalId !== undefined) {
           return redirect(goalPath(authentication.goalId));
         }
-        // A new account has no goals yet, so it starts by making one.
-        return redirect(destination ?? (formData.has("name") ? NEW_GOAL_PATH : HOME_PATH));
+        // A new account has no goals yet, so it starts where they are made.
+        return redirect(destination ?? (formData.has("name") ? GOALS_PATH : HOME_PATH));
       }),
     (text) => ({ kind: "problem", text }),
     t("linkPage.continueFailed"),

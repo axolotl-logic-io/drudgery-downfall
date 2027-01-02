@@ -7,8 +7,8 @@ import {
 import type { GoalId } from "@/domain/shared/ids.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
-import { ReportExperienceTotal } from "@/web/features/experience/experience-feedback.tsx";
 import { FeedbackDialog } from "@/web/features/feedback/feedback-dialog.tsx";
+import { ReportGains } from "@/web/features/health/gain-feedback.tsx";
 import { QuickAdd } from "@/web/features/quick-add/quick-add.tsx";
 import { PageHeader, SiteLinks } from "@/web/features/site/page-header.tsx";
 import { SitePanel } from "@/web/features/site/site-panel.tsx";
@@ -26,7 +26,7 @@ async function SiteHeader({
 } = {}): Promise<JSX.Element> {
   const user = await currentUser();
   let links = <SiteLinks signedIn={false} />;
-  let feedback = <ReportExperienceTotal />;
+  let feedback = <ReportGains />;
   let gold: number | undefined;
   if (user !== undefined) {
     const activity = await readActivityNow(user.id);
@@ -37,7 +37,7 @@ async function SiteHeader({
         quickAdd={<QuickAdd loadAction={listQuickAddGoalsAction} saveAction={saveQuickAddAction} />}
       />
     );
-    feedback = <ReportExperienceTotal snapshot={{ user: user.id, ...activity.feedback }} />;
+    feedback = <ReportGains snapshot={{ user: user.id, ...activity.feedback }} />;
   }
   return (
     <>

@@ -76,7 +76,7 @@ const STATUS_LAYOUTS = {
     actions: "pointer-events-auto",
   },
   banner: {
-    box: `${STATUS_SURFACE} motion-safe:animate-experience-arrival flex-nowrap gap-x-1 px-2 py-2 text-xs shadow-raised sm:gap-x-2 sm:px-3 sm:text-sm`,
+    box: `${STATUS_SURFACE} motion-safe:animate-banner-arrival flex-nowrap gap-x-1 px-2 py-2 text-xs shadow-raised sm:gap-x-2 sm:px-3 sm:text-sm`,
     emblem: `${STATUS_EMBLEM} hidden sm:grid`,
     message: "flex grow basis-32 flex-wrap items-center gap-1 sm:gap-x-2",
     actions: "",

@@ -2,7 +2,7 @@
 
 import { type ComponentPropsWithoutRef, type JSX, type ReactNode, use } from "react";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
-import { MAX_ROW_INDENT_DEPTH, ROW_INDENTS, type TileEdge } from "@/web/base/placement-target.ts";
+import { MAX_ROW_INDENT_DEPTH, ROW_INDENTS } from "@/web/base/placement-target.ts";
 import { ReorderContext } from "@/web/base/reorder-context.ts";
 
 /** Shows where a dragged row will go, along the edge of the nearest positioned row. */
@@ -40,11 +40,6 @@ function ReorderableItem({
 }): JSX.Element {
   const reorder = use(ReorderContext);
   const isDragging = reorder?.drag?.id === id;
-  const destination = reorder?.drag?.destination;
-  let tile: TileEdge | undefined;
-  if (destination?.target === id) {
-    ({ tile } = destination);
-  }
   const indent = Math.min(depth, MAX_ROW_INDENT_DEPTH);
   return (
     <li
@@ -60,8 +55,6 @@ function ReorderableItem({
       data-reorder-parent={parentId}
       data-reorder-container={container}
       data-dragging={isDragging}
-      data-drop-edge={tile}
-      data-tile-selected={reorder?.selected === id}
     >
       {children}
       <DropMarker id={id} />

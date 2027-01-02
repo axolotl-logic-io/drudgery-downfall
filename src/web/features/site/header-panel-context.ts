@@ -6,11 +6,6 @@ interface ElementStore {
   readonly write: (element: HTMLElement | null) => void;
 }
 
-interface HeaderPanelElements {
-  readonly shell: ElementStore;
-  readonly host: ElementStore;
-}
-
 function createElementStore(): ElementStore {
   const listeners = new Set<() => void>();
   let current: HTMLElement | null = null;
@@ -31,14 +26,10 @@ function createElementStore(): ElementStore {
   };
 }
 
-function createHeaderPanelElements(): HeaderPanelElements {
-  return { shell: createElementStore(), host: createElementStore() };
-}
-
-// The elements are in stores so that the context value never changes. When a
+// The element is in a store so that the context value never changes. When a
 // context changes above a page that hasn't hydrated yet, React throws away the
 // page's HTML and builds it again in the browser.
-const HeaderPanelContext = createContext<HeaderPanelElements | null>(null);
+const HeaderPanelContext = createContext<ElementStore | null>(null);
 HeaderPanelContext.displayName = "HeaderPanelContext";
 
 function subscribeToNothing(): () => void {
@@ -51,8 +42,9 @@ function readNothing(): null {
   return null;
 }
 
-function useHeaderPanelElement(name: keyof HeaderPanelElements): HTMLElement | null {
-  const store = use(HeaderPanelContext)?.[name];
+/** The place in the header for the button of a panel that a page brings. */
+function useHeaderPanelHost(): HTMLElement | null {
+  const store = use(HeaderPanelContext);
   return useSyncExternalStore(
     store?.subscribe ?? subscribeToNothing,
     store?.read ?? readNothing,
@@ -60,4 +52,4 @@ function useHeaderPanelElement(name: keyof HeaderPanelElements): HTMLElement | n
   );
 }
 
-export { createHeaderPanelElements, HeaderPanelContext, useHeaderPanelElement };
+export { createElementStore, HeaderPanelContext, useHeaderPanelHost };

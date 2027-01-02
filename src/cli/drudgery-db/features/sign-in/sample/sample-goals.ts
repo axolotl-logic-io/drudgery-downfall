@@ -1,4 +1,3 @@
-import { t } from "#tests/shared/site-text.ts";
 import { EVERY_DAY } from "@/shared/constants/schedules.ts";
 import type { SampleGoal } from "./sample-goal.ts";
 import { FLOOD_CHAPTER, MAP_CHAPTER } from "./sample-thesis.ts";
@@ -8,9 +7,6 @@ const WEEKEND = [6, 7];
 const RUN_DAYS = [2, 4, 6];
 const TALK_DAYS = [3, 7];
 
-const MAKE_PROGRESS = t("newGoal.habits.makeProgress");
-const MAKE_EASIER = t("newGoal.habits.makeEasier");
-
 /** A goal that is going well, with habits that are done on most days. */
 const RACE: SampleGoal = {
   name: "Run the Lakeside 10K",
@@ -18,8 +14,6 @@ const RACE: SampleGoal = {
     "Last winter I got out of breath on the stairs at work. I want to feel strong again, and I want to cross the finish line beside my sister in the spring.",
   started: 84,
   habits: [
-    { text: MAKE_PROGRESS, hour: 18, phases: [{ from: 84, perDay: 0.7 }] },
-    { text: MAKE_EASIER, hour: 21, phases: [{ from: 84, perDay: 0.4 }], today: 1 },
     {
       text: "Go for a run",
       schedule: { days: RUN_DAYS, aim: { times: 3, cadence: "weekly" } },
@@ -63,15 +57,8 @@ const SPANISH: SampleGoal = {
   started: 63,
   habits: [
     {
-      text: MAKE_PROGRESS,
-      hour: 19,
-      phases: [
-        { from: 63, perDay: 0.8 },
-        { from: 20, perDay: 0.3 },
-      ],
-    },
-    {
       text: "Put the flashcards beside the kettle",
+      schedule: { days: EVERY_DAY, aim: { times: 1, cadence: "daily" } },
       hour: 22,
       phases: [
         { from: 63, perDay: 0.7 },
@@ -121,8 +108,6 @@ const THESIS: SampleGoal = {
     "I have worked on this for two years, and I want to graduate in June. The people who were left out of the town’s records should have their names in one.",
   started: 98,
   habits: [
-    { text: MAKE_PROGRESS, hour: 11, phases: [{ from: 98, perDay: 0.6 }] },
-    { text: MAKE_EASIER, hour: 17, phases: [{ from: 98, perDay: 0.5 }] },
     {
       text: "Write for 25 minutes",
       schedule: { days: WEEKDAYS, aim: { times: 2, cadence: "daily" } },
@@ -204,8 +189,6 @@ const CELLO: SampleGoal = {
     "I stopped when I was sixteen, and I still miss it. I want to play one song for my grandmother.",
   started: 4,
   habits: [
-    { text: MAKE_PROGRESS, hour: 19, phases: [{ from: 4, perDay: 0.5 }] },
-    { text: MAKE_EASIER, hour: 20, phases: [{ from: 4, perDay: 0.3 }] },
     {
       text: "Practise scales",
       schedule: { days: EVERY_DAY, aim: { times: 1, cadence: "daily" } },
@@ -222,7 +205,6 @@ const BOOKS: SampleGoal = {
   started: 120,
   ended: { status: "postponed", age: 31 },
   habits: [
-    { text: MAKE_PROGRESS, hour: 21, phases: [{ from: 120, perDay: 0.4 }] },
     {
       text: "Read ten pages before bed",
       schedule: { days: EVERY_DAY, aim: { times: 4, cadence: "weekly" } },
@@ -264,7 +246,14 @@ const JUGGLING: SampleGoal = {
   motivation: "It looked like fun at the summer fair.",
   started: 58,
   ended: { status: "deleted", age: 50 },
-  habits: [{ text: MAKE_PROGRESS, hour: 16, phases: [{ from: 58, perDay: 0.4 }] }],
+  habits: [
+    {
+      text: "Practise with three balls",
+      schedule: { days: EVERY_DAY, aim: { times: 1, cadence: "daily" } },
+      hour: 16,
+      phases: [{ from: 58, perDay: 0.4 }],
+    },
+  ],
 };
 
 /** The goals that ended come first, so they leave room for five active ones. */

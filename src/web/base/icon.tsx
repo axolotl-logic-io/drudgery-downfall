@@ -72,13 +72,6 @@ const ICON_PATHS = {
     stroke: "M11 4C9 1 4 3 5 6c.5 1.5 4 2 5 3s1 2-1 3m-4 0c2 3 7 1 6-2-.5-1.5-4-2-5-3S5 5 7 4",
   },
   "list-essay": { stroke: "M10 3H6a3 3 0 0 0 0 6h1m0-6v10m3-10v10m0-10h3" },
-  pin: {
-    stroke: "M5.5 1.75h5l-.75 1.25v3.25L12 8.75V10H4V8.75l2.25-2.5V3zM8 10v4.25",
-  },
-  pinned: {
-    stroke: "M5.5 1.75h5l-.75 1.25v3.25L12 8.75V10H4V8.75l2.25-2.5V3zM8 10v4.25",
-    filled: true,
-  },
   people: {
     stroke:
       "M6 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM2.5 13c0-2 1.5-3.5 3.5-3.5S9.5 11 9.5 13M11 7.5a1.6 1.6 0 1 0 0-3.2M11.5 9.6c1.3.3 2 1.5 2 3.4",
@@ -143,7 +136,7 @@ const ICON_TONES = {
   line: "text-line",
   health: "text-health",
   heal: "text-heal",
-  experience: "text-experience",
+  gold: "text-gold",
 };
 
 function Icon({

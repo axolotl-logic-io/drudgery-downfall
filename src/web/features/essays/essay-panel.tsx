@@ -12,8 +12,7 @@ import { EssayNotes } from "@/web/features/essays/essay-notes.tsx";
 import { EssayPanelTabs } from "@/web/features/essays/essay-panel-tabs.tsx";
 import { EssayPanelTimeLeft } from "@/web/features/essays/essay-panel-time-left.tsx";
 import { EssayTools } from "@/web/features/essays/essay-tools.tsx";
-import { useHeaderPanelElement } from "@/web/features/site/header-panel-context.ts";
-import { usePanelLayout } from "@/web/features/site/use-panel-layout.ts";
+import { useHeaderPanelHost } from "@/web/features/site/header-panel-context.ts";
 import { PanelTimer } from "@/web/features/timer/panel-timer.tsx";
 import { usePanelLocation } from "@/web/shared/use-panel-location.ts";
 import { useIsWideScreen } from "@/web/shared/use-wide-screen.ts";
@@ -30,7 +29,7 @@ function EssayPanel({
   readonly children: ReactNode;
 }): JSX.Element {
   const t = useTranslations();
-  const triggerHost = useHeaderPanelElement("host");
+  const triggerHost = useHeaderPanelHost();
   const settling = useSettling();
   const isWide = useIsWideScreen();
   const location = usePanelLocation();
@@ -44,27 +43,19 @@ function EssayPanel({
   const open =
     choice !== undefined && (isWide || choice.location === location) ? choice.expanded : false;
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [slides, setSlides] = useState(false);
-  usePanelLayout("essay", open, slides);
   function changeOpen(shouldOpen: boolean): void {
     setChoice({ location, expanded: shouldOpen });
-    setSlides(true);
   }
   return (
-    <div
-      className="essay-panel-layout flex min-w-0 flex-1 flex-col motion-safe:data-[slides=true]:transition-panel-gutter lg:data-[sidebar-open=true]:pe-(--essay-dock-inset)"
-      data-settling={settling}
-      data-sidebar-open={open}
-      data-slides={slides}
-    >
+    <div className="essay-panel-layout flex min-w-0 flex-1 flex-col" data-settling={settling}>
       <Stack className="flex-1" gap={6}>
         {children}
       </Stack>
       <SidePanel
-        className="side-panel-essay side-panel-sidebar lg:z-(--z-dock)"
+        className="side-panel-essay side-panel-sidebar"
         dialogRef={dialogRef}
         trigger={{
-          className: "side-panel-sidebar pointer-events-auto end-0",
+          className: "side-panel-sidebar",
           host: triggerHost,
         }}
         side="right"

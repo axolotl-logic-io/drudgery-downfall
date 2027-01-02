@@ -73,7 +73,7 @@ function SidePanel({
   readonly className: string;
   readonly dialogRef: RefObject<HTMLDialogElement | null>;
   readonly trigger: {
-    readonly className: string;
+    readonly className?: string;
     readonly host?: HTMLElement | null;
     readonly icon?: IconName;
   };
@@ -110,12 +110,15 @@ function SidePanel({
       return;
     }
     if (!open) {
+      const trigger = triggerRef.current;
       const focusInside = dialog.contains(document.activeElement);
       if (dialog.open) {
+        const triggerAway = trigger !== null && trigger.getBoundingClientRect().bottom <= 0;
+        closeRef.current?.toggleAttribute("data-trigger-away", triggerAway);
         dialog.close();
       }
       if (focusInside || focusOnChangeRef.current === "trigger") {
-        triggerRef.current?.focus({ preventScroll: true });
+        trigger?.focus({ preventScroll: true });
       }
       focusOnChangeRef.current = undefined;
       return;
@@ -179,7 +182,10 @@ function SidePanel({
       aria-controls={panelId}
       aria-expanded={open}
       aria-label={openLabel}
-      className={mergeClasses("absolute top-0 data-[opened=true]:invisible", triggerClassName)}
+      className={mergeClasses(
+        "absolute start-0 top-0 data-[side=right]:start-auto data-[side=right]:end-0 data-[opened=true]:invisible",
+        triggerClassName,
+      )}
       data-opened={open}
       data-side={side}
       onClick={expand}
@@ -197,7 +203,7 @@ function SidePanel({
       <dialog
         aria-label={label ?? openLabel}
         className={mergeClasses(
-          "bg-(image:--panel-decoration) motion-safe:data-slides:panel-sliding motion-safe:data-slides:not-open:panel-closing fixed start-0 end-auto top-0 m-0 h-dvh max-h-none w-side-panel max-w-none overflow-visible border-line border-e bg-side-panel-surface p-0 text-foreground shadow-raised backdrop:bg-transparent data-[side=right]:start-auto data-[side=right]:end-0 data-[side=right]:border-s data-[side=right]:border-e-0 motion-safe:data-slides:not-open:data-[side=left]:translate-x-panel-left motion-safe:data-slides:not-open:data-[side=right]:translate-x-panel-right motion-safe:data-slides:not-open:invisible motion-safe:data-slides:not-open:block [:root:has(&:modal)]:overflow-hidden",
+          "bg-(image:--panel-decoration) motion-safe:data-slides:panel-sliding motion-safe:data-slides:not-open:panel-closing fixed start-0 end-auto top-0 z-(--z-header) m-0 h-dvh max-h-none w-side-panel max-w-none overflow-visible border-line border-e bg-side-panel-surface p-0 text-foreground shadow-raised backdrop:bg-transparent data-[side=right]:start-auto data-[side=right]:end-0 data-[side=right]:border-s data-[side=right]:border-e-0 motion-safe:data-slides:not-open:data-[side=left]:translate-x-panel-left motion-safe:data-slides:not-open:data-[side=right]:translate-x-panel-right motion-safe:data-slides:not-open:invisible motion-safe:data-slides:not-open:block [:root:has(&:modal)]:overflow-hidden",
           className,
         )}
         data-side-panel=""
@@ -210,11 +216,13 @@ function SidePanel({
         onKeyDown={containDrawerFocus}
         ref={dialogRef}
       >
+        {/* A closing panel slides this button onto the one in the header. When
+            that one has scrolled away, this one goes at once instead. */}
         <Button
           aria-controls={panelId}
           aria-expanded={open}
           aria-label={closeLabel}
-          className="absolute inset-s-full top-0 data-[side=right]:inset-s-auto data-[side=right]:inset-e-full"
+          className="[dialog:not([open])>&]:data-trigger-away:invisible absolute inset-s-full top-0 data-[side=right]:inset-s-auto data-[side=right]:inset-e-full"
           data-side={side}
           onClick={collapse}
           ref={closeRef}

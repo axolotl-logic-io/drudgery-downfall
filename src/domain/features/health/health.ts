@@ -1,11 +1,7 @@
-import type {
-  EventCounts,
-  Experience,
-  RecordedEventKind,
-} from "@/domain/features/experience/experience.ts";
-import type { FeedbackTotals } from "@/domain/features/experience/feedback-totals.ts";
 import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
-import type { DamageKinds, Monster, Prize } from "@/domain/features/fights/monsters.ts";
+import type { DamageKinds, Monster, MonsterId } from "@/domain/features/fights/monsters.ts";
+import type { EventKind } from "@/domain/features/health/event-kind.ts";
+import type { FeedbackTotals } from "@/domain/features/health/feedback-totals.ts";
 import type { PotionCounts } from "@/domain/features/potions/potions.ts";
 import type {
   FighterId,
@@ -23,11 +19,11 @@ import type { Row } from "@/server/shared/db/read-rows.ts";
 
 interface RecordedEvent {
   readonly id: string;
-  readonly event: RecordedEventKind;
+  readonly event: EventKind;
   readonly taskKey: string;
   readonly essay: string | undefined;
   readonly cadence: Cadence | undefined;
-  /** What the user found with a check-off. */
+  /** What the user earned with a check-off or with new words. */
   readonly gold: number;
   readonly gainedAt: Date;
   readonly recordedAt: Date;
@@ -74,16 +70,18 @@ interface ActivityFacts {
 
 /** What the user earned and carries, whatever their health did. */
 interface Belongings {
-  readonly counts: EventCounts;
+  /** How many check-offs the user made. */
+  readonly checkOffs: number;
   readonly goldFound: number;
   readonly goldSpent: number;
   readonly potions: PotionCounts;
+  /** The monsters whose lures the user owns. */
+  readonly lures: readonly MonsterId[];
 }
 
 interface EntryChange {
   readonly at: Date;
   readonly health: number;
-  readonly experience: number;
 }
 
 type ActivityEntry = EntryChange &
@@ -131,7 +129,6 @@ interface SkirmishPart {
 }
 
 interface SkirmishEnding extends SkirmishResult {
-  readonly experience: number;
   /** The health that the monster's attacks changed. */
   readonly health: number;
 }
@@ -149,17 +146,16 @@ interface SkirmishDeath {
   readonly at: Date;
 }
 
-/** What the user earned while they were in one fight. */
+/** The gold that the user earned while they were in one fight. */
 interface SkirmishGains {
   readonly skirmishId: SkirmishId;
   /** Left out unless the user was there when the monster died. */
-  readonly prize: Prize | undefined;
+  readonly prize: number | undefined;
   /** The prize, and everything that their work earned, whether or not it hurt the monster. */
-  readonly total: Prize;
+  readonly total: number;
 }
 
 interface Activity {
-  readonly experience: Experience;
   readonly bestiary: readonly BestiaryRow[];
   readonly skirmish: SkirmishPart | undefined;
   readonly skirmishDeaths: readonly SkirmishDeath[];

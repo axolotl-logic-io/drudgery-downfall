@@ -75,14 +75,7 @@ function EssayPage({
           {t("essay.outline")}
         </Heading>
         <div className="border-t border-line-soft">
-          {nodes.length === 0 && (
-            <PassageEmpty>
-              {t("essay.empty", {
-                paragraph: t("essay.paragraph"),
-                section: t("essay.section"),
-              })}
-            </PassageEmpty>
-          )}
+          {nodes.length === 0 && <PassageEmpty>{t("essay.empty")}</PassageEmpty>}
           <ReorderableList
             ref={listRef}
             label={t("essay.outline")}

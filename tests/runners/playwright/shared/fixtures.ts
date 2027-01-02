@@ -13,7 +13,6 @@ import { eq, sql } from "drizzle-orm";
 import { chromiumCertificateArgument } from "#scripts/test-env/chromium-certificate.ts";
 import { playwrightRunId } from "#scripts/test-env/suite-environment.mts";
 import { testRequestHeaders } from "#scripts/test-env/test-http.mts";
-import { EVERY_HOME_PIN } from "#tests/shared/home-pins-samples.ts";
 import {
   type TestData as AccountData,
   testData,
@@ -79,10 +78,7 @@ async function useAccount(
   use: (account: User) => Promise<void>,
 ): Promise<void> {
   const account = { ...(await testUser()), timeZone: noonZone() };
-  await database
-    .update(users)
-    .set({ homePins: EVERY_HOME_PIN, timeZone: account.timeZone })
-    .where(eq(users.id, account.id));
+  await database.update(users).set({ timeZone: account.timeZone }).where(eq(users.id, account.id));
   await use(account);
   await deleteTestUsers();
 }

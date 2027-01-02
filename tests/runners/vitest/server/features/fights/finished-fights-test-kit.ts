@@ -15,7 +15,6 @@ import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Activity } from "@/domain/features/health/health.ts";
 import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
@@ -40,7 +39,7 @@ interface Outcome extends Pick<Activity, "skirmish" | "health"> {
 
 async function outcomeFor({ id }: User): Promise<Outcome> {
   const { skirmish, health, feedback } = await readActivityNow(id);
-  // Check-offs find gold at random, so the outcome leaves it out.
+  // Check-offs earn a random amount of gold, so the outcome leaves it out.
   const { goldEarned: _, ...lasting } = feedback;
   return { skirmish, health, feedback: lasting };
 }
@@ -55,7 +54,6 @@ function withCheckOffs({ feedback, ...outcome }: Outcome, earned: number): Outco
     feedback: {
       ...feedback,
       checkOffs: feedback.checkOffs + earned,
-      experience: feedback.experience + earned * EVENT_KIND_WEIGHTS["checking-off"],
     },
   };
 }

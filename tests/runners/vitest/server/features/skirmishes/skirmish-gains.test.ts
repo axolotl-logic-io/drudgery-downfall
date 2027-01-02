@@ -10,9 +10,8 @@ import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { GLUTTON, GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
-import type { Event } from "@/domain/features/experience/experience.ts";
+import type { EventKind } from "@/domain/features/health/event-kind.ts";
 import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import { checkOffDamage } from "@/rules/features/fights/monsters.ts";
 import { readSkirmishFor } from "@/server/features/skirmishes/skirmish-reads.ts";
@@ -23,10 +22,6 @@ import { MS_PER_HOUR } from "@/shared/constants/time.ts";
 import type { SkirmishViewer } from "@/shared/features/skirmishes/skirmish-view.ts";
 import { addDays } from "@/shared/local-date.ts";
 
-const ADDED = EVENT_KIND_WEIGHTS.adding;
-const WROTE = EVENT_KIND_WEIGHTS.writing;
-const CHECKED_OFF = EVENT_KIND_WEIGHTS["checking-off"];
-
 const NOW_MS = Date.now();
 
 function hoursAgo(hours: number): Date {
@@ -34,7 +29,7 @@ function hoursAgo(hours: number): Date {
 }
 
 interface Work {
-  readonly event: Event;
+  readonly event: EventKind;
   readonly at: Date;
   readonly gold?: number;
 }
@@ -85,7 +80,7 @@ test("a win gives the prize and everything that the work in the fight earned", a
     { event: "adding", at: hoursAgo(6) },
     { event: "checking-off", at: hoursAgo(6), gold: 15 },
     { event: "adding", at: hoursAgo(4) },
-    { event: "writing", at: hoursAgo(4) },
+    { event: "writing", at: hoursAgo(4), gold: 3 },
     { event: "checking-off", at: hoursAgo(3), gold: 7 },
     { event: "writing", at: hoursAgo(1) },
     { event: "checking-off", at: hoursAgo(1), gold: 11 },
@@ -93,15 +88,11 @@ test("a win gives the prize and everything that the work in the fight earned", a
 
   const { damage, gains } = await viewerIn(fight, user);
 
-  expect(damage).toBe(GNOME.hitPoints * checkOffDamage(GNOME, "daily"));
+  expect(damage).toBe(GNOME.hitPoints * checkOffDamage(GNOME));
   expect(gains).toStrictEqual({
     skirmishId: fight,
     prize: GNOME.prize,
-    total: {
-      experience:
-        ADDED + WROTE + CHECKED_OFF + GNOME.hitPoints * CHECKED_OFF + GNOME.prize.experience,
-      gold: 7 + GNOME.prize.gold,
-    },
+    total: 3 + 7 + GNOME.prize,
   });
 });
 
@@ -120,7 +111,7 @@ test("work counts only while the fighter is in a fight, which may give no prize"
     guest,
     { event: "checking-off", at: hoursAgo(6), gold: 5 },
     { event: "checking-off", at: hoursAgo(4.5), gold: 15 },
-    { event: "writing", at: hoursAgo(3) },
+    { event: "writing", at: hoursAgo(3), gold: 2 },
     { event: "writing", at: hoursAgo(1) },
   );
 
@@ -129,7 +120,7 @@ test("work counts only while the fighter is in a fight, which may give no prize"
   expect(gains).toStrictEqual({
     skirmishId: fight,
     prize: undefined,
-    total: { experience: CHECKED_OFF + WROTE, gold: 5 },
+    total: 5 + 2,
   });
 });
 
@@ -139,12 +130,16 @@ test("someone who left before the win gets no prize, and a stranger has no gains
   await healthFrom(guest, hoursAgo(9));
   const fight = await seedFight(host, GNOME.id, hoursAgo(8), { slainAt: hoursAgo(2) });
   await stayedIn(fight, guest, { joinedAt: hoursAgo(7), leftAt: hoursAgo(5) });
-  await workedAt(guest, { event: "adding", at: hoursAgo(6) }, { event: "adding", at: hoursAgo(4) });
+  await workedAt(
+    guest,
+    { event: "checking-off", at: hoursAgo(6), gold: 8 },
+    { event: "checking-off", at: hoursAgo(4), gold: 9 },
+  );
 
   expect((await viewerIn(fight, guest)).gains).toStrictEqual({
     skirmishId: fight,
     prize: undefined,
-    total: { experience: ADDED, gold: 0 },
+    total: 8,
   });
   expect((await viewerIn(fight, await testUser())).gains).toBeUndefined();
 });
@@ -152,7 +147,7 @@ test("someone who left before the win gets no prize, and a stranger has no gains
 test("a check-off that is taken back after the win leaves the prize", async () => {
   const setup = await gluttonMorning();
   const { owner, goal, floss } = setup;
-  const days = Math.ceil(GLUTTON.hitPoints / checkOffDamage(GLUTTON, "daily"));
+  const days = Math.ceil(GLUTTON.hitPoints / checkOffDamage(GLUTTON));
   await checkOffAt(
     owner,
     goal,
@@ -173,17 +168,11 @@ test("a check-off that is taken back after the win leaves the prize", async () =
   await markFloss(setup, "2026-03-08", false);
   const { damage, gains } = await viewerIn(fight.id, owner);
 
-  expect(won.gains?.total).toStrictEqual({
-    experience: days * CHECKED_OFF + GLUTTON.prize.experience,
-    gold: GLUTTON.prize.gold,
-  });
-  expect(damage).toBe(won.damage - checkOffDamage(GLUTTON, "daily"));
+  expect(won.gains?.total).toBe(GLUTTON.prize);
+  expect(damage).toBe(won.damage - checkOffDamage(GLUTTON));
   expect(gains).toStrictEqual({
     skirmishId: fight.id,
     prize: GLUTTON.prize,
-    total: {
-      experience: (days - 1) * CHECKED_OFF + GLUTTON.prize.experience,
-      gold: GLUTTON.prize.gold,
-    },
+    total: GLUTTON.prize,
   });
 });

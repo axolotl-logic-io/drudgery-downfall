@@ -10,8 +10,7 @@ import { requireTestCondition } from "./condition-test-kit.ts";
 const MOTIVATION = "Because it matters.";
 
 /**
- * Makes a goal without the limit on active ones, so a test can go over it. It
- * starts with no habits.
+ * Makes a goal without the limit on active ones, so a test can go over it.
  */
 async function createGoal(
   owner: UserId,
@@ -23,7 +22,7 @@ async function createGoal(
     { name: "createGoal", user: owner, changed: { accounts: [owner] } },
     async (tx) => {
       await tx.insert(goals).values({ id: goalId, userId: owner, name, motivation });
-      await fillNewGoal(tx, goalId, []);
+      await fillNewGoal(tx, goalId);
       return { kind: "saved" as const };
     },
   );

@@ -2,6 +2,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import type { FighterId } from "@/domain/features/skirmishes/skirmish.ts";
+import { linesSince, recentSince } from "@/rules/features/skirmishes/battle-log.ts";
 import { roundAt } from "@/rules/features/skirmishes/skirmish-state.ts";
 import { skirmishDataPath } from "@/shared/features/skirmishes/skirmish-path.ts";
 import type { SkirmishView } from "@/shared/features/skirmishes/skirmish-view.ts";
@@ -15,12 +16,12 @@ const RECEIVED = z.custom<SkirmishView>(
   (data) => z.looseObject({ readAt: z.number() }).safeParse(data).success,
 );
 
-/** Follows a skirmish until it ends. */
-function useLiveSkirmish(initial: SkirmishView): SkirmishView {
+/** Follows a skirmish until it ends. Its log has the lines since a moment, or only the last ones. */
+function useLiveSkirmish(initial: SkirmishView, since?: number): SkirmishView {
   const [received, setReceived] = useState(initial);
   const view = received.readAt >= initial.readAt ? received : initial;
   usePolledJson(
-    view.outcome === undefined ? skirmishDataPath(view.code) : undefined,
+    view.outcome === undefined ? skirmishDataPath(view.code, since) : undefined,
     (data) => {
       const update = RECEIVED.safeParse(data).data;
       if (update !== undefined) {
@@ -32,10 +33,14 @@ function useLiveSkirmish(initial: SkirmishView): SkirmishView {
   return view;
 }
 
-/** Follows a skirmish, and asks for the page again once it has something else to show. */
+/**
+ * Follows a skirmish, and asks for the page again once it has something else to show. The page came
+ * with the whole log, so each answer has only the last lines, which go after the ones before them.
+ */
 function useOwnSkirmish(initial: SkirmishView, fighter?: FighterId): SkirmishView {
   const router = useRouter();
-  const view = useLiveSkirmish(initial);
+  const since = recentSince(initial.log);
+  const view = useLiveSkirmish(initial, since);
   const isAbsent = fighter !== undefined && !view.fighters.some(({ id }) => id === fighter);
   const isOver = view.outcome !== undefined || isAbsent;
   useEffect(() => {
@@ -43,7 +48,8 @@ function useOwnSkirmish(initial: SkirmishView, fighter?: FighterId): SkirmishVie
       router.refresh();
     }
   }, [isOver, router]);
-  return view;
+  const older = initial.log.filter(({ at }) => at < since);
+  return { ...view, log: [...older, ...linesSince(view.log, since)] };
 }
 
 type SkirmishRound = NonNullable<ReturnType<typeof useTimerNow>>["phase"] & {

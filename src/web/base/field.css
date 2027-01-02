@@ -1,8 +1,4 @@
 @layer base {
-  [data-held-room] {
-    --held-room-height: 0px;
-  }
-
   [data-combobox="positioner"] {
     --available-width: 100vw;
     --anchor-width: 12rem;

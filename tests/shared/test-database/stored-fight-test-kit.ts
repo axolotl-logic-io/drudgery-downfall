@@ -1,5 +1,6 @@
 import { eq, sql } from "drizzle-orm";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
+import { giveLure } from "#tests/shared/test-database/stored-lure-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { MonsterId } from "@/domain/features/fights/monsters.ts";
 import { SKIRMISH_CODE, type SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
@@ -14,9 +15,13 @@ import { skirmishes, skirmishFighters } from "@/server/shared/db/tables/skirmish
 import { users } from "@/server/shared/db/tables/users.ts";
 import { SKIRMISH_CODE_CHARACTERS, SKIRMISH_CODE_LENGTH } from "@/shared/constants/skirmishes.ts";
 
-/** Starts a correspondence fight as the site does. */
-function startFight(user: UserId, monster: MonsterId): ReturnType<typeof startSkirmish> {
-  return startSkirmish(user, { monster, timer: undefined });
+/** Starts a correspondence fight as the site does, for someone with the monster's lure. */
+async function startFight(
+  user: UserId,
+  monster: MonsterId,
+): Promise<Awaited<ReturnType<typeof startSkirmish>>> {
+  await giveLure(user, monster);
+  return await startSkirmish(user, { monster, timer: undefined });
 }
 
 /** Starts a correspondence fight, and answers with its id. */

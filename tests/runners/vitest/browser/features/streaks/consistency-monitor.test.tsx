@@ -1,6 +1,9 @@
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { type Locator, page } from "vitest/browser";
+import { HOME, NEW_HOME } from "#storybook/shared/home.ts";
+import { ADD_GOALS, FIRST_STEP } from "#tests/runners/vitest/browser/shared/no-goals-text.ts";
 import { inPageFrame } from "#tests/runners/vitest/browser/shared/page-frame-test-kit.tsx";
+import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import {
   PHONE_VIEWPORT,
@@ -25,6 +28,7 @@ import type {
 import { EVERY_DAY } from "@/shared/constants/schedules.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { ConsistencyMonitor } from "@/web/features/streaks/consistency-monitor.tsx";
+import { MonitorPage } from "@/web/features/streaks/monitor-page.tsx";
 
 const RISING: ItemConsistency & { readonly kind: "habit" } = {
   id: STRETCH_ID,
@@ -120,4 +124,34 @@ test("says what it shows when no goal has an item", async () => {
   await render(<ConsistencyMonitor goals={[]} />);
 
   await expect.element(page.getByText(t("consistency.noItems"))).toBeVisible();
+});
+
+describe("the Monitor page", () => {
+  test("shows the items of the active goals straight on the page", async () => {
+    await renderInSite(inPageFrame(<MonitorPage items={HOME} />));
+
+    for (const { name } of HOME.goals) {
+      await expect.element(itemsOf(name)).toBeVisible();
+    }
+    await expect.element(page.getByRole("region")).not.toBeInTheDocument();
+  });
+
+  test("says what to add when the active goals have no items", async () => {
+    await renderInSite(
+      inPageFrame(<MonitorPage items={{ ...HOME, tasks: [], parts: [], records: [] }} />),
+    );
+
+    await expect.element(page.getByText(t("consistency.noItems"))).toBeVisible();
+  });
+
+  test("without an active goal, says only what to do first, and adds a goal", async () => {
+    await renderInSite(inPageFrame(<MonitorPage items={NEW_HOME} />));
+
+    await expect.element(page.getByRole("main")).toHaveTextContent(FIRST_STEP);
+    expect(page.getByRole("main").element().textContent).toBe(FIRST_STEP);
+
+    await page.getByRole(...named("button", ADD_GOALS)).click();
+
+    await expect.element(page.getByRole(...named("dialog", t("newGoal.title")))).toBeVisible();
+  });
 });

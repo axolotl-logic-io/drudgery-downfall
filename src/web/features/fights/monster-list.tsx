@@ -4,12 +4,14 @@ import { type JSX, useId } from "react";
 import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
 import { canHit } from "@/rules/features/fights/monsters.ts";
 import type { FightMode } from "@/shared/constants/fights.ts";
+import { STORE_PATH } from "@/shared/constants/routes.ts";
 import type { FightChoicesView } from "@/shared/features/fights/fight-choices-view.ts";
 import { startFightPath } from "@/shared/features/skirmishes/skirmish-path.ts";
 import { buttonAppearance } from "@/web/base/button-appearance.ts";
+import { Notice } from "@/web/base/form-message.tsx";
 import { PageWorkspace } from "@/web/base/page-workspace.tsx";
 import { Stack } from "@/web/base/stack.tsx";
-import { Heading } from "@/web/base/typography.tsx";
+import { Heading, TextLink } from "@/web/base/typography.tsx";
 import { FightObstacleNotice } from "@/web/features/fights/fight-obstacle-notice.tsx";
 import { MonsterArtCredit } from "@/web/features/fights/monster-art-credit.tsx";
 import { LockedCard, MonsterCard } from "@/web/features/fights/monster-card.tsx";
@@ -55,13 +57,20 @@ function ChoiceCard({
   );
 }
 
-/** Every monster, with those that are still out of reach at the end. */
+/** Every monster, with those that the reader has no lure for at the end. */
 function MonsterList({ mode, view }: MonsterListProps): JSX.Element {
   const t = useTranslations();
   const headingId = useId();
   return (
     <PageWorkspace>
       {view.obstacle !== undefined && <FightObstacleNotice obstacle={view.obstacle} />}
+      {view.monsters.length === 0 && (
+        <Notice>
+          {t.rich("fights.firstLure", {
+            link: (text) => <TextLink href={STORE_PATH}>{text}</TextLink>,
+          })}
+        </Notice>
+      )}
       <Stack aria-labelledby={headingId} as="section" className="@container" gap={3}>
         <div>
           <Heading className="text-primary" id={headingId}>
@@ -73,8 +82,8 @@ function MonsterList({ mode, view }: MonsterListProps): JSX.Element {
           {view.monsters.map((row) => (
             <ChoiceCard key={row.monster.id} mode={mode} row={row} view={view} />
           ))}
-          {view.lockedCircles.map((circle) => (
-            <LockedCard circle={circle} key={circle} />
+          {view.locked.map((monster) => (
+            <LockedCard key={monster.id} monster={monster} />
           ))}
         </ul>
       </Stack>

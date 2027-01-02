@@ -1,13 +1,12 @@
 import { and, eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
+import { countOf } from "#tests/runners/vitest/server/shared/activity-test-kit.ts";
 import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-change-test-kit.ts";
 import { onceA, testData, writeAndReadPassage } from "#tests/shared/test-database/data-test-kit.ts";
 import { readTasksNow, startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { saveQuickAddAction } from "@/actions/features/quick-add/quick-add-actions.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
-import { NO_EVENTS } from "@/shared/constants/experience.ts";
 import { ownerWithGoal } from "./quick-add-test-kit.ts";
 
 const AFTER_TWO_ADDS = 3;
@@ -30,11 +29,8 @@ describe("what Quick Add checks off", () => {
       { text: "Wedge the clay", taskNumber: 2, checkedOff: true },
       { text: "Buy glaze", taskNumber: 1, checkedOff: false },
     ]);
-    expect((await readExperience(owner.id)).counts).toStrictEqual({
-      ...NO_EVENTS,
-      adding: 2,
-      "checking-off": 1,
-    });
+    expect(await countOf(owner.id, "adding")).toBe(2);
+    expect(await countOf(owner.id, "checking-off")).toBe(1);
 
     await expect(
       writeAndReadPassage(owner.id, goal.id, passageId, {
@@ -47,10 +43,8 @@ describe("what Quick Add checks off", () => {
         tasks: [{ text: "Wedge the clay", checkedOff: false }, { text: "Buy glaze" }],
       },
     });
-    expect((await readExperience(owner.id)).counts).toStrictEqual({
-      ...NO_EVENTS,
-      adding: 2,
-    });
+    expect(await countOf(owner.id, "adding")).toBe(2);
+    expect(await countOf(owner.id, "checking-off")).toBe(0);
   });
 
   test("a habit can be added checked off, and Undo unchecks it", async () => {

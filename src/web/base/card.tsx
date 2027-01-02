@@ -1,8 +1,7 @@
 import type { ComponentPropsWithRef, ElementType, JSX } from "react";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
 
-const CARD_STYLE =
-  "rounded-box border border-line-soft bg-card-paper shadow-control in-data-[tile-selected=true]:border-primary";
+const CARD_STYLE = "rounded-box border border-line-soft bg-card-paper shadow-control";
 
 const TONES = {
   plain: "",

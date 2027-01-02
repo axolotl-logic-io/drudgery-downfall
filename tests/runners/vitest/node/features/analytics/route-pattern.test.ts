@@ -17,6 +17,7 @@ describe(routePattern, () => {
     ["/", "/"],
     ["/goals/11111111-1111-4111-8111-111111111111", "/goals/[goalId]"],
     ["/goals/", "/goals"],
+    ["/monitor", "/monitor"],
     ["/login/link?token=secret", "/login/link"],
     ["/timer/setup", "/timer/setup"],
     ["/someone@example.test", OTHER_ROUTE],

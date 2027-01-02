@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { addInvitee, addMember } from "#tests/shared/stored-members-test-kit.ts";
+import { giveLure } from "#tests/shared/test-database/stored-lure-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import { GOAL_NAME } from "@/domain/features/goals/goal-name.ts";
-import type { HomePin } from "@/domain/features/home/home-pins.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import { saveUserName } from "@/server/features/accounts/user-writes.ts";
 import { changeGoalStatus, startGoal } from "@/server/features/goals/goal-writes.ts";
@@ -16,7 +16,6 @@ import { goalMembers } from "@/server/shared/db/tables/goal-members.ts";
 import { goalPostponements } from "@/server/shared/db/tables/goal-postponements.ts";
 import { goalStatusChanges } from "@/server/shared/db/tables/goal-status-changes.ts";
 import { goals } from "@/server/shared/db/tables/goals.ts";
-import { users } from "@/server/shared/db/tables/users.ts";
 import { systemNow } from "@/shared/clock.ts";
 import { fillSampleEssay } from "./fill-sample-essay.ts";
 import {
@@ -30,12 +29,6 @@ import { SAMPLE_GOALS } from "./sample-goals.ts";
 import { pastMoment, type SampleClock } from "./sample-history.ts";
 
 const TIMER = { workMinutes: 25, breakMinutes: 5 };
-const HOME_PINS: readonly HomePin[] = [
-  { id: "inbox", row: 0 },
-  { id: "vitals", row: 1 },
-  { id: "fight", row: 1 },
-  { id: "consistency", row: 2 },
-];
 const MONSTER = "minotaur";
 const ENDED_HOUR = 20;
 
@@ -46,12 +39,11 @@ async function namedUser(name: string): Promise<User> {
 }
 
 async function startSampleGoal(owner: User, sample: SampleGoal): Promise<GoalId> {
-  const { name, motivation, habits } = sample;
+  const { name, motivation } = sample;
   const started = await startGoal(owner.id, {
     submissionId: crypto.randomUUID(),
     name: GOAL_NAME.parse(name),
     motivation,
-    habits: habits.filter(({ schedule }) => schedule === undefined).map(({ text }) => text),
   });
   requireTestCondition(started.kind === "saved", `“${name}” was not started`);
   return started.id;
@@ -112,8 +104,9 @@ async function fillSampleGoal(
   return today;
 }
 
-/** Starts a fight, then does today's habits as the site does, so they hit. */
+/** Gives a monster's lure and starts a fight with it, then does today's habits as the site does, so they hit. */
 async function fightWithHabits(owner: User, habits: readonly TodaysHabit[]): Promise<void> {
+  await giveLure(owner.id, MONSTER);
   const fight = await startSkirmish(owner.id, {
     monster: MONSTER,
     timer: undefined,
@@ -138,7 +131,6 @@ async function fillSampleAccount(owner: User): Promise<void> {
   );
   await fightWithHabits(owner, today.flat());
   await startCurrentTimer(owner.id, TIMER);
-  await getDb().update(users).set({ homePins: HOME_PINS }).where(eq(users.id, owner.id));
 }
 
 export { fillSampleAccount };

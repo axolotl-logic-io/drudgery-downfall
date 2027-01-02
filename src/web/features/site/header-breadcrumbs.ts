@@ -16,13 +16,9 @@ import {
   type GoalSection,
   readGoalPage,
 } from "@/server/features/goals/goal-page-reads.ts";
+import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { readTimerOwnerName } from "@/server/features/timer/current-timer-reads.ts";
-import {
-  FIGHT_PATH,
-  GOALS_PATH,
-  GOALS_SEGMENT,
-  NEW_GOAL_SEGMENT,
-} from "@/shared/constants/routes.ts";
+import { FIGHT_PATH, GOALS_PATH, GOALS_SEGMENT } from "@/shared/constants/routes.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { fightModePath } from "@/shared/features/skirmishes/skirmish-path.ts";
 import {
@@ -52,7 +48,8 @@ interface HeaderBreadcrumb extends Breadcrumb {
 interface HeaderTrail {
   readonly breadcrumbs: readonly HeaderBreadcrumb[];
   readonly goalId?: GoalId;
-  readonly hasEssayPanel?: boolean;
+  /** The page has a side panel of its own, which has the timer too. */
+  readonly hasOwnPanel?: boolean;
 }
 
 interface SiteBreadcrumbs {
@@ -117,6 +114,8 @@ function sectionBreadcrumbs(t: Translate, section: string): readonly HeaderBread
   switch (section) {
     case GOALS_SEGMENT:
       return [{ label: goals.label }];
+    case "monitor":
+      return [{ label: t("monitor.heading") }];
     case "fight":
     case "s":
       return [{ label: fight.label }];
@@ -131,17 +130,25 @@ function sectionBreadcrumbs(t: Translate, section: string): readonly HeaderBread
   }
 }
 
+/** Whether the page at `/fight` or `/s/CODE` shows the fight that the user is in. */
+async function isOwnFight(
+  user: UserId,
+  [section, code, ...rest]: readonly string[],
+): Promise<boolean> {
+  const isFight = code === undefined ? section === "fight" : section === "s" && rest.length === 0;
+  if (!isFight) {
+    return false;
+  }
+  const { skirmish } = await readActivityNow(user);
+  return skirmish?.isFighting === true && (code === undefined || code === skirmish.code);
+}
+
 async function headerBreadcrumbs(
   user: Pick<User, "id">,
   path: readonly string[],
   query: SearchParameters = {},
 ): Promise<HeaderTrail> {
   const [section = "", id, part] = path;
-  if (section === GOALS_SEGMENT && id === NEW_GOAL_SEGMENT && path.length === 2) {
-    const t = await getTranslations();
-    const { goals } = siteBreadcrumbs(t);
-    return { breadcrumbs: [goals, { label: t("newGoal.title") }] };
-  }
   if (section === GOALS_SEGMENT && id !== undefined && path.length <= GOAL_PART_DEPTH) {
     return await goalTrail(user.id, id, part, query);
   }
@@ -152,7 +159,7 @@ async function headerBreadcrumbs(
     const { fight } = siteBreadcrumbs(t);
     const label = t(`fights.modes.${mode}.name`);
     if (monster === undefined) {
-      return { breadcrumbs: [fight, { label }] };
+      return { breadcrumbs: [fight, { label, isWide: mode === "correspondence" }] };
     }
     if (MONSTER_ID.safeParse(monster).success) {
       const start = { label: t("skirmish.startHeading") };
@@ -166,7 +173,10 @@ async function headerBreadcrumbs(
   if (id !== undefined && section !== "s") {
     return { breadcrumbs: [] };
   }
-  return { breadcrumbs: sectionBreadcrumbs(t, section) };
+  return {
+    breadcrumbs: sectionBreadcrumbs(t, section),
+    hasOwnPanel: await isOwnFight(user.id, path),
+  };
 }
 
 function moveDestinations(moveGoals: readonly MoveGoal[], goalId: GoalId): MoveDestination[] {
@@ -226,7 +236,7 @@ async function goalTrail(
   return {
     breadcrumbs: await goalBreadcrumbs(page, destination),
     goalId: page.goal.id,
-    hasEssayPanel: kind === "essay",
+    hasOwnPanel: kind === "essay",
   };
 }
 

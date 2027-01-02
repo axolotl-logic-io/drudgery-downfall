@@ -6,7 +6,7 @@ import { FIGHT_PATH } from "@/shared/constants/routes.ts";
 import { fightModePath } from "@/shared/features/skirmishes/skirmish-path.ts";
 import { StartSkirmish } from "@/web/features/skirmishes/start-skirmish.tsx";
 
-const VIEW = { obstacle: undefined, work: { recurring: 3, oneOff: 5, words: 420 } };
+const VIEW = { obstacle: undefined, work: { checkOffs: 8, words: 420 } };
 
 function startPage(mode: "live" | "correspondence"): ReturnType<typeof sitePage> {
   return sitePage(

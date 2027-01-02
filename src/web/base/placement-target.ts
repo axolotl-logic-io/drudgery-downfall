@@ -17,69 +17,15 @@ interface Point {
 }
 
 type RowEdge = "before" | "after" | "inside";
-type TileEdge = "above" | "below" | "left" | "right";
 
 interface Drop {
   readonly target: string | undefined;
-  readonly tile?: TileEdge;
   readonly row?: {
     readonly edge: RowEdge;
     readonly marker: string;
     readonly parentId: string | null;
     readonly indent: number;
   };
-}
-
-function tileAt(list: HTMLElement, dragged: string, x: number, y: number): Drop | undefined {
-  let closest: { readonly target: string; readonly box: DOMRect } | undefined;
-  let nearestDistance = Number.POSITIVE_INFINITY;
-  for (const item of list.children) {
-    const target = item.getAttribute("data-reorder-item");
-    if (target === null) {
-      continue;
-    }
-    const box = item.getBoundingClientRect();
-    const distance = Math.hypot(
-      Math.max(box.left - x, x - box.right, 0),
-      Math.max(box.top - y, y - box.bottom, 0),
-    );
-    if (target === dragged && distance === 0) {
-      return undefined;
-    }
-    if (target === dragged || distance >= nearestDistance) {
-      continue;
-    }
-    closest = { target, box };
-    nearestDistance = distance;
-  }
-  if (closest === undefined) {
-    return undefined;
-  }
-  const { target, box } = closest;
-  const hasTwoColumns = getComputedStyle(list).getPropertyValue("--tile-columns").trim() === "2";
-  let outer = MIDPOINT;
-  if (hasTwoColumns) {
-    outer = OUTER_DROP_FRACTION;
-    if (y >= box.top && y <= box.bottom) {
-      if (x < box.left) {
-        return { target, tile: "left" };
-      }
-      if (x > box.right) {
-        return { target, tile: "right" };
-      }
-    }
-  }
-  const depth = (y - box.top) / box.height;
-  if (depth < outer) {
-    return { target, tile: "above" };
-  }
-  if (depth >= 1 - outer) {
-    return { target, tile: "below" };
-  }
-  if (x < box.left + box.width / 2) {
-    return { target, tile: "left" };
-  }
-  return { target, tile: "right" };
 }
 
 function rowAt(list: HTMLElement, dragged: string, { x, y }: Point): Drop | undefined {
@@ -181,5 +127,5 @@ function rowAt(list: HTMLElement, dragged: string, { x, y }: Point): Drop | unde
   };
 }
 
-export type { Drop, Point, TileEdge };
-export { MAX_ROW_INDENT_DEPTH, ROW_INDENTS, rowAt, tileAt };
+export type { Drop, Point };
+export { MAX_ROW_INDENT_DEPTH, ROW_INDENTS, rowAt };

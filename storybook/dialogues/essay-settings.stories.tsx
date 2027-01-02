@@ -6,7 +6,7 @@ import { THESIS_GOAL } from "#storybook/shared/goals.ts";
 import { click, opensConfirmation, opensDialog } from "#storybook/shared/open-dialog.ts";
 import { CHAPTER_TWO, LIFE, THESIS } from "#storybook/shared/passages.ts";
 import { OWNER_ID } from "#storybook/shared/people.ts";
-import { essaySitePage } from "#storybook/shared/site-page.tsx";
+import { ownPanelPage } from "#storybook/shared/site-page.tsx";
 import { t } from "#tests/shared/site-text.ts";
 import { GoalPage } from "@/web/features/goals/goal-page.tsx";
 import { PassageSettings } from "@/web/features/passages/passage-settings.tsx";
@@ -25,7 +25,7 @@ const meta = preview.meta({
   component: PassageSettings,
   decorators: [
     (Story: ComponentType): JSX.Element =>
-      essaySitePage(GOALS, GOAL, {
+      ownPanelPage(GOALS, GOAL, {
         label: NAME,
         action: (
           <div className="ms-auto shrink-0">

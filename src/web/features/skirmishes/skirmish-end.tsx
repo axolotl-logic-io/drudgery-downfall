@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { JSX, ReactNode } from "react";
 import { changeSkirmishAction } from "@/actions/features/skirmishes/skirmish-actions.ts";
-import type { SkirmishGains } from "@/domain/features/health/health.ts";
 import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { Translate } from "@/i18n/translate.ts";
 import { FIGHT_PATH } from "@/shared/constants/routes.ts";
@@ -31,7 +30,7 @@ interface SkirmishEndProps {
 
 function endingOf(t: Translate, { view, viewer }: SkirmishEndProps): Ending {
   if (viewer?.standing === "removed") {
-    return { heading: t("fights.heading"), text: t("skirmish.ended.removed") };
+    return { heading: t("fights.current"), text: t("skirmish.ended.removed") };
   }
   if (view.outcome === undefined) {
     return {
@@ -42,37 +41,20 @@ function endingOf(t: Translate, { view, viewer }: SkirmishEndProps): Ending {
   return outcomeEnding(t, view.outcome, view, viewer);
 }
 
-function LootItem({
-  label,
-  icon,
-  amount,
-}: {
-  readonly label: string;
-  readonly icon: "coins" | "sparkle";
-  readonly amount: number;
-}): JSX.Element {
-  return (
-    <div>
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="flex items-center gap-1.5 font-heading text-2xl font-semibold tabular-nums">
-        <Icon name={icon} tone="experience" />
-        {formatCount(amount)}
-      </dd>
-    </div>
-  );
-}
-
 /** What a won fight gave the reader. */
-function Loot({ prize }: { readonly prize: NonNullable<SkirmishGains["prize"]> }): JSX.Element {
+function Loot({ prize }: { readonly prize: number }): JSX.Element {
   const t = useTranslations();
   return (
     <div className="flex flex-col gap-2 rounded-box border border-line-soft bg-muted-surface p-4">
       <Heading as="h3" size="subsection">
         {t("skirmish.ended.loot")}
       </Heading>
-      <dl className="grid grid-cols-2 gap-4">
-        <LootItem amount={prize.gold} icon="coins" label={t("skirmish.ended.gold")} />
-        <LootItem amount={prize.experience} icon="sparkle" label={t("skirmish.ended.experience")} />
+      <dl>
+        <dt className="text-sm text-muted">{t("skirmish.ended.gold")}</dt>
+        <dd className="flex items-center gap-1.5 font-heading text-2xl font-semibold tabular-nums">
+          <Icon name="coins" tone="gold" />
+          {formatCount(prize)}
+        </dd>
       </dl>
     </div>
   );
@@ -89,7 +71,7 @@ function EndFacts({ view, viewer }: SkirmishEndProps): JSX.Element {
     const { damage, gains } = viewer;
     facts.push(
       [t("skirmish.ended.youDealt"), t("skirmish.ended.damage", { damage })],
-      [t("skirmish.ended.totalGained"), t("skirmish.ended.total", { ...gains.total })],
+      [t("skirmish.ended.totalGained"), t("skirmish.ended.total", { gold: gains.total })],
     );
   }
   return (

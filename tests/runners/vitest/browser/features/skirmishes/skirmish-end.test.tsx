@@ -33,10 +33,7 @@ function facts(): readonly (readonly [string, string])[] {
 function workFacts({ damage, gains }: SkirmishViewer): readonly (readonly [string, string])[] {
   return [
     [t("skirmish.ended.youDealt"), t("skirmish.ended.damage", { damage })],
-    [
-      t("skirmish.ended.totalGained"),
-      t("skirmish.ended.total", { experience: 0, gold: 0, ...gains?.total }),
-    ],
+    [t("skirmish.ended.totalGained"), t("skirmish.ended.total", { gold: gains?.total ?? 0 })],
   ];
 }
 
@@ -53,8 +50,7 @@ describe("the card that ends a fight", () => {
     await expect.element(card.getByText(t("skirmish.ended.wonText", MONSTER))).toBeVisible();
     await expect.element(loot).toBeVisible();
     expect(facts()).toEqual([
-      [t("skirmish.ended.gold"), String(MINOTAUR.prize.gold)],
-      [t("skirmish.ended.experience"), String(MINOTAUR.prize.experience)],
+      [t("skirmish.ended.gold"), String(MINOTAUR.prize)],
       ...workFacts(WINNER),
     ]);
   });

@@ -12,14 +12,7 @@ test.describe("the site's addresses", () => {
   test("old addresses lead to the pages that replaced them", async ({ page, request }) => {
     await open(page, "/timer/setup");
     await expect(page).toHaveURL("/timer");
-    await expect(
-      page.getByText(
-        t("timer.idle", {
-          panel: t("timer.openPanel"),
-          button: t("timer.start"),
-        }),
-      ),
-    ).toBeVisible();
+    await expect(page.getByText(t("timer.idle"))).toBeVisible();
 
     const library = await request.get("/library?q=fox", { maxRedirects: 0 });
     expect(library.status()).toBe(HTTP_STATUS.permanentRedirect);
@@ -38,6 +31,10 @@ test.describe("the site's addresses", () => {
     const review = await request.get("/review", { maxRedirects: 0 });
     expect(review.status()).toBe(HTTP_STATUS.permanentRedirect);
     expect(review.headers()).toHaveProperty("location", "/");
+
+    const newGoal = await request.get("/goals/new", { maxRedirects: 0 });
+    expect(newGoal.status()).toBe(HTTP_STATUS.permanentRedirect);
+    expect(newGoal.headers()).toHaveProperty("location", "/goals");
 
     const signUp = await request.get("/signup?next=%2Fsettings", { maxRedirects: 0 });
     expect(signUp.status()).toBe(HTTP_STATUS.permanentRedirect);

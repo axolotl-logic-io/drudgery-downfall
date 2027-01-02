@@ -1,15 +1,10 @@
 import { habitGoals } from "#tests/shared/habit-goals-test-kit.ts";
 import type { ItemRecord } from "@/domain/features/home/home-items.ts";
-import type { HomePin } from "@/domain/features/home/home-pins.ts";
 import type { InboxItem } from "@/domain/features/inbox/inbox-item.ts";
 import type { HabitGoal } from "@/domain/features/streaks/habit-goal.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { inboxItems } from "@/rules/features/inbox/inbox.ts";
 import { readHome } from "@/server/features/home/home-reads.ts";
-
-async function readHomePins(user: UserId): Promise<readonly HomePin[]> {
-  return (await readHome(user)).pins;
-}
 
 async function readHabitGoals(user: UserId, at?: Date): Promise<readonly HabitGoal[]> {
   return habitGoals(await readHome(user, at));
@@ -31,4 +26,4 @@ function inboxName(item: InboxItem): string {
   return item.kind === "task" ? item.task.text : (item.passage.name ?? "");
 }
 
-export { inboxName, readHabitGoals, readHomePins, readInbox, readItemRecords };
+export { inboxName, readHabitGoals, readInbox, readItemRecords };

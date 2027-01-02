@@ -9,8 +9,8 @@ import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { DEFAULT_TIME_ZONE } from "@/shared/constants/accounts.ts";
 import type { BattleLogLine, SkirmishView } from "@/shared/features/skirmishes/skirmish-view.ts";
 import { localDate } from "@/shared/local-date.ts";
-import { EmptyText } from "@/web/base/form-message.tsx";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
+import { Heading } from "@/web/base/typography.tsx";
 import { useIsHydrated } from "@/web/base/use-hydrated.ts";
 import { battleLogText } from "@/web/features/skirmishes/battle-log-text.ts";
 import { dayName } from "@/web/shared/utils/calendar-days.ts";
@@ -72,53 +72,38 @@ function LogLine({
   );
 }
 
-/**
- * Keeps the newest line in view at the bottom until the reader scrolls up. It names the days once
- * any line is from before today.
- */
+/** What has happened in the fight, newest first, under a heading for each day. */
 function BattleLog({
-  view,
+  view: { log, monster },
   own,
   timeZone,
 }: {
-  readonly view: LoggedSkirmish;
+  readonly view: Pick<SkirmishView, "log" | "monster">;
   readonly own: FighterId | undefined;
   readonly timeZone: TimeZone;
 }): JSX.Element {
   const t = useTranslations();
   const id = useId();
-  const { log, monster } = view;
-  if (log.length === 0) {
-    return <EmptyText className="not-italic">{t("skirmish.log.empty")}</EmptyText>;
-  }
   // react-doctor-disable-next-line react-doctor/js-hoist-intl -- React Compiler keeps it while the time zone stays the same
   const clock = new Intl.DateTimeFormat("en", { timeZone, hour: "numeric", minute: "numeric" });
-  const isDated = isPastLog(view, timeZone);
+  const days = Map.groupBy(log.toReversed(), ({ at }) => logDay(at, timeZone));
   return (
-    <div
-      aria-label={t("skirmish.widgets.log.name")}
-      className="flex max-h-battle-log flex-col-reverse overflow-y-auto"
-      role="log"
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: a keyboard has to reach the log to scroll it
-      tabIndex={0}
-    >
-      <div className="flex flex-col gap-4">
-        {[...Map.groupBy(log, ({ at }) => logDay(at, timeZone))].map(([day, lines]) => (
+    <section aria-labelledby={id}>
+      <Heading className="mb-1 text-primary" id={id}>
+        {t("skirmish.log.heading")}
+      </Heading>
+      {/* A screen reader reads out only what is new in it. It is here before the first line is. */}
+      <div aria-labelledby={id} className="flex flex-col gap-5 text-sm" role="log">
+        {log.length === 0 && <p className="text-muted">{t("skirmish.log.empty")}</p>}
+        {[...days].map(([day, lines]) => (
           <div key={day}>
-            {isDated && (
-              <p
-                className="sticky top-0 border-b border-line bg-muted-surface pb-1 font-semibold"
-                id={`${id}${day}`}
-              >
-                <time dateTime={day}>{dayName(day)}</time>
-              </p>
-            )}
-            <ol
-              aria-labelledby={isDated ? `${id}${day}` : undefined}
-              className="divide-y divide-line-row"
-            >
+            <Heading as="h3" id={`${id}${day}`} size="part">
+              <time dateTime={day}>{dayName(day)}</time>
+            </Heading>
+            <ol aria-labelledby={`${id}${day}`} className="divide-y divide-line-row">
               {lines.map((line) => (
                 <LogLine
+                  className="py-2"
                   clock={clock}
                   key={lineKey(line)}
                   line={line}
@@ -130,7 +115,7 @@ function BattleLog({
           </div>
         ))}
       </div>
-    </div>
+    </section>
   );
 }
 

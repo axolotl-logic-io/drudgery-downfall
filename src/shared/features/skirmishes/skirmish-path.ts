@@ -6,6 +6,9 @@ import { FIGHT_PATH, SKIRMISHES_PATH } from "@/shared/constants/routes.ts";
 import { TIMER_MODE_PARAM } from "@/shared/constants/timer.ts";
 import { TIMER_ONLY_VALUE } from "@/shared/features/timer/timer-path.ts";
 
+/** The moment of the first log line to send, in milliseconds. */
+const LOG_SINCE_PARAM = "since";
+
 function skirmishPath(code: SkirmishCode): Route {
   return `${SKIRMISHES_PATH}/${code}`;
 }
@@ -15,9 +18,13 @@ function skirmishStreamPath(code: SkirmishCode): Route {
   return `${SKIRMISHES_PATH}/${code}?${TIMER_MODE_PARAM}=${TIMER_ONLY_VALUE}`;
 }
 
-/** Where a page asks for the skirmish as it stands now. */
-function skirmishDataPath(code: SkirmishCode): string {
-  return `/api/skirmishes/${code}`;
+/**
+ * Where a page asks for the skirmish as it stands now. A page that has the start of the log asks
+ * only for the lines since a moment.
+ */
+function skirmishDataPath(code: SkirmishCode, since?: number): string {
+  const path = `/api/skirmishes/${code}`;
+  return since === undefined ? path : `${path}?${LOG_SINCE_PARAM}=${since}`;
 }
 
 /** Where someone picks a monster to fight. */
@@ -29,4 +36,11 @@ function startFightPath(mode: FightMode, monster: MonsterId): Route {
   return `${FIGHT_PATH}/${mode}/${monster}`;
 }
 
-export { fightModePath, skirmishDataPath, skirmishPath, skirmishStreamPath, startFightPath };
+export {
+  fightModePath,
+  LOG_SINCE_PARAM,
+  skirmishDataPath,
+  skirmishPath,
+  skirmishStreamPath,
+  startFightPath,
+};

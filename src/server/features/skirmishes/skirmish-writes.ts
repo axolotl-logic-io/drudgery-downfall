@@ -10,7 +10,7 @@ import {
 } from "@/domain/features/skirmishes/skirmish.ts";
 import type { TimerDurations } from "@/domain/features/timer/schedule.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { canHit, monsterById } from "@/rules/features/fights/monsters.ts";
+import { canHit } from "@/rules/features/fights/monsters.ts";
 import {
   canReturn,
   isPresent,
@@ -50,7 +50,7 @@ type FighterRefusal = "busy" | "dead";
 
 type StartResult =
   | { readonly kind: "saved"; readonly code: SkirmishCode }
-  | { readonly kind: FighterRefusal | "unavailable" };
+  | { readonly kind: FighterRefusal | "locked" | "unavailable" };
 
 type JoinRefusal = FighterRefusal | "missing" | "ended" | "closed" | "removed";
 
@@ -133,12 +133,12 @@ function startSkirmish(
   return saveSkirmish("startSkirmish", user, async (tx, accounts): Promise<StartResult> => {
     await lockAccounts(tx, [user]);
     const { now, activity, unsavedResults } = await replayNow(tx, user);
-    const monster = monsterById(monsterId);
-    if (
-      monster === undefined ||
-      monster.circle > activity.experience.circle ||
-      !canHit(monster, activity.fightWork)
-    ) {
+    const choice = activity.bestiary.find((row) => row.monster.id === monsterId);
+    if (choice === undefined || choice.locked) {
+      return { kind: "locked" };
+    }
+    const { monster } = choice;
+    if (!canHit(monster, activity.fightWork)) {
       return { kind: "unavailable" };
     }
     const refusal = fighterRefusal(activity);

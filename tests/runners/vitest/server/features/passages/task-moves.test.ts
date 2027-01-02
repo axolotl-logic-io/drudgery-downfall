@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { readActivity } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
+import { readActivity } from "#tests/runners/vitest/server/shared/activity-test-kit.ts";
 import { expiredReads } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { checkOffDays } from "#tests/runners/vitest/server/shared/streak-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
@@ -112,7 +112,7 @@ describe("moving a task to another goal", () => {
     ]);
   });
 
-  test("keeps a recurring check-off's day and experience, and counts only in the original fight", async () => {
+  test("keeps a recurring check-off's day and gold, and counts only in the original fight", async () => {
     const { owner, origin, destination, tasks, incoming, task } = await twoGoals("weekly");
     const fightStart = new Date(Date.now() - MS_PER_MINUTE);
     const member = await testUser();
@@ -153,7 +153,7 @@ describe("moving a task to another goal", () => {
     const oldFight = await readActivity(owner.id, afterMove);
     const newFight = await readActivity(member.id, afterMove);
 
-    expect(oldFight.experience).toStrictEqual(original.experience);
+    expect(oldFight.gold).toBe(original.gold);
     expect(oldFight.health).toBe(original.health);
     expect(oldFight.skirmish?.hitPointsLeft).toBe(original.skirmish.hitPointsLeft);
     expect(newFight.skirmish?.hitPointsLeft).toBe(GNOME.hitPoints);
