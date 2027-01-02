@@ -1,6 +1,6 @@
 @theme inline {
-  --color-monster-surface: var(--monster-portrait-surface);
-  --color-sidebar-surface: var(--sidebar-surface);
+  --container-fight-columns: 58rem;
+  --container-fight-lists: 36rem;
   --grid-template-columns-skirmish-entry: minmax(0, 5fr) minmax(0, 7fr);
   --text-poster-name: 3rem;
   --text-poster-name--line-height: 1.1;
@@ -29,13 +29,6 @@
   --text-stream-log--line-height: 1.5;
   --text-stream-body: calc(30 * var(--stream-unit));
   --text-stream-body--line-height: 1.5;
-}
-
-/* Paints the band to both edges of the window without widening the page. */
-@utility skirmish-band-* {
-  border-image:
-    linear-gradient(to top, var(--line) var(--line-width), --value(--color-*) var(--line-width))
-    fill 0 / 0 / 0 100vw;
 }
 
 @utility skirmish-stream {

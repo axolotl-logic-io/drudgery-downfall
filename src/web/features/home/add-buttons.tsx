@@ -8,28 +8,30 @@ import { Button } from "@/web/base/button.tsx";
 import { NewGoalDialog } from "@/web/features/goals/new-goal-dialog.tsx";
 import { QuickAdd } from "@/web/features/quick-add/quick-add.tsx";
 
-/** Starts a goal, or adds a subgoal to one that the user has. */
+/** Side by side, the buttons share the row. */
+const IN_ROW = "@max-home-columns:flex-1 @max-home-columns:px-2";
+
+/** Adds a subgoal to a goal that the user has, or starts a goal. */
 function AddButtons({ active }: { readonly active: number }): JSX.Element {
   const t = useTranslations();
   return (
-    <div className="flex flex-wrap gap-3">
+    <div className="flex flex-row-reverse gap-2.5 @home-columns:flex-col">
+      {active > 0 && (
+        <QuickAdd
+          className={IN_ROW}
+          label={t("home.addTask")}
+          loadAction={listQuickAddGoalsAction}
+          saveAction={saveQuickAddAction}
+        />
+      )}
       <NewGoalDialog
         active={active}
         trigger={
-          <Button variant="secondary" icon="plus">
+          <Button className={IN_ROW} variant="secondary" icon="plus">
             {t("newGoal.open")}
           </Button>
         }
       />
-      {active > 0 && (
-        <QuickAdd
-          className=""
-          label={t("home.addTask")}
-          loadAction={listQuickAddGoalsAction}
-          saveAction={saveQuickAddAction}
-          variant="secondary"
-        />
-      )}
     </div>
   );
 }

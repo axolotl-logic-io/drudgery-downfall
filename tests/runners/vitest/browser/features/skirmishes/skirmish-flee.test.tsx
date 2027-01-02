@@ -7,9 +7,9 @@ import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeSkirmishAction } from "@/actions/features/skirmishes/skirmish-actions.ts";
 import { SKIRMISH_ID } from "@/domain/features/skirmishes/skirmish.ts";
-import { SkirmishBand } from "@/web/features/skirmishes/skirmish-band.tsx";
+import { SkirmishSummary } from "@/web/features/skirmishes/skirmish-summary.tsx";
 
-type Viewer = ComponentProps<typeof SkirmishBand>["viewer"];
+type Viewer = ComponentProps<typeof SkirmishSummary>["viewer"];
 
 const NEXT_FIGHT: Viewer = {
   ...GUEST,
@@ -25,15 +25,17 @@ const fled = page.getByRole("status").filter({
 describe("fleeing a fight", () => {
   test("feedback and Undo belong to the fight that was fled", async () => {
     vi.mocked(changeSkirmishAction).mockResolvedValueOnce({ kind: "saved" });
-    const band = await renderInSite(
-      <SkirmishBand isDead={false} view={SKIRMISH_VIEW} viewer={GUEST} />,
+    const summary = await renderInSite(
+      <SkirmishSummary isDead={false} view={SKIRMISH_VIEW} viewer={GUEST} />,
     );
     await flee.click();
 
     await expect.element(fled).toBeVisible();
     await expect.element(undo).toBeEnabled();
 
-    await band.rerender(<SkirmishBand isDead={false} view={SKIRMISH_VIEW} viewer={NEXT_FIGHT} />);
+    await summary.rerender(
+      <SkirmishSummary isDead={false} view={SKIRMISH_VIEW} viewer={NEXT_FIGHT} />,
+    );
 
     await expect.element(fled).not.toBeInTheDocument();
     await expect.element(undo).not.toBeInTheDocument();
@@ -41,8 +43,8 @@ describe("fleeing a fight", () => {
 
   test("undoing the flee keeps its confirmation", async () => {
     vi.mocked(changeSkirmishAction).mockResolvedValue({ kind: "saved" });
-    const band = await renderInSite(
-      <SkirmishBand isDead={false} view={SKIRMISH_VIEW} viewer={GUEST} />,
+    const summary = await renderInSite(
+      <SkirmishSummary isDead={false} view={SKIRMISH_VIEW} viewer={GUEST} />,
     );
     await flee.click();
     await undo.click();
@@ -54,7 +56,7 @@ describe("fleeing a fight", () => {
       skirmish: GUEST.skirmish,
     });
 
-    await band.rerender(<SkirmishBand isDead={false} view={SKIRMISH_VIEW} viewer={GUEST} />);
+    await summary.rerender(<SkirmishSummary isDead={false} view={SKIRMISH_VIEW} viewer={GUEST} />);
 
     await expect.element(undone).toBeVisible();
   });
@@ -62,7 +64,7 @@ describe("fleeing a fight", () => {
   test("a host who fights with others confirms first, and can't undo it", async () => {
     vi.mocked(changeSkirmishAction).mockResolvedValue({ kind: "saved" });
     vi.mocked(changeSkirmishAction).mockClear();
-    await renderInSite(<SkirmishBand isDead={false} view={SKIRMISH_VIEW} viewer={HOST} />);
+    await renderInSite(<SkirmishSummary isDead={false} view={SKIRMISH_VIEW} viewer={HOST} />);
     await flee.click();
 
     expect(changeSkirmishAction).not.toHaveBeenCalled();

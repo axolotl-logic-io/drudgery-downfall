@@ -166,7 +166,7 @@ describe("the Inbox's usual order", () => {
     await expect(inbox(member)).resolves.toStrictEqual(NOT_LEARNED);
   });
 
-  test("mixes the habits of different aims, and keeps them with their goal", async () => {
+  test("mixes the habits of different aims, and keeps everything with its goal", async () => {
     const home = await house();
     const { user, goal, brush } = home;
     const work = await testData(user).goal("Work");
@@ -194,8 +194,8 @@ describe("the Inbox's usual order", () => {
       "Brush",
       "Floss",
       "Walk",
-      "Email",
       "Renew passport",
+      "Email",
     ]);
   });
 });

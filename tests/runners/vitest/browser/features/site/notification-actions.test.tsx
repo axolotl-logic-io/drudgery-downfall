@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { renderToString } from "react-dom/server";
-import { describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import {
@@ -11,7 +11,11 @@ import {
 } from "#tests/runners/vitest/browser/shared/inbox-test-kit.tsx";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { SiteWrapper } from "#tests/runners/vitest/browser/shared/site-wrapper-test-kit.tsx";
-import { settled } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
+import {
+  LAPTOP_VIEWPORT,
+  settled,
+  setViewport,
+} from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { FERN, SKETCH } from "#tests/runners/vitest/browser/shared/streak-goal-samples.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
@@ -43,6 +47,11 @@ function unsnoozeLink(): Locator {
 function undo(): Locator {
   return button(t("passages.undo"));
 }
+
+// A phone has Snooze in the menu of each item.
+beforeEach(async () => {
+  await setViewport(LAPTOP_VIEWPORT);
+});
 
 describe("a notification when the next action starts", () => {
   test.for([

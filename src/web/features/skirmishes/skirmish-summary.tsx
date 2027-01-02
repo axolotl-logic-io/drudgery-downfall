@@ -11,9 +11,11 @@ import {
   type SkirmishViewer,
 } from "@/shared/features/skirmishes/skirmish-view.ts";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
+import { Panel } from "@/web/base/panel.tsx";
 import { Heading } from "@/web/base/typography.tsx";
 import { FleeButton } from "@/web/features/skirmishes/flee-button.tsx";
 import { InviteDialog } from "@/web/features/skirmishes/invite.tsx";
+import { SkirmishMonster, SkirmishStats } from "@/web/features/skirmishes/skirmish-monster.tsx";
 import { useSkirmishRound } from "@/web/features/skirmishes/use-live-skirmish.ts";
 import { useSkirmishFlee } from "@/web/features/skirmishes/use-skirmish-flee.ts";
 import { formatRemaining } from "@/web/features/timer/countdown.ts";
@@ -28,8 +30,8 @@ interface Moment {
   readonly isDead: boolean;
 }
 
-/** What the band says under its heading. It doesn't ask for work that does nothing. */
-function bandSentence(
+/** What the fight's panel says under its heading. It doesn't ask for work that does nothing. */
+function momentSentence(
   t: Translate,
   { monster: { name, attack, weakness }, mode, phase, isDead }: Moment,
 ): string {
@@ -48,7 +50,7 @@ function bandSentence(
 }
 
 /** What happens next: the phase of a live fight, or the next midnight. */
-function BandStatus({
+function SkirmishMoment({
   view,
   isDead,
   headingId,
@@ -65,12 +67,12 @@ function BandStatus({
   const mode = fightMode(view);
   const phase = time?.kind ?? "work";
   return (
-    <>
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 @fight-columns:flex-col @fight-columns:text-center">
       {mode === "live" && (
         <p
           aria-label={t("timer.remainingLabel")}
           className={mergeClasses(
-            "min-w-28 font-display text-skirmish-countdown-phone tabular-nums lg:min-w-36 lg:text-skirmish-countdown",
+            "min-h-lh font-display text-skirmish-countdown-phone tabular-nums @fight-columns:text-skirmish-countdown",
             phase === "break" ? "text-health" : "text-gold",
           )}
           role="timer"
@@ -78,21 +80,19 @@ function BandStatus({
           {time && formatRemaining(time.remainingMs)}
         </p>
       )}
-      <div className="min-w-0 flex-1 basis-48">
-        <Heading className="text-primary" id={headingId} ref={headingRef} tabIndex={-1}>
-          {mode === "live"
-            ? t("skirmish.phaseRound", { phase, round: time?.round ?? round ?? 1 })
-            : t("fights.modes.correspondence.name")}
-        </Heading>
-        <p>{bandSentence(t, { monster, mode, phase, isDead })}</p>
-      </div>
+      <Heading className="text-primary" id={headingId} ref={headingRef} tabIndex={-1}>
+        {mode === "live"
+          ? t("skirmish.phaseRound", { phase, round: time?.round ?? round ?? 1 })
+          : t("fights.modes.correspondence.name")}
+      </Heading>
+      <p className="w-full">{momentSentence(t, { monster, mode, phase, isDead })}</p>
       {time !== undefined && <PhaseAnnouncement phase={time} />}
-    </>
+    </div>
   );
 }
 
-/** What happens next in the fight, who hosts it, and the ways in and out. */
-function SkirmishBand({
+/** What happens next in the fight, its monster, and the ways in and out. */
+function SkirmishSummary({
   view,
   viewer: { skirmish: id, isHost },
   isDead,
@@ -102,33 +102,27 @@ function SkirmishBand({
   /** Whether the reader is dead, so that their work does nothing. */
   readonly isDead: boolean;
 }): JSX.Element {
-  const t = useTranslations();
   const headingId = useId();
   const { code, monster, host, fighters, hitPointsLeft } = view;
   const mode = fightMode(view);
   const fighterCount = fighters.length;
   const skirmish = { id, code, monster, mode, hitPointsLeft, isHost, fighterCount };
   const { busy, flee, headingRef } = useSkirmishFlee(skirmish);
-  const isBreak = useSkirmishRound(view)?.kind === "break";
   return (
-    <section
+    <Panel
       aria-labelledby={headingId}
-      className={mergeClasses(
-        "mt-page-start flex flex-wrap items-center gap-x-7 gap-y-2.5 py-2.5 lg:py-3",
-        isBreak ? "skirmish-band-monster-surface" : "skirmish-band-sidebar-surface",
-      )}
+      as="section"
+      className="flex flex-col gap-4 p-4 sm:p-4 @fight-columns:w-72 @fight-columns:shrink-0 @fight-columns:gap-5 @fight-columns:px-5 @fight-columns:py-6"
     >
-      <BandStatus headingId={headingId} headingRef={headingRef} isDead={isDead} view={view} />
-      <p className="text-muted max-lg:hidden">
-        {isHost && t("skirmish.youHost")}
-        {!isHost && host !== undefined && t("skirmish.hostedBy", { host: host.name })}
-      </p>
-      <div className="flex gap-2 max-sm:w-full max-sm:*:flex-1">
+      <SkirmishMoment headingId={headingId} headingRef={headingRef} isDead={isDead} view={view} />
+      <SkirmishMonster view={view} />
+      <SkirmishStats hostName={isHost ? undefined : host?.name} isDead={isDead} view={view} />
+      <div className="flex gap-2.5 *:flex-1">
         <InviteDialog code={code} />
         <FleeButton busy={busy} onFlee={flee} skirmish={skirmish} />
       </div>
-    </section>
+    </Panel>
   );
 }
 
-export { SkirmishBand };
+export { SkirmishSummary };

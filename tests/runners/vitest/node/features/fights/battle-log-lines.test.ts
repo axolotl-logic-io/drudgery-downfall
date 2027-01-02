@@ -1,6 +1,7 @@
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { FIGHTER_ID } from "@/domain/features/skirmishes/skirmish.ts";
-import { linesSince, recentSince } from "@/rules/features/skirmishes/battle-log.ts";
+import { linesSince, recentSince, roundOfLine } from "@/rules/features/skirmishes/battle-log.ts";
+import { SKIRMISH_DURATIONS } from "@/shared/constants/skirmishes.ts";
 import { MS_PER_MINUTE, MS_PER_SECOND } from "@/shared/constants/time.ts";
 import type { BattleLogLine } from "@/shared/features/skirmishes/skirmish-view.ts";
 
@@ -42,4 +43,29 @@ test("lines at the moment itself are included", () => {
   const log = logOf(3);
 
   expect(linesSince(log, START + 30 * MS_PER_SECOND)).toStrictEqual(log.slice(1));
+});
+
+describe("the round of a line in a live fight", () => {
+  const schedule = { ...SKIRMISH_DURATIONS, startMs: START };
+  const roundMs =
+    (SKIRMISH_DURATIONS.workMinutes + SKIRMISH_DURATIONS.breakMinutes) * MS_PER_MINUTE;
+  const secondEnds = START + 2 * roundMs;
+
+  test("is the one that it happened in", () => {
+    expect(roundOfLine({ kind: "began", at: START }, schedule, 3)).toBe(1);
+    expect(roundOfLine({ kind: "joined", at: secondEnds - 1, fighter: FIGHTER }, schedule, 3)).toBe(
+      2,
+    );
+    expect(roundOfLine({ kind: "joined", at: secondEnds, fighter: FIGHTER }, schedule, 3)).toBe(3);
+  });
+
+  test("is the one that an attack ends", () => {
+    expect(roundOfLine({ kind: "attack", round: 2, died: [], at: secondEnds }, schedule, 3)).toBe(
+      2,
+    );
+  });
+
+  test("is the last one when the fight ends with it", () => {
+    expect(roundOfLine({ kind: "idle", at: secondEnds }, schedule, 2)).toBe(2);
+  });
 });

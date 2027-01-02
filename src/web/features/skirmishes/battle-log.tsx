@@ -1,11 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type JSX, useId } from "react";
+import { type JSX, type ReactNode, useId } from "react";
 import type { TimeZone } from "@/domain/features/accounts/time-zone.ts";
 import type { Monster } from "@/domain/features/fights/monsters.ts";
 import type { FighterId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
+import type { Translate } from "@/i18n/translate.ts";
+import { roundOfLine } from "@/rules/features/skirmishes/battle-log.ts";
 import { DEFAULT_TIME_ZONE } from "@/shared/constants/accounts.ts";
 import type { BattleLogLine, SkirmishView } from "@/shared/features/skirmishes/skirmish-view.ts";
 import { localDate } from "@/shared/local-date.ts";
@@ -72,13 +74,42 @@ function LogLine({
   );
 }
 
-/** What has happened in the fight, newest first, under a heading for each day. */
+interface LogPart {
+  readonly key: string;
+  readonly heading: ReactNode;
+  readonly lines: readonly BattleLogLine[];
+}
+
+/** The rounds of a live fight, or the days of a correspondence fight, newest first. */
+function logParts(
+  t: Translate,
+  { log, schedule, round: last }: Pick<SkirmishView, "log" | "schedule" | "round">,
+  timeZone: TimeZone,
+): readonly LogPart[] {
+  const newestFirst = log.toReversed();
+  if (schedule !== undefined) {
+    const rounds = Map.groupBy(newestFirst, (line) => roundOfLine(line, schedule, last));
+    return [...rounds].map(([round, lines]) => ({
+      key: String(round),
+      heading: t("skirmish.log.round", { round }),
+      lines,
+    }));
+  }
+  const days = Map.groupBy(newestFirst, ({ at }) => logDay(at, timeZone));
+  return [...days].map(([day, lines]) => ({
+    key: day,
+    heading: <time dateTime={day}>{dayName(day)}</time>,
+    lines,
+  }));
+}
+
+/** What has happened in the fight, newest first, under a heading for each round or day. */
 function BattleLog({
-  view: { log, monster },
+  view,
   own,
   timeZone,
 }: {
-  readonly view: Pick<SkirmishView, "log" | "monster">;
+  readonly view: Pick<SkirmishView, "log" | "monster" | "schedule" | "round">;
   readonly own: FighterId | undefined;
   readonly timeZone: TimeZone;
 }): JSX.Element {
@@ -86,28 +117,27 @@ function BattleLog({
   const id = useId();
   // react-doctor-disable-next-line react-doctor/js-hoist-intl -- React Compiler keeps it while the time zone stays the same
   const clock = new Intl.DateTimeFormat("en", { timeZone, hour: "numeric", minute: "numeric" });
-  const days = Map.groupBy(log.toReversed(), ({ at }) => logDay(at, timeZone));
   return (
-    <section aria-labelledby={id}>
-      <Heading className="mb-1 text-primary" id={id}>
+    <section aria-labelledby={id} className="min-w-0">
+      <Heading className="mb-5 text-primary" id={id}>
         {t("skirmish.log.heading")}
       </Heading>
       {/* A screen reader reads out only what is new in it. It is here before the first line is. */}
-      <div aria-labelledby={id} className="flex flex-col gap-5 text-sm" role="log">
-        {log.length === 0 && <p className="text-muted">{t("skirmish.log.empty")}</p>}
-        {[...days].map(([day, lines]) => (
-          <div key={day}>
-            <Heading as="h3" id={`${id}${day}`} size="part">
-              <time dateTime={day}>{dayName(day)}</time>
+      <div aria-labelledby={id} className="flex flex-col gap-3" role="log">
+        {view.log.length === 0 && <p className="text-muted">{t("skirmish.log.empty")}</p>}
+        {logParts(t, view, timeZone).map(({ key, heading, lines }) => (
+          <div key={key}>
+            <Heading as="h3" className="mb-1 text-muted" id={`${id}${key}`} size="group">
+              {heading}
             </Heading>
-            <ol aria-labelledby={`${id}${day}`} className="divide-y divide-line-row">
+            <ol aria-labelledby={`${id}${key}`}>
               {lines.map((line) => (
                 <LogLine
-                  className="py-2"
+                  className="border-t leading-snug"
                   clock={clock}
                   key={lineKey(line)}
                   line={line}
-                  monster={monster}
+                  monster={view.monster}
                   own={own}
                 />
               ))}

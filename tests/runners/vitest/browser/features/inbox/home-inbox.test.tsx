@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import {
@@ -10,6 +10,10 @@ import {
   TWO_AWAKE,
 } from "#tests/runners/vitest/browser/shared/inbox-test-kit.tsx";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
+import {
+  LAPTOP_VIEWPORT,
+  setViewport,
+} from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import {
   FERN,
   SKETCH,
@@ -26,7 +30,7 @@ import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 
 function row(text: string): Locator {
-  return page.getByRole("row").or(page.getByRole("listitem")).filter({ hasText: text });
+  return page.getByRole("row").filter({ hasText: text });
 }
 
 function actionsButton(text: string): Locator {
@@ -36,6 +40,11 @@ function actionsButton(text: string): Locator {
 function closeNotification(): Locator {
   return button(t("site.closeNotification"));
 }
+
+// A phone has Snooze in the menu of each item.
+beforeEach(async () => {
+  await setViewport(LAPTOP_VIEWPORT);
+});
 
 describe("the Inbox on Home", () => {
   test("snoozing a task hides it at once, and Undo ends the snooze", async () => {
@@ -103,11 +112,12 @@ describe("the Inbox on Home", () => {
     await expect.element(page.getByRole("alert")).toHaveTextContent(t("inbox.failed"));
   });
 
-  test("a one-off task links to its goal", async () => {
+  test("the goal above its habits and its one-off tasks leads to its page", async () => {
     await renderInSite(homeInbox(TWO_AWAKE));
 
+    await expect.element(row(FERN.text).getByText(t("passages.kinds.task"))).toBeVisible();
     await expect
-      .element(row(FERN.text).getByRole(...named("link", STREAK_GOAL.name)))
+      .element(page.getByRole("table").getByRole(...named("link", STREAK_GOAL.name)))
       .toHaveAttribute("href", goalPath(STREAK_GOAL.id));
   });
 

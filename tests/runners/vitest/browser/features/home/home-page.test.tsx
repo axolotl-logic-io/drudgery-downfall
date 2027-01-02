@@ -9,6 +9,7 @@ import { inPageFrame } from "#tests/runners/vitest/browser/shared/page-frame-tes
 import { quickAdd } from "#tests/runners/vitest/browser/shared/parts/quick-add/browser.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { STREAK_GOAL, TODAY } from "#tests/runners/vitest/browser/shared/streak-goal-samples.ts";
+import { sampleMonster } from "#tests/shared/fight-view-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
@@ -58,7 +59,7 @@ describe("Home", () => {
       .element(condition().getByRole(...named("meter", t("health.health"))))
       .toHaveAttribute("value", String(ACTIVITY.health));
 
-    const inOrder = [condition(), addGoal, addSubgoal, suggestions()].map((part) => part.element());
+    const inOrder = [condition(), addSubgoal, addGoal, suggestions()].map((part) => part.element());
     const main = page.getByRole("main").element();
 
     expect(
@@ -99,7 +100,7 @@ describe("Home", () => {
 });
 
 describe("the fight on Home", () => {
-  test("is a third line, which leads to the Fight page", async () => {
+  test("shows the hit points of the monster, and leads to the Fight page", async () => {
     await renderHome({ fight: SKIRMISH_IN_PROGRESS });
 
     await expect
@@ -112,11 +113,27 @@ describe("the fight on Home", () => {
       .toHaveAttribute("value", String(hitPointsLeft));
   });
 
-  test("isn't mentioned outside one", async () => {
+  test("draws the monster that the user fights", async () => {
+    const hydra = sampleMonster("hydra");
+    await renderHome({ fight: { ...SKIRMISH_IN_PROGRESS, monster: hydra } });
+
+    await expect
+      .element(condition().getByRole(...named("meter", t("fights.meter", { monster: hydra.name }))))
+      .toHaveAttribute("max", String(hydra.hitPoints));
+    expect(
+      [...condition().element().querySelectorAll<HTMLElement>("[data-monster]")].map((art) =>
+        art.getAttribute("data-monster"),
+      ),
+    ).toStrictEqual(["hydra", "hydra"]);
+  });
+
+  test("has a link that starts one outside a fight", async () => {
     await renderHome();
 
     await expect.element(condition().getByRole("meter")).toHaveLength(1);
-    await expect.element(condition().getByText(t("fights.current"))).not.toBeInTheDocument();
+    await expect
+      .element(condition().getByRole(...named("link", t("fights.choose"))))
+      .toHaveAttribute("href", FIGHT_PATH);
   });
 });
 
@@ -156,6 +173,18 @@ describe("the potions on Home", () => {
   });
 });
 
+describe("Home without health", () => {
+  test("has an empty meter, and a button only for the potion that brings health back", async () => {
+    await renderHome({ activity: { ...ACTIVITY, health: 0 } });
+
+    await expect
+      .element(condition().getByRole(...named("meter", t("health.health"))))
+      .toHaveAttribute("value", "0");
+    await expect.element(useButton("resurrection")).toBeEnabled();
+    await expect.element(useButton("healing")).not.toBeInTheDocument();
+  });
+});
+
 describe("the snoozed items on Home", () => {
   test("have no button while nothing is snoozed", async () => {
     await renderHome();
@@ -186,7 +215,7 @@ describe("Home without an active goal", () => {
       .toBeVisible();
     await expect.element(button(t("newGoal.open"))).toBeVisible();
     await expect.element(button(t("home.addTask"))).not.toBeInTheDocument();
-    await expect.element(page.getByRole("link")).not.toBeInTheDocument();
+    await expect.element(suggestions().getByRole("link")).not.toBeInTheDocument();
 
     await suggestions()
       .getByRole(...named("button", ADD_GOALS))

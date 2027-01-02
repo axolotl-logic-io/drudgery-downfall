@@ -9,13 +9,9 @@ interface InboxState {
   readonly unsnoozeAll: () => void;
 }
 
-/** The row of an item, or the first row. A habit's row is in a table, and the others are in a list. */
+/** The row of an item, or the first item's row. */
 function inboxRow(list: ParentNode | null | undefined, id?: string): Element | null | undefined {
-  return list?.querySelector(
-    id === undefined
-      ? "[data-habit-row], [data-reorder-item]"
-      : `[data-habit-row="${id}"], [data-reorder-item="${id}"]`,
-  );
+  return list?.querySelector(id === undefined ? "[data-inbox-row]" : `[data-inbox-row="${id}"]`);
 }
 
 /** What checks an item off, or a habit's square for today, or else its first link. */
@@ -26,6 +22,12 @@ function mainControl(list: ParentNode | null | undefined, id?: string): HTMLElem
     row?.querySelector<HTMLElement>("a, button") ??
     null
   );
+}
+
+/** What snoozes an item: its button, or the menu that has the choice on a phone. */
+function snoozeControl(list: ParentNode | null | undefined, id: string): HTMLElement | undefined {
+  const controls = inboxRow(list, id)?.querySelectorAll<HTMLElement>("[data-row-actions] button");
+  return [...(controls ?? [])].find((control) => control.checkVisibility());
 }
 
 const InboxContext = createContext<InboxState | undefined>(undefined);
@@ -39,4 +41,4 @@ function useInboxItems(): InboxState {
   return inbox;
 }
 
-export { InboxContext, inboxRow, mainControl, useInboxItems };
+export { InboxContext, mainControl, snoozeControl, useInboxItems };

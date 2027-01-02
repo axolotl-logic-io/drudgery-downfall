@@ -5,7 +5,8 @@ import type {
   SkirmishState,
   Stay,
 } from "@/domain/features/skirmishes/skirmish.ts";
-import { damageOf } from "@/rules/features/skirmishes/skirmish-state.ts";
+import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";
+import { damageOf, roundAt } from "@/rules/features/skirmishes/skirmish-state.ts";
 import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
 import type { BattleLogLine, NamedFighter } from "@/shared/features/skirmishes/skirmish-view.ts";
 
@@ -144,5 +145,17 @@ function recentSince(log: readonly BattleLogLine[]): number {
   return first === undefined ? 0 : Math.floor(first.at / MS_PER_MINUTE) * MS_PER_MINUTE;
 }
 
+/**
+ * The round of a live fight that a line belongs to. An attack ends its round at the moment when the
+ * next one starts, and so does the end of an idle fight, which has no round after its last.
+ */
+function roundOfLine(line: BattleLogLine, schedule: TimerSchedule, last?: number): number {
+  if (line.kind === "attack") {
+    return line.round;
+  }
+  const round = roundAt({ ...schedule, startedAt: new Date(schedule.startMs) }, new Date(line.at));
+  return last === undefined ? round : Math.min(round, last);
+}
+
 export type { BattleLogFacts, FightersHit };
-export { battleLog, linesSince, recentSince };
+export { battleLog, linesSince, recentSince, roundOfLine };

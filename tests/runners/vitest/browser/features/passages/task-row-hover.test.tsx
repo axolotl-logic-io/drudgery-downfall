@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
@@ -22,7 +21,6 @@ const RECORD: HabitRecord = {
   since: "2026-04-01",
   days: [],
 };
-const DETAIL = "Travel";
 const SHARED = {
   task: TASK,
   passage: PASSAGE,
@@ -32,10 +30,6 @@ const SHARED = {
 
 function didSave(): Promise<boolean> {
   return Promise.resolve(true);
-}
-
-function row(detail?: ReactNode): ReactNode {
-  return <TaskRow {...SHARED} detail={detail} onSave={didSave} onOpen={vi.fn<() => void>()} />;
 }
 
 function title(): Locator {
@@ -66,12 +60,13 @@ function boxBorder(control: Locator): string {
 }
 
 describe("hovering a task row", () => {
-  test.for([
-    { name: "a passage", shown: row() },
-    { name: "the Inbox", shown: row(DETAIL) },
-  ])("in $name, only the title or the checkbox under the pointer changes", async ({ shown }) => {
+  test("only the title or the checkbox under the pointer changes", async () => {
     await reduceMotion();
-    await renderInSite(<ul>{shown}</ul>);
+    await renderInSite(
+      <ul>
+        <TaskRow {...SHARED} onSave={didSave} onOpen={vi.fn<() => void>()} />
+      </ul>,
+    );
     const before = backgrounds();
     const border = boxBorder(checkbox());
 
