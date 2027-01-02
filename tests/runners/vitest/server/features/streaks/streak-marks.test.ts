@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
+import { goldOf } from "#tests/runners/vitest/server/shared/activity-test-kit.ts";
 import { historyOf } from "#tests/runners/vitest/server/shared/goal-history-test-kit.ts";
 import {
   addedAt,
@@ -77,19 +77,19 @@ describe("changing a habit's days", () => {
     ]);
   });
 
-  test("every time earns the same experience, on one day or several", async () => {
+  test("every time earns gold, on one day or several", async () => {
     const morning = await morningTasks();
     const { owner } = morning;
     const today = localDate(new Date(), "UTC");
-    const totals = [(await readExperience(owner.id)).experience];
-    for (const date of [today, today, addDays(today, -1)]) {
+    const before = await goldOf(owner.id, "checking-off");
+    const dates = [today, today, addDays(today, -1)];
+    for (const date of dates) {
       await mark(morning, { date, done: true }, new Date());
-      totals.push((await readExperience(owner.id)).experience);
     }
-    const gains = totals.slice(1).map((total, place) => total - (totals[place] ?? 0));
+    const earned = await goldOf(owner.id, "checking-off");
 
-    expect(gains[0]).toBeGreaterThan(0);
-    expect(new Set(gains).size).toBe(1);
+    expect(earned).toHaveLength(before.length + dates.length);
+    expect(Math.min(...earned)).toBeGreaterThan(0);
   });
 
   test("a day shown as today keeps its date across the owner's midnight", async () => {

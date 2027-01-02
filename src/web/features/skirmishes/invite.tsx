@@ -36,7 +36,7 @@ function CopyRow({
         <dd
           className={mergeClasses(
             "min-h-lh wrap-anywhere",
-            isCode && "text-lg font-bold tracking-widest text-experience",
+            isCode && "text-lg font-bold tracking-widest text-gold",
           )}
         >
           {text}
@@ -93,4 +93,4 @@ function InviteDialog({ code }: { readonly code: SkirmishCode }): JSX.Element {
   );
 }
 
-export { Invite, InviteDialog };
+export { InviteDialog };

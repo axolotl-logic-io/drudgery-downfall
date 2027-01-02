@@ -52,11 +52,15 @@ async function addTime(page: Page): Promise<PageChange> {
   );
 }
 
-async function undoTime(page: Page): Promise<PageChange> {
+async function takeTime(page: Page): Promise<PageChange> {
   const { target, outcome } = await addTime(page);
   await click(target);
   await outcome();
-  return visible(button(page, t("passages.undo")), yesterdaySquare(page, 0));
+  await click(yesterdaySquare(page, 1));
+  return visible(
+    page.getByRole(...named("menuitem", t("goalHistory.takeTime"))),
+    yesterdaySquare(page, 0),
+  );
 }
 
 async function addTask(page: Page): Promise<PageChange> {
@@ -94,7 +98,7 @@ const PAGE_CHANGES: Record<
   }
 > = {
   "check-off-task": { page: "home", prepare: addTime },
-  "uncheck-task": { page: "home", prepare: undoTime },
+  "uncheck-task": { page: "home", prepare: takeTime },
   "quick-add-task": { page: "home", prepare: addTask },
   "start-timer": { page: "timer", prepare: startTimer },
   "start-goal": { page: "goals", prepare: startGoal },

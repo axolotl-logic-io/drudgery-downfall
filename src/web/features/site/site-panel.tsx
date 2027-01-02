@@ -8,7 +8,6 @@ import {
   type MouseEvent,
   type ReactNode,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -20,7 +19,7 @@ import { SidePanel } from "@/web/base/side-panel.tsx";
 import { usePanelLocation } from "@/web/shared/use-panel-location.ts";
 import { useIsWideScreen } from "@/web/shared/use-wide-screen.ts";
 
-function willOpenHere(event: MouseEvent | PointerEvent): boolean {
+function willOpenHere(event: MouseEvent): boolean {
   return !(
     event.defaultPrevented ||
     event.button !== 0 ||
@@ -31,20 +30,10 @@ function willOpenHere(event: MouseEvent | PointerEvent): boolean {
   );
 }
 
-function keepRoomFor(link: HTMLAnchorElement, dialog: HTMLDialogElement): void {
-  const { pathname, search } = globalThis.location;
-  if (`${link.pathname}${link.search}` !== `${pathname}${search}`) {
-    dialog.setAttribute("data-leaving", "");
-  }
-}
-
 function closeOnFollow(event: MouseEvent<HTMLAnchorElement>): void {
-  const dialog = event.currentTarget.closest("dialog");
-  if (dialog === null || !willOpenHere(event)) {
-    return;
+  if (willOpenHere(event)) {
+    event.currentTarget.closest("dialog")?.close();
   }
-  keepRoomFor(event.currentTarget, dialog);
-  dialog.close();
 }
 
 function PanelLink({
@@ -86,18 +75,9 @@ function SitePanel({
   if (openedAt !== undefined && !isOpen) {
     setOpenedAt(undefined);
   }
-  // biome-ignore lint/correctness/useExhaustiveDependencies: A new address ends the leaving state, whatever the address is.
-  useLayoutEffect(() => {
-    dialogRef.current?.removeAttribute("data-leaving");
-  }, [location]);
 
   function changeOpen(shouldOpen: boolean): void {
-    if (shouldOpen) {
-      dialogRef.current?.removeAttribute("data-leaving");
-      setOpenedAt(location);
-    } else {
-      setOpenedAt(undefined);
-    }
+    setOpenedAt(shouldOpen ? location : undefined);
   }
 
   useEffect((): (() => void) | undefined => {
@@ -115,15 +95,6 @@ function SitePanel({
       ) {
         return;
       }
-      const pressed = target instanceof Element ? target : target.parentElement;
-      const link = pressed?.closest("a[href]");
-      if (
-        link instanceof HTMLAnchorElement &&
-        event instanceof PointerEvent &&
-        willOpenHere(event)
-      ) {
-        keepRoomFor(link, dialog);
-      }
       slideFromNow(dialog);
       setOpenedAt(undefined);
     }
@@ -140,7 +111,7 @@ function SitePanel({
     <SidePanel
       className="site-panel"
       dialogRef={dialogRef}
-      trigger={{ className: "start-0" }}
+      trigger={{}}
       side="left"
       open={isOpen}
       wide={wide}

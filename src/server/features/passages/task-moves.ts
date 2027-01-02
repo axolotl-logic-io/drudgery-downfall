@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { LIST_PASSAGE_KIND } from "@/domain/features/passages/passage.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
-import { openGoal } from "@/server/features/experience/check-off-parts.ts";
+import { openGoal } from "@/server/features/passages/check-off-parts.ts";
 import { SAVED_VERSION, type SavedChange } from "@/server/features/passages/passage-inverse.ts";
 import {
   destinationGoal,

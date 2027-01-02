@@ -1,5 +1,5 @@
 import type { JSX, ReactNode } from "react";
-import { ExperienceFeedback } from "@/web/features/experience/experience-feedback.tsx";
+import { GainFeedback } from "@/web/features/health/gain-feedback.tsx";
 import { HeaderPanelProvider } from "@/web/features/site/header-panel-control.tsx";
 import { PageFrame } from "@/web/features/site/page-frame.tsx";
 
@@ -13,7 +13,7 @@ function PageShell({
 }): JSX.Element {
   return (
     <HeaderPanelProvider>
-      <ExperienceFeedback>{header}</ExperienceFeedback>
+      <GainFeedback>{header}</GainFeedback>
       <main className="flex flex-1 flex-col" tabIndex={-1}>
         <PageFrame>{children}</PageFrame>
       </main>

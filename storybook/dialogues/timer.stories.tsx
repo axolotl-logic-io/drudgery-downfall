@@ -17,7 +17,7 @@ const meta = preview.meta({
   parameters: { layout: "fullscreen" },
   beforeEach: stopClock,
   args: {
-    activity: { ...ACTIVITY, skirmish: undefined },
+    activity: ACTIVITY,
     fight: undefined,
     home: HOME,
   },

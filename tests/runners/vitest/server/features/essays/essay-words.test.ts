@@ -1,7 +1,7 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
+import { countOf, goldOf } from "#tests/runners/vitest/server/shared/activity-test-kit.ts";
 import { savedParagraph } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
-import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
 import { TROGLODYTE } from "#tests/shared/fight-view-test-kit.ts";
@@ -10,13 +10,15 @@ import { testEssay } from "#tests/shared/test-database/data-test-kit.ts";
 import { readEssayTools } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { WORDS_PER_EXPERIENCE } from "@/data/features/experience/experience.ts";
+import { WORDS_PER_GOLD_DROP, WRITING_GOLD_DROP } from "@/data/features/potions/potions.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { changeOutline } from "@/server/features/essays/essay-writes.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { replayFrom } from "@/server/features/health/activity-replay.ts";
+import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
+import { events } from "@/server/shared/db/tables/events.ts";
 import { skirmishWords } from "@/server/shared/db/tables/skirmishes.ts";
 import { MS_PER_DAY } from "@/shared/constants/time.ts";
 import { citationMarker } from "@/shared/features/essays/citation-marker.ts";
@@ -54,7 +56,8 @@ const OWNER_EVENTS = 3;
 
 interface WordSave {
   readonly gain: number;
-  readonly experience: number;
+  /** How many times the save earned gold. */
+  readonly drops: number;
 }
 
 async function wordSaves(user: UserId): Promise<WordSave[]> {
@@ -63,19 +66,25 @@ async function wordSaves(user: UserId): Promise<WordSave[]> {
   });
   const saves = entries.filter(({ kind }) => kind === "word-save");
   const hits = await getDb()
-    .select({ gain: skirmishWords.words })
+    .select({ gain: skirmishWords.words, at: skirmishWords.at })
     .from(skirmishWords)
     .where(eq(skirmishWords.userId, user))
     .orderBy(asc(skirmishWords.at));
   requireTestCondition(hits.length === saves.length, "Some saves that count are not hits");
-  return hits.map(({ gain }, index) => ({ gain, experience: saves[index]?.experience ?? 0 }));
+  const earned = await getDb()
+    .select({ gainedAt: events.gainedAt })
+    .from(events)
+    .where(and(eq(events.userId, user), eq(events.event, "writing")));
+  return hits.map(({ gain, at }) => ({
+    gain,
+    drops: earned.filter(({ gainedAt }) => gainedAt.getTime() === at.getTime()).length,
+  }));
 }
 
 function gained(high: number, gain: number): WordSave {
   return {
     gain,
-    experience:
-      Math.floor((high + gain) / WORDS_PER_EXPERIENCE) - Math.floor(high / WORDS_PER_EXPERIENCE),
+    drops: Math.floor((high + gain) / WORDS_PER_GOLD_DROP) - Math.floor(high / WORDS_PER_GOLD_DROP),
   };
 }
 
@@ -84,7 +93,7 @@ function prose(count: number): string {
 }
 
 describe("essay words", () => {
-  test("saves change the essay's word count, its total for each day and each writer's experience", async () => {
+  test("saves change the essay's word count, its total for each day and what each writer earned", async () => {
     const { owner, member, goal } = await sharedGoal("Delta history");
     const outsider = await testUser();
     const now = new Date();
@@ -131,12 +140,12 @@ describe("essay words", () => {
       date: today,
       total: AFTER_CUT - FIRST_SAVE,
     });
-    expect((await readExperience(owner.id)).counts.writing).toBe(2);
+    expect(await countOf(owner.id, "writing")).toBe(2);
     await expect(readEssayTools(outsider.id, address)).resolves.toBeUndefined();
 
     await expect(
       doesWriteExpireRead(
-        () => readExperience(member.id),
+        () => readActivityNow(member.id),
         async () => {
           const second = savedParagraph(
             await saveParagraph(
@@ -147,7 +156,7 @@ describe("essay words", () => {
             ),
           );
 
-          expect((await readExperience(member.id)).counts.writing).toBe(1);
+          expect(await countOf(member.id, "writing")).toBe(1);
 
           const shorter = savedParagraph(
             await saveParagraph(
@@ -180,7 +189,7 @@ describe("essay words", () => {
             ),
           );
 
-          expect((await readExperience(member.id)).counts.writing).toBe(1);
+          expect(await countOf(member.id, "writing")).toBe(1);
         },
       ),
     ).resolves.toBe(true);
@@ -223,9 +232,9 @@ describe("essay words", () => {
       }),
     ).resolves.toBe(true);
 
-    const writing = await Promise.all([readExperience(owner.id), readExperience(member.id)]);
+    const gold = [...(await goldOf(owner.id, "writing")), ...(await goldOf(member.id, "writing"))];
 
-    expect(writing.reduce((sum, { counts }) => sum + counts.writing, 0)).toBe(TOTAL_EVENTS);
+    expect(gold).toHaveLength(TOTAL_EVENTS);
 
     const tools = await readTools();
 
@@ -293,7 +302,47 @@ describe("essay words", () => {
       gained(HIGHS.split, WORDS.last),
     ]);
     await expect(wordSaves(member.id)).resolves.toStrictEqual([gained(HIGHS.third, WORDS.member)]);
-    expect((await readExperience(owner.id)).counts.writing).toBe(OWNER_EVENTS);
-    expect((await readExperience(member.id)).counts.writing).toBe(1);
+    expect(await countOf(owner.id, "writing")).toBe(OWNER_EVENTS);
+    expect(await countOf(member.id, "writing")).toBe(1);
+  });
+
+  test("every hundred words earns a random 1 to 5 gold, and words written again earn none", async () => {
+    const { owner, goal } = await sharedGoal("Tide tables");
+    const address = await testEssay(owner.id, goal.id, "Springs");
+    const hundreds = 15;
+    const first = savedParagraph(
+      await saveParagraph(owner.id, address, {
+        place: { kind: "end" },
+        text: prose(hundreds * WORDS_PER_GOLD_DROP),
+      }),
+    );
+    const earned = await goldOf(owner.id, "writing");
+    const { least, most } = WRITING_GOLD_DROP;
+
+    expect(earned).toHaveLength(hundreds);
+    expect(
+      earned.filter((gold) => !Number.isInteger(gold) || gold < least || gold > most),
+    ).toStrictEqual([]);
+    expect(new Set(earned).size).toBeGreaterThan(1);
+
+    const { gold } = await readActivityNow(owner.id);
+
+    expect(gold).toBe(earned.reduce((sum, amount) => sum + amount, 0));
+
+    const cut = savedParagraph(
+      await saveParagraph(owner.id, address, {
+        id: first.id,
+        version: first.version,
+        text: prose(1),
+      }),
+    );
+    await saveParagraph(owner.id, address, {
+      id: first.id,
+      version: cut.version,
+      text: prose(hundreds * WORDS_PER_GOLD_DROP),
+    });
+
+    await expect(goldOf(owner.id, "writing")).resolves.toHaveLength(hundreds);
+    await expect(readActivityNow(owner.id)).resolves.toMatchObject({ gold });
   });
 });

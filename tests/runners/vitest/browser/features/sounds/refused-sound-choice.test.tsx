@@ -13,7 +13,7 @@ describe("a sound choice that the browser refuses to store", () => {
     });
     await render(<SoundChoices />);
     const timer = page.getByRole(...named("switch", t("sounds.kinds.timer")));
-    const experience = page.getByRole(...named("switch", t("sounds.kinds.experience")));
+    const gold = page.getByRole(...named("switch", t("sounds.kinds.gold")));
     try {
       await timer.click();
 
@@ -23,10 +23,26 @@ describe("a sound choice that the browser refuses to store", () => {
       write.mockRestore();
     }
 
-    localStorage.setItem(SOUND_PREFERENCES_KEY, JSON.stringify({ timer: true, experience: false }));
+    localStorage.setItem(SOUND_PREFERENCES_KEY, JSON.stringify({ timer: true, gold: false }));
     globalThis.dispatchEvent(new StorageEvent("storage", { key: SOUND_PREFERENCES_KEY }));
 
     await expect.element(timer).toBeChecked();
-    await expect.element(experience).not.toBeChecked();
+    await expect.element(gold).not.toBeChecked();
+  });
+});
+
+describe("the sounds for gold", () => {
+  test.for([
+    { stored: { timer: true, experience: false }, plays: false },
+    { stored: { timer: true, experience: false, gold: true }, plays: true },
+    { stored: { timer: true }, plays: true },
+  ])("with $stored stored play: $plays", async ({ stored, plays }) => {
+    localStorage.setItem(SOUND_PREFERENCES_KEY, JSON.stringify(stored));
+    globalThis.dispatchEvent(new StorageEvent("storage", { key: SOUND_PREFERENCES_KEY }));
+    await render(<SoundChoices />);
+
+    await expect
+      .element(page.getByRole("switch", { name: t("sounds.kinds.gold"), checked: plays }))
+      .toBeVisible();
   });
 });

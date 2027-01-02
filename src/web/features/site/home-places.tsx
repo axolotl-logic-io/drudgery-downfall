@@ -9,7 +9,7 @@ const PLACES = [GOALS_PLACE, TIMER_PLACE, FIGHT_PLACE] as const;
 function HomePlaces(): JSX.Element {
   const t = useTranslations();
   return (
-    <div className="ms-trail-start me-(--trail-end) flex min-w-0 flex-1 items-center max-trail-compact:ms-trail-compact-inset motion-safe:trail-shell-slide:transition-trail-panels lg:trail-site-docked:ms-trail-docked-start">
+    <div className="ms-trail-start me-(--trail-end) flex min-w-0 flex-1 items-center max-trail-compact:ms-trail-compact-inset">
       <h1 className="sr-only" data-trail-heading="">
         {t("home.heading")}
       </h1>

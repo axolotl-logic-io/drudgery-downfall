@@ -4,7 +4,7 @@ import { TASK_ID } from "@/domain/features/passages/task.ts";
 import { SAVED_INSTANT, TASK_RECORD } from "@/domain/features/passages/task-record.ts";
 import { SKIRMISH_ID } from "@/domain/features/skirmishes/skirmish.ts";
 import { GOAL_ID, USER_ID, type UserId } from "@/domain/shared/ids.ts";
-import { openGoal, savedInstant } from "@/server/features/experience/check-off-parts.ts";
+import { openGoal, savedInstant } from "@/server/features/passages/check-off-parts.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";
 import { TASK_COLUMNS } from "@/server/shared/db/goal-today.ts";
 import type { PassageAddress } from "@/server/shared/db/goal-write-lock.ts";

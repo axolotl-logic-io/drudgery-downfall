@@ -40,15 +40,7 @@ type StartResult = { readonly kind: "saved"; readonly id: GoalId } | { readonly 
 
 function startGoal(
   owner: UserId,
-  {
-    submissionId,
-    habits,
-    ...details
-  }: GoalDetails & {
-    readonly submissionId: string;
-    /** The habits that the goal starts with. */
-    readonly habits: readonly string[];
-  },
+  { submissionId, ...details }: GoalDetails & { readonly submissionId: string },
 ): Promise<StartResult> {
   const id = submittedGoalId(owner, submissionId);
   const changed = { accounts: [owner] };
@@ -56,10 +48,8 @@ function startGoal(
     { name: "startGoal", user: owner, changed },
     async (tx): Promise<StartResult> => {
       await lockAccountForWrite(tx, owner, "no key update");
-      const nextTaskNumber = habits.length + 1;
-      const goal = { ...details, id, userId: owner, nextTaskNumber };
-      if (await insertGoalWithinLimit(tx, goal)) {
-        await fillNewGoal(tx, id, habits);
+      if (await insertGoalWithinLimit(tx, { ...details, id, userId: owner })) {
+        await fillNewGoal(tx, id);
         return { kind: "saved", id };
       }
       // An earlier try at the same form can have started it.

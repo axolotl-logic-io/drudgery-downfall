@@ -2,6 +2,7 @@ import type { ComponentProps, JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { closeNotification } from "#tests/runners/vitest/browser/shared/notification-locator-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import {
   sampleGoalId,
@@ -18,7 +19,7 @@ import {
 } from "#tests/shared/home-test-kit.ts";
 import { samplePassage } from "#tests/shared/passage-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
-import { containing, named } from "#tests/shared/stable/named.ts";
+import { named } from "#tests/shared/stable/named.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import { markHabitDayAction } from "@/actions/features/streaks/streak-actions.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
@@ -26,6 +27,7 @@ import type { GoalStatus } from "@/domain/features/goals/goal-status.ts";
 import { goalSuggestions } from "@/rules/features/goals/goal-suggestions.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { GoalCards } from "@/web/features/goals/goal-cards.tsx";
+import { dayName } from "@/web/shared/utils/calendar-days.ts";
 
 const TODAY = "2026-12-23";
 const HABITS = samplePassage({ id: samplePassageId(), name: null, type: "habit" });
@@ -110,6 +112,12 @@ function seedsBox(checkedOff: boolean): Locator {
   );
 }
 
+function walkDay(count: number): Locator {
+  return card(LIFE).getByRole(
+    ...named("button", t("goalHistory.square", { habit: WALK.text, day: dayName(TODAY), count })),
+  );
+}
+
 describe("the cards of the Goals page", () => {
   test("show the goals that aren't active, with their status, only while someone asks for them", async () => {
     await renderInSite(cards([POSTPONED, GARDEN, COMPLETED, DELETED]));
@@ -145,9 +153,7 @@ describe("the cards of the Goals page", () => {
 
   test("say that every goal is hidden, until someone shows them", async () => {
     await renderInSite(cards([POSTPONED]));
-    const allHidden = page.getByText(
-      t("goalsPage.allHidden", { show: t("goalsPage.showHidden"), button: t("newGoal.open") }),
-    );
+    const allHidden = page.getByText(t("goalsPage.allHidden"));
 
     await expect.element(allHidden).toBeVisible();
 
@@ -160,10 +166,8 @@ describe("the cards of the Goals page", () => {
   test("give way to how to add a goal for someone without any", async () => {
     await renderInSite(cards([]));
 
-    await expect
-      .element(page.getByText(t("goalsPage.none", { button: t("newGoal.open") })))
-      .toBeVisible();
-    await expect.element(page.getByRole(...named("link", t("newGoal.open")))).toBeVisible();
+    await expect.element(page.getByText(t("goalsPage.none"))).toBeVisible();
+    await expect.element(page.getByRole(...named("button", t("newGoal.open")))).toBeVisible();
   });
 
   test("each lead to one thing to do, or say that nothing is left", async () => {
@@ -224,13 +228,11 @@ describe("working on a suggestion", () => {
     await expect.element(seedsBox(false)).not.toBeChecked();
   });
 
-  test("adding a time to a habit saves it for today, and offers Undo", async () => {
+  test("adding a time to a habit saves it for today, without a notification", async () => {
     const mark = holdAction(vi.mocked(markHabitDayAction));
     await renderInSite(cards([LIFE], SUGGESTIONS));
 
-    await card(LIFE)
-      .getByRole(...named("button", containing(WALK.text)))
-      .click();
+    await walkDay(0).click();
     await page.getByRole(...named("menuitem", t("goalHistory.addTime"))).click();
 
     await expect(mark.called).resolves.toStrictEqual([
@@ -239,8 +241,9 @@ describe("working on a suggestion", () => {
 
     mark.answer(savedWithHistory(LIFE.id, HABITS.id, 1));
 
-    await expect.element(page.getByText(t("schedule.timeAdded"))).toBeVisible();
-    await expect.element(page.getByRole(...named("button", t("passages.undo")))).toBeVisible();
+    // The cards still have the old count, so it comes back once the save has ended.
+    await expect.element(walkDay(0)).toBeVisible();
+    await expect.element(closeNotification()).not.toBeInTheDocument();
   });
 
   test("leaves each card where it was, though the goal is now the newest one", async () => {

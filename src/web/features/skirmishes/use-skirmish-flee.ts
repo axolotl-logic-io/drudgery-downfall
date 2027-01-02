@@ -19,28 +19,25 @@ function endsForOthers({
 }
 
 /** Leaves a fight, and offers to return to it. */
-function useSkirmishFlee(skirmish: SkirmishInProgress | undefined): Flee {
+function useSkirmishFlee(skirmish: SkirmishInProgress): Flee {
   const t = useTranslations();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const { start, run, busy, clearNotice } = useAction(t("skirmish.changeFailed"));
   useLayoutEffect(() => clearNotice, [clearNotice]);
-  const id = skirmish?.id;
+  const { id, monster } = skirmish;
   const lastIdRef = useRef(id);
   useLayoutEffect(() => {
-    if (id !== undefined && id !== lastIdRef.current) {
+    if (id !== lastIdRef.current) {
       lastIdRef.current = id;
       clearNotice();
     }
   }, [id, clearNotice]);
   function flee(): void {
-    if (skirmish === undefined) {
-      return;
-    }
-    const change = { skirmish: skirmish.id };
+    const change = { skirmish: id };
     headingRef.current?.focus({ preventScroll: true });
     start(() => changeSkirmishAction({ kind: "flee", ...change }), {
       notice: {
-        message: t("fights.result.fled", { monster: skirmish.monster.name }),
+        message: t("fights.result.fled", { monster: monster.name }),
         undo: endsForOthers(skirmish)
           ? undefined
           : (): Promise<boolean> =>

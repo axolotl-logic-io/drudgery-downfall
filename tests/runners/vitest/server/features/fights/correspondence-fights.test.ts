@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { readActivity } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
+import { readActivity } from "#tests/runners/vitest/server/shared/activity-test-kit.ts";
 import {
   fixedMorning,
   gluttonMorning,
@@ -16,12 +16,11 @@ import {
   startedFight,
   startFight,
 } from "#tests/shared/test-database/stored-fight-test-kit.ts";
-import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
 import type { Activity } from "@/domain/features/health/health.ts";
 import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import { saveParagraph } from "@/server/features/essays/paragraph-writes.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
-import { changeSkirmish } from "@/server/features/skirmishes/skirmish-writes.ts";
+import { changeSkirmish, startSkirmish } from "@/server/features/skirmishes/skirmish-writes.ts";
 import { MS_PER_HOUR } from "@/shared/constants/time.ts";
 import { addDays, startOfDate } from "@/shared/local-date.ts";
 
@@ -34,7 +33,9 @@ describe("a correspondence fight", () => {
       return readActivityNow(owner.id);
     }
 
-    await expect(startFight(owner.id, GLUTTON.id)).resolves.toStrictEqual({ kind: "unavailable" });
+    await expect(
+      startSkirmish(owner.id, { monster: GLUTTON.id, timer: undefined }),
+    ).resolves.toStrictEqual({ kind: "locked" });
 
     await expect(doesWriteExpireRead(read, () => startFight(owner.id, GNOME.id))).resolves.toBe(
       true,
@@ -67,17 +68,15 @@ describe("a correspondence fight", () => {
     const slain = await readActivityNow(owner.id);
 
     expect(slain.skirmish?.result?.outcome).toBe("slaying");
-    expect(slain.experience.counts.slaying).toBe(1);
+    expect(slain.feedback.slain).toMatchObject([{ count: 1 }]);
     await startedFight(owner.id, GNOME.id);
 
     await markFloss(morningGoal, "2026-03-08", false);
-    const { skirmish, experience, health } = await readActivityNow(owner.id);
+    const { skirmish, feedback, gold, health } = await readActivityNow(owner.id);
 
     expect(skirmish?.monster.id).toBe(GNOME.id);
-    expect(experience.counts.slaying).toBe(1);
-    expect(experience.experience).toBe(
-      slain.experience.experience - EVENT_KIND_WEIGHTS["checking-off"],
-    );
+    expect(feedback.slain).toStrictEqual(slain.feedback.slain);
+    expect(gold).toBe(GLUTTON.prize);
     expect(health).toBe(slain.health);
   });
 });

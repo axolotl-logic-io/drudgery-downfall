@@ -58,7 +58,7 @@ function JoinForm({
 }
 
 function JoinCode({ children }: { readonly children: ReactNode }): JSX.Element {
-  return <strong className="tracking-wider text-experience">{children}</strong>;
+  return <strong className="tracking-wider text-gold">{children}</strong>;
 }
 
 /** How many new words the page measures an essay monster's damage by. */
@@ -71,7 +71,7 @@ function damageFact(t: Translate, monster: Monster): string {
         words: WORDS_MEASURED,
         damage: wordDamage(monster, WORDS_MEASURED),
       })
-    : t(`skirmish.facts.damage.${weakness}`, { damage: checkOffDamage(monster, "daily") });
+    : t(`skirmish.facts.damage.${weakness}`, { damage: checkOffDamage(monster) });
 }
 
 function joinFacts(t: Translate, view: SkirmishView): readonly SkirmishFact[] {
@@ -80,7 +80,7 @@ function joinFacts(t: Translate, view: SkirmishView): readonly SkirmishFact[] {
   return [
     {
       icon: "swords",
-      title: t("skirmish.facts.damage.title"),
+      title: t(`skirmish.facts.damage.titles.${monster.weakness}`),
       text: damageFact(t, monster),
     },
     mode === "live"

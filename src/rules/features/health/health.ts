@@ -1,17 +1,16 @@
 import { MAX_HEALTH } from "@/data/features/health/health.ts";
+import type { DamageKinds, MonsterId } from "@/domain/features/fights/monsters.ts";
 import type {
   FeedbackTotals,
   MonsterDamage,
   MonsterSlayings,
-} from "@/domain/features/experience/feedback-totals.ts";
-import type { DamageKinds, MonsterId } from "@/domain/features/fights/monsters.ts";
+} from "@/domain/features/health/feedback-totals.ts";
 import type {
   ActivityEntry,
   ActivityFacts,
   ActivityReplay,
   Belongings,
 } from "@/domain/features/health/health.ts";
-import { experienceOf } from "@/rules/features/experience/experience.ts";
 import { bestiaryOf } from "@/rules/features/fights/bestiary.ts";
 import { activeTasks, wordsByDay } from "@/rules/features/health/midnight-damage.ts";
 import type { Player } from "@/rules/features/health/player.ts";
@@ -25,10 +24,10 @@ import {
 } from "@/rules/features/health/skirmish-run.ts";
 
 function fightWorkOf(facts: ActivityFacts): DamageKinds {
-  const tasks = activeTasks(facts.tasks);
   return {
-    recurring: tasks.filter(({ cadence }) => cadence !== undefined).length,
-    oneOff: tasks.filter(({ cadence, done }) => cadence === undefined && !done).length,
+    checkOffs: activeTasks(facts.tasks).filter(
+      ({ cadence, done }) => cadence !== undefined || !done,
+    ).length,
     words: facts.activeEssays,
   };
 }
@@ -73,7 +72,7 @@ function workTotals(
 
 function replayActivity(
   facts: ActivityFacts,
-  { counts, goldFound, goldSpent, potions }: Belongings,
+  { checkOffs, goldFound, goldSpent, potions, lures }: Belongings,
 ): ActivityReplay {
   const { timeZone, now } = facts;
   const entries: ActivityEntry[] = [];
@@ -83,19 +82,14 @@ function replayActivity(
   replayTimeline(player, skirmishes, facts, words);
 
   const wins = entries.filter(isWin);
-  const goldEarned = goldFound + wins.reduce((sum, { monster }) => sum + monster.prize.gold, 0);
-  const experience = experienceOf(
-    { ...counts, slaying: wins.length },
-    wins.reduce((sum, entry) => sum + entry.experience, 0),
-  );
+  const goldEarned = goldFound + wins.reduce((sum, { monster }) => sum + monster.prize, 0);
   const parts = skirmishes.map((run) => skirmishPart(run, now));
   return {
     activity: {
       health: player.health,
       gold: Math.max(0, goldEarned - goldSpent),
       potions,
-      experience,
-      bestiary: bestiaryOf(wins, experience.circle),
+      bestiary: bestiaryOf(wins, lures),
       skirmish: parts.findLast(({ isFighting }) => isFighting) ?? parts.at(-1),
       skirmishDeaths: skirmishes.flatMap(({ skirmish: { id: skirmishId }, deaths }) =>
         deaths.map((at) => ({ skirmishId, at })),
@@ -104,8 +98,7 @@ function replayActivity(
       skirmishGains: skirmishes.map((run) => skirmishGains(run, facts.events)),
       fightWork: fightWorkOf(facts),
       feedback: {
-        experience: experience.experience,
-        checkOffs: experience.counts["checking-off"],
+        checkOffs,
         goldEarned,
         ...workTotals(player, skirmishes),
       },

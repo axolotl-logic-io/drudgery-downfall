@@ -112,8 +112,11 @@ test.describe("essays", () => {
 
     await click(page.getByRole(...named("link", "The levees held overnight.")));
     await fillEditable(field, "");
+    // The open panel lies over the Save button.
+    await essayPanel.close(page);
     await click(save);
     await expect(rows.getByText(t("essay.paragraphs", { count: 1 }))).toBeVisible();
+    await essayPanel.open(page);
     await expect(panel.getByText(t("essay.words", { count: 7 }))).toBeVisible();
     await click(page.getByRole(...named("link", t("essay.write"))));
     await expect(field).toHaveText("Flood marks remained. The river turned west.");

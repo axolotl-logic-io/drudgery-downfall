@@ -37,10 +37,13 @@ async function saveStays(
     .where(inArray(users.id, [...people]))
     .orderBy(users.id)
     .for("key share");
+  // The site no longer has experience, but the build that is live during a release
+  // can't read a result without it. A later release can leave it out.
+  const saved = ended.map(({ id, result }) => ({ id, result: { ...result, experience: 0 } }));
   await tx.execute(sql`
     with ended as (
       select stays.id, stays.skirmish_id, saved.result
-      from jsonb_to_recordset(${JSON.stringify(ended)}::jsonb)
+      from jsonb_to_recordset(${JSON.stringify(saved)}::jsonb)
         as saved (id uuid, result jsonb)
         join skirmish_fighters as stays on stays.id = saved.id
         join skirmishes on skirmishes.id = stays.skirmish_id

@@ -44,10 +44,7 @@ const startGoalAction: UserAction<z.input<typeof START_REQUEST>, ActionProblem> 
     invalid: startProblem,
   },
   async ({ t, user, record, refuse }, details) => {
-    const started = await startGoal(user.id, {
-      ...details,
-      habits: [t("newGoal.habits.makeProgress"), t("newGoal.habits.makeEasier")],
-    });
+    const started = await startGoal(user.id, details);
     if (started.kind === "limited") {
       return refuse("limited", t("goalStatus.limited", { max: ACTIVE_GOALS_MAX }));
     }

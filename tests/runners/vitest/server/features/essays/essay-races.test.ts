@@ -1,12 +1,12 @@
 import { eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
+import { countOf } from "#tests/runners/vitest/server/shared/activity-test-kit.ts";
 import { spyOnErrorLog } from "#tests/runners/vitest/server/shared/error-log-test-kit.ts";
 import {
   lockEssay,
   sharedEssay,
   writeInTurn,
 } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
-import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import {
   writeOnceRemoved,
   writeWhileHeld,
@@ -60,8 +60,8 @@ describe("two saves of one essay", () => {
         position,
       })),
     );
-    expect((await readExperience(owner.id)).counts.writing).toBe(1);
-    expect((await readExperience(member.id)).counts.writing).toBe(0);
+    expect(await countOf(owner.id, "writing")).toBe(1);
+    expect(await countOf(member.id, "writing")).toBe(0);
   });
 
   test("keep the first text of a paragraph that both change, and show the second a conflict", async () => {

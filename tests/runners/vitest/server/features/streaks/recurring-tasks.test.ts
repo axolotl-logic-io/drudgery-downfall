@@ -1,6 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
+
 import { readHabitGoals } from "#tests/runners/vitest/server/shared/home-reads-test-kit.ts";
 import { NOW } from "#tests/runners/vitest/server/shared/morning-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
@@ -23,6 +23,7 @@ import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
 import type { PassageHistoryRequest } from "@/domain/features/passages/task.ts";
 import { addPeriods } from "@/rules/features/streaks/streaks.ts";
+import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
@@ -52,7 +53,7 @@ async function savedCheckOffs(goal: Goal): Promise<(typeof events.$inferSelect)[
 }
 
 describe("recurring tasks", () => {
-  test("after midnight a recurring task reads unchecked and keeps its experience", async () => {
+  test("after midnight a recurring task reads unchecked and keeps its gold", async () => {
     const { owner, goal, passageId, tasksId, stretch, water } = await checkedOffMorning();
 
     expect(
@@ -62,7 +63,9 @@ describe("recurring tasks", () => {
       })),
     ).toStrictEqual([{ text: "Stretch", checkedOff: true }]);
 
-    const experience = await readExperience(owner.id);
+    const { gold } = await readActivityNow(owner.id);
+
+    expect(gold).toBeGreaterThan(0);
 
     await passMidnight(goal);
 
@@ -72,7 +75,7 @@ describe("recurring tasks", () => {
     await expect(readTasksNow(owner.id, goal.id, tasksId)).resolves.toMatchObject([
       { id: water.id, checkedOff: true, recurring: false },
     ]);
-    await expect(readExperience(owner.id)).resolves.toStrictEqual(experience);
+    await expect(readActivityNow(owner.id)).resolves.toMatchObject({ gold });
 
     await writePassageContents(owner.id, goal.id, passageId, {
       kind: "check",

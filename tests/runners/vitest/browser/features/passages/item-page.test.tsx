@@ -2,6 +2,7 @@ import type { JSX } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { closeNotification } from "#tests/runners/vitest/browser/shared/notification-locator-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { boxOf, setViewport } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import {
@@ -189,7 +190,9 @@ describe("an item's page", () => {
 
     mark.answer(savedWithHistory(HERE.id, HABITS.id, 1));
 
-    await expect.element(page.getByText(t("schedule.timeTaken"))).toBeVisible();
+    // The page still has the old count, so it comes back once the save has ended.
+    await expect.element(timesToday(1)).toBeInTheDocument();
+    await expect.element(closeNotification()).not.toBeInTheDocument();
   });
 
   test("saves each change to the schedule at once", async () => {
@@ -224,7 +227,8 @@ describe("an item's page", () => {
 
     aim.answer(savedWithHistory(HERE.id, HABITS.id, 2));
 
-    await expect.element(page.getByText(t("schedule.saved"))).toBeVisible();
+    await expect.element(sunday).toBeChecked();
+    await expect.element(closeNotification()).not.toBeInTheDocument();
   });
 
   test("saves a typed number of times once, when someone leaves the field", async () => {

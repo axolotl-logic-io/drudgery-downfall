@@ -12,7 +12,6 @@
   --text-skirmish-countdown-phone--line-height: 1;
   --grid-template-columns-battle-log: 4.5em minmax(0, 1fr);
   --grid-template-columns-battle-log-dated: 6.5em minmax(0, 1fr);
-  --spacing-battle-log: 20rem;
   --spacing-page-bleed: calc(-1 * (var(--page-column-margin) + var(--page-column-wide-gutter)));
   --spacing-page-start: calc(-1 * var(--page-frame-top));
 

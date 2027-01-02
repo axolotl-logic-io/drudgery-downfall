@@ -1,15 +1,18 @@
 import { MONSTERS } from "@/data/features/fights/monsters.ts";
 import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
-import type { Monster } from "@/domain/features/fights/monsters.ts";
+import type { Monster, MonsterId } from "@/domain/features/fights/monsters.ts";
 
 interface Slaying {
   readonly monster: Pick<Monster, "id">;
 }
 
-function bestiaryOf(slayings: readonly Slaying[], circle: number): readonly BestiaryRow[] {
+function bestiaryOf(
+  slayings: readonly Slaying[],
+  lures: readonly MonsterId[],
+): readonly BestiaryRow[] {
   return MONSTERS.map((monster) => ({
     monster,
-    locked: monster.circle > circle,
+    locked: !lures.includes(monster.id),
     slayings: slayings.filter((slaying) => slaying.monster.id === monster.id).length,
   }));
 }

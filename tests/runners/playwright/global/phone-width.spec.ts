@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { addSession } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
 import { essayPanel } from "#tests/runners/playwright/shared/parts/essay-panel/playwright.ts";
+import { fightPanel } from "#tests/runners/playwright/shared/parts/fight-panel/playwright.ts";
 import { timerPanel } from "#tests/runners/playwright/shared/parts/timer-panel/playwright.ts";
 import { phoneFaultsOf } from "#tests/runners/playwright/shared/phone-width-test-kit.ts";
 import { newSignInLink } from "#tests/runners/playwright/shared/sign-in-pages-test-kit.ts";
@@ -94,6 +95,20 @@ test.describe("on a phone 320 px wide", () => {
       await essayPanel.show(page, "essay");
       expect(await phoneFaultsOf(page)).toStrictEqual([]);
     });
+  });
+
+  test("both tabs of a fight's panel fit its host's phone", async ({ account, page }) => {
+    await seedSite(account, LONGEST_NAMES);
+    await addSession(page, account);
+    await open(page, "/fight");
+    const panel = await fightPanel.open(page);
+    await expect(panel.getByText(t("skirmish.choosePerson"))).toBeVisible();
+    expect(await phoneFaultsOf(page)).toStrictEqual([]);
+
+    await fightPanel.show(panel, "timer");
+
+    await expect(panel.getByText(t("timer.followsFight"))).toBeVisible();
+    expect(await phoneFaultsOf(page)).toStrictEqual([]);
   });
 
   test("the Timer panel fits, with a running timer", async ({ account, page }) => {

@@ -1,73 +1,24 @@
-import { useTranslations } from "next-intl";
 import type { JSX } from "react";
-import type { Activity } from "@/domain/features/health/health.ts";
-import type { HomeWidget } from "@/domain/features/home/home-pins.ts";
 import { inboxItems } from "@/rules/features/inbox/inbox.ts";
-import { goalsConsistency } from "@/rules/features/streaks/consistency.ts";
 import type { Home } from "@/server/features/home/home-reads.ts";
-import type { SkirmishInProgress } from "@/shared/features/skirmishes/skirmish-view.ts";
 import { PageWorkspace } from "@/web/base/page-workspace.tsx";
-import { FightCard } from "@/web/features/fights/fight-card.tsx";
-import { vitalsWidget } from "@/web/features/health/vitals-widget.tsx";
-import { HomePins } from "@/web/features/home/home-pins.tsx";
+import { AddButtons } from "@/web/features/home/add-buttons.tsx";
+import { Condition, type ConditionProps } from "@/web/features/home/condition.tsx";
+import { Suggestions } from "@/web/features/home/suggestions.tsx";
 import { InboxItems } from "@/web/features/inbox/inbox-items.tsx";
-import { inboxWidget } from "@/web/features/inbox/inbox-widget.tsx";
-import type { Widget } from "@/web/features/pins/widget-pins.tsx";
-import { ConsistencyMonitor } from "@/web/features/streaks/consistency-monitor.tsx";
 
+/** How the user is doing, and then what they can do today. */
 function HomePage({
   activity,
   fight,
   home,
-}: {
-  readonly activity: Pick<Activity, "experience" | "health" | "potions" | "skirmish">;
-  /** The fight that the user is in. */
-  readonly fight: SkirmishInProgress | undefined;
-  readonly home: Home;
-}): JSX.Element {
-  const t = useTranslations();
-  const { skirmish } = activity;
-  const finished =
-    skirmish?.result === undefined ? undefined : { ...skirmish, result: skirmish.result };
-  function wordsOf(
-    id: Exclude<HomeWidget, "inbox" | "vitals">,
-  ): Pick<Widget, "name" | "shows" | "type"> {
-    return {
-      name: t(`home.widgets.${id}.name`),
-      type: t(`home.widgets.${id}.type`),
-      shows: t(`home.widgets.${id}.shows`),
-    };
-  }
+}: ConditionProps & { readonly home: Home }): JSX.Element {
   return (
-    <PageWorkspace>
+    <PageWorkspace gap={6}>
+      <Condition activity={activity} fight={fight} />
+      <AddButtons active={home.moveGoals.length} />
       <InboxItems items={inboxItems(home)}>
-        <HomePins
-          savedPins={home.pins}
-          widgets={{
-            vitals: vitalsWidget(t, activity),
-            fight: {
-              ...wordsOf("fight"),
-              icon: "swords",
-              isFlush: true,
-              body: (
-                <FightCard
-                  view={{
-                    fight,
-                    finished,
-                    needsHealing: fight === undefined && activity.health === 0,
-                  }}
-                />
-              ),
-              detail: fight?.monster.name ?? t("home.noFight"),
-            },
-            consistency: {
-              ...wordsOf("consistency"),
-              icon: "chart",
-              body: <ConsistencyMonitor goals={goalsConsistency(home)} />,
-            },
-            inbox: inboxWidget(t, home),
-          }}
-        />
+        <Suggestions moveGoals={home.moveGoals} />
       </InboxItems>
     </PageWorkspace>
   );

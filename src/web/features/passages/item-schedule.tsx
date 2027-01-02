@@ -31,7 +31,6 @@ function ItemSchedule({ item, passage, changes: { runOn } }: ItemActionProps): J
           show: () => {
             showSchedule(changed);
           },
-          status: t("schedule.saved"),
         },
       ),
     );

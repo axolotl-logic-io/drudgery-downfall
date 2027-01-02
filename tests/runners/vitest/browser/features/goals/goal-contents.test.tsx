@@ -23,7 +23,7 @@ async function openAdd(): Promise<Locator> {
     />,
   );
   await page.getByRole(...named("button", t("taskWords.addTask"))).click();
-  const dialog = page.getByRole(...named("dialog", t("taskWords.addTask")));
+  const dialog = page.getByRole(...named("dialog", t("taskWords.addTaskTitle")));
   await taskField().fill(TEXT);
   return dialog;
 }

@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { readActivity } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
+import { readActivity } from "#tests/runners/vitest/server/shared/activity-test-kit.ts";
 import { historyOf } from "#tests/runners/vitest/server/shared/goal-history-test-kit.ts";
 import {
   MARKED,

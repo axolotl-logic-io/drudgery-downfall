@@ -9,7 +9,8 @@ import {
   sketch,
   square,
 } from "#tests/runners/vitest/browser/shared/inbox-test-kit.tsx";
-import { quickAdd } from "#tests/runners/vitest/browser/shared/parts/quick-add/browser.ts";
+import { ADD_GOALS, FIRST_STEP } from "#tests/runners/vitest/browser/shared/no-goals-text.ts";
+import { closeNotification } from "#tests/runners/vitest/browser/shared/notification-locator-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { boxOf } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import {
@@ -27,14 +28,10 @@ import { savedWithHistory } from "#tests/runners/vitest/shared/saved-passage-cha
 import { sampleRecord } from "#tests/shared/home-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
-import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
-import { listQuickAddGoalsAction } from "@/actions/features/quick-add/quick-add-actions.ts";
 import { markHabitDayAction } from "@/actions/features/streaks/streak-actions.ts";
-import { GOALS_PATH, NEW_GOAL_PATH } from "@/shared/constants/routes.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
-import { dayName, dayOfMonth } from "@/web/shared/utils/calendar-days.ts";
+import { dayOfMonth } from "@/web/shared/utils/calendar-days.ts";
 
-const CALL = "Call grandma";
 const EARLIER = "2026-11-23";
 const ALREADY_DONE = "2026-11-22";
 const BOTH = itemsOf(STREAK_HOME);
@@ -61,7 +58,7 @@ function choice(name: "addTime" | "takeTime"): Locator {
 }
 
 describe("counting a habit in the Inbox", () => {
-  test("adding a time to today shows at once, keeps the focus, and offers Undo", async () => {
+  test("adding a time to today shows at once and keeps the focus, without a notification", async () => {
     const mark = holdAction(vi.mocked(markHabitDayAction));
     await renderInSite(homeInbox(itemsOf(SKETCH_HOME)));
 
@@ -75,20 +72,9 @@ describe("counting a habit in the Inbox", () => {
 
     mark.answer(SAVED);
 
-    await expect.element(page.getByText(t("schedule.timeAdded"))).toBeVisible();
-
-    const undo = holdAction(vi.mocked(changeTaskAction));
-    await button(t("passages.undo")).click();
-
-    await expect(undo.called).resolves.toStrictEqual([
-      {
-        goalId: STREAK_GOAL.id,
-        passageId: STREAK_PASSAGE.id,
-        change: { kind: "undo", version: 1 },
-      },
-    ]);
-
-    undo.answer({ kind: "saved" });
+    // The items still have the old count, so it comes back once the save has ended.
+    await expect.element(sketch(0)).toBeVisible();
+    await expect.element(closeNotification()).not.toBeInTheDocument();
   });
 
   test("a day with no times asks first, and has no time to remove", async () => {
@@ -153,7 +139,7 @@ describe("counting a habit in the Inbox", () => {
 
     mark.answer(SAVED);
 
-    await expect.element(page.getByText(t("schedule.timeAdded"))).toBeVisible();
+    await expect.element(sketch(0)).toBeVisible();
 
     await rerender(homeInbox(BOTH_DONE.toReversed()));
 
@@ -163,7 +149,7 @@ describe("counting a habit in the Inbox", () => {
 });
 
 describe("a habit's last seven days in the Inbox", () => {
-  test("adding a time to an earlier day offers Undo", async () => {
+  test("adding a time to an earlier day opens no notification", async () => {
     const mark = holdAction(vi.mocked(markHabitDayAction));
     await renderInSite(homeInbox(BOTH));
     await square(SKETCH, EARLIER, 0).click();
@@ -176,10 +162,8 @@ describe("a habit's last seven days in the Inbox", () => {
 
     mark.answer(SAVED);
 
-    await expect
-      .element(page.getByText(t("schedule.timeAddedOn", { day: dayName(EARLIER) })))
-      .toBeVisible();
-    await expect.element(button(t("passages.undo"))).toBeVisible();
+    await expect.element(square(SKETCH, EARLIER, 0)).toBeVisible();
+    await expect.element(closeNotification()).not.toBeInTheDocument();
   });
 
   test("a day it was already done can lose its time", async () => {
@@ -195,9 +179,8 @@ describe("a habit's last seven days in the Inbox", () => {
 
     mark.answer(SAVED);
 
-    await expect
-      .element(page.getByText(t("schedule.timeTakenOn", { day: dayName(ALREADY_DONE) })))
-      .toBeVisible();
+    await expect.element(square(SKETCH, ALREADY_DONE, 1)).toBeVisible();
+    await expect.element(closeNotification()).not.toBeInTheDocument();
   });
 
   test("each goal has a table with its name, its own date today, and its habits", async () => {
@@ -230,43 +213,16 @@ describe("a habit's last seven days in the Inbox", () => {
   });
 });
 
-describe("adding a task from the Menu", () => {
-  test("opens Quick Add, which starts empty and returns focus to the button", async () => {
-    vi.mocked(listQuickAddGoalsAction).mockResolvedValue({
-      kind: "saved",
-      goals: [
-        {
-          id: STREAK_GOAL.id,
-          name: STREAK_GOAL.name,
-          sharing: { kind: "private" },
-          passages: [],
-          today: TODAY,
-        },
-      ],
-    });
-    await renderInSite(homeInbox(BOTH));
-    const add = button(t("home.addTask"));
-    await add.click();
-
-    await expect.element(quickAdd.text()).toHaveFocus();
-
-    await quickAdd.text().fill(CALL);
-    await quickAdd.closeButton().click();
-
-    await expect.element(quickAdd.dialog()).not.toBeInTheDocument();
-    await expect.element(add).toHaveFocus();
-
-    await add.click();
-
-    await expect.element(quickAdd.text()).toHaveValue("");
-  });
-
-  test("without an active goal, the Inbox leads to a new goal and to the goals", async () => {
+describe("Suggestions without an active goal", () => {
+  test("say what to do first, and add a goal", async () => {
     await renderInSite(homeInbox([], []));
-    const links = page.getByRole("link");
 
-    await expect.element(links.first()).toHaveAttribute("href", NEW_GOAL_PATH);
-    await expect.element(links.last()).toHaveAttribute("href", GOALS_PATH);
+    await expect.element(page.getByText(`${FIRST_STEP} ${t("inbox.noGoals")}`)).toBeVisible();
+    await expect.element(page.getByText(t("inbox.empty"))).not.toBeInTheDocument();
     await expect.element(button(t("home.addTask"))).not.toBeInTheDocument();
+
+    await button(ADD_GOALS).click();
+
+    await expect.element(page.getByRole(...named("dialog", t("newGoal.title")))).toBeVisible();
   });
 });

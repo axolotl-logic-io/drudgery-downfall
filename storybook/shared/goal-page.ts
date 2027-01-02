@@ -1,5 +1,5 @@
 import { THESIS } from "#storybook/shared/passages.ts";
-import { essaySitePage, sitePage } from "#storybook/shared/site-page.tsx";
+import { ownPanelPage, sitePage } from "#storybook/shared/site-page.tsx";
 import { t } from "#tests/shared/site-text.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
@@ -37,8 +37,8 @@ function itemPage(item: Task): Decorator {
 function essayPage(essay: Passage, below?: string): Decorator {
   const label = passageName(t, essay);
   return below === undefined
-    ? essaySitePage(GOALS, GOAL, { label })
-    : essaySitePage(GOALS, GOAL, { label, href: goalPath(THESIS.id, essay.id) }, { label: below });
+    ? ownPanelPage(GOALS, GOAL, { label })
+    : ownPanelPage(GOALS, GOAL, { label, href: goalPath(THESIS.id, essay.id) }, { label: below });
 }
 
 export { essayPage, GOAL, GOALS, goalPartPage, itemPage, overviewPage, passagePage };

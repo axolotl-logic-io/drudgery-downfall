@@ -18,8 +18,9 @@ import { daysText } from "@/web/features/schedules/schedule-text.ts";
 import { DAY_COLUMN, DayHeading } from "@/web/features/streaks/day-heading.tsx";
 import { HabitDay } from "@/web/features/streaks/habit-day.tsx";
 
-// On a narrow Menu, a habit has two lines: its name with its buttons, and then its seven days.
-const ROW = "grid grid-cols-menu-table items-center @max-menu-table:grid-cols-streak-compact";
+// In narrow Suggestions, a habit has two lines: its name with its buttons, and then its seven days.
+const ROW =
+  "grid grid-cols-suggestions-table items-center @max-suggestions-table:grid-cols-streak-compact";
 
 interface HabitHandlers {
   readonly busy: boolean;
@@ -47,7 +48,7 @@ function HabitRow({
   return (
     <tr className={mergeClasses(ROW, "relative border-t border-line-row")} data-habit-row={id}>
       <th
-        className="py-2 text-start font-normal wrap-anywhere @max-menu-table:col-span-full @max-menu-table:pe-24 @max-menu-table:pb-0"
+        className="py-2 text-start font-normal wrap-anywhere @max-suggestions-table:col-span-full @max-suggestions-table:pe-24 @max-suggestions-table:pb-0"
         scope="row"
       >
         <TextLink
@@ -72,7 +73,7 @@ function HabitRow({
           />
         </td>
       ))}
-      <td className="flex items-center justify-end ps-2 @max-menu-table:absolute @max-menu-table:end-0 @max-menu-table:top-0">
+      <td className="flex items-center justify-end ps-2 @max-suggestions-table:absolute @max-suggestions-table:end-0 @max-suggestions-table:top-0">
         <SnoozeButton
           text={habit.text}
           onSnooze={(): void => {
@@ -109,13 +110,13 @@ function HabitTable({
     <table aria-label={t("home.habitsOf", { goal: goal.name })} className="flex w-full flex-col">
       <thead className="flex flex-col">
         <tr className={mergeClasses(ROW, "items-end")}>
-          <th className="py-1 font-normal @max-menu-table:col-span-full" scope="col">
+          <th className="py-1 font-normal @max-suggestions-table:col-span-full" scope="col">
             <GoalTitle goal={goal} />
           </th>
           {dates.map((date) => (
             <DayHeading date={date} isToday={date === today} key={date} />
           ))}
-          <td className="@max-menu-table:hidden" />
+          <td className="@max-suggestions-table:hidden" />
         </tr>
       </thead>
       <tbody className="flex flex-col">

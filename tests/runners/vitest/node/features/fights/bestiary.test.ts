@@ -5,10 +5,10 @@ import { bestiaryOf } from "@/rules/features/fights/bestiary.ts";
 const PARASITE = sampleMonster("parasite");
 
 describe("the Bestiary's roster", () => {
-  test("unlocks a monster at its circle, and counts slayings locked or not", () => {
+  test("unlocks the monsters whose lures the user owns, and counts slayings locked or not", () => {
     const bestiary = bestiaryOf(
       [GNOME, PARASITE, GNOME].map((monster) => ({ monster })),
-      GLUTTON.circle,
+      [GNOME.id, GLUTTON.id],
     );
 
     expect(

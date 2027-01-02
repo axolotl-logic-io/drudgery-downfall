@@ -79,9 +79,9 @@ function Habits({
           onSave={run}
           onOpen={setDialog}
           onMove={place}
-          onMark={(change, today): void => {
+          onMark={(change): void => {
             reportAsyncEventFailure(
-              mark(change, today, () => {
+              mark(change, () => {
                 showMark(change);
               }),
             );

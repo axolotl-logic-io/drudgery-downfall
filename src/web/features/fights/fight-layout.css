@@ -10,8 +10,6 @@
 @theme inline {
   --color-monster-ink: var(--monster-ink);
   --container-fight-stats: 28rem;
-  --spacing-fight-card: 11.25rem;
-  --spacing-fight-card-narrow: 13.75rem;
   --spacing-fight-illustration: clamp(4rem, 20cqi, 7.25rem);
   --breakpoint-fight-feedback: 22.5rem;
   --grid-template-columns-fight-monsters: repeat(
@@ -33,5 +31,4 @@
     color-mix(in oklab, var(--health-ink) 70%, var(--highlight-ink)),
     var(--health-ink)
   );
-  --container-fight-progress: 22rem;
 }

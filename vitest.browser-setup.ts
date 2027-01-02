@@ -65,24 +65,20 @@ vi.mock(import("@/server/features/goals/goals-page-reads.ts"), () => ({
   readGoalsPage: vi.fn(() => Promise.resolve({ goals: [], suggestions: [], pending: [] })),
 }));
 
-vi.mock(import("@/server/features/home/home-reads.ts"), async () => {
-  const { EVERY_HOME_PIN } = await import("#tests/shared/home-pins-samples.ts");
-  return {
-    readHome: vi.fn(() =>
-      Promise.resolve({
-        pins: EVERY_HOME_PIN,
-        goals: [],
-        tasks: [],
-        parts: [],
-        records: [],
-        snoozes: [],
-        usualPlaces: [],
-        taskPassages: { choices: [], defaultId: undefined },
-        moveGoals: [],
-      }),
-    ),
-  };
-});
+vi.mock(import("@/server/features/home/home-reads.ts"), () => ({
+  readHome: vi.fn(() =>
+    Promise.resolve({
+      goals: [],
+      tasks: [],
+      parts: [],
+      records: [],
+      snoozes: [],
+      usualPlaces: [],
+      taskPassages: { choices: [], defaultId: undefined },
+      moveGoals: [],
+    }),
+  ),
+}));
 
 vi.mock(import("@/server/features/timer/current-timer-reads.ts"), () => ({
   readSharedTimer: vi.fn(),

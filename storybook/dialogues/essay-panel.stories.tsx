@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview.tsx";
-import { OUTLINE_SECTION } from "#storybook/shared/essays.ts";
+import { essaySection, OUTLINE, OUTLINE_SECTION } from "#storybook/shared/essays.ts";
 import { essayPage } from "#storybook/shared/goal-page.ts";
 import { THESIS_GOAL } from "#storybook/shared/goals.ts";
 import { click, opensDialog } from "#storybook/shared/open-dialog.ts";
@@ -34,5 +34,10 @@ const meta = preview.meta({
 export const Essay = meta.story({ play: opensTab("essay") });
 
 export const Notes = meta.story({ play: opensTab("notes") });
+
+export const WithoutNotes = meta.story({
+  args: { section: essaySection({ kind: "outline", outline: OUTLINE }, []) },
+  play: opensTab("notes"),
+});
 
 export const Timer = meta.story({ play: opensTab("timer") });

@@ -19,7 +19,7 @@ import {
   listQuickAddGoalsAction,
   saveQuickAddAction,
 } from "@/actions/features/quick-add/quick-add-actions.ts";
-import { SIGN_IN_PATH } from "@/shared/constants/routes.ts";
+import { GOALS_PATH, MONITOR_PATH, SIGN_IN_PATH } from "@/shared/constants/routes.ts";
 import { QuickAdd } from "@/web/features/quick-add/quick-add.tsx";
 import type { Breadcrumb } from "@/web/features/site/breadcrumb.ts";
 import { PageHeader, SiteLinks } from "@/web/features/site/page-header.tsx";
@@ -63,6 +63,14 @@ function pageHeading(): Locator {
 
 const ON_THE_PAGE = "On the page";
 
+/** Plain numbers, because any two browser boxes pass as equal in an assertion. */
+function placesOf(parts: readonly Locator[]): readonly (readonly number[])[] {
+  return parts.map((part) => {
+    const { left, top, width, height } = boxOfNow(part);
+    return [left, top, width, height];
+  });
+}
+
 describe("site header", () => {
   beforeEach(async () => {
     await reduceMotion();
@@ -85,6 +93,18 @@ describe("site header", () => {
 
       await expect.element(sitePanel.trigger()).toHaveAttribute("aria-expanded", "false");
       expect(sitePanel.trigger().element()).toHaveFocus();
+    });
+
+    test("leads to the user's goals, and then to Monitor", async () => {
+      await renderSignedIn();
+      await sitePanel.open();
+      const links = sitePanel.dialog().getByRole("link").elements();
+      const addresses = links.map((link) => link.getAttribute("href"));
+
+      expect(addresses[addresses.indexOf(GOALS_PATH) + 1]).toBe(MONITOR_PATH);
+      await expect
+        .element(sitePanel.dialog().getByRole(...named("link", t("monitor.heading"))))
+        .toBeVisible();
     });
 
     test("gives someone signed out one link, to sign in or sign up", async () => {
@@ -150,43 +170,38 @@ describe("site header", () => {
         expect(covered.element()).toHaveFocus();
       });
 
-      test("gives back the breadcrumbs' room when Tab reaches one", async () => {
-        await render(bandedHeader([GOALS, { label: "Our goal" }]));
+      test("lies over the header and the page, and moves nothing in them", async () => {
+        await render(
+          <>
+            {bandedHeader([GOALS, { label: "Our goal" }])}
+            {inPageFrame(<p>{ON_THE_PAGE}</p>)}
+          </>,
+        );
         const breadcrumb = trailNavigation().getByRole("link");
-        const { left } = boxOfNow(breadcrumb);
+        const parts = [breadcrumb, pageHeading(), page.getByText(ON_THE_PAGE)];
+        const closed = placesOf(parts);
         await openFromKeyboard();
 
         await expect.element(sitePanel.closeButton()).toHaveFocus();
 
-        expect(boxOfNow(breadcrumb).left).toBeGreaterThan(left);
+        expect(placesOf(parts)).toStrictEqual(closed);
+
+        const { left, top, width, height } = boxOfNow(breadcrumb);
+
+        expect(
+          sitePanel
+            .dialog()
+            .element()
+            .contains(document.elementFromPoint(left + width / 2, top + height / 2)),
+          "the open panel covers the breadcrumb",
+        ).toBe(true);
 
         focusLastControl();
         await userEvent.tab();
 
         await expect.element(breadcrumb).toHaveFocus();
         await expect.element(sitePanel.dialog()).not.toBeInTheDocument();
-        expect(boxOfNow(breadcrumb).left).toBe(left);
-      });
-
-      test("keeps the breadcrumbs' room when one is pressed, until its page shows", async () => {
-        let followed: EventTarget | null = null;
-        function stay(event: MouseEvent): void {
-          followed = event.target;
-          event.preventDefault();
-        }
-        await render(bandedHeader([GOALS, { label: "Our goal" }]));
-        const breadcrumb = trailNavigation().getByRole("link");
-        await openFromKeyboard();
-
-        await expect.element(sitePanel.closeButton()).toHaveFocus();
-
-        const { left } = boxOfNow(breadcrumb);
-        document.addEventListener("click", stay, { capture: true, once: true });
-        await breadcrumb.click();
-
-        expect(followed).toBe(breadcrumb.element());
-        await expect.element(sitePanel.dialog()).not.toBeInTheDocument();
-        expect(boxOfNow(breadcrumb).left).toBe(left);
+        expect(placesOf(parts)).toStrictEqual(closed);
       });
 
       test("stays open behind Quick Add, which returns focus to it", async () => {
@@ -276,5 +291,36 @@ describe("site header", () => {
       const links = trailNavigation().getByRole("link").elements();
       expect(links.map((link) => link.textContent)).toStrictEqual(shown);
     });
+
+    test.each([
+      { width: "a phone", viewport: PHONE_VIEWPORT, links: 1 },
+      { width: "the narrowest phone", viewport: NARROWEST_VIEWPORT, links: 0 },
+    ])(
+      "on $width, shows all of a wide heading beside $links links",
+      async ({ viewport, links }) => {
+        await setViewport(viewport);
+        await render(
+          <PageHeader
+            gold={185}
+            panel={signedInPanel()}
+            trail={
+              <TrailBand
+                items={[
+                  { label: t("fights.heading"), href: "/fight" },
+                  { label: t("fights.modes.correspondence.name"), isWide: true },
+                ]}
+              />
+            }
+          />,
+        );
+
+        await expect.element(pageHeading()).toBeVisible();
+        const { scrollHeight, clientHeight } = pageHeading().element();
+
+        // Rounding can make them differ by one pixel.
+        expect(scrollHeight - clientHeight).toBeLessThanOrEqual(1);
+        expect(trailNavigation().getByRole("link").elements()).toHaveLength(links);
+      },
+    );
   });
 });

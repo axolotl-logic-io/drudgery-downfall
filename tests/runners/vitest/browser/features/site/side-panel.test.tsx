@@ -1,12 +1,11 @@
 import type { JSX } from "react";
-import { beforeEach, describe, expect, onTestFinished, test } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { beforeEach, describe, expect, test } from "vitest";
+import { type Locator, page, userEvent } from "vitest/browser";
 import { FOX_GOAL } from "#tests/runners/vitest/browser/shared/goal-samples.ts";
 import { inPageFrame } from "#tests/runners/vitest/browser/shared/page-frame-test-kit.tsx";
 import { essayPanel } from "#tests/runners/vitest/browser/shared/parts/essay-panel/browser.ts";
 import { render } from "#tests/runners/vitest/browser/shared/render-with-text-test-kit.tsx";
 import {
-  boxOf,
   boxOfNow,
   LAPTOP_VIEWPORT,
   PHONE_VIEWPORT,
@@ -24,6 +23,8 @@ import { SitePanel } from "@/web/features/site/site-panel.tsx";
 import { TrailBand } from "@/web/features/site/trail-band.tsx";
 
 const OVERVIEW_TEXT = "Overview";
+const GOLD = 185;
+const SLIDE_ENDS_MS = 300;
 
 const GOAL_TITLE = "Fox goal";
 const GOAL_TRAIL: readonly Breadcrumb[] = [{ label: GOAL_TITLE }];
@@ -46,6 +47,7 @@ function essayFrame(): JSX.Element {
   return (
     <HeaderPanelProvider>
       <PageHeader
+        gold={GOLD}
         panel={VISITOR_PANEL}
         showTimerPanel={false}
         trail={<TrailBand items={GOAL_TRAIL} />}
@@ -62,38 +64,101 @@ function essayFrame(): JSX.Element {
 function timerFrame(): JSX.Element {
   return (
     <HeaderPanelProvider>
-      <PageHeader panel={VISITOR_PANEL} trail={<TrailBand items={GOAL_TRAIL} />} />
+      <PageHeader gold={GOLD} panel={VISITOR_PANEL} trail={<TrailBand items={GOAL_TRAIL} />} />
       {inPageFrame(<p>{OVERVIEW_TEXT}</p>)}
     </HeaderPanelProvider>
   );
 }
 
-describe("a side panel", () => {
-  test("on a laptop, the page slides back into the space of a closing Timer panel", async () => {
-    await setViewport(LAPTOP_VIEWPORT);
-    await render(timerFrame());
-    const content = page.getByRole("main");
-    await page.getByRole(...named("button", t("timer.openPanel"))).click();
-    const close = page.getByRole(...named("button", t("timer.closePanel")));
+type Place = readonly [left: number, top: number, width: number, height: number];
 
-    await expect.element(close).toBeVisible();
+/** Plain numbers, because any two browser boxes pass as equal in an assertion. */
+function placeOf(part: Element | Locator): Place {
+  const { left, top, width, height } = boxOfNow(part);
+  return [left, top, width, height];
+}
 
-    await boxOf(content);
-    const sliding: string[] = [];
-    function noteSlide(event: TransitionEvent): void {
-      sliding.push(event.propertyName);
+/** Clicks the target, and notes where everything is in each frame until the slide ends. */
+async function framesAfter(
+  target: Locator,
+  sliding: Locator,
+  still: readonly Locator[],
+): Promise<{
+  readonly places: readonly number[];
+  readonly moved: readonly (readonly Place[])[];
+}> {
+  const slider = sliding.element();
+  const parts = still.map((part) => part.element());
+  const places: number[] = [];
+  const moved: Place[][] = [];
+  target.element().dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  const end = performance.now() + SLIDE_ENDS_MS;
+  while (performance.now() < end) {
+    await new Promise(requestAnimationFrame);
+    if (slider.checkVisibility()) {
+      places.push(slider.getBoundingClientRect().left);
     }
-    document.addEventListener("transitionrun", noteSlide);
-    onTestFinished(() => {
-      document.removeEventListener("transitionrun", noteSlide);
+    moved.push(parts.map(placeOf));
+  }
+  return { places, moved };
+}
+
+describe("a side panel", () => {
+  describe("on a laptop, without reduced motion", () => {
+    beforeEach(async () => {
+      await reduceMotion("no-preference");
+      await setViewport(LAPTOP_VIEWPORT);
     });
-    await close.click();
 
-    await expect.element(close).not.toBeInTheDocument();
+    test.each([
+      {
+        panel: "site",
+        frame: timerFrame,
+        expand: t("sitePanel.title"),
+        collapse: t("sitePanel.close"),
+      },
+      {
+        panel: "Timer",
+        frame: timerFrame,
+        expand: t("timer.openPanel"),
+        collapse: t("timer.closePanel"),
+      },
+      {
+        panel: "Essay",
+        frame: essayFrame,
+        expand: t("essayPanel.open"),
+        collapse: t("essayPanel.close"),
+      },
+    ])(
+      "the $panel panel slides over the header and the page, which stay where they are",
+      async ({ frame, expand, collapse }) => {
+        await render(frame());
+        const openButton = page.getByRole(...named("button", expand));
+        const closeButton = page.getByRole(...named("button", collapse, { includeHidden: true }));
 
-    await boxOf(content);
+        await expect.element(openButton).toBeVisible();
 
-    expect(sliding).toContain("padding-right");
+        const gold = page.getByRole("link", { name: String(GOLD), exact: false });
+        const still = [
+          gold,
+          page.getByRole("heading", { level: 1 }),
+          page.getByText(OVERVIEW_TEXT),
+        ];
+        const before = still.map(placeOf);
+        const { left: home } = boxOfNow(openButton);
+        for (const target of [openButton, closeButton]) {
+          const { places, moved } = await framesAfter(target, closeButton, still);
+
+          for (const boxes of moved) {
+            expect(boxes).toStrictEqual(before);
+          }
+          expect(new Set(places).size, "the button slides with its panel").toBeGreaterThan(2);
+        }
+
+        await expect.element(openButton).toBeVisible();
+        expect(boxOfNow(openButton).left).toBe(home);
+      },
+    );
   });
 
   describe("the Essay panel's drawer on a phone", () => {

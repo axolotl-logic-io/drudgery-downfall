@@ -27,10 +27,7 @@ function OwnTimer({ renderedAt }: { readonly renderedAt?: number }): JSX.Element
             </Medallion>
           }
         >
-          {t("timer.idle", {
-            panel: t("timer.openPanel"),
-            button: t("timer.start"),
-          })}
+          {t("timer.idle")}
         </Notice>
       )}
       {schedule !== undefined && <TimerDisplay renderedAt={renderedAt} schedule={schedule} />}

@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
+import { countOf } from "#tests/runners/vitest/server/shared/activity-test-kit.ts";
 import {
   listGoals,
   listPendingGoals,
@@ -25,11 +25,11 @@ import { GOAL_NAME } from "@/domain/features/goals/goal-name.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import { saveTimeZone, saveUserName } from "@/server/features/accounts/user-writes.ts";
-import { readActiveGoalCount } from "@/server/features/goals/active-goal-reads.ts";
 import { getGoal } from "@/server/features/goals/goal-reads.ts";
 import { changeGoalDetails, changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
 import { readGoalsPage } from "@/server/features/goals/goals-page-reads.ts";
 import { removeFromGoal } from "@/server/features/goals/membership-writes.ts";
+import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { writePassageContents } from "@/server/features/passages/task-writes.ts";
 import { getDb } from "@/server/shared/db/client.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
@@ -85,20 +85,17 @@ describe("a shared goal's kept reads", () => {
     expect((await getGoal(member.id, goal.id))?.name).toBe("Owl roost");
   });
 
-  test("a member who completes or restores the goal expires the owner's active count", async () => {
+  test("a member who completes or restores the goal expires the owner's Goals page", async () => {
     const { owner, member, goal } = await sharedGoal("Fox den");
 
-    for (const [status, active] of [
-      ["completed", 0],
-      ["active", 1],
-    ] as const) {
+    for (const status of ["completed", "active"] as const) {
       await expect(
         doesWriteExpireRead(
-          () => readActiveGoalCount(owner.id),
+          () => readGoalsPage(owner.id),
           () => changeGoalStatus(member.id, goal.id, status),
         ),
       ).resolves.toBe(true);
-      await expect(readActiveGoalCount(owner.id)).resolves.toBe(active);
+      await expect(readGoalsPage(owner.id)).resolves.toMatchObject({ goals: [{ status }] });
     }
   });
 
@@ -195,7 +192,7 @@ describe("a shared goal's kept reads", () => {
     ).resolves.toBe(true);
   });
 
-  test("taking back a check-off expires the experience of whoever gained it", async () => {
+  test("taking back a check-off expires the gold of whoever gained it", async () => {
     const { owner, member, goal } = await sharedGoal("Fox den");
     const task = await testData(owner).task(goal, "Sweep");
     const passageId = await tasksPassageOf(owner.id, goal);
@@ -207,7 +204,7 @@ describe("a shared goal's kept reads", () => {
 
     await expect(
       doesWriteExpireRead(
-        () => readExperience(member.id),
+        () => readActivityNow(member.id),
         () =>
           writePassageContents(owner.id, goal.id, passageId, {
             kind: "check",
@@ -216,7 +213,7 @@ describe("a shared goal's kept reads", () => {
           }),
       ),
     ).resolves.toBe(true);
-    expect((await readExperience(member.id)).counts["checking-off"]).toBe(0);
+    expect(await countOf(member.id, "checking-off")).toBe(0);
   });
 
   test.for([

@@ -2,17 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { type RefObject, useRef, useState } from "react";
-import {
-  type Drop,
-  type Point,
-  rowAt,
-  type TileEdge,
-  tileAt,
-} from "@/web/base/placement-target.ts";
-import type { Direction, Drag, Reorder, ReorderTile } from "@/web/base/reorder-context.ts";
+import { type Drop, type Point, rowAt } from "@/web/base/placement-target.ts";
+import type { Direction, Drag, Reorder } from "@/web/base/reorder-context.ts";
 import { useReorderFocus } from "@/web/base/use-reorder-focus.ts";
-
-const NO_TILES: readonly ReorderTile[] = [];
 
 function itemIds(list: HTMLElement | null): string[] {
   return Array.from(list?.children ?? [], (row) => row.getAttribute("data-reorder-item")).filter(
@@ -21,11 +13,7 @@ function itemIds(list: HTMLElement | null): string[] {
 }
 
 interface ReorderOptions {
-  readonly layout?: "rows" | "tiles" | undefined;
-  readonly tiles?: readonly ReorderTile[] | undefined;
-  readonly onMove?:
-    | ((id: string, target: string | undefined, edge?: TileEdge) => Promise<boolean>)
-    | undefined;
+  readonly onMove?: ((id: string, target: string | undefined) => Promise<boolean>) | undefined;
   readonly tree?:
     | {
         readonly place: (id: string, parentId: string | null, before: string | undefined) => void;
@@ -38,7 +26,7 @@ interface ReorderOptions {
 /** Moves the children of an element, by dragging their handles or with the arrow keys. */
 function useReorder(
   listRef: RefObject<HTMLElement | null>,
-  { layout = "rows", tiles = NO_TILES, onMove, tree }: ReorderOptions,
+  { onMove, tree }: ReorderOptions,
 ): {
   /** Undefined if nothing can move. */
   readonly reorder: Reorder | undefined;
@@ -47,7 +35,6 @@ function useReorder(
 } {
   const t = useTranslations();
   const [drag, setDrag] = useState<Drag | undefined>(undefined);
-  const [selected, setSelected] = useState<string | undefined>(undefined);
   const [announcement, setAnnouncement] = useState("");
   const activeRef = useRef<Drag | undefined>(undefined);
   const focusRef = useReorderFocus(listRef);
@@ -59,7 +46,6 @@ function useReorder(
   function start(id: string): void {
     if (tree?.busy !== true) {
       show({ id });
-      setSelected(undefined);
     }
   }
   function cancel(): void {
@@ -80,31 +66,21 @@ function useReorder(
       tree.place(id, destination.row.parentId, destination.target);
     } else if (onMove !== undefined && id !== destination.target) {
       setAnnouncement("");
-      setSelected(undefined);
       focusRef.current = id;
-      report(onMove(id, destination.target, destination.tile), t("reorder.reordered"));
+      report(onMove(id, destination.target), t("reorder.reordered"));
     }
   }
   function move(point: Point): void {
     if (listRef.current === null || activeRef.current === undefined) {
       return;
     }
-    const list = listRef.current;
     const { id } = activeRef.current;
-    const destination =
-      layout === "tiles" ? tileAt(list, id, point.x, point.y) : rowAt(list, id, point);
-    show({ id, destination });
+    show({ id, destination: rowAt(listRef.current, id, point) });
   }
-  function drop(point: Point): void {
+  function drop(): void {
     const { current } = activeRef;
-    if (current !== undefined) {
-      let { destination } = current;
-      if (layout === "tiles" && listRef.current !== null) {
-        destination = tileAt(listRef.current, current.id, point.x, point.y);
-      }
-      if (destination !== undefined) {
-        place(current.id, destination);
-      }
+    if (current?.destination !== undefined) {
+      place(current.id, current.destination);
     }
     cancel();
   }
@@ -121,46 +97,10 @@ function useReorder(
       place(id, { target: ids[index + 2] });
     }
   }
-  function selectTile(id: string): void {
-    if (tiles.length > 1) {
-      setSelected((previous): string | undefined => {
-        if (previous === id) {
-          return undefined;
-        }
-        return id;
-      });
-    }
-  }
-  function placeTile(target: string, tile: TileEdge): void {
-    if (selected !== undefined) {
-      place(selected, { target, tile });
-    }
-  }
-  function closePlacement(): void {
-    if (selected !== undefined) {
-      focusRef.current = selected;
-      setSelected(undefined);
-    }
-  }
-
-  let reorder: Reorder | undefined;
-  if (onMove !== undefined || tree !== undefined) {
-    reorder = {
-      drag,
-      selected,
-      tiles,
-      start,
-      move,
-      drop,
-      cancel,
-      keyboard,
-      placeTile,
-      closePlacement,
-    };
-    if (layout === "tiles") {
-      reorder = { ...reorder, select: selectTile };
-    }
-  }
+  const reorder: Reorder | undefined =
+    onMove === undefined && tree === undefined
+      ? undefined
+      : { drag, start, move, drop, cancel, keyboard };
   return { reorder, announcement };
 }
 

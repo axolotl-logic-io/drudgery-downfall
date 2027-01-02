@@ -10,7 +10,7 @@ import { writePassageContents } from "@/server/features/passages/task-writes.ts"
 import { getDb } from "@/server/shared/db/client.ts";
 import { events } from "@/server/shared/db/tables/events.ts";
 import { tasks } from "@/server/shared/db/tables/passages.ts";
-import { EVERY_DAY, FIRST_AIM } from "@/shared/constants/schedules.ts";
+import { FIRST_AIM } from "@/shared/constants/schedules.ts";
 import { localDate } from "@/shared/local-date.ts";
 import type { SampleGoal, SampleHabit, SamplePerson, SampleTask } from "./sample-goal.ts";
 import { pastDays, pastMoment, possibleAge, type SampleClock } from "./sample-history.ts";
@@ -37,9 +37,15 @@ interface StoredItem {
 
 const ADDED_HOUR = 6;
 const TASK_HOUR = 16;
-// A check-off finds gold one time in three, and about this much of it.
-const GOLD_EVERY = 3;
-const GOLD = 10;
+// A check-off earns from 1 to this much gold.
+const MOST_GOLD = 15;
+// Shares no factor with the most gold, so check-offs in a row earn every amount.
+const GOLD_STEP = 7;
+
+/** The gold of a past check-off. It looks random, but is the same on every run. */
+function sampleGold(place: number): number {
+  return 1 + ((place * GOLD_STEP) % MOST_GOLD);
+}
 
 async function addItem(
   { goalId, people: { owner } }: FilledGoal,
@@ -83,7 +89,7 @@ async function fillHabit(
     .update(tasks)
     .set({ recurringSince: pastMoment(clock, since, { hour: ADDED_HOUR }) })
     .where(eq(tasks.id, id));
-  const days = schedule?.days ?? EVERY_DAY;
+  const { days, aim = FIRST_AIM } = schedule;
   const moments = pastDays(clock, { days, phases, ended }).flatMap(({ age, times }) =>
     Array.from({ length: times }, (_, turn) => pastMoment(clock, age, { hour, turn })),
   );
@@ -95,8 +101,8 @@ async function fillHabit(
         event: "checking-off",
         goalId,
         source: String(number),
-        checkOffCadence: (schedule?.aim ?? FIRST_AIM).cadence,
-        gold: place % GOLD_EVERY === 0 ? GOLD : 0,
+        checkOffCadence: aim.cadence,
+        gold: sampleGold(place),
         gainedAt: at,
         recordedAt: at,
       })),
@@ -127,6 +133,7 @@ async function fillTask(
       event: "checking-off",
       goalId,
       source: String(number),
+      gold: sampleGold(done),
       gainedAt: at,
       recordedAt: at,
     });
@@ -141,9 +148,7 @@ async function fillSampleItems(
   // Each item takes the next place in its goal, so they're added in order.
   const today = await Array.fromAsync(sample.habits, async (habit) => {
     const { text, schedule } = habit;
-    if (schedule !== undefined) {
-      await addItem(filled, passages.habits.id, { text, schedule });
-    }
+    await addItem(filled, passages.habits.id, { text, schedule });
     return await fillHabit(filled, passages.habits.id, habit);
   });
   await Array.fromAsync(sample.tasks ?? [], async (task) => {

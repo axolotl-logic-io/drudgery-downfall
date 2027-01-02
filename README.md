@@ -192,7 +192,7 @@ tests/
 2. Give it a name for the analytics, a Zod schema for the request, and the text to show when it fails. The wrapper checks the request, finds the signed-in user, and records what happened.
 3. Return `{ kind: "saved" }`, with any details that the component needs. For a problem, return what `refuse` gives you.
 
-To call the action from a component, use `useAction` from `src/web/shared/use-action.ts`. It sends the request, says whether it is busy, and shows the problem or the notice as a notification. A notification moves nothing on the page. To show a problem beside its field instead, name the field in `fields`. If a form has to work before JavaScript loads, use `useFormAction` from `src/web/shared/use-form-action.ts` instead. Without JavaScript there are no notifications, so show its `formProblem` in the form.
+To call the action from a component, use `useAction` from `src/web/shared/use-action.ts`. It sends the request, says whether it is busy, and shows the problem or the notice as a notification. A notification moves nothing on the page. If a change shows in place, and the same control can reverse it, leave the notice out. To show a problem beside its field instead, name the field in `fields`. If a form has to work before JavaScript loads, use `useFormAction` from `src/web/shared/use-form-action.ts` instead. Without JavaScript there are no notifications, so show its `formProblem` in the form.
 
 If the form is in a dialog, use `useFormDialog` from `src/web/shared/use-form-dialog.ts`. It also opens the dialog, shows the problem as a notification in it, and closes it after a save. If the form saves through something other than a Server Action, use `useSavingDialog` from the same file.
 

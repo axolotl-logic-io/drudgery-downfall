@@ -37,8 +37,8 @@ function sitePage(...trail: readonly Breadcrumb[]): Decorator {
   return signedInPage(<TrailBand items={trail} />);
 }
 
-/** An essay's page, which has the essay's panel where other pages have the timer's. */
-function essaySitePage(...trail: readonly Breadcrumb[]): Decorator {
+/** A page with a side panel of its own, where other pages have the timer's. */
+function ownPanelPage(...trail: readonly Breadcrumb[]): Decorator {
   return signedInPage(<TrailBand items={trail} />, { showTimerPanel: false });
 }
 
@@ -64,4 +64,4 @@ function headerAbove(page: ReactNode): Decorator {
 /** A page without the site's header. */
 const barePage: Decorator = pageWith(null);
 
-export { barePage, essaySitePage, headerAbove, signedInPage, signedOutPage, sitePage };
+export { barePage, headerAbove, ownPanelPage, signedInPage, signedOutPage, sitePage };

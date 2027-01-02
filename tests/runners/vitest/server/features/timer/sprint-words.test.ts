@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
+import { countOf } from "#tests/runners/vitest/server/shared/activity-test-kit.ts";
 import { savedParagraph } from "#tests/runners/vitest/server/shared/essay-test-kit.ts";
-import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
 import { doesWriteExpireRead } from "#tests/runners/vitest/server/shared/read-cache-test-kit.ts";
 import { signIn } from "#tests/runners/vitest/server/shared/session-test-kit.ts";
 import { addMember } from "#tests/shared/stored-members-test-kit.ts";
@@ -116,7 +116,7 @@ describe("sprint words", () => {
       timeZone: "UTC",
       sprints: [{ startMs: MIDNIGHT, words: -1, writtenToday: true }],
     });
-    expect((await readExperience(writer.id)).counts.writing).toBe(0);
+    expect(await countOf(writer.id, "writing")).toBe(0);
   });
 
   test.for([

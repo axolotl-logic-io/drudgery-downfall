@@ -1,6 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
+import { countOf } from "#tests/runners/vitest/server/shared/activity-test-kit.ts";
 import { inTurn, lockGoal } from "#tests/runners/vitest/server/shared/lock-test-kit.ts";
 import {
   checkedByMember,
@@ -49,11 +49,11 @@ describe("undoing a check-off's change", () => {
     await expect(checkOffsIn(goal)).resolves.toStrictEqual(checkOffs);
   });
 
-  test("keeps the text edited since, and takes back its author's experience", async () => {
+  test("keeps the text edited since, and takes back what its author earned", async () => {
     const shared = await sharedTask();
     const { owner, member, goal, passageId, stretch } = shared;
     async function checkOffCount({ id }: User): Promise<number> {
-      return (await readExperience(id)).counts["checking-off"];
+      return await countOf(id, "checking-off");
     }
     const checked = await checkedByMember(shared, true);
     await writePassageContents(owner.id, goal.id, passageId, {

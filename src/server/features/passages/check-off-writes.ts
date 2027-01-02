@@ -4,7 +4,7 @@ import type { Cadence } from "@/domain/features/streaks/streaks.ts";
 import type { UserId } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
 import { checkOffDamage } from "@/rules/features/fights/monsters.ts";
-import { newCheckOff, takenBackCheckOff } from "@/server/features/experience/check-off-parts.ts";
+import { newCheckOff, takenBackCheckOff } from "@/server/features/passages/check-off-parts.ts";
 import {
   type InverseOf,
   SAVED_ROW,
@@ -35,7 +35,7 @@ function cadenceOf({ task }: LockedTask): Cadence | undefined {
 
 function checkOffWork(locked: LockedTask, { pastDay, now }: CheckOffChange): Work {
   return {
-    damageTo: (monster) => checkOffDamage(monster, cadenceOf(locked)),
+    damageTo: checkOffDamage,
     now,
     due: pastDay === undefined ? undefined : startOfDate(addDays(pastDay, 1), locked.timeZone),
   };

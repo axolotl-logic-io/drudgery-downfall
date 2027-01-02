@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { readExperience } from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
+
 import { formOf } from "#tests/runners/vitest/server/shared/form-test-kit.ts";
 import { listGoals } from "#tests/runners/vitest/server/shared/goal-list-test-kit.ts";
 import { readHabitGoals } from "#tests/runners/vitest/server/shared/home-reads-test-kit.ts";
@@ -21,6 +21,7 @@ import {
 import { markHabitDayAction } from "@/actions/features/streaks/streak-actions.ts";
 import type { TaskChange } from "@/domain/features/passages/task.ts";
 import { getGoal } from "@/server/features/goals/goal-reads.ts";
+import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { localDate } from "@/shared/local-date.ts";
 import { type GoalRoles, goalWithEveryRole } from "./goal-roles-test-kit.ts";
 
@@ -34,7 +35,7 @@ function ownerView(shared: GoalRoles): Promise<unknown> {
     readPassages(owner, goal.id),
     readTasksNow(owner, goal.id, tasksPassage.id),
     readTasksNow(owner, goal.id, habits.id),
-    readExperience(owner),
+    readActivityNow(owner),
   ]);
 }
 

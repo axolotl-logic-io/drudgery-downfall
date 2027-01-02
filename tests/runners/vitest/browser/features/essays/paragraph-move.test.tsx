@@ -2,6 +2,7 @@ import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { closeNotification } from "#tests/runners/vitest/browser/shared/notification-locator-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { chooseOption } from "#tests/runners/vitest/browser/shared/stable/combobox.browser.ts";
 import { sampleNodeId } from "#tests/runners/vitest/shared/id-test-kit.ts";
@@ -70,7 +71,8 @@ describe("moving a paragraph from its editor", () => {
 
     move.answer({ kind: "saved" });
 
-    await expect.element(page.getByText(t("essay.moved"))).toBeInTheDocument();
+    await expect.element(page.getByText(t("essay.moved"))).toHaveAttribute("aria-live", "polite");
+    await expect.element(closeNotification()).not.toBeInTheDocument();
     await expect.element(open).toHaveFocus();
 
     expect(refresh).not.toHaveBeenCalled();

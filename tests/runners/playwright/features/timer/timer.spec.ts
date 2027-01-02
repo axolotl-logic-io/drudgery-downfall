@@ -39,14 +39,7 @@ test.describe("the timer's OBS URL", () => {
     await expect(shared.getByText(t("timer.sharedWaiting"))).toBeVisible();
 
     await logIn(page, account, "/timer");
-    await expect(
-      page.getByText(
-        t("timer.idle", {
-          panel: t("timer.openPanel"),
-          button: t("timer.start"),
-        }),
-      ),
-    ).toBeVisible();
+    await expect(page.getByText(t("timer.idle"))).toBeVisible();
     const panel = await timerPanel.open(page);
     await click(panel.getByRole(...named("button", t("timer.start"))));
     await expect(panel.getByRole(...named("button", t("timer.startAgain")))).toBeVisible();
@@ -93,14 +86,7 @@ test.describe("the timer's OBS URL", () => {
 
     const timer = await timerPanel.open(page);
     await click(timer.getByRole(...named("button", t("timer.stop"))));
-    await expect(
-      page.getByText(
-        t("timer.idle", {
-          panel: t("timer.openPanel"),
-          button: t("timer.start"),
-        }),
-      ),
-    ).toBeVisible();
+    await expect(page.getByText(t("timer.idle"))).toBeVisible();
     await focusPage(visitor);
     await expect(shared.getByText(t("timer.sharedWaiting"))).toBeVisible();
   });

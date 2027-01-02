@@ -21,7 +21,7 @@ describe("signed-out visits", () => {
     expect(visit("/").headers.get("location")).toBe(`${ORIGIN}/login`);
   });
 
-  test.for(["/goals", GOAL_PATH, "/settings", "/fight", "/timers"])(
+  test.for(["/goals", GOAL_PATH, "/monitor", "/settings", "/fight", "/timers"])(
     "to %s need sign-in, which leads back there",
     (path) => {
       expect(visit(path).headers.get("location")).toBe(signInAddress(path));

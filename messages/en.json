@@ -29,7 +29,7 @@
   },
   "analytics": {
     "heading": "Analytics",
-    "explanation": "When enabled, we track high level activity like how fast pages load, which are used, or what time of day subgoals get checked off. Primarily, we plan to use this to learn what features are and aren’t used by this community so we can ask the right questions when trying to improve the app. You can see exactly what we see for analytics by exporting here.",
+    "explanation": "When enabled, we track high level activity like how fast pages load, which are used, or what time of day subgoals get checked off. Primarily, we plan to use this to learn what features are and aren’t used by this community so we can ask the right questions when trying to improve the app. To see exactly what we have stored about your activity, use the Export button below.",
     "switchLabel": "Use my activity to improve the app",
     "switchHint": "If you turn this off, we do not collect analytics. We still record errors your account encounters, so we can fix them.",
     "switchFailed": "Your choice couldn’t be saved, so nothing changed. Try again.",
@@ -75,7 +75,7 @@
     "never": "Never",
     "everyTime": "Every time",
     "note": "Circles show the last year. Averages and amounts cover the last 30 days, or the last three months for an aim by the month. Finished subgoals stay for {days} days.",
-    "noItems": "This widget shows how often you work on each item in your active goals."
+    "noItems": "Your active goals have no subgoals or essays yet. After you add some, this page shows how often you work on each one."
   },
   "cli": {
     "approveTitle": "Allow the command line",
@@ -154,7 +154,7 @@
     "download": "Download {filename}",
     "preparingDownload": "Preparing download…",
     "downloadFailed": "Couldn’t prepare the download. Try again.",
-    "empty": "To start writing, select {paragraph} or {section} below.",
+    "empty": "Nothing written yet. Start with a paragraph, or add sections to plan your essay.",
     "lastEdited": "Last edited paragraph",
     "write": "Write",
     "paragraph": "+ Paragraph",
@@ -187,7 +187,7 @@
     "citation": "Citation",
     "citationName": "Citation: {text}",
     "citationText": "Citation text",
-    "defaultCitationText": "Default: {text} · Clear to use the default",
+    "defaultCitationText": "Leave this empty to use “{text}”.",
     "citationLength": "Use one line of up to {max, number} characters.",
     "citationDone": "Done",
     "join": "Join with previous paragraph",
@@ -247,7 +247,7 @@
       "saving": "Saving…",
       "cancel": "Cancel",
       "hint": "Everyone who can edit the essay sees its notes.",
-      "empty": "To add a note, select {button} above.",
+      "empty": "No notes yet. Use them for ideas, sources and reminders.",
       "problem": "Write the note in 1 to {max, number} characters.",
       "added": "Note added.",
       "saved": "Note saved.",
@@ -274,12 +274,9 @@
     },
     "timeLeft": "Timer: {phase}, {left} left"
   },
-  "experience": {
-    "heading": "Experience",
-    "progressLabel": "Progress to circle {next, number}",
-    "worth": "+{experience, number, integer} experience",
+  "gains": {
+    "heading": "Gold and damage",
     "damageDealt": "{damage, number} damage dealt",
-    "circleReached": "Reached circle {circle, number} · {title}",
     "slew": "Slew the {monster}",
     "messageEnd": ". ",
     "goldFound": "+{gold, number, integer} gold"
@@ -298,8 +295,8 @@
     "limited": "You’ve sent a lot of feedback. Try again in an hour."
   },
   "fights": {
-    "resultHeading": "Fight result",
-    "heading": "Fight",
+    "heading": "Badlands",
+    "current": "Fight",
     "healAction": "Go to the store",
     "choose": "Fight a monster",
     "fight": "Fight",
@@ -307,37 +304,29 @@
     "attackLabel": "Attack",
     "outOf": "/ {total, number}",
     "hitPointsLabel": "Hit points",
-    "outcome": {
-      "slaying": "Slain",
-      "defeated": "Defeated",
-      "fled": "Fled",
-      "idle": "Over"
-    },
     "result": {
-      "slaying": "The {monster} was slain.",
-      "defeated": "The {monster} defeated you.",
-      "fled": "You fled from the {monster}.",
-      "idle": "Nobody hurt the {monster} for {rounds, number} rounds."
+      "fled": "You fled from the {monster}."
     },
-    "healthLost": "−{amount, number, integer} health",
-    "effects": "Effects",
     "meter": "{monster}’s hit points",
     "monstersLabel": "Monsters",
     "locked": "Locked",
+    "unlock": "Buy the <link>{lure}</link> for {gold, number} gold to unlock this monster.",
+    "firstLure": "You need a lure to fight a monster. You can buy one with gold in the <link>store</link>. Completing subgoals and writing earn gold.",
     "weakAgainstLabel": "Weak against",
     "slain": "Slain {count, number}",
-    "noHealth": "You have no health left. Use a Resurrection potion before you fight again.",
-    "noMonster": "To start a fight, select {button} below.",
+    "noHealth": "You have no health left. Drink a Resurrection potion before you fight again.",
     "flee": "Flee",
     "fleeUndone": "Flee undone.",
     "weaknesses": {
-      "any-check-off": "Any check-off",
-      "recurring-check-off": "Repeatable subgoal check-offs",
-      "essay-words": "Essay words"
+      "any-check-off": "Any completed subgoal",
+      "essay-words": "Words you add to any essay"
+    },
+    "damageFrom": {
+      "any-check-off": "({damage, number} damage each)",
+      "essay-words": "({damage, number} damage per {words, number} words)"
     },
     "requiredWork": {
       "any-check-off": "Add a subgoal to a goal to fight the {monster}.",
-      "recurring-check-off": "Add a repeatable subgoal to a goal to fight the {monster}.",
       "essay-words": "Add an essay to a goal to fight the {monster}."
     },
     "attackRules": {
@@ -348,17 +337,17 @@
     },
     "artCredit": "Monster art by Cathelineau, Lorc and Delapouite, from <source>game-icons.net</source>, <license>CC BY 3.0</license>",
     "prizeLabel": "Prize",
-    "prizeEach": "{experience, number} experience and {gold, number} gold each",
+    "prizeEach": "{gold, number} gold each",
     "chooseMonster": "Choose a monster",
     "chooseMonsterFor": "Choose a monster for {mode, select, live {a live fight} other {a correspondence fight}}",
     "modes": {
       "live": {
-        "name": "Live",
-        "pitch": "A live fight. After each cycle of work and break, they deal damage. Fight them on your own or with others."
+        "name": "Live Fight",
+        "pitch": "After each cycle of work and break, monsters deal damage. Fight them on your own or with others."
       },
       "correspondence": {
-        "name": "Correspondence",
-        "pitch": "A fight at your own pace. Each midnight, they deal damage. Fight them on your own or with others."
+        "name": "Correspondence Fight",
+        "pitch": "Work at your own pace. Each midnight, monsters deal damage. Fight them on your own or with others."
       }
     }
   },
@@ -395,7 +384,7 @@
     "emailLabel": "Invite by email",
     "emailHint": "They’ll get an email with a link to join. People without an account get one when you invite them.",
     "invite": "Invite",
-    "alone": "To share this goal, write an email address in {field} above, then select {button}.",
+    "alone": "Only you are in this goal. Invite someone to work on it together.",
     "inviting": "Inviting…",
     "inGoal": "{email} is already in this goal.",
     "limited": "You can send up to {max, number} invitations an hour, and you’ve reached that. Try again in an hour.",
@@ -427,9 +416,6 @@
     "tooLong": "Use a shorter Why, of at most {max, number} characters."
   },
   "goalOverview": {
-    "pinAction": "Pin",
-    "pin": "Pin {name}",
-    "unpin": "Unpin {name}",
     "allPassages": {
       "newPassage": "New essay",
       "made": "Created {passage}."
@@ -455,12 +441,12 @@
   },
   "goalContents": {
     "writing": "Essays",
-    "empty": "Nothing is waiting here. To add something, select a button above."
+    "empty": "There’s nothing to do in this goal right now. Add a subgoal or an essay to work on next."
   },
   "goalHistory": {
     "title": "History",
     "open": "History",
-    "intro": "To correct a repeatable subgoal, select the day. To correct a finished subgoal, use the buttons next to it.",
+    "intro": "Select a day’s square to change how many times you did a repeatable subgoal. You can also change the day you finished a subgoal, or put it back if it isn’t finished.",
     "thisWeek": "This week",
     "week": "{first} to {last}",
     "weekOf": "What you did, {week}",
@@ -473,7 +459,6 @@
     "putBack": "Put back",
     "putBackNamed": "Put back {text}",
     "isBack": "{text} is back with your unfinished subgoals.",
-    "dayChanged": "{text} now shows as finished on {day}.",
     "addTime": "Add 1",
     "takeTime": "Remove 1",
     "square": "{habit}, {day}, {count, plural, =0 {not done} one {done # time} other {done # times}}",
@@ -521,8 +506,8 @@
   },
   "goalsPage": {
     "name": "Goals",
-    "none": "To add a goal, select {button} below.",
-    "allHidden": "You have no active goals. To see the others, select {show} below. To add one, select {button}.",
+    "none": "You have no goals yet. Add one for something you want to achieve.",
+    "allHidden": "None of your goals are active, so they’re all hidden. You can show them, or add a new one.",
     "showHidden": "Show retired and postponed",
     "hideHidden": "Hide retired and postponed",
     "suggested": "Suggested",
@@ -530,57 +515,36 @@
   },
   "health": {
     "health": "Health",
-    "outOf": "/ {max, number}",
-    "circle": "Circle {circle, number}",
-    "experienceUnit": "experience"
+    "outOf": "/ {max, number}"
   },
   "home": {
     "heading": "Home",
     "today": "Today",
-    "addTask": "Add subgoal",
-    "pinned": "Pinned widgets",
-    "noPins": "To show a widget here, select {button} next to it in {list}.",
-    "canPin": "You can pin the {widget} widget on Home.",
-    "all": "All widgets",
+    "addTask": "Add Subgoal",
     "widgets": {
       "vitals": {
-        "name": "Health and experience",
-        "type": "Vitals",
-        "shows": "Your health, your circle of experience, and the potions you carry"
-      },
-      "fight": {
-        "name": "Fight",
-        "type": "Fight",
-        "shows": "Your fight, or how the last one ended"
-      },
-      "consistency": {
-        "name": "Goal Monitor",
-        "type": "Consistency",
-        "shows": "How often you work on each item, and on which days"
+        "name": "Health"
       },
       "inbox": {
-        "name": "Menu",
-        "type": "Items",
-        "shows": "What is scheduled for today, with the last seven days of each repeatable subgoal"
+        "name": "Suggestions"
       }
     },
-    "noFight": "No fight",
-    "pinFailed": "The change to Home couldn’t be saved. Try again.",
     "markFailed": "The change to that day couldn’t be saved. Try again.",
     "markUnavailable": "That can’t be changed. You can change a repeatable subgoal only for today and earlier days, and take a time back only from a day it was done.",
-    "noTasks": "To add a subgoal, select {button} below.",
-    "noGoals": "You have no active goals. To add subgoals, <start>start a goal</start>. To make a postponed one active, go to <goals>Goals</goals> and select {showHidden}.",
+    "noTasks": "Subgoals show here when it’s time to work on them.",
+    "noGoals": "To use Drudgery’s Downfall you need to <add>add a few goals</add> and break them apart into subgoals you can complete.",
     "habitsOf": "Repeatable subgoals of {goal}"
   },
   "inbox": {
-    "empty": "Your Menu is empty.",
-    "habitsKey": "A number shows how many times that day. Select a day to add 1 or remove 1.",
+    "empty": "You have no suggestions right now.",
+    "noGoals": "Suggestions will show subgoals here based on their settings.",
+    "habitsKey": "A number shows how many times you did it that day. Select a day’s square to add or remove one.",
     "snooze": "Snooze until tomorrow",
     "snoozeTask": "Snooze “{text}” until tomorrow",
     "snoozed": "Snoozed “{text}” until tomorrow.",
-    "unsnoozed": "“{text}” is back in your Menu.",
+    "unsnoozed": "“{text}” is back in your suggestions.",
     "unsnoozeAll": "Unsnooze all",
-    "failed": "The change to your Menu couldn’t be saved. Try again.",
+    "failed": "The change to your suggestions couldn’t be saved. Try again.",
     "unavailable": "That can’t be snoozed. It may have been removed, or its goal may not be active.",
     "unsnoozeItems": "Unsnooze {count, plural, one {# item} other {# items}}",
     "work": {
@@ -651,25 +615,20 @@
     "expiry": "Hurry before they close again in {minutes, number} minutes.",
     "signOff": "Safe paths,"
   },
+  "monitor": {
+    "heading": "Monitor"
+  },
   "newGoal": {
-    "open": "New goal",
+    "open": "Add Goal",
     "title": "New goal",
-    "description": "A goal is a concrete and achievable outcome you can work towards completing.",
+    "close": "Close New goal",
+    "description": "A goal is a clearly defined outcome that can be worked towards by completing subgoals.",
     "cancel": "Cancel",
     "nameLabel": "Goal",
     "start": "Start goal",
     "openGoals": "Go to your goals.",
     "invalid": "Check the goal’s name and try again.",
-    "failed": "The goal couldn’t be started. Try again.",
-    "habits": {
-      "title": "Starts with two repeatable subgoals",
-      "makeProgress": "Make Progress",
-      "makeEasier": "Make Easier",
-      "progressHint": "Do anything that brings the goal closer.",
-      "easierHint": "Do anything that makes the next step easier.",
-      "schedule": "Once a day",
-      "change": "To show them in your Menu, choose their days later. You can also rename them or remove them."
-    }
+    "failed": "The goal couldn’t be started. Try again."
   },
   "passages": {
     "save": "Save",
@@ -696,7 +655,7 @@
     "close": "Close",
     "saveEdit": "Save",
     "actions": "Actions for {text}",
-    "taskDefinition": "An achievable outcome, like brushed teeth or reading progress.",
+    "taskDefinition": "An outcome, like brushed teeth or reading progress, that serves a larger goal.",
     "taskNumber": "Subgoal #{number, number}",
     "fields": {
       "goal": "Goal",
@@ -739,12 +698,11 @@
       "healing": "Healing potions",
       "resurrection": "Resurrection potions"
     },
-    "carried": "You have {healing, number} Healing and {resurrection, number} Resurrection.",
-    "use": "Use",
-    "useNamed": "Use a {potion}",
+    "use": "Drink",
+    "useNamed": "Drink a {potion}",
     "used": {
-      "healing": "You used a Healing potion.",
-      "resurrection": "You used a Resurrection potion."
+      "healing": "You drank a Healing potion.",
+      "resurrection": "You drank a Resurrection potion."
     },
     "useFailed": "The potion couldn’t be used. Try again.",
     "refused": {
@@ -785,8 +743,7 @@
     "problem": "{problem, select, multiLine {Keep it on one line.} tooLong {Quick Add takes at most {max, number} characters. Shorten it.} other {Write something to add. Empty text can’t be saved.}}",
     "failed": "It couldn’t be added. Try again.",
     "loadFailed": "Quick Add couldn’t be opened. Try again.",
-    "noGoals": "To use Quick Add, first add a goal. Go to {page} and select {button}.",
-    "noGoalsLink": "Go to {page}",
+    "noGoals": "A subgoal needs a goal, and you have no active goals. <goals>Go to your goals</goals> to add one.",
     "text": "Subgoal",
     "toCollection": "Choose collection",
     "collectionLegend": "Choose a collection in {goal}",
@@ -800,15 +757,7 @@
   },
   "reorder": {
     "reorder": "Reorder “{text}”",
-    "dragHint": "Drag to reorder, or use the up and down arrow keys",
-    "tileHint": "Drag to arrange, or choose a placement with this handle",
-    "relativeTo": "Relative to",
-    "place": {
-      "above": "Place above “{text}”",
-      "below": "Place below “{text}”",
-      "left": "Place to the left of “{text}”",
-      "right": "Place to the right of “{text}”"
-    },
+    "dragHint": "Drag to move it, or press the up and down arrow keys",
     "reordered": "Order saved.",
     "failed": "The order couldn’t be saved. Try again."
   },
@@ -856,7 +805,8 @@
     "codeIs": "Join code <strong>{code}</strong>",
     "refused": {
       "busy": "You’re already in a fight. Finish it or flee first.",
-      "dead": "You have no health left. Use a Resurrection potion first.",
+      "dead": "You have no health left. Drink a Resurrection potion first.",
+      "locked": "Buy this monster’s lure in the store first.",
       "unavailable": "You can’t fight that monster yet.",
       "missing": "No fight has this code.",
       "ended": "This fight has ended.",
@@ -878,10 +828,12 @@
         "correspondence": "The {monster} dies, its last fighter dies, or you flee as the host."
       },
       "damage": {
-        "title": "Subgoals do the damage",
+        "titles": {
+          "any-check-off": "Subgoals do the damage",
+          "essay-words": "Writing does the damage"
+        },
         "any-check-off": "Each subgoal you complete deals {damage, number} damage.",
-        "recurring-check-off": "Each time you complete a repeatable subgoal deals {damage, number} damage.",
-        "essay-words": "Every {words, number} new words in an essay deal {damage, number} damage."
+        "essay-words": "Every {words, number} words you add to any essay deal {damage, number} damage."
       },
       "attack": {
         "title": "The {monster} attacks after each break",
@@ -903,57 +855,43 @@
     },
     "phaseRound": "{phase, select, break {Break} other {Work}}, round {round, number}",
     "phaseGoal": "{phase, select, break {The {monster} attacks everyone for {attack, number} when the break ends.} other {Complete subgoals to kill the {monster} before the break ends.}}",
+    "writeGoal": "Write to kill the {monster} before the break ends.",
+    "attackAfterBreak": "The {monster} attacks everyone for {attack, number} after the next break.",
     "hostedBy": "Hosted by {host}",
     "youHost": "You are the host",
     "invite": "Invite",
     "closeInvite": "Close invite",
     "changeFailed": "The fight couldn’t be changed. Try again.",
-    "pinFailed": "The change to the fight page couldn’t be saved. Try again.",
     "hostFlee": {
       "title": "Flee and end the fight?",
       "description": "You are the host, so the fight ends for {count, plural, one {you} other {all # fighters}}. Nobody gets the prize for the {monster}.",
       "confirm": "Flee and end fight",
       "cancel": "Keep fighting"
     },
-    "widgets": {
-      "monster": {
-        "name": "Monster",
-        "type": "Fight",
-        "shows": "The monster, its hit points, and the prize"
-      },
-      "fighters": {
-        "name": "Fighters",
-        "type": "People",
-        "shows": "Everyone in the fight, lowest health first"
-      },
-      "log": {
-        "name": "Battle log",
-        "type": "Log",
-        "shows": "Damage, heals, and arrivals as they happen"
-      },
-      "invite": {
-        "name": "Invite",
-        "type": "Link",
-        "shows": "The invite link and the join code"
-      },
-      "host": {
-        "name": "Host controls",
-        "type": "Settings",
-        "shows": "Who can join, and the stream view. Only you see this."
+    "panel": {
+      "label": "Fight panel",
+      "open": "Open Fight panel",
+      "close": "Close Fight panel",
+      "tabs": "Fight panel sections",
+      "tabNames": {
+        "host": "Host",
+        "timer": "Timer"
       }
     },
+    "workIsLost": "You are dead, so your work doesn’t hurt it.",
+    "fighters": "Fighters",
+    "potions": "{total, plural, =0 {You have no potions.} other {You have {healing, plural, one {# healing potion} other {# healing potions}} and {resurrection, plural, one {# resurrection potion} other {# resurrection potions}}.}}",
+    "buyPotion": "Buy a potion",
     "you": "You",
-    "people": "{count, plural, one {# person} other {# people}}",
     "dead": "Dead",
+    "wontSurvive": "Won’t survive the next attack",
+    "lowHealth": "Low on health",
     "healthLeft": "{health, number} health",
-    "doomed": "{health, number} health. Won’t survive",
     "healthOf": "{fighter}’s health",
     "heal": "Heal",
     "healNamed": "Heal {fighter}",
     "resurrect": "Resurrect",
     "resurrectNamed": "Resurrect {fighter}",
-    "showAll": "Show all {count, number}",
-    "showFewer": "Show fewer",
     "inviteLink": "Invite link",
     "copyInviteLink": "Copy invite link",
     "copyCode": "Copy join code",
@@ -979,13 +917,14 @@
     "removed": "You removed {fighter}.",
     "hostHint": "The fight continues if you close this page.",
     "log": {
+      "heading": "Battle log",
       "empty": "Nothing has happened yet.",
       "began": "The fight against the {monster} began.",
       "joined": "{fighter} joined the fight.",
       "left": "{fighter} left the fight.",
       "damage": "{fighter} dealt {damage, number} damage.",
       "damageByMany": "{count, number} people dealt {damage, number} damage.",
-      "drank": "{fighter} used a {potion, select, resurrection {resurrection} other {healing}} potion. +{restored, number} health.",
+      "drank": "{fighter} drank a {potion, select, resurrection {resurrection} other {healing}} potion. +{restored, number} health.",
       "healed": "{fighter} cast a healing potion on {target, select, you {you} other {{name}}}. +{restored, number} health.",
       "resurrected": "{fighter} resurrected {target, select, you {you} other {{name}}} at {restored, number} health.",
       "break": "The break began. The {monster} attacks when it ends.",
@@ -1012,11 +951,10 @@
       "survived": "Survived with {left, number} hit points",
       "loot": "Loot",
       "gold": "Gold",
-      "experience": "Experience",
       "youDealt": "You dealt",
       "damage": "{damage, number} damage",
       "totalGained": "Total Gained",
-      "total": "{experience, number} experience and {gold, number} gold",
+      "total": "{gold, number} gold",
       "fled": "You fled from the {monster}",
       "fledText": "The other fighters carry on without you. You can join again with the invite link or the code.",
       "removed": "The host removed you from this fight.",
@@ -1034,17 +972,18 @@
     },
     "missingHeading": "No fight has this code",
     "missing": "Check the link or the code, or ask the host for a new one.",
-    "midnightGoal": "The {monster} attacks each fighter at midnight. Your work hurts it at any time of day."
+    "midnightGoal": "The {monster} attacks each fighter at midnight. Your work hurts it at any time of day.",
+    "attackAtMidnight": "The {monster} attacks each fighter at midnight."
   },
   "sounds": {
     "heading": "Sounds",
     "kinds": {
       "timer": "Timer sounds",
-      "experience": "Experience sounds"
+      "gold": "Gold sounds"
     },
     "hints": {
       "timer": "A low bell as each work period begins, and a harp as each break begins.",
-      "experience": "A soft chime for experience earned, fuller for a bigger gain, and a slow swell for a new circle."
+      "gold": "A soft chime for gold earned, fuller for a bigger gain."
     }
   },
   "store": {
@@ -1054,7 +993,7 @@
       "healing": "Restores {health, number} health to you or a party member.",
       "resurrection": "Returns you or a party member at {health, number} health."
     },
-    "goldChance": "Each time you complete a subgoal, it has a 1 in {oneIn, number} chance to drop {least, number} to {most, number} gold.",
+    "goldEarned": "Completing subgoals and writing earn a random amount of gold.",
     "buy": "Buy",
     "buyNamed": "Buy a {potion}",
     "bought": {
@@ -1063,7 +1002,15 @@
     },
     "buyFailed": "The potion couldn’t be bought. Try again.",
     "tooExpensive": "You don’t have enough gold for this.",
-    "satchel": "Your satchel"
+    "satchel": "Your satchel",
+    "lures": "Lures",
+    "luresIntro": "Each lure unlocks one monster. You buy it once and keep it.",
+    "lureNamed": "{monster} Lure",
+    "lureOffer": "Lets you fight the {monster}.",
+    "buyLureNamed": "Buy the {monster} Lure",
+    "boughtLure": "You can now fight the {monster}.",
+    "buyLureFailed": "The lure couldn’t be bought. Try again.",
+    "owned": "You own this"
   },
   "taskEdit": {
     "saving": "Saving…",
@@ -1080,7 +1027,8 @@
     "taskEdited": "Subgoal edited.",
     "taskRemoved": "Subgoal removed.",
     "taskSplit": "Subgoal split into {count, plural, one {# subgoal} other {# subgoals}}.",
-    "addTask": "Add subgoal",
+    "addTask": "Add Subgoal",
+    "addTaskTitle": "Add subgoal",
     "editTask": "Edit subgoal",
     "removeTask": "Remove subgoal",
     "passageSize": "{count, number} open",
@@ -1099,7 +1047,7 @@
     "move": {
       "title": "Move subgoal",
       "menu": "Move subgoal…",
-      "description": "Choose a goal. The subgoal goes to the end of One-off there.",
+      "description": "Choose a goal. The subgoal goes to the end of that goal’s one-off subgoals.",
       "original": "This subgoal"
     }
   },
@@ -1114,7 +1062,7 @@
     "sharedTitle": "Shared timer",
     "ownTitle": "Your Timer",
     "titleOf": "{name}’s Timer",
-    "idle": "To start a timer, select {panel}, then select {button}.",
+    "idle": "No timer is running. To set one, select the hourglass at the top right of the page.",
     "sharedWaiting": "This timer hasn’t started yet.",
     "workLabel": "Work for",
     "breakLabel": "Break for",
@@ -1136,13 +1084,13 @@
     "closeObsUrl": "Close Copy OBS URL",
     "obsUrl": "OBS URL",
     "obsCopy": "Copy URL",
-    "obsCopyFailed": "The URL couldn’t be copied. Select and copy it from the OBS URL field.",
+    "obsCopyFailed": "The URL couldn’t be copied. Select the text in the OBS URL box and copy it yourself.",
     "obsOpen": "Open this view",
     "obsPreview": "Browser Source preview",
-    "obsHint": "This public URL shows only your current timer, without the site’s header or panels. Paste it into an OBS Browser Source.",
+    "obsHint": "This public URL shows only your timer, and nothing else from the site. In OBS, add a Browser Source and paste the URL there.",
     "copied": "URL copied.",
     "invalidHeading": "This isn’t a timer link",
-    "invalid": "Personal timer links use the account’s address.",
+    "invalid": "Check the link, or ask the person who shared it to copy it again.",
     "phases": {
       "work": "Work",
       "break": "Break"
@@ -1157,7 +1105,8 @@
     "taskEdited": "Subgoal edited.",
     "taskRemoved": "Subgoal removed.",
     "taskSplit": "Subgoal split into {count, plural, one {# subgoal} other {# subgoals}}.",
-    "addTask": "Add repeatable subgoal",
+    "addTask": "Add Repeatable Subgoal",
+    "addTaskTitle": "Add repeatable subgoal",
     "editTask": "Edit subgoal",
     "removeTask": "Remove subgoal",
     "passageSize": "{count, plural, one {# subgoal} other {# subgoals}}",
@@ -1176,7 +1125,7 @@
     "move": {
       "title": "Move subgoal",
       "menu": "Move subgoal…",
-      "description": "Choose a goal. The subgoal goes to the end of Repeatable there.",
+      "description": "Choose a goal. The subgoal goes to the end of that goal’s repeatable subgoals.",
       "original": "This subgoal"
     }
   },
@@ -1184,7 +1133,7 @@
     "open": "Move to another goal",
     "title": "Move to another goal",
     "description": "Everything in {name} goes along.",
-    "noGoals": "To move this, first start or reactivate another goal.",
+    "noGoals": "You have no other active goal to move this to. On the Goals page, you can add one or make an old one active again.",
     "move": "Move",
     "moved": "Moved from {goal}.",
     "failed": "It couldn’t be moved. Try again.",
@@ -1204,15 +1153,15 @@
       "weekly": "You’ve reached your aim for this week. You can still add another time.",
       "monthly": "You’ve reached your aim for this month. You can still add another time."
     },
-    "otherDay": "It isn’t in your Menu on {weekday}, but you can still do it.",
+    "otherDay": "It isn’t in your suggestions on {weekday}, but you can still do it.",
     "doneToday": "You’ve done it today. It’s due again on its next day.",
     "stillDue": "{weekday} is one of its days, and you haven’t reached your aim yet.",
-    "everyTime": "Every time earns experience, deals damage and can drop gold, even past your aim.",
+    "everyTime": "Every time earns gold and deals damage, even past your aim.",
     "consistency": "Consistency"
   },
   "schedule": {
     "heading": "Schedule",
-    "menuDays": "Days in your Menu",
+    "suggestedDays": "Days in your suggestions",
     "aimField": "How often you’re aiming for",
     "aimHeading": "Aim",
     "times": "Number of times",
@@ -1239,22 +1188,17 @@
       "weekly": "{times, number} this week",
       "monthly": "{times, number} this month"
     },
-    "never": "It never shows in your Menu. You can still open it from its goal.",
+    "never": "No days are chosen, so it never shows in your suggestions. You can still find it in its goal.",
     "everyDay": "any day",
-    "shows": "Shows in your Menu on {days}, until {until}.",
-    "showsHabit": "Shows in your Menu on {days}, even after you reach your aim.",
+    "shows": "Shows in your suggestions on {days}, until {until}.",
+    "showsHabit": "Shows in your suggestions on {days}, even after you reach your aim.",
     "until": {
       "task": "you check it off",
       "essay": "you write in it that day"
     },
-    "timeAdded": "Added one time.",
-    "timeTaken": "Took back one time.",
     "addTime": "Add one time: {text}",
     "takeTime": "Take back one time: {text}",
     "today": "today",
-    "timesToday": "{count, plural, =0 {Not done today} one {Done once today} other {Done # times today}}",
-    "timeAddedOn": "Added one time on {day}.",
-    "timeTakenOn": "Took back one time on {day}.",
-    "saved": "Schedule saved."
+    "timesToday": "{count, plural, =0 {Not done today} one {Done once today} other {Done # times today}}"
   }
 }

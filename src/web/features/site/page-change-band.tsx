@@ -49,7 +49,6 @@ function PageChangeBand({ children }: { readonly children: ReactNode }): JSX.Ele
     const root = document.documentElement.style;
     function measure(): void {
       root.setProperty("--page-header-height", `${element.offsetHeight}px`);
-      root.setProperty("--panel-tab-height", `${element.clientHeight}px`);
     }
     const observer = new ResizeObserver(measure);
     observer.observe(band, { box: "border-box" });
@@ -57,7 +56,6 @@ function PageChangeBand({ children }: { readonly children: ReactNode }): JSX.Ele
     return (): void => {
       observer.disconnect();
       root.removeProperty("--page-header-height");
-      root.removeProperty("--panel-tab-height");
     };
   }, []);
 
@@ -78,7 +76,7 @@ function PageChangeBand({ children }: { readonly children: ReactNode }): JSX.Ele
       <section
         aria-busy={changingPage || undefined}
         aria-label={t("site.breadcrumbs")}
-        className="peer/band relative flex min-h-(--trail-band-min-height) min-w-0 items-center border-b border-line bg-(image:--trail-decoration) bg-trail-surface py-(--trail-band-padding) text-foreground trail-end has-[:is(button[data-side=right],.timer-panel)]:trail-end-tab lg:has-[.timer-panel[open]]:trail-end-timer-dock lg:has-[:is(button[data-side=right][aria-expanded=true])]:trail-end-dock"
+        className="peer/band relative z-(--z-header) flex min-h-(--trail-band-min-height) min-w-0 items-center border-b border-line bg-(image:--trail-decoration) bg-trail-surface py-(--trail-band-padding) text-foreground shadow-raised trail-end has-[:is(button[data-side=right],.timer-panel)]:trail-end-tab"
         data-trail-band=""
         data-loading={animating}
         data-settling={settling}
@@ -87,7 +85,7 @@ function PageChangeBand({ children }: { readonly children: ReactNode }): JSX.Ele
         {children}
       </section>
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-(--line-width) z-1 h-trail-loading overflow-hidden peer-data-loading/band:after:block peer-data-loading/band:after:h-full peer-data-loading/band:after:w-trail-loading-mark peer-data-loading/band:after:bg-header-gold motion-safe:peer-data-loading/band:after:animate-trail-loading"
+        className="pointer-events-none sticky top-0 z-(--z-header) -mt-trail-loading-inset mb-(--line-width) h-trail-loading overflow-hidden peer-data-loading/band:after:block peer-data-loading/band:after:h-full peer-data-loading/band:after:w-trail-loading-mark peer-data-loading/band:after:bg-header-gold motion-safe:peer-data-loading/band:after:animate-trail-loading"
         role="status"
       >
         <span className="sr-only">{changingPage === true && t("site.loading")}</span>

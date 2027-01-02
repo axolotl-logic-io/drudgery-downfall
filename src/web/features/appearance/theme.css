@@ -40,7 +40,7 @@
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-danger: var(--danger);
-  --color-experience: var(--experience-ink);
+  --color-gold: var(--gold-ink);
   --color-health: var(--health-ink);
   --color-heal: var(--heal-ink);
   --color-healing-potion: var(--healing-potion-ink);
@@ -124,14 +124,13 @@
     --on-danger: rgb(45 22 22);
     --focus: rgb(236 214 160);
     --shadow: rgb(12 9 10);
-    --experience-ink: rgb(244 207 125);
+    --gold-ink: rgb(244 207 125);
     --heal-ink: rgb(153 217 178);
     --healing-potion-ink: rgb(214 58 58);
     --header-ink: rgb(27 22 24);
     --header-gold: rgb(190 162 104);
     --highlight-ink: rgb(255 255 255);
     --health-ink: var(--danger);
-    --experience-track: color-mix(in oklab, var(--experience-ink) 14%, transparent);
     --health-track: color-mix(in oklab, var(--health-ink) 14%, transparent);
     --rubric: rgb(226 196 132);
     --ornament-ink: rgb(170 145 98);

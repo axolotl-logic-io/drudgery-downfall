@@ -2,6 +2,7 @@ import type { JSX } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
+import { closeNotification } from "#tests/runners/vitest/browser/shared/notification-locator-test-kit.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
 import { retype } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import {
@@ -140,7 +141,8 @@ describe("essay outline", () => {
     await reopened.rerender(shown([INTRO, FIRST, FLOODS, { ...SECOND, parentId: FLOODS.id }]));
     drag.answer({ kind: "saved" });
 
-    await expect.element(page.getByText(t("essay.moved"))).toBeInTheDocument();
+    await expect.element(page.getByText(t("essay.moved"))).toHaveAttribute("aria-live", "polite");
+    await expect.element(closeNotification()).not.toBeInTheDocument();
     await expect.element(floods).toHaveAttribute("aria-expanded", "true");
     await expect.element(outline).toMatchTextContent(FLOODS_FIRST);
     await expect.element(handle).toHaveFocus();
@@ -162,7 +164,8 @@ describe("essay outline", () => {
 
     move.answer({ kind: "saved" });
 
-    await expect.element(page.getByText(t("essay.moved"))).toBeInTheDocument();
+    await expect.element(page.getByText(t("essay.moved"))).toHaveAttribute("aria-live", "polite");
+    await expect.element(closeNotification()).not.toBeInTheDocument();
     await expect.element(floods).toHaveAttribute("aria-expanded", "false");
   });
 

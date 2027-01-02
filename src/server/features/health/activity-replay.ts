@@ -7,7 +7,7 @@ import { replayActivity } from "@/rules/features/health/health.ts";
 import {
   ACTIVE_ESSAYS_COLUMN,
   accountFactsOf,
-  countsColumn,
+  checkOffsColumn,
   OPEN_COLUMN,
 } from "@/server/features/health/account-fact-reads.ts";
 import { accountParts, ME, type ReplayMoment } from "@/server/features/health/account-parts.ts";
@@ -18,6 +18,7 @@ import {
   watchedTasksOf,
 } from "@/server/features/health/task-fact-reads.ts";
 import { WORD_GAIN_PARTS, wordsColumn } from "@/server/features/health/word-fact-reads.ts";
+import { boughtLuresColumn, luresBought } from "@/server/features/lures/lure-fact-reads.ts";
 import {
   boughtPotionsColumn,
   goldFoundColumn,
@@ -46,12 +47,13 @@ interface ReplayRead extends ActivityReplay {
 function factFields(user: UserRef) {
   return {
     account: readObject(ME.columns),
-    counts: countsColumn(user),
+    checkOffs: checkOffsColumn(user),
     open: OPEN_COLUMN,
     activeEssays: ACTIVE_ESSAYS_COLUMN,
     skirmishes: skirmishesColumn(user),
     goldFound: goldFoundColumn(user),
     bought: boughtPotionsColumn(user),
+    lures: boughtLuresColumn(user),
     restored: potionHealingColumn(user),
     events: eventsColumn(user),
     tasks: tasksColumn(user),
@@ -66,13 +68,15 @@ function factParts(user: UserRef, moment: ReplayMoment): readonly WithSubquery[]
 }
 
 function replayOf(user: UserId, row: Facts): ReplayRead {
-  const account = accountFactsOf(row.account, row.counts, row.open, row.activeEssays);
+  const account = accountFactsOf(row.account, row.open, row.activeEssays);
   const { now, open } = account;
   const skirmishes = joinedSkirmishes(row.skirmishes, user, now);
   const { goalIds, healing, ...recorded } = eventFactsOf(row.events, account);
   const midnights = [account.timeZone, ...open.values()].map((zone) =>
     startOfDate(addDays(localDate(now, zone), 1), zone).getTime(),
   );
+  const { goldSpent, potions } = potionsBought(row.bought);
+  const { goldSpent: lureGold, lures } = luresBought(row.lures);
   const replay = replayActivity(
     {
       ...account,
@@ -82,7 +86,13 @@ function replayOf(user: UserId, row: Facts): ReplayRead {
       tasks: watchedTasksOf(row.tasks),
       words: row.words,
     },
-    { counts: account.counts, goldFound: row.goldFound, ...potionsBought(row.bought) },
+    {
+      checkOffs: row.checkOffs,
+      goldFound: row.goldFound,
+      goldSpent: goldSpent + lureGold,
+      potions,
+      lures,
+    },
   );
   const { skirmish } = replay.activity;
   const attack = skirmish?.isFighting === true ? skirmish.nextAttackAt?.getTime() : undefined;

@@ -6,7 +6,6 @@ import { t } from "#tests/shared/site-text.ts";
 import { signOutEverywhereAction } from "@/actions/features/accounts/settings-actions.ts";
 import { removeEssayAction } from "@/actions/features/essays/essay-actions.ts";
 import { saveEssayAction } from "@/actions/features/essays/essay-settings-actions.ts";
-import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
 import { changeTaskAction } from "@/actions/features/passages/task-actions.ts";
 import {
@@ -27,7 +26,6 @@ vi.mock(
 );
 
 const ID = "123e4567-e89b-42d3-a456-426614174001";
-const PIN = { kind: "pin", pinned: true };
 const PASSAGE: { readonly goalId: string; readonly passageId: string } = {
   goalId: ID,
   passageId: ID,
@@ -48,10 +46,6 @@ describe("a session that can't be read", () => {
   });
 
   test.for([
-    [
-      "a Home pin",
-      (): Promise<ActionResult> => changeHomePinAction(sentRequest({ ...PIN, id: "vitals" })),
-    ],
     ["a snooze", (): Promise<ActionResult> => changeSnoozesAction({ kind: "unsnooze-all" })],
     [
       "an essay's removal",
@@ -121,5 +115,5 @@ describe("a session that can't be read", () => {
 test("a signed-out action passes its redirect on", async () => {
   const redirect = failSessionRead("NEXT_REDIRECT;push;/login;307;");
 
-  await expect(changeHomePinAction(sentRequest({ ...PIN, id: "vitals" }))).rejects.toBe(redirect);
+  await expect(changeSnoozesAction({ kind: "unsnooze-all" })).rejects.toBe(redirect);
 });

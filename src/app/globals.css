@@ -10,7 +10,6 @@
 @import "../web/base/buttons.css";
 @import "../web/features/notes/note-layout.css";
 @import "../web/features/passages/passage-layout.css";
-@import "../web/features/pins/pin-layout.css";
 @import "../web/features/site/site-layout.css";
 @import "../web/features/timer/timer-layout.css";
 @import "../web/features/fights/fight-layout.css";
@@ -35,7 +34,6 @@
     --page-column-wide-gutter: --spacing(6);
     --page-column-margin: max(0px, (100vw - var(--page-column-width)) / 2);
     --frame-corner: 0px;
-    --tile-columns: 1;
     --outline-indent: clamp(0.22rem, 1.8vw, 1.35rem);
     --keyboard-inset: 0px;
   }
@@ -48,10 +46,10 @@
 }
 
 @theme inline {
-  --animate-experience-arrival: experience-arrival 360ms ease-out;
+  --animate-banner-arrival: banner-arrival 360ms ease-out;
   --color-status-emblem: color-mix(in oklab, var(--surface) 86%, var(--primary));
 
-  @keyframes experience-arrival {
+  @keyframes banner-arrival {
     from {
       opacity: 0;
       transform: translateY(--spacing(2)) scale(0.95);
@@ -62,7 +60,6 @@
     }
   }
 
-  --container-folio: 30rem;
   --inset-shadow-add-box:
     0 0 0 3px var(--field), 0 0 0 4px color-mix(in oklab, var(--line) 40%, transparent);
   --spacing-dialog-viewport-height: calc(100dvh - 2rem);
@@ -117,10 +114,6 @@
 
 @utility row-indent-* {
   --reorder-offset: calc(var(--outline-indent) * --value(integer));
-}
-
-@utility gap-inherit {
-  gap: inherit;
 }
 
 @utility normal-caps {

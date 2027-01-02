@@ -16,12 +16,8 @@ import {
   sampleRecord,
 } from "#tests/shared/home-test-kit.ts";
 import type { Activity } from "@/domain/features/health/health.ts";
-import { HOME_WIDGET } from "@/domain/features/home/home-pins.ts";
 import { TASK_ID } from "@/domain/features/passages/task.ts";
-import { experienceOf } from "@/rules/features/experience/experience.ts";
 import type { Home } from "@/server/features/home/home-reads.ts";
-import { HOME_PAGE } from "@/server/features/pins/widget-pins.ts";
-import { NO_EVENTS } from "@/shared/constants/experience.ts";
 
 const THIS_WEEK = new Date("2026-12-17T12:00:00Z");
 const WEEKS_SHOWN = 26;
@@ -162,19 +158,13 @@ const HOME: Home = {
   ],
   snoozes: [],
   usualPlaces: [],
-  pins: HOME_WIDGET.options.map((id, row) => ({ id, row })),
   moveGoals: [THESIS, LIFE],
 };
 
 /** Home for a new account, which has no goals yet. */
-const NEW_HOME: Home = {
-  ...EMPTY_HOME,
-  pins: HOME_PAGE.initial,
-  moveGoals: [],
-};
+const NEW_HOME: Home = { ...EMPTY_HOME, moveGoals: [] };
 
-const ACTIVITY: Pick<Activity, "experience" | "health" | "potions"> = {
-  experience: experienceOf({ ...NO_EVENTS, "checking-off": 40 }, 0),
+const ACTIVITY: Pick<Activity, "health" | "potions"> = {
   health: 85,
   potions: { healing: 2, resurrection: 1 },
 };

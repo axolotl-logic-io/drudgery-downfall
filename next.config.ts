@@ -27,6 +27,7 @@ const nextConfig: NextConfig = {
   },
   redirects(): ReturnType<NonNullable<NextConfig["redirects"]>> {
     return Promise.resolve([
+      { source: "/goals/new", destination: "/goals", permanent: true },
       { source: "/library", destination: "/goals", permanent: true },
       { source: "/grimoires/:path*", destination: "/goals/:path*", permanent: true },
       { source: "/badlands/:path*", destination: "/fight/:path*", permanent: true },

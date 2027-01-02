@@ -1,20 +1,17 @@
 "use client";
 
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { type JSX, useLayoutEffect, useState } from "react";
 import type { Goal } from "@/domain/features/goals/goal.ts";
 import type { InboxItem } from "@/domain/features/inbox/inbox-item.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
-import { NEW_GOAL_PATH } from "@/shared/constants/routes.ts";
 import { Button } from "@/web/base/button.tsx";
-import { buttonAppearance } from "@/web/base/button-appearance.ts";
 import { Card } from "@/web/base/card.tsx";
 import { Notice } from "@/web/base/form-message.tsx";
-import { Icon } from "@/web/base/icon.tsx";
 import { SectionLabel } from "@/web/base/section-label.tsx";
 import { GoalMarks } from "@/web/features/goals/goal-marks.tsx";
 import { GoalTitle } from "@/web/features/goals/goal-title.tsx";
+import { NewGoalDialog } from "@/web/features/goals/new-goal-dialog.tsx";
 import { SuggestedItem } from "@/web/features/goals/suggested-item.tsx";
 
 function GoalCard({
@@ -87,15 +84,10 @@ function GoalCards({
   const others = ordered.filter(({ status }) => status !== "active");
   const shown = showHidden ? [...active, ...others] : active;
   const suggestionOf = new Map(suggestions.map((item) => [item.goal.id, item]));
-  const button = t("newGoal.open");
   return (
     <>
       {shown.length === 0 ? (
-        <Notice>
-          {others.length > 0
-            ? t("goalsPage.allHidden", { show: t("goalsPage.showHidden"), button })
-            : t("goalsPage.none", { button })}
-        </Notice>
+        <Notice>{others.length > 0 ? t("goalsPage.allHidden") : t("goalsPage.none")}</Notice>
       ) : (
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((goal) => (
@@ -106,13 +98,14 @@ function GoalCards({
         </ul>
       )}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link
-          href={NEW_GOAL_PATH}
-          {...buttonAppearance({ variant: "secondary", size: "sm", className: "shrink-0" })}
-        >
-          <Icon name="plus" />
-          {button}
-        </Link>
+        <NewGoalDialog
+          active={active.length}
+          trigger={
+            <Button variant="secondary" size="sm" icon="plus" className="shrink-0">
+              {t("newGoal.open")}
+            </Button>
+          }
+        />
         {others.length > 0 && (
           <Button
             variant="link"

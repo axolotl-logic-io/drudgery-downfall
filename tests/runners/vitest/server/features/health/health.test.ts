@@ -1,9 +1,6 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import {
-  readActivity,
-  readExperience,
-} from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
+import { readActivity } from "#tests/runners/vitest/server/shared/activity-test-kit.ts";
 import {
   gluttonMorning,
   HEALTH_SINCE,
@@ -27,7 +24,6 @@ import { addMember } from "#tests/shared/stored-members-test-kit.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
-import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
 import { MAX_HEALTH } from "@/data/features/health/health.ts";
 import { changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
@@ -63,7 +59,7 @@ describe("a user's health", () => {
     const { owner } = morningGoal;
     const today = "2026-03-10";
     const damaged = MAX_HEALTH - 2 * 2 * GLUTTON.missedRecurring;
-    const { experience } = await readExperience(owner.id);
+    const { gold } = await readActivity(owner.id, NOW);
 
     await markFloss(morningGoal, addDays(today, -1), true);
     await markFloss(morningGoal, addDays(today, -2), true);
@@ -71,9 +67,7 @@ describe("a user's health", () => {
 
     expect(activity.health).toBe(damaged + 2 * GLUTTON.missedRecurring);
     expect(activity.skirmish?.hitPointsLeft).toBe(GLUTTON.hitPoints - 2 * CHECK_OFF_DAMAGE);
-    expect((await readExperience(owner.id)).experience).toBe(
-      experience + 2 * EVENT_KIND_WEIGHTS["checking-off"],
-    );
+    expect(activity.gold).toBeGreaterThanOrEqual(gold + 2);
 
     await markFloss(morningGoal, addDays(today, -2), false);
     activity = await readActivity(owner.id, NOW);
@@ -84,7 +78,7 @@ describe("a user's health", () => {
     activity = await readActivity(owner.id, NOW);
 
     expect(activity.health).toBe(damaged);
-    expect((await readExperience(owner.id)).experience).toBe(experience);
+    expect(activity.gold).toBe(gold);
   });
 
   test("an old day counts in the fight that it is part of, and a day before the fight doesn't", async () => {

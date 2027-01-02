@@ -30,7 +30,7 @@ import { removeFromGoal } from "@/server/features/goals/membership-writes.ts";
 import { goalInvitations } from "@/server/shared/db/tables/goal-members.ts";
 import { SIGN_IN_LINK_MINUTES } from "@/shared/constants/accounts.ts";
 import { INVITATION_LINK_LIFETIME_DAYS } from "@/shared/constants/goals.ts";
-import { HOME_PATH, NEW_GOAL_PATH } from "@/shared/constants/routes.ts";
+import { GOALS_PATH, HOME_PATH } from "@/shared/constants/routes.ts";
 
 const INVITATION = { kind: "invitation" };
 const EXPIRED_INVITATION_PATH = "/login/link?kind=invitation";
@@ -211,7 +211,7 @@ describe("joining a goal from an emailed link", () => {
       field: "name",
     });
 
-    await expectRedirect(() => continueSignInAction(continueForm(token, "Rae")), NEW_GOAL_PATH);
+    await expectRedirect(() => continueSignInAction(continueForm(token, "Rae")), GOALS_PATH);
 
     await expect(currentUser()).resolves.toMatchObject({
       id: invited.id,

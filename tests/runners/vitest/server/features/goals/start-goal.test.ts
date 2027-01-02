@@ -1,4 +1,3 @@
-import { eq } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import { listGoals } from "#tests/runners/vitest/server/shared/goal-list-test-kit.ts";
 import {
@@ -20,8 +19,6 @@ import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { startGoalAction } from "@/actions/features/goals/goal-actions.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
-import { getDb } from "@/server/shared/db/client.ts";
-import { events } from "@/server/shared/db/tables/events.ts";
 import { ACTIVE_GOALS_MAX, GOAL_NAME_MAX } from "@/shared/constants/goals.ts";
 
 const WHY_FIELD_LIMIT = 2000;
@@ -77,31 +74,19 @@ describe("starting a goal", () => {
     ]);
   });
 
-  test("starts with two daily habits, which earn nothing until they're done", async () => {
+  test("starts with no subgoals, and the first one added is number 1", async () => {
     const user = await signedInUser();
 
     const goal = await startedGoal(user, startRequest("Learn Spanish"));
-    const { id } = goal;
-    const { habits } = await startingPassages(user.id, id);
-    const started = await readTasksNow(user.id, id, habits.id);
+    const { habits, tasks } = await startingPassages(user.id, goal.id);
 
-    expect(started).toMatchObject(
-      (["makeProgress", "makeEasier"] as const).map((habit) => ({
-        text: t(`newGoal.habits.${habit}`),
-        recurring: true,
-        cadence: "daily",
-        days: [],
-      })),
-    );
-    await expect(
-      getDb().select({ event: events.event }).from(events).where(eq(events.userId, user.id)),
-    ).resolves.toStrictEqual([]);
+    await expect(readTasksNow(user.id, goal.id, habits.id)).resolves.toStrictEqual([]);
+    await expect(readTasksNow(user.id, goal.id, tasks.id)).resolves.toStrictEqual([]);
 
-    const added = await testData(user).task(goal, "Read aloud", "daily");
+    await testData(user).task(goal, "Read aloud", "daily");
 
-    await expect(readTasksNow(user.id, id, habits.id)).resolves.toMatchObject([
-      ...started.map((habit) => ({ id: habit.id })),
-      { id: added.id },
+    await expect(readTasksNow(user.id, goal.id, habits.id)).resolves.toMatchObject([
+      { text: "Read aloud", taskNumber: 1 },
     ]);
   });
 

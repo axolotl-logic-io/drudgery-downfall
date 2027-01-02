@@ -5,6 +5,9 @@ const POTIONS: readonly Potion[] = [
   { kind: "resurrection", price: 120, restores: 50 },
 ];
 
-const GOLD_DROP: GoldDrop = { oneIn: 3, least: 5, most: 15 };
+const GOLD_DROP: GoldDrop = { least: 1, most: 15 };
 
-export { GOLD_DROP, POTIONS };
+const WORDS_PER_GOLD_DROP = 100;
+const WRITING_GOLD_DROP: GoldDrop = { least: 1, most: 5 };
+
+export { GOLD_DROP, POTIONS, WORDS_PER_GOLD_DROP, WRITING_GOLD_DROP };

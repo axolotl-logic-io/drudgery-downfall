@@ -12,8 +12,8 @@ interface Potion {
 
 type PotionCounts = Readonly<Record<PotionKind, number>>;
 
+/** The gold that one piece of work earns. Every whole number from least to most is equally likely. */
 interface GoldDrop {
-  readonly oneIn: number;
   readonly least: number;
   readonly most: number;
 }

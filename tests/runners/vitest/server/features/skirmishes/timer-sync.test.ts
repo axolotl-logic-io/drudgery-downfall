@@ -9,6 +9,7 @@ import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { testData } from "#tests/shared/test-database/data-test-kit.ts";
 import { startedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
+import { giveLure } from "#tests/shared/test-database/stored-lure-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import {
   startCurrentTimerAction,
@@ -72,6 +73,7 @@ async function fightUnderWay(
 ): Promise<StartedFight> {
   const data = testData(host);
   await data.task(await data.goal(), "Stretch");
+  await giveLure(host.id, GNOME.id);
   const started = await startSkirmish(host.id, { monster: GNOME.id, timer });
   requireTestCondition(started.kind === "saved", "The fight did not start");
   const [fight] = await getDb()
@@ -101,6 +103,7 @@ describe("the timer of someone who starts a live fight", () => {
     const ownStartMs = Date.now() - MINUTES_UNDER_WAY * MS_PER_MINUTE;
     await startTimer(host.id, OWN, () => ownStartMs);
 
+    await giveLure(host.id, GNOME.id);
     const started = await startSkirmish(host.id, { monster: GNOME.id, timer: FIGHT });
 
     requireTestCondition(started.kind === "saved", "The fight did not start");
@@ -356,6 +359,7 @@ test("a correspondence fight leaves its fighters' timers as they were", async ()
   const timers = await Promise.all([startTimer(host.id, OWN), startTimer(guest.id, OWN)]);
   const data = testData(host);
   await data.task(await data.goal(), "Stretch");
+  await giveLure(host.id, GNOME.id);
   const started = await startSkirmish(host.id, { monster: GNOME.id, timer: undefined });
   requireTestCondition(started.kind === "saved", "The fight did not start");
 

@@ -9,7 +9,8 @@ import { damageOf } from "@/rules/features/skirmishes/skirmish-state.ts";
 import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
 import type { BattleLogLine, NamedFighter } from "@/shared/features/skirmishes/skirmish-view.ts";
 
-const LOG_LINES = 50;
+/** How many of the last lines to send to someone who doesn't have the lines before them. */
+const RECENT_LINES = 50;
 
 interface FightersHit extends SkirmishHit {
   readonly by: NamedFighter | undefined;
@@ -125,8 +126,23 @@ function battleLog(facts: BattleLogFacts): readonly BattleLogLine[] {
     ...midnightLines(facts),
     ...endLines(facts),
   ];
-  return lines.toSorted((a, b) => a.at - b.at).slice(-LOG_LINES);
+  return lines.toSorted((a, b) => a.at - b.at);
+}
+
+/** The lines from a moment on, or the last few if there is no such moment. */
+function linesSince(log: readonly BattleLogLine[], since?: number): readonly BattleLogLine[] {
+  return since === undefined ? log.slice(-RECENT_LINES) : log.filter(({ at }) => at >= since);
+}
+
+/**
+ * The moment from which to ask for the lines again when someone has the whole log. Newer lines can
+ * still change, such as the damage of one minute. It is the start of a minute, because a line can
+ * get a later moment in its minute.
+ */
+function recentSince(log: readonly BattleLogLine[]): number {
+  const first = log.at(-RECENT_LINES);
+  return first === undefined ? 0 : Math.floor(first.at / MS_PER_MINUTE) * MS_PER_MINUTE;
 }
 
 export type { BattleLogFacts, FightersHit };
-export { battleLog };
+export { battleLog, linesSince, recentSince };

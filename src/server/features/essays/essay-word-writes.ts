@@ -1,5 +1,5 @@
 import { eq, type SQL, type SQLWrapper, sql } from "drizzle-orm";
-import { WORDS_PER_EXPERIENCE } from "@/data/features/experience/experience.ts";
+import { WORDS_PER_GOLD_DROP, WRITING_GOLD_DROP } from "@/data/features/potions/potions.ts";
 import type { NodeId } from "@/domain/features/essays/outline.ts";
 import type { SkirmishId } from "@/domain/features/skirmishes/skirmish.ts";
 import type { EssayWrite } from "@/server/features/essays/essay-scope.ts";
@@ -10,6 +10,7 @@ import {
   WORD_DELTA,
   writingSource,
 } from "@/server/features/essays/word-gains.ts";
+import { droppedGold } from "@/server/features/potions/dropped-gold.ts";
 import { databaseInstant } from "@/server/shared/db/database-clock.ts";
 import { dateInTimeZone } from "@/server/shared/db/goal-today.ts";
 import { essayWordChanges } from "@/server/shared/db/tables/essays.ts";
@@ -39,24 +40,25 @@ function dayProgress(essay: SQL, day: SQL): SQL {
   `;
 }
 
+/** Records an event, with its gold, for each hundred words above the day's highest count. */
 function writingEvents({ address: { essayId, goalId }, user, at }: EssayWrite, delta: number): SQL {
   const instant = databaseInstant(at);
   const day = dateInTimeZone(instant, sql`${users.timeZone}`);
   const progress = dayProgress(sql`${essayId}::uuid`, day);
   return sql`(
     insert into events (
-      user_id, event, goal_id, source, gained_at, recorded_at
+      user_id, event, goal_id, source, gained_at, recorded_at, gold
     )
     select
       ${user}::uuid, 'writing', ${goals.id},
       ${writingSource(sql`${essayId}::text`, sql`${day}::text`, sql`hundred`)},
-      ${instant}, ${instant}
+      ${instant}, ${instant}, ${droppedGold(WRITING_GOLD_DROP)}
     from ${goals}
     inner join ${users} on ${eq(users.id, goals.userId)}
     cross join lateral (${progress}) as progress
     cross join lateral generate_series(
-      progress.high / ${WORDS_PER_EXPERIENCE}::int + 1,
-      (progress.total + ${delta}::int) / ${WORDS_PER_EXPERIENCE}::int
+      progress.high / ${WORDS_PER_GOLD_DROP}::int + 1,
+      (progress.total + ${delta}::int) / ${WORDS_PER_GOLD_DROP}::int
     ) as hundred
     where ${eq(goals.id, goalId)}
   )`;

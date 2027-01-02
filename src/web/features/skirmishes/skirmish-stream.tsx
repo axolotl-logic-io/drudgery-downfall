@@ -39,7 +39,7 @@ function StreamTimer({ view }: { readonly view: SkirmishView }): JSX.Element {
         aria-label={t("timer.remainingLabel")}
         className={mergeClasses(
           "min-h-lh font-display text-stream-timer tabular-nums",
-          phase === "break" ? "text-health" : "text-experience",
+          phase === "break" ? "text-health" : "text-gold",
         )}
         role="timer"
       >
@@ -111,7 +111,7 @@ function StreamInvite({
       {isOpen ? (
         <>
           <p>{t("skirmish.stream.joinAt")}</p>
-          <p className="min-h-lh text-stream-link font-bold wrap-anywhere text-experience">
+          <p className="min-h-lh text-stream-link font-bold wrap-anywhere text-gold">
             {url === "" ? `${host}${path}` : url.replace(/^https?:\/\//u, "")}
           </p>
         </>

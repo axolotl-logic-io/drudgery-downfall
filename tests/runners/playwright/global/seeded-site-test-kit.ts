@@ -10,6 +10,7 @@ import {
 import { daysFromNow } from "#tests/shared/test-database/days-from-now-test-kit.ts";
 import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
+import { giveLure } from "#tests/shared/test-database/stored-lure-test-kit.ts";
 import { seedSkirmish } from "#tests/shared/test-database/stored-skirmish-test-kit.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
@@ -213,6 +214,7 @@ async function seedResting(size: SiteSize): Promise<User> {
   await saveUserName(resting.id, size.named("Stan", USER_NAME_MAX));
   const { id } = await testData(resting).goal(size.named("Hollow", GOAL_NAME_MAX));
   await fillGoal(resting, id, size);
+  await giveLure(resting.id, GNOME.id);
   await seedFight(resting, GNOME.id, daysFromNow(-2), { fledAt: daysFromNow(-1) });
   return resting;
 }

@@ -1,6 +1,11 @@
 import { describe, expect, test, vi } from "vitest";
 import { SIGNED_IN_USER as MEMBER } from "#tests/runners/vitest/shared/current-user-test-kit.ts";
 import {
+  NOW_START,
+  sampleActivity,
+  sampleFight,
+} from "#tests/runners/vitest/shared/health-test-kit.ts";
+import {
   sampleGoalId,
   sampleNodeId,
   samplePassageId,
@@ -12,6 +17,7 @@ import { t } from "#tests/shared/site-text.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
+import { SKIRMISH_CODE } from "@/domain/features/skirmishes/skirmish.ts";
 import type { GoalSection } from "@/server/features/goals/goal-page-reads.ts";
 import { headerBreadcrumbs, publicBreadcrumbs } from "@/web/features/site/header-breadcrumbs.ts";
 
@@ -92,6 +98,23 @@ const timerReads = vi.hoisted(() => ({
 }));
 vi.mock(import("@/server/features/timer/current-timer-reads.ts"), () => timerReads);
 
+const activityReads = vi.hoisted(() => ({
+  readActivityNow:
+    vi.fn<typeof import("@/server/features/health/health-reads.ts").readActivityNow>(),
+}));
+vi.mock(import("@/server/features/health/health-reads.ts"), () => activityReads);
+
+const CODE = SKIRMISH_CODE.parse("7KQ4MX");
+
+function beInFight(isFighting: boolean): void {
+  const fight = sampleFight(NOW_START);
+  const { skirmish, ...activity } = sampleActivity({ skirmishes: [fight] });
+  activityReads.readActivityNow.mockResolvedValue({
+    ...activity,
+    skirmish: skirmish && { ...skirmish, code: CODE, isFighting },
+  });
+}
+
 function openMornings(section: GoalSection): void {
   reads.readGoalPage.mockResolvedValue({ goal: MORNINGS, section });
 }
@@ -171,6 +194,7 @@ describe("header breadcrumbs", () => {
 
   test("a fight has one trail, whether or not it has started", async () => {
     const fight = { label: t("fights.heading") };
+    beInFight(false);
 
     await expect(
       Promise.all([["fight"], ["s", "7KQ4MX"]].map((path) => trailAt(path))),
@@ -178,11 +202,44 @@ describe("header breadcrumbs", () => {
     await expect(publicBreadcrumbs(t, ["s", "7KQ4MX"])).resolves.toStrictEqual([fight]);
   });
 
-  test("the steps to a new fight sit under Fight", async () => {
+  test.each([
+    { at: "Badlands during a fight", path: ["fight"], isFighting: true, hasOwnPanel: true },
+    { at: "Badlands after a fight", path: ["fight"], isFighting: false, hasOwnPanel: false },
+    { at: "the fight's own address", path: ["s", CODE], isFighting: true, hasOwnPanel: true },
+    { at: "another fight", path: ["s", "7KQ4MY"], isFighting: true, hasOwnPanel: false },
+  ])("$at has a panel of its own: $hasOwnPanel", async ({ path, isFighting, hasOwnPanel }) => {
+    beInFight(isFighting);
+
+    await expect(headerBreadcrumbs(MEMBER, path)).resolves.toMatchObject({ hasOwnPanel });
+  });
+
+  test("no other page asks about the fight", async () => {
+    beInFight(true);
+
+    await expect(headerBreadcrumbs(MEMBER, ["store"])).resolves.toMatchObject({
+      hasOwnPanel: false,
+    });
+    await headerBreadcrumbs(MEMBER, ["fight", "live"]);
+    expect(activityReads.readActivityNow).not.toHaveBeenCalled();
+  });
+
+  test("Monitor has its own trail, and no page below it", async () => {
+    await expect(trailAt(["monitor"])).resolves.toStrictEqual([{ label: t("monitor.heading") }]);
+    await expect(trailAt(["monitor", "x"])).resolves.toStrictEqual([]);
+  });
+
+  test("the steps to a new fight sit under Badlands", async () => {
     const fight = { label: t("fights.heading"), href: "/fight" };
     const live = { label: t("fights.modes.live.name") };
 
-    await expect(trailAt(["fight", "live"])).resolves.toStrictEqual([fight, live]);
+    await expect(trailAt(["fight", "live"])).resolves.toStrictEqual([
+      fight,
+      { ...live, isWide: false },
+    ]);
+    await expect(trailAt(["fight", "correspondence"])).resolves.toStrictEqual([
+      fight,
+      { label: t("fights.modes.correspondence.name"), isWide: true },
+    ]);
     await expect(trailAt(["fight", "live", "gnome"])).resolves.toStrictEqual([
       fight,
       { ...live, href: "/fight/live" },
@@ -202,14 +259,6 @@ describe("header breadcrumbs", () => {
         [["goals"], ["goals", "x"], [], ["settings"]].map((path) => publicBreadcrumbs(t, path)),
       ),
     ).resolves.toStrictEqual([[], [], [], []]);
-    expect(reads.readGoalPage).not.toHaveBeenCalled();
-  });
-
-  test("a new goal's page comes under Goals", async () => {
-    await expect(trailAt(["goals", "new"])).resolves.toStrictEqual([
-      GOALS,
-      { label: t("newGoal.title") },
-    ]);
     expect(reads.readGoalPage).not.toHaveBeenCalled();
   });
 

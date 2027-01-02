@@ -78,7 +78,7 @@ const INTERACTIONS: readonly Interaction[] = [
     clickFor(timerPanel.trigger(page), page.getByRole(...named("dialog", t("timer.panelLabel")))),
   ),
   onSample("open the form for a new task", HOME_PATH, (page) =>
-    clickFor(page.getByRole(...named("button", t("home.addTask"))).first(), quickAdd.dialog(page)),
+    clickFor(page.getByRole(...named("button", t("home.addTask"))), quickAdd.dialog(page)),
   ),
   onSample("go from Home to Goals", HOME_PATH, async (page) => {
     const panel = await sitePanel.open(page);

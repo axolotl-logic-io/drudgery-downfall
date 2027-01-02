@@ -8,8 +8,6 @@ import { pageMetadata } from "@/i18n/page-metadata.ts";
 import { currentUser } from "@/server/features/accounts/current-user.ts";
 import { signInPath } from "@/server/features/accounts/local-path.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
-import { readHome } from "@/server/features/home/home-reads.ts";
-import { readSkirmishPins } from "@/server/features/pins/widget-pin-reads.ts";
 import {
   isInFight,
   readSkirmish,
@@ -74,16 +72,7 @@ async function UserSkirmish({
     return <MissingSkirmish />;
   }
   if (isInFight(skirmish)) {
-    const [home, pins] = await Promise.all([readHome(user.id), readSkirmishPins(user.id)]);
-    return (
-      <OwnFight
-        activity={activity}
-        home={home}
-        pins={pins}
-        skirmish={skirmish}
-        timeZone={user.timeZone}
-      />
-    );
+    return <OwnFight activity={activity} skirmish={skirmish} timeZone={user.timeZone} />;
   }
   const { view, viewer } = skirmish;
   if (view.outcome === undefined && viewer.standing === "stranger") {

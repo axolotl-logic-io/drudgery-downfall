@@ -46,16 +46,11 @@ const ACTION_NAMES = [
   "skirmish.open",
   "skirmish.close",
   "skirmish.remove-fighter",
-  "skirmish.pin",
-  "skirmish.unpin",
-  "skirmish.move-pin",
+  "lure.buy",
   "potion.buy",
   "potion.use",
   "timer.start",
   "timer.stop",
-  "home.pin",
-  "home.unpin",
-  "home.move-pin",
   "feedback.send",
   "cli.approve",
   "cli.approve-device",
@@ -92,6 +87,14 @@ const ACTION_NAMES = [
   "tally.set-day",
   // Rows from before the review of goals was removed hold this one.
   "goal.review",
+  // Rows from before pins on Home were removed hold these three.
+  "home.pin",
+  "home.unpin",
+  "home.move-pin",
+  // Rows from before pins on the fight page were removed hold these three.
+  "skirmish.pin",
+  "skirmish.unpin",
+  "skirmish.move-pin",
 ] as const;
 
 // Only the browser sees these, so it reports them itself.

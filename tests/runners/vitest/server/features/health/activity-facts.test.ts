@@ -1,9 +1,6 @@
 import { eq, sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
-import {
-  readActivity,
-  readExperience,
-} from "#tests/runners/vitest/server/shared/experience-test-kit.ts";
+import { countOf, readActivity } from "#tests/runners/vitest/server/shared/activity-test-kit.ts";
 import {
   fixedMorning,
   gluttonMorning,
@@ -56,27 +53,25 @@ describe("the facts of a user's activity", () => {
     },
   );
 
-  test("another member's check-off saves the day but gives the user no experience", async () => {
+  test("another member's check-off saves the day but gives the user no gold", async () => {
     const { owner, goal, stretch } = await fixedMorning();
     const member = await testUser();
     await addMember(owner, goal.id, member);
     await seedFight(owner, GLUTTON.id, HEALTH_SINCE);
-    const { experience: before } = await readExperience(owner.id);
-    const theirsBefore = await readExperience(member.id);
+    const { gold: before } = await readActivity(owner.id, NOW);
+    const theirsBefore = await countOf(member.id, "checking-off");
     await checkOffAt(
       member,
       goal,
       { id: stretch.id, number: stretch.taskNumber ?? 0 },
       { at: new Date("2026-03-09T08:00:00Z"), timeZone: "UTC" },
     );
-    const { health, experience } = await readActivity(owner.id, NOW);
+    const { health, gold } = await readActivity(owner.id, NOW);
 
     expect(health).toBe(MAX_HEALTH - (2 * TASKS - 1) * GLUTTON.missedRecurring);
-    expect(experience.experience).toBe(before);
-    expect(experience.counts["checking-off"]).toBe(0);
-    expect((await readExperience(member.id)).counts["checking-off"]).toBe(
-      theirsBefore.counts["checking-off"] + 1,
-    );
+    expect(gold).toBe(before);
+    expect(await countOf(owner.id, "checking-off")).toBe(0);
+    expect(await countOf(member.id, "checking-off")).toBe(theirsBefore + 1);
   });
 
   test("times cut to milliseconds keep a fight started as health began", async () => {

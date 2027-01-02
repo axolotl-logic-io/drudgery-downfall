@@ -1,3 +1,3 @@
-const SOUND_KINDS = ["timer", "experience"] as const;
+const SOUND_KINDS = ["timer", "gold"] as const;
 
 export { SOUND_KINDS };

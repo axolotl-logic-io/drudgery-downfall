@@ -12,7 +12,7 @@ import type {
 } from "@/domain/features/quick-add/quick-add.ts";
 import type { ActionResult } from "@/domain/shared/action-result.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
-import { NEW_GOAL_PATH } from "@/shared/constants/routes.ts";
+import { GOALS_PATH } from "@/shared/constants/routes.ts";
 import { reportAsyncEventFailure } from "@/web/base/async-event.ts";
 import { Button } from "@/web/base/button.tsx";
 import type { TextVariant } from "@/web/base/button-appearance.ts";
@@ -172,13 +172,13 @@ function QuickAdd({
       <FormDialog {...frame}>
         {state.kind === "ready" && (
           <Notice>
-            {t("quickAdd.noGoals", {
-              page: t("goalsPage.name"),
-              button: t("newGoal.open"),
-            })}{" "}
-            <Link href={NEW_GOAL_PATH} onClick={closeDialog}>
-              {t("quickAdd.noGoalsLink", { page: t("goalsPage.name") })}
-            </Link>
+            {t.rich("quickAdd.noGoals", {
+              goals: (chunks) => (
+                <Link href={GOALS_PATH} onClick={closeDialog}>
+                  {chunks}
+                </Link>
+              ),
+            })}
           </Notice>
         )}
       </FormDialog>

@@ -29,11 +29,17 @@ function TrailBand({ items }: { readonly items: readonly Breadcrumb[] }): JSX.El
   }
   return (
     <div
-      className="group/trail ms-trail-start me-(--trail-end) flex min-w-0 flex-1 items-center gap-1.5 max-sm:data-[has-details=true]:flex-wrap max-trail-compact:ms-trail-compact-inset motion-safe:trail-shell-slide:transition-trail-panels lg:trail-site-docked:ms-trail-docked-start"
+      className="group/trail ms-trail-start me-(--trail-end) flex min-w-0 flex-1 items-center gap-1.5 max-sm:data-[has-details=true]:flex-wrap max-trail-compact:ms-trail-compact-inset"
       data-has-details={hasDetails}
     >
       {parents.length > 0 && (
-        <nav aria-label={t("site.breadcrumbs")} className="shrink-1000000 text-sm text-muted">
+        <nav
+          aria-label={t("site.breadcrumbs")}
+          className={mergeClasses(
+            "shrink-1000000 text-sm text-muted",
+            current.isWide === true && "max-small-phone:hidden",
+          )}
+        >
           <ol className="grid auto-cols-breadcrumbs grid-flow-col items-baseline gap-1.5">
             {parents.map((parent) => (
               <li

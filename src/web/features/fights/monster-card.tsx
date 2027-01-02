@@ -1,10 +1,13 @@
 import { useTranslations } from "next-intl";
 import type { JSX, ReactNode } from "react";
 import type { BestiaryRow } from "@/domain/features/fights/bestiary.ts";
+import type { Monster } from "@/domain/features/fights/monsters.ts";
 import type { FightMode } from "@/shared/constants/fights.ts";
+import { lurePath } from "@/shared/features/lures/lure-path.ts";
 import { Card, CardBody } from "@/web/base/card.tsx";
 import { Icon } from "@/web/base/icon.tsx";
 import { mergeClasses } from "@/web/base/merge-classes.ts";
+import { TextLink } from "@/web/base/typography.tsx";
 import {
   FIGHT_HEADING_CLASSES,
   FIGHT_LABEL_CLASSES,
@@ -31,9 +34,7 @@ function MonsterCard({
   return (
     <li className="@container min-w-0">
       <Card as="div" className={CARD_LAYOUT}>
-        <FightPortrait monster={monster} variant="sheet">
-          {action}
-        </FightPortrait>
+        <FightPortrait monster={monster}>{action}</FightPortrait>
         <CardBody className="flex flex-col">
           <div className="flex flex-wrap items-center justify-between gap-x-2">
             <h3 className={FIGHT_HEADING_CLASSES}>{monster.name}</h3>
@@ -41,7 +42,6 @@ function MonsterCard({
               {t("fights.slain", { count: slayings })}
             </p>
           </div>
-          <p className={FIGHT_LABEL_CLASSES}>{t("health.circle", { circle: monster.circle })}</p>
           <FightStatSheet hitPoints={true} mode={mode} monster={monster} />
           {note !== undefined && <p className="mt-auto pt-3 text-sm text-muted">{note}</p>}
         </CardBody>
@@ -50,7 +50,8 @@ function MonsterCard({
   );
 }
 
-function LockedCard({ circle }: { readonly circle: number }): JSX.Element {
+/** A monster whose lure the reader hasn't bought, with the way to it in the Store. */
+function LockedCard({ monster }: { readonly monster: Monster }): JSX.Element {
   const t = useTranslations();
   return (
     <li className="@container min-w-0">
@@ -65,10 +66,15 @@ function LockedCard({ circle }: { readonly circle: number }): JSX.Element {
           <Icon line="glyph" name="lock" size="panel" />
         </div>
         <CardBody className="flex flex-col">
-          <h3 className={mergeClasses(FIGHT_HEADING_CLASSES, "text-muted")}>
-            {t("fights.locked")}
-          </h3>
-          <p className={FIGHT_LABEL_CLASSES}>{t("health.circle", { circle })}</p>
+          <h3 className={mergeClasses(FIGHT_HEADING_CLASSES, "text-muted")}>{monster.name}</h3>
+          <p className={FIGHT_LABEL_CLASSES}>{t("fights.locked")}</p>
+          <p>
+            {t.rich("fights.unlock", {
+              gold: monster.lurePrice,
+              lure: t("store.lureNamed", { monster: monster.name }),
+              link: (text) => <TextLink href={lurePath(monster.id)}>{text}</TextLink>,
+            })}
+          </p>
         </CardBody>
       </Card>
     </li>

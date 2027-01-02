@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { test } from "#tests/runners/playwright/shared/fixtures.ts";
 import { logIn } from "#tests/runners/playwright/shared/log-in-test-kit.ts";
+import { fightPanel } from "#tests/runners/playwright/shared/parts/fight-panel/playwright.ts";
 import { sitePanel } from "#tests/runners/playwright/shared/parts/site-panel/playwright.ts";
 import { timerPanel } from "#tests/runners/playwright/shared/parts/timer-panel/playwright.ts";
 import { click, press, revisit } from "#tests/runners/playwright/shared/stable/playwright.ts";
@@ -9,7 +10,7 @@ import { GNOME } from "#tests/shared/fight-view-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { seedFight } from "#tests/shared/test-database/stored-fight-test-kit.ts";
-import { EVENT_KIND_WEIGHTS } from "@/data/features/experience/experience.ts";
+import { giveLure } from "#tests/shared/test-database/stored-lure-test-kit.ts";
 import { checkOffDamage } from "@/rules/features/fights/monsters.ts";
 import { startSkirmish } from "@/server/features/skirmishes/skirmish-writes.ts";
 import { FIGHT_MODES } from "@/shared/constants/fights.ts";
@@ -48,8 +49,7 @@ async function startOwnTimer(page: Page): Promise<void> {
   await expect(panel).toBeHidden();
 }
 
-async function expectFightTimer(page: Page): Promise<void> {
-  const panel = await timerPanel.open(page);
+async function expectFightTimer(panel: Locator): Promise<void> {
   await expect(panel.getByText(nextBreak(SKIRMISH_DURATIONS.breakMinutes))).toBeVisible();
   await expect(panel.getByText(t("timer.followsFight"))).toBeVisible();
   await expect(panel.getByRole(...named("button", t("timer.stop")))).toHaveCount(0);
@@ -61,6 +61,7 @@ test.describe("the site's timer", () => {
     page,
     testData,
   }) => {
+    await giveLure(account.id, GNOME.id);
     await testData.task(await testData.goal(), "Water the plants");
     await logIn(page, account, startFightPath("live", GNOME.id));
     await startOwnTimer(page);
@@ -68,7 +69,10 @@ test.describe("the site's timer", () => {
     await click(page.getByRole(...named("button", t("skirmish.start"))));
 
     await expect(hitPoints(page)).toBeVisible();
-    await expectFightTimer(page);
+    await expect(timerPanel.trigger(page)).toHaveCount(0);
+    const panel = await fightPanel.open(page);
+    await fightPanel.show(panel, "timer");
+    await expectFightTimer(panel);
   });
 
   test("switches to a live fight's when someone joins it", async ({
@@ -77,6 +81,7 @@ test.describe("the site's timer", () => {
     page,
     testData,
   }) => {
+    await giveLure(account.id, GNOME.id);
     await testData.task(await testData.goal(), "Water the plants");
     const started = await startSkirmish(account.id, {
       monster: GNOME.id,
@@ -89,17 +94,18 @@ test.describe("the site's timer", () => {
     await click(page.getByRole(...named("button", t("skirmish.join"))));
 
     await expect(page.getByRole(...named("button", t("fights.flee")))).toBeVisible();
-    await expectFightTimer(page);
+    await expectFightTimer(await timerPanel.open(page));
   });
 });
 
-test.describe("the Fight page", () => {
+test.describe("the Badlands page", () => {
   for (const mode of FIGHT_MODES) {
     test(`a ${mode} fight takes the place of the choices until it ends`, async ({
       account,
       page,
       testData,
     }) => {
+      await giveLure(account.id, GNOME.id);
       await testData.task(await testData.goal(), "Water the plants");
       await logIn(page, account, "/fight");
       await expectFightTrail(page);
@@ -122,9 +128,9 @@ test.describe("the Fight page", () => {
       await expect(page.getByRole(...named("button", t("skirmish.start")))).toHaveCount(0);
 
       await sitePanel.goHome(page);
-      const card = page.getByRole(...named("region", GNOME.name));
+      const condition = page.getByRole(...named("region", t("home.widgets.vitals.name")));
       await expect(hitPoints(page)).toHaveAttribute("value", String(GNOME.hitPoints));
-      await click(card.getByRole(...named("link", t("skirmish.return"))));
+      await click(condition.getByRole(...named("link", t("fights.current"))));
       await expectFightTrail(page);
       await expect(hitPoints(page)).toHaveAttribute("value", String(GNOME.hitPoints));
 
@@ -150,19 +156,15 @@ test.describe("the Fight page", () => {
 
     await expectFightTrail(page);
     const ending = page.getByRole(...named("region", t("skirmish.ended.won")));
-    const { experience, gold } = GNOME.prize;
-    const earned = GNOME.hitPoints * EVENT_KIND_WEIGHTS["checking-off"];
     await expect(ending.getByRole("term")).toHaveText([
       t("skirmish.ended.gold"),
-      t("skirmish.ended.experience"),
       t("skirmish.ended.youDealt"),
       t("skirmish.ended.totalGained"),
     ]);
     await expect(ending.getByRole("definition")).toHaveText([
-      String(gold),
-      String(experience),
-      t("skirmish.ended.damage", { damage: GNOME.hitPoints * checkOffDamage(GNOME, "daily") }),
-      t("skirmish.ended.total", { experience: experience + earned, gold }),
+      String(GNOME.prize),
+      t("skirmish.ended.damage", { damage: GNOME.hitPoints * checkOffDamage(GNOME) }),
+      t("skirmish.ended.total", { gold: GNOME.prize }),
     ]);
     await expect(ending.getByRole("paragraph")).toHaveText([
       t("skirmish.ended.wonText", { monster: GNOME.name }),

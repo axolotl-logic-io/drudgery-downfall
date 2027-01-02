@@ -109,7 +109,6 @@ function missedDamage(
     at: new Date(time),
     skirmishId,
     health: -missedRecurring * length,
-    experience: 0,
   }));
 }
 
@@ -118,7 +117,7 @@ function nightlyAttacks(
   at: Date,
   words: number,
 ): readonly NightlyAttack[] {
-  const attack = { at, skirmishId, monster, experience: 0 };
+  const attack = { at, skirmishId, monster };
   const attacks: NightlyAttack[] = [];
   if (monster.bite > 0) {
     attacks.push({ ...attack, kind: "bite", health: -monster.bite });

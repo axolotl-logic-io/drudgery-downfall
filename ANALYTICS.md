@@ -70,7 +70,6 @@ Repeated essay autosaves share one row with a count.
 - **Essays:** create, change the name, word target, or days, move to another goal, change the outline, save a paragraph, save a note, remove an essay.
 - **Fights:** start, flee, undo fleeing.
 - **Timer:** start, stop.
-- **Home page:** pin, unpin, move a pin.
 - **Browser only:** quick add or another form closed, or its page left, with typed text that nobody saved. The text itself is not recorded. The goal ID is the one in the page's address.
 
 ### Page views

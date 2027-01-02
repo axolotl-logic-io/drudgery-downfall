@@ -37,7 +37,7 @@ function battleLog(props: Partial<ComponentProps<typeof BattleLog>> = {}): JSX.E
   return <BattleLog own={MARLOW.id} timeZone="UTC" view={SKIRMISH_VIEW} {...props} />;
 }
 
-const log = page.getByRole(...named("log", t("skirmish.widgets.log.name")));
+const log = page.getByRole(...named("log", t("skirmish.log.heading")));
 
 function day(name: string): Locator {
   return log.getByRole(...named("list", name));
@@ -48,9 +48,9 @@ function textsOf(rows: Locator): readonly (string | null)[] {
 }
 
 describe("the battle log", () => {
-  test("gives each line its time, and no day while every line is from today", async () => {
+  test("gives each line its time, and has the first one at its end", async () => {
     await render(battleLog());
-    const first = log.getByRole("listitem").first();
+    const first = log.getByRole("listitem").last();
 
     await expect.element(first.getByRole("time")).toHaveTextContent("1:00 PM");
     await expect
@@ -59,21 +59,26 @@ describe("the battle log", () => {
     await expect
       .element(first)
       .toMatchTextContent(t("skirmish.log.began", { monster: SKIRMISH_VIEW.monster.name }));
-    expect(log.getByRole("time").elements()).toHaveLength(SKIRMISH_VIEW.log.length);
+    await expect.element(log.getByRole("listitem")).toHaveLength(SKIRMISH_VIEW.log.length);
   });
 
-  test("puts each line under its day once the log goes back before today", async () => {
+  test("has the newest day at its top, and puts each line under its day", async () => {
     await render(battleLog({ view: CORRESPONDENCE_VIEW }));
 
     await expect
-      .element(day("Thu, Dec 17").getByRole("listitem").first())
+      .element(day("Thu, Dec 17").getByRole("listitem").last())
       .toMatchTextContent("6:12 PM");
     await expect
-      .element(day("Fri, Dec 18").getByRole("listitem").first())
+      .element(day("Fri, Dec 18").getByRole("listitem").last())
       .toMatchTextContent("12:00 AM");
     await expect
-      .element(day("Sat, Dec 19").getByRole("listitem").last())
+      .element(day("Sat, Dec 19").getByRole("listitem").first())
       .toMatchTextContent("9:47 AM");
+    expect(textsOf(log.getByRole("heading"))).toStrictEqual([
+      "Sat, Dec 19",
+      "Fri, Dec 18",
+      "Thu, Dec 17",
+    ]);
   });
 
   test("names the day of a log that is all from yesterday", async () => {
@@ -88,7 +93,7 @@ describe("the battle log", () => {
     await render(battleLog({ timeZone: "America/New_York", view: CORRESPONDENCE_VIEW }));
 
     await expect
-      .element(day("Fri, Dec 18").getByRole("listitem").last())
+      .element(day("Fri, Dec 18").getByRole("listitem").first())
       .toMatchTextContent("7:00 PM");
   });
 
@@ -120,17 +125,10 @@ describe("the battle log", () => {
     expect(consoleError).not.toHaveBeenCalled();
   });
 
-  test.for(ENDINGS)("ends with how $name ended", async ({ view, ending }) => {
+  test.for(ENDINGS)("has how $name ended at its top", async ({ view, ending }) => {
     await render(battleLog({ view }));
 
-    await expect.element(log.getByRole("listitem").last()).toMatchTextContent(ending);
-  });
-
-  test("opens on its newest line", async () => {
-    await render(battleLog({ view: CORRESPONDENCE_VIEW }));
-
-    await expect.element(log.getByRole("listitem").last()).toBeInViewport({ ratio: 1 });
-    await expect.element(log.getByRole("listitem").first()).not.toBeInViewport();
+    await expect.element(log.getByRole("listitem").first()).toMatchTextContent(ending);
   });
 
   test("is upright when it is empty", async () => {

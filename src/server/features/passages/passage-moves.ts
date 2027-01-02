@@ -1,6 +1,6 @@
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import type { GoalId, UserId } from "@/domain/shared/ids.ts";
-import { openGoal } from "@/server/features/experience/check-off-parts.ts";
+import { openGoal } from "@/server/features/passages/check-off-parts.ts";
 import { saveEndedFights } from "@/server/features/skirmishes/ended-stays.ts";
 import { unsavedFighters } from "@/server/shared/db/account-write-lock.ts";
 import type { Transaction } from "@/server/shared/db/client.ts";

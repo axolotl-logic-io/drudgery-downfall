@@ -23,12 +23,12 @@ const COMPANION = { joinedAt: SINCE, leftAt: null };
 
 describe("damage to a monster", () => {
   test.for([
-    { monster: GNOME, oneOff: 2, recurring: 2, words: 0 },
-    { monster: GLUTTON, oneOff: 0, recurring: 2, words: 0 },
-    { monster: TROGLODYTE, oneOff: 0, recurring: 0, words: 2.4 },
-  ])("depends on what hurts $monster.name", ({ monster, oneOff, recurring, words }) => {
-    expect(checkOffDamage(monster, undefined)).toBe(oneOff);
-    expect(checkOffDamage(monster, "daily")).toBe(recurring);
+    { monster: GNOME, checkOff: 2, words: 0 },
+    { monster: GLUTTON, checkOff: 2, words: 0 },
+    { monster: sampleMonster("ifrit"), checkOff: 2, words: 0 },
+    { monster: TROGLODYTE, checkOff: 0, words: 2.4 },
+  ])("depends on what hurts $monster.name", ({ monster, checkOff, words }) => {
+    expect(checkOffDamage(monster)).toBe(checkOff);
     expect(wordDamage(monster, SAMPLE_WORDS)).toBeCloseTo(words);
   });
 
@@ -47,15 +47,15 @@ describe("damage to a monster", () => {
       monster: GNOME,
       isFighting: false,
       hitPointsLeft: 0,
-      result: { outcome: "slaying", experience: GNOME.prize.experience, health: 0 },
+      result: { outcome: "slaying", health: 0 },
     });
-    expect(slain.experience.experience).toBe(GNOME.prize.experience);
+    expect(slain.gold).toBe(GNOME.prize);
     expect(spared.skirmish).toMatchObject({
       isFighting: true,
       hitPointsLeft: 2,
       result: undefined,
     });
-    expect(spared.experience.counts.slaying).toBe(0);
+    expect(spared.gold).toBe(0);
   });
 
   test("leaves hits after its death out of the saved result", () => {
@@ -179,7 +179,7 @@ describe("a live monster", () => {
   });
 });
 
-test("a one-off check-off adds experience with no fight to hit in", () => {
+test("a one-off check-off shows in the log with no fight to hit in", () => {
   const { entries } = sampleReplay({
     tasks: [daily(BANK, { cadence: undefined, done: true })],
     events: [event("checking-off", "2026-11-28T09:00:00Z", { taskKey: BANK })],

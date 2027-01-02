@@ -189,7 +189,7 @@ describe("a finished fight", () => {
     const missed = await readActivityNow(owner.id);
 
     expect(missed.skirmish?.hitPointsLeft).toBe(GNOME.hitPoints);
-    expect(missed.experience.counts.slaying).toBe(1);
+    expect(missed.feedback.slain).toMatchObject([{ count: 1 }]);
     expect(missed.feedback.slain).toStrictEqual(hit.feedback.slain);
   });
 

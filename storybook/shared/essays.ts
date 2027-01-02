@@ -196,8 +196,8 @@ const EXPORT: EssayExport = {
   ],
 };
 
-function essaySection(shown: EssayShown): GoalPageSection {
-  return { kind: "essay", passage: CHAPTER_TWO, tools: TOOLS, notes: NOTES, shown };
+function essaySection(shown: EssayShown, notes: readonly EssayNote[] = NOTES): GoalPageSection {
+  return { kind: "essay", passage: CHAPTER_TWO, tools: TOOLS, notes, shown };
 }
 
 const OUTLINE_SECTION = essaySection({ kind: "outline", outline: OUTLINE });

@@ -26,7 +26,7 @@ async function readFightChoices(): Promise<FightChoicesView> {
   const { bestiary, fightWork } = activity;
   return {
     monsters: bestiary.filter(({ locked }) => !locked),
-    lockedCircles: bestiary.filter(({ locked }) => locked).map(({ monster }) => monster.circle),
+    locked: bestiary.filter(({ locked }) => locked).map(({ monster }) => monster),
     work: fightWork,
     obstacle: fightObstacle(activity),
   };

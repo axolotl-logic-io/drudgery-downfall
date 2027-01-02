@@ -37,7 +37,7 @@ function SkirmishMonsterStats({ mode, monster }: StartSkirmishProps): JSX.Elemen
     [t("fights.hitPointsLabel"), [formatCount(monster.hitPoints)]],
     [t("fights.weakAgainstLabel"), [t(`fights.weaknesses.${monster.weakness}`)]],
     [t("fights.attackLabel"), attackRules(t, monster, mode)],
-    [t("fights.prizeLabel"), [t("fights.prizeEach", { ...monster.prize })]],
+    [t("fights.prizeLabel"), [t("fights.prizeEach", { gold: monster.prize })]],
   ] as const;
   return (
     <dl className="grid grid-cols-fight-stats gap-x-3.5 gap-y-0.5">

@@ -46,7 +46,6 @@ type SkirmishOutcome = z.infer<typeof SKIRMISH_OUTCOME>;
 const STAY_RESULT = z.object({
   outcome: SKIRMISH_OUTCOME,
   endedAt: z.iso.datetime().transform((value) => new Date(value)),
-  experience: z.number(),
   health: z.number(),
   damage: z.number(),
   healthAfter: z.number(),

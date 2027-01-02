@@ -32,6 +32,7 @@ function EssayPage({
     folded,
     toggle,
     busy,
+    announcement,
     submit,
     mode,
     open,
@@ -74,14 +75,7 @@ function EssayPage({
           {t("essay.outline")}
         </Heading>
         <div className="border-t border-line-soft">
-          {nodes.length === 0 && (
-            <PassageEmpty>
-              {t("essay.empty", {
-                paragraph: t("essay.paragraph"),
-                section: t("essay.section"),
-              })}
-            </PassageEmpty>
-          )}
+          {nodes.length === 0 && <PassageEmpty>{t("essay.empty")}</PassageEmpty>}
           <ReorderableList
             ref={listRef}
             label={t("essay.outline")}
@@ -104,6 +98,9 @@ function EssayPage({
               />
             ))}
           </ReorderableList>
+          <span className="sr-only" aria-live="polite">
+            {announcement}
+          </span>
         </div>
       </div>
       <OutlineDock

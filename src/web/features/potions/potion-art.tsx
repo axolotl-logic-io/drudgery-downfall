@@ -36,7 +36,7 @@ function ResurrectionBottle(): JSX.Element {
         strokeWidth="5"
       />
       <path
-        className="fill-experience"
+        className="fill-gold"
         d="M31 70c10-7 19 5 29 0s19-6 29 0v45a4 4 0 0 1-4 4H35a4 4 0 0 1-4-4Z"
       />
       <path className="fill-line" d="M51 8h18v11H51Z" />

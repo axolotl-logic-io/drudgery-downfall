@@ -96,7 +96,7 @@ function SuggestedItem({
     if (habit.taskNumber !== null) {
       onChange();
       reportAsyncEventFailure(
-        mark({ goalId: goal.id, number: habit.taskNumber, date, done }, date, () => {
+        mark({ goalId: goal.id, number: habit.taskNumber, date, done }, () => {
           show({ kind: "mark", date, done });
         }),
       );

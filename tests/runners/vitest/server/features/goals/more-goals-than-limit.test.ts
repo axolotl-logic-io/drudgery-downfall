@@ -9,15 +9,13 @@ import { t } from "#tests/shared/site-text.ts";
 import { testUser } from "#tests/shared/test-database/user-test-kit.ts";
 import { changeGoalAction } from "@/actions/features/goals/change-goal-action.ts";
 import { changeGoalStatusAction } from "@/actions/features/goals/goal-actions.ts";
-import { changeHomePinAction } from "@/actions/features/home/home-pin-actions.ts";
-import NewGoalRoute from "@/app/goals/new/page.tsx";
 import GoalsPage from "@/app/goals/page.tsx";
 import HomeRoute from "@/app/page.tsx";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
-import { readActiveGoalCount } from "@/server/features/goals/active-goal-reads.ts";
 import { getGoal } from "@/server/features/goals/goal-reads.ts";
 import { changeGoalStatus } from "@/server/features/goals/goal-writes.ts";
+import { readGoalsPage } from "@/server/features/goals/goals-page-reads.ts";
 import { readHome } from "@/server/features/home/home-reads.ts";
 import { ACTIVE_GOALS_MAX } from "@/shared/constants/goals.ts";
 import { goalRoute } from "@/web/features/goals/goal-route.tsx";
@@ -35,7 +33,6 @@ vi.mock(import("next/navigation"), async (importOriginal) => {
 });
 
 const OVER_LIMIT = ACTIVE_GOALS_MAX + 1;
-const LIMITED = t("goalStatus.limited", { max: ACTIVE_GOALS_MAX });
 
 interface OverLimit {
   readonly user: User;
@@ -56,7 +53,6 @@ async function overLimit(): Promise<OverLimit> {
 describe("someone with more active goals than the limit", () => {
   test("sees every goal on Home and Goals, and opens one", async () => {
     const { user, all, goal } = await overLimit();
-    await changeHomePinAction({ kind: "pin", id: "inbox", pinned: true });
     const home = siteHtml(await HomeRoute());
     const { goals, moveGoals } = await readHome(user.id);
     const goalsPage = siteHtml(await GoalsPage());
@@ -68,14 +64,6 @@ describe("someone with more active goals than the limit", () => {
     expect(goals).toHaveLength(OVER_LIMIT);
     expect(moveGoals).toHaveLength(OVER_LIMIT);
     expect(siteHtml(await goalRoute({ goalId: goal.id, query: {} }))).toContain(MOTIVATION);
-  });
-
-  test("learns on New goal that they have too many to start another", async () => {
-    await overLimit();
-    const html = siteHtml(await NewGoalRoute());
-
-    expect(html).toContain(LIMITED);
-    expect(html).not.toContain(t("newGoal.start"));
   });
 
   test("edits a goal, which stays active", async () => {
@@ -98,7 +86,9 @@ describe("someone with more active goals than the limit", () => {
       await expect(changeGoalStatusAction({ goalId: goal.id, status })).resolves.toStrictEqual({
         kind: "saved",
       });
-      await expect(readActiveGoalCount(user.id)).resolves.toBe(ACTIVE_GOALS_MAX);
+      const { goals } = await readGoalsPage(user.id);
+
+      expect(goals.filter((each) => each.status === "active")).toHaveLength(ACTIVE_GOALS_MAX);
       await expect(changeGoalStatus(user.id, goal.id, "active")).resolves.toStrictEqual({
         kind: "limited",
       });

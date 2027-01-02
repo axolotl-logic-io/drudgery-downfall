@@ -141,8 +141,16 @@ function ParagraphEditor({
     discardAndLeave,
     citationEditor,
   } = useParagraphDraft(address, target, view, show);
-  const { moveRef, openMove, moving, moveBusy, closeMove, restoreMoveFocus, submitMove } =
-    useParagraphMove(address, saving);
+  const {
+    moveRef,
+    openMove,
+    moving,
+    moveBusy,
+    moveAnnouncement,
+    closeMove,
+    restoreMoveFocus,
+    submitMove,
+  } = useParagraphMove(address, saving);
   const busy = saving || moveBusy;
   const { paragraphs, index, current } = view;
   const hydrated = useIsHydrated();
@@ -166,6 +174,9 @@ function ParagraphEditor({
         </Button>
       </div>
       <SectionHeading view={view} busy={busy} moveRef={moveRef} onOpenMove={openMove} />
+      <span className="sr-only" aria-live="polite">
+        {moveAnnouncement}
+      </span>
       <SurroundingParagraphs view={view} busy={busy} onOpen={openParagraph}>
         <div
           className="grid min-w-0 gap-3 lg:[&[data-conflict=true]]:grid-cols-2"
