@@ -101,7 +101,7 @@ The times are for a warm server on the same computer. They can't show how long t
 
 The command runs for five minutes. To choose another time, use `--time-limit`, as in `npx run-bombadil --time-limit 30m`. To watch the browser, add `--headed`. To stop early, press Ctrl+C once, and wait for the command to drop its database.
 
-The command fails if a page answers with an HTTP error, throws an exception, or logs an error. It saves each run in `bombadil-runs/`, which Git ignores, and prints the command that shows the run step by step, with screenshots. It can't repeat a run, because the site's answers arrive at slightly different times and Bombadil then meets different pages. Each minute of a run takes about 40 MB, so delete the runs you no longer need.
+The command fails if a page answers with an HTTP error, throws an exception, or logs an error. It also fails if a page is wider than the window, which it sometimes shrinks to 320 px, or if the loading bar stays on for more than three seconds. A slow computer can cause that last failure. It saves each run in `bombadil-runs/`, which Git ignores, and prints the command that shows the run step by step, with screenshots. It can't repeat a run, because the site's answers arrive at slightly different times and Bombadil then meets different pages. Each minute of a run takes about 40 MB, so delete the runs you no longer need.
 
 `bombadil/specification.ts` says what Bombadil may do and what must always be true. It leaves out the buttons that sign out. Bombadil itself never follows a link to another site. To check a rule of the game, export another property from it.
 
