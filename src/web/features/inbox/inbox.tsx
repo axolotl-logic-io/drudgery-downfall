@@ -5,17 +5,15 @@ import { type ComponentProps, type JSX, useRef, useState } from "react";
 import type { InboxHabit, InboxItem, InboxTask } from "@/domain/features/inbox/inbox-item.ts";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import type { Task, TaskChange } from "@/domain/features/passages/task.ts";
-import { awakeItems, habitsByGoal } from "@/rules/features/inbox/inbox.ts";
+import { awakeItems, itemsByGoal } from "@/rules/features/inbox/inbox.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { Button } from "@/web/base/button.tsx";
 import { EmptyText } from "@/web/base/form-message.tsx";
-import { ReorderableList } from "@/web/base/reorderable-list.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { useSettling } from "@/web/base/use-hydrated.ts";
 import { NoActiveGoals } from "@/web/features/goals/no-active-goals.tsx";
-import { HabitTable } from "@/web/features/inbox/habit-table.tsx";
-import { inboxRow, mainControl } from "@/web/features/inbox/inbox-context.ts";
-import { InboxRow } from "@/web/features/inbox/inbox-row.tsx";
+import { mainControl, snoozeControl } from "@/web/features/inbox/inbox-context.ts";
+import { SuggestionsTable } from "@/web/features/inbox/suggestions-table.tsx";
 import { changeStatus } from "@/web/features/passages/change-status.ts";
 import type { TaskDialogChoice } from "@/web/features/passages/passage-view.ts";
 import { TaskDialogs } from "@/web/features/passages/task-dialogs.tsx";
@@ -74,7 +72,7 @@ function Inbox({
   onSnooze,
   onUnsnoozeAll,
 }: InboxChoices &
-  Pick<ComponentProps<typeof HabitTable>, "onMark"> & {
+  Pick<ComponentProps<typeof SuggestionsTable>, "onMark"> & {
     readonly items: readonly InboxItem[];
     readonly changes: Pick<PassageChangeAction, "run" | "busy">;
     readonly onCheck: (item: InboxTask) => Promise<boolean>;
@@ -83,11 +81,11 @@ function Inbox({
   }): JSX.Element {
   const t = useTranslations();
   const settling = useSettling();
-  const tables = habitsByGoal(awakeItems(items));
-  const others = awakeItems(items).filter((item) => item.kind !== "habit");
+  const goals = itemsByGoal(awakeItems(items));
+  const [firstGoal] = goals;
   const hasGoals = moveGoals.length > 0;
   // In the order that people see them, so the focus moves to a neighbor.
-  const awake = [...tables.flatMap(({ habits }) => habits), ...others];
+  const awake = goals.flatMap((goal) => goal.items);
   const rootRef = useRef<HTMLDivElement>(null);
   const [dialog, setDialog] = useState<InboxDialog | undefined>();
   const focusNext = useNextFocus();
@@ -100,9 +98,7 @@ function Inbox({
       if (next === undefined) {
         return root;
       }
-      return control === "main"
-        ? mainControl(root, next.id)
-        : inboxRow(root, next.id)?.querySelector<HTMLElement>("[data-snooze]");
+      return control === "main" ? mainControl(root, next.id) : snoozeControl(root, next.id);
     });
   }
   function didSave(item: InboxHabit | InboxTask, change: TaskChange): Promise<boolean> {
@@ -134,45 +130,18 @@ function Inbox({
       data-settling={settling}
       tabIndex={-1}
     >
-      {awake.length === 0 && (
+      {firstGoal === undefined ? (
         <EmptyInbox hasGoals={hasGoals} hasSnoozed={items.length > 0} onUnsnoozeAll={unsnoozeAll} />
-      )}
-      {tables.map(({ goal, today, habits }) => (
-        <HabitTable
-          key={goal.id}
-          goal={goal}
-          habits={habits}
-          today={today}
+      ) : (
+        <SuggestionsTable
+          goals={goals}
+          today={firstGoal.today}
           busy={busy}
           onMark={onMark}
           onSave={didSave}
           onOpen={open}
           onSnooze={snooze}
         />
-      ))}
-      {tables.length > 0 && <p className="text-xs text-muted">{t("inbox.habitsKey")}</p>}
-      {others.length > 0 && (
-        <ReorderableList
-          label={t("home.widgets.inbox.name")}
-          className="flex min-w-0 flex-col divide-y divide-line-row"
-        >
-          {others.map((item) => (
-            <InboxRow
-              key={item.id}
-              item={item}
-              busy={busy}
-              onSave={(change: TaskChange): Promise<boolean> =>
-                item.kind === "task" ? didSave(item, change) : Promise.resolve(false)
-              }
-              onOpen={(choice: TaskDialogChoice): void => {
-                if (item.kind === "task") {
-                  open(item, choice);
-                }
-              }}
-              onSnooze={snooze}
-            />
-          ))}
-        </ReorderableList>
       )}
       {dialog !== undefined && (
         <TaskDialogs

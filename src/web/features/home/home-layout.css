@@ -1,0 +1,7 @@
+@theme inline {
+  --container-home-week: 36rem;
+  --container-home-columns: 58rem;
+  --grid-template-columns-suggestions: minmax(0, 1fr) repeat(7, 2.875rem)
+    calc(2 * var(--target-size));
+  --grid-template-columns-suggestions-compact: minmax(0, 1fr) repeat(3, 2.875rem) var(--target-size);
+}

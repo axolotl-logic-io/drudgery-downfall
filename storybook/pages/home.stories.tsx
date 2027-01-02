@@ -23,6 +23,33 @@ export const Default = meta.story({});
 
 export const DuringFight = meta.story({ args: { fight: SKIRMISH_IN_PROGRESS } });
 
+/** The last three days, and Snooze in each item's menu. */
+export const OnPhone = meta.story({
+  args: { fight: SKIRMISH_IN_PROGRESS },
+  globals: { viewport: { value: "phone" } },
+});
+
+/** The heart is empty, and only the potion that fills it again has a button. */
+export const WithoutHealth = meta.story({ args: { activity: { ...ACTIVITY, health: 0 } } });
+
+/** Long names wrap, and leave the days in their columns. */
+export const WithLongNames = meta.story({
+  args: {
+    fight: SKIRMISH_IN_PROGRESS,
+    home: {
+      ...HOME,
+      goals: HOME.goals.map((goal) => ({
+        ...goal,
+        name: `${goal.name}: everything that I want to finish before the summer begins`,
+      })),
+      tasks: HOME.tasks.map((task) => ({
+        ...task,
+        text: `${task.text}, and write down what went well and what I want to change next time`,
+      })),
+    },
+  },
+});
+
 /** The button that brings the snoozed items back shows only here. */
 export const WithSnoozedItems = meta.story({
   args: { home: { ...HOME, snoozes: HOME.tasks.slice(0, 2).map(({ id }) => ({ id })) } },

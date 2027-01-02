@@ -538,7 +538,6 @@
   "inbox": {
     "empty": "You have no suggestions right now.",
     "noGoals": "Suggestions will show subgoals here based on their settings.",
-    "habitsKey": "A number shows how many times you did it that day. Select a day’s square to add or remove one.",
     "snooze": "Snooze until tomorrow",
     "snoozeTask": "Snooze “{text}” until tomorrow",
     "snoozed": "Snoozed “{text}” until tomorrow.",
@@ -697,6 +696,10 @@
     "held": {
       "healing": "Healing potions",
       "resurrection": "Resurrection potions"
+    },
+    "short": {
+      "healing": "Healing",
+      "resurrection": "Resurrection"
     },
     "use": "Drink",
     "useNamed": "Drink a {potion}",
@@ -857,8 +860,8 @@
     "phaseGoal": "{phase, select, break {The {monster} attacks everyone for {attack, number} when the break ends.} other {Complete subgoals to kill the {monster} before the break ends.}}",
     "writeGoal": "Write to kill the {monster} before the break ends.",
     "attackAfterBreak": "The {monster} attacks everyone for {attack, number} after the next break.",
-    "hostedBy": "Hosted by {host}",
-    "youHost": "You are the host",
+    "hostLabel": "Host",
+    "hitPointsOf": "/ {total, number} hit points",
     "invite": "Invite",
     "closeInvite": "Close invite",
     "changeFailed": "The fight couldn’t be changed. Try again.",
@@ -880,7 +883,6 @@
     },
     "workIsLost": "You are dead, so your work doesn’t hurt it.",
     "fighters": "Fighters",
-    "potions": "{total, plural, =0 {You have no potions.} other {You have {healing, plural, one {# healing potion} other {# healing potions}} and {resurrection, plural, one {# resurrection potion} other {# resurrection potions}}.}}",
     "buyPotion": "Buy a potion",
     "you": "You",
     "dead": "Dead",
@@ -918,6 +920,7 @@
     "hostHint": "The fight continues if you close this page.",
     "log": {
       "heading": "Battle log",
+      "round": "Round {round, number}",
       "empty": "Nothing has happened yet.",
       "began": "The fight against the {monster} began.",
       "joined": "{fighter} joined the fight.",

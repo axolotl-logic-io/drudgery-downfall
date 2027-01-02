@@ -10,15 +10,14 @@ import { BattleLog } from "@/web/features/skirmishes/battle-log.tsx";
 import { FightPanel } from "@/web/features/skirmishes/fight-panel.tsx";
 import { Fighters } from "@/web/features/skirmishes/fighters.tsx";
 import { HostControls } from "@/web/features/skirmishes/host-controls.tsx";
-import { SkirmishBand } from "@/web/features/skirmishes/skirmish-band.tsx";
-import { SkirmishMonster } from "@/web/features/skirmishes/skirmish-monster.tsx";
+import { SkirmishSummary } from "@/web/features/skirmishes/skirmish-summary.tsx";
 import { useOwnSkirmish } from "@/web/features/skirmishes/use-live-skirmish.ts";
 import { PanelTimer } from "@/web/features/timer/panel-timer.tsx";
 
 /**
- * The fight that the user is in. The band has the time left, who hosts, and the ways in and out.
- * Below it are the monster, the fighters and what has happened. The side panel has the timer, and
- * the host's controls for a host.
+ * The fight that the user is in. A framed panel has the time left, the monster, and the ways in and
+ * out. Beside it are the fighters and what has happened, or below it on a narrow page. The side
+ * panel has the timer, and the host's controls for a host.
  */
 function OwnFight({
   skirmish: { view: initial, viewer },
@@ -38,12 +37,17 @@ function OwnFight({
       timer={<PanelTimer />}
     >
       <PageWorkspace>
-        <SkirmishBand isDead={isDead} view={view} viewer={viewer} />
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-9">
-          <SkirmishMonster isDead={isDead} view={view} />
-          <Fighters own={own} potions={potions} view={view} />
-          <BattleLog own={own} timeZone={timeZone} view={view} />
-          <MonsterArtCredit />
+        <div className="@container">
+          <div className="flex flex-col gap-8 @fight-columns:flex-row @fight-columns:items-start @fight-columns:gap-12">
+            <SkirmishSummary isDead={isDead} view={view} viewer={viewer} />
+            <div className="flex min-w-0 flex-1 flex-col gap-8">
+              <div className="grid gap-8 @fight-lists:grid-cols-2 @fight-lists:gap-10">
+                <Fighters own={own} potions={potions} view={view} />
+                <BattleLog own={own} timeZone={timeZone} view={view} />
+              </div>
+              <MonsterArtCredit />
+            </div>
+          </div>
         </div>
       </PageWorkspace>
     </FightPanel>

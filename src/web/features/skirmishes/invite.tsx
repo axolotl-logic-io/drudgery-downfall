@@ -82,7 +82,7 @@ function InviteDialog({ code }: { readonly code: SkirmishCode }): JSX.Element {
       closeLabel={t("skirmish.closeInvite")}
       title={t("skirmish.invite")}
       trigger={
-        <Button variant="secondary">
+        <Button>
           <Icon name="invite-person" />
           {t("skirmish.invite")}
         </Button>
