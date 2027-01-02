@@ -16,8 +16,9 @@ import { PanelTimer } from "@/web/features/timer/panel-timer.tsx";
 
 /**
  * The fight that the user is in. A framed panel has the time left, the monster, and the ways in and
- * out. Beside it are the fighters and what has happened, or below it on a narrow page. The side
- * panel has the timer, and the host's controls for a host.
+ * out. Beside it are the fighters, with what has happened under them. On a narrower page, both lists
+ * are below the panel, side by side if they fit. The side panel has the timer, and the host's
+ * controls for a host.
  */
 function OwnFight({
   skirmish: { view: initial, viewer },
@@ -41,7 +42,7 @@ function OwnFight({
           <div className="flex flex-col gap-8 @fight-columns:flex-row @fight-columns:items-start @fight-columns:gap-12">
             <SkirmishSummary isDead={isDead} view={view} viewer={viewer} />
             <div className="flex min-w-0 flex-1 flex-col gap-8">
-              <div className="grid gap-8 @fight-lists:grid-cols-2 @fight-lists:gap-10">
+              <div className="grid gap-8 @fight-lists:@max-fight-columns:grid-cols-2 @fight-lists:@max-fight-columns:gap-10">
                 <Fighters own={own} potions={potions} view={view} />
                 <BattleLog own={own} timeZone={timeZone} view={view} />
               </div>
