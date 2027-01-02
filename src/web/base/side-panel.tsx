@@ -4,8 +4,9 @@ import {
   type JSX,
   type KeyboardEvent,
   type ReactNode,
-  type RefObject,
   type SyntheticEvent,
+  useEffect,
+  useEffectEvent,
   useId,
   useLayoutEffect,
   useRef,
@@ -20,6 +21,7 @@ import { useSettling } from "@/web/base/use-hydrated.ts";
 
 type IconName = Parameters<typeof Icon>[0]["name"];
 
+const DIALOG_IN_FRONT = "[data-surface=dialog][data-open]";
 const PANEL_CONTROLS = "button, a[href], input, select, textarea, [tabindex]";
 
 function containDrawerFocus(event: KeyboardEvent<HTMLDialogElement>): void {
@@ -61,7 +63,6 @@ function containDrawerFocus(event: KeyboardEvent<HTMLDialogElement>): void {
 function SidePanel({
   children,
   className,
-  dialogRef,
   trigger: { className: triggerClassName, host: triggerHost, icon: tabIcon },
   side,
   labels: { panel: label, expand: openLabel, collapse: closeLabel },
@@ -71,7 +72,6 @@ function SidePanel({
 }: {
   readonly children: ReactNode;
   readonly className: string;
-  readonly dialogRef: RefObject<HTMLDialogElement | null>;
   readonly trigger: {
     readonly className?: string;
     readonly host?: HTMLElement | null;
@@ -90,6 +90,7 @@ function SidePanel({
   const settling = useSettling();
   const panelId = useId();
   const closedBy: "any" | "closerequest" = wide ? "closerequest" : "any";
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const focusOnChangeRef = useRef<"trigger" | "close" | undefined>(undefined);
@@ -102,7 +103,7 @@ function SidePanel({
       activeRef.current = false;
       dialog?.close();
     };
-  }, [dialogRef]);
+  }, []);
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -141,7 +142,37 @@ function SidePanel({
       closeRef.current?.focus({ preventScroll: true });
     }
     focusOnChangeRef.current = undefined;
-  }, [dialogRef, open, wide]);
+  }, [open, wide]);
+
+  // The browser does this for the modal drawer of a narrow screen.
+  const closeFromBeside = useEffectEvent(({ target }: PointerEvent | FocusEvent): void => {
+    const dialog = dialogRef.current;
+    if (
+      dialog === null ||
+      !(target instanceof Node) ||
+      dialog.contains(target) ||
+      document.querySelector(DIALOG_IN_FRONT) !== null
+    ) {
+      return;
+    }
+    slideFromNow(dialog);
+    onOpenChange(false);
+  });
+  useEffect((): (() => void) | undefined => {
+    if (!(open && wide)) {
+      return undefined;
+    }
+    function leave(event: PointerEvent | FocusEvent): void {
+      closeFromBeside(event);
+    }
+    const listening = new AbortController();
+    const options = { capture: true, signal: listening.signal } as const;
+    document.addEventListener("pointerdown", leave, options);
+    document.addEventListener("focusin", leave, options);
+    return (): void => {
+      listening.abort();
+    };
+  }, [open, wide]);
 
   function expand(): void {
     triggerRef.current?.focus({ preventScroll: true });

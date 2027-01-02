@@ -108,12 +108,11 @@ test.describe("essays", () => {
     await revisit(page, "back");
     await expect(leave).toBeVisible();
     await click(leave.getByRole(...named("button", t("essay.discard"))));
+    await essayPanel.open(page);
     await expect(panel.getByText(t("essay.words", { count: 11 }))).toBeVisible();
 
     await click(page.getByRole(...named("link", "The levees held overnight.")));
     await fillEditable(field, "");
-    // The open panel lies over the Save button.
-    await essayPanel.close(page);
     await click(save);
     await expect(rows.getByText(t("essay.paragraphs", { count: 1 }))).toBeVisible();
     await essayPanel.open(page);

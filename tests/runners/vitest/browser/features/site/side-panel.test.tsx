@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 import { beforeEach, describe, expect, test } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
+import { renderHook } from "vitest-browser-react";
 import { FOX_GOAL } from "#tests/runners/vitest/browser/shared/goal-samples.ts";
 import { inPageFrame } from "#tests/runners/vitest/browser/shared/page-frame-test-kit.tsx";
 import { essayPanel } from "#tests/runners/vitest/browser/shared/parts/essay-panel/browser.ts";
@@ -13,6 +14,7 @@ import {
   setViewport,
 } from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { samplePassageId } from "#tests/runners/vitest/shared/id-test-kit.ts";
+import { usePathname } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
 import { EssayPanel } from "@/web/features/essays/essay-panel.tsx";
@@ -21,8 +23,12 @@ import { HeaderPanelProvider } from "@/web/features/site/header-panel-control.ts
 import { PageHeader, SiteLinks } from "@/web/features/site/page-header.tsx";
 import { SitePanel } from "@/web/features/site/site-panel.tsx";
 import { TrailBand } from "@/web/features/site/trail-band.tsx";
+import { FightPanel } from "@/web/features/skirmishes/fight-panel.tsx";
+import { PanelTimer } from "@/web/features/timer/panel-timer.tsx";
+import { usePanelOpen } from "@/web/shared/use-panel-open.ts";
 
 const OVERVIEW_TEXT = "Overview";
+const HOST_TEXT = "Host controls";
 const GOLD = 185;
 const SLIDE_ENDS_MS = 300;
 
@@ -70,6 +76,51 @@ function timerFrame(): JSX.Element {
   );
 }
 
+function fightFrame(): JSX.Element {
+  return (
+    <HeaderPanelProvider>
+      <PageHeader
+        gold={GOLD}
+        panel={VISITOR_PANEL}
+        showTimerPanel={false}
+        trail={<TrailBand items={GOAL_TRAIL} />}
+      />
+      {inPageFrame(
+        <FightPanel host={<p>{HOST_TEXT}</p>} timer={<PanelTimer />}>
+          <p>{OVERVIEW_TEXT}</p>
+        </FightPanel>,
+      )}
+    </HeaderPanelProvider>
+  );
+}
+
+const PANELS = [
+  {
+    panel: "site",
+    frame: timerFrame,
+    expand: t("sitePanel.title"),
+    collapse: t("sitePanel.close"),
+  },
+  {
+    panel: "Timer",
+    frame: timerFrame,
+    expand: t("timer.openPanel"),
+    collapse: t("timer.closePanel"),
+  },
+  {
+    panel: "Essay",
+    frame: essayFrame,
+    expand: t("essayPanel.open"),
+    collapse: t("essayPanel.close"),
+  },
+  {
+    panel: "Fight",
+    frame: fightFrame,
+    expand: t("skirmish.panel.open"),
+    collapse: t("skirmish.panel.close"),
+  },
+];
+
 type Place = readonly [left: number, top: number, width: number, height: number];
 
 /** Plain numbers, because any two browser boxes pass as equal in an assertion. */
@@ -110,26 +161,7 @@ describe("a side panel", () => {
       await setViewport(LAPTOP_VIEWPORT);
     });
 
-    test.each([
-      {
-        panel: "site",
-        frame: timerFrame,
-        expand: t("sitePanel.title"),
-        collapse: t("sitePanel.close"),
-      },
-      {
-        panel: "Timer",
-        frame: timerFrame,
-        expand: t("timer.openPanel"),
-        collapse: t("timer.closePanel"),
-      },
-      {
-        panel: "Essay",
-        frame: essayFrame,
-        expand: t("essayPanel.open"),
-        collapse: t("essayPanel.close"),
-      },
-    ])(
+    test.each(PANELS)(
       "the $panel panel slides over the header and the page, which stay where they are",
       async ({ frame, expand, collapse }) => {
         await render(frame());
@@ -159,6 +191,47 @@ describe("a side panel", () => {
         expect(boxOfNow(openButton).left).toBe(home);
       },
     );
+  });
+
+  describe.each(PANELS)("the $panel panel, open on a laptop", ({ frame, expand, collapse }) => {
+    const openButton = page.getByRole(...named("button", expand));
+    const closeButton = page.getByRole(...named("button", collapse));
+
+    beforeEach(async () => {
+      await reduceMotion();
+      await setViewport(LAPTOP_VIEWPORT);
+    });
+
+    test("closes when the user clicks beside it", async () => {
+      await render(frame());
+      await openButton.click();
+
+      await expect.element(closeButton).toHaveFocus();
+
+      await userEvent.click(page.elementLocator(document.documentElement), {
+        force: true,
+        position: { x: LAPTOP_VIEWPORT.width / 2, y: LAPTOP_VIEWPORT.height / 2 },
+      });
+
+      await expect.element(closeButton).not.toBeInTheDocument();
+      await expect.element(openButton).toHaveAttribute("aria-expanded", "false");
+    });
+  });
+
+  test("closes when the address changes, and stays closed on the way back", async () => {
+    const { result, rerender, act } = await renderHook(() => usePanelOpen());
+    await act(() => {
+      result.current[1](true);
+    });
+
+    expect(result.current[0]).toBe(true);
+
+    for (const address of ["/elsewhere", "/"]) {
+      usePathname.mockReturnValue(address);
+      await rerender();
+
+      expect(result.current[0]).toBe(false);
+    }
   });
 
   describe("the Essay panel's drawer on a phone", () => {

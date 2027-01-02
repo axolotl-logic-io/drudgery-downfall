@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type JSX, type ReactNode, useRef, useState } from "react";
+import type { JSX, ReactNode } from "react";
 import type { EssayAddress } from "@/domain/features/essays/essay-address.ts";
 import type { EssayNote } from "@/domain/features/essays/essay-note.ts";
 import type { EssayToolsView } from "@/domain/features/essays/essay-words.ts";
@@ -14,7 +14,7 @@ import { EssayPanelTimeLeft } from "@/web/features/essays/essay-panel-time-left.
 import { EssayTools } from "@/web/features/essays/essay-tools.tsx";
 import { useHeaderPanelHost } from "@/web/features/site/header-panel-context.ts";
 import { PanelTimer } from "@/web/features/timer/panel-timer.tsx";
-import { usePanelLocation } from "@/web/shared/use-panel-location.ts";
+import { usePanelOpen } from "@/web/shared/use-panel-open.ts";
 import { useIsWideScreen } from "@/web/shared/use-wide-screen.ts";
 
 function EssayPanel({
@@ -32,20 +32,7 @@ function EssayPanel({
   const triggerHost = useHeaderPanelHost();
   const settling = useSettling();
   const isWide = useIsWideScreen();
-  const location = usePanelLocation();
-  const [choice, setChoice] = useState<
-    | {
-        readonly location: string;
-        readonly expanded: boolean;
-      }
-    | undefined
-  >(undefined);
-  const open =
-    choice !== undefined && (isWide || choice.location === location) ? choice.expanded : false;
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  function changeOpen(shouldOpen: boolean): void {
-    setChoice({ location, expanded: shouldOpen });
-  }
+  const [open, changeOpen] = usePanelOpen();
   return (
     <div className="essay-panel-layout flex min-w-0 flex-1 flex-col" data-settling={settling}>
       <Stack className="flex-1" gap={6}>
@@ -53,7 +40,6 @@ function EssayPanel({
       </Stack>
       <SidePanel
         className="side-panel-essay side-panel-sidebar"
-        dialogRef={dialogRef}
         trigger={{
           className: "side-panel-sidebar",
           host: triggerHost,
