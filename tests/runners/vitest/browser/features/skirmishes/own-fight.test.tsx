@@ -160,12 +160,13 @@ describe("the width of the page", () => {
     vi.spyOn(Date, "now").mockReturnValue(SKIRMISH_VIEW.readAt);
   });
 
-  test("a wide page has the panel, the fighters and the log side by side", async () => {
+  test("a wide page has the fighters above the log, beside the panel", async () => {
     await setViewport(LAPTOP_VIEWPORT);
     await openFight();
 
     expect((await boxOf(fighters)).left).toBeGreaterThan((await boxOf(panel)).right);
-    expect((await boxOf(log)).left).toBeGreaterThan((await boxOf(fighters)).right);
+    expect((await boxOf(log)).left).toBeGreaterThan((await boxOf(panel)).right);
+    expect((await boxOf(log)).top).toBeGreaterThan((await boxOf(fighters)).bottom);
   });
 
   test("a narrower page has the fighters beside the log, under the panel", async () => {
