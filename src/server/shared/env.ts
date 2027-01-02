@@ -109,8 +109,8 @@ function readLinkOriginSetting(): string {
   return readRequired("APP_ORIGIN");
 }
 
-function isMeasureBuild(): boolean {
-  return readIfSet("DRUDGERY_DOWNFALL_MEASURE_BUILD") === "1";
+function isLocalPreview(): boolean {
+  return readIfSet("DRUDGERY_DOWNFALL_LOCAL_PREVIEW") === "1";
 }
 
 const RUNTIME_VARIABLE = "NEXT_RUNTIME";
@@ -122,7 +122,7 @@ function isNextServer(): boolean {
 export {
   emailFromAddressEnvironment,
   isDevelopmentEnvironment,
-  isMeasureBuild,
+  isLocalPreview,
   isNextServer,
   isVercelDeployment,
   readDatabaseUrl,

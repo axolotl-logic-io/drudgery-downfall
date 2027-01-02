@@ -87,11 +87,7 @@
       "files": { "maxSize": 2097152 }
     },
     {
-      "includes": [
-        "measure/web-vitals/site/**",
-        "scripts/**",
-        "src/server/shared/errors/print-failure.ts"
-      ],
+      "includes": ["preview/**", "scripts/**", "src/server/shared/errors/print-failure.ts"],
       "linter": { "rules": { "suspicious": { "noConsole": "off" } } }
     },
     {

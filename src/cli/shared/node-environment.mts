@@ -8,7 +8,6 @@ const TEXT_SETTINGS = {
   measuredOrigin: "DRUDGERY_DOWNFALL_MEASURE_ORIGIN",
   databaseUrl: "DATABASE_URL",
   emailTransport: "EMAIL_TRANSPORT",
-  nodeExtraCaCerts: "NODE_EXTRA_CA_CERTS",
   opsDir: "DRUDGERY_DOWNFALL_OPS_DIR",
   siteUrl: "DRUDGERY_DOWNFALL_URL",
 } as const;

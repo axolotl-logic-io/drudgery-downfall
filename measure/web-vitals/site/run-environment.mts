@@ -1,5 +1,5 @@
 import process from "node:process";
-import { measureDatabase } from "../../../src/cli/drudgery-db/shared/database-names.mts";
+import { previewDatabase } from "../../../src/cli/drudgery-db/shared/database-names.mts";
 import {
   processSetting,
   updateProcessEnvironment,
@@ -21,7 +21,7 @@ const SESSION_SECRET = "measure-only-session-secret-not-for-any-real-site";
 function runEnvironment(root: string, runId: string = crypto.randomUUID()): RunEnvironment {
   return {
     APP_ORIGIN: "http://localhost:3494",
-    DATABASE_URL: measureDatabase(root).url,
+    DATABASE_URL: previewDatabase(root).url,
     EMAIL_TRANSPORT: "outbox",
     EMAIL_OUTBOX_DIR: `measure-output/${runId}/outbox`,
     SESSION_SECRET,
@@ -49,12 +49,4 @@ function measuredOrigin(): string | undefined {
   return origin;
 }
 
-function siteCertificatePath(): string {
-  const certificatePath = processSetting("nodeExtraCaCerts");
-  if (certificatePath === undefined) {
-    throw new Error("The run needs the site's certificate");
-  }
-  return certificatePath;
-}
-
-export { applyRunEnvironment, currentRunId, measuredOrigin, siteCertificatePath };
+export { applyRunEnvironment, currentRunId, measuredOrigin };

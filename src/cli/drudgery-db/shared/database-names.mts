@@ -3,10 +3,10 @@ import { createHash } from "node:crypto";
 import { realpathSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
 
-const DATABASE_ROLES = ["dev", "measure"] as const;
+const DATABASE_ROLES = ["dev", "preview"] as const;
 // Older branches still make these, so cleanup has to know them.
-const FORMER_ROLES = ["server", "playwright"] as const;
-const RUN_ROLES = ["measure", ...FORMER_ROLES] as const;
+const FORMER_ROLES = ["server", "playwright", "measure"] as const;
+const RUN_ROLES = ["preview", ...FORMER_ROLES] as const;
 type DatabaseRole = (typeof DATABASE_ROLES)[number];
 type FormerRole = (typeof FORMER_ROLES)[number];
 
@@ -61,9 +61,9 @@ function developmentDatabase(root: string): LocalDatabase {
   return checkoutDatabase("dev", root);
 }
 
-/** The database that `npx measure-web-vitals` makes and drops. */
-function measureDatabase(root: string): LocalDatabase {
-  return checkoutDatabase("measure", root);
+/** The database that a temporary preview makes and drops. */
+function previewDatabase(root: string): LocalDatabase {
+  return checkoutDatabase("preview", root);
 }
 
 function isWorktreeDatabaseName(name: string, checkout: string): boolean {
@@ -86,7 +86,7 @@ export {
   developmentDatabase,
   isLocalDatabaseName,
   isWorktreeDatabaseName,
-  measureDatabase,
+  previewDatabase,
   SERVER_VERSION,
   worktreeDatabaseName,
 };

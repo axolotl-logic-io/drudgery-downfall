@@ -1,14 +1,5 @@
-import {
-  type BrowserContext,
-  test as base,
-  expect,
-  type LaunchOptions,
-  type WorkerInfo,
-} from "@playwright/test";
+import { type BrowserContext, test as base, expect, type WorkerInfo } from "@playwright/test";
 import { eq } from "drizzle-orm";
-import { chromiumCertificateArgument } from "#measure/web-vitals/site/chromium-certificate.ts";
-import { currentRunId } from "#measure/web-vitals/site/run-environment.mts";
-import { runRequestHeaders } from "#measure/web-vitals/site/run-requests.mts";
 import { endRateLimitWindowsFor } from "#samples/rate-limits.ts";
 import { deleteSampleUsers, sampleUser } from "#samples/users.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
@@ -57,10 +48,7 @@ async function useAccount(
 }
 
 function clientHeaders(clientAddress: string): Record<string, string> {
-  return {
-    ...runRequestHeaders(currentRunId()),
-    "x-forwarded-for": clientAddress,
-  };
+  return { "x-forwarded-for": clientAddress };
 }
 
 async function useUniqueClientAddress(
@@ -89,18 +77,7 @@ async function usePageProblems(
   expect(problems, "errors the pages logged or threw").toStrictEqual([]);
 }
 
-async function useBrowserLaunchOptions(
-  { launchOptions }: { launchOptions: LaunchOptions },
-  use: (options: LaunchOptions) => Promise<void>,
-): Promise<void> {
-  await use({
-    ...launchOptions,
-    args: [...(launchOptions.args ?? []), await chromiumCertificateArgument()],
-  });
-}
-
 const test = base.extend<Fixtures & AutoFixtures, WorkerFixtures>({
-  launchOptions: [useBrowserLaunchOptions, { scope: "worker" }],
   pageProblems: [usePageProblems, { auto: true }],
   database: [getDb(), { scope: "worker" }],
   nextClientAddress: [useClientAddresses, { scope: "worker" }],

@@ -5,7 +5,6 @@ import {
   currentRunId,
   measuredOrigin,
 } from "#measure/web-vitals/site/run-environment.mts";
-import { runRequestHeaders } from "#measure/web-vitals/site/run-requests.mts";
 import { EXPECT_TIMEOUT_MS, MEASUREMENT_TIMEOUT_MS } from "#measure/web-vitals/site/timeouts.mts";
 import { emailFromAddressEnvironment, readEmailFromAddress } from "@/server/shared/env.ts";
 
@@ -18,19 +17,21 @@ const root = join(__dirname, "../..");
 
 applyRunEnvironment(root, runId);
 
-const OWN_SERVER_LISTENING =
-  /DRUDGERY_DOWNFALL_MEASURE_ORIGIN=(?<drudgery_downfall_measure_origin>https:\/\/localhost:\d+) NODE_EXTRA_CA_CERTS=(?<node_extra_ca_certs>[^\n]+)\n/u;
+// Playwright puts the named group in the environment.
+const PREVIEW_READY =
+  /Local:\s+(?<drudgery_downfall_measure_origin>http:\/\/localhost:\d+)[\s\S]*Ready in/u;
+
 function measuredWebServer(): NonNullable<PlaywrightTestConfig["webServer"]> {
   const serverEmailEnvironment = emailFromAddressEnvironment(readEmailFromAddress());
   return {
-    command: "bash measure/web-vitals/site/start-site.sh",
+    command: "bash preview/preview.sh --temporary",
     cwd: root,
-    wait: { stdout: OWN_SERVER_LISTENING },
+    wait: { stdout: PREVIEW_READY },
     stdout: "pipe",
     stderr: "pipe",
     reuseExistingServer: false,
     timeout: SERVER_START_TIMEOUT_MS,
-    // Gives the site's script time to drop its database.
+    // Gives the preview time to drop its database.
     gracefulShutdown: { signal: "SIGTERM", timeout: SERVER_STOP_TIMEOUT_MS },
     env: serverEmailEnvironment,
   } as const;
@@ -50,7 +51,6 @@ export default defineConfig({
   expect: { timeout: EXPECT_TIMEOUT_MS },
   use: {
     baseURL: measuredOrigin(),
-    extraHTTPHeaders: runRequestHeaders(runId),
     trace: "off",
   },
   projects: [
