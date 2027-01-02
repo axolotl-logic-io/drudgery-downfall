@@ -1,8 +1,8 @@
 import preview from "#.storybook/preview.tsx";
+import { t } from "#samples/site-text.ts";
 import { HOME } from "#storybook/shared/home-breadcrumb.ts";
 import { sitePage } from "#storybook/shared/site-page.tsx";
 import { GUEST, SKIRMISH_VIEW, WINNER, WON_VIEW } from "#storybook/shared/skirmishes.ts";
-import { t } from "#tests/shared/site-text.ts";
 import { FightChoices } from "@/web/features/fights/fight-choices.tsx";
 
 const meta = preview.meta({

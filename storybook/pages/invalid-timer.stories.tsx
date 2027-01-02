@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview.tsx";
+import { t } from "#samples/site-text.ts";
 import { barePage, signedOutPage } from "#storybook/shared/site-page.tsx";
-import { t } from "#tests/shared/site-text.ts";
 import { InvalidTimerPage } from "@/web/features/timer/invalid-timer-page.tsx";
 
 const meta = preview.meta({

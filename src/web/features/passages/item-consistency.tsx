@@ -45,7 +45,7 @@ function ItemConsistency({
               </li>
             ))}
           </ul>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <div className="w-28">
               <AverageCell item={consistency} />
             </div>

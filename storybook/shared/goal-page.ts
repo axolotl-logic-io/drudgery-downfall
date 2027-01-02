@@ -1,7 +1,7 @@
+import { t } from "#samples/site-text.ts";
 import { HOME } from "#storybook/shared/home-breadcrumb.ts";
 import { THESIS } from "#storybook/shared/passages.ts";
 import { ownPanelPage, sitePage } from "#storybook/shared/site-page.tsx";
-import { t } from "#tests/shared/site-text.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
 import type { Passage } from "@/domain/features/passages/passage.ts";
 import type { Task } from "@/domain/features/passages/task.ts";

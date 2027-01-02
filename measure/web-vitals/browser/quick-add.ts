@@ -1,0 +1,60 @@
+import { type Locator, type Page, test } from "@playwright/test";
+import { t } from "#samples/site-text.ts";
+import type { ListPassageKind } from "@/domain/features/passages/passage.ts";
+import { named } from "./named.ts";
+import { openDialog } from "./open-dialog.ts";
+import { check, click, fill } from "./page-actions.ts";
+import { quickAddCollectionName } from "./quick-add-names.ts";
+import { sitePanel } from "./site-panel.ts";
+
+function trigger(panel: Locator): Locator {
+  return panel.getByRole(...named("button", t("quickAdd.panelItem")));
+}
+
+function dialog(page: Page): Locator {
+  return page.getByRole(...named("dialog", t("quickAdd.heading")));
+}
+
+function text(panel: Locator): Locator {
+  return panel.getByRole(...named("textbox", t("quickAdd.text")));
+}
+
+function submitButton(panel: Locator): Locator {
+  return panel.getByRole(...named("button", t("quickAdd.save")));
+}
+
+function collection(panel: Locator, kind: ListPassageKind): Locator {
+  return panel.getByRole(...named("radio", quickAddCollectionName(kind)));
+}
+
+async function open(page: Page): Promise<Locator> {
+  const panel = await sitePanel.open(page);
+  return await openDialog("quickAdd.open", trigger(panel), dialog(page));
+}
+
+async function prepare(panel: Locator, value: string, kind: ListPassageKind): Promise<void> {
+  await test.step("quickAdd.prepare", async () => {
+    await fill(text(panel), value);
+    await click(panel.getByRole(...named("button", t("quickAdd.toGoal"))));
+    await click(panel.getByRole(...named("button", t("quickAdd.toCollection"))));
+    await check(collection(panel, kind));
+  });
+}
+
+async function add(panel: Locator, value: string, kind: ListPassageKind): Promise<void> {
+  await test.step("quickAdd.add", async () => {
+    await prepare(panel, value, kind);
+    await click(submitButton(panel));
+  });
+}
+
+const quickAdd: {
+  readonly add: typeof add;
+  readonly dialog: typeof dialog;
+  readonly open: typeof open;
+  readonly prepare: typeof prepare;
+  readonly submitButton: typeof submitButton;
+  readonly text: typeof text;
+} = { add, dialog, open, prepare, submitButton, text };
+
+export { quickAdd };

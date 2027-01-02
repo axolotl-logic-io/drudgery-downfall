@@ -1,11 +1,11 @@
 import preview from "#.storybook/preview.tsx";
+import { t } from "#samples/site-text.ts";
 import { OUTLINE_SECTION } from "#storybook/shared/essays.ts";
 import { essayPage } from "#storybook/shared/goal-page.ts";
 import { THESIS_GOAL } from "#storybook/shared/goals.ts";
 import { click, opensDialog } from "#storybook/shared/open-dialog.ts";
 import { CHAPTER_TWO } from "#storybook/shared/passages.ts";
 import { OWNER_ID } from "#storybook/shared/people.ts";
-import { t } from "#tests/shared/site-text.ts";
 import { GoalPage } from "@/web/features/goals/goal-page.tsx";
 
 const SECTION_MENU = click("button", t("essay.actions", { node: "Herbarium Labeling Practices" }));

@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview.tsx";
+import { t } from "#samples/site-text.ts";
 import { sitePage } from "#storybook/shared/site-page.tsx";
-import { t } from "#tests/shared/site-text.ts";
 import { SettingsPage } from "@/web/features/accounts/settings-page.tsx";
 import { timeZoneChoices } from "@/web/features/accounts/time-zone.ts";
 

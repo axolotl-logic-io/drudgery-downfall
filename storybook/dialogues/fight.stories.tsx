@@ -1,4 +1,5 @@
 import preview from "#.storybook/preview.tsx";
+import { t } from "#samples/site-text.ts";
 import { ACTIVITY } from "#storybook/shared/home.ts";
 import { HOME } from "#storybook/shared/home-breadcrumb.ts";
 import { click, opensConfirmation, opensDialog } from "#storybook/shared/open-dialog.ts";
@@ -6,7 +7,6 @@ import { ownPanelPage } from "#storybook/shared/site-page.tsx";
 import { GUEST, HOST, MARLOW, SKIRMISH_VIEW } from "#storybook/shared/skirmishes.ts";
 import { stopClock } from "#storybook/shared/timer.ts";
 import { withTimer } from "#storybook/shared/with-timer.tsx";
-import { t } from "#tests/shared/site-text.ts";
 import { OwnFight } from "@/web/features/skirmishes/own-fight.tsx";
 
 const OPEN_PANEL = click("button", t("skirmish.panel.open"));

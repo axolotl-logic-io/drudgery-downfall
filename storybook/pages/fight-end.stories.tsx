@@ -1,4 +1,5 @@
 import preview from "#.storybook/preview.tsx";
+import { t } from "#samples/site-text.ts";
 import { HOME } from "#storybook/shared/home-breadcrumb.ts";
 import { signedOutPage, sitePage } from "#storybook/shared/site-page.tsx";
 import {
@@ -8,7 +9,6 @@ import {
   WINNER,
   WON_VIEW,
 } from "#storybook/shared/skirmishes.ts";
-import { t } from "#tests/shared/site-text.ts";
 import { SkirmishEnd } from "@/web/features/skirmishes/skirmish-end.tsx";
 
 const FIGHT = { label: t("fights.heading") };

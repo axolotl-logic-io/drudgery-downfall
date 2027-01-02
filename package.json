@@ -5,10 +5,9 @@
     "postinstall": "next typegen",
     "dev": "docker compose up --detach --wait --no-recreate && drudgery-db migrate && DATABASE_URL=\"$(drudgery-db url)\" && export DATABASE_URL && exec next dev",
     "build": "next build",
+    "preview": "bash preview/preview.sh",
     "storybook": "storybook dev",
-    "lint": "drudgery-db check && react-doctor --yes --no-score --no-supply-chain --blocking warning && bash lint/licenses.sh && bash lint/shell.sh && bash lint/workflows.sh && biome check --error-on-warnings && next typegen && tsc --noEmit && depcruise --config .dependency-cruiser.mjs src",
-    "pretest": "playwright install chromium",
-    "test": "vitest run --reporter=default"
+    "lint": "drudgery-db check && react-doctor --yes --no-score --no-supply-chain --blocking warning && bash lint/licenses.sh && bash lint/shell.sh && bash lint/workflows.sh && biome check --error-on-warnings && next typegen && tsc --noEmit && depcruise --config .dependency-cruiser.mjs src"
   },
   "workspaces": [
     "tools"
@@ -41,38 +40,30 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@antithesishq/bombadil": "0.9.0",
     "@biomejs/biome": "2.6.11",
-    "@formatjs/icu-messageformat-parser": "^3.5.23",
     "@next/env": "16.5.3",
     "@playwright/test": "^1.66.1",
     "@storybook/addon-a11y": "^11.0.7",
     "@storybook/addon-docs": "^11.0.7",
-    "@storybook/addon-vitest": "^11.0.7",
     "@storybook/nextjs-vite": "^11.0.7",
     "@tailwindcss/turbopack": "4.3.3",
     "@tailwindcss/vite": "4.3.3",
-    "@types/culori": "^4.0.1",
     "@types/node": "^24.19.2",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/yargs": "^17.0.35",
     "@vitejs/plugin-react": "^6.1.2",
-    "@vitest/browser-playwright": "5.1.0",
-    "culori": "^4.0.2",
     "dependency-cruiser": "18.9.1",
     "drizzle-kit": "1.0.0-rc.6",
-    "memfs": "^4.80.0",
     "oxc-transform-react": "^0.152.0",
     "react-doctor": "0.9.23",
     "storybook": "^11.0.7",
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3",
     "vercel": "65.16.0",
-    "vite": "8.3.7",
-    "vitest": "5.1.0",
-    "vitest-browser-react": "^2.3.0",
-    "yaml": "2.9.1"
+    "vite": "8.3.7"
   },
   "overrides": {
     "semver@>=7.0.0 <7.8.6": "7.8.6",

@@ -1,9 +1,9 @@
 import preview from "#.storybook/preview.tsx";
+import { t } from "#samples/site-text.ts";
 import { GOALS, SUGGESTIONS } from "#storybook/shared/goal-cards.ts";
 import { HOME } from "#storybook/shared/home-breadcrumb.ts";
 import { click, opensDialog } from "#storybook/shared/open-dialog.ts";
 import { sitePage } from "#storybook/shared/site-page.tsx";
-import { t } from "#tests/shared/site-text.ts";
 import { ACTIVE_GOALS_MAX } from "@/shared/constants/goals.ts";
 import { GoalsPage } from "@/web/features/goals/goals-page.tsx";
 

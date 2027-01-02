@@ -1,4 +1,5 @@
 import preview from "#.storybook/preview.tsx";
+import { t } from "#samples/site-text.ts";
 import { essaySection, OUTLINE, OUTLINE_SECTION } from "#storybook/shared/essays.ts";
 import { essayPage } from "#storybook/shared/goal-page.ts";
 import { THESIS_GOAL } from "#storybook/shared/goals.ts";
@@ -7,7 +8,6 @@ import { CHAPTER_TWO } from "#storybook/shared/passages.ts";
 import { OWNER_ID } from "#storybook/shared/people.ts";
 import { stopClock, WORKING } from "#storybook/shared/timer.ts";
 import { withTimer } from "#storybook/shared/with-timer.tsx";
-import { t } from "#tests/shared/site-text.ts";
 import { GoalPage } from "@/web/features/goals/goal-page.tsx";
 
 /** The browser keeps the chosen tab, so each story chooses its own. */

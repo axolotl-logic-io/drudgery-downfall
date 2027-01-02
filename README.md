@@ -23,15 +23,27 @@ The site runs at <http://localhost:3000>. To sign in, run `npx drudgery-db sign-
 
 The first link for the developer account makes the account and fills it with sample data. The sample data has five active goals, and one each that is postponed, completed and retired. Each goal has repeatable and one-off subgoals, and a history that ends today. To change the sample data, edit `src/cli/drudgery-db/features/sign-in/sample/sample-goals.ts`. Later links leave the account as it is. To get fresh sample data, run `npx drudgery-db reset`, which erases everything in the checkout's database, then `npx drudgery-db sign-in-link`. To try signing up instead, run `npx drudgery-db sign-in-link EMAIL` with an address that has no account: `EMAIL` is that address.
 
+## Preview the production site
+
+To build the site and serve it as it runs in production, without the development tools, run:
+
+```sh
+npm run preview
+```
+
+It uses the checkout's development database, so `npx drudgery-db sign-in-link` works as it does with `npm run dev`. It serves the site on port 3000. To use another port, set `PORT` for both commands, as in `PORT=3001 npm run preview`. To see a change to the code, stop the preview and run it again.
+
+Everything that checks or measures the running site uses a preview. `npm run preview -- --temporary` is for those programs: it serves an empty database on any free port, and drops the database when it stops. Within a checkout, only one preview can run at a time.
+
 ## Local databases
 
-`compose.yaml` defines one database server, which every checkout shares. `npm run dev` and the tests that need it start it, and it keeps running afterwards. To start it yourself, run `docker compose up -d`. To stop it for every checkout, run `docker compose down`, which keeps the data.
+`compose.yaml` defines one database server, which every checkout shares. `npm run dev`, `npm run preview`, `npx measure-web-vitals`, and `npx run-bombadil` start it, and it keeps running afterwards. To start it yourself, run `docker compose up -d`. To stop it for every checkout, run `docker compose down`, which keeps the data.
 
 Each checkout has its own development database. The main checkout uses `pb_dev`. Every other git worktree starts with an empty one.
 
-`npm run dev` and `npx drudgery-db sign-in-link` migrate the checkout's database first. The database can have a migration that the checkout lacks or has changed, for example after you switch branches. In a worktree, the command then erases the database and migrates it afresh. In the main checkout, the command stops and keeps the data. To erase the data yourself, run `npx drudgery-db reset`.
+`npm run dev`, `npm run preview`, and `npx drudgery-db sign-in-link` migrate the checkout's database first. The database can have a migration that the checkout lacks or has changed, for example after you switch branches. In a worktree, the command then erases the database and migrates it afresh. In the main checkout, the command stops and keeps the data. To erase the data yourself, run `npx drudgery-db reset`.
 
-Each checkout also has its own test databases, so different worktrees can run the same tests at the same time. The server and Playwright tests make their database when they start, and drop it when they end. Within a checkout, only one run of each can go at a time.
+Each checkout also has its own database for temporary previews, which `npx measure-web-vitals` and `npx run-bombadil` use. Different worktrees can therefore run them at the same time.
 
 To list the databases of worktrees that no longer exist, run `npx drudgery-db cleanup`. To drop them, run `npx drudgery-db cleanup --drop`.
 
@@ -39,15 +51,13 @@ To see every database command, such as the one that writes a migration, run `npx
 
 ## Check your work
 
-- `npm run lint` runs every static check. It uses Docker to check the shell scripts and workflows.
-- `npm test` runs every test except the Playwright tests. To run only some, add a path: `npm test -- tests/runners/vitest/node/features/cli`.
-- `npx playwright test` runs the Playwright tests, which build the site. To install their browser first, run `npx playwright install chromium`.
-
-To run one group of tests, name its Vitest project: `node`, `shell`, `server`, `browser*`, or `storybook`. For example, run `npx vitest run --project server`.
+`npm run lint` runs every static check. It uses Docker to check the shell scripts and workflows.
 
 ## Measure the web vitals
 
-Web vitals are measures of how fast a page loads and responds, and of how much it moves while it loads. `npx measure-web-vitals` builds the site and measures every page and the main interactions, on a slowed-down phone and on a desktop computer. It measures each one five times, and prints the medians.
+Web vitals are measures of how fast a page loads and responds, and of how much it moves while it loads. `npx measure-web-vitals` starts a temporary preview and measures every page and the main interactions, on a slowed-down phone and on a desktop computer. It measures each one five times, and prints the medians. To install its browser first, run `npx playwright install chromium`.
+
+The command uses Playwright to open the pages. A slow page never makes it fail, but a page that logs an error does.
 
 To measure only some, name them:
 
@@ -67,7 +77,7 @@ To see whether a change helps, measure before and after it:
 
 The comparison lists a metric as better or worse only when chance hardly explains the difference. That takes at least five runs. To find smaller changes, set a higher `--runs`.
 
-The command saves its results in `web-vitals-runs/`, which Git ignores. Without `--save`, it replaces `last`. It can't run at the same time as `npx playwright test` in the same checkout. Other work on the computer slows the pages down, so leave the computer alone while it measures.
+The command saves its results in `web-vitals-runs/`, which Git ignores. Without `--save`, it replaces `last`. Other work on the computer slows the pages down, so leave the computer alone while it measures.
 
 The times are for a warm server on the same computer. They can't show how long the deployed site takes to start after a quiet period.
 
@@ -85,6 +95,16 @@ The times are for a warm server on the same computer. They can't show how long t
 | Input delay    | Milliseconds of INP before the page starts to respond                    |
 | Done           | Milliseconds from the last click or key until the page stops changing    |
 
+## Look for faults at random
+
+[Bombadil](https://github.com/antithesishq/bombadil) clicks, types and scrolls at random, and checks after each action that nothing broke. `npx run-bombadil` starts a temporary preview, makes an account with sample data, and lets Bombadil use the site signed in to that account. It needs Google Chrome or Chromium. To use another copy of either, set `CHROME` to its program file.
+
+The command runs for five minutes. To choose another time, use `--time-limit`, as in `npx run-bombadil --time-limit 30m`. To watch the browser, add `--headed`. To stop early, press Ctrl+C once, and wait for the command to drop its database.
+
+The command fails if a page answers with an HTTP error, throws an exception, or logs an error. It also fails if a page is wider than the window, which it sometimes shrinks to 320 px, or if the loading bar stays on for more than three seconds. A slow computer can cause that last failure. It saves each run in `bombadil-runs/`, which Git ignores, and prints the command that shows the run step by step, with screenshots. It can't repeat a run, because the site's answers arrive at slightly different times and Bombadil then meets different pages. Each minute of a run takes about 40 MB, so delete the runs you no longer need.
+
+`bombadil/specification.ts` says what Bombadil may do and what must always be true. It leaves out the buttons that sign out. Bombadil itself never follows a link to another site. To check a rule of the game, export another property from it.
+
 ## Review changed stories
 
 To mark stories as needing review, run `npx needs-review NOTE STORY_ID...` in a checkout that has the stories. `NOTE` says what to look at. `STORY_ID` is the end of a story's address in Storybook, such as `pages-home--default`.
@@ -101,7 +121,7 @@ rm -r "$(git rev-parse --git-common-dir)/review-list"
 
 ## Run other commands
 
-The npm scripts are only `dev`, `build`, `storybook`, `lint`, and `test`. `npm run storybook` shows the stories. Run everything else with `npx`, from any folder in the checkout. For example, `npx biome format --write` formats the code.
+The npm scripts are only `dev`, `build`, `preview`, `storybook`, and `lint`. `npm run storybook` shows the stories. Run everything else with `npx`, from any folder in the checkout. For example, `npx biome format --write` formats the code.
 
 `tools/` holds the repository's own programs, such as `drudgery-db`. Most are symbolic links to their code. `npx` runs their current code, so a change to the code needs no install. To add a program, or to use one that somebody else added:
 
@@ -162,28 +182,22 @@ src/
     features/
 
 messages/           the words people read
-scripts/            the servers that the tests use, and small programs
+preview/            npm run preview
+measure/            everything that measures the site or the code
+  web-vitals/       npx measure-web-vitals
+    subjects/       the pages and interactions to measure
+    browser/        helpers that use the pages, and record what the browser reports
+    data/           what the measured accounts hold
+    site/           the settings of the measured site
+  code-report       npx code-report
+bombadil/           npx run-bombadil
+
+samples/            sample data and text, for the stories, the sample account, and the measurements
+scripts/            small programs
 lint/               checks that npm has no package for
-tools/              the commands that npx runs, mostly links to src/cli/
+tools/              the commands that npx runs, mostly links to src/cli/, measure/ and bombadil/
 drizzle/            database migrations
 storybook/          stories of each whole page, for design review
-
-tests/
-  runners/
-    {folder}/       each folder below can have these:
-      features/
-      global/       tests that no feature owns
-      shared/       helpers for these tests
-
-    shell/          shell scripts
-    vitest/node/    plain functions
-    vitest/server/  server code, with a real database
-    vitest/browser/ interaction with components
-    vitest/shared/  helpers for more than one of the three
-    playwright/     what only the built site can show
-    web-vitals/     measurements of the built site, which only measure-web-vitals runs
-    shell/          the shell scripts
-  shared/           helpers for every runner
 ```
 
 ### Write a Server Action
@@ -316,11 +330,4 @@ To add a command, list it in `src/cli/drudgery-ops/features/<feature>/commands.t
 
 To add a text, add a key to the file. Then read it with `useTranslations` in a component or hook, or with `getTranslations` in an async component or a Server Action. The type check in `npm run lint` reports a key that doesn't exist, but it doesn't check the values passed to a message.
 
-A change to the wording never needs a change to a test. Tests and stories that check the site's text read it by its key, with `t` from `tests/shared/site-text.ts`, and never repeat the words. The _Reworded text tests_ workflow rewords every message and then runs all the suites, so a test that repeats the words fails there.
-
-To find such a test on your computer:
-
-1. Commit your changes to `messages/en.json`.
-2. Run `npx reword-messages`.
-3. Run the tests.
-4. Run `git checkout -- messages/en.json` to get the original text back.
+Stories that need the site's text read it by its key, with `t` from `samples/site-text.ts`, and never repeat the words.

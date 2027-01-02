@@ -1,9 +1,9 @@
 import preview from "#.storybook/preview.tsx";
+import { GLUTTON, GNOME, TROGLODYTE } from "#samples/monsters.ts";
+import { t } from "#samples/site-text.ts";
 import { HOME } from "#storybook/shared/home-breadcrumb.ts";
 import { sitePage } from "#storybook/shared/site-page.tsx";
 import { MINOTAUR } from "#storybook/shared/skirmishes.ts";
-import { GLUTTON, GNOME, TROGLODYTE } from "#tests/shared/fight-view-test-kit.ts";
-import { t } from "#tests/shared/site-text.ts";
 import { MONSTERS } from "@/data/features/fights/monsters.ts";
 import type { Monster } from "@/domain/features/fights/monsters.ts";
 import { FIGHT_PATH } from "@/shared/constants/routes.ts";

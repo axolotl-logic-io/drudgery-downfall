@@ -1,4 +1,6 @@
 import preview from "#.storybook/preview.tsx";
+import { sampleMonster } from "#samples/monsters.ts";
+import { t } from "#samples/site-text.ts";
 import { ACTIVITY } from "#storybook/shared/home.ts";
 import { HOME } from "#storybook/shared/home-breadcrumb.ts";
 import { ownPanelPage } from "#storybook/shared/site-page.tsx";
@@ -15,8 +17,6 @@ import {
 } from "#storybook/shared/skirmishes.ts";
 import { stopClock } from "#storybook/shared/timer.ts";
 import { withTimer } from "#storybook/shared/with-timer.tsx";
-import { sampleMonster } from "#tests/shared/fight-view-test-kit.ts";
-import { t } from "#tests/shared/site-text.ts";
 import { FIGHTER_ID } from "@/domain/features/skirmishes/skirmish.ts";
 import type { SkirmishFighter } from "@/shared/features/skirmishes/skirmish-view.ts";
 import { OwnFight } from "@/web/features/skirmishes/own-fight.tsx";

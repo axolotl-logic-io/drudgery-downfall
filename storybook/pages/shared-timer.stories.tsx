@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview.tsx";
+import { t } from "#samples/site-text.ts";
 import { barePage, signedOutPage } from "#storybook/shared/site-page.tsx";
 import { stopClock, TIMER_ACCOUNT, WORKING } from "#storybook/shared/timer.ts";
-import { t } from "#tests/shared/site-text.ts";
 import { SharedTimer } from "@/web/features/timer/shared-timer.tsx";
 
 const TIMER = { label: t("timer.titleOf", { name: "Stan" }) };

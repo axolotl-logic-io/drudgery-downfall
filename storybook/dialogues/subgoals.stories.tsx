@@ -1,10 +1,10 @@
 import preview from "#.storybook/preview.tsx";
+import { t } from "#samples/site-text.ts";
 import { overviewPage } from "#storybook/shared/goal-page.ts";
 import { THESIS_CONTENTS, THESIS_GOAL } from "#storybook/shared/goals.ts";
 import { click, opensDialog } from "#storybook/shared/open-dialog.ts";
 import { HABIT, TASK, THESIS } from "#storybook/shared/passages.ts";
 import { OWNER_ID } from "#storybook/shared/people.ts";
-import { t } from "#tests/shared/site-text.ts";
 import { GoalPage } from "@/web/features/goals/goal-page.tsx";
 
 const TASK_MENU = click("button", t("passages.actions", { text: TASK.text }));

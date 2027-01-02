@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
-import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import { startingPassages } from "#tests/shared/test-database/page-reads-test-kit.ts";
+import { startingPassages } from "#samples/page-reads.ts";
+import { requireCondition } from "#samples/require-condition.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { PassageId } from "@/domain/features/passages/passage.ts";
 import type { TaskChange, TaskId } from "@/domain/features/passages/task.ts";
@@ -53,7 +53,7 @@ async function addItem(
   item: Omit<Extract<TaskChange, { kind: "add" }>, "kind">,
 ): Promise<void> {
   const added = await writePassageContents(owner.id, goalId, passageId, { kind: "add", ...item });
-  requireTestCondition(added.kind === "saved", `“${item.text}” was not saved`);
+  requireCondition(added.kind === "saved", `“${item.text}” was not saved`);
 }
 
 /** Finds an item, and makes it as old as its history. */
@@ -69,7 +69,7 @@ async function storedItem(
     .set({ createdAt })
     .where(and(eq(tasks.passageId, passageId), eq(tasks.text, text)))
     .returning({ id: tasks.id, number: tasks.taskNumber });
-  requireTestCondition(item !== undefined, `“${text}” is in the goal`);
+  requireCondition(item !== undefined, `“${text}” is in the goal`);
   await getDb()
     .update(events)
     .set({ gainedAt: createdAt, recordedAt: createdAt })

@@ -1,9 +1,9 @@
 import preview from "#.storybook/preview.tsx";
+import { t } from "#samples/site-text.ts";
 import { GOALS, NEXT_SUGGESTIONS, SUGGESTIONS } from "#storybook/shared/goal-cards.ts";
 import { INVITATIONS } from "#storybook/shared/goals.ts";
 import { HOME } from "#storybook/shared/home-breadcrumb.ts";
 import { sitePage } from "#storybook/shared/site-page.tsx";
-import { t } from "#tests/shared/site-text.ts";
 import { GoalsPage } from "@/web/features/goals/goals-page.tsx";
 
 const meta = preview.meta({

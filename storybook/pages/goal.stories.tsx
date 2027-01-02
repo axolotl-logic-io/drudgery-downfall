@@ -1,4 +1,5 @@
 import preview from "#.storybook/preview.tsx";
+import { t } from "#samples/site-text.ts";
 import { goalPartPage, overviewPage } from "#storybook/shared/goal-page.ts";
 import {
   JOINED_GOAL,
@@ -9,7 +10,6 @@ import {
 } from "#storybook/shared/goals.ts";
 import { THESIS_HABITS } from "#storybook/shared/habits.ts";
 import { MEMBER_ID, OWNER_ID, SHARED_PEOPLE } from "#storybook/shared/people.ts";
-import { t } from "#tests/shared/site-text.ts";
 import type { Goal } from "@/domain/features/goals/goal.ts";
 import { GoalPage } from "@/web/features/goals/goal-page.tsx";
 

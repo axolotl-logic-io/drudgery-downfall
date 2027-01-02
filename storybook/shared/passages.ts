@@ -1,9 +1,9 @@
-import { samplePassage, sampleTask } from "#tests/shared/passage-test-kit.ts";
 import type { MoveGoal } from "@/domain/features/passages/move-choices.ts";
 import { PASSAGE_ID, type Passage } from "@/domain/features/passages/passage.ts";
 import { TASK_ID, type Task } from "@/domain/features/passages/task.ts";
 import { GOAL_ID } from "@/domain/shared/ids.ts";
 import type { LocalDate } from "@/domain/shared/local-date.ts";
+import { samplePassage, sampleTask } from "./sample-passages.ts";
 
 /** A Saturday. */
 const TODAY: LocalDate = "2026-12-19";

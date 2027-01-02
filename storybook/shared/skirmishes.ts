@@ -1,5 +1,5 @@
+import { sampleMonster } from "#samples/monsters.ts";
 import { NOW, ON_BREAK, WORKING } from "#storybook/shared/timer.ts";
-import { sampleMonster } from "#tests/shared/fight-view-test-kit.ts";
 import type { SkirmishGains } from "@/domain/features/health/health.ts";
 import { FIGHTER_ID, SKIRMISH_CODE, SKIRMISH_ID } from "@/domain/features/skirmishes/skirmish.ts";
 import type { TimerSchedule } from "@/domain/features/timer/schedule.ts";

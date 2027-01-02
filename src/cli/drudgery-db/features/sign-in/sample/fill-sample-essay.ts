@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
-import { requireTestCondition } from "#tests/shared/condition-test-kit.ts";
-import { testEssay } from "#tests/shared/test-database/data-test-kit.ts";
+import { sampleEssay } from "#samples/account-data.ts";
+import { requireCondition } from "#samples/require-condition.ts";
 import type { User } from "@/domain/features/accounts/user.ts";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import { addEssayNote } from "@/server/features/essays/essay-note-writes.ts";
@@ -25,7 +25,7 @@ async function fillSampleEssay(
   goalId: GoalId,
   { name, days, wordGoal, pace, notes, sections }: SampleEssay,
 ): Promise<void> {
-  const address = await testEssay(owner.id, goalId, name, days);
+  const address = await sampleEssay(owner.id, goalId, name, days);
   await changeEssay(owner.id, address, { name, wordGoal });
   const count = sections.reduce((sum, { paragraphs }) => sum + paragraphs.length, 0);
   const moments = pastDays(clock, {
@@ -49,17 +49,17 @@ async function fillSampleEssay(
       .select({ id: outlineNodes.id })
       .from(outlineNodes)
       .where(and(eq(outlineNodes.essayId, address.essayId), eq(outlineNodes.name, section)));
-    requireTestCondition(node !== undefined, "The section was not saved");
+    requireCondition(node !== undefined, "The section was not saved");
     await Array.fromAsync(paragraphs, async (text) => {
       const at = moments.next().value;
-      requireTestCondition(at !== undefined, "The paragraph has no writing day");
+      requireCondition(at !== undefined, "The paragraph has no writing day");
       const saved = await saveParagraph(
         owner.id,
         address,
         { place: { kind: "inside", id: node.id }, text },
         at,
       );
-      requireTestCondition(saved.kind === "saved", "The paragraph was not saved");
+      requireCondition(saved.kind === "saved", "The paragraph was not saved");
     });
   });
   await Array.fromAsync(notes, (note) => addEssayNote(owner.id, address, note));
