@@ -1,5 +1,6 @@
 import preview from "#.storybook/preview.tsx";
 import { t } from "#samples/site-text.ts";
+import { HOME } from "#storybook/shared/home-breadcrumb.ts";
 import { sitePage } from "#storybook/shared/site-page.tsx";
 import { MINOTAUR } from "#storybook/shared/skirmishes.ts";
 import { FIGHT_PATH } from "@/shared/constants/routes.ts";
@@ -10,6 +11,7 @@ const VIEW = { obstacle: undefined, work: { checkOffs: 8, words: 420 } };
 
 function startPage(mode: "live" | "correspondence"): ReturnType<typeof sitePage> {
   return sitePage(
+    HOME,
     { label: t("fights.heading"), href: FIGHT_PATH },
     { label: t(`fights.modes.${mode}.name`), href: fightModePath(mode) },
     { label: t("skirmish.startHeading") },

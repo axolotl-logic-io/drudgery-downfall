@@ -1,4 +1,5 @@
 import { t } from "#samples/site-text.ts";
+import { HOME } from "#storybook/shared/home-breadcrumb.ts";
 import { THESIS } from "#storybook/shared/passages.ts";
 import { ownPanelPage, sitePage } from "#storybook/shared/site-page.tsx";
 import type { Goal } from "@/domain/features/goals/goal.ts";
@@ -16,12 +17,12 @@ const GOALS: Breadcrumb = { label: t("goalsPage.name"), href: GOALS_PATH };
 const GOAL: Breadcrumb = { label: THESIS.name, href: goalPath(THESIS.id) };
 
 function overviewPage(goal: Goal): Decorator {
-  return sitePage(GOALS, goalOverviewBreadcrumb(goal));
+  return sitePage(HOME, GOALS, goalOverviewBreadcrumb(goal));
 }
 
 /** The page of a part of the goal, such as an essay or its members. */
 function goalPartPage(label: string): Decorator {
-  return sitePage(GOALS, GOAL, { label });
+  return sitePage(HOME, GOALS, GOAL, { label });
 }
 
 function passagePage(passage: Passage): Decorator {
@@ -37,8 +38,14 @@ function itemPage(item: Task): Decorator {
 function essayPage(essay: Passage, below?: string): Decorator {
   const label = passageName(t, essay);
   return below === undefined
-    ? ownPanelPage(GOALS, GOAL, { label })
-    : ownPanelPage(GOALS, GOAL, { label, href: goalPath(THESIS.id, essay.id) }, { label: below });
+    ? ownPanelPage(HOME, GOALS, GOAL, { label })
+    : ownPanelPage(
+        HOME,
+        GOALS,
+        GOAL,
+        { label, href: goalPath(THESIS.id, essay.id) },
+        { label: below },
+      );
 }
 
 export { essayPage, GOAL, GOALS, goalPartPage, itemPage, overviewPage, passagePage };

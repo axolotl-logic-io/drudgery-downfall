@@ -1,6 +1,7 @@
 import preview from "#.storybook/preview.tsx";
 import { GLUTTON, GNOME, TROGLODYTE } from "#samples/monsters.ts";
 import { t } from "#samples/site-text.ts";
+import { HOME } from "#storybook/shared/home-breadcrumb.ts";
 import { sitePage } from "#storybook/shared/site-page.tsx";
 import { MINOTAUR } from "#storybook/shared/skirmishes.ts";
 import { MONSTERS } from "@/data/features/fights/monsters.ts";
@@ -25,6 +26,7 @@ const VIEW: FightChoicesView = {
 
 function modePage(mode: "live" | "correspondence"): ReturnType<typeof sitePage> {
   return sitePage(
+    HOME,
     { label: t("fights.heading"), href: FIGHT_PATH },
     { label: t(`fights.modes.${mode}.name`), isWide: mode === "correspondence" },
   );
