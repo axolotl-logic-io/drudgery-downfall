@@ -2,12 +2,13 @@
 
 import { Tabs } from "@base-ui/react/tabs";
 import { useTranslations } from "next-intl";
-import { type JSX, type ReactNode, useRef, useState } from "react";
+import { type JSX, type ReactNode, useState } from "react";
 import { z } from "zod";
 import { SidePanel } from "@/web/base/side-panel.tsx";
 import { Stack } from "@/web/base/stack.tsx";
 import { Tab, TabList } from "@/web/base/tabs.tsx";
 import { useHeaderPanelHost } from "@/web/features/site/header-panel-context.ts";
+import { usePanelOpen } from "@/web/shared/use-panel-open.ts";
 import { useIsWideScreen } from "@/web/shared/use-wide-screen.ts";
 
 const FIGHT_PANEL_TAB = z.enum(["host", "timer"]);
@@ -74,8 +75,7 @@ function FightPanel({
   const isGuest = host === undefined;
   const triggerHost = useHeaderPanelHost();
   const isWide = useIsWideScreen();
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const [open, setOpen] = useState(false);
+  const [open, changeOpen] = usePanelOpen();
   const [tab, setTab] = useState<FightPanelTab>("host");
 
   return (
@@ -85,7 +85,6 @@ function FightPanel({
       </Stack>
       <SidePanel
         className="side-panel-essay side-panel-sidebar"
-        dialogRef={dialogRef}
         labels={
           isGuest
             ? {
@@ -99,7 +98,7 @@ function FightPanel({
                 collapse: t("skirmish.panel.close"),
               }
         }
-        onOpenChange={setOpen}
+        onOpenChange={changeOpen}
         open={open}
         side="right"
         trigger={{

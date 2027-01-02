@@ -18,6 +18,7 @@
 
 @import "../web/base/field.css";
 @import "../web/features/goals/goal-layout.css" layer(theme);
+@import "../web/features/home/home-layout.css" layer(theme);
 @import "../web/features/potions/store-layout.css" layer(theme);
 @import "../web/features/streaks/consistency-table.css" layer(theme);
 @import "../web/features/streaks/streak-table.css" layer(theme);

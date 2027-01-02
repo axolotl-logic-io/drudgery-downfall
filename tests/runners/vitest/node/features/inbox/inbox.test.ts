@@ -17,9 +17,9 @@ import type { HomeTask } from "@/domain/features/home/home-items.ts";
 import type { InboxItem } from "@/domain/features/inbox/inbox-item.ts";
 import {
   awakeItems,
-  habitsByGoal,
   inboxItems,
   inKeptOrder,
+  itemsByGoal,
   withInboxChange,
 } from "@/rules/features/inbox/inbox.ts";
 
@@ -75,8 +75,8 @@ function names(home: Partial<HomeSample>): readonly string[] {
 }
 
 describe("what the Inbox lists", () => {
-  test("habits, then tasks and essays, from every goal", () => {
-    expect(names(HOME)).toStrictEqual(["Write", "Walk", "Renew passport", "Rivers"]);
+  test("each goal's habits, then its tasks and essays", () => {
+    expect(names(HOME)).toStrictEqual(["Write", "Rivers", "Walk", "Renew passport"]);
   });
 
   test("in a goal, the habits that someone usually does first come first", () => {
@@ -93,7 +93,7 @@ describe("what the Inbox lists", () => {
     ).toStrictEqual(["Read", "Write"]);
   });
 
-  test("the habits stay with their goal, even when another goal's are for today", () => {
+  test("the items stay with their goal, even when another goal's are for today", () => {
     const read = habit("Read");
 
     expect(
@@ -103,7 +103,7 @@ describe("what the Inbox lists", () => {
         records: [sampleRecord(WRITE.id, "x")],
         usualPlaces: [{ id: WALK.id, earliness: 1 }],
       }),
-    ).toStrictEqual(["Read", "Write", "Walk", "Renew passport", "Rivers"]);
+    ).toStrictEqual(["Read", "Write", "Rivers", "Walk", "Renew passport"]);
   });
 
   test("a habit has its last seven days", () => {
@@ -123,15 +123,15 @@ describe("what the Inbox lists", () => {
     });
   });
 
-  test("the habits are in a group for each goal, with its date today", () => {
+  test("the items are in a group for each goal, with its date today", () => {
     const tokyo = { ...LIFE, today: "2026-12-24" };
-    const groups = habitsByGoal(inboxItems({ ...HOME, goals: [THESIS, tokyo] }));
+    const groups = itemsByGoal(inboxItems({ ...HOME, goals: [THESIS, tokyo] }));
 
     expect(
-      groups.map(({ goal, today, habits }) => [goal.name, today, habits.map(nameOf)]),
+      groups.map(({ goal, today, items }) => [goal.name, today, items.map(nameOf)]),
     ).toStrictEqual([
-      ["Thesis", TODAY, ["Write"]],
-      ["Life", "2026-12-24", ["Walk"]],
+      ["Thesis", TODAY, ["Write", "Rivers"]],
+      ["Life", "2026-12-24", ["Walk", "Renew passport"]],
     ]);
   });
 });
@@ -284,7 +284,7 @@ describe("changes in the Inbox", () => {
   test("a task that is done leaves", () => {
     const left = withInboxChange(items, { kind: "check", id: PASSPORT.id });
 
-    expect(left.map(nameOf)).toStrictEqual(["Write", "Walk", "Rivers"]);
+    expect(left.map(nameOf)).toStrictEqual(["Write", "Rivers", "Walk"]);
   });
 
   test("a habit stays in its place with its new count when its aim is met", () => {
@@ -296,12 +296,12 @@ describe("changes in the Inbox", () => {
     expect(withInboxChange(once, { ...mark, done: false })).toStrictEqual(items);
   });
 
-  test("the habits can keep an earlier order, with new ones last", () => {
+  test("the habits of each goal can keep an earlier order, with new ones last", () => {
     const kept = inKeptOrder(
       inboxItems({ ...HOME, tasks: [PASSPORT, habit("Read"), WRITE, WALK] }),
       [WALK.id, WRITE.id],
     );
 
-    expect(kept.map(nameOf)).toStrictEqual(["Walk", "Write", "Read", "Renew passport", "Rivers"]);
+    expect(kept.map(nameOf)).toStrictEqual(["Write", "Read", "Rivers", "Walk", "Renew passport"]);
   });
 });

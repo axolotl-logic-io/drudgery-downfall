@@ -19,7 +19,7 @@ function DayHeading({
     <th
       className={mergeClasses(
         DAY_COLUMN,
-        "flex flex-col items-center py-1 text-xs leading-tight font-normal text-muted data-[today=true]:font-bold data-[today=true]:text-foreground",
+        "flex flex-col items-center py-1 text-center text-xs leading-tight font-normal wrap-anywhere text-muted data-[today=true]:font-bold data-[today=true]:text-foreground",
       )}
       data-today={isToday}
       scope="col"

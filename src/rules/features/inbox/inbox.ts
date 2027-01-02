@@ -23,8 +23,8 @@ const NO_USUAL_PLACE = -1;
 
 const KIND_ORDER = ["habit", "task", "essay"] as const;
 
-interface GoalHabits extends Pick<InboxHabit, "goal" | "today"> {
-  readonly habits: readonly InboxHabit[];
+interface GoalItems extends Pick<InboxItem, "goal" | "today"> {
+  readonly items: readonly InboxItem[];
 }
 
 interface InboxSource extends HomeItems {
@@ -68,9 +68,9 @@ function isDue(item: InboxItem): boolean {
 }
 
 /**
- * Every habit, and the other items that are for today and aren't done. The habits
- * stay with their goal, where the ones that are due come first. Everything else
- * is in someone's usual order.
+ * Every habit, and the other items that are for today and aren't done. Each goal
+ * has its items together: the habits, where the ones that are due come first, then
+ * the tasks and the essays. Everything else is in someone's usual order.
  */
 function habitsAndDueItems({
   goals,
@@ -85,11 +85,14 @@ function habitsAndDueItems({
   const earliness = new Map<ItemId, number>(
     usualPlaces.map((place) => [place.id, place.earliness]),
   );
-  const goalOrder = new Map(goals.map(({ id }, place) => [id, place]));
-  function habitPlace({ kind, goal }: InboxItem): number {
-    return kind === "habit" ? (goalOrder.get(goal.id) ?? goals.length) : 0;
+  function inUsualOrder(one: InboxItem, other: InboxItem): number {
+    return (
+      KIND_ORDER.indexOf(one.kind) - KIND_ORDER.indexOf(other.kind) ||
+      Number(isDue(other)) - Number(isDue(one)) ||
+      (earliness.get(other.id) ?? NO_USUAL_PLACE) - (earliness.get(one.id) ?? NO_USUAL_PLACE)
+    );
   }
-  const items = goals.flatMap((goal): readonly InboxItem[] => {
+  return goals.flatMap((goal): readonly InboxItem[] => {
     const place = { goal: { id: goal.id, name: goal.name }, today: goal.today };
     return [
       ...tasks
@@ -98,15 +101,10 @@ function habitsAndDueItems({
       ...parts
         .filter(({ goalId }) => goalId === goal.id)
         .flatMap((part) => duePart(part, goal, recordOf.get(part.id)) ?? []),
-    ].map((item) => ({ ...item, ...place, snoozed: snoozed.has(item.id) }));
+    ]
+      .map((item): InboxItem => ({ ...item, ...place, snoozed: snoozed.has(item.id) }))
+      .toSorted(inUsualOrder);
   });
-  return items.toSorted(
-    (one, other) =>
-      KIND_ORDER.indexOf(one.kind) - KIND_ORDER.indexOf(other.kind) ||
-      habitPlace(one) - habitPlace(other) ||
-      Number(isDue(other)) - Number(isDue(one)) ||
-      (earliness.get(other.id) ?? NO_USUAL_PLACE) - (earliness.get(one.id) ?? NO_USUAL_PLACE),
-  );
 }
 
 /** The items that are for today. A habit stays after it's done, and the others leave. */
@@ -120,26 +118,22 @@ function awakeItems(items: readonly InboxItem[]): readonly InboxItem[] {
   return items.filter(({ snoozed }) => !snoozed);
 }
 
-/** The habits of each goal that has some, with the goals in the order they're given. */
-function habitsByGoal(items: readonly InboxItem[]): readonly GoalHabits[] {
-  const habits = items.filter((item) => item.kind === "habit");
-  return [...Map.groupBy(habits, ({ goal }) => goal.id).values()].flatMap((each) =>
-    each.slice(0, 1).map(({ goal, today }) => ({ goal, today, habits: each })),
+/** The items of each goal that has some, with the goals in the order they're given. */
+function itemsByGoal(items: readonly InboxItem[]): readonly GoalItems[] {
+  return [...Map.groupBy(items, ({ goal }) => goal.id).values()].flatMap((each) =>
+    each.slice(0, 1).map(({ goal, today }) => ({ goal, today, items: each })),
   );
 }
 
-/** The same items, with the habits in the order of some IDs and the new ones last. */
+/** The same items, with each goal's habits in the order of some IDs and its new ones last. */
 function inKeptOrder(items: readonly InboxItem[], order: readonly ItemId[]): readonly InboxItem[] {
   const places = new Map(order.map((id, place) => [id, place]));
-  function placeOf({ id }: InboxItem): number {
-    return places.get(id) ?? order.length;
+  function placeOf({ id, kind }: InboxItem): number {
+    return kind === "habit" ? (places.get(id) ?? order.length) : order.length + 1;
   }
-  return [
-    ...items
-      .filter(({ kind }) => kind === "habit")
-      .toSorted((one, other) => placeOf(one) - placeOf(other)),
-    ...items.filter(({ kind }) => kind !== "habit"),
-  ];
+  return itemsByGoal(items).flatMap((goal) =>
+    goal.items.toSorted((one, other) => placeOf(one) - placeOf(other)),
+  );
 }
 
 function changedItem(
@@ -161,5 +155,5 @@ function withInboxChange(items: readonly InboxItem[], change: InboxChange): read
     : items.flatMap((item) => (item.id === change.id ? changedItem(item, change) : [item]));
 }
 
-export type { InboxSource };
-export { awakeItems, habitsAndDueItems, habitsByGoal, inboxItems, inKeptOrder, withInboxChange };
+export type { GoalItems, InboxSource };
+export { awakeItems, habitsAndDueItems, inboxItems, inKeptOrder, itemsByGoal, withInboxChange };

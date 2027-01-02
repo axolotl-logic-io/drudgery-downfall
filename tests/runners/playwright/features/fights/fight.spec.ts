@@ -121,7 +121,11 @@ test.describe("the Badlands page", () => {
         live: t("skirmish.phaseRound", { phase: "work", round: 1 }),
         correspondence: t("fights.modes.correspondence.name"),
       }[mode];
-      await expect(page.getByRole(...named("region", banner))).toHaveCSS("position", "static");
+      // The panel scrolls with the page: it is neither sticky nor fixed.
+      await expect(page.getByRole(...named("region", banner))).toHaveCSS(
+        "position",
+        /^(?:static|relative)$/u,
+      );
 
       await revisit(page, "back");
       await expect(page.getByText(t("skirmish.refused.busy"))).toBeVisible();

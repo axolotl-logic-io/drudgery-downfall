@@ -23,7 +23,7 @@ import type { TaskRuns } from "@/web/features/passages/use-task-runs.ts";
 import { ScheduleBadge } from "@/web/features/schedules/schedule-badge.tsx";
 import { useFocusReturn } from "@/web/shared/use-focus-return.ts";
 
-/** Extends the title's click area and its hover tint over the line below. */
+/** Extends a habit's click area and its hover tint over the line below. */
 const TITLE_OVER_DETAIL =
   "isolate min-h-0 pt-2 pb-0 after:absolute after:inset-x-0 after:top-0 after:-bottom-6 after:-z-1 after:rounded-action usable:hover:bg-transparent usable:hover:after:bg-primary/10";
 
@@ -35,7 +35,17 @@ interface TaskActionsProps {
   readonly onOpen: (dialog: TaskDialogChoice) => void;
 }
 
-function TaskActions({ task, passage, onSave, busy, onOpen }: TaskActionsProps): JSX.Element {
+function TaskActions({
+  task,
+  passage,
+  onSave,
+  busy,
+  onOpen,
+  children,
+}: TaskActionsProps & {
+  /** More choices, which come first in the menu. */
+  readonly children?: ReactNode;
+}): JSX.Element {
   const t = useTranslations();
   const { id, text, taskNumber } = task;
   const words = itemWords(passage.type);
@@ -67,6 +77,7 @@ function TaskActions({ task, passage, onSave, busy, onOpen }: TaskActionsProps):
       triggerRef={moreRef}
       finalFocus={shouldReturnFocus}
     >
+      {children}
       <MenuAction
         icon="pencil"
         onSelect={(): void => {
@@ -100,17 +111,10 @@ function TaskActions({ task, passage, onSave, busy, onOpen }: TaskActionsProps):
   );
 }
 
-function TaskDetail({
-  task,
-  children,
-}: {
-  readonly task: Task;
-  readonly children: ReactNode;
-}): JSX.Element {
+function HabitDetail({ habit }: { readonly habit: Task }): JSX.Element {
   return (
     <span className="pointer-events-none relative col-start-2 flex min-w-0 flex-wrap items-center gap-x-3 border-transparent border-x-(length:--action-line-width) px-2 pb-1 text-xs wrap-anywhere text-muted">
-      {children}
-      <ScheduleBadge task={task} inline={true} />
+      <ScheduleBadge task={habit} inline={true} />
     </span>
   );
 }
@@ -122,30 +126,24 @@ function TaskRow({
   onSave,
   busy,
   onOpen,
-  detail,
-  action,
 }: TaskActionsProps & {
   /** The item's own page. */
   readonly href: Route;
-  readonly detail?: ReactNode;
-  readonly action?: ReactNode;
 }): JSX.Element {
   const { id, text, recurring } = task;
-  const hasDetail = detail !== undefined || recurring;
   return (
     <ReorderableItem
       id={id}
       className={mergeClasses(
         "relative grid min-w-0 grid-cols-control-row items-start",
-        hasDetail && "items-center",
-        recurring && "sm:grid-cols-counter-row",
+        recurring && "items-center sm:grid-cols-counter-row",
       )}
       data-completed={isDone(task)}
     >
-      <span className={mergeClasses(hasDetail && "row-span-2")}>
+      <span className={mergeClasses(recurring && "row-span-2")}>
         {recurring ? <HabitIcon /> : <TaskToggle task={task} busy={busy} onSave={onSave} />}
       </span>
-      <TaskTitle task={task} href={href} className={mergeClasses(hasDetail && TITLE_OVER_DETAIL)} />
+      <TaskTitle task={task} href={href} className={mergeClasses(recurring && TITLE_OVER_DETAIL)} />
       {recurring && (
         <HabitCounter
           habit={task}
@@ -156,16 +154,14 @@ function TaskRow({
       <span
         className={mergeClasses(
           "flex items-center",
-          hasDetail && "row-span-2",
-          recurring && "max-sm:col-start-3 max-sm:row-start-1 max-sm:self-start",
+          recurring && "row-span-2 max-sm:col-start-3 max-sm:row-start-1 max-sm:self-start",
         )}
       >
-        {!hasDetail && <ScheduleBadge task={task} />}
+        {!recurring && <ScheduleBadge task={task} />}
         <ReorderHandle id={id} text={text} disabled={busy} />
-        {action}
         <TaskActions task={task} passage={passage} onSave={onSave} busy={busy} onOpen={onOpen} />
       </span>
-      {hasDetail && <TaskDetail task={task}>{detail}</TaskDetail>}
+      {recurring && <HabitDetail habit={task} />}
     </ReorderableItem>
   );
 }

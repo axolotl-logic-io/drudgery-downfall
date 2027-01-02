@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import {
@@ -12,6 +12,10 @@ import {
 } from "#tests/runners/vitest/browser/shared/inbox-test-kit.tsx";
 import { FIRST_STEP } from "#tests/runners/vitest/browser/shared/no-goals-text.ts";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
+import {
+  LAPTOP_VIEWPORT,
+  setViewport,
+} from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { FERN } from "#tests/runners/vitest/browser/shared/streak-goal-samples.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { changeSnoozesAction } from "@/actions/features/inbox/snooze-actions.ts";
@@ -23,6 +27,11 @@ function unsnoozeLink(count: number): Locator {
 function closeNotification(): Locator {
   return button(t("site.closeNotification"));
 }
+
+// A phone has Snooze in the menu of each item.
+beforeEach(async () => {
+  await setViewport(LAPTOP_VIEWPORT);
+});
 
 describe("ending the snoozes in the Inbox", () => {
   test("selecting Unsnooze all in the empty Inbox brings the tasks back, and moves the focus to the first, without a notification", async () => {

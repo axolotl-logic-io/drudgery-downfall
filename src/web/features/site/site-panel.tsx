@@ -2,21 +2,12 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import {
-  type ComponentProps,
-  type JSX,
-  type MouseEvent,
-  type ReactNode,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import type { ComponentProps, JSX, MouseEvent, ReactNode } from "react";
 import { CREDITS_PATH } from "@/shared/constants/routes.ts";
 import { Icon } from "@/web/base/icon.tsx";
 import { PanelRule } from "@/web/base/panel-section.tsx";
-import { slideFromNow } from "@/web/base/panel-slide.ts";
 import { SidePanel } from "@/web/base/side-panel.tsx";
-import { usePanelLocation } from "@/web/shared/use-panel-location.ts";
+import { usePanelOpen } from "@/web/shared/use-panel-open.ts";
 import { useIsWideScreen } from "@/web/shared/use-wide-screen.ts";
 
 function willOpenHere(event: MouseEvent): boolean {
@@ -57,8 +48,6 @@ function PanelLink({
   );
 }
 
-const DIALOG_IN_FRONT = "[data-surface=dialog][data-open]";
-
 function SitePanel({
   links,
   feedback,
@@ -67,53 +56,15 @@ function SitePanel({
   readonly feedback?: ReactNode;
 }): JSX.Element {
   const t = useTranslations();
-  const location = usePanelLocation();
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const wide = useIsWideScreen();
-  const [openedAt, setOpenedAt] = useState<string | undefined>(undefined);
-  const isOpen = openedAt === location;
-  if (openedAt !== undefined && !isOpen) {
-    setOpenedAt(undefined);
-  }
-
-  function changeOpen(shouldOpen: boolean): void {
-    setOpenedAt(shouldOpen ? location : undefined);
-  }
-
-  useEffect((): (() => void) | undefined => {
-    if (!(isOpen && wide)) {
-      return undefined;
-    }
-    function closeFromBeside(event: PointerEvent | FocusEvent): void {
-      const { target } = event;
-      const dialog = dialogRef.current;
-      if (
-        dialog === null ||
-        !(target instanceof Node) ||
-        dialog.contains(target) ||
-        document.querySelector(DIALOG_IN_FRONT) !== null
-      ) {
-        return;
-      }
-      slideFromNow(dialog);
-      setOpenedAt(undefined);
-    }
-    const listening = new AbortController();
-    const options = { capture: true, signal: listening.signal } as const;
-    document.addEventListener("pointerdown", closeFromBeside, options);
-    document.addEventListener("focusin", closeFromBeside, options);
-    return (): void => {
-      listening.abort();
-    };
-  }, [isOpen, wide]);
+  const [open, changeOpen] = usePanelOpen();
 
   return (
     <SidePanel
       className="site-panel"
-      dialogRef={dialogRef}
       trigger={{}}
       side="left"
-      open={isOpen}
+      open={open}
       wide={wide}
       onOpenChange={changeOpen}
       labels={{

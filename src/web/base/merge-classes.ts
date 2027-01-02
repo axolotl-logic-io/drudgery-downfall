@@ -4,7 +4,16 @@ const mergeClasses = extendTailwindMerge({
   extend: {
     theme: {
       animate: ["banner-arrival", "pop-in", "pop-out", "trail-loading"],
-      container: ["consistency", "fight-stats", "goal-habits", "suggestions-table", "streak-table"],
+      container: [
+        "consistency",
+        "fight-columns",
+        "fight-lists",
+        "fight-stats",
+        "goal-habits",
+        "home-columns",
+        "home-week",
+        "streak-table",
+      ],
       font: [
         "action",
         "body",
@@ -114,7 +123,8 @@ const mergeClasses = extendTailwindMerge({
             "control-row",
             "counter-row",
             "fight-stats",
-            "suggestions-table",
+            "suggestions",
+            "suggestions-compact",
             "paragraph-dock",
             "quick-add-action",
             "row-leading",

@@ -73,7 +73,7 @@ test.describe("the tasks in Suggestions", () => {
     await expect(listed(page, added.task)).toBeVisible();
     await expect(
       suggestions(page)
-        .getByRole(...named("table", t("home.habitsOf", { goal: HOUSE })))
+        .getByRole(...named("table", t("home.widgets.inbox.name")))
         .getByRole("row")
         .filter({ hasText: added.habit }),
     ).toBeVisible();

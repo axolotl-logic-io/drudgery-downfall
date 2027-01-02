@@ -15,15 +15,16 @@ import {
 import { Button } from "@/web/base/button.tsx";
 import { buttonAppearance } from "@/web/base/button-appearance.ts";
 import { Icon } from "@/web/base/icon.tsx";
+import { mergeClasses } from "@/web/base/merge-classes.ts";
 import { POPUP_SURFACE } from "@/web/base/popup-classes.ts";
 import { SectionLabel } from "@/web/base/section-label.tsx";
 import { modalDrawerOf } from "@/web/base/use-dialog-portal.ts";
 
-function menuRow(tone?: "danger"): string {
+function menuRow(tone?: "danger", className?: string): string {
   return buttonAppearance({
     variant: "row",
     tone,
-    className: "w-auto rounded-[calc(var(--action-radius)-1px)]",
+    className: mergeClasses("w-auto rounded-[calc(var(--action-radius)-1px)]", className),
   }).className;
 }
 
@@ -124,6 +125,7 @@ function MenuAction({
   onSelect,
   disabled = false,
   value,
+  className,
 }: {
   readonly children: ReactNode;
   readonly icon?: Parameters<typeof Icon>[0]["name"];
@@ -131,13 +133,14 @@ function MenuAction({
   readonly onSelect: () => void;
   readonly disabled?: boolean;
   readonly value?: string | undefined;
+  readonly className?: string;
 }): JSX.Element {
   const ink = tone === "danger" ? "text-danger" : "text-primary";
   const drawing = icon !== undefined && <Icon className={ink} name={icon} />;
   if (value !== undefined) {
     return (
       <Menu.RadioItem
-        className={menuRow(tone)}
+        className={menuRow(tone, className)}
         value={value}
         closeOnClick={true}
         onClick={onSelect}
@@ -154,7 +157,7 @@ function MenuAction({
     );
   }
   return (
-    <Menu.Item className={menuRow(tone)} onClick={onSelect} disabled={disabled}>
+    <Menu.Item className={menuRow(tone, className)} onClick={onSelect} disabled={disabled}>
       {drawing}
       {children}
     </Menu.Item>

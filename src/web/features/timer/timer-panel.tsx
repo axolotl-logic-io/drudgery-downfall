@@ -1,22 +1,21 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type JSX, useRef, useState } from "react";
+import type { JSX } from "react";
 import type { GoalId } from "@/domain/shared/ids.ts";
 import { SidePanel } from "@/web/base/side-panel.tsx";
 import { PanelTimer } from "@/web/features/timer/panel-timer.tsx";
+import { usePanelOpen } from "@/web/shared/use-panel-open.ts";
 import { useIsWideScreen } from "@/web/shared/use-wide-screen.ts";
 
 function TimerPanel({ goalId }: { readonly goalId?: GoalId | undefined }): JSX.Element {
   const t = useTranslations();
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const wide = useIsWideScreen();
-  const [open, setOpen] = useState<boolean>(false);
+  const [open, changeOpen] = usePanelOpen();
 
   return (
     <SidePanel
       className="timer-panel side-panel-sidebar"
-      dialogRef={dialogRef}
       trigger={{ className: "side-panel-sidebar", icon: "hourglass" }}
       side="right"
       labels={{
@@ -26,7 +25,7 @@ function TimerPanel({ goalId }: { readonly goalId?: GoalId | undefined }): JSX.E
       }}
       open={open}
       wide={wide}
-      onOpenChange={setOpen}
+      onOpenChange={changeOpen}
     >
       <PanelTimer goalId={goalId} />
     </SidePanel>

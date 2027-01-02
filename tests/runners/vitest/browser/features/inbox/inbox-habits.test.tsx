@@ -39,6 +39,7 @@ const BOTH_DONE = itemsOf({
   ...STREAK_HOME,
   records: [sampleRecord(STRETCH_ID, "xx.xxxx"), sampleRecord(SKETCH_ID, "x..x.x")],
 });
+const OTHER_GOAL = { id: sampleGoalId(), name: "Life" };
 const SAVED = savedWithHistory(STREAK_GOAL.id, STREAK_PASSAGE.id, 1);
 
 function row(text: string): Locator {
@@ -51,6 +52,10 @@ function rowNames(): readonly string[] {
     .getByRole("link")
     .elements()
     .map(({ textContent }) => textContent);
+}
+
+function headings(text: string): Locator {
+  return page.getByRole("columnheader").filter({ hasText: text });
 }
 
 function choice(name: "addTime" | "takeTime"): Locator {
@@ -183,33 +188,46 @@ describe("a habit's last seven days in the Inbox", () => {
     await expect.element(closeNotification()).not.toBeInTheDocument();
   });
 
-  test("each goal has a table with its name, its own date today, and its habits", async () => {
-    const other = { id: sampleGoalId(), name: "Life" };
+  test("goals with the same date share the days at the top of one table", async () => {
+    await renderInSite(
+      homeInbox(
+        BOTH.map((item) => (item.id === STRETCH_ID ? { ...item, goal: OTHER_GOAL } : item)),
+      ),
+    );
+
+    await expect
+      .element(page.getByRole(...named("table", t("home.widgets.inbox.name"))))
+      .toHaveLength(1);
+    await expect.element(headings(t("home.today"))).toHaveLength(1);
+
+    for (const goal of [STREAK_GOAL, OTHER_GOAL]) {
+      await expect
+        .element(page.getByRole("table").getByRole(...named("link", goal.name)))
+        .toHaveAttribute("href", goalPath(goal.id));
+    }
+  });
+
+  test("a goal where it's another day shows its own days", async () => {
     await renderInSite(
       homeInbox(
         BOTH.map((item) =>
-          item.id === STRETCH_ID ? { ...item, goal: other, today: EARLIER } : item,
+          item.id === STRETCH_ID ? { ...item, goal: OTHER_GOAL, today: EARLIER } : item,
         ),
       ),
     );
 
-    for (const { goal, habit, day } of [
-      { goal: STREAK_GOAL, habit: SKETCH, day: TODAY },
-      { goal: other, habit: STRETCH, day: EARLIER },
-    ]) {
-      const table = page.getByRole(...named("table", t("home.habitsOf", { goal: goal.name })));
-
-      await expect
-        .element(table.getByRole(...named("link", goal.name)))
-        .toHaveAttribute("href", goalPath(goal.id));
-      await expect
-        .element(table.getByRole("columnheader").filter({ hasText: t("home.today") }))
-        .toHaveTextContent(`${t("home.today")}${dayOfMonth(day)}`);
-      expect(table.getByRole("rowheader").elements()).toHaveLength(1);
-      await expect
-        .element(table.getByRole("rowheader").getByRole(...named("link", habit)))
-        .toBeVisible();
-    }
+    expect(
+      headings(t("home.today"))
+        .elements()
+        .map(({ textContent }) => textContent),
+    ).toStrictEqual([TODAY, EARLIER].map((day) => `${t("home.today")}${dayOfMonth(day)}`));
+    await expect
+      .element(
+        row(OTHER_GOAL.name)
+          .getByRole("columnheader")
+          .filter({ hasText: t("home.today") }),
+      )
+      .toBeVisible();
   });
 });
 

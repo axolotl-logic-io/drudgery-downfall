@@ -15,10 +15,17 @@ import {
 import { holdAction } from "#tests/runners/vitest/browser/shared/hold-action-test-kit.ts";
 import { inPageFrame } from "#tests/runners/vitest/browser/shared/page-frame-test-kit.tsx";
 import { renderInSite } from "#tests/runners/vitest/browser/shared/render-in-site-test-kit.tsx";
+import {
+  boxOf,
+  LAPTOP_VIEWPORT,
+  PHONE_VIEWPORT,
+  setViewport,
+} from "#tests/runners/vitest/browser/shared/stable/browser.ts";
 import { refresh } from "#tests/runners/vitest/shared/router-test-kit.ts";
 import { sampleMonster } from "#tests/shared/fight-view-test-kit.ts";
 import { t } from "#tests/shared/site-text.ts";
 import { named } from "#tests/shared/stable/named.ts";
+import { smallTargets } from "#tests/shared/touch-targets-test-kit.ts";
 import { givePotionAction } from "@/actions/features/potions/potion-actions.ts";
 import { STORE_PATH } from "@/shared/constants/routes.ts";
 import { MS_PER_MINUTE } from "@/shared/constants/time.ts";
@@ -82,7 +89,7 @@ beforeEach(() => {
   refresh.mockClear();
 });
 
-describe("what the band says", () => {
+describe("what the panel says", () => {
   test.for([
     {
       reader: "someone alive in a work phase",
@@ -121,6 +128,76 @@ describe("what the band says", () => {
 
     await expect.element(page.getByText(sentence, { exact: true })).toBeVisible();
   });
+});
+
+describe("who hosts", () => {
+  const host = page.getByRole("term").filter({ hasText: t("skirmish.hostLabel") });
+
+  test("is there for a guest", async () => {
+    await openFight({}, { viewer: GUEST });
+
+    await expect.element(host).toBeVisible();
+    await expect.element(page.getByRole("definition").last()).toHaveTextContent(MARLOW.name);
+  });
+
+  test("isn't there for the host", async () => {
+    await openFight();
+
+    await expect.element(button(t("skirmish.invite"))).toBeVisible();
+    await expect.element(host).not.toBeInTheDocument();
+  });
+});
+
+describe("the width of the page", () => {
+  const LONG = "Donaudampfschifffahrtsgesellschaftskapitän".repeat(2);
+  const panel = page.getByRole(
+    ...named("region", t("skirmish.phaseRound", { phase: "work", round: 3 })),
+  );
+  const fighters = page.getByRole(...named("region", t("skirmish.fighters")));
+  const log = page.getByRole(...named("region", t("skirmish.log.heading")));
+
+  beforeEach(() => {
+    vi.spyOn(Date, "now").mockReturnValue(SKIRMISH_VIEW.readAt);
+  });
+
+  test("a wide page has the panel, the fighters and the log side by side", async () => {
+    await setViewport(LAPTOP_VIEWPORT);
+    await openFight();
+
+    expect((await boxOf(fighters)).left).toBeGreaterThan((await boxOf(panel)).right);
+    expect((await boxOf(log)).left).toBeGreaterThan((await boxOf(fighters)).right);
+  });
+
+  test("a narrower page has the fighters beside the log, under the panel", async () => {
+    await setViewport({ width: 820, height: 1180 });
+    await openFight();
+
+    expect((await boxOf(fighters)).top).toBeGreaterThan((await boxOf(panel)).bottom);
+    expect((await boxOf(log)).left).toBeGreaterThan((await boxOf(fighters)).right);
+  });
+
+  test("a phone has them one under the other, with large enough controls", async () => {
+    await setViewport(PHONE_VIEWPORT);
+    await openFight();
+
+    expect((await boxOf(fighters)).top).toBeGreaterThan((await boxOf(panel)).bottom);
+    expect((await boxOf(log)).top).toBeGreaterThan((await boxOf(fighters)).bottom);
+    await expect(smallTargets()).resolves.toStrictEqual([]);
+  });
+
+  test.for([LAPTOP_VIEWPORT, PHONE_VIEWPORT])(
+    "a long name fits at $width pixels",
+    async (viewport) => {
+      const fighterNamed = [REMY, { ...JUNIPER, name: LONG }, MARLOW];
+      answerWith({ fighters: fighterNamed });
+      await setViewport(viewport);
+      await openFight({ fighters: fighterNamed });
+
+      await expect.element(healthOf(LONG)).toBeInTheDocument();
+      const { scrollWidth, clientWidth } = document.documentElement;
+      expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+    },
+  );
 });
 
 describe("what hurts the monster", () => {

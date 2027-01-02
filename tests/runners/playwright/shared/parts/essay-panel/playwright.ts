@@ -11,13 +11,6 @@ async function open(page: Page): Promise<void> {
   });
 }
 
-async function close(page: Page): Promise<void> {
-  await test.step("essayPanel.close", async () => {
-    await click(page.getByRole(...named("button", t("essayPanel.close"))));
-    await expect(page.getByRole(...named("button", t("essayPanel.open")))).toBeVisible();
-  });
-}
-
 async function show(page: Page, tab: keyof SiteMessages["essayPanel"]["tabNames"]): Promise<void> {
   await test.step(`essayPanel.show ${tab}`, async () => {
     const folder = page.getByRole(...named("tab", t(`essayPanel.tabNames.${tab}`)));
@@ -28,8 +21,7 @@ async function show(page: Page, tab: keyof SiteMessages["essayPanel"]["tabNames"
 
 const essayPanel: {
   readonly open: typeof open;
-  readonly close: typeof close;
   readonly show: typeof show;
-} = { open, close, show };
+} = { open, show };
 
 export { essayPanel };
