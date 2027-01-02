@@ -37,13 +37,13 @@ Everything that checks or measures the running site uses a preview. `npm run pre
 
 ## Local databases
 
-`compose.yaml` defines one database server, which every checkout shares. `npm run dev`, `npm run preview`, and `npx measure-web-vitals` start it, and it keeps running afterwards. To start it yourself, run `docker compose up -d`. To stop it for every checkout, run `docker compose down`, which keeps the data.
+`compose.yaml` defines one database server, which every checkout shares. `npm run dev`, `npm run preview`, `npx measure-web-vitals`, and `npx run-bombadil` start it, and it keeps running afterwards. To start it yourself, run `docker compose up -d`. To stop it for every checkout, run `docker compose down`, which keeps the data.
 
 Each checkout has its own development database. The main checkout uses `pb_dev`. Every other git worktree starts with an empty one.
 
 `npm run dev`, `npm run preview`, and `npx drudgery-db sign-in-link` migrate the checkout's database first. The database can have a migration that the checkout lacks or has changed, for example after you switch branches. In a worktree, the command then erases the database and migrates it afresh. In the main checkout, the command stops and keeps the data. To erase the data yourself, run `npx drudgery-db reset`.
 
-Each checkout also has its own database for temporary previews, which `npx measure-web-vitals` uses. Different worktrees can therefore run it at the same time.
+Each checkout also has its own database for temporary previews, which `npx measure-web-vitals` and `npx run-bombadil` use. Different worktrees can therefore run them at the same time.
 
 To list the databases of worktrees that no longer exist, run `npx drudgery-db cleanup`. To drop them, run `npx drudgery-db cleanup --drop`.
 
@@ -94,6 +94,16 @@ The times are for a warm server on the same computer. They can't show how long t
 | INP            | Milliseconds until the page shows a response to the slowest click or key |
 | Input delay    | Milliseconds of INP before the page starts to respond                    |
 | Done           | Milliseconds from the last click or key until the page stops changing    |
+
+## Look for faults at random
+
+[Bombadil](https://github.com/antithesishq/bombadil) clicks, types and scrolls at random, and checks after each action that nothing broke. `npx run-bombadil` starts a temporary preview, makes an account with sample data, and lets Bombadil use the site signed in to that account. It needs Google Chrome or Chromium. To use another copy of either, set `CHROME` to its program file.
+
+The command runs for five minutes. To choose another time, use `--time-limit`, as in `npx run-bombadil --time-limit 30m`. To watch the browser, add `--headed`. To stop early, press Ctrl+C once, and wait for the command to drop its database.
+
+The command fails if a page answers with an HTTP error, throws an exception, or logs an error. It saves each run in `bombadil-runs/`, which Git ignores, and prints the command that shows the run step by step, with screenshots. It can't repeat a run, because the site's answers arrive at slightly different times and Bombadil then meets different pages. Each minute of a run takes about 40 MB, so delete the runs you no longer need.
+
+`bombadil/specification.ts` says what Bombadil may do and what must always be true. It leaves out the buttons that sign out. Bombadil itself never follows a link to another site. To check a rule of the game, export another property from it.
 
 ## Review changed stories
 
@@ -180,11 +190,12 @@ measure/            everything that measures the site or the code
     data/           what the measured accounts hold
     site/           the settings of the measured site
   code-report       npx code-report
+bombadil/           npx run-bombadil
 
 samples/            sample data and text, for the stories, the sample account, and the measurements
 scripts/            small programs
 lint/               checks that npm has no package for
-tools/              the commands that npx runs, mostly links to src/cli/ and measure/
+tools/              the commands that npx runs, mostly links to src/cli/, measure/ and bombadil/
 drizzle/            database migrations
 storybook/          stories of each whole page, for design review
 ```

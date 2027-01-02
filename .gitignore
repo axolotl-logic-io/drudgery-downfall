@@ -20,6 +20,9 @@ test-results/
 measure-output/
 web-vitals-runs/
 
+# output of npx run-bombadil
+bombadil-runs/
+
 # the stories to review, from npx needs-review on older branches
 /.storybook/review-list.json
 
