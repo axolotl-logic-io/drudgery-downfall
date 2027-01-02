@@ -18,7 +18,7 @@ import {
 } from "@/server/features/goals/goal-page-reads.ts";
 import { readActivityNow } from "@/server/features/health/health-reads.ts";
 import { readTimerOwnerName } from "@/server/features/timer/current-timer-reads.ts";
-import { FIGHT_PATH, GOALS_PATH, GOALS_SEGMENT } from "@/shared/constants/routes.ts";
+import { FIGHT_PATH, GOALS_PATH, GOALS_SEGMENT, HOME_PATH } from "@/shared/constants/routes.ts";
 import { goalPath } from "@/shared/features/goals/goal-path.ts";
 import { fightModePath } from "@/shared/features/skirmishes/skirmish-path.ts";
 import {
@@ -53,6 +53,7 @@ interface HeaderTrail {
 }
 
 interface SiteBreadcrumbs {
+  readonly home: Breadcrumb & { readonly href: Route };
   readonly goals: Breadcrumb & { readonly href: Route };
   readonly fight: Breadcrumb & { readonly href: Route };
   readonly credits: Breadcrumb;
@@ -60,6 +61,7 @@ interface SiteBreadcrumbs {
 
 function siteBreadcrumbs(t: Translate): SiteBreadcrumbs {
   return {
+    home: { label: t("home.heading"), href: HOME_PATH },
     goals: { label: t("goalsPage.name"), href: GOALS_PATH },
     fight: { label: t("fights.heading"), href: FIGHT_PATH },
     credits: { label: t("credits.heading") },
@@ -110,15 +112,15 @@ async function publicBreadcrumbs(
 }
 
 function sectionBreadcrumbs(t: Translate, section: string): readonly HeaderBreadcrumb[] {
-  const { goals, fight, credits } = siteBreadcrumbs(t);
+  const { home, goals, fight, credits } = siteBreadcrumbs(t);
   switch (section) {
     case GOALS_SEGMENT:
-      return [{ label: goals.label }];
+      return [home, { label: goals.label }];
     case "monitor":
       return [{ label: t("monitor.heading") }];
     case "fight":
     case "s":
-      return [{ label: fight.label }];
+      return [home, { label: fight.label }];
     case "store":
       return [{ label: t("store.heading") }];
     case "settings":
@@ -156,18 +158,20 @@ async function headerBreadcrumbs(
   const [, , monster] = path;
   const mode = FIGHT_MODE.safeParse(id).data;
   if (section === "fight" && mode !== undefined && path.length <= 3) {
-    const { fight } = siteBreadcrumbs(t);
+    const { home, fight } = siteBreadcrumbs(t);
     const label = t(`fights.modes.${mode}.name`);
     if (monster === undefined) {
-      return { breadcrumbs: [fight, { label, isWide: mode === "correspondence" }] };
+      return { breadcrumbs: [home, fight, { label, isWide: mode === "correspondence" }] };
     }
     if (MONSTER_ID.safeParse(monster).success) {
       const start = { label: t("skirmish.startHeading") };
-      return { breadcrumbs: [fight, { label, href: fightModePath(mode) }, start] };
+      return { breadcrumbs: [home, fight, { label, href: fightModePath(mode) }, start] };
     }
   }
   if (section === "timer") {
-    return { breadcrumbs: [await timerBreadcrumb(t, path, user.id)] };
+    const { home } = siteBreadcrumbs(t);
+    const timer = await timerBreadcrumb(t, path, user.id);
+    return { breadcrumbs: [home, { ...timer, isWide: true }] };
   }
   // Every page below /s is a fight. Elsewhere, an unknown page has no trail.
   if (id !== undefined && section !== "s") {
@@ -245,11 +249,11 @@ async function goalBreadcrumbs(
   { target, exporting }: GoalDestination,
 ): Promise<readonly HeaderBreadcrumb[]> {
   const t = await getTranslations();
-  const { goals } = siteBreadcrumbs(t);
+  const { home, goals } = siteBreadcrumbs(t);
   if (section.kind === "contents" || section.kind === "collection" || section.kind === "missing") {
-    return [goals, { label: goal.name, overview: goal }];
+    return [home, goals, { label: goal.name, overview: goal }];
   }
-  const trail = [goals, { label: goal.name, href: goalPath(goal.id) }];
+  const trail = [home, goals, { label: goal.name, href: goalPath(goal.id) }];
   if (section.kind === "members") {
     return [...trail, { label: t("goalMembers.heading") }];
   }

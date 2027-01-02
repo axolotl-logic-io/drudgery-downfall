@@ -1,4 +1,5 @@
 import preview from "#.storybook/preview.tsx";
+import { HOME } from "#storybook/shared/home-breadcrumb.ts";
 import { signedOutPage, sitePage } from "#storybook/shared/site-page.tsx";
 import {
   CORRESPONDENCE_VIEW,
@@ -18,20 +19,20 @@ const meta = preview.meta({
   args: { view: WON_VIEW, viewer: WINNER },
 });
 
-export const Won = meta.story({ decorators: [sitePage(FIGHT)] });
+export const Won = meta.story({ decorators: [sitePage(HOME, FIGHT)] });
 
 export const Defeated = meta.story({
-  decorators: [sitePage(FIGHT)],
+  decorators: [sitePage(HOME, FIGHT)],
   args: { view: { ...CORRESPONDENCE_VIEW, outcome: "defeated" }, viewer: GUEST },
 });
 
 export const Idle = meta.story({
-  decorators: [sitePage(FIGHT)],
+  decorators: [sitePage(HOME, FIGHT)],
   args: { view: { ...SKIRMISH_VIEW, outcome: "idle" }, viewer: GUEST },
 });
 
 export const Fled = meta.story({
-  decorators: [sitePage(FIGHT)],
+  decorators: [sitePage(HOME, FIGHT)],
   args: { view: { ...SKIRMISH_VIEW, outcome: "fled" }, viewer: GUEST },
 });
 

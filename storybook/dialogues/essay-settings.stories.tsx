@@ -3,6 +3,7 @@ import preview from "#.storybook/preview.tsx";
 import { OUTLINE_SECTION, TOOLS } from "#storybook/shared/essays.ts";
 import { GOAL, GOALS } from "#storybook/shared/goal-page.ts";
 import { THESIS_GOAL } from "#storybook/shared/goals.ts";
+import { HOME } from "#storybook/shared/home-breadcrumb.ts";
 import { click, opensConfirmation, opensDialog } from "#storybook/shared/open-dialog.ts";
 import { CHAPTER_TWO, LIFE, THESIS } from "#storybook/shared/passages.ts";
 import { OWNER_ID } from "#storybook/shared/people.ts";
@@ -25,7 +26,7 @@ const meta = preview.meta({
   component: PassageSettings,
   decorators: [
     (Story: ComponentType): JSX.Element =>
-      ownPanelPage(GOALS, GOAL, {
+      ownPanelPage(HOME, GOALS, GOAL, {
         label: NAME,
         action: (
           <div className="ms-auto shrink-0">

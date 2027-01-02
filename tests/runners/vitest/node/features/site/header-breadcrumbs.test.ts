@@ -127,9 +127,10 @@ async function trailAt(
   return breadcrumbs;
 }
 
+const HOME = { label: t("home.heading"), href: "/" };
 const GOALS = { label: t("goalsPage.name"), href: "/goals" };
-const YOUR_TIMER = { label: t("timer.ownTitle") };
-const SHARED_TIMER = { label: t("timer.sharedTitle") };
+const YOUR_TIMER = t("timer.ownTitle");
+const SHARED_TIMER = t("timer.sharedTitle");
 const STAN = sampleUserId();
 const INVALID_TIMER_PATHS = [
   ["timer", "25", "15", "0"],
@@ -141,9 +142,14 @@ const INVALID_TIMER_PATHS = [
 ];
 
 const VISITORS = [
-  { visitor: "a signed-in user", timerTrailAt: (path: readonly string[]) => trailAt(path) },
+  {
+    visitor: "a signed-in user",
+    trailOf: (label: string) => [HOME, { label, isWide: true }],
+    timerTrailAt: (path: readonly string[]) => trailAt(path),
+  },
   {
     visitor: "a signed-out visitor",
+    trailOf: (label: string) => [{ label }],
     timerTrailAt: (path: readonly string[]) => publicBreadcrumbs(t, path),
   },
 ];
@@ -153,52 +159,63 @@ describe("header breadcrumbs", () => {
     await expect(trailAt([])).resolves.toStrictEqual([]);
   });
 
-  describe.each(VISITORS)("for $visitor", ({ timerTrailAt }) => {
+  describe.each(VISITORS)("for $visitor", ({ trailOf, timerTrailAt }) => {
     test("the Timer page is their own timer", async () => {
-      await expect(timerTrailAt(["timer"])).resolves.toStrictEqual([YOUR_TIMER]);
+      await expect(timerTrailAt(["timer"])).resolves.toStrictEqual(trailOf(YOUR_TIMER));
       expect(timerReads.readTimerOwnerName).not.toHaveBeenCalled();
     });
 
     test("a shared timer has its owner's name", async () => {
       timerReads.readTimerOwnerName.mockResolvedValue("Stan");
 
-      await expect(timerTrailAt(["timer", "user", STAN])).resolves.toStrictEqual([
-        { label: t("timer.titleOf", { name: "Stan" }) },
-      ]);
+      await expect(timerTrailAt(["timer", "user", STAN])).resolves.toStrictEqual(
+        trailOf(t("timer.titleOf", { name: "Stan" })),
+      );
       expect(timerReads.readTimerOwnerName).toHaveBeenCalledWith(STAN);
     });
 
     test("a shared timer without a name to show says that it is shared", async () => {
       timerReads.readTimerOwnerName.mockResolvedValue(undefined);
-      await expect(timerTrailAt(["timer", "user", STAN])).resolves.toStrictEqual([SHARED_TIMER]);
+      await expect(timerTrailAt(["timer", "user", STAN])).resolves.toStrictEqual(
+        trailOf(SHARED_TIMER),
+      );
 
       timerReads.readTimerOwnerName.mockRejectedValue(new Error("down"));
-      await expect(timerTrailAt(["timer", "user", STAN])).resolves.toStrictEqual([SHARED_TIMER]);
+      await expect(timerTrailAt(["timer", "user", STAN])).resolves.toStrictEqual(
+        trailOf(SHARED_TIMER),
+      );
     });
 
     test("an address that is no timer link stays Timer", async () => {
       await expect(Promise.all(INVALID_TIMER_PATHS.map(timerTrailAt))).resolves.toStrictEqual(
-        INVALID_TIMER_PATHS.map(() => [{ label: t("timer.heading") }]),
+        INVALID_TIMER_PATHS.map(() => trailOf(t("timer.heading"))),
       );
       expect(timerReads.readTimerOwnerName).not.toHaveBeenCalled();
     });
   });
 
   test("a user's own shared timer is their own timer, also with capitals in its address", async () => {
-    await expect(trailAt(["timer", "user", MEMBER.id])).resolves.toStrictEqual([YOUR_TIMER]);
+    await expect(trailAt(["timer", "user", MEMBER.id])).resolves.toStrictEqual([
+      HOME,
+      { label: YOUR_TIMER, isWide: true },
+    ]);
     await expect(trailAt(["timer", "user", MEMBER.id.toUpperCase()])).resolves.toStrictEqual([
-      YOUR_TIMER,
+      HOME,
+      { label: YOUR_TIMER, isWide: true },
     ]);
     expect(timerReads.readTimerOwnerName).not.toHaveBeenCalled();
   });
 
-  test("a fight has one trail, whether or not it has started", async () => {
+  test("a fight has one trail, whether or not it has started, and Home only for someone signed in", async () => {
     const fight = { label: t("fights.heading") };
     beInFight(false);
 
     await expect(
       Promise.all([["fight"], ["s", "7KQ4MX"]].map((path) => trailAt(path))),
-    ).resolves.toStrictEqual([[fight], [fight]]);
+    ).resolves.toStrictEqual([
+      [HOME, fight],
+      [HOME, fight],
+    ]);
     await expect(publicBreadcrumbs(t, ["s", "7KQ4MX"])).resolves.toStrictEqual([fight]);
   });
 
@@ -233,14 +250,17 @@ describe("header breadcrumbs", () => {
     const live = { label: t("fights.modes.live.name") };
 
     await expect(trailAt(["fight", "live"])).resolves.toStrictEqual([
+      HOME,
       fight,
       { ...live, isWide: false },
     ]);
     await expect(trailAt(["fight", "correspondence"])).resolves.toStrictEqual([
+      HOME,
       fight,
       { label: t("fights.modes.correspondence.name"), isWide: true },
     ]);
     await expect(trailAt(["fight", "live", "gnome"])).resolves.toStrictEqual([
+      HOME,
       fight,
       { ...live, href: "/fight/live" },
       { label: t("skirmish.startHeading") },
@@ -266,6 +286,7 @@ describe("header breadcrumbs", () => {
     openMornings(OVERVIEW);
 
     await expect(trailAt(["goals", MORNINGS_ID])).resolves.toStrictEqual([
+      HOME,
       GOALS,
       { label: "Mornings", overview: MORNINGS },
     ]);
@@ -278,6 +299,7 @@ describe("header breadcrumbs", () => {
     openMornings({ kind: "collection" });
 
     await expect(trailAt(["goals", MORNINGS_ID, CHORES.id])).resolves.toStrictEqual([
+      HOME,
       GOALS,
       { label: "Mornings", overview: MORNINGS },
     ]);
@@ -287,6 +309,7 @@ describe("header breadcrumbs", () => {
     openMornings({ kind: "missing", movedTo: null });
 
     await expect(trailAt(["goals", MORNINGS_ID, CHORES.id])).resolves.toStrictEqual([
+      HOME,
       GOALS,
       { label: "Mornings", overview: MORNINGS },
     ]);
@@ -333,6 +356,7 @@ describe("header breadcrumbs", () => {
     });
 
     await expect(trailAt(["goals", MORNINGS_ID, "members"])).resolves.toStrictEqual([
+      HOME,
       GOALS,
       { label: "Mornings", href: `/goals/${MORNINGS_ID}` },
       { label: t("goalMembers.heading") },
@@ -352,6 +376,7 @@ describe("header breadcrumbs", () => {
     });
 
     await expect(trailAt(["goals", MORNINGS_ID, "history"])).resolves.toStrictEqual([
+      HOME,
       GOALS,
       { label: "Mornings", href: `/goals/${MORNINGS_ID}` },
       { label: t("goalHistory.title") },
@@ -366,6 +391,7 @@ describe("header breadcrumbs", () => {
     openMornings(essaySection(RIVERS));
 
     await expect(trailAt(["goals", MORNINGS_ID, RIVERS.id], query)).resolves.toStrictEqual([
+      HOME,
       GOALS,
       { label: "Mornings", href: `/goals/${MORNINGS_ID}` },
       {
@@ -400,6 +426,7 @@ describe("header breadcrumbs", () => {
     });
 
     await expect(trailAt(["goals", MORNINGS_ID, sampleTaskId()])).resolves.toStrictEqual([
+      HOME,
       GOALS,
       { label: "Mornings", href: `/goals/${MORNINGS_ID}` },
       { label: "Sweep the hall" },

@@ -44,10 +44,10 @@ test.describe("the browser's Back and Forward buttons", () => {
 
     await test.step("going forward through the site", async () => {
       await click(page.getByRole(...named("link", t("goalsPage.name"))));
-      await expectTrail(page, t("goalsPage.name"), []);
+      await expectTrail(page, t("goalsPage.name"), [t("home.heading")]);
       await expect(page).toHaveTitle(t("site.pageTitle", { page: t("goalsPage.name") }));
       await click(goalCard(page, "Garden").getByRole("link"));
-      await expectTrail(page, "Garden", [t("goalsPage.name")]);
+      await expectTrail(page, "Garden", [t("home.heading"), t("goalsPage.name")]);
       await expect(settings).toBeVisible();
       await sitePanel.goHome(page);
       await expectTrail(page, t("home.heading"), []);
@@ -56,16 +56,16 @@ test.describe("the browser's Back and Forward buttons", () => {
 
     await test.step("going back walks the trail band back", async () => {
       await revisit(page, "back");
-      await expectTrail(page, "Garden", [t("goalsPage.name")]);
+      await expectTrail(page, "Garden", [t("home.heading"), t("goalsPage.name")]);
       await expect(settings).toBeVisible();
       await revisit(page, "back");
-      await expectTrail(page, t("goalsPage.name"), []);
+      await expectTrail(page, t("goalsPage.name"), [t("home.heading")]);
       await expect(settings).toHaveCount(0);
     });
 
     await test.step("going forward walks it forward again", async () => {
       await revisit(page, "forward");
-      await expectTrail(page, "Garden", [t("goalsPage.name")]);
+      await expectTrail(page, "Garden", [t("home.heading"), t("goalsPage.name")]);
       await expect(settings).toBeVisible();
       await revisit(page, "forward");
       await expectTrail(page, t("home.heading"), []);
@@ -85,7 +85,7 @@ test.describe("an address that names no goal", () => {
     await testData.task(goal, "Order seeds");
     await logIn(page, account);
     await click(page.getByRole(...named("link", t("goalsPage.name"))));
-    await expectTrail(page, t("goalsPage.name"), []);
+    await expectTrail(page, t("goalsPage.name"), [t("home.heading")]);
     await expect(goalCard(page, "Garden").getByRole("link")).toBeVisible();
     const response = await openPage(page, "/goals/no-such-goal");
     expect(response?.status()).toBe(HTTP_STATUS.ok);
@@ -93,7 +93,7 @@ test.describe("an address that names no goal", () => {
 
     await revisit(page, "back");
 
-    await expectTrail(page, t("goalsPage.name"), []);
+    await expectTrail(page, t("goalsPage.name"), [t("home.heading")]);
     await expect(page.getByRole(...named("heading", t("problems.notFoundHeading")))).toHaveCount(0);
     await expect(goalCard(page, "Garden").getByRole("link")).toBeVisible();
   });

@@ -1,5 +1,6 @@
 import preview from "#.storybook/preview.tsx";
 import { ACTIVITY } from "#storybook/shared/home.ts";
+import { HOME } from "#storybook/shared/home-breadcrumb.ts";
 import { ownPanelPage } from "#storybook/shared/site-page.tsx";
 import {
   CORRESPONDENCE_VIEW,
@@ -22,7 +23,7 @@ import { OwnFight } from "@/web/features/skirmishes/own-fight.tsx";
 
 /** In a live fight, the timer follows the fight. */
 const LIVE = [
-  ownPanelPage({ label: t("fights.heading") }),
+  ownPanelPage(HOME, { label: t("fights.heading") }),
   withTimer(SKIRMISH_VIEW.schedule, { followsFight: true }),
 ];
 
@@ -66,7 +67,7 @@ export const Working = meta.story({ decorators: LIVE });
 
 export const OnBreak = meta.story({
   decorators: [
-    ownPanelPage({ label: t("fights.heading") }),
+    ownPanelPage(HOME, { label: t("fights.heading") }),
     withTimer(ON_BREAK_VIEW.schedule, { followsFight: true }),
   ],
   args: { skirmish: { view: ON_BREAK_VIEW, viewer: HOST } },
@@ -74,7 +75,7 @@ export const OnBreak = meta.story({
 
 /** Its log has several days. It has no countdown, and the reader's own timer stays theirs. */
 export const Correspondence = meta.story({
-  decorators: [ownPanelPage({ label: t("fights.heading") }), withTimer()],
+  decorators: [ownPanelPage(HOME, { label: t("fights.heading") }), withTimer()],
   args: { skirmish: { view: CORRESPONDENCE_VIEW, viewer: HOST } },
 });
 

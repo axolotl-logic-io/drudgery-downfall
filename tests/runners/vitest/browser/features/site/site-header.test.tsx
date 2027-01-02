@@ -44,6 +44,7 @@ function signedInPanel(): JSX.Element {
 function renderSignedIn(): ReturnType<typeof render> {
   return render(<PageHeader panel={signedInPanel()} />);
 }
+const HOME: Breadcrumb = { label: t("home.heading"), href: "/" };
 const GOALS: Breadcrumb = {
   label: t("goalsPage.name"),
   href: "/goals",
@@ -255,6 +256,7 @@ describe("site header", () => {
         await setViewport(viewport);
         await render(
           bandedHeader([
+            HOME,
             GOALS,
             { label: "The history of the delta", href: "/goals/goal" },
             {
@@ -282,6 +284,7 @@ describe("site header", () => {
       await setViewport(viewport);
       await render(
         bandedHeader([
+          HOME,
           GOALS,
           { label: "Thesis", href: "/goals/goal" },
           { label: t("goalHistory.title") },
@@ -290,6 +293,17 @@ describe("site header", () => {
 
       const links = trailNavigation().getByRole("link").elements();
       expect(links.map((link) => link.textContent)).toStrictEqual(shown);
+    });
+
+    test.each([
+      { at: "Goals", trail: [HOME, { label: GOALS.label }], shown: HOME.label },
+      { at: "a goal", trail: [HOME, GOALS, { label: "Thesis" }], shown: GOALS.label },
+    ])("on the narrowest phone, $at links to $shown", async ({ trail, shown }) => {
+      await setViewport(NARROWEST_VIEWPORT);
+      await render(bandedHeader(trail));
+
+      const links = trailNavigation().getByRole("link").elements();
+      expect(links.map((link) => link.textContent)).toStrictEqual([shown]);
     });
 
     test.each([
@@ -306,6 +320,7 @@ describe("site header", () => {
             trail={
               <TrailBand
                 items={[
+                  HOME,
                   { label: t("fights.heading"), href: "/fight" },
                   { label: t("fights.modes.correspondence.name"), isWide: true },
                 ]}
